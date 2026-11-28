@@ -14,6 +14,8 @@ export const productCategories: { slug: string; name: string; description: strin
   { slug: "ui-galleries", name: "界面灵感库", description: "收集真实产品界面、CTA 与页脚的灵感画廊。" },
   { slug: "motion-effects", name: "动效与着色器", description: "滚动动效、WebGL 着色器与可复用的动态素材。" },
   { slug: "ai-design", name: "AI 设计素材", description: "喂给 AI 的设计参考、提示词与规范文件。" },
+  { slug: "ui-kits", name: "模板与组件", description: "可直接复用的网站模板、React 组件与页面区块。" },
+  { slug: "design-assets", name: "设计素材", description: "背景、渐变、纹理与图标等视觉素材。" },
 ];
 
 export function productCategoryName(slug: string): string {

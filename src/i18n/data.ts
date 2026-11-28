@@ -71,6 +71,14 @@ export const productCatEn: Record<string, { name: string; description: string }>
   "ui-galleries": { name: "UI Galleries", description: "Curated collections of real interfaces, CTAs and footers." },
   "motion-effects": { name: "Motion & Shaders", description: "Scroll effects, WebGL shaders and reusable dynamic assets." },
   "ai-design": { name: "AI Design Assets", description: "References, prompts and spec files made for AI." },
+  "ui-kits": {
+    name: "Templates & Components",
+    description: "Reusable website templates, React components and page sections.",
+  },
+  "design-assets": {
+    name: "Design Assets",
+    description: "Backgrounds, gradients, textures and icons for visual work.",
+  },
 };
 
 /* ---------------- 产品 ---------------- */
