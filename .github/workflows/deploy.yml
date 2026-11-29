@@ -28,6 +28,11 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # 社区目录以云端 KV 为真源：用户删掉自己的产品后，即使仓库写回失败，
+      # 下一次构建也不会把已删除的产品烘进产品列表与详情页。
+      - name: Sync community catalog from live API
+        run: node scripts/sync-community-from-api.mjs
+
       - name: Build
         run: BASE_PATH=/ npm run build
         env:
