@@ -79,6 +79,18 @@ export const productCatEn: Record<string, { name: string; description: string }>
     name: "Design Assets",
     description: "Backgrounds, gradients, textures and icons for visual work.",
   },
+  "dev-tools": {
+    name: "Dev Tools",
+    description: "Code hosting, browser IDEs and debugging tools.",
+  },
+  "web-utilities": {
+    name: "Web Utilities",
+    description: "Speed, security, temporary email and text-sharing utilities.",
+  },
+  "web-archives": {
+    name: "Web Archives",
+    description: "Sites for archiving and revisiting the history of the web.",
+  },
 };
 
 /* ---------------- 产品 ---------------- */

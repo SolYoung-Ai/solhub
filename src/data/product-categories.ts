@@ -16,6 +16,9 @@ export const productCategories: { slug: string; name: string; description: strin
   { slug: "ai-design", name: "AI 设计素材", description: "喂给 AI 的设计参考、提示词与规范文件。" },
   { slug: "ui-kits", name: "模板与组件", description: "可直接复用的网站模板、React 组件与页面区块。" },
   { slug: "design-assets", name: "设计素材", description: "背景、渐变、纹理与图标等视觉素材。" },
+  { slug: "dev-tools", name: "开发工具", description: "代码托管、在线编程与调试类工具。" },
+  { slug: "web-utilities", name: "在线工具", description: "检测、安全、临时邮箱与文本分享等实用工具。" },
+  { slug: "web-archives", name: "网页档案", description: "归档与回看互联网历史内容的站点。" },
 ];
 
 export function productCategoryName(slug: string): string {
