@@ -1,0 +1,128 @@
+---
+/**
+ * SolHub 官方 MCP（/mcp/）
+ *
+ * 让 AI 客户端直接查产品库、热点、创作者、活动，也能在用户登录后代提交产品、
+ * 发起活动。协议实现在 worker/mcp.js，页面只做说明与连接信息展示。
+ */
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import McpConnect from "@/islands/McpConnect";
+import type { Locale } from "@/i18n";
+
+interface Props {
+  locale?: Locale;
+}
+
+const locale = Astro.props.locale ?? "zh";
+const en = locale === "en";
+const endpoint = "https://solhub-auth.solyoung.top/mcp";
+
+const metaDesc = en
+  ? "SolHub's official MCP server: let Claude, ChatGPT, Cursor and other AI clients search products, read hot news, browse creators and events, and — after signing in — submit products or create events."
+  : "SolHub 官方 MCP：让 Claude、ChatGPT、Cursor 等 AI 客户端直接查产品库、热点、创作者与活动，登录后还能提交产品、发起活动。";
+
+const tools = en
+  ? [
+      { name: "search_products", desc: "Search the catalog (99+ products and tools) by keyword, category or source.", auth: "Public" },
+      { name: "get_hot_news", desc: "Latest Chinese-language headlines from 39 media outlets, refreshed every 30 minutes.", auth: "Public" },
+      { name: "list_creators", desc: "Browse creators with product counts and verified badges; no private fields.", auth: "Public" },
+      { name: "list_events", desc: "List events: recruiting, contests, meetups, with signup status.", auth: "Public" },
+      { name: "submit_product", desc: "Submit a product to the community catalog. URL check and dedupe included.", auth: "Login" },
+      { name: "create_event", desc: "Create an event draft (free), or submit for review (uses points).", auth: "Login" },
+    ]
+  : [
+      { name: "search_products", desc: "搜索产品库（99+ 产品与在线工具），支持关键词、分类、来源筛选。", auth: "公开" },
+      { name: "get_hot_news", desc: "读取 39 家媒体的中文热点，每 30 分钟更新，支持分类与关键词。", auth: "公开" },
+      { name: "list_creators", desc: "查看创作者名录，含作品数与黄V认证，不返回隐私字段。", auth: "公开" },
+      { name: "list_events", desc: "查看活动列表：招募、比赛、Meetup，含报名状态。", auth: "公开" },
+      { name: "submit_product", desc: "提交产品到社区目录，自动检测官网可访问性并防重复收录。", auth: "需登录" },
+      { name: "create_event", desc: "创建活动草稿（免费），或提交审核（消耗积分）。", auth: "需登录" },
+    ];
+---
+
+<BaseLayout
+  title={en ? "MCP · AI clients for SolHub" : "MCP · 让 AI 连接 SolHub"}
+  description={metaDesc}
+  route="/mcp/"
+  locale={locale}
+>
+  <section class="border-b border-border bg-secondary/30 py-8 sm:py-10">
+    <div class="container-page">
+      <p class="mb-3 font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-accent">
+        Model Context Protocol
+      </p>
+      <h1 class="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+        {en ? "Let AI use SolHub directly" : "让 AI 直接使用 SolHub"}
+      </h1>
+      <p class="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+        {en
+          ? "One URL, no API key. Connect Claude, ChatGPT, Cursor or WorkBuddy to SolHub's product catalog, hot feed, creator directory and events — and let AI submit products or start events on your behalf."
+          : "一个地址，无需申请 API Key。把 Claude、ChatGPT、Cursor 或 WorkBuddy 接到 SolHub 的产品库、热点、创作者与活动；登录后还能让 AI 代你提交产品、发起活动。"}
+      </p>
+      <div class="mt-5 flex flex-wrap gap-2">
+        <span class="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] text-muted-foreground">
+          {en ? "Streamable HTTP" : "Streamable HTTP"}
+        </span>
+        <span class="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] text-muted-foreground">
+          {en ? "6 tools" : "6 个工具"}
+        </span>
+        <span class="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] text-muted-foreground">
+          {en ? "Read tools need no login" : "只读工具无需登录"}
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-page py-8 sm:py-10">
+    <McpConnect locale={locale} endpoint={endpoint} client:load />
+  </section>
+
+  <section class="container-page pb-12 sm:pb-16">
+    <h2 class="mb-4 text-lg font-bold text-foreground">
+      {en ? "Available tools" : "可用工具"}
+    </h2>
+    <div class="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+      <table class="w-full text-left text-sm">
+        <thead class="border-b border-border bg-secondary/40 text-xs text-muted-foreground">
+          <tr>
+            <th class="px-4 py-3 font-semibold">Tool</th>
+            <th class="px-4 py-3 font-semibold">{en ? "What it does" : "能做什么"}</th>
+            <th class="px-4 py-3 font-semibold">{en ? "Access" : "权限"}</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-border">
+          {tools.map((t) => (
+            <tr class="align-top">
+              <td class="whitespace-nowrap px-4 py-3 font-mono text-xs text-accent">{t.name}</td>
+              <td class="px-4 py-3 text-xs leading-relaxed text-foreground">{t.desc}</td>
+              <td class="whitespace-nowrap px-4 py-3 text-xs text-muted-foreground">{t.auth}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="mt-6 rounded-2xl border border-border bg-card p-5 text-xs leading-relaxed text-muted-foreground shadow-sm sm:p-6">
+      <h3 class="mb-2 text-sm font-bold text-foreground">
+        {en ? "Good to know" : "几点说明"}
+      </h3>
+      <ul class="list-disc space-y-1.5 pl-5">
+        {en ? (
+          <>
+            <li>Write tools run through the same code path as the website — same validation, rate limits and points rules.</li>
+            <li>Product submissions use the website login session, not a separate API key. AI can only act as you, with your permissions.</li>
+            <li>All data lives on Cloudflare Workers KV; CloudBase is no longer in the request path.</li>
+            <li>The endpoint is stateless — each request is independent, no session ID to manage.</li>
+          </>
+        ) : (
+          <>
+            <li>写工具和网站走同一套代码路径：校验、限流、积分规则完全一致。</li>
+            <li>提交操作使用网站登录会话，不是独立 API Key；AI 只能以你的身份、在你的权限内操作。</li>
+            <li>数据全部在 Cloudflare Workers KV，请求链路不再经过 CloudBase。</li>
+            <li>端点无状态，每次请求独立，不需要管理会话 ID。</li>
+          </>
+        )}
+      </ul>
+    </div>
+  </section>
+</BaseLayout>

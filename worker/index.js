@@ -51,6 +51,7 @@
 
 import { searchHotItems } from "./hot-search.js";
 import { collectHot } from "./hot.js";
+import { handleMcp } from "./mcp.js";
 
 const REPO = "SolYoung-Ai/solhub";
 const SITE_BASE = "https://solhub.solyoung.top";
@@ -729,6 +730,14 @@ const CATEGORY_NAMES = {
   "fun-tools": "趣味工具",
   "growth-marketing": "增长营销",
   "design-tools": "设计工具",
+  "ui-galleries": "界面灵感库",
+  "motion-effects": "动效与着色器",
+  "ai-design": "AI 设计素材",
+  "ui-kits": "模板与组件",
+  "design-assets": "设计素材",
+  "dev-tools": "开发工具",
+  "web-utilities": "在线工具",
+  "web-archives": "网页档案",
 };
 
 const VCODE_PURPOSES = ["register", "verify", "change", "reset"];
@@ -2322,8 +2331,11 @@ async function runHotCollect(env) {
   return { ok: true, total: result.total };
 }
 
-export default {
-  async fetch(request, env, ctx) {
+/**
+ * 业务路由的统一入口。MCP 的 tools/call 也走这里（传内部 Request），
+ * 所以 AI 调用与网页/小程序共用同一套校验、限流和写入逻辑。
+ */
+async function handleApi(request, env, ctx) {
     const url = new URL(request.url);
     /** 列表接口里把头像换成可缓存的短链接时用的 API 基址 */
     const imgBase = apiBaseOf(request, env);
@@ -5456,6 +5468,15 @@ export default {
     }
 
     return json(request, { error: "not found" }, 404);
+}
+
+export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    if (url.pathname === "/mcp" || url.pathname === "/mcp/") {
+      return handleMcp(request, env, ctx, handleApi);
+    }
+    return handleApi(request, env, ctx);
   },
 
   /** 定时任务（每 30 分钟）：抓一轮热点 + 每日推荐配额内挑一个社区产品 */

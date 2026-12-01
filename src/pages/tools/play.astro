@@ -126,7 +126,7 @@ const copy = {
 
     var baseEl = document.querySelector('meta[name="solhub-api-base"]');
     var base = ((baseEl && baseEl.content) ||
-      "https://solyoung-d4gpp1f7s4e075f6d-1499756427.ap-shanghai.app.tcloudbase.com/api").replace(/\/$/, "");
+      "https://solhub-auth.solyoung.top").replace(/\/$/, "");
 
     fetch(base + "/hosted/meta/" + id, { credentials: "omit" }).then(function (res) {
       if (!res.ok) throw new Error(String(res.status));
