@@ -53,7 +53,8 @@ Actions 读不到你的 `.env`）。
 
 ④ AdSense 后台：
 
-- 「网站」→ 添加 `solhub.solyoung.top` → 提交审核（此时代码已就位，Google 能验证所有权）；
+- 「网站」→ 添加 `solhub.work` → 提交审核（此时代码已就位，Google 能验证所有权）；
+  > 2026-12-02 主站域名从 solhub.solyoung.top 迁到 solhub.work，AdSense 需要按**新域名重新添加并审核**，旧域名的授权不通用。
 - 「广告」→ 按广告单元 → 新建两个「展示广告 / 自适应」，把 id 填回 Variables 重新部署；
 - 「隐私权和消息」→ **必须**开启 GDPR 同意消息（欧洲经济区流量没有 Google 认证 CMP 属于违规）。
 
