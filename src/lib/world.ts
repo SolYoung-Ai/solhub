@@ -15,7 +15,7 @@ import { base } from "@/lib/api-base";
 export const OFFICIAL_LOGIN = "solhub";
 const OFFICIAL_LEGACY = "solhub@solyoung.top";
 export const OFFICIAL_NAME = "SolHub 官方";
-export const OFFICIAL_WEBSITE = "https://solhub.solyoung.top";
+export const OFFICIAL_WEBSITE = "https://solhub.work";
 
 export function isOfficial(login: string | undefined | null): boolean {
   if (!login) return false;

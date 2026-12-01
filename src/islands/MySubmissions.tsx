@@ -659,7 +659,7 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
               </div>
               <span className="mt-1 block text-[11px] text-muted-foreground">
                 {en
-                  ? "Your public page: solhub.solyoung.top/@username. 3–20 chars, letters/digits/underscore; changing it also renames your past posts."
+                  ? "Your public page: solhub.work/@username. 3–20 chars, letters/digits/underscore; changing it also renames your past posts."
                   : "公开主页地址里的名字：/@用户名。3–20 位字母数字下划线；修改后历史帖子会一起改名。"}
               </span>
             </label>
@@ -889,8 +889,8 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
           </div>
           <p className="mt-2 text-[11px] leading-5 text-muted-foreground">
             {en
-              ? "Self-contained HTML tools you uploaded. Each gets a sandboxed hosted link on solhub.solyoung.top/tools/?id=… that you can share anywhere."
-              : "你上传的自包含 HTML 工具。每个工具都有独立的沙箱托管链接（solhub.solyoung.top/tools/?id=…），可以分享到任何地方。"}
+              ? "Self-contained HTML tools you uploaded. Each gets a sandboxed hosted link on solhub.work/tools/?id=… that you can share anywhere."
+              : "你上传的自包含 HTML 工具。每个工具都有独立的沙箱托管链接（solhub.work/tools/?id=…），可以分享到任何地方。"}
           </p>
           {hostedLoading ? (
             <div className="flex items-center justify-center gap-2 py-12 text-xs text-muted-foreground">

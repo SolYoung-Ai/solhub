@@ -82,5 +82,5 @@ for (const tool of list) {
     console.error(`  上传失败 ${res.status}: ${data.error || "未知错误"}`);
     process.exit(1);
   }
-  console.log(`  → https://solhub.solyoung.top/tools/?id=${data.id}`);
+  console.log(`  → https://solhub.work/tools/?id=${data.id}`);
 }

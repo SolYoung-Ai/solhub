@@ -595,7 +595,7 @@ async function fetchFeed(feed, now) {
       redirect: "follow",
       headers: {
         /* 不带 UA 会被部分站点直接 403；带自己的标识方便对方统计来源 */
-        "user-agent": "Mozilla/5.0 (compatible; SolHubHot/1.0; +https://solhub.solyoung.top/hot/)",
+        "user-agent": "Mozilla/5.0 (compatible; SolHubHot/1.0; +https://solhub.work/hot/)",
         accept: feed.type === "json" ? "application/json" : "application/rss+xml, application/xml, text/xml, */*",
       },
     });
