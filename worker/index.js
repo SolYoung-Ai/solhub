@@ -54,11 +54,13 @@ import { collectHot } from "./hot.js";
 import { handleMcp } from "./mcp.js";
 
 const REPO = "SolYoung-Ai/solhub";
-const SITE_BASE = "https://solhub.solyoung.top";
+const SITE_BASE = "https://solhub.work";
 const API = "https://api.github.com";
 const SESSION_COOKIE = "solhub_session";
 const SESSION_TTL = 60 * 60 * 24 * 30; // 30 天
 const ALLOWED_ORIGINS = [
+  "https://solhub.work",
+  // 旧域名保留：301 过渡期内仍可能有页面/Service Worker 从旧域发起请求
   "https://solhub.solyoung.top",
   "https://solyoung.top",
   "http://localhost:4321",
@@ -3057,8 +3059,8 @@ async function handleApi(request, env, ctx) {
           await sendMail(env, {
             to: notifyTo,
             subject: `[SolHub] 新托管工具：${name}`,
-            text: `${identity.login} 上传了托管工具「${name}」(${id})，访问 https://solhub.solyoung.top/tools/?id=${id}`,
-            html: `<p>${identity.login} 上传了托管工具「${name}」(<code>${id}</code>)。</p><p><a href="https://solhub.solyoung.top/tools/?id=${id}">打开托管页</a></p>`,
+            text: `${identity.login} 上传了托管工具「${name}」(${id})，访问 https://solhub.work/tools/?id=${id}`,
+            html: `<p>${identity.login} 上传了托管工具「${name}」(<code>${id}</code>)。</p><p><a href="https://solhub.work/tools/?id=${id}">打开托管页</a></p>`,
           });
         } catch { /* 通知失败不阻塞 */ }
       }

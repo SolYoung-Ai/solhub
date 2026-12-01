@@ -313,7 +313,7 @@ async function runTool(handleApi, env, ctx, request, name, args) {
   }
 
   if (name === "submit_product") {
-    if (!token) return toolText({ error: "此操作需要先登录 SolHub。请在 solhub.solyoung.top/mcp/ 页面复制会话令牌，并在 AI 客户端的 MCP 配置里设置 Authorization: Bearer <令牌>。" }, true);
+    if (!token) return toolText({ error: "此操作需要先登录 SolHub。请在 solhub.work/mcp/ 页面复制会话令牌，并在 AI 客户端的 MCP 配置里设置 Authorization: Bearer <令牌>。" }, true);
     if (!a.name || !a.websiteUrl) return toolText({ error: "缺少必填参数：name 和 websiteUrl" }, true);
     const r = await internalCall(handleApi, env, ctx, request, "/publish", "POST", {
       name: a.name,

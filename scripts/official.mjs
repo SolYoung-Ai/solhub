@@ -22,7 +22,7 @@ const AVATAR_SRC = path.resolve(process.cwd(), "scripts/official-avatar.png");
 export const DEFAULT_EMAIL = "solhub@solyoung.top";
 const OFFICIAL_NAME = "SolHub 官方";
 const OFFICIAL_BIO = "SolHub 官方账号 · 每一次产品更新都会在这里同步发布";
-const OFFICIAL_WEBSITE = "https://solhub.solyoung.top";
+const OFFICIAL_WEBSITE = "https://solhub.work";
 
 function loadConfig() {
   const cfg = {

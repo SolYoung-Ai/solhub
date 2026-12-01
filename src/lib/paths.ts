@@ -66,7 +66,7 @@ export function absoluteUrl(path: string, locale: Locale = "zh"): string {
   const site =
     (import.meta.env.ASTRO_SITE as string | undefined) ||
     (import.meta.env.SITE as string | undefined) ||
-    "https://solhub.solyoung.top";
+    "https://solhub.work";
   const base = baseUrl();
   const cleanPath = path.startsWith("/") ? path.slice(1) : path;
   const langPrefix = locale === "en" ? "en/" : "";
