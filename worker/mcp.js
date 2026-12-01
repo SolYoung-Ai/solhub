@@ -18,6 +18,21 @@
 
 const MCP_SESSION_HEADER = "mcp-session-id";
 
+/* 浏览器端 MCP 客户端（claude.ai / ChatGPT 网页）必须先过 CORS 预检。
+   MCP 授权靠 Bearer 令牌，不靠 Cookie，所以对来源放开是安全的；
+   这里不能复用 index.js 的 corsFor()（白名单站点域名），否则网页客户端连不上。 */
+function mcpCors(request) {
+  const origin = String(request.headers.get("Origin") || "");
+  return {
+    "Access-Control-Allow-Origin": origin || "*",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers":
+      "Content-Type, Authorization, X-Solhub-Session, Mcp-Session-Id, MCP-Protocol-Version, Last-Event-ID",
+    "Access-Control-Expose-Headers": "Mcp-Session-Id, MCP-Protocol-Version",
+    Vary: "Origin",
+  };
+}
+
 /** 工具定义：给模型看的说明书。inputSchema 用 JSON Schema draft-07 子集。 */
 const TOOLS = [
   {
@@ -141,12 +156,13 @@ function toolText(payload, isError) {
 }
 
 /* 不用 Response.json()：CloudBase 云函数的 Node 版本未必实现它 */
-function mcpJson(payload, status) {
+function mcpJson(payload, status, request) {
   return new Response(JSON.stringify(payload), {
     status: status || 200,
     headers: {
       "Content-Type": "application/json",
       [MCP_SESSION_HEADER]: `solhub-${Date.now().toString(36)}`,
+      ...(request ? mcpCors(request) : {}),
     },
   });
 }
@@ -298,7 +314,7 @@ async function runTool(handleApi, env, ctx, request, name, args) {
   }
 
   if (name === "submit_product") {
-    if (!token) return toolText({ error: "此操作需要先登录 SolHub。请在 AI 客户端的 MCP 配置里设置 Authorization: Bearer <会话令牌>（登录 solhub.solyoung.top 后可从账号页复制）。" }, true);
+    if (!token) return toolText({ error: "此操作需要先登录 SolHub。请在 solhub.solyoung.top/mcp/ 页面复制会话令牌，并在 AI 客户端的 MCP 配置里设置 Authorization: Bearer <令牌>。" }, true);
     if (!a.name || !a.websiteUrl) return toolText({ error: "缺少必填参数：name 和 websiteUrl" }, true);
     const r = await internalCall(handleApi, env, ctx, request, "/publish", "POST", {
       name: a.name,
@@ -343,25 +359,33 @@ async function runTool(handleApi, env, ctx, request, name, args) {
 /** MCP HTTP 入口。由 index.js 在 /mcp 路径上调用。 */
 async function handleMcp(request, env, ctx, handleApi) {
   const method = request.method;
+  const cors = mcpCors(request);
 
+  /* 浏览器客户端的预检请求，必须 204 + CORS 头 */
+  if (method === "OPTIONS") {
+    return new Response(null, { status: 204, headers: cors });
+  }
   if (method === "GET") {
+    /* Streamable HTTP 允许 GET 开 SSE 流；本端点为无状态请求/响应模式，
+       明确告知不支持，而不是给客户端一个没有 CORS 头的 405。 */
     return new Response("SolHub MCP endpoint. Use POST with JSON-RPC 2.0.", {
       status: 405,
-      headers: { "Content-Type": "text/plain; charset=utf-8", Allow: "POST" },
+      headers: { "Content-Type": "text/plain; charset=utf-8", Allow: "POST", ...cors },
     });
   }
   if (method !== "POST") {
-    return new Response("Method not allowed", { status: 405, headers: { Allow: "POST" } });
+    return new Response("Method not allowed", { status: 405, headers: { Allow: "POST", ...cors } });
   }
 
   let body;
   try {
     body = await request.json();
   } catch {
-    return mcpJson(rpcError(null, -32700, "Parse error: invalid JSON"), 400);
+    return mcpJson(rpcError(null, -32700, "Parse error: invalid JSON"), 400, request);
   }
 
-  const respond = (payload) => mcpJson(payload, 200);
+  const respond = (payload) => mcpJson(payload, 200, request);
+  const empty = () => new Response(null, { status: 202, headers: cors });
 
   /* 批量请求：逐条处理，notification 不产生响应条目 */
   if (Array.isArray(body)) {
@@ -370,12 +394,12 @@ async function handleMcp(request, env, ctx, handleApi) {
       const r = await handleOne(msg, request, env, ctx, handleApi);
       if (r) out.push(r);
     }
-    return out.length ? respond(out) : new Response(null, { status: 202 });
+    return out.length ? respond(out) : empty();
   }
 
   const result = await handleOne(body, request, env, ctx, handleApi);
   /* 纯通知（无 id）不用回包，按 MCP 规范返回 202 */
-  if (!result) return new Response(null, { status: 202 });
+  if (!result) return empty();
   return respond(result);
 }
 
