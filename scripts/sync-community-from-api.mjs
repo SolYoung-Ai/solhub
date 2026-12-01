@@ -14,7 +14,7 @@ import path from "node:path";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const target = path.join(root, "src/data/community.json");
-const api = (process.env.SOLHUB_API_BASE || "https://solyoung-d4gpp1f7s4e075f6d-1499756427.ap-shanghai.app.tcloudbase.com/api").replace(/\/$/, "");
+const api = (process.env.SOLHUB_API_BASE || "https://solhub-auth.solyoung.top").replace(/\/$/, "");
 
 /** 仓库里 community.json 的字段白名单：丢掉接口带出的空串与前端专用字段。 */
 const FIELDS = [

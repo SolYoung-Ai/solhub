@@ -1,7 +1,7 @@
 /**
  * 前端持有的会话令牌（Bearer transport）。
  *
- * 背景：认证 API 部署在 app.tcloudbase.com，站点是 solhub.solyoung.top，
+ * 背景：认证 API 部署在 solhub-auth.solyoung.top，站点是 solhub.solyoung.top，
  * 属于跨站。iOS Safari 的 ITP（防跨站跟踪）会直接拦截这个第三方 Cookie，
  * 导致 /me 这类带凭证的请求被浏览器掐掉（报「连不上认证服务」）。
  *
