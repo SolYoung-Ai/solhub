@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Check, Copy, ExternalLink, KeyRound, LogIn } from "lucide-react";
+import { Braces, Check, Copy, ExternalLink, KeyRound, LogIn } from "lucide-react";
 import { getAuthToken } from "@/lib/session";
 import { p } from "@/lib/paths";
 import type { Locale } from "@/i18n";
@@ -15,6 +15,8 @@ type Client = {
   name: string;
   badge: string;
   color: string;
+  logo?: string;
+  logoFull?: boolean;
   blocks: Block[];
   steps: string[];
   note?: string;
@@ -36,6 +38,7 @@ function clients(locale: Locale): Client[] {
       name: "Claude Code",
       badge: "CC",
       color: "#D97757",
+      logo: "/icons/mcp/claude.svg",
       blocks: [
         {
           label: zh ? "终端" : "Terminal",
@@ -53,6 +56,7 @@ function clients(locale: Locale): Client[] {
       name: "Codex",
       badge: "CX",
       color: "#10A37F",
+      logo: "/icons/mcp/openai.svg",
       blocks: [
         { label: zh ? "终端" : "Terminal", text: (u) => `codex mcp add solhub --url ${u}` },
         {
@@ -73,6 +77,7 @@ function clients(locale: Locale): Client[] {
       name: "Gemini CLI",
       badge: "G",
       color: "#4285F4",
+      logo: "/icons/mcp/gemini.svg",
       blocks: [
         {
           label: zh ? "终端" : "Terminal",
@@ -94,6 +99,7 @@ function clients(locale: Locale): Client[] {
       name: "VS Code",
       badge: "VS",
       color: "#007ACC",
+      logo: "/icons/mcp/vscode.svg",
       blocks: [
         {
           label: ".vscode/mcp.json",
@@ -115,6 +121,7 @@ function clients(locale: Locale): Client[] {
       name: "Cursor",
       badge: "CU",
       color: "#6C5CE7",
+      logo: "/icons/mcp/cursor.svg",
       blocks: [
         {
           label: "~/.cursor/mcp.json",
@@ -132,6 +139,7 @@ function clients(locale: Locale): Client[] {
       name: "Claude",
       badge: "✳",
       color: "#D97757",
+      logo: "/icons/mcp/claude.svg",
       blocks: [{ label: zh ? "服务器地址" : "Server URL", text: (u) => u }],
       steps: zh
         ? ["打开 Claude 的 Customize → Connectors → Add → Custom → Web。", "命名为 SolHub，粘贴上面的服务器地址并保存。"]
@@ -145,6 +153,7 @@ function clients(locale: Locale): Client[] {
       name: "ChatGPT",
       badge: "GPT",
       color: "#10A37F",
+      logo: "/icons/mcp/openai.svg",
       blocks: [{ label: zh ? "服务器地址" : "Server URL", text: (u) => u }],
       steps: zh
         ? ["ChatGPT 自定义 MCP 要求 OAuth 登录，而 SolHub 目前用会话令牌鉴权。", "写操作请用 Claude Code / Cursor / WorkBuddy；其他客户端可直接做只读查询。"]
@@ -157,6 +166,8 @@ function clients(locale: Locale): Client[] {
       name: "WorkBuddy",
       badge: "W",
       color: "#F59E0B",
+      logo: "/icons/mcp/workbuddy.svg",
+      logoFull: true,
       blocks: [
         {
           label: "mcp.json",
@@ -275,6 +286,27 @@ export default function McpConnect({ locale, endpoint }: Props) {
     }
   }
 
+  const ClientLogo = ({ c, large }: { c: Client; large?: boolean }) => {
+    const box = large ? "h-8 w-8 rounded-lg" : "h-9 w-9 rounded-xl";
+    if (!c.logo) {
+      return (
+        <span
+          className={`flex ${box} shrink-0 items-center justify-center bg-secondary text-muted-foreground`}
+        >
+          <Braces size={large ? 15 : 17} />
+        </span>
+      );
+    }
+    if (c.logoFull) {
+      return <img src={c.logo} alt="" aria-hidden className={`${box} shrink-0 object-contain`} />;
+    }
+    return (
+      <span className={`flex ${box} shrink-0 items-center justify-center bg-white`}>
+        <img src={c.logo} alt="" aria-hidden className="h-[62%] w-[62%] object-contain" />
+      </span>
+    );
+  };
+
   const CopyBtn = ({ text, id }: { text: string; id: string }) => (
     <button
       type="button"
@@ -357,12 +389,7 @@ export default function McpConnect({ locale, endpoint }: Props) {
                 selected === c.id ? "border-accent bg-card shadow-sm" : "border-border bg-card/60 hover:border-accent/40"
               }`}
             >
-              <span
-                className="flex h-9 w-9 items-center justify-center rounded-xl text-xs font-extrabold text-white"
-                style={{ backgroundColor: c.color }}
-              >
-                {c.badge}
-              </span>
+              <ClientLogo c={c} />
               <span className="text-xs font-semibold text-foreground">{c.name}</span>
               {c.unavailable && (
                 <span className="text-[10px] text-muted-foreground">{zh ? "暂不支持" : "Limited"}</span>
@@ -373,12 +400,7 @@ export default function McpConnect({ locale, endpoint }: Props) {
 
         <div className="glass-panel mt-5 rounded-2xl p-5 sm:p-6">
           <div className="flex items-center gap-2.5">
-            <span
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-xs font-extrabold text-white"
-              style={{ backgroundColor: client.color }}
-            >
-              {client.badge}
-            </span>
+            <ClientLogo c={client} large />
             <h3 className="text-base font-bold text-foreground">{client.name}</h3>
           </div>
 
