@@ -36,6 +36,14 @@ const TARGETS = [
  */
 const EXTRA = [
   {
+    /* MCP 协议层：core.cjs 通过 require("./mcp.cjs") 引入，两个函数目录都要有 */
+    src: path.join(ROOT, "worker", "mcp.js"),
+    dst: [
+      path.join(ROOT, "cloudbase", "functions", "solhub-auth", "mcp.cjs"),
+      path.join(ROOT, "cloudbase", "functions", "solhub-cron", "mcp.cjs"),
+    ],
+  },
+  {
     src: path.join(ROOT, "worker", "hot.js"),
     dst: path.join(ROOT, "cloudbase", "functions", "solhub-hot", "hot.cjs"),
   },

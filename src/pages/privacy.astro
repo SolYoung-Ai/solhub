@@ -15,8 +15,8 @@ const contact = "solyoungwork@gmail.com";
 const contactLink = `<a href="mailto:${contact}">${contact}</a>`;
 
 const metaDesc = en
-  ? `SolHub privacy: what we collect (email, display name, product submissions, event registrations, points), where it lives (Tencent CloudBase, Shanghai), what is public, and how to delete it. ${adsEnabled ? "Google AdSense slots on content pages, with consent control." : "No ads, no tracking"}, tools run locally.`
-  : `SolHub 隐私说明：我们收集什么（邮箱、显示名、产品提交、活动报名、积分）、数据存在哪里（腾讯云 CloudBase 上海）、哪些内容公开可见、以及如何删除。${adsEnabled ? "内容页有 Google AdSense 广告位，可关闭个性化。" : "没有广告，没有跟踪"}，工具本地运行。`;
+  ? `SolHub privacy: what we collect (email, display name, product submissions, event registrations, points), where it lives (Cloudflare KV, global edge), what is public, and how to delete it. ${adsEnabled ? "Google AdSense slots on content pages, with consent control." : "No ads, no tracking"}, tools run locally.`
+  : `SolHub 隐私说明：我们收集什么（邮箱、显示名、产品提交、活动报名、积分）、数据存在哪里（Cloudflare KV 全球边缘节点）、哪些内容公开可见、以及如何删除。${adsEnabled ? "内容页有 Google AdSense 广告位，可关闭个性化。" : "没有广告，没有跟踪"}，工具本地运行。`;
 
 const copy = en
   ? {
@@ -113,11 +113,11 @@ const copy = en
       },
       where: {
         title: "Where data lives",
-        intro: "Five providers. Your account data is stored inside mainland China (Tencent CloudBase, Shanghai); the site files and the email provider sit outside or handle only what a verification code needs.",
+        intro: "Five providers. Your account data is stored in Cloudflare KV across its global edge network; the site files and the email provider handle only what a verification code needs.",
         items: [
           {
             k: "Accounts, profiles, events, registrations, wallet, sponsored slots",
-            v: "Tencent CloudBase PostgreSQL (Shanghai region), read and written through the API host solyoung-d4gpp1f7s4e075f6d-1499756427.ap-shanghai.app.tcloudbase.com.",
+            v: "Cloudflare Workers KV, read and written through the API host solhub-auth.solyoung.top.",
           },
           {
             k: "Product submissions",
@@ -143,7 +143,7 @@ const copy = en
         items: [
           {
             k: "solhub_session",
-            v: "Cookie, 30 days. Your login session. HttpOnly, so page scripts cannot read it. It is set by the API host (CloudBase) rather than the page host, with SameSite=None so the browser still sends it with cross-site requests.",
+            v: "Cookie, 30 days. Your login session. HttpOnly, so page scripts cannot read it. It is set by the API host (solhub-auth.solyoung.top) rather than the page host, with SameSite=None so the browser still sends it with cross-site requests.",
           },
           {
             k: "solhub:theme / solhub:lang / solhub:viewport",
@@ -345,11 +345,11 @@ const copy = en
       },
       where: {
         title: "数据存在哪里",
-        intro: "五家服务商。账号数据存储在中国大陆境内（腾讯云 CloudBase，上海地域）；站点文件托管在境外，邮件服务商只接触投递验证码所必需的内容。",
+        intro: "五家服务商。账号数据存储在 Cloudflare KV 全球边缘节点；站点文件与邮件服务商只接触投递验证码所必需的内容。",
         items: [
           {
             k: "账号、资料、活动、报名、积分钱包、赞助位",
-            v: "腾讯云 CloudBase PostgreSQL（上海地域），通过接口域名 solyoung-d4gpp1f7s4e075f6d-1499756427.ap-shanghai.app.tcloudbase.com 读写。",
+            v: "Cloudflare Workers KV，通过接口域名 solhub-auth.solyoung.top 读写。",
           },
           {
             k: "产品提交",
@@ -375,7 +375,7 @@ const copy = en
         items: [
           {
             k: "solhub_session",
-            v: "Cookie，30 天。登录态。HttpOnly，页面脚本读不到。它由接口域名（CloudBase）设置而非页面域名，带 SameSite=None 以便浏览器在跨站请求时仍会带上它。",
+            v: "Cookie，30 天。登录态。HttpOnly，页面脚本读不到。它由接口域名（solhub-auth.solyoung.top）设置而非页面域名，带 SameSite=None 以便浏览器在跨站请求时仍会带上它。",
           },
           {
             k: "solhub:theme / solhub:lang / solhub:viewport",
