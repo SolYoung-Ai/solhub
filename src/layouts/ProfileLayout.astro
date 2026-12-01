@@ -85,12 +85,9 @@ const orgJsonLd = {
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600&display=swap"
-      rel="stylesheet"
-    />
+    {/* 字体：与 BaseLayout 一致，Archivo 自托管 + 中文系统字体。
+        不要改回 fonts.googleapis.com：国内不可达，会阻塞首屏。 */}
+    <link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
 
     <!-- 首屏前恢复 主题 / 语言 / 视口 偏好 -->
     <script is:inline>

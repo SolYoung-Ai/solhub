@@ -3,6 +3,29 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ============================================================
+   字体：Archivo 自托管（拉丁子集，变量字体 500–800，34KB）
+   ------------------------------------------------------------
+   2026-12-02 之前这里靠 fonts.googleapis.com 拉 Archivo + Noto Sans SC。
+   问题是 fonts.googleapis.com 在**中国大陆不可达**，而它是 render-blocking
+   的样式表 —— 国内访客每个页面都要等到请求超时才出首屏，这正是宣传期
+   最不能有的体验。现在：
+     · Archivo 换成自托管的 latin 子集（中文本来也用不到它）；
+     · 中文改用系统字体（PingFang SC / 微软雅黑 / 思源黑体），零请求；
+     · 不再引用任何 Google 域名，国内直连也能秒开首屏。
+   ============================================================ */
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 500 800;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url("/fonts/archivo-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6,
+    U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122,
+    U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ============================================================
    SolHub Design Tokens — 纯白 + 一个橙
    底色是纸白（#ffffff），不是暖白（#fbfaf9）。
    灰阶全部走中性 zinc（不带黄/红），阴影也是中性黑 —— 页面读起来是
@@ -34,12 +57,15 @@
   --color-ring: #d96a24;
   --color-ink: #101013;
 
-  --font-sans: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC",
-    "Microsoft YaHei", "Helvetica Neue", Arial, "Apple Color Emoji",
-    "Segoe UI Emoji", sans-serif;
-  --font-display: "Archivo", "Noto Sans SC", -apple-system, BlinkMacSystemFont,
-    "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
-  --font-serif: "Noto Serif SC", Georgia, "Songti SC", "SimSun", serif;
+  /* 中文优先用系统字体：PingFang SC（macOS/iOS）、微软雅黑（Windows）、
+     思源黑体（Android/Linux）。不再依赖联网字体，首屏不阻塞。 */
+  --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC",
+    "Microsoft YaHei", "Noto Sans SC", "Hiragino Sans GB", "Helvetica Neue",
+    Arial, "Apple Color Emoji", "Segoe UI Emoji", sans-serif;
+  /* 拉丁标题走自托管 Archivo，中文落到系统黑体 */
+  --font-display: "Archivo", -apple-system, BlinkMacSystemFont, "PingFang SC",
+    "Microsoft YaHei", "Noto Sans SC", "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "Songti SC", Georgia, "Noto Serif SC", "SimSun", serif;
   --font-mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas,
     "Liberation Mono", monospace;
 
