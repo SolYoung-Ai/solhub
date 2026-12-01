@@ -71,6 +71,26 @@
 </style>
 </head>
 <body>
+<script>
+/* 沙箱（不透明 origin）里 navigator.clipboard 存在，但 writeText 必被拒；
+   所以复制统一走 execCommand，并按真实结果反馈，避免假的"已复制"。 */
+window.__solhubCopy = function (text) {
+  var ta = document.createElement("textarea");
+  ta.value = String(text == null ? "" : text);
+  ta.setAttribute("readonly", "");
+  ta.style.cssText = "position:fixed;top:-1000px;left:0;width:1px;height:1px;opacity:0;font-size:16px;-webkit-user-select:text;user-select:text";
+  document.body.appendChild(ta);
+  var ok = false;
+  try {
+    ta.select();
+    ta.setSelectionRange(0, ta.value.length);
+    ok = document.execCommand("copy");
+  } catch (e) { ok = false; }
+  document.body.removeChild(ta);
+  return !!ok;
+};
+</script>
+
 <div class="wrap">
   <header>
     <div class="mark" aria-hidden="true">
@@ -323,15 +343,11 @@
       btn.textContent = "已复制";
       setTimeout(function () { btn.textContent = "复制"; }, 1400);
     };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, done);
+    if (window.__solhubCopy(text)) done();
     else {
-      var ta = document.createElement("textarea");
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      ta.remove();
-      done();
+      btn.textContent = "请手动复制";
+      setTimeout(function () { btn.textContent = "复制"; }, 1600);
+      try { window.getSelection().selectAllChildren(resultEl); } catch (e) {}
     }
   });
 

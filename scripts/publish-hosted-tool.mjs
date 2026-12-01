@@ -38,6 +38,19 @@ async function inlineScripts(html) {
   return html;
 }
 
+/* 兜底校验：托管工具是单文件，/hosted/<id> 下没有同源目录，
+   任何相对路径的 src/href 都会 404（曾因 vendor 脚本外链导致二维码工具静默失效）。 */
+function assertSelfContained(id, html) {
+  /* 先剔掉 <script> 与注释：里面拼字符串的 href='...' 不是真实外链 */
+  const markup = html
+    .replace(/<script[\s\S]*?<\/script>/gi, "")
+    .replace(/<!--[\s\S]*?-->/g, "");
+  const bad = [...markup.matchAll(/(?:src|href)="([^"]+)"/g)]
+    .map((m) => m[1])
+    .filter((u) => !/^(?:data:|https?:|#|mailto:|javascript:|\/\/)/i.test(u));
+  if (bad.length) throw new Error(`${id} 含相对外链，会在线上 404：${[...new Set(bad)].slice(0, 3).join(", ")}`);
+}
+
 async function dataUri(file) {
   const buf = await readFile(path.join(DIR, file));
   const type = file.endsWith(".svg") ? "image/svg+xml" : "image/png";
@@ -53,6 +66,7 @@ if (list.length === 0) {
 
 for (const tool of list) {
   const html = await inlineScripts(await readFile(path.join(DIR, tool.file), "utf8"));
+  assertSelfContained(tool.id, html);
   const logo = await dataUri(tool.logo);
   const kb = (Buffer.byteLength(html) / 1024).toFixed(1);
   console.log(`· ${tool.id}  ${tool.name}  ${kb} KB  logo ${(logo.length / 1024).toFixed(1)} KB`);
