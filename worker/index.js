@@ -2343,6 +2343,24 @@ async function runHotCollect(env) {
  * 所以 AI 调用与网页/小程序共用同一套校验、限流和写入逻辑。
  */
 async function handleApi(request, env, ctx) {
+    /* 兜底：任何未捕获异常都转成 JSON。
+       免费版 KV 只有 1000 写/天，额度打满时写操作会抛错——不兜住的话前端
+       拿到的是 Cloudflare 默认 500 页，既看不出原因也没法重试提示。 */
+    try {
+      return await handleApiInner(request, env, ctx);
+    } catch (err) {
+      const msg = String((err && err.message) || err);
+      console.error("[api] unhandled:", msg);
+      const quota = /kv put|exceeded|429|too many|write limit|quota/i.test(msg);
+      return json(request, {
+        ok: false,
+        error: quota ? "服务端存储写入额度已用尽，请稍后重试" : "服务端异常，请稍后重试",
+        code: quota ? "storage_write_limit" : "internal",
+      }, quota ? 503 : 500);
+    }
+}
+
+async function handleApiInner(request, env, ctx) {
     const url = new URL(request.url);
     /** 列表接口里把头像换成可缓存的短链接时用的 API 基址 */
     const imgBase = apiBaseOf(request, env);
@@ -4069,7 +4087,13 @@ async function handleApi(request, env, ctx) {
         entries.sort((a, b) => b[1] - a[1]);
         top = Object.fromEntries(entries.slice(0, CLICKS_MAX));
       }
-      await kvPutJSON(env, CLICKS_KEY, { c: top, d: dedupe });
+      /* 点击是纯统计，写失败（额度打满 / 同键 1 写每秒被限流）不能连累接口返回错误 */
+      try {
+        await kvPutJSON(env, CLICKS_KEY, { c: top, d: dedupe });
+      } catch (err) {
+        console.error("[click] 写入失败:", err && err.message ? err.message : err);
+        return json(request, { ok: true, counted: false, count: Number(counts[slug]) || 0 });
+      }
       return json(request, { ok: true, counted: true, count: top[slug] });
     }
 
