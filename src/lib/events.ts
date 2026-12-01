@@ -32,6 +32,8 @@ export interface EventCard {
   ownerType: "official" | "user";
   ownerHandle: string;
   ownerName: string;
+  /** 活动地点，列表接口也返回；线上/线下均可为空 */
+  location?: string;
   startAt: string;
   endAt: string;
   signupDeadline: string;

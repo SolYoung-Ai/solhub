@@ -16,8 +16,7 @@ workers_dev = true
 ADMIN_EMAILS = "solyoungwork@gmail.com"
 
 # 定时任务：每 30 分钟抓一轮热点 + 每日推荐配额内挑社区产品。
-# 2026-11-27 起后端整体回到 Worker：热点抓取与备份都跑在这里，
-# CloudBase 只作为回滚备份保留。
+# 2026-12-01 起后端全量在 Worker，热点抓取与备份都跑在这里。
 [triggers]
 crons = ["*/30 * * * *"]
 
