@@ -22,18 +22,19 @@ npm-debug.log*
 # wrangler local state
 worker/.wrangler/
 
-# CloudBase 云函数：由 scripts/sync-cloudbase-fn.mjs 从 worker/index.js 生成
-cloudbase/functions/*/core.cjs
-cloudbase/functions/*/hot.cjs
-cloudbase/functions/*/translate.cjs
-cloudbase/functions/*/t2s.cjs
-cloudbase/functions/*/hot-search.cjs
-cloudbase/functions/*/mcp.cjs
-cloudbase/functions/*/skills-hot.cjs
+# 历史 CloudBase 资料：2026-12-01 已全量迁回 Cloudflare Worker，
+# 本机保留作留档，不再纳入版本库
+cloudbase/
 
 # Skill 抓取脚本的 GitHub 仓库树缓存（7 天，可随时重跑生成）
 scripts/.cache/
 
-# 云函数部署配置（含 service_role 密钥，只留本机）
-cloudbase/functions/cloudbaserc.json
+# 一次性迁移脚本（CB ↔ CF，已跑完，只留本机）
+scripts/sync-cloudbase-fn.mjs
+scripts/export-kv-to-cf.mjs
+scripts/migrate-kv-to-pg.mjs
+scripts/migrate-kv-to-nosql.mjs
+scripts/mock-cloudbase-nosql.cjs
+scripts/check-kv-driver.mjs
+
 worker/kv-bulk.json

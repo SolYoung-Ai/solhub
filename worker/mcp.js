@@ -8,8 +8,7 @@
  *   2. 鉴权透传 —— MCP 客户端（Claude/ChatGPT/Cursor）用 Authorization: Bearer <token>
  *      携带 SolHub 会话令牌；这里转成 X-Solhub-Session 交给现有路由，写操作自然复用
  *      getIdentity() 的校验。没有令牌时读工具照常可用，写工具返回明确提示。
- *   3. 无状态 —— 不依赖 Mcp-Session-Id，每次 POST 独立；Cloudflare Worker 与
- *      CloudBase 云函数都能直接跑（后者通过 sync-cloudbase-fn.mjs 生成 mcp.cjs）。
+ *   3. 无状态 —— 不依赖 Mcp-Session-Id，每次 POST 独立，部署在 Cloudflare Worker 上。
  *
  * MCP 协议版本：2025-03-26（Streamable HTTP）
  * 端点：POST /mcp（initialize / tools/list / tools/call / ping / notifications/*）
@@ -155,7 +154,7 @@ function toolText(payload, isError) {
   return out;
 }
 
-/* 不用 Response.json()：CloudBase 云函数的 Node 版本未必实现它 */
+/* 不用 Response.json()：显式构造 Response，便于统一附带 CORS 头 */
 function mcpJson(payload, status, request) {
   return new Response(JSON.stringify(payload), {
     status: status || 200,

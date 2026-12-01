@@ -106,9 +106,8 @@ function apiBaseOf(request, env) {
   if (override) return override;
   try {
     const u = new URL(request.url);
-    /* CloudBase 网关把函数挂在 /api 前缀下；Cloudflare Worker 直接挂根路径。
-       头像 /hosted logo 的短链接必须跟实际路由一致，否则前端 <img> 全 404。 */
-    if (/tcloudbase\.com$/i.test(u.hostname)) return `${u.origin}/api`;
+    /* Worker 挂在根路径（没有 /api 前缀）。头像 / hosted logo 的短链接必须
+       跟实际路由一致，否则前端 <img> 全 404。 */
     return u.origin;
   } catch { return ""; }
 }
@@ -602,10 +601,9 @@ async function kvPutJSON(env, key, val) {
 const RL_PREFIX = "https://rl.solhub.internal/";
 
 /** 取客户端 IP。
- *  Cloudflare 部署时由 CF-Connecting-IP 给出；CloudBase 走 HTTP 网关，
- *  只能读 X-Forwarded-For —— 这里取**最右一跳**：最左边是客户端自己填的，
- *  攻击者随手就能伪造成任意值，拿它当限流键等于没有限流。
- *  （网关会把自己看到的对端地址追加在末尾，最右一跳才是它真实看到的地址。） */
+ *  Cloudflare 部署时由 CF-Connecting-IP 给出，优先使用。
+ *  兜底读 X-Forwarded-For 时取**最右一跳**：最左边是客户端自己填的，
+ *  攻击者随手就能伪造成任意值，拿它当限流键等于没有限流。 */
 function clientIp(request) {
   const cf = request.headers.get("CF-Connecting-IP") || "";
   if (cf.trim()) return cf.trim().slice(0, 64);
@@ -1201,6 +1199,7 @@ function eventIndexEntry(e) {
     ownerType: e.ownerType,
     ownerHandle: e.ownerHandle,
     ownerName: e.ownerName,
+    location: e.location || "",
     startAt: e.startAt,
     endAt: e.endAt,
     signupDeadline: e.signupDeadline,
@@ -4026,8 +4025,7 @@ async function handleApi(request, env, ctx) {
 
     /* ---------- 点击量：产品页「按点击量排名」的唯一数据源 ----------
        只记「打开官网 / 全屏使用」这类真实意向点击，不记列表曝光。
-       去重与计数写在同一个键里（一次写，不用 Cache API —— 那套在 CloudBase
-       上没有 caches 对象，等于不生效）：d 里放「目标 + IP 摘要」的最近点击时间，
+       去重与计数写在同一个键里（一次写，不依赖进程内 Cache）：d 里放「目标 + IP 摘要」的最近点击时间，
        10 分钟内重复点击直接返回 counted:false。IP 不落库，只存摘要。 */
     if (url.pathname === "/stats/clicks" && request.method === "GET") {
       if (!env.PROFILES) return json(request, { clicks: {} });
@@ -4049,8 +4047,7 @@ async function handleApi(request, env, ctx) {
       const seen = rec && rec.d && typeof rec.d === "object" ? { ...rec.d } : {};
 
       /* 去重键优先用前端生成的访客标识（localStorage 里的随机 id）：
-         走 CloudBase 网关时 X-Forwarded-For 最右一跳是网关自己，按 IP 去重
-         会把不同访客算成同一个、也可能把同一访客算成两个，两者都不对。 */
+         X-Forwarded-For 可能经过多层代理，按 IP 去重会把不同访客算成同一个。 */
       const visitor = String((body && body.vid) || "").trim().slice(0, 64);
       const stamp = `${slug}:${shortHash(visitor || clientIp(request))}`;
       if (seen[stamp] && now - Number(seen[stamp]) < CLICK_DEDUPE_MS) {
