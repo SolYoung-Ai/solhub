@@ -36,7 +36,7 @@ for (const c of productCategories) {
 const copy = {
   crumb: en ? "Products" : "产品",
   missing: en ? "This tool doesn't exist or has been removed." : "工具不存在或已被删除。",
-  invalid: en ? "Invalid tool link." : "工具链接无效。",
+  invalid: en ? "Opening the toolbox…" : "正在打开在线工具列表…",
   loadFail: en ? "Failed to load. Please retry." : "加载失败，请稍后重试。",
   aboutTitle: en ? "About this tool" : "关于这个工具",
   aboutFallback: en
@@ -293,7 +293,7 @@ const copy = {
 
 </BaseLayout>
 
-<script type="application/json" id="tool-labels" set:html={JSON.stringify({ catNames, copy })}></script>
+<script type="application/json" id="tool-labels" set:html={JSON.stringify({ catNames, copy, toolListUrl: p("/launches/?kind=tool", locale) })}></script>
 <script is:inline>
   /* 返回按钮：来路是本域（产品列表 / 主页）就退一步，保留用户的筛选与滚动位置；
      直接打开链接（外部来源、无 referrer）则退回产品列表。 */
@@ -339,7 +339,13 @@ const copy = {
     }
 
     if (!/^[a-z0-9]{4,16}$/.test(id)) {
-      fail(copy.invalid);
+      /* 没带 id 说明是「工具箱入口」而不是某个具体工具（/join/ 就链到这）。
+         直接落到产品列表的「工具」筛选，别把用户留在一个报错页上。 */
+      var listUrl = labels.toolListUrl || "/launches/?kind=tool";
+      loading.classList.add("hidden");
+      missing.classList.remove("hidden");
+      el("tool-missing-text").textContent = copy.invalid;
+      location.replace(listUrl);
       return;
     }
 
