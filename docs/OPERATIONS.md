@@ -76,7 +76,7 @@ DNS 0.003s、TCP 0.25s、TLS 0.58s 都正常，**卡在 TTFB 3.8~13.2 秒**，�
   **注意**：如果函数和网关同时发 ACAO，响应头会变成 `<origin>,*`，浏览器直接拒绝 ——
   表现是「服务挂了」，不是「CORS 配错了」。
 - **会话 Cookie 现在是跨站 Cookie**：Cookie 由接口域名（`app.tcloudbase.com`）设置，
-  页面在 `solhub.solyoung.top`，两者不同站。Cookie 已带 `SameSite=None; Secure`，浏览器会带上；
+  页面在 `solhub.work`，两者不同站。Cookie 已带 `SameSite=None; Secure`，浏览器会带上；
   但如果浏览器/插件开了「拦截三方 Cookie」，登录态会丢失 —— 遇到这种反馈先查这里。
 - **限流计数在进程内**：云函数实例被回收后计数会清零。限流本就是粗粒度防线，
   邮件发码的硬防线仍在阿里云控制台的「日发送量上限」。
