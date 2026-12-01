@@ -10,7 +10,7 @@
  * 桌面端保留左侧站点导航 + 顶部 44px 窄栏（返回详情 / 工具名），因为桌面有鼠标、
  * 不存在「退不出去」的问题，留导航反而更好用。
  *
- * 为什么还要 fetch 再写 srcdoc：CloudBase 网关对 text/html 强制
+ * 为什么还要 fetch 再写 srcdoc：部分网关对 text/html 强制
  * content-disposition: attachment，iframe 直接导航会变成下载文件。
  */
 import BaseLayout from "@/layouts/BaseLayout.astro";

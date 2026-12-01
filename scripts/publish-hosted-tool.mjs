@@ -19,7 +19,7 @@ import path from "node:path";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DIR = path.join(ROOT, "hosted-tools");
-const API = process.env.SOLHUB_API || "https://solyoung-d4gpp1f7s4e075f6d-1499756427.ap-shanghai.app.tcloudbase.com/api";
+const API = process.env.SOLHUB_API || "https://solhub-auth.solyoung.top";
 const KEY = process.env.SOLHUB_ADMIN_KEY || "";
 
 const args = process.argv.slice(2);

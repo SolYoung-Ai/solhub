@@ -349,7 +349,7 @@ const copy = {
     var metaUrl = base + "/hosted/meta/" + id;
     var htmlUrl = base + "/hosted/" + id;
 
-    /* 工具本体：进页面就自动拉一次。CloudBase 网关对 text/html 强制
+    /* 工具本体：进页面就自动拉一次。接口网关对 text/html 强制
        content-disposition: attachment，iframe 导航会变下载，所以 fetch 取文本塞 srcdoc。 */
     function loadTool() {
       if (loaded) return;

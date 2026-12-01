@@ -81,22 +81,14 @@ npm test             # vitest 单元测试（工具纯逻辑）
 若部署到自定义域名根路径，把工作流中 `Compute base path` 一节的输出改为 `base=/`，
 并在仓库根目录添加 `CNAME` 文件（内容为你的域名）。
 
-### 4. 社区提交后端（CloudBase，已接入）
+### 4. 后端与数据存储
 
-SolHub 的社区提交使用 **腾讯云 CloudBase（PostgreSQL）** 作为数据后端，配置见 `.env`：
+2026-12-01 起全站后端统一在 **Cloudflare Worker**（`https://solhub-auth.solyoung.top`），
+路由挂在根路径，不带 `/api` 前缀；登录、提交、热点、创作者等接口同域。
+数据存在 Cloudflare Workers KV（绑定 `PROFILES`）。**不再依赖 CloudBase**。
 
-| 环境变量 | 说明 |
-| --- | --- |
-| `PUBLIC_CLOUDBASE_ENV_ID` | CloudBase 环境 ID（如 `solyoung-d4gpp1f7s4e075f6d`） |
-| `PUBLIC_CLOUDBASE_PUBLISHABLE_KEY` | CloudBase Publishable Key（anon 公开身份，可暴露给浏览器；**严禁放置 API Key / SecretKey**） |
-
-数据边界（RLS 在数据库层强制，前端无法绕过）：
-
-- `submissions` 表：任何人可 `INSERT`（状态由数据库默认并强制为 `approved`）与 `SELECT approved` 行 —— **提交即自动公开**。
-- 托管工具 HTML 存 `solhub-tools` 存储桶（仅 text/html，≤1MB），前端以签名 URL + **沙箱 iframe** 加载。
-- 隐藏 / 拒绝 / 清理违规内容需通过管理端（CloudBase 控制台或 API Key）执行。
-
-后端结构定义在 `cloudbase/migrations/`，可直接用 `tcb db pg migration` 复现。
+自定义基址用 `PUBLIC_SOLHUB_API` 覆盖（构建期注入），热点可用 `PUBLIC_SOLHUB_HOT_API` 单独指定。
+社区目录的运行时真源是云端 KV，构建期由 `scripts/sync-community-from-api.mjs` 同步到仓库。
 
 ### 5. 备用提交通道（可选）
 
@@ -105,7 +97,7 @@ SolHub 的社区提交使用 **腾讯云 CloudBase（PostgreSQL）** 作为数�
 | `PUBLIC_SOLHUB_ISSUE_REPO` | 例如 `SolYoung-Ai/solhub`。配置后提交页生成 GitHub Issue 预填链接，由用户自行点击提交 |
 | `PUBLIC_SOLHUB_SUBMIT_ENDPOINT` | 远程提交接口 URL（需服务端实现并允许 CORS） |
 
-CloudBase 不可用或未配置时，提交内容保存为**本地草稿**（仅当前浏览器）并提供 JSON 导出——页面会明确说明，
+接口不可用时，提交内容保存为**本地草稿**（仅当前浏览器）并提供 JSON 导出——页面会明确说明，
 不会伪装成全站公开数据。**严禁把任何密钥写入前端代码或公开仓库。**
 
 ## 数据维护

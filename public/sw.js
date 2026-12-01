@@ -64,7 +64,7 @@ self.addEventListener("message", (event) => {
 
 /** 接口请求一律不缓存：登录、会话、验证码必须实时 */
 function isApiRequest(url) {
-  return url.pathname.startsWith("/api/") || /tcloudbase\.com$/.test(url.hostname);
+  return url.pathname.startsWith("/api/") || url.hostname === "solhub-auth.solyoung.top";
 }
 
 /** 带哈希或快照版本号的资源，内容不会变，可以永不回源校验 */
