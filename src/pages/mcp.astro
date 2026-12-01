@@ -38,6 +38,60 @@ const tools = en
       { name: "submit_product", desc: "提交产品到社区目录，自动检测官网可访问性并防重复收录。", auth: "需登录" },
       { name: "create_event", desc: "创建活动草稿（免费），或提交审核（消耗积分）。", auth: "需登录" },
     ];
+
+const faqs = en
+  ? [
+      {
+        q: "What is the SolHub MCP server?",
+        a: "It connects AI tools like Claude, ChatGPT and Cursor to SolHub through the Model Context Protocol. Your assistant can search the product catalog, read the hot feed, browse creators and events, and — once you sign in — submit products or draft events.",
+      },
+      {
+        q: "Can my assistant submit or change things for me?",
+        a: "Yes, after sign-in. Write tools run through exactly the same code path as the website, with the same validation, rate limits and points rules. Your assistant acts as you and only within your permissions.",
+      },
+      {
+        q: "Do I need an API key?",
+        a: "No. There is no separate key to apply for. Sign in on SolHub and the install commands on this page automatically include your session token. Read-only tools need no token at all.",
+      },
+      {
+        q: "Which AI tools work with it?",
+        a: "Any tool that supports remote MCP over Streamable HTTP: Claude Code, Codex, Gemini CLI, VS Code, Cursor, Claude, WorkBuddy and others. ChatGPT's custom MCP currently requires OAuth, which we do not support yet — use one of the clients above for write operations.",
+      },
+      {
+        q: "What data can my assistant see?",
+        a: "Public catalog entries (name, summary, category, tags, URL), public creator profiles with product counts and verification status, public events, and the Chinese-language hot feed. Private fields such as email addresses are never returned by the MCP tools.",
+      },
+      {
+        q: "How do I disconnect?",
+        a: "Remove the SolHub server from your AI tool's settings. To revoke access everywhere, sign out of SolHub or change your password — that invalidates the session token immediately.",
+      },
+    ]
+  : [
+      {
+        q: "SolHub MCP 服务器是什么？",
+        a: "它通过模型上下文协议（MCP）把 Claude、ChatGPT、Cursor 等 AI 工具接到 SolHub。助手可以搜产品库、读热点、看创作者和活动；登录后还能代你提交产品、发起活动。",
+      },
+      {
+        q: "我的助手能替我发布或修改内容吗？",
+        a: "登录后可以。写工具和网站共用完全相同的代码路径，校验、限流、积分规则一致。AI 只能以你的身份、在你的权限范围内操作。",
+      },
+      {
+        q: "需要 API 密钥吗？",
+        a: "不需要，也没有单独的 Key 可申请。在 SolHub 登录一次，本页的安装命令就会自动带上你的会话令牌。只读工具连令牌都不用。",
+      },
+      {
+        q: "支持哪些 AI 工具？",
+        a: "任何支持 Streamable HTTP 远程 MCP 的工具都行：Claude Code、Codex、Gemini CLI、VS Code、Cursor、Claude、WorkBuddy 等。ChatGPT 自定义 MCP 目前要求 OAuth，我们尚未支持——写操作请用上面列出的客户端。",
+      },
+      {
+        q: "助手能看到哪些数据？",
+        a: "公开的产品信息（名称、简介、分类、标签、网址）、带作品数与认证状态的创作者名录、公开活动，以及中文热点。邮箱等隐私字段不会通过 MCP 工具返回。",
+      },
+      {
+        q: "怎么断开连接？",
+        a: "在 AI 工具的设置里删除 SolHub 服务器即可。要一次性撤销所有授权，退出 SolHub 登录或修改密码——会话令牌会立即失效。",
+      },
+    ];
 ---
 
 <BaseLayout
@@ -46,42 +100,70 @@ const tools = en
   route="/mcp/"
   locale={locale}
 >
-  <section class="border-b border-border bg-secondary/30 py-8 sm:py-10">
-    <div class="container-page">
-      <p class="mb-3 font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-accent">
+  {/* ---------- Hero ---------- */}
+  <section class="border-b border-border bg-secondary/25 py-14 sm:py-20">
+    <div class="container-page mx-auto max-w-4xl text-center">
+      <p class="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-accent">
         Model Context Protocol
       </p>
-      <h1 class="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
-        {en ? "Let AI use SolHub directly" : "让 AI 直接使用 SolHub"}
+      <h1 class="mt-4 font-display text-3xl font-extrabold tracking-tight text-foreground sm:text-[44px] sm:leading-[1.15]">
+        {en ? "Official SolHub MCP Server" : "SolHub 官方 MCP 服务器"}
       </h1>
-      <p class="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-        {en
-          ? "One URL, no API key. Connect Claude, ChatGPT, Cursor or WorkBuddy to SolHub's product catalog, hot feed, creator directory and events — and let AI submit products or start events on your behalf."
-          : "一个地址，无需申请 API Key。把 Claude、ChatGPT、Cursor 或 WorkBuddy 接到 SolHub 的产品库、热点、创作者与活动；登录后还能让 AI 代你提交产品、发起活动。"}
+      <p class="mt-3 text-base font-medium text-muted-foreground">
+        {en ? "Launch and discover from your AI tools" : "让你的 AI 工具，直接探索 SolHub"}
       </p>
-      <div class="mt-5 flex flex-wrap gap-2">
-        <span class="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] text-muted-foreground">
-          {en ? "Streamable HTTP" : "Streamable HTTP"}
-        </span>
-        <span class="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] text-muted-foreground">
-          {en ? "6 tools" : "6 个工具"}
-        </span>
-        <span class="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] text-muted-foreground">
-          {en ? "Read tools need no login" : "只读工具无需登录"}
-        </span>
+      <p class="mx-auto mt-5 max-w-2xl text-sm leading-7 text-muted-foreground">
+        {en
+          ? "Connect Claude, ChatGPT, Codex, Cursor, VS Code and other AI tools to SolHub. Research products, track the hot feed, browse creators, and submit your own work — from the assistants you already use."
+          : "把 Claude、ChatGPT、Codex、Cursor、VS Code 等 AI 工具接到 SolHub。用你已经在用的助手查产品、追热点、看创作者，也能提交自己的作品。"}
+      </p>
+
+      <div class="mx-auto mt-9 flex max-w-2xl flex-col gap-2 sm:flex-row">
+        <code class="min-w-0 flex-1 truncate rounded-xl border border-border bg-card px-4 py-3 text-left font-mono text-xs text-foreground shadow-sm">
+          {endpoint}
+        </code>
+        <div class="flex gap-2">
+          <button
+            id="mcp-copy-url"
+            type="button"
+            class="seg-thumb inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-border px-4 text-xs font-semibold text-foreground transition hover:opacity-80 sm:flex-none"
+          >
+            {en ? "Copy URL" : "复制地址"}
+          </button>
+          <a href="#install" class="btn btn-outline !h-auto rounded-xl px-4 py-3 text-xs font-semibold">
+            {en ? "Install guide" : "安装指南"}
+          </a>
+        </div>
+      </div>
+
+      <p class="mt-4 text-[11px] text-muted-foreground">
+        Streamable HTTP · {en ? "Sign in with SolHub" : "用 SolHub 账号登录"} · {en ? "No API key" : "无需 API 密钥"}
+      </p>
+
+      <div class="mt-8 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
+        <span>{en ? "Works with" : "已适配"}</span>
+        <span class="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-foreground/80">Claude</span>
+        <span class="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-foreground/80">Cursor</span>
+        <span class="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-foreground/80">WorkBuddy</span>
+        <span class="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-foreground/80">VS Code</span>
       </div>
     </div>
   </section>
 
-  <section class="container-page py-8 sm:py-10">
+  {/* ---------- 交互区：示例 + 安装 + 令牌 ---------- */}
+  <section class="container-page py-14 sm:py-16">
     <McpConnect locale={locale} endpoint={endpoint} client:load />
   </section>
 
-  <section class="container-page pb-12 sm:pb-16">
-    <h2 class="mb-4 text-lg font-bold text-foreground">
+  {/* ---------- 工具清单 ---------- */}
+  <section id="tools" class="container-page pb-14 sm:pb-16">
+    <h2 class="text-2xl font-extrabold tracking-tight text-foreground">
       {en ? "Available tools" : "可用工具"}
     </h2>
-    <div class="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+    <p class="mt-2 text-sm text-muted-foreground">
+      {en ? "Six tools. Read tools are public; write tools need sign-in." : "共 6 个工具，只读工具公开可用，写操作需要登录。"}
+    </p>
+    <div class="mt-6 overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
       <table class="w-full text-left text-sm">
         <thead class="border-b border-border bg-secondary/40 text-xs text-muted-foreground">
           <tr>
@@ -101,28 +183,38 @@ const tools = en
         </tbody>
       </table>
     </div>
+  </section>
 
-    <div class="mt-6 rounded-2xl border border-border bg-card p-5 text-xs leading-relaxed text-muted-foreground shadow-sm sm:p-6">
-      <h3 class="mb-2 text-sm font-bold text-foreground">
-        {en ? "Good to know" : "几点说明"}
-      </h3>
-      <ul class="list-disc space-y-1.5 pl-5">
-        {en ? (
-          <>
-            <li>Write tools run through the same code path as the website — same validation, rate limits and points rules.</li>
-            <li>Product submissions use the website login session, not a separate API key. AI can only act as you, with your permissions.</li>
-            <li>All data lives on Cloudflare Workers KV; CloudBase is no longer in the request path.</li>
-            <li>The endpoint is stateless — each request is independent, no session ID to manage.</li>
-          </>
-        ) : (
-          <>
-            <li>写工具和网站走同一套代码路径：校验、限流、积分规则完全一致。</li>
-            <li>提交操作使用网站登录会话，不是独立 API Key；AI 只能以你的身份、在你的权限内操作。</li>
-            <li>数据全部在 Cloudflare Workers KV，请求链路不再经过 CloudBase。</li>
-            <li>端点无状态，每次请求独立，不需要管理会话 ID。</li>
-          </>
-        )}
-      </ul>
+  {/* ---------- FAQ ---------- */}
+  <section id="faq" class="container-page pb-16 sm:pb-24">
+    <h2 class="text-2xl font-extrabold tracking-tight text-foreground">
+      {en ? "Questions" : "常见问题"}
+    </h2>
+    <div class="mt-6 grid gap-3 md:grid-cols-2">
+      {faqs.map((f) => (
+        <details class="group rounded-2xl border border-border bg-card p-4 shadow-sm">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-bold text-foreground">
+            {f.q}
+            <span class="text-muted-foreground transition group-open:rotate-45">+</span>
+          </summary>
+          <p class="mt-3 text-xs leading-6 text-muted-foreground">{f.a}</p>
+        </details>
+      ))}
     </div>
   </section>
+
+  <script is:inline>
+    (function () {
+      var btn = document.getElementById("mcp-copy-url");
+      if (!btn) return;
+      btn.addEventListener("click", function () {
+        var url = "https://solhub-auth.solyoung.top/mcp";
+        var old = btn.textContent;
+        navigator.clipboard.writeText(url).then(function () {
+          btn.textContent = "✓ " + (old === "Copy URL" ? "Copied" : "已复制");
+          setTimeout(function () { btn.textContent = old; }, 1800);
+        });
+      });
+    })();
+  </script>
 </BaseLayout>

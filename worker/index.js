@@ -104,7 +104,13 @@ function readCookie(request, name) {
 function apiBaseOf(request, env) {
   const override = String((env && env.PUBLIC_API_BASE) || "").replace(/\/+$/, "");
   if (override) return override;
-  try { return `${new URL(request.url).origin}/api`; } catch { return ""; }
+  try {
+    const u = new URL(request.url);
+    /* CloudBase 网关把函数挂在 /api 前缀下；Cloudflare Worker 直接挂根路径。
+       头像 /hosted logo 的短链接必须跟实际路由一致，否则前端 <img> 全 404。 */
+    if (/tcloudbase\.com$/i.test(u.hostname)) return `${u.origin}/api`;
+    return u.origin;
+  } catch { return ""; }
 }
 
 function avatarUrl(imgBase, login, raw, hasAvatar) {
