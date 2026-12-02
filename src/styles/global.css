@@ -344,6 +344,11 @@ html.dark body {
   isolation: isolate;
   background: transparent;
   border-color: var(--color-border);
+  /* 折叠 / 展开：宽度是唯一驱动整栏收放的动画量。用 --sh-glide（无回弹），
+     因为侧栏是 flex 项，宽度回弹会带动右侧内容区一起抖。
+     文字、图标、工具区各自在下面用自己的 opacity / transform 过渡，
+     比宽度略快一点点，收起时先淡出、展开时最后浮现，才不会有生硬的挤压感。 */
+  transition: width 0.42s var(--sh-glide);
   /* 光从左上打来：顶部 1px 白高光 + 内圈折射亮边 + 外发丝线 + 中性柔和落影。
      iOS 玻璃的辨识度主要来自这层「边缘光学」，而不是透出了多少背景 ——
      页面是纯白，玻璃必须靠边缘和一点点冷调灰才立得起来。 */
@@ -438,6 +443,9 @@ html.dark .app-sidebar::after {
     border-color 0.22s ease,
     color 0.18s ease,
     box-shadow 0.26s ease,
+    /* 折叠时文字收窄、gap 归零、内边距收紧，跟着整栏宽度一起化开 */
+    gap 0.4s var(--sh-glide),
+    padding-inline 0.4s var(--sh-glide),
     transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .app-sidebar .side-row:active {
@@ -587,9 +595,50 @@ html.dark .app-tabbar-thumb {
 /* 状态写在 <html data-nav="rail|full">：由 BaseLayout 的 head 脚本在首帧前恢复，
    宽度、文字显隐、图标朝向全部交给 CSS —— 不用 React 状态驱动布局，
    否则每次跳页（静态站是整页刷新）都会看到侧栏先展开再收起地闪一下。
-   属性缺省 = 跟随断点：≥1280px 完整栏，1024–1279px 图标栏。 */
+   属性缺省 = 跟随断点：≥1280px 完整栏，1024–1279px 图标栏。
+
+   丝滑的关键：只动「可插值」的属性（width / max-width / opacity / transform / left）。
+   旧的写法用 display:none 切文字和图标、flex-direction 切横竖排 —— 这些离散属性
+   无法过渡，所以点下去是「啪」一下跳变。现在文字改为 max-width→0 + 淡出，
+   箭头改为叠放后交叉旋转淡入；行数变化本身仍靠 flex-direction，但它只影响
+   少数几个小按钮的位置，且被整栏宽度的连续动画盖过，不再有整体闪跳。 */
+.app-sidebar .nav-toggle .ico-collapse,
 .app-sidebar .nav-toggle .ico-expand {
-  display: none;
+  transition:
+    opacity 0.24s ease,
+    transform 0.42s var(--sh-glide);
+}
+/* 文字：宽度收到 0 + 淡出 + 轻微左移，三者都连续；overflow 裁掉溢出部分。
+   truncate 类已带 overflow:hidden / white-space:nowrap，logo 名称靠 side-label 自带。 */
+.app-sidebar .side-label,
+.app-sidebar .side-cta {
+  transition:
+    max-width 0.4s var(--sh-glide),
+    opacity 0.24s ease,
+    transform 0.4s var(--sh-glide);
+}
+.app-sidebar .side-label {
+  max-width: 200px;
+}
+/* max-width 从 none 收到 44px 是插不出来的，必须给完整态一个明确基准 */
+.app-sidebar .side-cta {
+  max-width: 220px;
+  gap: 0.5rem;
+  transition:
+    max-width 0.4s var(--sh-glide),
+    gap 0.4s var(--sh-glide),
+    background-color 0.22s ease;
+}
+/* 头部 logo 与折叠按钮之间的间距也跟着收放连续变化。
+   logo 链接、导航行内部同样有 gap，收起时必须一起归零，图标才会真正居中。 */
+/* .side-row 已有完整过渡（见上面），这里不要重复定义把它覆盖掉 */
+.app-sidebar .side-head,
+.app-sidebar .side-head a,
+.app-sidebar .side-tools {
+  transition: gap 0.4s var(--sh-glide);
+}
+.app-search-layer {
+  transition: left 0.42s var(--sh-glide);
 }
 
 @media (min-width: 1280px) {
@@ -600,33 +649,78 @@ html.dark .app-tabbar-thumb {
   html[data-nav="rail"] .app-sidebar .side-head {
     flex-direction: column;
     justify-content: center;
-    gap: 0.5rem;
+    gap: 0.75rem;
     padding-inline: 0;
   }
   html[data-nav="rail"] .app-sidebar .side-head a,
   html[data-nav="rail"] .app-sidebar .side-row {
     padding-inline: 0;
+    gap: 0;
   }
   html[data-nav="rail"] .app-sidebar .side-row {
     justify-content: center;
   }
-  html[data-nav="rail"] .app-sidebar .side-label {
-    display: none;
+  html[data-nav="rail"] .app-sidebar .side-tools {
+    gap: 0.375rem;
   }
-  /* 语言 / 主题两个小按钮：完整栏是并排一行，图标栏放不下必须竖排，
+  /* 文字不是 display:none —— 那样切不了动画。改成宽度收拢 + 淡出。 */
+  html[data-nav="rail"] .app-sidebar .side-label {
+    max-width: 0;
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+  /* 提交按钮收起时只剩「+」，同样收窄淡出 */
+  html[data-nav="rail"] .app-sidebar .side-cta {
+    max-width: 44px;
+    gap: 0;
+  }
+  html[data-nav="rail"] .app-sidebar .side-cta .side-label {
+    max-width: 0;
+    opacity: 0;
+  }
+  /* 语言 / 主题 / 安装三个小按钮：完整栏并排一行，图标栏竖排，
      否则会被 overflow-hidden 从两侧裁掉 */
   html[data-nav="rail"] .app-sidebar .side-tools {
     flex-direction: column;
   }
+  /* 两个箭头叠在同一个位置交叉淡入淡出，而不是 display 互换 */
+  .app-sidebar .nav-toggle {
+    position: relative;
+  }
+  .app-sidebar .nav-toggle .ico-collapse,
+  .app-sidebar .nav-toggle .ico-expand {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+  }
+  .app-sidebar .nav-toggle .ico-expand {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.7);
+  }
   html[data-nav="rail"] .app-sidebar .nav-toggle .ico-collapse {
-    display: none;
+    opacity: 0;
+    transform: rotate(90deg) scale(0.7);
   }
   html[data-nav="rail"] .app-sidebar .nav-toggle .ico-expand {
-    display: block;
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
   }
   /* 搜索浮层跟着侧栏收窄，否则会在内容区里偏右 168px */
   html[data-nav="rail"] .app-search-layer {
     left: 88px;
+  }
+}
+
+/* 尊重系统的「减少动态效果」：一次性关掉，不做缓慢位移 */
+@media (prefers-reduced-motion: reduce) {
+  .app-sidebar,
+  .app-sidebar .side-label,
+  .app-sidebar .side-cta,
+  .app-sidebar .side-row,
+  .app-sidebar .nav-toggle .ico-collapse,
+  .app-sidebar .nav-toggle .ico-expand,
+  .app-search-layer {
+    transition-duration: 0.01ms !important;
   }
 }
 
@@ -1223,6 +1317,9 @@ html.dark .seg-thumb {
   --lg-destructive: var(--color-destructive);
   /* 按下回弹用的弹簧曲线：先冲过头一点点再落回，才有"胶质"手感 */
   --sh-spring: cubic-bezier(0.22, 1.18, 0.32, 1);
+  /* 尺寸 / 位置位移用的平滑曲线：无过冲，用于侧栏折叠这类会带动内容区重排的动画。
+     不能拿 --sh-spring 做宽度——overshoot 会让内容区跟着抖一下。 */
+  --sh-glide: cubic-bezier(0.32, 0.72, 0, 1);
 
   /* 一圈折射棱，被各玻璃面共享 */
   --sh-rim:
