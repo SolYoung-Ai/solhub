@@ -175,6 +175,8 @@ const schemaJsonLd = {
           >
             <Bookmark id="fav-icon" className="h-4 w-4" aria-hidden="true" />
             <span id="fav-label">{en ? "Save" : "收藏"}</span>
+            {/* 收藏人数：0 时隐藏，与列表页共用同一份服务端计数 */}
+            <span id="fav-count" class="hidden text-[12px] tabular-nums opacity-60" aria-hidden="true"></span>
           </button>
         </div>
 
@@ -289,6 +291,7 @@ const schemaJsonLd = {
   /* 收藏 + 点击计数：按钮是 SSR 出来的，这里只接管状态与事件，
      所以无论 JS 是否执行，页面上都有「收藏」这个入口。 */
   import { isFavorite, toggleFavorite, subscribeFavorites, type FavItem } from "@/lib/favorites";
+  import { fetchFavs, reportFav } from "@/lib/favs";
   import { recordClick } from "@/lib/clicks";
 
   const btn = document.getElementById("fav-toggle") as HTMLButtonElement | null;
@@ -314,9 +317,30 @@ const schemaJsonLd = {
       if (label) label.textContent = on ? btn.dataset.labelOn || "已收藏" : btn.dataset.label || "收藏";
     };
 
+    /* 收藏人数：服务端计数，列表页与详情页共用；点一次就本地先动，再让服务端跟上 */
+    const countEl = document.getElementById("fav-count");
+    let favCount = 0;
+    const paintCount = () => {
+      if (!countEl) return;
+      if (favCount > 0) {
+        countEl.textContent = String(favCount);
+        countEl.classList.remove("hidden");
+      } else {
+        countEl.textContent = "";
+        countEl.classList.add("hidden");
+      }
+    };
+    void fetchFavs().then((m) => {
+      favCount = Number(m[id]) || 0;
+      paintCount();
+    });
+
     btn.addEventListener("click", () => {
-      toggleFavorite(item);
+      const next = toggleFavorite(item);
       sync();
+      favCount = Math.max(0, favCount + (next ? 1 : -1));
+      paintCount();
+      reportFav(id, next);
     });
     subscribeFavorites(sync);
     sync();

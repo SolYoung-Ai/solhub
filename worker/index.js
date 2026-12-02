@@ -1794,6 +1794,16 @@ const CLICK_DEDUPE_MS = 10 * 60 * 1000;
 /** 最多记多少个目标，超出按点击数砍尾部 */
 const CLICKS_MAX = 400;
 
+/* 收藏数（公开可见，用来体现产品受欢迎程度）。
+   c = { slug: 人数 }，d = { "slug:访客摘要": 首次收藏时间 }。
+   与点击不同，收藏是**可撤销的长期状态**，所以 d 不做时间窗口过期：
+   同一个人取消再收藏不会重复计数，取消时把 d 里的记录删掉并把计数减回去。 */
+const FAVS_KEY = "stats:favs:v1";
+/** 最多记多少个产品，超出按收藏数砍尾部 */
+const FAVS_MAX = 400;
+/** 「谁收过」集合上限；超出按最久未动淘汰，防止这个键无上限膨胀 */
+const FAVS_SEEN_MAX = 8000;
+
 /* ---------------- 积分与邀请（v1） ----------------
    存储（全部落在 kv，键名带前缀方便按人清理）：
      ref:code:<CODE>     → 邀请人 sid（反查用，唯一占用）
@@ -3695,6 +3705,71 @@ async function handleApiInner(request, env, ctx) {
         return json(request, { ok: true, counted: false, count: Number(counts[slug]) || 0 });
       }
       return json(request, { ok: true, counted: true, count: top[slug] });
+    }
+
+    /* ---------- 收藏数：列表页每行展示的「多少人收藏了」 ----------
+       跟点击统计同一套存储形态（一个键里放计数表 + 访客集合），
+       区别只有两点：① 收藏可撤销，取消时计数减回去；② 集合不过期，
+       所以同一访客反复点收藏不会把数字刷高。 */
+    if (url.pathname === "/stats/favs" && request.method === "GET") {
+      if (!env.PROFILES) return json(request, { favs: {} });
+      const rec = await kvGetJSON(env, FAVS_KEY, null);
+      const counts = rec && typeof rec === "object" && rec.c && typeof rec.c === "object" ? rec.c : {};
+      return json(request, { favs: counts });
+    }
+
+    if (url.pathname === "/stats/fav" && request.method === "POST") {
+      if (!env.PROFILES) return json(request, { ok: false, error: "storage not configured" }, 500);
+      const body = await request.json().catch(() => null);
+      const slug = String((body && body.slug) || "").trim().toLowerCase().slice(0, 64);
+      if (!/^[a-z0-9][a-z0-9._-]{0,63}$/.test(slug)) {
+        return json(request, { ok: false, error: "slug 不合法" }, 400);
+      }
+      /* 缺省视为「收藏」，显式 false 才是取消 —— 老客户端不带 on 也能工作 */
+      const on = body ? body.on !== false : true;
+      const now = Date.now();
+      const rec = await kvGetJSON(env, FAVS_KEY, null);
+      const counts = rec && rec.c && typeof rec.c === "object" ? { ...rec.c } : {};
+      const seen = rec && rec.d && typeof rec.d === "object" ? { ...rec.d } : {};
+
+      const visitor = String((body && body.vid) || "").trim().slice(0, 64);
+      const stamp = `${slug}:${shortHash(visitor || clientIp(request))}`;
+      const cur = Number(counts[slug]) || 0;
+
+      if (on) {
+        /* 已经收藏过：不重复加，把当前真实数字回给前端（前端据此纠正乐观值） */
+        if (seen[stamp]) return json(request, { ok: true, counted: false, count: cur });
+        seen[stamp] = now;
+        counts[slug] = cur + 1;
+      } else {
+        /* 没有这条「收藏记录」就不减：避免清过缓存的人反复点取消把数字刷成 0 */
+        if (!seen[stamp]) return json(request, { ok: true, counted: false, count: cur });
+        delete seen[stamp];
+        counts[slug] = Math.max(0, cur - 1);
+      }
+
+      let top = counts;
+      const entries = Object.entries(counts);
+      if (entries.length > FAVS_MAX) {
+        entries.sort((a, b) => b[1] - a[1]);
+        top = Object.fromEntries(entries.slice(0, FAVS_MAX));
+      }
+      let dedupe = seen;
+      const keys = Object.keys(seen);
+      if (keys.length > FAVS_SEEN_MAX) {
+        const drop = new Set(keys.sort((a, b) => Number(seen[a]) - Number(seen[b])).slice(0, keys.length - FAVS_SEEN_MAX));
+        dedupe = {};
+        for (const k of keys) if (!drop.has(k)) dedupe[k] = seen[k];
+      }
+
+      /* 收藏数是纯统计：写失败（额度打满 / 同键 1 写每秒被限流）不能连累用户操作 */
+      try {
+        await kvPutJSON(env, FAVS_KEY, { c: top, d: dedupe });
+      } catch (err) {
+        console.error("[fav] 写入失败:", err && err.message ? err.message : err);
+        return json(request, { ok: true, counted: false, count: cur });
+      }
+      return json(request, { ok: true, counted: true, count: Number(top[slug]) || 0 });
     }
 
     /* ---------- 兑换码：后台生成（需要管理口令） ---------- */

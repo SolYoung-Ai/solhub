@@ -165,6 +165,8 @@ const copy = {
               <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
             </svg>
             <span id="tool-fav-label">{en ? "Save" : "收藏"}</span>
+            {/* 收藏人数：0 时隐藏，免得按钮上挂个「0」显得冷清 */}
+            <span id="tool-fav-count" class="hidden text-[12px] tabular-nums opacity-60" aria-hidden="true"></span>
           </button>
         </div>
 
@@ -249,12 +251,33 @@ const copy = {
 <!-- 收藏 + 点击计数：模块脚本（会被打包），只接管状态与事件，不参与页面渲染 -->
 <script>
   import { isFavorite, toggleFavorite, subscribeFavorites } from "@/lib/favorites";
+  import { fetchFavs, reportFav } from "@/lib/favs";
   import { recordClick } from "@/lib/clicks";
   import { base } from "@/lib/api-base";
 
   const id = (new URLSearchParams(location.search).get("id") || "").trim();
   const btn = document.getElementById("tool-fav") as HTMLButtonElement | null;
   const label = document.getElementById("tool-fav-label");
+  const countEl = document.getElementById("tool-fav-count");
+
+  /* 收藏人数：与列表页共用同一份服务端计数，0 时不显示 */
+  let favCount = 0;
+  const paintCount = () => {
+    if (!countEl) return;
+    if (favCount > 0) {
+      countEl.textContent = String(favCount);
+      countEl.classList.remove("hidden");
+    } else {
+      countEl.textContent = "";
+      countEl.classList.add("hidden");
+    }
+  };
+  if (countEl && id) {
+    void fetchFavs().then((m) => {
+      favCount = Number(m[id]) || 0;
+      paintCount();
+    });
+  }
 
   if (btn && id) {
     const sync = () => {
@@ -270,7 +293,7 @@ const copy = {
       const name = (document.getElementById("tool-name")?.textContent || "").trim() || id;
       const desc = (document.getElementById("tool-desc")?.textContent || "").trim();
       const meta = (document.getElementById("tool-category")?.textContent || "").trim();
-      toggleFavorite({
+      const next = toggleFavorite({
         kind: "tool",
         id,
         name,
@@ -280,6 +303,10 @@ const copy = {
         meta,
       });
       sync();
+      /* 本地先改数字，再让服务端跟上（失败不影响收藏本身） */
+      favCount = Math.max(0, favCount + (next ? 1 : -1));
+      paintCount();
+      reportFav(id, next);
     });
 
     subscribeFavorites(sync);
