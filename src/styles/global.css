@@ -1193,36 +1193,41 @@ html.dark .seg-thumb {
    而纯白页面上 blur 一个纯白背景本来也没有像素收益 —— 玻璃感来自边缘。
    ============================================================ */
 :root {
+  /* glisse（Liquid Glass）的默认填充是 Apple 蓝 #0088ff，这里接到品牌橙，
+     保持与站内实心按钮同一色相。它自己的定义在 :where(:root) 里（零优先级），
+     这条会赢。 */
+  --lg-fill: var(--color-accent);
+  --lg-destructive: var(--color-destructive);
   /* 按下回弹用的弹簧曲线：先冲过头一点点再落回，才有"胶质"手感 */
-  --lg-spring: cubic-bezier(0.22, 1.18, 0.32, 1);
+  --sh-spring: cubic-bezier(0.22, 1.18, 0.32, 1);
 
   /* 一圈折射棱，被各玻璃面共享 */
-  --lg-rim:
+  --sh-rim:
     inset 0 1px 0 rgb(255 255 255 / 1),
     inset 0 -1px 0 rgb(255 255 255 / 0.55),
     inset 1px 0 0 rgb(255 255 255 / 0.7),
     inset -1px 0 0 rgb(255 255 255 / 0.7);
   /* 底缘内侧的厚度衰减：光线穿过玻璃后在远侧压暗一条 */
-  --lg-lens: inset 0 -9px 16px -14px rgb(16 16 20 / 0.22);
+  --sh-lens: inset 0 -9px 16px -14px rgb(16 16 20 / 0.22);
   /* 半透明乳白面（按钮 / 筛选片）。
      关键：底色必须比页面白**低半档**（冷调微灰），玻璃才立得起来 ——
      纯白上叠纯白，边缘那道 1px 亮线没有对比对象，看上去就是一张白纸。
      这一档差异极小（约 4%），肉眼读作"一块玻璃"，不会让页面发灰。 */
-  --lg-face: rgb(238 241 247 / 0.92);
-  --lg-face-hi: rgb(252 253 255 / 0.97);
+  --sh-face: rgb(238 241 247 / 0.92);
+  --sh-face-hi: rgb(252 253 255 / 0.97);
   /* 镜面高光 */
-  --lg-spec: rgb(255 255 255 / 0.66);
+  --sh-spec: rgb(255 255 255 / 0.66);
 }
 html.dark {
-  --lg-rim:
+  --sh-rim:
     inset 0 1px 0 rgb(255 255 255 / 0.14),
     inset 0 -1px 0 rgb(255 255 255 / 0.045),
     inset 1px 0 0 rgb(255 255 255 / 0.075),
     inset -1px 0 0 rgb(255 255 255 / 0.075);
-  --lg-lens: inset 0 -9px 16px -14px rgb(0 0 0 / 0.55);
-  --lg-face: rgb(255 255 255 / 0.075);
-  --lg-face-hi: rgb(255 255 255 / 0.13);
-  --lg-spec: rgb(255 255 255 / 0.26);
+  --sh-lens: inset 0 -9px 16px -14px rgb(0 0 0 / 0.55);
+  --sh-face: rgb(255 255 255 / 0.075);
+  --sh-face-hi: rgb(255 255 255 / 0.13);
+  --sh-spec: rgb(255 255 255 / 0.26);
 }
 
 /* ---------- ① 折射棱：所有玻璃面共用同一个 ::before 内圈 ---------- */
@@ -1236,7 +1241,7 @@ html.dark {
    三个导航面和两个面板改为把棱光直接并进各自的 box-shadow（见下）。 */
 .btn-outline,
 .btn-ghost,
-.lg-chip {
+.sh-chip {
   position: relative;
   /* 建立层叠上下文，好让镜面高光用 z-index:-1 落在"玻璃面"上、文字之下：
      直接盖在文字上会把标签洗白，而且光学上也不对 —— 高光应该在玻璃里，不在字上。 */
@@ -1244,41 +1249,41 @@ html.dark {
 }
 .btn-outline::before,
 .btn-ghost::before,
-.lg-chip::before {
+.sh-chip::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: 2;
   pointer-events: none;
   border-radius: inherit;
-  box-shadow: var(--lg-rim), var(--lg-lens);
+  box-shadow: var(--sh-rim), var(--sh-lens);
 }
 
 /* ---------- ①b 导航面与浮层：棱光并进各自的落影 ---------- */
-/* 这几个元素本来就有精心调过的多层落影，把 --lg-rim 放在最前面即可，
+/* 这几个元素本来就有精心调过的多层落影，把 --sh-rim 放在最前面即可，
    既补上折射棱，又保留原来的层次与投影。 */
 .app-topbar {
   box-shadow:
-    var(--lg-rim),
+    var(--sh-rim),
     inset 0 1px 0 rgb(255 255 255 / 0.9),
     0 6px 20px -16px rgb(9 9 11 / 0.2);
 }
 html.dark .app-topbar {
   box-shadow:
-    var(--lg-rim),
+    var(--sh-rim),
     inset 0 1px 0 rgb(255 255 255 / 0.05),
     0 8px 24px -14px rgb(0 0 0 / 0.8);
 }
 .app-tabbar {
   box-shadow:
-    var(--lg-rim),
+    var(--sh-rim),
     inset 0 1px 0 rgb(255 255 255 / 0.95),
     0 1px 2px rgb(9 9 11 / 0.04),
     0 18px 38px -18px rgb(9 9 11 / 0.24);
 }
 .glass-sheet {
   box-shadow:
-    var(--lg-rim),
+    var(--sh-rim),
     inset 0 1px 0 rgb(255 255 255 / 0.95),
     inset 0 -1px 0 rgb(255 255 255 / 0.28),
     0 0 0 1px rgb(9 9 11 / 0.07),
@@ -1287,7 +1292,7 @@ html.dark .app-topbar {
 }
 html.dark .glass-sheet {
   box-shadow:
-    var(--lg-rim),
+    var(--sh-rim),
     inset 0 1px 0 rgb(255 255 255 / 0.12),
     inset 0 -1px 0 rgb(255 255 255 / 0.03),
     0 0 0 1px rgb(255 255 255 / 0.03),
@@ -1296,7 +1301,7 @@ html.dark .glass-sheet {
 }
 .glass-panel {
   box-shadow:
-    var(--lg-rim),
+    var(--sh-rim),
     inset 0 1px 0 rgb(255 255 255 / 0.95),
     inset 0 -1px 0 rgb(255 255 255 / 0.3),
     0 0 0 1px rgb(9 9 11 / 0.06),
@@ -1304,7 +1309,7 @@ html.dark .glass-sheet {
 }
 html.dark .glass-panel {
   box-shadow:
-    var(--lg-rim),
+    var(--sh-rim),
     inset 0 1px 0 rgb(255 255 255 / 0.12),
     0 0 0 1px rgb(255 255 255 / 0.03),
     0 26px 56px -26px rgb(0 0 0 / 0.9);
@@ -1313,17 +1318,17 @@ html.dark .glass-panel {
 /* .seg 的分段控件可能带 overflow-x-auto（热点页的分类条会横向滚），
    伪元素会跟着内容一起滚走，所以它的棱光直接写在自身的 box-shadow 上。 */
 .seg {
-  box-shadow: var(--lg-rim), inset 0 1px 2px rgb(9 9 11 / 0.06);
+  box-shadow: var(--sh-rim), inset 0 1px 2px rgb(9 9 11 / 0.06);
 }
 html.dark .seg {
-  box-shadow: var(--lg-rim), inset 0 1px 2px rgb(0 0 0 / 0.45);
+  box-shadow: var(--sh-rim), inset 0 1px 2px rgb(0 0 0 / 0.45);
 }
 
 /* ---------- ② 乳白玻璃面：按钮与筛选片不再是实心白 ---------- */
 /* 原来是 #ffffff 实底，白底页面上等于一块白纸；换成半透明乳白 +
    自上而下的微亮渐变，背后（卡片、页面、浮层）的颜色会淡淡透上来。 */
 .btn-outline {
-  background-color: var(--lg-face);
+  background-color: var(--sh-face);
   /* 只让最上面 18% 亮起来：整片渐变会把底色重新刷成白色，
      玻璃底就白加了 —— 这是第一版做完"看着没变化"的真正原因。 */
   background-image: linear-gradient(
@@ -1334,14 +1339,14 @@ html.dark .seg {
   );
 }
 .btn-outline:hover {
-  background-color: var(--lg-face-hi);
+  background-color: var(--sh-face-hi);
 }
 html.dark .btn-outline {
-  background-color: var(--lg-face);
+  background-color: var(--sh-face);
   background-image: linear-gradient(180deg, rgb(255 255 255 / 0.1) 0%, transparent 44%);
 }
 html.dark .btn-outline:hover {
-  background-color: var(--lg-face-hi);
+  background-color: var(--sh-face-hi);
 }
 .btn-ghost {
   background-image: linear-gradient(180deg, rgb(255 255 255 / 0.6) 0%, transparent 34%);
@@ -1354,11 +1359,11 @@ html.dark .btn-outline:hover {
 }
 
 /* ---------- ③ 镜面高光：跟着指针走 ---------- */
-/* 坐标由 BaseLayout 里那段 pointermove 脚本写进 --lg-mx / --lg-my；
+/* 坐标由 BaseLayout 里那段 pointermove 脚本写进 --sh-mx / --sh-my；
    没跑脚本（禁用 JS、触屏、降低动效）时退回 50% / -20%，只是一道静止的顶光。 */
 .btn-outline::after,
 .btn-ghost::after,
-.lg-chip::after,
+.sh-chip::after,
 .seg > button::after,
 .seg-thumb::after,
 .app-tabbar a::after {
@@ -1369,8 +1374,8 @@ html.dark .btn-outline:hover {
   pointer-events: none;
   border-radius: inherit;
   background: radial-gradient(
-    130px circle at var(--lg-mx, 50%) var(--lg-my, -20%),
-    var(--lg-spec),
+    130px circle at var(--sh-mx, 50%) var(--sh-my, -20%),
+    var(--sh-spec),
     transparent 68%
   );
   opacity: 0;
@@ -1387,7 +1392,7 @@ html.dark .btn-outline:hover {
 @media (hover: hover) and (pointer: fine) {
   .btn-outline:hover::after,
   .btn-ghost:hover::after,
-  .lg-chip:hover::after,
+  .sh-chip:hover::after,
   .app-tabbar a:hover::after {
     opacity: 1;
   }
@@ -1399,7 +1404,7 @@ html.dark .btn-outline:hover {
 /* ---------- ④ 按压回弹：快收缩、慢回位 ---------- */
 .btn {
   transition:
-    transform 0.34s var(--lg-spring),
+    transform 0.34s var(--sh-spring),
     background-color 0.2s ease,
     border-color 0.2s ease,
     color 0.18s ease,
@@ -1414,7 +1419,7 @@ html.dark .btn-outline:hover {
   transform: scale(0.965);
   transition: transform 0.09s ease-out;
 }
-.lg-chip:active {
+.sh-chip:active {
   transform: scale(0.965);
 }
 
@@ -1440,13 +1445,13 @@ html.dark .app-tabbar {
    否则侧栏会成为 fixed 子元素的包含块，账号弹层会被裁掉 —— 见上方注释）。
    ::after 那道静态斜向反光升级成跟随指针的镜面高光。 */
 .app-sidebar::before {
-  box-shadow: var(--lg-rim), var(--lg-lens);
+  box-shadow: var(--sh-rim), var(--sh-lens);
 }
 .app-sidebar::after {
   background-image:
     linear-gradient(112deg, transparent 24%, rgb(255 255 255 / 0.42) 38%, transparent 54%),
     radial-gradient(
-      460px circle at var(--lg-mx, 32%) var(--lg-my, -10%),
+      460px circle at var(--sh-mx, 32%) var(--sh-my, -10%),
       rgb(255 255 255 / 0.55),
       transparent 72%
     );
@@ -1476,22 +1481,22 @@ html.dark .seg-thumb {
   );
 }
 
-/* ---------- ⑥ 分类筛选片（.lg-chip） ---------- */
+/* ---------- ⑥ 分类筛选片（.sh-chip） ---------- */
 /* 站点里分类胶囊是内联写的 `rounded-full border bg-card`，逐个改背景会
    和选中态（bg-accent/10）打架，所以只补光学层与手感，底色仍交给 Tailwind。 */
-.lg-chip {
+.sh-chip {
   transition:
-    transform 0.3s var(--lg-spring),
+    transform 0.3s var(--sh-spring),
     border-color 0.2s ease,
     color 0.18s ease,
     background-color 0.2s ease;
 }
-html.dark .lg-chip {
+html.dark .sh-chip {
   background-image: linear-gradient(180deg, rgb(255 255 255 / 0.05) 0%, transparent 70%);
 }
 /* 未选中的胶囊才铺玻璃底；选中态那一档有橙色底，铺了会把橙洗淡 */
-.lg-chip[aria-pressed="false"] {
-  background-color: var(--lg-face);
+.sh-chip[aria-pressed="false"] {
+  background-color: var(--sh-face);
   background-image: linear-gradient(
     180deg,
     rgb(255 255 255 / 0.92) 0%,
@@ -1499,16 +1504,16 @@ html.dark .lg-chip {
     transparent 46%
   );
 }
-.lg-chip[aria-pressed="false"]:hover {
-  background-color: var(--lg-face-hi);
+.sh-chip[aria-pressed="false"]:hover {
+  background-color: var(--sh-face-hi);
 }
-html.dark .lg-chip[aria-pressed="false"] {
-  background-color: var(--lg-face);
+html.dark .sh-chip[aria-pressed="false"] {
+  background-color: var(--sh-face);
   background-image: linear-gradient(180deg, rgb(255 255 255 / 0.09) 0%, transparent 46%);
 }
 /* 未选中的胶囊才铺玻璃底；选中态那一档有橙色底，铺了会把橙洗淡 */
-.lg-chip[aria-pressed="false"] {
-  background-color: var(--lg-face);
+.sh-chip[aria-pressed="false"] {
+  background-color: var(--sh-face);
   background-image: linear-gradient(
     180deg,
     rgb(255 255 255 / 0.92) 0%,
@@ -1516,23 +1521,23 @@ html.dark .lg-chip[aria-pressed="false"] {
     transparent 46%
   );
 }
-.lg-chip[aria-pressed="false"]:hover {
-  background-color: var(--lg-face-hi);
+.sh-chip[aria-pressed="false"]:hover {
+  background-color: var(--sh-face-hi);
 }
-html.dark .lg-chip[aria-pressed="false"] {
-  background-color: var(--lg-face);
+html.dark .sh-chip[aria-pressed="false"] {
+  background-color: var(--sh-face);
   background-image: linear-gradient(180deg, rgb(255 255 255 / 0.09) 0%, transparent 46%);
 }
 
 /* ---------- ⑦ 无障碍：尊重「减弱动态效果」 ---------- */
 @media (prefers-reduced-motion: reduce) {
   .btn,
-  .lg-chip,
+  .sh-chip,
   .seg > button {
     transition: none;
   }
   .btn:active,
-  .lg-chip:active,
+  .sh-chip:active,
   .seg > button:active {
     transform: none;
   }

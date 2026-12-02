@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { CalendarDays, Loader2, MapPin, Plus, Search, Users } from "lucide-react";
 import { p } from "@/lib/paths";
 import type { Locale } from "@/i18n";
+import { SegmentedControl } from "glisse";
+import "glisse/styles.css";
 import {
   EVENT_CATEGORIES,
   categoryLabel,
@@ -69,24 +71,13 @@ export default function Events({ locale = "zh" }: { locale?: Locale }) {
     <div>
       <div className="mb-5 flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="seg flex gap-1 rounded-[12px] p-1" role="tablist" aria-label={en ? "Event state" : "活动状态"}>
-            {states.map((s) => (
-              <button
-                key={s.key}
-                type="button"
-                role="tab"
-                aria-selected={state === s.key}
-                onClick={() => setState(s.key)}
-                className={
-                  state === s.key
-                    ? "seg-thumb rounded-[9px] px-3 py-1.5 text-[12.5px] font-medium text-foreground"
-                    : "rounded-[9px] px-3 py-1.5 text-[12.5px] text-muted-foreground transition-colors hover:text-foreground"
-                }
-              >
-                {s.label}
-              </button>
-            ))}
-          </div>
+          <SegmentedControl
+            size="md"
+            aria-label={en ? "Event state" : "活动状态"}
+            items={states.map((s) => ({ value: s.key, label: s.label }))}
+            value={state}
+            onValueChange={setState}
+          />
           <label className="relative ml-auto flex h-9 w-full items-center sm:w-56">
             <Search className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-muted-foreground" />
             <input

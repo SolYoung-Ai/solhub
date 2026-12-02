@@ -512,6 +512,8 @@ function ThemeButton({ en = false }: { en?: boolean }) {
     const next = !root.classList.contains("dark");
     root.classList.add("theme-transition");
     if (next) root.classList.add("dark"); else root.classList.remove("dark");
+    /* glisse 组件按 data-theme 取配色，必须跟着一起切，否则玻璃控件不跟随主题 */
+    root.setAttribute("data-theme", next ? "dark" : "light");
     try { localStorage.setItem("solhub:theme", next ? "dark" : "light"); } catch {}
     /* 手机地址栏/状态栏跟着切，否则深色页面顶上会挂一条白条 */
     const tc = document.querySelector('meta[name="theme-color"]');
