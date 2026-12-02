@@ -57,6 +57,65 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
   const dict = getDict(locale);
   const en = locale === "en";
 
+  /* 侧栏选中胶囊的几何：不用「每个行自己一个背景」，而是让一枚胶囊在行之间滑动。
+     量取当前 [aria-current="page"] 行的 offsetTop / offsetHeight 写进 CSS 变量，
+     胶囊只做 transform + height 过渡（合成层，不触发布局）。
+     量到之前 nav 上不带 data-thumb，静态白胶囊照旧生效 —— 极端情况下（JS 挂了）
+     选中态依然看得见，只是不滑。 */
+  const navRef = useRef<HTMLElement | null>(null);
+  const thumbRef = useRef<HTMLSpanElement | null>(null);
+
+  useEffect(() => {
+    const nav = navRef.current;
+    const thumb = thumbRef.current;
+    if (!nav || !thumb) return;
+
+    let raf = 0;
+    let first = true;
+    const place = () => {
+      const active = nav.querySelector<HTMLElement>('[aria-current="page"]');
+      /* 侧栏在 <1024px 是 display:none（hidden lg:flex），此时一切量出来都是 0。
+         量不到高度就把胶囊收回、连 data-thumb 一起摘掉 —— 否则行自身的底色已被
+         CSS 交出去，选中态会整块消失。变宽后 ResizeObserver 会再叫一次。 */
+      const h = active ? active.offsetHeight : 0;
+      if (!active || !h) {
+        nav.removeAttribute("data-thumb");
+        return;
+      }
+      if (first) {
+        // 首帧直接落位，别让胶囊从 0 滑到选中行
+        thumb.style.transition = "none";
+        first = false;
+      }
+      thumb.style.setProperty("--thumb-y", `${active.offsetTop}px`);
+      thumb.style.setProperty("--thumb-h", `${h}px`);
+      nav.setAttribute("data-thumb", "ready");
+      if (thumb.style.transition === "none") {
+        requestAnimationFrame(() => {
+          if (thumb) thumb.style.transition = "";
+        });
+      }
+    };
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(() => { raf = 0; place(); });
+    };
+
+    schedule();
+    // 字体晚到会改变行高；侧栏展开/收起（html[data-nav]）会改变行宽与折行
+    void document.fonts?.ready.then(schedule);
+    const ro = new ResizeObserver(schedule);
+    ro.observe(nav);
+    const mo = new MutationObserver(schedule);
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-nav"] });
+    window.addEventListener("resize", schedule);
+    return () => {
+      ro.disconnect();
+      mo.disconnect();
+      window.removeEventListener("resize", schedule);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [currentRoute, locale]);
+
   useEffect(() => {
     void fetchMe().then(setUser);
   }, []);
@@ -171,7 +230,9 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
           </div>
 
           {/* 主导航 */}
-          <nav className="mt-7 flex flex-col gap-1">
+          <nav ref={navRef} className="side-nav relative mt-7 flex flex-col gap-1">
+            {/* 滑动的选中胶囊：位置由上面的 effect 量出来 */}
+            <span ref={thumbRef} className="side-thumb" aria-hidden="true" />
             {NAV.map((item) => {
               const on = item.match(currentRoute);
               const Icon = item.icon;
@@ -184,8 +245,8 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
                   className={cx(
                     "side-row group flex items-center justify-center gap-2.5 rounded-[8px] border px-2 py-[7px] text-[14px] transition-colors xl:justify-start",
                     on
-                      ? "border-border bg-secondary text-foreground"
-                      : "border-transparent text-foreground/60 hover:bg-secondary/70 hover:text-foreground",
+                      ? "border-transparent text-foreground"
+                      : "border-transparent text-foreground/60 hover:text-foreground",
                   )}
                 >
                   <span
@@ -229,7 +290,7 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
             <a
               href={p("/submit/", locale)}
               title={translate(dict, "nav.submit")}
-              className="flex h-10 items-center justify-center gap-2 rounded-[8px] bg-accent text-[13px] font-semibold text-accent-foreground shadow-xs transition-colors hover:brightness-95"
+              className="side-cta flex h-10 items-center justify-center gap-2 rounded-[10px] bg-accent text-[13px] font-semibold text-accent-foreground transition-colors hover:brightness-95"
             >
               <Plus className="h-4 w-4 shrink-0" />
               <span className="side-label hidden xl:block">{translate(dict, "nav.submit")}</span>
