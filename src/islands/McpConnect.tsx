@@ -20,7 +20,6 @@ type Client = {
   blocks: Block[];
   steps: string[];
   note?: string;
-  unavailable?: boolean;
 };
 
 /** 命令/配置一律按各客户端真实语法拼装；token 存在时直接内联，复制即可用。 */
@@ -149,19 +148,6 @@ function clients(locale: Locale): Client[] {
         : "Claude on the web only supports static headers; read tools work out of the box. Use Claude Code for writes.",
     },
     {
-      id: "chatgpt",
-      name: "ChatGPT",
-      badge: "GPT",
-      color: "#10A37F",
-      logo: "/icons/mcp/openai.svg",
-      blocks: [{ label: zh ? "服务器地址" : "Server URL", text: (u) => u }],
-      steps: zh
-        ? ["ChatGPT 自定义 MCP 要求 OAuth 登录，而 SolHub 目前用会话令牌鉴权。", "写操作请用 Claude Code / Cursor / WorkBuddy；其他客户端可直接做只读查询。"]
-        : ["ChatGPT custom MCP requires OAuth; SolHub currently uses session tokens.", "Use Claude Code / Cursor / WorkBuddy for writes; read-only queries work elsewhere."],
-      note: zh ? "暂不支持 OAuth，因此不提供误导性的「一键添加」。" : "No OAuth support yet — no misleading one-click button here.",
-      unavailable: true,
-    },
-    {
       id: "workbuddy",
       name: "WorkBuddy",
       badge: "W",
@@ -181,21 +167,21 @@ function clients(locale: Locale): Client[] {
       note: tokHint,
     },
     {
-      id: "other",
-      name: zh ? "其他" : "Other",
-      badge: "{}",
-      color: "#8B8B8B",
+      id: "trae",
+      name: "Trae",
+      badge: "T",
+      color: "#00B96B",
       blocks: [
         {
-          label: "mcp.json",
+          label: ".trae/mcp.json",
           text: (u, t) =>
-            `{\n  "mcpServers": {\n    "solhub": {\n      "type": "http",\n      "url": "${u}"${hdr(t)}\n    }\n  }\n}`,
+            `{\n  "mcpServers": {\n    "solhub": {\n      "url": "${u}"${hdr(t)}\n    }\n  }\n}`,
         },
       ],
       steps: zh
-        ? ["任何支持 Streamable HTTP 的 AI 工具都可以用上面的地址连接。", "若客户端支持自定义请求头，登录后把令牌填进 Authorization 即可解锁写操作。"]
-        : ["Any AI tool with Streamable HTTP support can connect using the URL above.", "If it supports custom headers, paste the signed-in token into Authorization to unlock writes."],
-      note: zh ? "验证方式：问一句「SolHub 上有哪些产品？」" : "Check it works: ask “What products are on SolHub?”",
+        ? ["把配置存到项目根目录的 .trae/mcp.json。", "首次使用在「设置 → MCP」打开项目级开关，之后让助手列一下 SolHub 的产品确认加载。"]
+        : ["Save the config as .trae/mcp.json in your project root.", "Turn on project-level MCP in Settings → MCP the first time, then ask the assistant to list SolHub products."],
+      note: tokHint,
     },
   ];
 }
@@ -379,7 +365,7 @@ export default function McpConnect({ locale, endpoint }: Props) {
           )}
         </div>
 
-        <div className="mt-6 grid grid-cols-3 gap-2.5 sm:grid-cols-5">
+        <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
           {list.map((c) => (
             <button
               key={c.id}
@@ -391,9 +377,6 @@ export default function McpConnect({ locale, endpoint }: Props) {
             >
               <ClientLogo c={c} />
               <span className="text-xs font-semibold text-foreground">{c.name}</span>
-              {c.unavailable && (
-                <span className="text-[10px] text-muted-foreground">{zh ? "暂不支持" : "Limited"}</span>
-              )}
             </button>
           ))}
         </div>
