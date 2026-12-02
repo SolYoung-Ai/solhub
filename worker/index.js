@@ -34,7 +34,7 @@
  *
  * 标识分层（重要）：
  *   SID（内部标识）= 邮箱 / GitHub 用户名，只用于 KV 键、登录态、封禁、限流，永不出现在公开响应里。
- *   PID（公开标识）= 邮箱用户的 handle（如 @solyoung）或 GitHub 用户名，出现在帖子作者、
+ *   PID（公开标识）= 邮箱用户的 handle（如 @solyoung）或 GitHub 用户名，出现在创作者主页、
  *                    个人主页、搜索结果、产品提交记录里。
  *   两者用 sidOf() / pidOf() 互相解析，旧链接里的邮箱地址仍然可用（向后兼容）。
  *
@@ -98,7 +98,7 @@ function readCookie(request, name) {
 }
 
 /* ---------------- 头像外置 ----------------
-   头像历史上以 base64 data URL 存 KV，而且会被复制进每一条帖子（authorAvatar）。
+   头像历史上以 base64 data URL 存 KV，而且历史上会被复制进每一条帖子（authorAvatar）。
    列表接口把这些 base64 内联进 JSON，会让响应膨胀到几十上百 KB（实测
    /world 75KB、/search 117KB，其中 98% 是头像），每敲一个字都要重下一遍。
    这里改成列表里只回一个短链接，图片由 GET /avatar/<login> 单独发并带缓存头，
@@ -402,52 +402,6 @@ async function publicUser(env, pidOrSid) {
   };
 }
 
-/**
- * 把一批记录里的作者标识从 SID 归一成 PID（就地修改）。
- * 历史帖子/评论可能还写着邮箱，这里统一兜住，返回值是映射函数。
- */
-async function normalizeAuthors(env, items, field) {
-  const emails = [...new Set(items.map((x) => x && x[field]).filter((v) => v && isEmailLogin(v)))];
-  const map = new Map();
-  if (emails.length) {
-    const raws = await kvGetMany(env, emails.map((e) => `user:${e}`));
-    emails.forEach((e, i) => {
-      let u = {};
-      try { u = JSON.parse(raws[i] || "{}"); } catch {}
-      map.set(e, u.handle || handleFromEmail(e));
-    });
-  }
-  const conv = (v) => map.get(v) || v;
-  for (const item of items) {
-    if (item && item[field]) item[field] = conv(item[field]);
-  }
-  return conv;
-}
-
-/** 改名后同步历史帖子与评论里的作者标识（后台执行，最多 200 条） */
-async function republishAuthor(env, sid, handle, prevHandle) {
-  const ids = await kvGetJSON(env, `feed:user:${sid}`, []);
-  const raws = await kvGetMany(env, ids.slice(0, 200).map((id) => `post:${id}`));
-  for (let i = 0; i < raws.length; i += 1) {
-    if (!raws[i]) continue;
-    let post;
-    try { post = JSON.parse(raws[i]); } catch { continue; }
-    if (post.author !== handle) {
-      post.author = handle;
-      await kvPutJSON(env, `post:${ids[i]}`, post);
-    }
-    const comments = await kvGetJSON(env, `post:${ids[i]}:comments`, []);
-    let touched = false;
-    for (const c of comments) {
-      if (c.author === sid || (prevHandle && c.author === prevHandle)) {
-        c.author = handle;
-        touched = true;
-      }
-    }
-    if (touched) await kvPutJSON(env, `post:${ids[i]}:comments`, comments);
-  }
-}
-
 /* ---------------- 邮箱用户与会话（KV） ---------------- */
 
 async function createSession(request, env, email, credOverride) {
@@ -553,11 +507,9 @@ async function getIdentity(request, env) {
   return null;
 }
 
-/* ---------------- 世界（社交）：帖子 / 点赞 / 评论 / 关注 ---------------- */
-
-const POST_MAX = 500;
-const COMMENT_MAX = 300;
-const FEED_CAP = 300;
+/* ---------------- 世界（社交）：关注关系 ---------------- */
+/* 发帖 / 点赞 / 评论 / 信息流已于 2026-12-02 按产品决定彻底下线，
+   公开接口与后台管理一并移除，历史 KV 数据另行一次性清理。 */
 
 /* ---------------- 资料读穿缓存（绕开 KV 最终一致性） ----------------
    Cloudflare KV 的读走边缘缓存（默认 60s，cacheTtl 下限 30s），
@@ -621,7 +573,7 @@ function clientIp(request) {
 /**
  * 读取限流计数（只读，不写入）。
  * 用 Cache API 而不是 KV：免费额度每天只有 1,000 次写入，
- * 若用 KV 记失败次数，一次暴力破解就能把发帖/评论的写入额度烧光（自我 DoS）。
+ * 若用 KV 记失败次数，一次暴力破解就能把当天的写入额度烧光（自我 DoS）。
  * Cache 按机房生效，挡住「针对单个账号的暴力破解」已经足够。
  */
 async function rateLimitPeek(key) {
@@ -1063,7 +1015,7 @@ async function releaseVCodeQuota(env) {
  *  3. 每日 / 累计配额放 KV（见 VCODE_DAILY_BUDGET 的注释），
  *     这才是费用的第一道防线；阿里云侧只有「最高信誉等级限制」这道 500 封/天的地板。
  *  4. 每发一封验证码消耗 3 次 KV 写（码键 + meta 键 + 配额键）。
- *     按每日 150 封的上限算 = 450 次写，加上发帖等业务写会逼近免费版 1000 次/天的上限，
+ *     按每日 150 封的上限算 = 450 次写，加上其它业务写会逼近免费版 1000 次/天的上限，
  *     所以流量上来后应把验证码与配额迁到 Durable Objects（强一致 + 原子计数）。
  * 返回 { status, body }，由调用方直接 json() 输出。
  */
@@ -1324,7 +1276,7 @@ async function isBanned(env, login) {
   return !!(await banOf(env, login));
 }
 
-/** 写操作前的拦截：被封禁的账号不能发帖/评论/点赞/关注 */
+/** 写操作前的拦截：被封禁的账号不能关注、提交产品、认领作品 */
 async function blockedIfBanned(request, env, login) {
   const ban = await banOf(env, login);
   if (!ban) return null;
@@ -1526,75 +1478,6 @@ function allClaimedSlugs(index, login, user) {
   return [...new Set([...ownedSlugsOf(index, login), ...claimedSlugsOf(user)])];
 }
 
-async function hydratePost(env, id, viewer) {
-  const [p, likes, comments] = await Promise.all([
-    kvGetJSON(env, `post:${id}`, null),
-    kvGetJSON(env, `post:${id}:likes`, []),
-    kvGetJSON(env, `post:${id}:comments`, []),
-  ]);
-  if (!p) return null;
-  return {
-    ...p,
-    likeCount: likes.length,
-    likedByMe: viewer ? likes.includes(viewer) : false,
-    commentCount: comments.length,
-  };
-}
-
-/**
- * 取一页信息流。offset 是 feed 数组下标（不是「已返回条数」），
- * nextOffset 会定位到「本页展示的最后一条」的下一位：
- * 被封禁作者被过滤掉时既不会重复，也不会把中间没展示的帖子跳过。
- * 碰到整批都被过滤的极端情况，最多再往下摸两批把这一页填满。
- */
-async function feedPage(env, ids, viewer, limit, imgBase, offset = 0) {
-  const start = Math.max(0, Math.min(Number(offset) || 0, ids.length));
-  let cursor = start;
-  let visible = [];
-  for (let round = 0; round < 3 && cursor < ids.length; round += 1) {
-    const batch = ids.slice(cursor, cursor + limit * 2);
-    cursor += batch.length;
-    const posts = (await Promise.all(batch.map((id) => hydratePost(env, id, viewer)))).filter(Boolean);
-    if (posts.length) {
-      /* 隐藏被封禁作者的内容（封禁键同时写了邮箱与 handle 两份，历史数据也能命中） */
-      const authors = [...new Set(posts.map((p) => p.author))];
-      const bans = await kvGetMany(env, authors.map((a) => `ban:${a}`));
-      const banned = new Set(authors.filter((a, i) => bans[i]));
-      visible = visible.concat(banned.size ? posts.filter((p) => !banned.has(p.author)) : posts);
-    }
-    if (visible.length >= limit) break;
-  }
-
-  const shown = visible.slice(0, limit);
-  /* 对外统一用 handle 作为作者标识 */
-  await normalizeAuthors(env, shown, "author");
-  /* 头像改成短链接（见 avatarUrl 注释） */
-  for (const p of shown) p.authorAvatar = avatarUrl(imgBase, p.author, p.authorAvatar);
-
-  let nextOffset = cursor;
-  if (shown.length) {
-    const last = ids.indexOf(shown[shown.length - 1].id, start);
-    if (last >= 0) nextOffset = last + 1;
-  }
-  return { posts: shown, nextOffset, hasMore: nextOffset < ids.length };
-}
-
-async function feedPosts(env, ids, viewer, limit, imgBase) {
-  return (await feedPage(env, ids, viewer, limit, imgBase, 0)).posts;
-}
-
-async function pushFeed(env, key, id) {
-  const list = await kvGetJSON(env, key, []);
-  list.unshift(id);
-  await kvPutJSON(env, key, list.slice(0, FEED_CAP));
-}
-
-async function removeFromFeed(env, key, id) {
-  const list = await kvGetJSON(env, key, []);
-  const next = list.filter((x) => x !== id);
-  await kvPutJSON(env, key, next);
-}
-
 async function toggleInList(env, key, value) {
   const list = await kvGetJSON(env, key, []);
   const has = list.includes(value);
@@ -1603,9 +1486,8 @@ async function toggleInList(env, key, value) {
   return !has;
 }
 
-/* ---------------- 搜索：开发者 + 帖子 ---------------- */
+/* ---------------- 搜索：开发者 ---------------- */
 
-const SEARCH_POST_SCAN = 300; // 与 feed:global 上限保持一致
 const SEARCH_USER_SCAN = 500; // 一次最多扫描的用户记录数
 
 /** 批量读 KV（每批 40 并发，避免瞬时过多子请求） */
@@ -1669,37 +1551,6 @@ async function searchUsers(env, q, limit, imgBase) {
   return top.filter((_, i) => !bans[i]);
 }
 
-/** 搜索全部帖子（正文 / 链接 / 作者名 / 账号） */
-async function searchPosts(env, q, viewer, limit, imgBase) {
-  const ids = (await kvGetJSON(env, "feed:global", [])).slice(0, SEARCH_POST_SCAN);
-  if (!ids.length) return [];
-  const raws = await kvGetMany(env, ids.map((id) => `post:${id}`));
-  const matched = [];
-  raws.forEach((raw, i) => {
-    if (!raw) return;
-    let p;
-    try { p = JSON.parse(raw); } catch { return; }
-    if (!hit(q, [p.text, p.linkUrl, p.authorName])) return;
-    matched.push(p);
-  });
-  const out = [];
-  for (const p of matched.slice(0, limit)) {
-    const [likes, comments] = await Promise.all([
-      kvGetJSON(env, `post:${p.id}:likes`, []),
-      kvGetJSON(env, `post:${p.id}:comments`, []),
-    ]);
-    out.push({
-      ...p,
-      likeCount: likes.length,
-      likedByMe: viewer ? likes.includes(viewer) : false,
-      commentCount: comments.length,
-    });
-  }
-  await normalizeAuthors(env, out, "author");
-  for (const p of out) p.authorAvatar = avatarUrl(imgBase, p.author, p.authorAvatar);
-  return out;
-}
-
 /* ---------------- 管理后台（/admin/*） ---------------- */
 
 /** 管理员邮箱白名单（env.ADMIN_EMAILS，逗号分隔） */
@@ -1734,7 +1585,7 @@ async function requireAdmin(request, env) {
   return { identity };
 }
 
-/** 枚举全部账号（邮箱用户 + GitHub 用户），附封禁/认证/发帖数 */
+/** 枚举全部账号（邮箱用户 + GitHub 用户），附封禁/认证 */
 async function listAllUsers(env, cap, imgBase) {
   const emailKeys = await listKeys(env, "user:", cap);
   const ghKeys = await listKeys(env, "profile:", 100);
@@ -1764,22 +1615,16 @@ async function listAllUsers(env, cap, imgBase) {
   });
 
   const logins = accounts.map((a) => a.login);
-  const [bans, postIds] = await Promise.all([
-    kvGetMany(env, logins.map((l) => `ban:${l}`)),
-    kvGetMany(env, logins.map((l) => `feed:user:${l}`)),
-  ]);
+  const bans = await kvGetMany(env, logins.map((l) => `ban:${l}`));
 
   return accounts.map((a, i) => {
     let ban = null;
     if (bans[i]) { try { ban = JSON.parse(bans[i]); } catch { ban = { reason: "" }; } }
-    let posts = [];
-    if (postIds[i]) { try { posts = JSON.parse(postIds[i]); } catch {} }
     return {
       ...a,
       banned: !!ban,
       banReason: ban?.reason || "",
       bannedAt: ban?.bannedAt || "",
-      postCount: Array.isArray(posts) ? posts.length : 0,
     };
   });
 }
@@ -1804,147 +1649,10 @@ function applyOverride(card, overrides) {
   return { ...card, verificationStatus: o.verified ? "verified" : "pending", claimed: card.claimed };
 }
 
-/* ---------------- 官方账号自动发帖 ---------------- */
+/* ---------------- 官方账号 ---------------- */
 
-/** 官方账号登录名（真实账号，前端显示 @solhub） */
+/** 官方账号登录名（真实账号，前端显示 @solhub）。仅用于保留 handle 等身份判断。 */
 const OFFICIAL_LOGIN = "solhub@solyoung.top";
-
-/** 官方账号的作者快照；账号不存在时返回 null（静默跳过发帖）。 */
-async function officialAuthor(env) {
-  const u = await kvGetJSON(env, `user:${OFFICIAL_LOGIN}`, null);
-  if (!u) return null;
-  return {
-    sid: OFFICIAL_LOGIN,
-    login: u.handle || "solhub",
-    name: u.displayName || "SolHub 官方",
-    avatar: u.avatar || "",
-    verified: !!u.verified,
-  };
-}
-
-/** 以官方账号发一条帖子（服务端直接写 KV，不需要密码）。 */
-async function postAsOfficial(env, text, linkUrl = "") {
-  if (!env.PROFILES) return null;
-  const author = await officialAuthor(env);
-  if (!author) return null;
-  const id = newId();
-  const post = {
-    id,
-    author: author.login,
-    authorName: author.name,
-    authorAvatar: author.avatar,
-    authorVerified: author.verified,
-    text: String(text || "").trim().slice(0, POST_MAX),
-    linkUrl: String(linkUrl || "").trim().slice(0, 500),
-    createdAt: new Date().toISOString(),
-  };
-  if (!post.text && !post.linkUrl) return null;
-  await Promise.all([
-    kvPutJSON(env, `post:${id}`, post),
-    kvPutJSON(env, `post:${id}:likes`, []),
-    kvPutJSON(env, `post:${id}:comments`, []),
-  ]);
-  await Promise.all([pushFeed(env, "feed:global", id), pushFeed(env, `feed:user:${author.sid}`, id)]);
-  return post;
-}
-
-function shuffle(arr) {
-  const a = arr.slice();
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-
-/** 新用户上传产品后，官方账号发一条「新成员入列」。 */
-async function announceNewProduct(env, product) {
-  if (!product || !product.name) return null;
-  if (product.submittedBy === OFFICIAL_LOGIN || product.submittedBy === "solhub") return null;
-  const desc = String(product.shortDescription || "").trim().slice(0, 90);
-  const dev = String(product.developerName || "").trim();
-  const lines = [`新成员入列 ✦ ${product.name}${desc ? ` — ${desc}` : ""}`];
-  if (dev) lines.push(`开发者：${dev}`);
-  lines.push("点开看看，也欢迎在评论区聊聊你的用法。");
-  return postAsOfficial(env, lines.join("\n"), product.websiteUrl || "");
-}
-
-/** 过滤出可宣传的产品：有 slug/name 且官网可访问 */
-function isValidProduct(p) {
-  return p && p.slug && p.name && /^https?:\/\//.test(String(p.websiteUrl || ""));
-}
-
-/**
- * 随机推荐一个产品并以官方账号发帖，附带产品链接。
- * 候选池优先用社区提交的产品（尊重「社区」属性）；当社区产品不足或全在冷却内时，
- * 自动用官方目录产品补充（排除演示产品），确保每天三次都能发出、且不单调。
- * 同一产品 1 天内不重复推荐（队列轮转 + 冷却兜底）。
- */
-async function suggestCommunityProduct(env) {
-  const [community, index] = await Promise.all([readCommunity(env), readProductIndex(env)]);
-  const communityPool = (Array.isArray(community) ? community : []).filter(isValidProduct);
-  const catalogPool = (Array.isArray(index) ? index : [])
-    .filter(isValidProduct)
-    .filter((p) => !p.isDemo); // 演示产品不宣传
-  if (!communityPool.length && !catalogPool.length) return null;
-
-  const COOLDOWN = 24 * 60 * 60 * 1000; // 1 天：同一产品一天内不重复推荐
-  const now = Date.now();
-
-  // 标记每个产品最近一次推荐时间
-  const tag = async (pool) => {
-    const lasts = await kvGetMany(env, pool.map((p) => `official:last:${p.slug}`));
-    return pool.map((p, i) => ({ p, last: Number(lasts[i] || 0) }));
-  };
-  const [cTagged, kTagged] = await Promise.all([tag(communityPool), tag(catalogPool)]);
-  const recentCommunity = cTagged.filter((x) => !x.last || now - x.last > COOLDOWN).map((x) => x.p);
-  const recentCatalog = kTagged.filter((x) => !x.last || now - x.last > COOLDOWN).map((x) => x.p);
-
-  // 候选池优先级：社区近期未推 > 目录近期未推 > 社区全量 > 目录全量（兜底，保证每天三次都能发）
-  const pool =
-    recentCommunity.length ? recentCommunity
-    : recentCatalog.length ? recentCatalog
-    : communityPool.length ? communityPool
-    : catalogPool;
-
-  const slugs = pool.map((p) => p.slug);
-  let queue = await kvGetJSON(env, "official:queue", []);
-  if (!Array.isArray(queue)) queue = [];
-  queue = queue.filter((s) => slugs.includes(s));
-  if (!queue.length) queue = shuffle(slugs);
-
-  const slug = queue.shift();
-  await kvPutJSON(env, "official:queue", queue);
-  const p = pool.find((x) => x.slug === slug);
-  if (!p) return null;
-
-  const name = p.name;
-  const desc = String(p.shortDescription || p.description || "").trim().slice(0, 90);
-  const dev = String(p.developerName || p.author || "").trim();
-  const templates = [
-    `今日推荐 ✦ ${name}${desc ? ` — ${desc}` : ""}`,
-    `逛逛社区 ✦ ${name}${desc ? `\n${desc}` : ""}`,
-    `发现一个小玩意 ✦ ${name}${desc ? ` — ${desc}` : ""}`,
-    `社区里有人在做这个 ✦ ${name}${desc ? `\n${desc}` : ""}`,
-  ];
-  const text = templates[Math.floor(Math.random() * templates.length)] + (dev ? `\nby ${dev}` : "");
-  const post = await postAsOfficial(env, text, p.websiteUrl);
-  if (post) await env.PROFILES.put(`official:last:${p.slug}`, String(now), { expirationTtl: 30 * 24 * 3600 });
-  return post;
-}
-
-/** 每天最多三次推荐（自动化一天触发三次：北京 9:00 / 16:00 / 0:00）。 */
-async function suggestWithDailyQuota(env, force = false) {
-  // 用北京时间日期做配额键：保证「北京一天三次」落在同一天，避免跨 UTC 边界被拆成两个日期导致发不满
-  const day = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
-  const key = `official:quota:${day}`;
-  const used = Number((await env.PROFILES.get(key)) || 0);
-  if (!force && used >= 3) return { skipped: "daily quota reached" };
-  const post = await suggestCommunityProduct(env);
-  if (!post) return { skipped: "no eligible product (all in cooldown or none uploaded)" };
-  if (!force) await env.PROFILES.put(key, String(used + 1), { expirationTtl: 60 * 60 * 48 });
-  return { ok: true, post };
-}
 
 /* ---------------- 创作者名录（带实例内缓存） ----------------
    /creators 是目前最重的读接口：要枚举全部账号、批量读记录、再逐个合并产品数。
@@ -2576,7 +2284,7 @@ async function handleApiInner(request, env, ctx) {
       return json(request, { ok: true, message: "密码已修改，其它设备需要重新登录", token }, 200, cookie);
     }
 
-    /* 注销账号（自助）：校验密码 → 清掉账号、资料、帖子、关注关系与社区提交 */
+    /* 注销账号（自助）：校验密码 → 清掉账号、资料、关注关系与社区提交 */
     if (url.pathname === "/auth/delete-account" && request.method === "POST") {
       const identity = await getIdentity(request, env);
       if (!identity || identity.type !== "email") return json(request, { error: "请先登录" }, 401);
@@ -2603,16 +2311,7 @@ async function handleApiInner(request, env, ctx) {
 
       const handle = user.handle || "";
 
-      /* 1) 帖子：连同点赞/评论一起删，并从全局信息流里摘掉 */
-      const ids = await kvGetJSON(env, `feed:user:${email}`, []);
-      for (const id of ids.slice(0, 500)) {
-        await env.PROFILES.delete(`post:${id}`);
-        await env.PROFILES.delete(`post:${id}:likes`);
-        await env.PROFILES.delete(`post:${id}:comments`);
-        await removeFromFeed(env, "feed:global", id);
-      }
-
-      /* 2) 社区提交：把该用户收录的产品移出目录并回写仓库 */
+      /* 1) 社区提交：把该用户收录的产品移出目录并回写仓库 */
       const community = await readCommunity(env);
       if (Array.isArray(community) && community.length) {
         const kept = community.filter((p) => p && p.submittedBy !== handle && p.submittedBy !== email);
@@ -2649,13 +2348,10 @@ async function handleApiInner(request, env, ctx) {
         env.PROFILES.delete(key),
         env.PROFILES.delete(`pw:${email}`),
         env.PROFILES.delete(`pwnew:${email}`),
-        env.PROFILES.delete(`feed:user:${email}`),
         env.PROFILES.delete(`following:${email}`),
         env.PROFILES.delete(`followers:${email}`),
         env.PROFILES.delete(`ban:${email}`),
         env.PROFILES.delete(avatarKey(email)),
-        env.PROFILES.delete(`post:gap:${email}`),
-        env.PROFILES.delete(`post:day:${email}`),
         handle ? env.PROFILES.delete(`handle:${handle}`) : null,
         handle ? env.PROFILES.delete(`ban:${handle}`) : null,
         handle ? env.PROFILES.delete(`profile:${handle}`) : null,
@@ -2667,7 +2363,7 @@ async function handleApiInner(request, env, ctx) {
       if (handle) await cacheDrop(env, `handle:${handle}`);
 
       dropCreatorsCache();
-      return json(request, { ok: true, deletedPosts: ids.length });
+      return json(request, { ok: true });
     }
 
     /* ---------- 邮箱注册 ---------- */
@@ -2878,7 +2574,7 @@ async function handleApiInner(request, env, ctx) {
             return json(request, { error: "头像文件太大，请换一张更小的图片" }, 413);
           }
         }
-        /* 用户名（handle）：仅邮箱用户可改，全局唯一，改动后历史帖子同步改名 */
+        /* 用户名（handle）：仅邮箱用户可改，全局唯一 */
         let nextHandle = "";
         if (identity.type === "email" && typeof body.handle === "string") {
           const wanted = normalizeHandle(body.handle);
@@ -2911,7 +2607,6 @@ async function handleApiInner(request, env, ctx) {
             if (prevHandle) await env.PROFILES.delete(`handle:${prevHandle}`);
             await env.PROFILES.put(`handle:${nextHandle}`, user.email);
             user.handle = nextHandle;
-            if (ctx && ctx.waitUntil) ctx.waitUntil(republishAuthor(env, user.email, nextHandle, prevHandle).catch(() => {}));
           }
           if (!user.handle) user.handle = await allocateHandle(env, user.email, "");
           /* 头像：写独立键，记录里只留标记，避免 user:* 又变回 6KB */
@@ -3543,9 +3238,6 @@ async function handleApiInner(request, env, ctx) {
 
       /* 尽力同步到仓库（供静态站构建期目录；PAT 缺失或失败不影响提交结果） */
       const synced = await syncCommunityToRepo(env, community, `community: add ${name} by @${who.login}`);
-      /* 官方账号自动播报新品（后台执行，不影响提交结果） */
-      if (ctx && ctx.waitUntil) ctx.waitUntil(announceNewProduct(env, newProduct).catch(() => {}));
-      else announceNewProduct(env, newProduct).catch(() => {});
       return json(request, {
         ok: true,
         product: newProduct,
@@ -3647,45 +3339,17 @@ async function handleApiInner(request, env, ctx) {
       const gate = await requireAdmin(request, env);
       if (gate.error) return gate.error;
 
-      const [emailKeys, ghKeys, globalFeed, banKeys] = await Promise.all([
+      const [emailKeys, ghKeys, banKeys] = await Promise.all([
         listKeys(env, "user:", 1000),
         listKeys(env, "profile:", 100),
-        kvGetJSON(env, "feed:global", []),
         listKeys(env, "ban:", 1000),
       ]);
       return json(request, {
         users: emailKeys.length + ghKeys.length,
-        posts: globalFeed.length,
         banned: banKeys.length,
         admins: adminEmails(env),
         me: gate.identity.login,
       });
-    }
-
-    /* 官方账号：手动播报某个社区产品（补发 / 测试用） */
-    if (url.pathname === "/admin/official/announce" && request.method === "POST") {
-      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
-      const gate = await requireAdmin(request, env);
-      if (gate.error) return gate.error;
-      let body = {};
-      try { body = await request.json(); } catch {}
-      const slug = String(body.slug || "").trim();
-      const community = await readCommunity(env);
-      const product = (Array.isArray(community) ? community : []).find((p) => p.slug === slug);
-      if (!product) return json(request, { error: "产品不存在" }, 404);
-      const post = await announceNewProduct(env, { ...product, submittedBy: "" });
-      if (!post) return json(request, { error: "发帖失败" }, 500);
-      return json(request, { ok: true, post });
-    }
-
-    /* 官方账号：手动触发一条社区产品推荐（便于测试） */
-    if (url.pathname === "/admin/official/suggest" && request.method === "POST") {
-      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
-      const gate = await requireAdmin(request, env);
-      if (gate.error) return gate.error;
-      const res = await suggestWithDailyQuota(env, true);
-      if (!res.ok) return json(request, { ok: false, reason: res.skipped }, 200);
-      return json(request, { ok: true, post: res.post });
     }
 
     if (url.pathname === "/admin/users" && request.method === "GET") {
@@ -3728,16 +3392,8 @@ async function handleApiInner(request, env, ctx) {
         if (action === "delete") {
           if (request.method !== "DELETE" && request.method !== "POST") return json(request, { error: "method not allowed" }, 405);
           if (isAdminLogin(env, login)) return json(request, { error: "不能删除管理员账号" }, 400);
-          const ids = await kvGetJSON(env, `feed:user:${login}`, []);
-          for (const id of ids.slice(0, 500)) {
-            await env.PROFILES.delete(`post:${id}`);
-            await env.PROFILES.delete(`post:${id}:likes`);
-            await env.PROFILES.delete(`post:${id}:comments`);
-            await removeFromFeed(env, "feed:global", id);
-          }
           const pid = await pidOf(env, login);
           await Promise.all([
-            env.PROFILES.delete(`feed:user:${login}`),
             env.PROFILES.delete(key),
             env.PROFILES.delete(`pw:${login}`),
             env.PROFILES.delete(`pwnew:${login}`),
@@ -3747,7 +3403,7 @@ async function handleApiInner(request, env, ctx) {
             env.PROFILES.delete(`following:${login}`),
             env.PROFILES.delete(`followers:${login}`),
           ].filter(Boolean));
-          return json(request, { ok: true, deletedPosts: ids.length });
+          return json(request, { ok: true });
         }
 
         if (request.method !== "POST") return json(request, { error: "method not allowed" }, 405);
@@ -3756,7 +3412,7 @@ async function handleApiInner(request, env, ctx) {
 
         if (action === "ban") {
           if (isAdminLogin(env, login)) return json(request, { error: "不能封禁管理员账号" }, 400);
-          /* 封禁键写两份：SID（登录态拦截）+ PID（信息流过滤历史帖子） */
+          /* 封禁键写两份：SID（登录态拦截）+ PID（历史关联数据过滤） */
           const pid = await pidOf(env, login);
           const banKeys = pid && pid !== login ? [...new Set([login, pid])] : [login];
           if (body.banned) {
@@ -3782,22 +3438,7 @@ async function handleApiInner(request, env, ctx) {
           rec.verifiedAt = verified ? new Date().toISOString().slice(0, 10) : "";
           rec.verifiedBy = verified ? gate.identity.login : "";
           await env.PROFILES.put(key, JSON.stringify(rec));
-
-          /* 回填已有帖子的作者认证标记，信息流立即生效 */
-          const ids = await kvGetJSON(env, `feed:user:${login}`, []);
-          const posts = await kvGetMany(env, ids.slice(0, 200).map((id) => `post:${id}`));
-          let patched = 0;
-          for (let i = 0; i < posts.length; i += 1) {
-            if (!posts[i]) continue;
-            try {
-              const p = JSON.parse(posts[i]);
-              if (!!p.authorVerified === verified) continue;
-              p.authorVerified = verified;
-              await kvPutJSON(env, `post:${ids[i]}`, p);
-              patched += 1;
-            } catch {}
-          }
-          return json(request, { ok: true, verified, patched });
+          return json(request, { ok: true, verified });
         }
 
         if (action === "password") {
@@ -3816,47 +3457,6 @@ async function handleApiInner(request, env, ctx) {
           });
           return json(request, { ok: true, password: next });
         }
-      }
-    }
-
-    if (url.pathname === "/admin/posts" && request.method === "GET") {
-      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
-      const gate = await requireAdmin(request, env);
-      if (gate.error) return gate.error;
-
-      const q = String(url.searchParams.get("q") || "").trim().toLowerCase();
-      const ids = (await kvGetJSON(env, "feed:global", [])).slice(0, 300);
-      const raws = await kvGetMany(env, ids.map((id) => `post:${id}`));
-      let posts = [];
-      raws.forEach((raw) => {
-        if (!raw) return;
-        try { posts.push(JSON.parse(raw)); } catch {}
-      });
-      if (q) {
-        posts = posts.filter((p) =>
-          (p.text || "").toLowerCase().includes(q) ||
-          (p.authorName || "").toLowerCase().includes(q) ||
-          (p.author || "").toLowerCase().includes(q),
-        );
-      }
-      return json(request, { total: posts.length, posts: posts.slice(0, 100) });
-    }
-
-    {
-      const m = url.pathname.match(/^\/admin\/posts\/([^/]+)$/);
-      if (m && request.method === "DELETE") {
-        if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
-        const gate = await requireAdmin(request, env);
-        if (gate.error) return gate.error;
-        const id = decodeURIComponent(m[1]);
-        const post = await kvGetJSON(env, `post:${id}`, null);
-        if (!post) return json(request, { error: "帖子不存在" }, 404);
-        await env.PROFILES.delete(`post:${id}`);
-        await env.PROFILES.delete(`post:${id}:likes`);
-        await env.PROFILES.delete(`post:${id}:comments`);
-        await removeFromFeed(env, "feed:global", id);
-        await removeFromFeed(env, `feed:user:${post.author}`, id);
-        return json(request, { ok: true });
       }
     }
 
@@ -5048,198 +4648,17 @@ async function handleApiInner(request, env, ctx) {
 
     if (url.pathname === "/search" && request.method === "GET") {
       if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
-      const identity = await getIdentity(request, env);
-      const viewer = identity ? identity.login : null;
       const qRaw = String(url.searchParams.get("q") || "").trim().slice(0, 60);
       const limit = Math.min(Number(url.searchParams.get("limit") || 20) || 20, 50);
-      if (!qRaw) return json(request, { query: "", users: [], posts: [] });
+      if (!qRaw) return json(request, { query: "", users: [] });
 
       const q = qRaw.toLowerCase();
-      const [users, posts] = await Promise.all([
-        searchUsers(env, q, limit, imgBase),
-        searchPosts(env, q, viewer, limit, imgBase),
-      ]);
-      return json(request, { query: qRaw, users, posts });
+      const users = await searchUsers(env, q, limit, imgBase);
+      return json(request, { query: qRaw, users });
     }
 
-    /* ---------- 世界：信息流 ---------- */
-    if (url.pathname === "/world" && request.method === "GET") {
-      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
-      const identity = await getIdentity(request, env);
-      const viewer = identity ? identity.login : null; // SID：仅内部使用
-      const viewerPid = viewer ? await pidOf(env, viewer) : null;
-      const tab = url.searchParams.get("tab") || "latest";
-      const author = url.searchParams.get("author") || "";
-      const limit = Math.min(Number(url.searchParams.get("limit") || 30) || 30, 50);
-      const offset = Math.max(0, Number(url.searchParams.get("offset") || 0) || 0);
-
-      let ids = [];
-      if (author) {
-        /* author 传的是 handle（兼容旧链接里的邮箱） */
-        const authorSid = await sidOf(env, author);
-        ids = await kvGetJSON(env, `feed:user:${authorSid}`, []);
-      } else if (tab === "following" && viewer) {
-        const following = await kvGetJSON(env, `following:${viewer}`, []);
-        const all = (await kvGetJSON(env, "feed:global", [])).slice(0, 120);
-        const recs = (await Promise.all(all.map((id) => kvGetJSON(env, `post:${id}`, null)))).filter(Boolean);
-        await normalizeAuthors(env, recs, "author");
-        /* 「关注」页先攒够 60 条候选，这样它也能翻页，不只是第一屏 30 条 */
-        const want = Math.max(limit, 60);
-        recs.forEach((p) => {
-          if (ids.length >= want) return;
-          if (following.includes(p.author) || p.author === viewerPid) ids.push(p.id);
-        });
-      } else {
-        ids = await kvGetJSON(env, "feed:global", []);
-      }
-
-      const page = await feedPage(env, ids, viewer, limit, imgBase, offset);
-      return json(request, {
-        posts: page.posts,
-        viewer: viewerPid,
-        hasMore: page.hasMore,
-        nextOffset: page.nextOffset,
-      });
-    }
-
-    /* ---------- 世界：发帖 ---------- */
-    if (url.pathname === "/world/posts" && request.method === "POST") {
-      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
-      const identity = await getIdentity(request, env);
-      if (!identity) return json(request, { error: "请先登录后再发布" }, 401);
-      const blocked = await blockedIfBanned(request, env, identity.login);
-      if (blocked) return blocked;
-
-      /* 频率限制：同一账号 30 秒一条、每天最多 30 条。
-         用 Cache API 计数，不消耗 KV 每天 1000 次的写入额度。 */
-      const gapKey = `post:gap:${identity.login}`;
-      const dayKey = `post:day:${identity.login}`;
-      const gap = await rateLimitPeek(gapKey);
-      if (gap.count >= 1) {
-        return json(request, { error: `发布太频繁，请 ${retryAfterSec(gap.startedAt, 30)} 秒后再试` }, 429);
-      }
-      const day = await rateLimitPeek(dayKey);
-      if (day.count >= 30) {
-        return json(request, { error: "今日发帖已达上限（30 条），明天再来吧" }, 429);
-      }
-
-      let body;
-      try { body = await request.json(); } catch { return json(request, { error: "invalid json" }, 400); }
-      const text = String(body.text || "").trim().slice(0, POST_MAX);
-      const linkUrl = String(body.linkUrl || "").trim().slice(0, 500);
-      if (!text && !linkUrl) return json(request, { error: "内容不能为空" }, 400);
-      if (linkUrl && !/^https?:\/\//.test(linkUrl)) return json(request, { error: "链接需以 http(s):// 开头" }, 400);
-
-      const author = await displayOf(env, identity);
-      const id = newId();
-      const post = {
-        id,
-        author: author.login,
-        authorName: author.name,
-        authorAvatar: author.avatar,
-        authorVerified: !!author.verified,
-        text,
-        linkUrl,
-        createdAt: new Date().toISOString(),
-      };
-      await Promise.all([
-        kvPutJSON(env, `post:${id}`, post),
-        kvPutJSON(env, `post:${id}:likes`, []),
-        kvPutJSON(env, `post:${id}:comments`, []),
-      ]);
-      await Promise.all([rateLimitHit(gapKey, 30), rateLimitHit(dayKey, 86400)]);
-      await Promise.all([
-        pushFeed(env, "feed:global", id),
-        pushFeed(env, `feed:user:${identity.login}`, id),
-      ]);
-      return json(request, {
-        ok: true,
-        post: {
-          ...post,
-          authorAvatar: avatarUrl(imgBase, post.author, post.authorAvatar),
-          likeCount: 0,
-          likedByMe: false,
-          commentCount: 0,
-        },
-      });
-    }
-
-    /* ---------- 世界：单帖操作（删除 / 点赞 / 评论） ---------- */
-    if (url.pathname.startsWith("/world/posts/")) {
-      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
-      const parts = url.pathname.split("/").filter(Boolean); // world posts <id> [like|comments]
-      const id = parts[2];
-      const action = parts[3] || "";
-      const identity = await getIdentity(request, env);
-      const viewer = identity ? identity.login : null;
-      const post = await kvGetJSON(env, `post:${id}`, null);
-      if (!post) return json(request, { error: "帖子不存在或已删除" }, 404);
-
-      if (action === "" && request.method === "DELETE") {
-        if (!identity) return json(request, { error: "只能删除自己的帖子" }, 403);
-        const viewerPid = await pidOf(env, identity.login);
-        if (post.author !== viewerPid && post.author !== identity.login) {
-          return json(request, { error: "只能删除自己的帖子" }, 403);
-        }
-        await env.PROFILES.delete(`post:${id}`);
-        await env.PROFILES.delete(`post:${id}:likes`);
-        await env.PROFILES.delete(`post:${id}:comments`);
-        await removeFromFeed(env, "feed:global", id);
-        await removeFromFeed(env, `feed:user:${identity.login}`, id);
-        return json(request, { ok: true });
-      }
-
-      if (action === "like" && request.method === "POST") {
-        if (!identity) return json(request, { error: "登录后才能点赞" }, 401);
-        const blocked = await blockedIfBanned(request, env, identity.login);
-        if (blocked) return blocked;
-        const liked = await toggleInList(env, `post:${id}:likes`, viewer);
-        const likes = await kvGetJSON(env, `post:${id}:likes`, []);
-        return json(request, { ok: true, liked, likeCount: likes.length });
-      }
-
-      if (action === "comments") {
-        if (request.method === "GET") {
-          const comments = await kvGetJSON(env, `post:${id}:comments`, []);
-          await normalizeAuthors(env, comments, "author");
-          for (const c of comments) c.authorAvatar = avatarUrl(imgBase, c.author, c.authorAvatar);
-          return json(request, { comments });
-        }
-        if (request.method === "POST") {
-          if (!identity) return json(request, { error: "登录后才能评论" }, 401);
-          const blocked = await blockedIfBanned(request, env, identity.login);
-          if (blocked) return blocked;
-          /* 评论限流：同一账号 10 秒一条（Cache 计数，不占 KV 写入额度） */
-          const rlKey = `comment:gap:${identity.login}`;
-          const rlState = await rateLimitPeek(rlKey);
-          if (rlState.count >= 1) {
-            return json(request, { error: `评论太频繁，请 ${retryAfterSec(rlState.startedAt, 10)} 秒后再试` }, 429);
-          }
-          let body;
-          try { body = await request.json(); } catch { return json(request, { error: "invalid json" }, 400); }
-          const text = String(body.text || "").trim().slice(0, COMMENT_MAX);
-          if (!text) return json(request, { error: "评论不能为空" }, 400);
-          const who = await displayOf(env, identity);
-          const comments = await kvGetJSON(env, `post:${id}:comments`, []);
-          const comment = {
-            id: newId(),
-            author: who.login,
-            authorName: who.name,
-            authorAvatar: who.avatar,
-            text,
-            createdAt: new Date().toISOString(),
-          };
-          comments.push(comment);
-          await kvPutJSON(env, `post:${id}:comments`, comments.slice(-200));
-          await rateLimitHit(rlKey, 10);
-          return json(request, {
-            ok: true,
-            comment: { ...comment, authorAvatar: avatarUrl(imgBase, comment.author, comment.authorAvatar) },
-            commentCount: comments.length,
-          });
-        }
-      }
-    }
+    /* 帖子（信息流 / 发帖 / 点赞 / 评论）已下线，接口一并移除。
+       /users/* 保留：公开主页与关注关系仍在用。 */
 
     /* ---------- 世界：用户公开主页 / 关注 ---------- */
     if (url.pathname.startsWith("/users/")) {
@@ -5281,10 +4700,9 @@ async function handleApiInner(request, env, ctx) {
       }
 
       if (action === "") {
-        const [followers, following, postIds, myFollowing, community, user, index, ban, hostedIndex] = await Promise.all([
+        const [followers, following, myFollowing, community, user, index, ban, hostedIndex] = await Promise.all([
           kvGetJSON(env, `followers:${targetSid}`, []),
           kvGetJSON(env, `following:${targetSid}`, []),
-          kvGetJSON(env, `feed:user:${targetSid}`, []),
           viewer ? kvGetJSON(env, `following:${viewer}`, []) : Promise.resolve([]),
           readCommunity(env),
           kvGetJSON(env, `user:${targetSid}`, null, true),
@@ -5294,8 +4712,6 @@ async function handleApiInner(request, env, ctx) {
           hostedIndexRead(env),
         ]);
         const author = await publicUser(env, targetPid);
-        const page = await feedPage(env, postIds, viewer, 20, imgBase, 0);
-        const posts = page.posts;
         const mine = mergeProducts(productsOf(community, targetPid), allClaimedSlugs(index, targetPid, user), index);
         const overrides = await readProductOverrides(env, mine.map((p) => p.slug));
         /* 作品 = 收录/认领的产品 + 上传的托管工具（官网作品数也是这个口径） */
@@ -5318,14 +4734,9 @@ async function handleApiInner(request, env, ctx) {
           },
           followerCount: followers.length,
           followingCount: following.length,
-          postCount: postIds.length,
           productCount: products.length,
           isFollowing: myFollowing.includes(targetPid),
           isSelf: viewer === targetSid,
-          posts,
-          /* 主页也分页：postCount 可能远超首屏 20 条，前端按 offset 续拉 */
-          postsHasMore: page.hasMore,
-          postsNextOffset: page.nextOffset,
           products,
         });
       }
@@ -5431,7 +4842,6 @@ async function handleApiInner(request, env, ctx) {
       await env.PROFILES.put(`user:${email}`, JSON.stringify(user));
       await cacheWrite(env, `user:${email}`, JSON.stringify(user));
       dropCreatorsCache();
-      await republishAuthor(env, email, wanted, prev);
       return json(request, { ok: true, email, handle: wanted, previous: prev });
     }
 
@@ -5454,31 +4864,6 @@ async function handleApiInner(request, env, ctx) {
         const handle = await ensureUserHandle(env, email, u);
         handles.set(email, handle);
         report.users.push({ email, before, handle });
-      }
-
-      /* 帖子与评论里的作者标识 */
-      const ids = await kvGetJSON(env, "feed:global", []);
-      const postRaws = await kvGetMany(env, ids.map((id) => `post:${id}`));
-      for (let i = 0; i < postRaws.length; i += 1) {
-        if (!postRaws[i]) continue;
-        let post;
-        try { post = JSON.parse(postRaws[i]); } catch { continue; }
-        const next = handles.get(post.author);
-        if (next && next !== post.author) {
-          post.author = next;
-          await kvPutJSON(env, `post:${ids[i]}`, post);
-          report.posts += 1;
-        }
-        const comments = await kvGetJSON(env, `post:${ids[i]}:comments`, []);
-        let touched = false;
-        for (const c of comments) {
-          const h = handles.get(c.author);
-          if (h && h !== c.author) { c.author = h; touched = true; }
-        }
-        if (touched) {
-          await kvPutJSON(env, `post:${ids[i]}:comments`, comments);
-          report.comments += 1;
-        }
       }
 
       /* 关注/粉丝列表（键按 SID，值改成 PID） */
@@ -5517,7 +4902,6 @@ export default {
         } catch (err) {
           console.error("[hot] 抓取失败:", err && err.message ? err.message : err);
         }
-        await suggestWithDailyQuota(env).catch(() => {});
       })(),
     );
   },
