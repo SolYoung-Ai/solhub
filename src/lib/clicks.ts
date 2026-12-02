@@ -21,8 +21,9 @@ const VISITOR_KEY = "solhub:vid:v1";
 const CACHE_MS = 5 * 60 * 1000;
 
 /** 访客标识（随机、与身份无关）：只用来做 10 分钟内重复点击去重。
-    后端不存原值，只存摘要；换浏览器/清缓存会重新生成，丢了也无所谓。 */
-function visitorId(): string {
+    后端不存原值，只存摘要；换浏览器/清缓存会重新生成，丢了也无所谓。
+    收藏数（lib/favs.ts）复用同一个标识，保证「同一个人」在两个统计里口径一致。 */
+export function visitorId(): string {
   try {
     const cur = localStorage.getItem(VISITOR_KEY);
     if (cur) return cur;

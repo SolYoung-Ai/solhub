@@ -1,5 +1,5 @@
-import { useMemo, useRef, useState, useEffect } from "react";
-import { AppWindow, ArrowRight, Globe, LayoutGrid, Search, ShieldCheck } from "lucide-react";
+import { useMemo, useRef, useState, useEffect, useCallback } from "react";
+import { AppWindow, ArrowRight, Bookmark, Globe, LayoutGrid, Search, ShieldCheck } from "lucide-react";
 import type { Product } from "@/data/types";
 import { rankProducts } from "@/lib/ranking";
 import { productCategories, productCategoryName } from "@/data/product-categories";
@@ -10,6 +10,8 @@ import { cx, getLocale } from "@/lib/utils";
 import { fetchHostedTools, type HostedTool } from "@/lib/hosted";
 import { fetchLiveCommunity } from "@/lib/community";
 import { fetchClicks, type ClickMap } from "@/lib/clicks";
+import { isFavorite, toggleFavorite, subscribeFavorites, type FavItem, type FavKind } from "@/lib/favorites";
+import { fetchFavs, bumpLocal, reportFav, type FavCountMap } from "@/lib/favs";
 import type { Locale } from "@/i18n";
 import { getDict, translate } from "@/i18n";
 import { productCategoryNameLocalized, productShortDescription } from "@/i18n/data";
@@ -47,6 +49,64 @@ function VerificationBadge({ status, isDemo, locale }: { status: Product["verifi
   );
 }
 
+/**
+ * 行尾的收藏按钮：本地收藏 + 公开收藏数。
+ *
+ * 它必须放在整行的链接**之外**（列表行用的是「绝对定位铺满的透明 <a>」），
+ * 否则 <a> 里嵌 <button> 一是 HTML 不合法，二是点收藏会顺带跳转。
+ */
+function FavButton({
+  kind,
+  id,
+  count,
+  item,
+  locale,
+  onCount,
+}: {
+  kind: FavKind;
+  id: string;
+  count: number;
+  item: Omit<FavItem, "addedAt">;
+  locale: Locale;
+  onCount: (delta: number) => void;
+}) {
+  /* 首帧固定 false：本地收藏只有客户端才知道，直接在 useState 里读会和服务端产物对不上 */
+  const [on, setOn] = useState(false);
+
+  useEffect(() => {
+    const sync = () => setOn(isFavorite(kind, id));
+    sync();
+    return subscribeFavorites(sync);
+  }, [kind, id]);
+
+  const label = on ? (locale === "en" ? "Remove from saved" : "取消收藏") : locale === "en" ? "Save" : "收藏";
+
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        const next = toggleFavorite(item);
+        setOn(next);
+        onCount(next ? 1 : -1);
+        reportFav(id, next);
+      }}
+      aria-pressed={on}
+      aria-label={`${label} · ${count}`}
+      title={label}
+      className={cx(
+        /* 手机上收紧内边距（窄屏每像素都宝贵），桌面才固定宽度保证右边缘齐整 */
+        "inline-flex shrink-0 items-center justify-center gap-1 rounded-full border px-1.5 py-1 text-[11.5px] font-medium tabular-nums transition-colors sm:min-w-[3rem] sm:gap-1.5 sm:px-2",
+        on
+          ? "border-accent/40 bg-accent/10 text-accent"
+          : "border-border-strong/50 bg-secondary/50 text-muted-foreground hover:border-accent/40 hover:bg-accent/10 hover:text-accent",
+      )}
+    >
+      <Bookmark className={cx("h-3.5 w-3.5 shrink-0", on && "fill-current")} aria-hidden="true" />
+      <span className={cx(on ? "" : "text-foreground/55")}>{count}</span>
+    </button>
+  );
+}
+
 export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
   const dict = getDict(locale);
 
@@ -74,6 +134,23 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
     return () => {
       alive = false;
     };
+  }, []);
+
+  /* 收藏数：每行右侧展示，用来体现这个产品有多受欢迎。拿不到就都显示 0（不影响收藏本身） */
+  const [favs, setFavs] = useState<FavCountMap>({});
+  useEffect(() => {
+    let alive = true;
+    fetchFavs().then((map) => {
+      if (alive) setFavs(map);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  /* 收藏/取消后本地先改数字（请求是异步的，不能让用户盯着旧值） */
+  const bumpFav = useCallback((slug: string, delta: number) => {
+    setFavs(bumpLocal(slug, delta));
   }, []);
 
   const catalog = useMemo(() => {
@@ -336,13 +413,17 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
             if (row.type === "hosted") {
               const t = row.t;
               return (
-                <li key={`hosted-${t.id}`}>
+                <li key={`hosted-${t.id}`} className="group relative flex items-center transition-colors hover:bg-secondary/40">
+                  {/* 铺满整行的透明链接：内容层 pointer-events-none 把点击让出来，
+                      这样收藏按钮才能独立收到点击，而点行内任何其他地方都进详情 */}
                   <a
                     href={p(`/tools/?id=${t.id}`, locale)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group flex items-center gap-4 px-4 py-4 transition-colors hover:bg-secondary/40 sm:px-5"
-                  >
+                    aria-label={t.name}
+                    className="absolute inset-0 z-0"
+                  />
+                  <div className="pointer-events-none relative z-10 flex min-w-0 flex-1 items-center gap-4 py-4 pl-4 sm:pl-5">
                     {sort === "ranked" && row.order !== null ? (
                       <span
                         className="font-display w-7 shrink-0 text-center text-base font-bold text-muted-foreground/50"
@@ -393,8 +474,26 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
                         <span>{locale === "en" ? `Added ${formatDateIso(t.createdAt)}` : `收录于 ${formatDateIso(t.createdAt)}`}</span>
                       </span>
                     </span>
-                    <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground/50 transition-all duration-150 group-hover:translate-x-0.5 group-hover:text-accent" aria-hidden="true" />
-                  </a>
+                  </div>
+                  <div className="relative z-20 flex shrink-0 items-center gap-1.5 py-4 pr-2.5 pl-1.5 sm:pr-4 sm:pl-2">
+                    <FavButton
+                      kind="tool"
+                      id={t.id}
+                      count={favs[t.id] || 0}
+                      locale={locale}
+                      onCount={(delta) => bumpFav(t.id, delta)}
+                      item={{
+                        kind: "tool",
+                        id: t.id,
+                        name: t.name,
+                        desc: t.description || "",
+                        href: p(`/tools/?id=${t.id}`, locale),
+                        icon: t.logoUrl || "",
+                        meta: productCategoryNameLocalized(t.category, productCategoryName(t.category), locale),
+                      }}
+                    />
+                    <ArrowRight className="hidden h-4 w-4 text-muted-foreground/50 transition-all duration-150 group-hover:translate-x-0.5 group-hover:text-accent sm:block" aria-hidden="true" />
+                  </div>
                 </li>
               );
             }
@@ -403,11 +502,13 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
             const product = row.p;
             const rank = sort === "ranked" ? rankOf(product) : null;
             return (
-              <li key={product.id}>
+              <li key={product.id} className="group relative flex items-center transition-colors hover:bg-secondary/40">
                 <a
                   href={p(`/products/${product.slug}/`, locale)}
-                  className="group flex items-center gap-4 px-4 py-4 transition-colors hover:bg-secondary/40 sm:px-5"
-                >
+                  aria-label={product.name}
+                  className="absolute inset-0 z-0"
+                />
+                <div className="pointer-events-none relative z-10 flex min-w-0 flex-1 items-center gap-4 py-4 pl-4 sm:pl-5">
                   {rank !== null ? (
                     <span
                       className={cx(
@@ -452,8 +553,26 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
                       <span>{locale === "en" ? `Added ${formatDateIso(product.publishedAt)}` : `收录于 ${formatDateIso(product.publishedAt)}`}</span>
                     </span>
                   </span>
-                  <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground/50 transition-all duration-150 group-hover:translate-x-0.5 group-hover:text-accent" aria-hidden="true" />
-                </a>
+                </div>
+                <div className="relative z-20 flex shrink-0 items-center gap-1.5 py-4 pr-2.5 pl-1.5 sm:pr-4 sm:pl-2">
+                  <FavButton
+                    kind="product"
+                    id={product.slug}
+                    count={favs[product.slug] || 0}
+                    locale={locale}
+                    onCount={(delta) => bumpFav(product.slug, delta)}
+                    item={{
+                      kind: "product",
+                      id: product.slug,
+                      name: product.name,
+                      desc: productShortDescription(product.slug, product.shortDescription, locale),
+                      href: p(`/products/${product.slug}/`, locale),
+                      icon: product.icon || "",
+                      meta: productCategoryNameLocalized(product.category, productCategoryName(product.category), locale),
+                    }}
+                  />
+                  <ArrowRight className="hidden h-4 w-4 text-muted-foreground/50 transition-all duration-150 group-hover:translate-x-0.5 group-hover:text-accent sm:block" aria-hidden="true" />
+                </div>
               </li>
             );
           })}
