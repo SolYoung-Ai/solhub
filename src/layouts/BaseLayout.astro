@@ -196,6 +196,42 @@ const orgJsonLd = {
         {!bare && <Footer locale={locale} />}
       </div>
     </div>
+    {/* Liquid Glass 镜面高光：光标在玻璃面上移动时，把相对坐标写进
+        --lg-mx / --lg-my，由 CSS 里的 radial-gradient 画出一团跟着走的光。
+        只在"有精确指针 + 没开减弱动效"的设备上运行；触屏直接跳过。
+        用 rAF + 32ms 节流：自定义属性会向下继承，每帧写一次会让整棵子树重算样式。 */}
+    <script is:inline>
+      (function () {
+        try {
+          if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+          if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          var SEL = ".btn, .seg > button, .lg-chip, .app-tabbar a, .app-sidebar";
+          var el = null, mx = 0, my = 0, raf = 0, last = 0;
+          function flush() {
+            raf = 0;
+            if (!el) return;
+            el.style.setProperty("--lg-mx", mx + "px");
+            el.style.setProperty("--lg-my", my + "px");
+          }
+          document.addEventListener(
+            "pointermove",
+            function (e) {
+              var t = e.target && e.target.closest ? e.target.closest(SEL) : null;
+              if (!t) { el = null; return; }
+              var now = e.timeStamp;
+              if (now - last < 32) return;
+              last = now;
+              var r = t.getBoundingClientRect();
+              el = t;
+              mx = e.clientX - r.left;
+              my = e.clientY - r.top;
+              if (!raf) raf = requestAnimationFrame(flush);
+            },
+            { passive: true }
+          );
+        } catch (err) { /* 高光只是装饰，失败不影响任何功能 */ }
+      })();
+    </script>
   </body>
 </html>
 

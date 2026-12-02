@@ -334,7 +334,7 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
             onClick={() => setCategory("all")}
             aria-pressed={category === "all"}
             className={cx(
-              "rounded-full border px-3 py-1 text-[12px] font-medium transition-colors",
+              "lg-chip rounded-full border px-3 py-1 text-[12px] font-medium transition-colors",
               category === "all"
                 ? "border-accent/40 bg-accent/10 text-accent"
                 : "border-border bg-card text-muted-foreground hover:text-foreground",
@@ -349,7 +349,7 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
               onClick={() => setCategory(c)}
               aria-pressed={category === c}
               className={cx(
-                "rounded-full border px-3 py-1 text-[12px] font-medium transition-colors",
+                "lg-chip rounded-full border px-3 py-1 text-[12px] font-medium transition-colors",
                 category === c
                   ? "border-accent/40 bg-accent/10 text-accent"
                   : "border-border bg-card text-muted-foreground hover:text-foreground",
@@ -373,7 +373,7 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
           </div>
           <div className="flex items-center gap-2">
             <span className="text-xs text-muted-foreground">{locale === "en" ? "Sort" : "排序"}</span>
-            <div className="inline-flex rounded-[6px] border border-border bg-card p-0.5" role="group" aria-label={locale === "en" ? "Sort order" : "排序方式"}>
+            <div className="lg-chip inline-flex rounded-[6px] border border-border bg-card p-0.5" role="group" aria-label={locale === "en" ? "Sort order" : "排序方式"}>
               {(
                 [
                   ["ranked", locale === "en" ? "Curated" : "精选顺序"],
