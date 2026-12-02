@@ -363,11 +363,14 @@ html.dark body {
   pointer-events: none;
   border-radius: inherit;
   /* 冷调近白（不是暖白）：白底上要能看出「这里有一块玻璃」，
-     底色必须比页面白低半档，再靠模糊把背后内容化开。 */
-  background-color: rgb(244 245 248 / 0.72);
+     底色必须比页面白低半档，再靠模糊把背后内容化开。
+     0.72 → 0.86 且再压低一档色值：0.72 混到纯白上只剩 #f8f9fb，
+     等于没上色，侧栏看上去就是一块白板（用户两次反馈的就是这个）。 */
+  background-color: rgb(237 240 246 / 0.86);
   background-image:
-    linear-gradient(150deg, rgb(255 255 255 / 0.92) 0%, rgb(255 255 255 / 0.32) 32%, transparent 60%),
-    radial-gradient(120% 44% at 38% -10%, rgb(255 255 255 / 0.9), transparent 72%);
+    /* 白色高光只占顶部 26%，再往下完全交给冷灰底 —— 整片白渐变会把底色刷回白 */
+    linear-gradient(150deg, rgb(255 255 255 / 0.62) 0%, rgb(255 255 255 / 0.18) 26%, transparent 56%),
+    radial-gradient(120% 44% at 38% -10%, rgb(255 255 255 / 0.78), transparent 72%);
   backdrop-filter: blur(30px) saturate(200%);
 }
 /* 镜面高光：一道极淡的斜向反光，玻璃才有「厚度」而不是一块磨砂纸。
@@ -1458,18 +1461,129 @@ html.dark .app-tabbar {
   opacity: 0.8;
 }
 
-/* 分段控件的选中胶囊：白胶囊 + 棱光，才有"浮在玻璃槽里"的厚度 */
-.seg-thumb {
-  background-image: linear-gradient(180deg, rgb(255 255 255 / 1) 0%, rgb(250 250 252 / 0.82) 100%);
+/* ---------- ⑦ 侧栏导航：滑动的玻璃胶囊 + 玻璃悬停 ---------- */
+/* 之前选中态是「给当前行加个背景色」—— 换个栏目等于硬切，没有任何动感。
+   现在改成和手机底栏同一套做法：一枚独立胶囊，靠 transform 在行之间滑过去，
+   --thumb-y / --thumb-h 由 HeaderApp 里量 offsetTop 写入。
+   nav[data-thumb="ready"] 之前不接管行自身的底色，JS 没跑起来时选中态仍在。 */
+.side-nav > .side-row {
+  position: relative;
+  z-index: 1;
 }
-/* 深色下必须换掉上面那条白色渐变：不换的话选中胶囊会变成一块纯白，
-   而胶囊里的文字还是 text-foreground（深色主题下接近白）—— 整格看不见字。 */
-html.dark .seg-thumb {
+.side-thumb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 0;
+  height: var(--thumb-h, 0px);
+  pointer-events: none;
+  border-radius: 9px;
+  transform: translateY(var(--thumb-y, 0px));
+  background-color: rgb(255 255 255 / 0.94);
+  /* 上白下极淡冷灰：胶囊自己要有体积，纯白在白玻璃上会「消失」 */
   background-image: linear-gradient(
     180deg,
-    rgb(255 255 255 / 0.17) 0%,
-    rgb(255 255 255 / 0.07) 100%
+    rgb(255 255 255 / 1) 0%,
+    rgb(255 255 255 / 0.72) 58%,
+    rgb(249 250 253 / 0.8) 100%
   );
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 1),
+    inset 0 0 0 1px rgb(255 255 255 / 0.55),
+    0 0 0 1px rgb(16 16 20 / 0.06),
+    0 1px 2px rgb(9 9 11 / 0.05),
+    0 12px 24px -16px rgb(9 9 11 / 0.3);
+  opacity: 0;
+  transition:
+    transform 0.46s var(--sh-spring),
+    height 0.46s var(--sh-spring),
+    opacity 0.18s ease;
+  will-change: transform;
+}
+.side-nav[data-thumb="ready"] > .side-thumb {
+  opacity: 1;
+}
+/* 胶囊就位后，选中行交出自己那层静态白底，避免白叠白 */
+.side-nav[data-thumb="ready"] > .side-row[aria-current="page"] {
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+html.dark .side-thumb {
+  background-color: rgb(255 255 255 / 0.1);
+  background-image: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 0.15) 0%,
+    rgb(255 255 255 / 0.05) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.13),
+    0 0 0 1px rgb(255 255 255 / 0.05),
+    0 10px 22px -14px rgb(0 0 0 / 0.8);
+}
+html.dark .side-nav[data-thumb="ready"] > .side-row[aria-current="page"] {
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+/* 悬停：不是刷一层灰，而是浮起一层更薄的乳白玻璃（带自己的棱光） */
+.app-sidebar .side-row:hover:not([aria-current="page"]) {
+  background-color: rgb(255 255 255 / 0.62);
+  border-color: rgb(255 255 255 / 0.72);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.85),
+    0 1px 2px rgb(9 9 11 / 0.03);
+}
+html.dark .app-sidebar .side-row:hover:not([aria-current="page"]) {
+  background-color: rgb(255 255 255 / 0.06);
+  border-color: rgb(255 255 255 / 0.07);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07);
+}
+/* 图标方块跟着一起「按下去又弹回来」 */
+.side-row > span:first-child {
+  transition:
+    transform 0.4s var(--sh-spring),
+    background-color 0.24s ease,
+    color 0.24s ease;
+}
+.side-row:hover > span:first-child {
+  transform: scale(1.06);
+}
+.side-row:active > span:first-child {
+  transform: scale(0.92);
+}
+
+/* 侧栏唯一的实心色块：加湿润顶光 + 底缘压暗 + 橙色落影，才不像一张贴纸 */
+.side-cta {
+  position: relative;
+  isolation: isolate;
+  background-image: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 0.26) 0%,
+    rgb(255 255 255 / 0.06) 48%,
+    transparent 76%
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.4),
+    inset 0 -1px 0 rgb(0 0 0 / 0.1),
+    0 1px 2px rgb(120 53 12 / 0.18),
+    0 10px 20px -12px rgb(194 91 22 / 0.55);
+  transition:
+    transform 0.34s var(--sh-spring),
+    background-color 0.2s ease,
+    box-shadow 0.26s ease,
+    filter 0.2s ease;
+}
+.side-cta:active {
+  transform: scale(0.97);
+  transition: transform 0.09s ease-out;
+}
+
+/* 分段控件的选中胶囊：白胶囊 + 棱光，才有「浮在玻璃槽里」的厚度 */
+.seg-thumb {
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 1) 0%, rgb(250 250 252 / 0.82) 100%);
 }
 /* 深色下必须换掉上面那条白色渐变：不换的话选中胶囊会变成一块纯白，
    而胶囊里的文字还是 text-foreground（深色主题下接近白）—— 整格看不见字。 */
