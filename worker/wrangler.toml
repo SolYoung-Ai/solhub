@@ -3,9 +3,14 @@ main = "index.js"
 compatibility_date = "2024-01-01"
 account_id = "01624aee8adc7c5730447831e3bb38ab"
 
-# 自定义域名（solyoung.top DNS 已迁移至 Cloudflare）
+# 自定义域名（solyoung.top / solhub.work 均托管在 Cloudflare）
+# - solhub-auth.solyoung.top：后端总入口（API、会话、MCP），换域后保留
+# - mcp.solyoung.top：MCP 过渡地址，等 solhub.work 的 NS 切换后退出
+# - mcp.solhub.work：MCP 正式地址（ZONE_PENDING 期间不签发证书，NS 一切即生效）
 routes = [
-  { pattern = "solhub-auth.solyoung.top", custom_domain = true }
+  { pattern = "solhub-auth.solyoung.top", custom_domain = true },
+  { pattern = "mcp.solyoung.top", custom_domain = true },
+  { pattern = "mcp.solhub.work", custom_domain = true }
 ]
 
 # 自定义域名生效后可关闭 workers.dev（国内不可达）

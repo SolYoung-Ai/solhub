@@ -15,7 +15,8 @@ interface Props {
 
 const locale = Astro.props.locale ?? "zh";
 const en = locale === "en";
-const endpoint = "https://solhub-auth.solyoung.top/mcp";
+const endpoint = "https://mcp.solhub.work/mcp";
+const endpointFallback = "https://mcp.solyoung.top/mcp";
 
 const metaDesc = en
   ? "SolHub's official MCP server: let Claude, ChatGPT, Cursor and other AI clients search products, read hot news, browse creators and events, and — after signing in — submit products or create events."
@@ -138,6 +139,8 @@ const faqs = en
 
       <p class="mt-4 text-[11px] text-muted-foreground">
         Streamable HTTP · {en ? "Sign in with SolHub" : "用 SolHub 账号登录"} · {en ? "No API key" : "无需 API 密钥"}
+        <span class="mx-1.5 opacity-40">·</span>
+        {en ? "Fallback" : "过渡备用"} <code class="font-mono">{endpointFallback}</code>
       </p>
 
       <div class="mt-8 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
@@ -208,7 +211,7 @@ const faqs = en
       var btn = document.getElementById("mcp-copy-url");
       if (!btn) return;
       btn.addEventListener("click", function () {
-        var url = "https://solhub-auth.solyoung.top/mcp";
+        var url = "https://mcp.solhub.work/mcp";
         var old = btn.textContent;
         navigator.clipboard.writeText(url).then(function () {
           btn.textContent = "✓ " + (old === "Copy URL" ? "Copied" : "已复制");
