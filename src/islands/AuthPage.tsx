@@ -20,6 +20,8 @@ import VerifyCodeField from "@/components/VerifyCodeField";
 import { p, baseUrl } from "@/lib/paths";
 import { REF_STORE_KEY, resolveInviter } from "@/lib/wallet";
 import type { Locale } from "@/i18n";
+import { SegmentedControl } from "glisse";
+import "glisse/styles.css";
 
 /**
  * 独立登录 / 注册页面（替代小弹窗）。
@@ -198,32 +200,36 @@ export default function AuthPage({ locale = "zh", next = "" }: { locale?: Locale
         <div className="order-1 lg:order-2">
           <div className="glass-panel rounded-[26px] p-6 sm:p-8">
             {/* Tab 切换：iOS 分段控件（凹槽 + 浮起的玻璃滑块） */}
-            <div role="tablist" className="seg mb-6 grid grid-cols-2 gap-1 rounded-[15px] p-1">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={mode === "login"}
-                onClick={() => { setMode("login"); setError(null); }}
-                className={`flex items-center justify-center gap-1.5 rounded-[11px] py-2 text-sm font-medium transition-all duration-200 ${
-                  mode === "login" ? "seg-thumb text-foreground" : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                <UserPlus className="h-4 w-4" aria-hidden="true" />
-                {en ? "Log in" : "登录"}
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={mode === "register"}
-                onClick={() => { setMode("register"); setError(null); }}
-                className={`flex items-center justify-center gap-1.5 rounded-[11px] py-2 text-sm font-medium transition-all duration-200 ${
-                  mode === "register" ? "seg-thumb text-foreground" : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                <User className="h-4 w-4" aria-hidden="true" />
-                {en ? "Sign up" : "注册"}
-              </button>
-            </div>
+            <SegmentedControl
+              size="md"
+              className="mb-6 w-full"
+              aria-label={en ? "Account action" : "账号操作"}
+              items={[
+                {
+                  value: "login",
+                  label: (
+                    <span className="inline-flex items-center gap-1.5">
+                      <UserPlus className="h-4 w-4" aria-hidden="true" />
+                      {en ? "Log in" : "登录"}
+                    </span>
+                  ),
+                },
+                {
+                  value: "register",
+                  label: (
+                    <span className="inline-flex items-center gap-1.5">
+                      <User className="h-4 w-4" aria-hidden="true" />
+                      {en ? "Sign up" : "注册"}
+                    </span>
+                  ),
+                },
+              ]}
+              value={mode}
+              onValueChange={(v) => {
+                setMode(v as "login" | "register");
+                setError(null);
+              }}
+            />
 
             {/* 带着邀请码来的：注册即给邀请人 +100，说清楚不要让人以为要给钱 */}
             {mode === "register" && inviteRef && (

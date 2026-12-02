@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState, useEffect, useCallback } from "react";
-import { AppWindow, ArrowRight, Bookmark, Globe, LayoutGrid, Search, ShieldCheck } from "lucide-react";
+import { AppWindow, ArrowRight, Bookmark, Globe, LayoutGrid, ShieldCheck } from "lucide-react";
 import type { Product } from "@/data/types";
 import { rankProducts } from "@/lib/ranking";
 import { productCategories, productCategoryName } from "@/data/product-categories";
@@ -15,6 +15,10 @@ import { fetchFavs, bumpLocal, reportFav, type FavCountMap } from "@/lib/favs";
 import type { Locale } from "@/i18n";
 import { getDict, translate } from "@/i18n";
 import { productCategoryNameLocalized, productShortDescription } from "@/i18n/data";
+/* Liquid Glass 本体：glisse（MIT）。样式表静态引入，保证首帧就是玻璃，
+   不依赖 hydration 后的 JS 注入，避免筛选条先裸奔一下再变成玻璃。 */
+import { Button, SearchField, SegmentedControl } from "glisse";
+import "glisse/styles.css";
 
 interface Props {
   products: Product[];
@@ -306,94 +310,71 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
         </div>
       )}
 
-      {/* 一级筛选：网站 / 工具 —— 与活动页同一套分段控件（灰底 + 白胶囊） */}
-      <div className="seg mb-3 inline-flex flex-wrap items-center gap-1 rounded-[12px] p-1">
-        {kindTabs.map(({ key, label, count }) => (
-          <button
-            key={key}
-            type="button"
-            onClick={() => setKind(key)}
-            aria-pressed={kind === key}
-            className={cx(
-              "inline-flex items-center gap-1.5 rounded-[9px] px-3 py-1.5 text-[12.5px] font-medium transition-colors",
-              kind === key ? "seg-thumb text-foreground" : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {label}
-            <span className={cx("text-[11px] tabular-nums", kind === key ? "text-foreground/55" : "text-muted-foreground/70")}>{count}</span>
-          </button>
-        ))}
-      </div>
+      {/* 一级筛选：网站 / 工具 —— glisse 原生分段控件 */}
+      <SegmentedControl
+        size="md"
+        className="mb-3"
+        aria-label={locale === "en" ? "Content type" : "内容类型"}
+        items={kindTabs.map(({ key, label, count }) => ({
+          value: key,
+          label: (
+            <span className="inline-flex items-center gap-1.5">
+              {label}
+              <span className="text-[11px] tabular-nums opacity-55">{count}</span>
+            </span>
+          ),
+        }))}
+        value={kind}
+        onValueChange={(v) => setKind(v as KindFilter)}
+      />
 
       {/* 筛选与排序工具条 */}
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-1.5">
-          {/* 分类：与活动页同一套橙描边胶囊；「全部分类」独立成一档，不再靠"再点取消" */}
-          <button
-            type="button"
+          {/* 分类：glisse 原生玻璃按钮，选中态用品牌橙填充 */}
+          <Button
+            size="sm"
+            variant={category === "all" ? "filled" : "glass"}
+            tint={category === "all" ? "var(--color-accent)" : undefined}
             onClick={() => setCategory("all")}
             aria-pressed={category === "all"}
-            className={cx(
-              "lg-chip rounded-full border px-3 py-1 text-[12px] font-medium transition-colors",
-              category === "all"
-                ? "border-accent/40 bg-accent/10 text-accent"
-                : "border-border bg-card text-muted-foreground hover:text-foreground",
-            )}
           >
             {locale === "en" ? "All categories" : "全部分类"}
-          </button>
+          </Button>
           {categoryChips.map((c) => (
-            <button
+            <Button
               key={c}
-              type="button"
+              size="sm"
+              variant={category === c ? "filled" : "glass"}
+              tint={category === c ? "var(--color-accent)" : undefined}
               onClick={() => setCategory(c)}
               aria-pressed={category === c}
-              className={cx(
-                "lg-chip rounded-full border px-3 py-1 text-[12px] font-medium transition-colors",
-                category === c
-                  ? "border-accent/40 bg-accent/10 text-accent"
-                  : "border-border bg-card text-muted-foreground hover:text-foreground",
-              )}
             >
               {productCategoryNameLocalized(c, productCategoryName(c), locale)}
-            </button>
+            </Button>
           ))}
         </div>
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <div className="relative w-full sm:max-w-xs">
-            <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={locale === "en" ? "Search by name, description or tag…" : "搜索名称、介绍或标签…"}
-              className="input !pl-8"
-              aria-label={locale === "en" ? "Search products" : "搜索产品"}
-            />
-          </div>
+          <SearchField
+            size="md"
+            className="w-full sm:max-w-xs"
+            value={query}
+            onValueChange={setQuery}
+            placeholder={locale === "en" ? "Search by name, description or tag…" : "搜索名称、介绍或标签…"}
+            aria-label={locale === "en" ? "Search products" : "搜索产品"}
+          />
           <div className="flex items-center gap-2">
             <span className="text-xs text-muted-foreground">{locale === "en" ? "Sort" : "排序"}</span>
-            <div className="lg-chip inline-flex rounded-[6px] border border-border bg-card p-0.5" role="group" aria-label={locale === "en" ? "Sort order" : "排序方式"}>
-              {(
-                [
-                  ["ranked", locale === "en" ? "Curated" : "精选顺序"],
-                  ["newest", locale === "en" ? "Newest" : "最新收录"],
-                ] as const
-              ).map(([key, label]) => (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => setSort(key)}
-                  aria-pressed={sort === key}
-                  className={cx(
-                    "rounded-[6px] px-2.5 py-1 text-xs font-medium transition-colors",
-                    sort === key ? "bg-secondary text-foreground" : "text-muted-foreground hover:text-foreground",
-                  )}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
+            <SegmentedControl
+              size="sm"
+              aria-label={locale === "en" ? "Sort order" : "排序方式"}
+              items={[
+                { value: "ranked", label: locale === "en" ? "Curated" : "精选顺序" },
+                { value: "newest", label: locale === "en" ? "Newest" : "最新收录" },
+              ]}
+              value={sort}
+              onValueChange={(v) => setSort(v as "ranked" | "newest")}
+            />
           </div>
         </div>
       </div>
