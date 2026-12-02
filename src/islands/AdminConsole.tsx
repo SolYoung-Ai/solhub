@@ -19,9 +19,7 @@ import GoldBadge from "@/components/GoldBadge";
 import { copyText } from "@/lib/utils";
 import {
   adminBan,
-  adminDeletePost,
   adminDeleteUser,
-  adminPosts,
   adminProducts,
   adminRedeemCreate,
   adminRedeemList,
@@ -32,7 +30,6 @@ import {
   adminVerifyUser,
   setAdminKey,
   unlockAdmin,
-  type AdminPost,
   type AdminRedeemCode,
   type AdminProduct,
   type AdminStats,
@@ -80,10 +77,9 @@ export default function AdminConsole({ locale = "zh" }: { locale?: "zh" | "en" }
   const [passBusy, setPassBusy] = useState(false);
   const [passErr, setPassErr] = useState<string | null>(null);
   const [stats, setStats] = useState<AdminStats | null>(null);
-  const [tab, setTab] = useState<"users" | "posts" | "products" | "redeem">("users");
+  const [tab, setTab] = useState<"users" | "products" | "redeem">("users");
   const [q, setQ] = useState("");
   const [users, setUsers] = useState<AdminUser[]>([]);
-  const [posts, setPosts] = useState<AdminPost[]>([]);
   const [products, setProducts] = useState<AdminProduct[]>([]);
   /* 兑换码生成 */
   const [redeemPoints, setRedeemPoints] = useState(1000);
@@ -160,7 +156,6 @@ export default function AdminConsole({ locale = "zh" }: { locale?: "zh" | "en" }
     setAdminKey("");
     setStats(null);
     setUsers([]);
-    setPosts([]);
     setProducts([]);
     setPass("");
     setPassErr(null);
@@ -172,15 +167,6 @@ export default function AdminConsole({ locale = "zh" }: { locale?: "zh" | "en" }
     const res = await adminUsers(term);
     setBusy(false);
     if (res.status === "ok" && res.data) setUsers(res.data.users);
-    else if (res.status === "locked") setGate("locked");
-    else setError(res.error || "加载失败");
-  }, []);
-
-  const loadPosts = useCallback(async (term: string) => {
-    setBusy(true);
-    const res = await adminPosts(term);
-    setBusy(false);
-    if (res.status === "ok" && res.data) setPosts(res.data.posts);
     else if (res.status === "locked") setGate("locked");
     else setError(res.error || "加载失败");
   }, []);
@@ -201,10 +187,9 @@ export default function AdminConsole({ locale = "zh" }: { locale?: "zh" | "en" }
   useEffect(() => {
     if (gate !== "ok") return;
     if (tab === "users") void loadUsers(q);
-    if (tab === "posts") void loadPosts(q);
     if (tab === "products") void loadProducts();
     if (tab === "redeem") void loadRedeem();
-  }, [gate, tab, q, loadUsers, loadPosts, loadProducts]);
+  }, [gate, tab, q, loadUsers, loadProducts]);
 
   const run = async (fn: () => Promise<{ status: string; error?: string }>, okMsg: string, after?: () => void) => {
     setBusy(true);
@@ -297,7 +282,6 @@ export default function AdminConsole({ locale = "zh" }: { locale?: "zh" | "en" }
 
   const TABS = [
     { key: "users" as const, label: "用户", icon: UserRound },
-    { key: "posts" as const, label: "帖子", icon: Search },
     { key: "products" as const, label: "产品", icon: Package },
     { key: "redeem" as const, label: "兑换码", icon: Ticket },
   ];
@@ -322,9 +306,6 @@ export default function AdminConsole({ locale = "zh" }: { locale?: "zh" | "en" }
         <div className="mt-3 flex flex-wrap gap-2 text-[12px]">
           <span className="rounded-full border border-border px-2.5 py-1 text-muted-foreground">
             注册用户 <b className="text-foreground">{stats?.users ?? "-"}</b>
-          </span>
-          <span className="rounded-full border border-border px-2.5 py-1 text-muted-foreground">
-            帖子 <b className="text-foreground">{stats?.posts ?? "-"}</b>
           </span>
           <span className="rounded-full border border-border px-2.5 py-1 text-muted-foreground">
             已封禁 <b className="text-foreground">{stats?.banned ?? "-"}</b>
@@ -353,7 +334,7 @@ export default function AdminConsole({ locale = "zh" }: { locale?: "zh" | "en" }
         ))}
       </div>
 
-      {/* 搜索（帖子/用户） */}
+      {/* 搜索（用户） */}
       {tab !== "products" && tab !== "redeem" && (
         <div className="py-3">
           <div className="relative">
@@ -361,7 +342,7 @@ export default function AdminConsole({ locale = "zh" }: { locale?: "zh" | "en" }
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder={tab === "users" ? "搜索昵称 / 邮箱 / 简介" : "搜索帖子正文 / 作者"}
+              placeholder="搜索昵称 / 邮箱 / 简介"
               className="w-full rounded-full border border-border bg-secondary/40 py-2 pl-9 pr-3 text-[14px] outline-none transition-colors placeholder:text-muted-foreground focus:border-accent"
             />
           </div>
@@ -403,7 +384,7 @@ export default function AdminConsole({ locale = "zh" }: { locale?: "zh" | "en" }
                 <div className="mt-0.5 truncate text-[13px] text-muted-foreground">
                   {u.handle && u.handle !== u.login ? <span className="text-foreground">@{u.handle}</span> : null}
                   {u.handle && u.handle !== u.login ? " · " : ""}
-                  {u.login} · {u.type === "email" ? "邮箱账号" : "GitHub"} · 注册 {u.createdAt ? u.createdAt.slice(0, 10) : "未知"} · {u.postCount} 帖
+                  {u.login} · {u.type === "email" ? "邮箱账号" : "GitHub"} · 注册 {u.createdAt ? u.createdAt.slice(0, 10) : "未知"}
                 </div>
                 {u.bio && <div className="mt-1 line-clamp-1 text-[13px] text-foreground/70">{u.bio}</div>}
                 {u.banned && u.banReason && (
@@ -465,54 +446,8 @@ export default function AdminConsole({ locale = "zh" }: { locale?: "zh" | "en" }
                     type="button"
                     disabled={busy || u.isAdmin}
                     onClick={() => {
-                      if (!window.confirm(`删除 ${u.name}（${u.login}）？其全部帖子、关注关系会一并清除，不可恢复。`)) return;
+                      if (!window.confirm(`删除 ${u.name}（${u.login}）？其资料、关注关系会一并清除，不可恢复。`)) return;
                       void run(() => adminDeleteUser(u.login), `已删除 ${u.name}`, () => void loadUsers(q));
-                    }}
-                    className="btn btn-outline !h-7 gap-1.5 px-3 text-xs text-destructive hover:bg-destructive/10"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" /> 删除
-                  </button>
-                </div>
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {/* 帖子列表 */}
-      {tab === "posts" && (
-        <ul className="divide-y divide-border border-t border-border">
-          {busy && posts.length === 0 && (
-            <li className="flex items-center justify-center gap-2 py-14 text-sm text-muted-foreground">
-              <Loader2 className="h-4 w-4 animate-spin" /> 加载中…
-            </li>
-          )}
-          {!busy && posts.length === 0 && (
-            <li className="py-14 text-center text-sm text-muted-foreground">没有匹配的帖子</li>
-          )}
-          {posts.map((post) => (
-            <li key={post.id} className="flex items-start gap-3 py-4">
-              <Avatar name={post.authorName} src={post.authorAvatar} />
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-1.5 text-[13px]">
-                  <span className="font-bold text-foreground">{post.authorName}</span>
-                  {post.authorVerified && <GoldBadge />}
-                  <span className="text-muted-foreground">@{post.author.split("@")[0]}</span>
-                  <span className="text-muted-foreground">· {post.createdAt ? post.createdAt.slice(0, 16).replace("T", " ") : ""}</span>
-                </div>
-                <p className="mt-1 whitespace-pre-wrap text-[14px] leading-6 text-foreground/90">{post.text}</p>
-                {post.linkUrl && (
-                  <a href={post.linkUrl} target="_blank" rel="noopener noreferrer" className="mt-1 block truncate text-[13px] text-accent hover:underline">
-                    {post.linkUrl}
-                  </a>
-                )}
-                <div className="mt-2">
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => {
-                      if (!window.confirm("删除这条帖子？不可恢复。")) return;
-                      void run(() => adminDeletePost(post.id), "帖子已删除", () => void loadPosts(q));
                     }}
                     className="btn btn-outline !h-7 gap-1.5 px-3 text-xs text-destructive hover:bg-destructive/10"
                   >

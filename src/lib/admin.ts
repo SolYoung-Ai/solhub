@@ -89,7 +89,6 @@ export async function unlockAdmin(key: string): Promise<AdminResult<AdminStats>>
 
 export interface AdminStats {
   users: number;
-  posts: number;
   banned: number;
   admins: string[];
   me: string;
@@ -111,19 +110,7 @@ export interface AdminUser {
   banned: boolean;
   banReason: string;
   bannedAt: string;
-  postCount: number;
   isAdmin: boolean;
-}
-
-export interface AdminPost {
-  id: string;
-  author: string;
-  authorName: string;
-  authorAvatar?: string;
-  authorVerified?: boolean;
-  text: string;
-  linkUrl?: string;
-  createdAt: string;
 }
 
 export interface AdminProduct {
@@ -146,9 +133,6 @@ export const adminStats = () => call<AdminStats>("/admin/stats");
 export const adminUsers = (q = "") =>
   call<{ total: number; users: AdminUser[] }>(`/admin/users${q ? `?q=${encodeURIComponent(q)}` : ""}`);
 
-export const adminPosts = (q = "") =>
-  call<{ total: number; posts: AdminPost[] }>(`/admin/posts${q ? `?q=${encodeURIComponent(q)}` : ""}`);
-
 export const adminProducts = () =>
   call<{ total: number; products: AdminProduct[] }>("/admin/products");
 
@@ -160,7 +144,7 @@ export const adminBan = (login: string, banned: boolean, reason = "") =>
   });
 
 export const adminVerifyUser = (login: string, verified: boolean) =>
-  call<{ ok: boolean; patched: number }>(`/admin/users/${encodeURIComponent(login)}/verify`, {
+  call<{ ok: boolean }>(`/admin/users/${encodeURIComponent(login)}/verify`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ verified }),
@@ -174,12 +158,9 @@ export const adminResetPassword = (login: string, password = "") =>
   });
 
 export const adminDeleteUser = (login: string) =>
-  call<{ ok: boolean; deletedPosts: number }>(`/admin/users/${encodeURIComponent(login)}/delete`, {
+  call<{ ok: boolean }>(`/admin/users/${encodeURIComponent(login)}/delete`, {
     method: "DELETE",
   });
-
-export const adminDeletePost = (id: string) =>
-  call<{ ok: boolean }>(`/admin/posts/${encodeURIComponent(id)}`, { method: "DELETE" });
 
 export const adminVerifyProduct = (slug: string, verified: boolean) =>
   call<{ ok: boolean; source: string }>(`/admin/products/${encodeURIComponent(slug)}/verify`, {
