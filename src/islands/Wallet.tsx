@@ -226,22 +226,6 @@ export default function Wallet({ locale = "zh" }: Props) {
         </div>
       </div>
 
-      {/* ---------------- 三个数字 ---------------- */}
-      <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <div className="rounded-[16px] border border-border bg-card p-4">
-          <p className="text-[11px] text-muted-foreground">{en ? "Available" : "可用积分"}</p>
-          <p className="mt-1 font-display text-xl font-extrabold text-foreground">{fmt(data.available)}</p>
-        </div>
-        <div className="rounded-[16px] border border-border bg-card p-4">
-          <p className="text-[11px] text-muted-foreground">{en ? "Total earned" : "累计获得"}</p>
-          <p className="mt-1 font-display text-xl font-extrabold text-foreground">{fmt(data.earned)}</p>
-        </div>
-        <div className="col-span-2 rounded-[16px] border border-border bg-card p-4 sm:col-span-1">
-          <p className="text-[11px] text-muted-foreground">{en ? "Creators invited" : "已邀请人数"}</p>
-          <p className="mt-1 font-display text-xl font-extrabold text-foreground">{fmt(data.invitedCount)}</p>
-        </div>
-      </div>
-
       {/* ---------------- 邀请奖励 ---------------- */}
       <section className="mt-4 overflow-hidden rounded-[20px] border border-border bg-card">
         <div className="flex items-start gap-3 border-b border-border bg-secondary/30 px-5 py-4">
