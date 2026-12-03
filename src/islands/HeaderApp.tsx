@@ -571,14 +571,35 @@ function ThemeButton({ en = false }: { en?: boolean }) {
     /* 直接读 DOM 而不是 React state：桌面侧栏与手机顶栏是同一个按钮的两个实例，
        各自持 state 会不同步（切了手机那个，窗口拉宽后桌面那个还显示旧图标）。 */
     const next = !root.classList.contains("dark");
+
+    const apply = () => {
+      if (next) root.classList.add("dark"); else root.classList.remove("dark");
+      /* glisse 组件按 data-theme 取配色，必须跟着一起切，否则玻璃控件不跟随主题 */
+      root.setAttribute("data-theme", next ? "dark" : "light");
+      try { localStorage.setItem("solhub:theme", next ? "dark" : "light"); } catch {}
+      /* 手机地址栏/状态栏跟着切，否则深色页面顶上会挂一条白条 */
+      const tc = document.querySelector('meta[name="theme-color"]');
+      if (tc) tc.setAttribute("content", next ? "#0a0908" : "#ffffff");
+    };
+
+    /* 用 View Transition 给整页做「从左到右擦除」：CSS 里把新快照 clip-path 从
+       inset(0 100% 0 0) 展开到 0。整页快照意味着渐变、伪元素、玻璃背景一起切，
+       不会出现「内容变深了侧栏还是白的」这种不同步。
+       Firefox 尚无 startViewTransition，退回逐元素 transition。 */
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const vt = (document as Document & {
+      startViewTransition?: (cb: () => void) => { finished: Promise<void> };
+    }).startViewTransition;
+    if (vt && !reduce) {
+      root.classList.add("theme-wipe", next ? "theme-wipe-to-dark" : "theme-wipe-to-light");
+      const t = vt.call(document, apply);
+      t.finished.finally(() => root.classList.remove("theme-wipe", "theme-wipe-to-dark", "theme-wipe-to-light"));
+      return;
+    }
+
+    /* 降级路径：逐元素过渡（渐变/伪元素无法插值，但至少颜色是渐变的） */
     root.classList.add("theme-transition");
-    if (next) root.classList.add("dark"); else root.classList.remove("dark");
-    /* glisse 组件按 data-theme 取配色，必须跟着一起切，否则玻璃控件不跟随主题 */
-    root.setAttribute("data-theme", next ? "dark" : "light");
-    try { localStorage.setItem("solhub:theme", next ? "dark" : "light"); } catch {}
-    /* 手机地址栏/状态栏跟着切，否则深色页面顶上会挂一条白条 */
-    const tc = document.querySelector('meta[name="theme-color"]');
-    if (tc) tc.setAttribute("content", next ? "#0a0908" : "#ffffff");
+    apply();
     window.setTimeout(() => root.classList.remove("theme-transition"), 350);
   };
   /* 两个图标同时渲染，由 html.dark 的 CSS 决定显隐：
