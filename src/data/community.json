@@ -2251,5 +2251,80 @@
     "verificationMethod": "人工访问 https://shortcuts.design（HTTP 200），核对标题「Every shortcut for designers in one place」与设计软件列表后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
     "isDemo": false
+  },
+  {
+    "id": "fontshare",
+    "slug": "fontshare",
+    "name": "Fontshare",
+    "icon": "/icons/fontshare.png",
+    "shortDescription": "印度字体铸造厂 ITF 出品的专业字体库，100 款字体，个人与商用全部免费。",
+    "description": "Fontshare 是印度字体铸造厂 Indian Type Foundry（ITF）运营的免费字体服务，官网当前收录 100 款专业字体（含 Satoshi 等热门字族），可按热门、新上架、字母序与字体搭配筛选。所有字体 100% 免费用于个人和商业项目，覆盖印刷、网页、移动、广播等媒介，无地域与规模限制；字体由 SIL Open Font License 或官方 EULA 授权，官网提供 CSS 嵌入、离线包下载与桌面安装三种用法。适合需要正版授权、又不想付授权费的独立开发者和设计师。",
+    "websiteUrl": "https://www.fontshare.com/",
+    "category": "design-tools",
+    "tags": [
+      "字体",
+      "免费商用",
+      "排版",
+      "开源字体"
+    ],
+    "developerName": "Indian Type Foundry",
+    "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
+    "publishedAt": "2026-12-03",
+    "launchBatch": "Community",
+    "verificationStatus": "verified",
+    "verificationMethod": "人工访问 https://www.fontshare.com/（HTTP 200），核对页面标题「Fontshare: Quality Fonts. Free.」、100 款字体列表，以及 FAQ 中「100% free for both personal and commercial use」的授权说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
+    "verifiedAt": "2026-12-03",
+    "isDemo": false
+  },
+  {
+    "id": "scrolltide-components",
+    "slug": "scrolltide-components",
+    "name": "Scrolltide Components",
+    "icon": "/icons/scrolltide-components.png",
+    "shortDescription": "可直接粘贴给 AI 的 UI 组件提示词：动效按钮、3D 地球、交互按键等。",
+    "description": "Scrolltide Components 是 Scrolltide 的组件提示词专区，收录可直接复制粘贴的 prompt，用来生成单个 UI 部件——动效按钮、3D 地球、交互式按键等，让编码 Agent 按提示把组件接进项目，不用从零手写。官网标注该模块包含在 Scrolltide Yearly / Lifetime 付费方案中，不是免费公开资源；适合已经订阅、想快速补齐界面细节的团队。",
+    "websiteUrl": "https://www.scrolltide.co/components",
+    "category": "ui-kits",
+    "tags": [
+      "UI 组件",
+      "AI 提示词",
+      "React",
+      "动效"
+    ],
+    "developerName": "Scrolltide",
+    "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
+    "publishedAt": "2026-12-03",
+    "launchBatch": "Community",
+    "verificationStatus": "verified",
+    "verificationMethod": "人工访问 https://www.scrolltide.co/components（HTTP 200），核对页面标题「Animated React component prompts · Scrolltide」与描述中「included with Scrolltide Yearly and Lifetime」的付费说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
+    "verifiedAt": "2026-12-03",
+    "isDemo": false
+  },
+  {
+    "id": "scrolltide-shaders",
+    "slug": "scrolltide-shaders",
+    "name": "Scrolltide Shaders",
+    "icon": "/icons/scrolltide-shaders.png",
+    "shortDescription": "循环播放的 WebGL 着色器背景：渐变、极光、液态金属、半调、火焰，可取视频或代码。",
+    "description": "Scrolltide Shaders 是 Scrolltide 的着色器背景专区，收录可无缝循环的 WebGL 背景效果——渐变、极光、液态金属、半调网点与火焰等，每种都提供 MP4 视频、静帧图片或 React 组件代码三种形式，方便按项目需要取舍。官网标注该模块包含在 Scrolltide Yearly / Lifetime 付费方案中，不是免费公开资源（与本站已收录的 scrollshaders.com 是两个不同站点）。",
+    "websiteUrl": "https://www.scrolltide.co/shaders",
+    "category": "motion-effects",
+    "tags": [
+      "WebGL",
+      "着色器",
+      "背景",
+      "动效"
+    ],
+    "developerName": "Scrolltide",
+    "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
+    "publishedAt": "2026-12-03",
+    "launchBatch": "Community",
+    "verificationStatus": "verified",
+    "verificationMethod": "人工访问 https://www.scrolltide.co/shaders（HTTP 200），核对页面标题「Animated shader backgrounds · Scrolltide」、着色器风格列表与「included with Scrolltide Yearly」的付费说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
+    "verifiedAt": "2026-12-03",
+    "isDemo": false
   }
 ]
