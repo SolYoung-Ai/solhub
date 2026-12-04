@@ -1429,11 +1429,13 @@ function mergeProducts(communityProducts, claimedSlugs, index) {
     seen.add(p.slug);
     out.push(p);
   };
+  /* 归属优先：community 里本人提交的产品先入列，认领项不再压过它。
+     这样「我的产品」里自己的产品始终 claimed=false，能编辑 / 删除 / 隐藏。 */
+  for (const p of communityProducts) push({ ...p, claimed: false });
   for (const slug of claimedSlugs) {
     const hit = index.find((p) => p.slug === slug);
     if (hit) push({ ...toCard(hit), claimed: true });
   }
-  for (const p of communityProducts) push({ ...p, claimed: false });
   return out;
 }
 
