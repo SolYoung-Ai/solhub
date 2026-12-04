@@ -14,6 +14,9 @@ import {
 } from "lucide-react";
 import { Component } from "react";
 import { SegmentedControl } from "glisse";
+/* glisse 样式表必须显式引入，否则 SegmentedControl 渲染成无样式的裸按钮
+   （参考 LaunchesExplorer：胶囊轨道 + 白色滑块 + 左右滑动过渡全靠它）。 */
+import "glisse/styles.css";
 import { p } from "@/lib/paths";
 import { request } from "@/lib/net";
 import { base } from "@/lib/api-base";
