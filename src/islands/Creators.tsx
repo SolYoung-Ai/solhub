@@ -22,6 +22,7 @@ import {
   X,
 } from "lucide-react";
 import { p, baseUrl } from "@/lib/paths";
+import { coverVars, normalizeCover } from "@/lib/covers";
 import GoldBadge from "@/components/GoldBadge";
 import BlueBadge from "@/components/BlueBadge";
 import VerifiedBadge from "@/components/VerifiedBadge";
@@ -368,7 +369,7 @@ export default function Creators({
           <div className="grid items-start gap-4 lg:grid-cols-[336px_minmax(0,1fr)] lg:gap-5">
             {/* ---------- 左：身份 ---------- */}
             <aside className="overflow-hidden rounded-[18px] border border-border bg-card lg:sticky lg:top-5">
-              <div className="h-20 w-full bg-gradient-to-r from-accent/25 via-accent/10 to-secondary" />
+              <div className="profile-cover h-20 w-full" style={coverVars(normalizeCover(profile.user.cover))} />
               <div className="px-5 pb-5">
                 <div className="-mt-9 flex items-end justify-between gap-3">
                   <Avatar

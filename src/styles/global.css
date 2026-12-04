@@ -1816,3 +1816,15 @@ html.dark .sh-chip[aria-pressed="false"] {
     transform: none;
   }
 }
+
+/* ---------- ⑧ 个人主页封面（预设，深浅色各一套） ----------
+   值由 coverVars() 写成内联 --cover-light / --cover-dark；这里只负责按主题取用。 */
+.profile-cover {
+  background-image: var(--cover-light);
+  background-size: cover;
+  background-position: center;
+  transition: background-image 0.35s ease;
+}
+html.dark .profile-cover {
+  background-image: var(--cover-dark);
+}

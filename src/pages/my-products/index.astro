@@ -1,0 +1,21 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import MyProducts from "@/islands/MyProducts.tsx";
+import type { Locale } from "@/i18n";
+
+interface Props {
+  locale?: Locale;
+}
+const locale = Astro.props.locale ?? "zh";
+---
+
+<BaseLayout
+  title={locale === "en" ? "My products · SolHub" : "我的产品 · SolHub"}
+  description={locale === "en" ? "Manage your products on SolHub — edit, hide, promote or delete." : "管理你在 SolHub 的产品：修改、隐藏、投成赞助卡或删除。"}
+  route="/my-products/"
+  locale={locale}
+>
+  <div class="container-page py-10">
+    <MyProducts client:load locale={locale} />
+  </div>
+</BaseLayout>

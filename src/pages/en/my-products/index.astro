@@ -1,0 +1,18 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import MyProducts from "@/islands/MyProducts.tsx";
+import type { Locale } from "@/i18n";
+
+const locale: Locale = "en";
+---
+
+<BaseLayout
+  title="My products · SolHub"
+  description="Manage your products on SolHub — edit, hide, promote or delete."
+  route="/my-products/"
+  locale={locale}
+>
+  <div class="container-page py-10">
+    <MyProducts client:load locale={locale} />
+  </div>
+</BaseLayout>
