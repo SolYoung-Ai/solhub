@@ -20,7 +20,7 @@ import "glisse/styles.css";
 import { p } from "@/lib/paths";
 import { request } from "@/lib/net";
 import { base } from "@/lib/api-base";
-import { fetchMeState, logout, type AuthUser } from "@/lib/auth";
+import { fetchMeState, type AuthUser } from "@/lib/auth";
 import { ensureHttps } from "@/lib/utils";
 import type { Locale } from "@/i18n";
 

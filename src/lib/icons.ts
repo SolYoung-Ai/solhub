@@ -56,7 +56,6 @@ import {
   Upload,
   X,
   Zap,
-  type LucideIcon,
   type LucideProps,
 } from "lucide-react";
 
