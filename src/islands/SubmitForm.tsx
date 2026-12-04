@@ -77,6 +77,11 @@ interface QuotaInfo {
   freeLeft: number;
   price: number;
   balance: number;
+  /** 黄V进度：邮箱验证 + 名下作品满 badgeWorks 个 */
+  verified?: boolean;
+  emailVerified?: boolean;
+  works?: number;
+  badgeWorks?: number;
 }
 
 export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
@@ -277,8 +282,8 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
         const charged = typeof data.charged === "number" ? data.charged : 0;
         const baseMessage = data.verifiedGranted
           ? (en
-            ? "Published! Your product is live, and your verified badge has been lit automatically — check it on your profile."
-            : "发布成功！产品已收录上线，你的认证徽章也已自动点亮——去个人主页看看吧。")
+            ? "Published! Your product is live, and your yellow creator badge has been lit (verified email + 10 works) — check it on your profile."
+            : "发布成功！产品已收录上线，邮箱已验证且名下满 10 个作品，黄V已自动点亮——去个人主页看看吧。")
           : (en
             ? "Published! Your product is live on the community list (site rebuilds within ~2 minutes). Manage it anytime in My Account."
             : "发布成功！产品已自动收录上线（网站约 2 分钟内刷新展示）。可以在「个人中心」随时编辑或删除。");
@@ -377,8 +382,8 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
       : "登录后选择 .html 文件提交，工具会立即上线，并出现在「产品」列表里。它在隔离沙箱 iframe 中运行，无法访问 SolHub 的 Cookie 与你的账号数据；随时可在「我」页面删除。"
     : form.kind === "product" && me
       ? en
-        ? "Logged-in product submissions are checked automatically (the link must open) and go live immediately. Verify your email and your badge lights up automatically."
-        : "登录状态提交：官网链接可以正常打开即可通过自动检测，产品立即收录上线，无需人工审核；已验证邮箱的账号提交产品后，认证徽章自动点亮。"
+        ? "Logged-in product submissions are checked automatically (the link must open) and go live immediately. The yellow creator badge lights up once your email is verified and you have 10 works."
+        : "登录状态提交：官网链接可以正常打开即可通过自动检测，产品立即收录上线，无需人工审核；邮箱验证成功且名下满 10 个作品后，黄V自动点亮。"
       : en
         ? "Fill the form and click submit — your email client opens with all info pre-filled. Send it and we'll review within 24 hours."
         : "填完表单点击提交，邮箱会自动打开并填好所有信息，发送即完成，我们会在 24 小时内核验。";
@@ -424,6 +429,13 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
               {en
                 ? `You have ${quota.owned} live ${quota.owned === 1 ? "product" : "products"}, ${quota.freeLeft} free slot${quota.freeLeft === 1 ? "" : "s"} left, balance ${quota.balance} points. Deleting a product frees a slot.`
                 : `当前在架 ${quota.owned} 个，还剩 ${quota.freeLeft} 个免费名额，钱包余额 ${quota.balance} 积分。删除产品会释放名额。`}
+            </p>
+            <p className="mt-1 text-muted-foreground">
+              {quota.verified
+                ? (en ? "Yellow creator badge: on." : "黄V认证：已点亮。")
+                : (en
+                  ? `Yellow badge: email ${quota.emailVerified ? "verified" : "not verified"}, ${quota.works ?? 0}/${quota.badgeWorks ?? 10} works — both required.`
+                  : `黄V进度：邮箱${quota.emailVerified ? "已验证" : "未验证"} · 作品 ${quota.works ?? 0}/${quota.badgeWorks ?? 10}（两项同时满足自动点亮）`)}
             </p>
           </div>
           <a href={p("/wallet/", locale)} className="btn btn-outline shrink-0 !h-8 px-3 text-xs">

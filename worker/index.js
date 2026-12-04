@@ -1857,6 +1857,34 @@ async function ownedProductCount(env, sid, handle) {
   return { total: communityCount + hostedCount, communityCount, hostedCount };
 }
 
+/* 黄V自动点亮门槛：邮箱已验证 + 名下作品（社区产品 + 托管工具）满 10 个。 */
+const VERIFIED_BADGE_WORKS = 10;
+
+/**
+ * 黄V判定，幂等。两个触发时机都要走这里：
+ *   1) 提交成功（作品数可能刚够 10）；2) 邮箱验证完成（邮箱可能最后才验）。
+ * 已点亮的不重复写；管理员后台手动设置的 verified 也照常保留。
+ */
+async function maybeGrantVerifiedBadge(env, sid, handle) {
+  try {
+    const key = isEmailLogin(sid) ? `user:${sid}` : `profile:${sid}`;
+    const u = await kvGetJSON(env, key, null, true);
+    if (!u || u.verified || !u.emailVerified) return false;
+    const owned = await ownedProductCount(env, sid, handle || u.handle || "");
+    if (owned.total < VERIFIED_BADGE_WORKS) return false;
+    const nextRec = { ...u, verified: true, verifiedAt: new Date().toISOString().slice(0, 10) };
+    delete nextRec.verifiedBy; /* 自动点亮的不需要记录管理员 */
+    const next = JSON.stringify(nextRec);
+    await env.PROFILES.put(key, next);
+    await cacheWrite(env, key, next);
+    dropCreatorsCache();
+    return true;
+  } catch {
+    /* 徽章点亮失败不影响提交/验证结果，下次任一条件再次触发会补判 */
+    return false;
+  }
+}
+
 /**
  * 上架收费判定。返回 { charge, reason }：
  *   charge = 本次应扣积分（0 = 免费额度内）；reason = 超额 / 余额不足的中文提示。
@@ -2196,9 +2224,14 @@ async function handleApiInner(request, env, ctx) {
       const user = await kvGetJSON(env, key, null, true);
       if (!user) return json(request, { error: "用户不存在" }, 404);
       user.emailVerified = true;
-      await env.PROFILES.put(key, JSON.stringify(user));
-      await cacheWrite(env, key, JSON.stringify(user));
-      return json(request, { ok: true, emailVerified: true });
+      const next = JSON.stringify(user);
+      await env.PROFILES.put(key, next);
+      await cacheWrite(env, key, next);
+      /* 邮箱可能是最后一个条件：已提交满 10 个作品时在这里补点亮黄V */
+      const verifiedGranted = await maybeGrantVerifiedBadge(
+        env, identity.login, user.handle || identity.user.handle || handleFromEmail(identity.login),
+      );
+      return json(request, { ok: true, emailVerified: true, verifiedGranted });
     }
 
     /* 修改邮箱：必须先验证新邮箱，通过后才切换 */
@@ -2268,7 +2301,9 @@ async function handleApiInner(request, env, ctx) {
         text: `你的 SolHub 账号登录邮箱已变更为 ${newEmail}。若非本人操作，请立即重置密码。`,
       }).catch(() => ({}));
       if (ctx && ctx.waitUntil) ctx.waitUntil(notice);
-      return json(request, { ok: true, email: newEmail, emailVerified: true });
+      /* 换邮箱后邮箱已验证；若作品已满 10 个，在这里补点亮黄V */
+      const verifiedGranted = await maybeGrantVerifiedBadge(env, newEmail, user.handle || handleFromEmail(newEmail));
+      return json(request, { ok: true, email: newEmail, emailVerified: true, verifiedGranted });
     }
 
     /* 找回密码：无论账号是否存在都返回同样的结果，避免账号枚举 */
@@ -2592,9 +2627,10 @@ async function handleApiInner(request, env, ctx) {
       const identity = await getIdentity(request, env);
       if (!identity) return json(request, { error: "请先登录" }, 401);
       const handle = (identity.user && identity.user.handle) || handleFromEmail(identity.login);
-      const [owned, snap] = await Promise.all([
+      const [owned, snap, account] = await Promise.all([
         ownedProductCount(env, identity.login, handle),
         walletSnapshot(env, identity.login),
+        kvGetJSON(env, isEmailLogin(identity.login) ? `user:${identity.login}` : `profile:${identity.login}`, null, true),
       ]);
       const freeLeft = Math.max(0, FREE_PRODUCT_QUOTA - owned.total);
       return json(request, {
@@ -2606,6 +2642,11 @@ async function handleApiInner(request, env, ctx) {
         freeLeft,
         price: EXTRA_PRODUCT_PRICE,
         balance: snap.available,
+        /* 黄V进度：邮箱已验证 + 名下作品满 badgeWorks 个自动点亮 */
+        verified: !!account?.verified,
+        emailVerified: !!account?.emailVerified,
+        works: owned.total,
+        badgeWorks: VERIFIED_BADGE_WORKS,
       });
     }
 
@@ -2844,6 +2885,7 @@ async function handleApiInner(request, env, ctx) {
         }
       }
       if (!id) return json(request, { ok: false, error: "生成 ID 失败，请重试" }, 500);
+      const ownerPid = await pidOf(env, identity.login);
       const rec = {
         id,
         name,
@@ -2854,7 +2896,7 @@ async function handleApiInner(request, env, ctx) {
         owner: identity.login,
         /* 公开归属标识：邮箱账号记 handle，GitHub 账号记用户名 —— 主页按它聚合作品，
            因此索引里可以带 ownerPid，但绝不会带邮箱本身。 */
-        ownerPid: await pidOf(env, identity.login),
+        ownerPid,
         ownerType: identity.type,
         createdAt: (prev && prev.createdAt) || new Date().toISOString(),
         updatedAt: new Date().toISOString(),
@@ -2887,6 +2929,8 @@ async function handleApiInner(request, env, ctx) {
       await hostedIndexAdd(env, rec);
       /* 创作者名录 60 秒实例缓存里存着作品数，新工具上线要立刻反映 */
       dropCreatorsCache();
+      /* 托管工具也算作品：够 10 个且邮箱已验证时同样点亮黄V（管理员发布不算） */
+      const verifiedGranted = admin ? false : await maybeGrantVerifiedBadge(env, identity.login, ownerPid);
       const notifyTo = admin ? "" : env.HOSTED_NOTIFY_EMAIL || "";
       if (notifyTo) {
         try {
@@ -2898,7 +2942,7 @@ async function handleApiInner(request, env, ctx) {
           });
         } catch { /* 通知失败不阻塞 */ }
       }
-      return json(request, { ok: true, id, path: `/tools/?id=${id}`, charged: hostedCharged });
+      return json(request, { ok: true, id, path: `/tools/?id=${id}`, charged: hostedCharged, verifiedGranted });
     }
 
     /* 公开社区目录：GET /community —— 返回完整的社区产品对象。
@@ -3346,26 +3390,8 @@ async function handleApiInner(request, env, ctx) {
         await kvPutJSON(env, QUOTA_KEY, counts);
       } catch { /* 统计失败不影响上架结果 */ }
 
-      /* 提交产品自动点亮黄V：邮箱账号须已通过邮箱验证（未点亮过才写，幂等）。
-         满足即视为创作者身份可信，登录态、头像、作品同属一人。 */
-      let verifiedGranted = false;
-      try {
-        if (identity.type === "email") {
-          const ukey = `user:${identity.login}`;
-          const u = await kvGetJSON(env, ukey, null, true);
-          if (u && u.emailVerified && !u.verified) {
-            u.verified = true;
-            u.verifiedAt = new Date().toISOString().slice(0, 10);
-            const next = JSON.stringify(u);
-            await env.PROFILES.put(ukey, next);
-            await cacheWrite(env, ukey, next);
-            verifiedGranted = true;
-            dropCreatorsCache();
-          }
-        }
-      } catch { /* 徽章点亮失败不影响提交结果，下次提交会再补 */
-
-      }
+      /* 黄V：邮箱已验证 + 名下作品满 10 个才点亮（幂等，条件后达成也能补判） */
+      const verifiedGranted = await maybeGrantVerifiedBadge(env, identity.login, who.login);
 
       /* 旧的「累计满 10 个奖励 500 积分」已移除：新收费口径下第 6~10 个
          恰好要花 500 积分，留着等于对冲收费、整个机制失效。 */
@@ -3381,7 +3407,7 @@ async function handleApiInner(request, env, ctx) {
         balanceAfter,
         freeQuota: FREE_PRODUCT_QUOTA,
         message: verifiedGranted
-          ? "链接检测通过，产品已收录上线；你的认证徽章也已自动点亮"
+          ? `链接检测通过，产品已收录上线；邮箱已验证且名下满 ${VERIFIED_BADGE_WORKS} 个作品，黄V已自动点亮`
           : "链接检测通过，产品已自动收录上线",
       });
     }
