@@ -354,6 +354,41 @@ html[data-immersive] .play-back-float {
   }
 }
 
+/* 钱包右栏：桌面独立上下滚动，细滚动条；手机端跟随整页滚动不吸顶。
+   右栏内容（邀请卡 + 积分明细展开后）可能比左栏高，固定视口高度内滚动，
+   避免把整页拉长，也不抢左侧卡面的主视觉。 */
+@media (min-width: 1024px) {
+  .wallet-rail {
+    position: sticky;
+    top: 24px;
+    max-height: calc(100dvh - 48px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: 4px;
+    scrollbar-width: thin;
+    scrollbar-color: rgb(16 16 20 / 0.16) transparent;
+  }
+  html.dark .wallet-rail {
+    scrollbar-color: rgb(255 255 255 / 0.18) transparent;
+  }
+  .wallet-rail::-webkit-scrollbar {
+    width: 6px;
+  }
+  .wallet-rail::-webkit-scrollbar-thumb {
+    background: rgb(16 16 20 / 0.14);
+    border-radius: 999px;
+  }
+  .wallet-rail::-webkit-scrollbar-thumb:hover {
+    background: rgb(16 16 20 / 0.24);
+  }
+  html.dark .wallet-rail::-webkit-scrollbar-thumb {
+    background: rgb(255 255 255 / 0.16);
+  }
+  html.dark .wallet-rail::-webkit-scrollbar-thumb:hover {
+    background: rgb(255 255 255 / 0.26);
+  }
+}
+
 /* 页面底色：纯白，不铺任何色场。分区靠 bg-secondary/30 的中性浅灰 + 发丝线，
    不用暖光晕、不用渐变 —— 极简白的关键是「白得干净」。 */
 html:not(.dark) body {
