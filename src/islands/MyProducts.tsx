@@ -13,6 +13,7 @@ import {
   WifiOff,
 } from "lucide-react";
 import { Component } from "react";
+import { SegmentedControl } from "glisse";
 import { p } from "@/lib/paths";
 import { request } from "@/lib/net";
 import { base } from "@/lib/api-base";
@@ -253,21 +254,26 @@ function MyProducts({ locale = "zh" }: { locale?: Locale }) {
         </p>
       )}
 
-      <div className="mt-6 flex flex-wrap items-center gap-2">
-        {(["all", "visible", "hidden"] as const).map((k) => (
-          <button
-            key={k}
-            type="button"
-            onClick={() => setFilter(k)}
-            className="sh-chip"
-            aria-pressed={filter === k}
-          >
-            {k === "all" ? (en ? "All" : "全部") : k === "visible" ? (en ? "Visible" : "展示中") : (en ? "Hidden" : "已隐藏")}
-            <span className="ml-1 text-[11px] opacity-70">
-              {k === "all" ? products.length : k === "visible" ? visibleCount : hiddenCount}
-            </span>
-          </button>
-        ))}
+      <div className="mt-6 flex flex-wrap items-center gap-3">
+        <SegmentedControl
+          size="md"
+          aria-label={en ? "Product status" : "产品状态"}
+          items={([
+            { key: "all", label: en ? "All" : "全部", count: products.length },
+            { key: "visible", label: en ? "Visible" : "展示中", count: visibleCount },
+            { key: "hidden", label: en ? "Hidden" : "已隐藏", count: hiddenCount },
+          ] as const).map(({ key, label, count }) => ({
+            value: key,
+            label: (
+              <span className="inline-flex items-center gap-1.5">
+                {label}
+                <span className="text-[11px] tabular-nums opacity-55">{count}</span>
+              </span>
+            ),
+          }))}
+          value={filter}
+          onValueChange={(v) => setFilter(v as typeof filter)}
+        />
         <a href={p("/submit/", locale)} className="btn btn-accent ml-auto !h-9 gap-1.5 px-4 text-xs">
           <PackagePlus className="h-3.5 w-3.5" /> {en ? "New submission" : "提交新产品"}
         </a>
@@ -344,22 +350,18 @@ function MyProducts({ locale = "zh" }: { locale?: Locale }) {
                             {en ? "Visit" : "访问"} <ExternalLink className="h-3 w-3" />
                           </a>
                         )}
-                        {!prod.claimed && (
-                          <>
-                            <button onClick={() => startEdit(prod)} className="btn btn-outline !h-7 gap-1.5 px-3 text-xs">
-                              <Pencil className="h-3 w-3" /> {en ? "Edit" : "修改"}
-                            </button>
-                            <button
-                              onClick={() => toggleHidden(prod)}
-                              disabled={busy}
-                              className="btn btn-outline !h-7 gap-1.5 px-3 text-xs"
-                              title={prod.hidden ? (en ? "Show again" : "重新公开") : (en ? "Hide from public" : "从公开渠道隐藏")}
-                            >
-                              {prod.hidden ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}
-                              {prod.hidden ? (en ? "Unhide" : "取消隐藏") : (en ? "Hide" : "隐藏")}
-                            </button>
-                          </>
-                        )}
+                        <button onClick={() => startEdit(prod)} className="btn btn-outline !h-7 gap-1.5 px-3 text-xs">
+                          <Pencil className="h-3 w-3" /> {en ? "Edit" : "修改"}
+                        </button>
+                        <button
+                          onClick={() => toggleHidden(prod)}
+                          disabled={busy}
+                          className="btn btn-outline !h-7 gap-1.5 px-3 text-xs"
+                          title={prod.hidden ? (en ? "Show again" : "重新公开") : (en ? "Hide from public" : "从公开渠道隐藏")}
+                        >
+                          {prod.hidden ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}
+                          {prod.hidden ? (en ? "Unhide" : "取消隐藏") : (en ? "Hide" : "隐藏")}
+                        </button>
                         <a
                           href={p(`/ads/?slug=${encodeURIComponent(prod.slug)}`, locale)}
                           className="btn btn-outline !h-7 gap-1.5 px-3 text-xs"
@@ -367,20 +369,13 @@ function MyProducts({ locale = "zh" }: { locale?: Locale }) {
                         >
                           <Megaphone className="h-3 w-3" /> {en ? "Promote" : "投成赞助卡"}
                         </a>
-                        {!prod.claimed && (
-                          <button
-                            onClick={() => void deleteProduct(prod.slug)}
-                            disabled={busy}
-                            className="btn btn-outline !h-7 gap-1.5 px-3 text-xs text-destructive hover:bg-destructive/10"
-                          >
-                            <Trash2 className="h-3 w-3" /> {en ? "Delete" : "删除"}
-                          </button>
-                        )}
-                        {prod.claimed && (
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-2.5 py-1 text-[11px] text-muted-foreground">
-                            {en ? "From official catalog" : "来自官方目录"}
-                          </span>
-                        )}
+                        <button
+                          onClick={() => void deleteProduct(prod.slug)}
+                          disabled={busy}
+                          className="btn btn-outline !h-7 gap-1.5 px-3 text-xs text-destructive hover:bg-destructive/10"
+                        >
+                          <Trash2 className="h-3 w-3" /> {en ? "Delete" : "删除"}
+                        </button>
                       </div>
                     </div>
                   </div>
