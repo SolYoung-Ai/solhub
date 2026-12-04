@@ -176,7 +176,7 @@ export default function MySponsors({ locale = "zh" }: Props) {
   const live = data.ads.filter((a) => a.status === "live");
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="w-full">
       {/* 概览 */}
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="rounded-[16px] border border-border bg-card p-4">
