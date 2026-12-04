@@ -3,6 +3,8 @@ import {
   ArrowUpRight,
   Ticket,
   Check,
+  ChevronDown,
+  ChevronUp,
   Copy,
   Gift,
   Loader2,
@@ -64,6 +66,8 @@ export default function Wallet({ locale = "zh" }: Props) {
   const [data, setData] = useState<WalletData | null>(() => cachedWallet());
   const [state, setState] = useState<"loading" | "ready" | "guest" | "error">("loading");
   const [copied, setCopied] = useState<"" | "code" | "link">("");
+  /* 积分明细是否展开（默认收起，只露标题 + 一条摘要） */
+  const [ledgerOpen, setLedgerOpen] = useState(false);
   /* 兑换码 */
   const [redeemInput, setRedeemInput] = useState("");
   const [redeemBusy, setRedeemBusy] = useState(false);
@@ -163,7 +167,9 @@ export default function Wallet({ locale = "zh" }: Props) {
   const ledgerRows = Array.isArray(data.ledger) ? data.ledger : [];
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.92fr)]">
+      {/* ==================== 左栏：卡面 + 兑换码 ==================== */}
+      <div className="min-w-0">
       {/* ---------------- 卡面 ---------------- */}
       <div
         className="relative overflow-hidden rounded-[26px] px-6 pb-6 pt-5 text-white shadow-[0_24px_60px_-28px_rgba(70,35,10,.6)] sm:px-8 sm:pb-7 sm:pt-6"
@@ -226,116 +232,7 @@ export default function Wallet({ locale = "zh" }: Props) {
         </div>
       </div>
 
-      {/* ---------------- 邀请奖励 ---------------- */}
-      <section className="mt-4 overflow-hidden rounded-[20px] border border-border bg-card">
-        <div className="flex items-start gap-3 border-b border-border bg-secondary/30 px-5 py-4">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] bg-accent/12 text-accent">
-            <Gift className="h-4 w-4" aria-hidden="true" />
-          </span>
-          <div className="min-w-0">
-            <h2 className="font-display text-[15px] font-bold text-foreground">
-              {en ? `Invite a creator — you both get ${data.invitePoints} pts` : `邀请 1 位创作者，你和 TA 各得 ${data.invitePoints} 积分`}
-            </h2>
-            <p className="mt-0.5 text-[12px] leading-5 text-muted-foreground">
-              {en
-                ? "They sign up with your code and both sides are credited automatically — once per new account."
-                : "对方用你的邀请码注册成功后，双方积分都自动到账；每个新账号只算一次。"}
-            </p>
-          </div>
-        </div>
-
-        <div className="grid gap-3 px-5 py-4 sm:grid-cols-[1fr_auto] sm:items-center">
-          <div className="min-w-0">
-            <p className="label mb-1.5">{en ? "Invite code" : "你的邀请码"}</p>
-            <div className="flex items-center gap-2">
-              <code className="min-w-0 flex-1 truncate rounded-[10px] border border-border bg-secondary/50 px-3 py-2 font-mono text-[15px] font-bold tracking-[0.14em] text-foreground">
-                {data.code || "—"}
-              </code>
-              <button
-                type="button"
-                onClick={() => void copy("code")}
-                className="btn btn-outline !h-9 shrink-0 gap-1.5 px-3 text-xs"
-              >
-                {copied === "code" ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                {copied === "code" ? (en ? "Copied" : "已复制") : en ? "Copy" : "复制"}
-              </button>
-            </div>
-          </div>
-          <div className="sm:w-[210px]">
-            <p className="label mb-1.5">{en ? "Invite link" : "邀请链接"}</p>
-            <button type="button" onClick={() => void copy("link")} className="btn btn-accent !h-9 w-full gap-1.5 px-3 text-xs">
-              {copied === "link" ? <Check className="h-3.5 w-3.5" /> : <UserPlus className="h-3.5 w-3.5" />}
-              {copied === "link" ? (en ? "Link copied" : "链接已复制") : en ? "Copy invite link" : "复制邀请链接"}
-            </button>
-          </div>
-        </div>
-
-        {invitedRows.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2 border-t border-border px-5 py-3.5">
-            <span className="text-[11.5px] text-muted-foreground">{en ? "Invited" : "已邀请"}</span>
-            {invitedRows.slice(0, 8).map((it) => (
-              <a
-                key={it.login + it.at}
-                href={p(`/world/?u=${encodeURIComponent(it.login)}`, locale)}
-                className="rounded-full border border-border bg-secondary/60 px-2.5 py-1 text-[11.5px] text-foreground/80 hover:border-accent/40 hover:text-accent"
-              >
-                @{it.login}
-              </a>
-            ))}
-            {data.invitedCount > 8 && (
-              <span className="text-[11.5px] text-muted-foreground">{en ? `+${data.invitedCount - 8} more` : `等 ${data.invitedCount} 人`}</span>
-            )}
-          </div>
-        )}
-
-        <div className="border-t border-border px-5 py-3">
-          <a href={p("/join/", locale)} className="inline-flex items-center gap-1 text-[12.5px] text-accent hover:underline">
-            {en ? "Open the creator program" : "了解全球创作者计划"}
-            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </a>
-        </div>
-      </section>
-
-      {/* ---------------- 明细 ---------------- */}
-      <section className="mt-4 overflow-hidden rounded-[20px] border border-border bg-card">
-        <div className="flex flex-wrap items-center justify-between gap-1 border-b border-border px-5 py-3.5">
-          <h2 className="font-display text-[15px] font-bold text-foreground">{en ? "Points activity" : "积分明细"}</h2>
-          <span className="text-[11px] text-muted-foreground">
-            {en ? "Listing after 5 free · 100 pts each" : "第 6 个起上架 100 积分/个 · 最近 50 条"}
-          </span>
-        </div>
-        {ledgerRows.length === 0 ? (
-          <div className="px-5 py-12 text-center">
-            <ShieldCheck className="mx-auto h-7 w-7 text-muted-foreground/50" aria-hidden="true" />
-            <p className="mt-2.5 text-[13px] font-medium text-foreground/70">{en ? "No activity yet" : "还没有积分记录"}</p>
-            <p className="mt-1 text-[12px] text-muted-foreground">
-              {en ? "Invite your first creator — 100 points will show up here." : "邀请第一位创作者，100 积分就会出现在这里。"}
-            </p>
-          </div>
-        ) : (
-          <ul className="divide-y divide-border">
-            {ledgerRows.map((it: WalletLedgerItem) => (
-              <li key={it.id} className="flex items-center gap-3 px-5 py-3">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent">
-                  <Gift className="h-3.5 w-3.5" aria-hidden="true" />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-[13px] font-medium text-foreground">{it.note || ledgerLabel(it.type, en)}</p>
-                  <p className="mt-0.5 text-[11px] text-muted-foreground">
-                    {ledgerLabel(it.type, en)} · {dayText(it.at, en)}
-                  </p>
-                </div>
-                <span className={`shrink-0 font-display text-[14px] font-extrabold ${it.amount >= 0 ? "text-success" : "text-destructive"}`}>
-                  {it.amount >= 0 ? "+" : ""}
-                  {fmt(it.amount)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      {/* ---------------- 兑换码 ---------------- */}
+      {/* ---------------- 兑换码（左栏） ---------------- */}
       <section className="mt-4 overflow-hidden rounded-[20px] border border-border bg-card">
         <div className="flex items-center gap-2 border-b border-border px-5 py-3.5">
           <Ticket className="h-4 w-4 text-accent" aria-hidden="true" />
@@ -381,11 +278,141 @@ export default function Wallet({ locale = "zh" }: Props) {
           )}
           <p className="mt-2.5 text-[11.5px] leading-5 text-muted-foreground">
             {en
-              ? "Each code works once. Redeemed points show up in the activity list above right away."
-              : "每张兑换码只能用一次；兑换成功后积分和明细会立刻更新到上面。"}
+              ? "Each code works once. Redeemed points show up in the activity list on the right immediately."
+              : "每张兑换码只能用一次；兑换成功后积分和右侧明细会立刻更新。"}
           </p>
         </div>
       </section>
+      </div>
+
+      {/* ==================== 右栏：全球创作者计划 + 积分明细 ==================== */}
+      <div className="min-w-0">
+      {/* ---------------- 全球创作者计划 ---------------- */}
+      <section className="mt-4 overflow-hidden rounded-[20px] border border-border bg-card">
+        <div className="flex items-start gap-3 border-b border-border bg-secondary/30 px-5 py-4">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] bg-accent/12 text-accent">
+            <Sparkles className="h-4 w-4" aria-hidden="true" />
+          </span>
+          <div className="min-w-0">
+            <h2 className="font-display text-[15px] font-bold text-foreground">
+              {en ? "Global Creator Program" : "全球创作者计划"}
+            </h2>
+            <p className="mt-0.5 text-[12px] leading-5 text-muted-foreground">
+              {en
+                ? `Invite a creator — you both get ${data.invitePoints} pts, credited automatically, once per new account.`
+                : `邀请 1 位创作者，你和 TA 各得 ${data.invitePoints} 积分；注册成功后双方自动到账，每个新账号只算一次。`}
+            </p>
+          </div>
+        </div>
+
+        <div className="space-y-3 px-5 py-4">
+          <div>
+            <button type="button" onClick={() => void copy("link")} className="btn btn-accent !h-10 w-full gap-1.5 px-4 text-[13px]">
+              {copied === "link" ? <Check className="h-4 w-4" /> : <UserPlus className="h-4 w-4" />}
+              {copied === "link" ? (en ? "Invite link copied" : "邀请链接已复制") : en ? "Copy your invite link" : "一键复制我的邀请链接"}
+            </button>
+          </div>
+          <div className="min-w-0">
+            <p className="label mb-1.5">{en ? "Or share your invite code" : "或分享你的邀请码"}</p>
+            <div className="flex items-center gap-2">
+              <code className="min-w-0 flex-1 truncate rounded-[10px] border border-border bg-secondary/50 px-3 py-2 font-mono text-[15px] font-bold tracking-[0.14em] text-foreground">
+                {data.code || "—"}
+              </code>
+              <button
+                type="button"
+                onClick={() => void copy("code")}
+                className="btn btn-outline !h-9 shrink-0 gap-1.5 px-3 text-xs"
+              >
+                {copied === "code" ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                {copied === "code" ? (en ? "Copied" : "已复制") : en ? "Copy" : "复制"}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {invitedRows.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 border-t border-border px-5 py-3.5">
+            <span className="text-[11.5px] text-muted-foreground">{en ? "Invited" : "已邀请"}</span>
+            {invitedRows.slice(0, 8).map((it) => (
+              <a
+                key={it.login + it.at}
+                href={p(`/world/?u=${encodeURIComponent(it.login)}`, locale)}
+                className="rounded-full border border-border bg-secondary/60 px-2.5 py-1 text-[11.5px] text-foreground/80 hover:border-accent/40 hover:text-accent"
+              >
+                @{it.login}
+              </a>
+            ))}
+            {data.invitedCount > 8 && (
+              <span className="text-[11.5px] text-muted-foreground">{en ? `+${data.invitedCount - 8} more` : `等 ${data.invitedCount} 人`}</span>
+            )}
+          </div>
+        )}
+
+        <div className="border-t border-border px-5 py-3">
+          <a href={p("/join/", locale)} className="inline-flex items-center gap-1 text-[12.5px] text-accent hover:underline">
+            {en ? "Open the creator program" : "了解全球创作者计划"}
+            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
+        </div>
+      </section>
+
+      {/* ---------------- 积分明细（可展开看最近 10 次） ---------------- */}
+      <section className="mt-4 overflow-hidden rounded-[20px] border border-border bg-card">
+        <button
+          type="button"
+          onClick={() => setLedgerOpen((v) => !v)}
+          aria-expanded={ledgerOpen}
+          className="flex w-full items-center justify-between gap-2 px-5 py-3.5 text-left"
+        >
+          <span className="min-w-0">
+            <span className="font-display text-[15px] font-bold text-foreground">{en ? "Points activity" : "积分明细"}</span>
+            {ledgerRows.length > 0 && !ledgerOpen && (
+              <span className="ml-2 text-[11px] text-muted-foreground">
+                {en ? `${Math.min(ledgerRows.length, 10)} recent` : `最近 ${Math.min(ledgerRows.length, 10)} 次`}
+              </span>
+            )}
+          </span>
+          <span className="flex shrink-0 items-center gap-1 text-[11px] text-muted-foreground">
+            {ledgerOpen ? (en ? "Collapse" : "收起") : en ? "Expand" : "展开"}
+            {ledgerOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+          </span>
+        </button>
+        {ledgerOpen && (
+          <div className="border-t border-border">
+            {ledgerRows.length === 0 ? (
+              <div className="px-5 py-12 text-center">
+                <ShieldCheck className="mx-auto h-7 w-7 text-muted-foreground/50" aria-hidden="true" />
+                <p className="mt-2.5 text-[13px] font-medium text-foreground/70">{en ? "No activity yet" : "还没有积分记录"}</p>
+                <p className="mt-1 text-[12px] text-muted-foreground">
+                  {en ? "Invite your first creator — 100 points will show up here." : "邀请第一位创作者，100 积分就会出现在这里。"}
+                </p>
+              </div>
+            ) : (
+              <ul className="divide-y divide-border">
+                {ledgerRows.slice(0, 10).map((it: WalletLedgerItem) => (
+                  <li key={it.id} className="flex items-center gap-3 px-5 py-3">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent">
+                      <Gift className="h-3.5 w-3.5" aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[13px] font-medium text-foreground">{it.note || ledgerLabel(it.type, en)}</p>
+                      <p className="mt-0.5 text-[11px] text-muted-foreground">
+                        {ledgerLabel(it.type, en)} · {dayText(it.at, en)}
+                      </p>
+                    </div>
+                    <span className={`shrink-0 font-display text-[14px] font-extrabold ${it.amount >= 0 ? "text-success" : "text-destructive"}`}>
+                      {it.amount >= 0 ? "+" : ""}
+                      {fmt(it.amount)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+      </section>
+
+    </div>
     </div>
   );
 }
