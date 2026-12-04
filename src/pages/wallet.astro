@@ -13,8 +13,8 @@ const locale = Astro.props.locale ?? "zh";
   title={locale === "en" ? "My wallet · SolHub" : "我的钱包 · SolHub"}
   description={
     locale === "en"
-      ? "Your SolHub points, invite code and referral rewards — every new creator who signs up with your code adds 100 points."
-      : "SolHub 积分钱包：余额、可用积分、邀请码与邀请奖励。每邀请一位创作者注册，自动 +100 积分。"
+      ? "Your SolHub points, invite code and referral rewards — spend points on listings past your free quota or on sponsored slots."
+      : "SolHub 积分钱包：余额、可用积分、邀请码与邀请奖励，可用于免费额度外的产品上架与赞助位。"
   }
   route="/wallet/"
   locale={locale}
@@ -29,8 +29,8 @@ const locale = Astro.props.locale ?? "zh";
       </h1>
       <p class="mt-1.5 text-[13px] leading-6 text-muted-foreground">
         {locale === "en"
-          ? "Points earned by inviting creators. Every successful signup with your code adds 100 points to this card."
-          : "通过邀请创作者获得的积分。对方用你的邀请码注册成功，这张卡就会自动 +100。"}
+          ? "Earn points by inviting creators or redeeming codes, then spend them on listings past your 5 free products (100 each) or sponsored slots (300/week)."
+          : "邀请创作者或兑换码赚积分；前 5 个产品免费，第 6 个起每个 100 积分，赞助位每周 300 积分。"}
       </p>
     </header>
     <Wallet client:load locale={locale} />

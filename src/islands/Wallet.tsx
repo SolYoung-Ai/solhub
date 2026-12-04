@@ -298,9 +298,11 @@ export default function Wallet({ locale = "zh" }: Props) {
 
       {/* ---------------- 明细 ---------------- */}
       <section className="mt-4 overflow-hidden rounded-[20px] border border-border bg-card">
-        <div className="flex items-center justify-between border-b border-border px-5 py-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-1 border-b border-border px-5 py-3.5">
           <h2 className="font-display text-[15px] font-bold text-foreground">{en ? "Points activity" : "积分明细"}</h2>
-          <span className="text-[11px] text-muted-foreground">{en ? "Latest 50" : "最近 50 条"}</span>
+          <span className="text-[11px] text-muted-foreground">
+            {en ? "Listing after 5 free · 100 pts each" : "第 6 个起上架 100 积分/个 · 最近 50 条"}
+          </span>
         </div>
         {ledgerRows.length === 0 ? (
           <div className="px-5 py-12 text-center">
