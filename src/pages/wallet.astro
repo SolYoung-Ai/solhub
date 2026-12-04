@@ -26,8 +26,8 @@ const locale = Astro.props.locale ?? "zh";
       </h1>
       <p class="mt-1 text-[13px] text-muted-foreground">
         {locale === "en"
-          ? "Earn points by inviting creators or redeeming codes, then spend them on listings past your 5 free products (100 each) or sponsored slots (300/week)."
-          : "邀请创作者或兑换码赚积分；前 5 个产品免费，第 6 个起每个 100 积分，赞助位每周 300 积分。"}
+          ? "Earn points by inviting creators or redeeming codes — spend them on extra listings or sponsored slots."
+          : "邀请创作者、兑换码都能攒积分，积分可用于上架更多产品或投放赞助位。"}
       </p>
     </div>
     <Wallet client:load locale={locale} />

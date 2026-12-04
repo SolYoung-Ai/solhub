@@ -5,7 +5,6 @@ import {
   Check,
   ChevronDown,
   ChevronUp,
-  Copy,
   Gift,
   Loader2,
   ShieldCheck,
@@ -305,26 +304,11 @@ export default function Wallet({ locale = "zh" }: Props) {
           </div>
         </div>
 
-        <div className="space-y-2.5 px-4 py-3.5">
+        <div className="px-4 py-3.5">
           <button type="button" onClick={() => void copy("link")} className="btn btn-accent !h-9 w-full gap-1.5 px-3 text-[12px]">
             {copied === "link" ? <Check className="h-3.5 w-3.5" /> : <UserPlus className="h-3.5 w-3.5" />}
             {copied === "link" ? (en ? "Invite link copied" : "邀请链接已复制") : en ? "Copy invite link" : "一键复制邀请链接"}
           </button>
-          <div className="min-w-0">
-            <div className="flex items-center gap-1.5">
-              <code className="min-w-0 flex-1 truncate rounded-[8px] border border-border bg-secondary/50 px-2.5 py-1.5 font-mono text-[12.5px] font-bold tracking-[0.1em] text-foreground">
-                {data.code || "—"}
-              </code>
-              <button
-                type="button"
-                onClick={() => void copy("code")}
-                className="btn btn-outline !h-8 shrink-0 gap-1 px-2.5 text-[11px]"
-              >
-                {copied === "code" ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-                {copied === "code" ? (en ? "Copied" : "已复制") : en ? "Copy" : "复制"}
-              </button>
-            </div>
-          </div>
         </div>
 
         {invitedRows.length > 0 && (
