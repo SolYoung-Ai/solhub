@@ -19,20 +19,17 @@ const locale = Astro.props.locale ?? "zh";
   route="/wallet/"
   locale={locale}
 >
-  <div class="container-page py-8 sm:py-10">
-    <header class="mx-auto mb-5 max-w-3xl">
-      <p class="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-accent">
-        {locale === "en" ? "Wallet" : "钱包"}
-      </p>
-      <h1 class="mt-1 font-display text-2xl font-extrabold tracking-tight text-foreground">
+  <div class="container-page py-10">
+    <div class="mb-6">
+      <h1 class="font-display text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
         {locale === "en" ? "My wallet" : "我的钱包"}
       </h1>
-      <p class="mt-1.5 text-[13px] leading-6 text-muted-foreground">
+      <p class="mt-1 text-[13px] text-muted-foreground">
         {locale === "en"
           ? "Earn points by inviting creators or redeeming codes, then spend them on listings past your 5 free products (100 each) or sponsored slots (300/week)."
           : "邀请创作者或兑换码赚积分；前 5 个产品免费，第 6 个起每个 100 积分，赞助位每周 300 积分。"}
       </p>
-    </header>
+    </div>
     <Wallet client:load locale={locale} />
   </div>
 </BaseLayout>
