@@ -345,19 +345,21 @@ function MyProducts({ locale = "zh" }: { locale?: Locale }) {
                           </a>
                         )}
                         {!prod.claimed && (
-                          <button onClick={() => startEdit(prod)} className="btn btn-outline !h-7 gap-1.5 px-3 text-xs">
-                            <Pencil className="h-3 w-3" /> {en ? "Edit" : "修改"}
-                          </button>
+                          <>
+                            <button onClick={() => startEdit(prod)} className="btn btn-outline !h-7 gap-1.5 px-3 text-xs">
+                              <Pencil className="h-3 w-3" /> {en ? "Edit" : "修改"}
+                            </button>
+                            <button
+                              onClick={() => toggleHidden(prod)}
+                              disabled={busy}
+                              className="btn btn-outline !h-7 gap-1.5 px-3 text-xs"
+                              title={prod.hidden ? (en ? "Show again" : "重新公开") : (en ? "Hide from public" : "从公开渠道隐藏")}
+                            >
+                              {prod.hidden ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}
+                              {prod.hidden ? (en ? "Unhide" : "取消隐藏") : (en ? "Hide" : "隐藏")}
+                            </button>
+                          </>
                         )}
-                        <button
-                          onClick={() => toggleHidden(prod)}
-                          disabled={busy}
-                          className="btn btn-outline !h-7 gap-1.5 px-3 text-xs"
-                          title={prod.hidden ? (en ? "Show again" : "重新公开") : (en ? "Hide from public" : "从公开渠道隐藏")}
-                        >
-                          {prod.hidden ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}
-                          {prod.hidden ? (en ? "Unhide" : "取消隐藏") : (en ? "Hide" : "隐藏")}
-                        </button>
                         <a
                           href={p(`/ads/?slug=${encodeURIComponent(prod.slug)}`, locale)}
                           className="btn btn-outline !h-7 gap-1.5 px-3 text-xs"
