@@ -1,7 +1,6 @@
 ---
 import { siteConfig } from "@/data/site";
-import { p, stripBase, absoluteUrl, baseUrl } from "@/lib/paths";
-import { getDict } from "@/i18n";
+import { p, absoluteUrl, baseUrl } from "@/lib/paths";
 import type { Locale } from "@/i18n";
 import InstallHead from "@/components/InstallHead.astro";
 import "../styles/global.css";
@@ -25,7 +24,6 @@ const {
   locale = "zh",
 } = Astro.props;
 
-const dict = getDict(locale);
 const htmlLang = locale === "en" ? "en" : "zh-CN";
 const ogLocale = locale === "en" ? "en_US" : "zh_CN";
 const pageTitle =

@@ -3,7 +3,6 @@ import { siteConfig } from "@/data/site";
 import { products } from "@/data/products";
 import { buildSearchIndex } from "@/lib/search";
 import { p, stripBase, absoluteUrl, baseUrl } from "@/lib/paths";
-import { getDict } from "@/i18n";
 import type { Locale } from "@/i18n";
 import HeaderApp from "@/islands/HeaderApp.tsx";
 import Footer from "@/components/Footer.astro";
@@ -42,7 +41,6 @@ const {
   immersive = false,
 } = Astro.props;
 
-const dict = getDict(locale);
 const htmlLang = locale === "en" ? "en" : "zh-CN";
 const ogLocale = locale === "en" ? "en_US" : "zh_CN";
 const pageTitle =
