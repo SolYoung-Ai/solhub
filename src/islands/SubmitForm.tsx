@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   CheckCircle2,
+  Coins,
   ExternalLink,
   FileCode2,
   Loader2,
@@ -64,6 +65,18 @@ interface SubmitResult {
   via: "publish" | "email" | "hosted";
   /** hosted 上传成功后的托管页路径，如 /tools/?id=xxxx */
   path?: string;
+  /** 本次实际扣除的积分（超额上架时 >0） */
+  charged?: number;
+  /** 积分不足：引导去钱包 */
+  insufficient?: boolean;
+}
+
+interface QuotaInfo {
+  owned: number;
+  freeQuota: number;
+  freeLeft: number;
+  price: number;
+  balance: number;
 }
 
 export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
@@ -74,13 +87,22 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [result, setResult] = useState<SubmitResult | null>(null);
   const [me, setMe] = useState<AuthUser | null>(null);
+  const [quota, setQuota] = useState<QuotaInfo | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const htmlInputRef = useRef<HTMLInputElement>(null);
   const [htmlMeta, setHtmlMeta] = useState<{ name: string; size: number } | null>(null);
   const [htmlContent, setHtmlContent] = useState("");
 
   useEffect(() => {
-    void fetchMe().then(setMe);
+    void fetchMe().then((u) => {
+      setMe(u);
+      if (u) {
+        void request(`${base()}/quota`, {}, { retries: 0 })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((d) => { if (d && d.ok) setQuota(d as QuotaInfo); })
+          .catch(() => { /* 配额拉取失败不影响表单使用 */ });
+      }
+    });
     /* 静态站读不到 query，只能在 island 挂载后从地址栏取 */
     try {
       const type = new URLSearchParams(window.location.search).get("type");
@@ -233,20 +255,41 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
           setStatus("error");
-          setResult({ kind: "product", via: "publish", message: data.error || `提交失败（${res.status}）` });
+          setResult({
+            kind: "product",
+            via: "publish",
+            message: data.error || `提交失败（${res.status}）`,
+            insufficient: data.code === "insufficient_points",
+          });
+          if (data.code === "insufficient_points" && quota) {
+            setQuota({ ...quota, balance: typeof data.balance === "number" ? data.balance : quota.balance });
+          }
           return;
         }
+        if (quota) {
+          setQuota({
+            ...quota,
+            owned: quota.owned + 1,
+            freeLeft: Math.max(0, quota.freeLeft - 1),
+            balance: typeof data.balanceAfter === "number" ? data.balanceAfter : quota.balance,
+          });
+        }
+        const charged = typeof data.charged === "number" ? data.charged : 0;
+        const baseMessage = data.verifiedGranted
+          ? (en
+            ? "Published! Your product is live, and your verified badge has been lit automatically — check it on your profile."
+            : "发布成功！产品已收录上线，你的认证徽章也已自动点亮——去个人主页看看吧。")
+          : (en
+            ? "Published! Your product is live on the community list (site rebuilds within ~2 minutes). Manage it anytime in My Account."
+            : "发布成功！产品已自动收录上线（网站约 2 分钟内刷新展示）。可以在「个人中心」随时编辑或删除。");
         setStatus("success");
         setResult({
           kind: "product",
           via: "publish",
-          message: data.verifiedGranted
-            ? (en
-              ? "Published! Your product is live, and your verified badge has been lit automatically — check it on your profile."
-              : "发布成功！产品已收录上线，你的认证徽章也已自动点亮——去个人主页看看吧。")
-            : (en
-              ? "Published! Your product is live on the community list (site rebuilds within ~2 minutes). Manage it anytime in My Account."
-              : "发布成功！产品已自动收录上线（网站约 2 分钟内刷新展示）。可以在「个人中心」随时编辑或删除。"),
+          charged,
+          message: charged > 0
+            ? `${baseMessage} ${en ? `${charged} points were deducted for this listing.` : `本次上架已扣除 ${charged} 积分。`}`
+            : baseMessage,
         });
         return;
       } catch {
@@ -290,7 +333,12 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
           setStatus("error");
-          setResult({ kind: "hosted", via: "hosted", message: data.error || data.message || `上传失败（${res.status}）` });
+          setResult({
+            kind: "hosted",
+            via: "hosted",
+            message: data.error || data.message || `上传失败（${res.status}）`,
+            insufficient: data.code === "insufficient_points",
+          });
           return;
         }
         clearHtmlFile();
@@ -358,6 +406,28 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
           </div>
           <a href={p("/login/?next=" + encodeURIComponent("/submit/?type=hosted"), locale)} className="btn btn-accent shrink-0 !h-9 px-4 text-xs">
             {en ? "Log in / Sign up" : "登录 / 注册"}
+          </a>
+        </div>
+      )}
+
+      {/* 上架配额：前 N 个免费，超出按个收费 */}
+      {me && quota && (
+        <div className="flex flex-wrap items-start gap-2.5 rounded-[8px] border border-accent/25 bg-accent/5 p-4 text-[13px] leading-6">
+          <Coins className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+          <div className="min-w-0 flex-1">
+            <p className="font-semibold text-foreground">
+              {en
+                ? `Listing quota: first ${quota.freeQuota} free, ${quota.price} points each after that`
+                : `上架额度：前 ${quota.freeQuota} 个免费，第 ${quota.freeQuota + 1} 个起每个 ${quota.price} 积分`}
+            </p>
+            <p className="mt-1 text-muted-foreground">
+              {en
+                ? `You have ${quota.owned} live ${quota.owned === 1 ? "product" : "products"}, ${quota.freeLeft} free slot${quota.freeLeft === 1 ? "" : "s"} left, balance ${quota.balance} points. Deleting a product frees a slot.`
+                : `当前在架 ${quota.owned} 个，还剩 ${quota.freeLeft} 个免费名额，钱包余额 ${quota.balance} 积分。删除产品会释放名额。`}
+            </p>
+          </div>
+          <a href={p("/wallet/", locale)} className="btn btn-outline shrink-0 !h-8 px-3 text-xs">
+            {en ? "Wallet" : "去钱包"}
           </a>
         </div>
       )}
@@ -656,6 +726,12 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
             {en ? "Submission processed" : "提交已处理"}
           </p>
           <p className="mt-2 text-[13px] leading-6 text-foreground/75">{result.message}</p>
+          {typeof result.charged === "number" && result.charged > 0 && (
+            <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-accent/10 px-2.5 py-1 text-[11.5px] font-medium text-accent">
+              <Coins className="h-3 w-3" aria-hidden="true" />
+              {en ? `-${result.charged} pts` : `已扣 ${result.charged} 积分`}
+            </p>
+          )}
           <div className="mt-3 flex flex-wrap gap-2">
             {result.via === "hosted" && result.path ? (
               <>
@@ -681,7 +757,14 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
       )}
 
       {status === "error" && result && (
-        <Message tone="error">{result.message}</Message>
+        <div className="space-y-2.5">
+          <Message tone="error">{result.message}</Message>
+          {result.insufficient && (
+            <a href={p("/wallet/", locale)} className="btn btn-accent !h-9 px-4 text-xs">
+              {en ? "Get points in wallet" : "去钱包兑换积分"} <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          )}
+        </div>
       )}
     </div>
   );

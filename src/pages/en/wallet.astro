@@ -8,7 +8,7 @@ const locale: Locale = "en";
 
 <BaseLayout
   title="My wallet · SolHub"
-  description="Your SolHub points, invite code and referral rewards — every new creator who signs up with your code adds 100 points."
+  description="Your SolHub points, invite code and referral rewards — spend points on listings past your free quota or on sponsored slots."
   route="/wallet/"
   locale={locale}
 >
@@ -17,7 +17,7 @@ const locale: Locale = "en";
       <p class="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-accent">Wallet</p>
       <h1 class="mt-1 font-display text-2xl font-extrabold tracking-tight text-foreground">My wallet</h1>
       <p class="mt-1.5 text-[13px] leading-6 text-muted-foreground">
-        Points earned by inviting creators. Every successful signup with your code adds 100 points to this card.
+        Earn points by inviting creators or redeeming codes, then spend them on listings past your 5 free products (100 each) or sponsored slots (300/week).
       </p>
     </header>
     <Wallet client:load locale={locale} />

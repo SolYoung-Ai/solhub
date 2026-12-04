@@ -1835,6 +1835,51 @@ const AD_DAYS = 7;
 const ADS_KEY = "ads:slots:v1";
 const ADS_MAX_ACTIVE = 3;
 
+/* ---------------- 上架配额（前 N 个免费，超出每个收积分） ----------------
+   口径：每个账号名下「当前在架」的产品数（社区提交 + 托管工具），
+   不是历史累计——删掉一个就腾出一个免费名额，避免误删或换产品被永久惩罚。
+   免费额度与单价都放这里，前后端共用同一组常量（前端通过 /quota 读）。 */
+const FREE_PRODUCT_QUOTA = 5;
+const EXTRA_PRODUCT_PRICE = 100;
+const QUOTA_KEY = "submit:count:v1"; // { <sid>: 累计成功上架次数 } 仅用于统计展示，不作为扣费依据
+
+/**
+ * 计算某账号当前在架的产品数（社区提交 + 托管工具）。
+ * sid 用登录身份（email），社区产品归属用的是 handle —— 两者必须分别传。
+ */
+async function ownedProductCount(env, sid, handle) {
+  const [community, hosted] = await Promise.all([
+    readCommunity(env),
+    kvGetJSON(env, `hosted:user:${sid}`, []) || [],
+  ]);
+  const communityCount = community.filter((p) => p && p.submittedBy === handle).length;
+  const hostedCount = Array.isArray(hosted) ? hosted.length : 0;
+  return { total: communityCount + hostedCount, communityCount, hostedCount };
+}
+
+/**
+ * 上架收费判定。返回 { charge, reason }：
+ *   charge = 本次应扣积分（0 = 免费额度内）；reason = 超额 / 余额不足的中文提示。
+ * 在真正写入产品前调用；调用方负责 addPoints 扣费。
+ */
+async function submitQuotaCheck(env, sid, handle, ownedOverride) {
+  const owned = ownedOverride ?? (await ownedProductCount(env, sid, handle)).total;
+  const freeLeft = Math.max(0, FREE_PRODUCT_QUOTA - owned);
+  if (freeLeft > 0) return { charge: 0, freeLeft, owned };
+  const snap = await walletSnapshot(env, sid);
+  if (snap.available < EXTRA_PRODUCT_PRICE) {
+    return {
+      charge: EXTRA_PRODUCT_PRICE,
+      freeLeft: 0,
+      owned,
+      insufficient: true,
+      balance: snap.available,
+      reason: `免费额度已用完（前 ${FREE_PRODUCT_QUOTA} 个免费），再上架需要 ${EXTRA_PRODUCT_PRICE} 积分，当前余额 ${snap.available}`,
+    };
+  }
+  return { charge: EXTRA_PRODUCT_PRICE, freeLeft: 0, owned, balance: snap.available };
+}
+
 /* ---------------- 积分兑换码 ----------------
    存储：
      redeem:<CODE>    → { code, points, createdAt, createdBy, used, usedBy, usedAt }
@@ -2541,6 +2586,29 @@ async function handleApiInner(request, env, ctx) {
       }
     }
 
+    /* ---------- 上架配额：前端提交页展示「前 N 免费 / 第 N+1 起 X 积分」 ---------- */
+    if (url.pathname === "/quota" && request.method === "GET") {
+      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
+      const identity = await getIdentity(request, env);
+      if (!identity) return json(request, { error: "请先登录" }, 401);
+      const handle = (identity.user && identity.user.handle) || handleFromEmail(identity.login);
+      const [owned, snap] = await Promise.all([
+        ownedProductCount(env, identity.login, handle),
+        walletSnapshot(env, identity.login),
+      ]);
+      const freeLeft = Math.max(0, FREE_PRODUCT_QUOTA - owned.total);
+      return json(request, {
+        ok: true,
+        owned: owned.total,
+        communityCount: owned.communityCount,
+        hostedCount: owned.hostedCount,
+        freeQuota: FREE_PRODUCT_QUOTA,
+        freeLeft,
+        price: EXTRA_PRODUCT_PRICE,
+        balance: snap.available,
+      });
+    }
+
     /* ---------- 个人资料（GET / PUT） ---------- */
     if (url.pathname === "/profile") {
       const identity = await getIdentity(request, env);
@@ -2749,6 +2817,21 @@ async function handleApiInner(request, env, ctx) {
       if (!admin && mine.length >= 20) {
         return json(request, { ok: false, error: "每个账号最多托管 20 个工具，请先删除不需要的" }, 403);
       }
+      /* 上架配额：托管工具与社区产品共用一个免费额度。管理员脚本发布不收费。 */
+      let hostedQuota = { charge: 0 };
+      if (!admin) {
+        const hostedHandle = (identity.user && identity.user.handle) || handleFromEmail(identity.login);
+        hostedQuota = await submitQuotaCheck(env, identity.login, hostedHandle);
+        if (hostedQuota.insufficient) {
+          return json(request, {
+            ok: false,
+            code: "insufficient_points",
+            error: hostedQuota.reason,
+            balance: hostedQuota.balance,
+            need: hostedQuota.charge,
+          }, 402);
+        }
+      }
       /* 管理员可指定 id 覆盖（更新已有工具），否则新生成 */
       const idWanted = admin ? String(body.id || "").trim() : "";
       let id = /^[a-z0-9]{4,16}$/.test(idWanted) ? idWanted : "";
@@ -2784,6 +2867,16 @@ async function handleApiInner(request, env, ctx) {
         else if (prev && prev.logo) rec.logo = prev.logo;
         rec.author = String(body.author || "").trim().slice(0, 40) || (prev && prev.author) || "SolHub 官方";
       }
+      /* 超额扣积分：仅新建收取，覆盖已有工具（prev 存在）不重复收费 */
+      let hostedCharged = 0;
+      if (hostedQuota.charge > 0 && !prev) {
+        const w = await addPoints(env, identity.login, -hostedQuota.charge, {
+          type: "spend",
+          note: `托管工具上架（超出前 ${FREE_PRODUCT_QUOTA} 个免费额度）· ${name}`,
+          ref: id,
+        });
+        hostedCharged = hostedQuota.charge;
+      }
       await kvPutJSON(env, `hosted:tool:${id}`, rec);
       if (!admin) {
         mine.unshift({ id, name, description, category, tags, createdAt: rec.createdAt });
@@ -2805,7 +2898,7 @@ async function handleApiInner(request, env, ctx) {
           });
         } catch { /* 通知失败不阻塞 */ }
       }
-      return json(request, { ok: true, id, path: `/tools/?id=${id}` });
+      return json(request, { ok: true, id, path: `/tools/?id=${id}`, charged: hostedCharged });
     }
 
     /* 公开社区目录：GET /community —— 返回完整的社区产品对象。
@@ -3195,6 +3288,19 @@ async function handleApiInner(request, env, ctx) {
 
       const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) + "-" + Date.now().toString(36);
       const who = await displayOf(env, identity);
+
+      /* 上架配额：校验和扣费都放在去重之后，失败/重复的提交不收费。
+         余额不足直接返回 402，前端据此引导去钱包兑换。 */
+      const quota = await submitQuotaCheck(env, identity.login, who.login);
+      if (quota.insufficient) {
+        return json(request, {
+          error: quota.reason,
+          code: "insufficient_points",
+          balance: quota.balance,
+          need: quota.charge,
+        }, 402);
+      }
+
       const newProduct = {
         id: slug,
         slug,
@@ -3216,9 +3322,29 @@ async function handleApiInner(request, env, ctx) {
       };
       community.push(newProduct);
 
+      /* 超额部分扣积分并记明细；额度内 charge=0 不动钱包。
+         扣费在写 KV 之前完成，保证「收录上线」与「积分已扣」一致。 */
+      let charged = 0;
+      let balanceAfter = null;
+      if (quota.charge > 0) {
+        const w = await addPoints(env, identity.login, -quota.charge, {
+          type: "spend",
+          note: `产品上架（超出前 ${FREE_PRODUCT_QUOTA} 个免费额度）· ${name}`,
+          ref: slug,
+        });
+        charged = quota.charge;
+        balanceAfter = w.balance;
+      }
+
       /* 主存储：写回 KV，产品立刻出现在个人主页与「我的收录」 */
       await kvPutJSON(env, KV_COMMUNITY, community);
       await rateLimitHit(pubKey, 3600);
+      /* 累计成功上架次数（仅统计展示用，删除不回退） */
+      try {
+        const counts = await kvGetJSON(env, QUOTA_KEY, {}, true) || {};
+        counts[identity.login] = (Number(counts[identity.login]) || 0) + 1;
+        await kvPutJSON(env, QUOTA_KEY, counts);
+      } catch { /* 统计失败不影响上架结果 */ }
 
       /* 提交产品自动点亮黄V：邮箱账号须已通过邮箱验证（未点亮过才写，幂等）。
          满足即视为创作者身份可信，登录态、头像、作品同属一人。 */
@@ -3241,28 +3367,8 @@ async function handleApiInner(request, env, ctx) {
 
       }
 
-      /* 累计提交满 10 个产品，一次性奖励 500 积分（幂等：一个账号只发一次）。
-         口径 = 社区提交 + 官方目录里登记为自己的产品，去重前先合并。 */
-      let milestoneGranted = false;
-      try {
-        if (identity.type === "email") {
-          const idxAll = await readProductIndex(env);
-          const ownedSlugs = new Set([
-            ...community.filter((p) => p && p.submittedBy === who.login).map((p) => p.slug),
-            ...idxAll.filter((p) => p && p.developerLogin === who.login).map((p) => p.slug),
-          ]);
-          const rewardKey = `reward:products10:${identity.login}`;
-          if (ownedSlugs.size >= 10 && !(await env.PROFILES.get(rewardKey))) {
-            await env.PROFILES.put(rewardKey, new Date().toISOString());
-            await addPoints(env, identity.login, 500, {
-              type: "milestone",
-              note: `累计提交满 10 个产品 · 奖励 500 积分`,
-              ref: "products10",
-            });
-            milestoneGranted = true;
-          }
-        }
-      } catch { /* 奖励发放失败不影响提交结果 */ }
+      /* 旧的「累计满 10 个奖励 500 积分」已移除：新收费口径下第 6~10 个
+         恰好要花 500 积分，留着等于对冲收费、整个机制失效。 */
 
       /* 尽力同步到仓库（供静态站构建期目录；PAT 缺失或失败不影响提交结果） */
       const synced = await syncCommunityToRepo(env, community, `community: add ${name} by @${who.login}`);
@@ -3271,12 +3377,12 @@ async function handleApiInner(request, env, ctx) {
         product: newProduct,
         synced,
         verifiedGranted,
-        milestoneGranted,
-        message: milestoneGranted
-          ? "链接检测通过，产品已收录；累计满 10 个产品，500 积分已到账"
-          : verifiedGranted
-            ? "链接检测通过，产品已收录上线；你的认证徽章也已自动点亮"
-            : "链接检测通过，产品已自动收录上线",
+        charged,
+        balanceAfter,
+        freeQuota: FREE_PRODUCT_QUOTA,
+        message: verifiedGranted
+          ? "链接检测通过，产品已收录上线；你的认证徽章也已自动点亮"
+          : "链接检测通过，产品已自动收录上线",
       });
     }
 
