@@ -482,6 +482,13 @@ function UserMenuItems({
         <UserRound className="h-3.5 w-3.5" /> {en ? "My account" : "个人中心"}
       </a>
       <a
+        href={p("/my-products/", locale)}
+        onClick={onNavigate}
+        className="flex items-center gap-2 px-3 py-2 text-[13px] text-foreground/80 hover:bg-secondary"
+      >
+        <Package className="h-3.5 w-3.5" /> {en ? "My products" : "我的产品"}
+      </a>
+      <a
         href={p("/wallet/", locale)}
         onClick={onNavigate}
         className="flex items-center gap-2 px-3 py-2 text-[13px] text-foreground/80 hover:bg-secondary"

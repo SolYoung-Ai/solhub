@@ -67,6 +67,11 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
       const json = (await res.json()) as AdsData & { ok?: boolean };
       setData(json);
       setState("ready");
+      /* 从「我的产品 → 投成赞助卡」跳来时带 ?slug=，自动预选，少一步操作 */
+      try {
+        const wanted = new URLSearchParams(window.location.search).get("slug") || "";
+        if (wanted && (json.options || []).some((o) => o.slug === wanted)) setPicked(wanted);
+      } catch { /* 地址栏解析失败就保持未选 */ }
     } catch {
       setState("error");
     }

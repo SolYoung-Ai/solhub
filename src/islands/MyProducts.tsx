@@ -1,0 +1,393 @@
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+import {
+  Check,
+  ExternalLink,
+  Eye,
+  EyeOff,
+  Loader2,
+  LogIn,
+  Megaphone,
+  PackagePlus,
+  Pencil,
+  Trash2,
+  WifiOff,
+} from "lucide-react";
+import { Component } from "react";
+import { p } from "@/lib/paths";
+import { request } from "@/lib/net";
+import { base } from "@/lib/api-base";
+import { fetchMeState, logout, type AuthUser } from "@/lib/auth";
+import { ensureHttps } from "@/lib/utils";
+import type { Locale } from "@/i18n";
+
+interface CommunityProduct {
+  slug: string;
+  name: string;
+  shortDescription?: string;
+  description?: string;
+  websiteUrl?: string;
+  category?: string;
+  tags?: string[];
+  verificationStatus?: string;
+  /** 隐藏后不在创作者主页 / 公开目录展示，但本人仍可管理 */
+  hidden?: boolean;
+  /** 来自官方目录的认领项：只能隐藏，不可改/删 */
+  claimed?: boolean;
+}
+
+class PanelErrorBoundary extends Component<{ children: ReactNode }, { err: Error | null }> {
+  state = { err: null as Error | null };
+  static getDerivedStateFromError(err: Error) {
+    return { err };
+  }
+  render() {
+    if (this.state.err) {
+      return (
+        <div className="py-20 text-center">
+          <p className="text-sm font-bold text-foreground">页面出错了</p>
+          <p className="mt-2 text-xs text-muted-foreground">{this.state.err.message || "未知错误"}</p>
+          <button type="button" onClick={() => window.location.reload()} className="btn btn-outline mt-4 !h-9 px-4 text-xs">
+            刷新页面重试
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+export default function MyProductsWithBoundary({ locale = "zh" }: { locale?: Locale }) {
+  return (
+    <PanelErrorBoundary>
+      <MyProducts locale={locale} />
+    </PanelErrorBoundary>
+  );
+}
+
+function MyProducts({ locale = "zh" }: { locale?: Locale }) {
+  const en = locale === "en";
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [stale, setStale] = useState(false);
+  const [products, setProducts] = useState<CommunityProduct[]>([]);
+  const [filter, setFilter] = useState<"all" | "visible" | "hidden">("all");
+
+  const [editingSlug, setEditingSlug] = useState<string | null>(null);
+  const [editForm, setEditForm] = useState({ name: "", shortDescription: "", description: "", websiteUrl: "", tags: "" });
+  const [busySlug, setBusySlug] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const loadProducts = useCallback(async () => {
+    try {
+      const res = await request(`${base()}/my-products`, { cache: "no-store" }, { retries: 1 });
+      if (res.ok) {
+        const data = await res.json();
+        setProducts(Array.isArray(data?.products) ? data.products : []);
+      }
+    } catch { /* 产品区显示空态 */ }
+  }, []);
+
+  const load = useCallback(async () => {
+    try {
+      const { user: me, failed, stale } = await fetchMeState();
+      setStale(stale);
+      if (failed && !me) {
+        setLoadFailed(true);
+        setUser(null);
+        return;
+      }
+      setLoadFailed(false);
+      setUser(me);
+      if (!me) return;
+      await loadProducts();
+    } catch {
+      setLoadFailed(true);
+    } finally {
+      setLoading(false);
+    }
+  }, [loadProducts]);
+
+  useEffect(() => { void load(); }, [load]);
+
+  const startEdit = (prod: CommunityProduct) => {
+    setEditingSlug(prod.slug);
+    setActionError(null);
+    setNotice(null);
+    setEditForm({
+      name: prod.name || "",
+      shortDescription: prod.shortDescription || "",
+      description: prod.description || "",
+      websiteUrl: prod.websiteUrl || "",
+      tags: (prod.tags || []).join(", "),
+    });
+  };
+
+  /** 统一走 PUT /my-products/:slug；PATCH 语义由 body 里的 hidden 决定。 */
+  const mutate = async (slug: string, body: Record<string, unknown>, okText: string) => {
+    setBusySlug(slug);
+    setActionError(null);
+    setNotice(null);
+    try {
+      const res = await request(`${base()}/my-products/${encodeURIComponent(slug)}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setActionError(data.error || `操作失败（${res.status}）`);
+        return false;
+      }
+      setProducts((prev) => prev.map((x) => (x.slug === slug ? { ...x, ...body } : x)));
+      setNotice(okText);
+      return true;
+    } catch {
+      setActionError(en ? "Network error. Please retry." : "网络错误，请稍后重试。");
+      return false;
+    } finally {
+      setBusySlug(null);
+    }
+  };
+
+  const saveProduct = async (slug: string) => {
+    const ok = await mutate(slug, {
+      name: editForm.name.trim(),
+      shortDescription: editForm.shortDescription.trim(),
+      description: editForm.description.trim(),
+      websiteUrl: editForm.websiteUrl.trim(),
+      tags: editForm.tags.split(/[,，]/).map((t) => t.trim()).filter(Boolean),
+    }, en ? "Product updated." : "产品已更新。");
+    if (ok) setEditingSlug(null);
+  };
+
+  const toggleHidden = (prod: CommunityProduct) => {
+    const next = !prod.hidden;
+    if (!confirm(en
+      ? (next ? "Hide this product from your public profile and the catalog?" : "Show this product again?")
+      : (next ? "隐藏后该产品不再出现在你的公开主页和产品目录，确定隐藏？" : "重新公开这个产品？"))) return;
+    void mutate(prod.slug, { hidden: next }, next
+      ? (en ? "Product hidden." : "产品已隐藏。")
+      : (en ? "Product is public again." : "产品已重新公开。"));
+  };
+
+  const deleteProduct = async (slug: string) => {
+    if (!confirm(en ? "Delete this product? This cannot be undone." : "确定删除这个产品？删除后不可恢复。")) return;
+    setBusySlug(slug);
+    setActionError(null);
+    setNotice(null);
+    try {
+      const res = await request(`${base()}/my-products/${encodeURIComponent(slug)}`, { method: "DELETE" }, { retries: 0 });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setActionError(data.error || `删除失败（${res.status}）`);
+        return;
+      }
+      setProducts((prev) => prev.filter((x) => x.slug !== slug));
+      setNotice(en ? "Product deleted." : "产品已删除。");
+    } catch {
+      setActionError(en ? "Network error. Please retry." : "网络错误，请稍后重试。");
+    } finally {
+      setBusySlug(null);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center gap-2 py-20 text-sm text-muted-foreground">
+        <h1 className="sr-only">{en ? "My products" : "我的产品"}</h1>
+        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+        {en ? "Loading…" : "加载中…"}
+      </div>
+    );
+  }
+
+  if (loadFailed && !user) {
+    return (
+      <div className="py-20 text-center">
+        <WifiOff className="mx-auto h-10 w-10 text-muted-foreground" aria-hidden="true" />
+        <p className="mt-4 text-sm text-muted-foreground">
+          {en ? "Couldn't reach the auth service — the network link looks unstable." : "连不上认证服务，当前网络链路不太稳定。"}
+        </p>
+        <button onClick={() => { setLoading(true); setLoadFailed(false); void load(); }} className="btn btn-accent mt-6 !h-10 px-5">
+          {en ? "Retry" : "重试"}
+        </button>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="py-20 text-center">
+        <LogIn className="mx-auto h-10 w-10 text-muted-foreground" aria-hidden="true" />
+        <p className="mt-4 text-sm text-muted-foreground">
+          {en ? "Log in to manage your products." : "登录后即可管理你提交的产品。"}
+        </p>
+        <a href={p("/login/?next=" + encodeURIComponent("/my-products/"), locale)} className="btn btn-accent mt-6 !h-10 px-5">
+          {en ? "Log in / Sign up" : "登录 / 注册"}
+        </a>
+      </div>
+    );
+  }
+
+  const visibleCount = products.filter((x) => !x.hidden).length;
+  const hiddenCount = products.length - visibleCount;
+  const list = products.filter((x) => filter === "all" ? true : filter === "hidden" ? !!x.hidden : !x.hidden);
+
+  return (
+    <div className="pb-10">
+      <h1 className="font-display text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
+        {en ? "My products" : "我的产品"}
+      </h1>
+      <p className="mt-1 text-[13px] text-muted-foreground">
+        {en
+          ? "Manage your listings — edit, hide, promote or delete."
+          : "在这里管理你名下的产品：修改资料、隐藏、投成赞助卡或删除。"}
+      </p>
+
+      {stale && (
+        <p className="mt-3 flex items-center gap-1.5 rounded-[8px] bg-secondary px-3 py-2 text-xs text-muted-foreground">
+          <WifiOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          {en ? "Network is unstable — showing your last known data." : "当前网络不稳定，以下为你上次同步的数据。"}
+        </p>
+      )}
+
+      <div className="mt-6 flex flex-wrap items-center gap-2">
+        {(["all", "visible", "hidden"] as const).map((k) => (
+          <button
+            key={k}
+            type="button"
+            onClick={() => setFilter(k)}
+            className="sh-chip"
+            aria-pressed={filter === k}
+          >
+            {k === "all" ? (en ? "All" : "全部") : k === "visible" ? (en ? "Visible" : "展示中") : (en ? "Hidden" : "已隐藏")}
+            <span className="ml-1 text-[11px] opacity-70">
+              {k === "all" ? products.length : k === "visible" ? visibleCount : hiddenCount}
+            </span>
+          </button>
+        ))}
+        <a href={p("/submit/", locale)} className="btn btn-accent ml-auto !h-9 gap-1.5 px-4 text-xs">
+          <PackagePlus className="h-3.5 w-3.5" /> {en ? "New submission" : "提交新产品"}
+        </a>
+      </div>
+
+      {actionError && (
+        <p className="mt-4 rounded-[8px] bg-destructive/10 px-3 py-2 text-xs text-destructive" role="alert">{actionError}</p>
+      )}
+      {notice && (
+        <p className="mt-4 flex items-center gap-1.5 rounded-[8px] bg-success/10 px-3 py-2 text-xs text-success" role="status">
+          <Check className="h-3.5 w-3.5" aria-hidden="true" />{notice}
+        </p>
+      )}
+
+      {list.length === 0 ? (
+        <div className="mt-6 rounded-[16px] border border-dashed border-border bg-secondary/30 py-14 text-center">
+          <PackagePlus className="mx-auto h-8 w-8 text-muted-foreground/60" aria-hidden="true" />
+          <p className="mt-3 text-sm font-medium text-foreground/70">
+            {en ? "No products here" : filter === "hidden" ? "没有隐藏的产品" : "暂无产品"}
+          </p>
+          <a href={p("/submit/", locale)} className="btn btn-accent mt-4 !h-9 px-5 text-xs">
+            {en ? "Submit a product" : "去提交产品"}
+          </a>
+        </div>
+      ) : (
+        <ul className="mt-6 grid gap-4">
+          {list.map((prod) => {
+            const editingThis = editingSlug === prod.slug;
+            const busy = busySlug === prod.slug;
+            return (
+              <li key={prod.slug} className="card p-5">
+                {editingThis ? (
+                  <div className="space-y-3">
+                    <input value={editForm.name} onChange={(e) => setEditForm({ ...editForm, name: e.target.value })} className="input w-full" placeholder={en ? "Name" : "名称"} maxLength={80} />
+                    <input value={editForm.websiteUrl} onChange={(e) => setEditForm({ ...editForm, websiteUrl: e.target.value })} className="input w-full font-mono !text-[13px]" placeholder="https://example.com" />
+                    <input value={editForm.shortDescription} onChange={(e) => setEditForm({ ...editForm, shortDescription: e.target.value })} className="input w-full" placeholder={en ? "One-line description" : "一句话介绍"} maxLength={120} />
+                    <textarea value={editForm.description} onChange={(e) => setEditForm({ ...editForm, description: e.target.value })} rows={4} className="input w-full resize-y" placeholder={en ? "Detailed description" : "详细描述"} maxLength={500} />
+                    <input value={editForm.tags} onChange={(e) => setEditForm({ ...editForm, tags: e.target.value })} className="input w-full" placeholder={en ? "Tags, comma-separated" : "标签，逗号分隔"} />
+                    <p className="text-[11px] text-muted-foreground">
+                      {en ? "If the website URL is changed, it must open correctly before saving." : "修改官网链接时，新链接必须可正常打开才能保存。"}
+                    </p>
+                    <div className="flex gap-2">
+                      <button onClick={() => void saveProduct(prod.slug)} disabled={busy} className="btn btn-accent !h-8 gap-1.5 px-4 text-xs">
+                        {busy ? <Loader2 className="h-3 w-3 animate-spin" /> : <Check className="h-3 w-3" />}
+                        {en ? "Save" : "保存"}
+                      </button>
+                      <button onClick={() => setEditingSlug(null)} className="btn btn-outline !h-8 px-4 text-xs">
+                        {en ? "Cancel" : "取消"}
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <a href={ensureHttps(prod.websiteUrl || "")} target="_blank" rel="noopener noreferrer" className="truncate text-sm font-bold text-foreground hover:text-accent">
+                          {prod.name}
+                        </a>
+                        <span className={`shrink-0 rounded-sm px-1.5 py-0.5 text-[10px] uppercase ${prod.verificationStatus === "verified" ? "bg-success/10 text-success" : "bg-warning/10 text-warning"}`}>
+                          {prod.verificationStatus === "verified" ? (en ? "Live" : "已上线") : (en ? "Pending" : "待核验")}
+                        </span>
+                        {prod.hidden && (
+                          <span className="shrink-0 rounded-sm bg-secondary px-1.5 py-0.5 text-[10px] text-muted-foreground">
+                            {en ? "Hidden" : "已隐藏"}
+                          </span>
+                        )}
+                      </div>
+                      {prod.shortDescription && (
+                        <p className="mt-1 line-clamp-2 text-[13px] leading-5 text-muted-foreground">{prod.shortDescription}</p>
+                      )}
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        {prod.websiteUrl && (
+                          <a href={ensureHttps(prod.websiteUrl)} target="_blank" rel="noopener noreferrer" className="btn btn-outline !h-7 gap-1.5 px-3 text-xs">
+                            {en ? "Visit" : "访问"} <ExternalLink className="h-3 w-3" />
+                          </a>
+                        )}
+                        {!prod.claimed && (
+                          <button onClick={() => startEdit(prod)} className="btn btn-outline !h-7 gap-1.5 px-3 text-xs">
+                            <Pencil className="h-3 w-3" /> {en ? "Edit" : "修改"}
+                          </button>
+                        )}
+                        <button
+                          onClick={() => toggleHidden(prod)}
+                          disabled={busy}
+                          className="btn btn-outline !h-7 gap-1.5 px-3 text-xs"
+                          title={prod.hidden ? (en ? "Show again" : "重新公开") : (en ? "Hide from public" : "从公开渠道隐藏")}
+                        >
+                          {prod.hidden ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}
+                          {prod.hidden ? (en ? "Unhide" : "取消隐藏") : (en ? "Hide" : "隐藏")}
+                        </button>
+                        <a
+                          href={p(`/ads/?slug=${encodeURIComponent(prod.slug)}`, locale)}
+                          className="btn btn-outline !h-7 gap-1.5 px-3 text-xs"
+                          title={en ? "Feature this product in the site-wide rail" : "投成全站赞助卡（一周）"}
+                        >
+                          <Megaphone className="h-3 w-3" /> {en ? "Promote" : "投成赞助卡"}
+                        </a>
+                        {!prod.claimed && (
+                          <button
+                            onClick={() => void deleteProduct(prod.slug)}
+                            disabled={busy}
+                            className="btn btn-outline !h-7 gap-1.5 px-3 text-xs text-destructive hover:bg-destructive/10"
+                          >
+                            <Trash2 className="h-3 w-3" /> {en ? "Delete" : "删除"}
+                          </button>
+                        )}
+                        {prod.claimed && (
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-2.5 py-1 text-[11px] text-muted-foreground">
+                            {en ? "From official catalog" : "来自官方目录"}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}

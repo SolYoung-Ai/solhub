@@ -114,6 +114,14 @@ function apiBaseOf(request, env) {
   } catch { return ""; }
 }
 
+/* 个人主页封面：只接受预设 key，杜绝任意 CSS 注入。
+   与前端 src/lib/covers.ts 的 COVER_PRESETS 保持一致。 */
+const COVER_KEYS = new Set(["aurora", "ocean", "forest", "violet", "sunset", "slate"]);
+function normalizeCover(v) {
+  const key = String(v || "");
+  return COVER_KEYS.has(key) ? key : "";
+}
+
 function avatarUrl(imgBase, login, raw, hasAvatar) {
   const v = String(raw || "");
   if (v) {
@@ -1398,6 +1406,9 @@ function toCard(p) {
     tags: Array.isArray(p.tags) ? p.tags.slice(0, 6) : [],
     verificationStatus: p.verificationStatus || "pending",
     publishedAt: p.publishedAt || "",
+    /* 隐藏开关只对本人可见：/my-products 用来显示状态并切换；
+       公开接口（/community、/world）会各自过滤掉 hidden 项。 */
+    hidden: !!p.hidden,
   };
 }
 
@@ -2549,6 +2560,7 @@ async function handleApiInner(request, env, ctx) {
             contact: (rec && rec.contact) || "",
             emailPublic: !!(rec && rec.emailPublic),
             emailVerified: !!(rec && rec.emailVerified),
+            cover: normalizeCover(rec && rec.cover) || "aurora",
             /* 外置后这里回短链接：前端拿它直接当 <img src>，不用再等一次 data URL */
             avatar: avatarUrl(imgBase, handle, rec && rec.avatar, rec && rec.hasAvatar),
           });
@@ -2571,6 +2583,10 @@ async function handleApiInner(request, env, ctx) {
           /* 联系方式：用户自愿公开的联络方式（微信 / Telegram / 备用邮箱等），可留空 */
           contact: String(body.contact || "").slice(0, 200),
         };
+        /* 封面：只有传了 cover 才写入，且必须是预设 key；非法值忽略（不改原值）。
+           不塞进 allowed 是因为 allowed 是「整包覆盖」字段，缺值时会被写成空串。 */
+        const coverKey = normalizeCover(body.cover);
+        if (coverKey) allowed.cover = coverKey;
         /* 头像：客户端压缩后的 data URL。上限 200KB（字符串长度，约 150KB 原图）。
            下面不再写进 user:*，而是落到独立的 avatar:<sid> 键，记录里只留 hasAvatar。
            nextAvatar：undefined = 本次不修改、"" = 删除、data URL = 设置。 */
@@ -3328,6 +3344,9 @@ async function handleApiInner(request, env, ctx) {
         if (body.category) p.category = String(body.category);
         if (body.tags) p.tags = body.tags.slice(0, 8);
         if (body.developerName) p.developerName = String(body.developerName).slice(0, 80);
+        /* 隐藏/取消隐藏：用户主动控制产品是否出现在创作者主页与公开目录。
+           只改自己产品的这个标记，不影响审核状态。 */
+        if (typeof body.hidden === "boolean") p.hidden = body.hidden;
       }
 
       /* 主存储：写回 KV（保证个人主页 / 我的收录立即可见） */
@@ -4787,7 +4806,9 @@ async function handleApiInner(request, env, ctx) {
           hostedIndexRead(env),
         ]);
         const author = await publicUser(env, targetPid);
-        const mine = mergeProducts(productsOf(community, targetPid), allClaimedSlugs(index, targetPid, user), index);
+        /* 隐藏的产品只留在本人的「我的产品」管理页，公开创作者主页不展示 */
+        const mine = mergeProducts(productsOf(community, targetPid), allClaimedSlugs(index, targetPid, user), index)
+          .filter((p) => !p.hidden);
         const overrides = await readProductOverrides(env, mine.map((p) => p.slug));
         /* 作品 = 收录/认领的产品 + 上传的托管工具（官网作品数也是这个口径） */
         const products = [...mine.map((p) => applyOverride(p, overrides)), ...hostedCardsOf(hostedIndex, targetPid, imgBase)];
@@ -4799,6 +4820,7 @@ async function handleApiInner(request, env, ctx) {
             location: user?.location || "",
             website: user?.website || "",
             contact: user?.contact || author.contact || "",
+            cover: normalizeCover(user?.cover) || "aurora",
             /* 邮箱默认不公开；只有用户本人开启「公开邮箱」且邮箱已验证后才展示 */
             email: user?.emailPublic && user?.emailVerified ? (user.email || "") : "",
             emailVerified: !!user?.emailVerified,

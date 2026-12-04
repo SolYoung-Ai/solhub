@@ -50,6 +50,8 @@ export interface PublicProfile {
     website?: string;
     /** 联系方式（用户自愿公开） */
     contact?: string;
+    /** 主页封面预设 key（见 lib/covers.ts） */
+    cover?: string;
     /** 注册邮箱：仅当用户本人开启「公开邮箱」时才有值 */
     email?: string;
     /** 邮箱是否已通过验证码验证（公开邮箱必须已验证） */

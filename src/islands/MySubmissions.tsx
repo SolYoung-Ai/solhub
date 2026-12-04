@@ -6,11 +6,9 @@ import {
   Check,
   ExternalLink,
   Link as LinkIcon,
-  Wallet,
   Loader2,
   LogIn,
   LogOut,
-  ArrowUpRight,
   Mail,
   MapPin,
   MessageCircle,
@@ -30,6 +28,7 @@ import { copyText, ensureHttps } from "@/lib/utils";
 import { fetchFollowList, fetchProfile, type FollowUser, type PublicProfile } from "@/lib/world";
 import GoldBadge from "@/components/GoldBadge";
 import { base } from "@/lib/api-base";
+import { COVER_PRESETS, DEFAULT_COVER, coverVars, normalizeCover } from "@/lib/covers";
 import { filterFavorites, readFavorites, removeFavorite, subscribeFavorites, type FavItem } from "@/lib/favorites";
 import type { Locale } from "@/i18n";
 
@@ -99,7 +98,7 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
 
   /* 资料编辑 */
   const [editingProfile, setEditingProfile] = useState(false);
-  const [pf, setPf] = useState({ displayName: "", bio: "", location: "", website: "", avatar: "", handle: "", contact: "", emailPublic: false });
+  const [pf, setPf] = useState({ displayName: "", bio: "", location: "", website: "", avatar: "", handle: "", contact: "", emailPublic: false, cover: DEFAULT_COVER });
   const [profileSaving, setProfileSaving] = useState(false);
   const [profileError, setProfileError] = useState<string | null>(null);
   /* 头部那一行的「公开 / 不公开」快捷开关 */
@@ -196,12 +195,21 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
         handle: me.handle || me.login || "",
         contact: me.contact || "",
         emailPublic: !!me.emailPublic,
+        cover: normalizeCover(me.cover),
       });
       await Promise.all([
         loadProducts(),
         loadHosted(),
         fetchProfile(me.login)
-          .then((prof) => { if (prof) setWorld(prof); })
+          .then((prof) => {
+            if (prof) {
+              setWorld(prof);
+              /* 封面存在 profile 里，/me 不返回；用公开资料回填当前选择 */
+              const c = prof.user.cover;
+              if (c) setPf((v) => ({ ...v, cover: normalizeCover(c) }));
+              setUser((u) => (u ? { ...u, cover: normalizeCover(c) } : u));
+            }
+          })
           .catch(() => { /* 忽略，关注 / 粉丝区显示空态 */ }),
       ]);
     } catch {
@@ -264,6 +272,7 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
       /* 联系方式与「公开邮箱」是显式开关，每次保存都同步当前值 */
       contact: pf.contact.trim(),
       emailPublic: pf.emailPublic,
+      cover: normalizeCover(pf.cover),
     };
     /* 用户名：仅当改动过才提交，避免空值覆盖 */
     const currentHandle = user?.handle || user?.login || "";
@@ -306,6 +315,7 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
       website: ensureHttps(pf.website),
       contact: pf.contact.trim(),
       emailPublic: next,
+      cover: normalizeCover(pf.cover),
     });
     setPublicBusy(false);
     if (!result.ok) {
@@ -488,8 +498,12 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
       )}
       {/* ---------- X 风格个人主页头部 ---------- */}
       <div className="overflow-hidden rounded-[16px] border border-border bg-card">
-        {/* 封面条 */}
-        <div className="h-28 bg-gradient-to-r from-accent/25 via-accent/10 to-transparent sm:h-36" aria-hidden="true" />
+        {/* 封面条：用户从预设里选，深浅色各一套渐变；非编辑态也可直接点开切换 */}
+        <div
+          className="profile-cover h-28 sm:h-36"
+          style={coverVars(normalizeCover(pf.cover))}
+          aria-hidden="true"
+        />
 
         {!editingProfile ? (
           <div className="px-5 pb-5 sm:px-7 sm:pb-6">
@@ -645,6 +659,32 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
             <p className="text-[11px] text-muted-foreground">
               {en ? "Square image recommended; auto-cropped to 192×192." : "建议用正方形图片，会自动居中裁剪为 192×192。"}
             </p>
+            {/* 主页封面：预设渐变/纯色，点选后随资料一起保存。深浅色自动切换。 */}
+            <div>
+              <span className="label">{en ? "Profile cover" : "主页封面"}</span>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {COVER_PRESETS.map((c) => {
+                  const on = normalizeCover(pf.cover) === c.key;
+                  return (
+                    <button
+                      key={c.key}
+                      type="button"
+                      onClick={() => setPf((v) => ({ ...v, cover: c.key }))}
+                      title={c.label}
+                      aria-label={`${en ? "Cover" : "封面"}：${c.label}`}
+                      aria-pressed={on}
+                      className={`h-9 w-20 rounded-[10px] border-2 transition-all ${on ? "border-accent ring-2 ring-accent/25" : "border-border hover:border-foreground/30"}`}
+                      style={coverVars(c.key)}
+                    >
+                      <span className="profile-cover block h-full w-full rounded-[7px]" />
+                    </button>
+                  );
+                })}
+              </div>
+              <span className="mt-1 block text-[11px] text-muted-foreground">
+                {en ? "Pick a cover — it also shows on your public profile." : "选一个封面，公开主页也会同步显示；深浅色主题各自适配。"}
+              </span>
+            </div>
             <label className="block">
               <span className="label">{en ? "Username" : "用户名"}</span>
               <div className="mt-1 flex items-center gap-1">
@@ -722,23 +762,6 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
         {/* 公开资料卡（名片）：编辑、公开邮箱开关等都在这里；
             账号安全（邮箱安全 / 改密码 / 注销）已独立到 /account/ 页面。 */}
       </div>
-
-      {/* 钱包入口：积分与邀请奖励都在那边，这里只放入口不重复展示 */}
-      <a
-        href={p("/wallet/", locale)}
-        className="mt-6 flex items-center gap-3 rounded-[16px] border border-border bg-card px-4 py-3.5 transition-colors hover:border-accent/40"
-      >
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] bg-accent/12 text-accent">
-          <Wallet className="h-4 w-4" aria-hidden="true" />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-[13.5px] font-semibold text-foreground">{en ? "My wallet" : "我的钱包"}</span>
-          <span className="mt-0.5 block text-[11.5px] text-muted-foreground">
-            {en ? "Points, invite code and referral rewards" : "积分余额、邀请码与邀请奖励"}
-          </span>
-        </span>
-        <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-      </a>
 
       {/* ---------- 内容 Tab：产品 / 托管工具 / 关注 / 粉丝 ---------- */}
       <div className="mt-8 flex items-center gap-1 overflow-x-auto border-b border-border">

@@ -30,6 +30,8 @@ export interface AuthUser {
   contact?: string;
   /** 是否在公开资料里展示注册邮箱（默认不公开） */
   emailPublic?: boolean;
+  /** 主页封面预设 key（见 lib/covers.ts，非法值前端回退默认） */
+  cover?: string;
   /** 邮箱是否已完成验证（验证后才允许公开邮箱） */
   emailVerified?: boolean;
   authType?: "email";
@@ -329,7 +331,7 @@ export async function logout(): Promise<void> {
 }
 
 /** 保存个人资料（昵称 / 简介 / 城市 / 网站 / 联系方式 / 邮箱公开开关 / 头像）。 */
-export async function saveProfile(fields: Partial<Pick<AuthUser, "displayName" | "bio" | "location" | "website" | "avatar" | "handle" | "contact" | "emailPublic">>): Promise<{ ok: boolean; error?: string; user?: Partial<AuthUser> }> {
+export async function saveProfile(fields: Partial<Pick<AuthUser, "displayName" | "bio" | "location" | "website" | "avatar" | "handle" | "contact" | "emailPublic" | "cover">>): Promise<{ ok: boolean; error?: string; user?: Partial<AuthUser> }> {
   try {
     const res = await request(`${base()}/profile`, {
       method: "PUT",
