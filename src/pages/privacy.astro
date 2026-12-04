@@ -10,7 +10,7 @@ interface Props {
 const locale = Astro.props.locale ?? "zh";
 const en = locale === "en";
 
-const updated = "2026-11-26";
+const updated = "2026-12-05";
 const contact = "solyoungwork@gmail.com";
 const contactLink = `<a href="mailto:${contact}">${contact}</a>`;
 
@@ -38,7 +38,7 @@ const copy = en
       account: {
         title: "Account & login",
         body:
-          "You sign up with <strong>email + password</strong> — no GitHub account required. Passwords are stored only as <strong>PBKDF2 hashes with a per-account random salt</strong>: the plaintext never touches the database and cannot be recovered from it. You also choose a <strong>public username (handle)</strong>, which becomes your identity across SolHub — your profile, posts and submissions all show @handle. Your email is used only to sign in and is never shown to anyone else.",
+          "You sign up with <strong>email + password</strong> — no GitHub account required. Passwords are stored only as <strong>PBKDF2 hashes with a per-account random salt</strong>: the plaintext never touches the database and cannot be recovered from it. You also choose a <strong>public username (handle)</strong>, which becomes your identity across SolHub — your profile and submissions all show @handle. Your email is used only to sign in and is never shown to anyone else.",
         points: [
           "After login we set one cookie, <code>solhub_session</code>: HttpOnly, Secure, valid for 30 days. The server only stores the mapping between session ID and account.",
           "Logging out deletes the session record and clears the cookie immediately.",
@@ -67,12 +67,12 @@ const copy = en
           },
           {
             k: "Email visibility (your choice)",
-            v: "Your sign-up email is private by default. If you switch on “show my email on my profile”, it appears on your own profile page only — never in search results, posts or comments. You can switch it off again at any time.",
+            v: "Your sign-up email is private by default. If you switch on “show my email on my profile”, it appears on your own profile page only — never in search results or on public pages. You can switch it off again at any time.",
             pub: false,
           },
           {
             k: "Creator profile",
-            v: "Post text and link, comments, likes, follow relationships.",
+            v: "Public profile, works list and follow relationships.",
             pub: true,
           },
           {
@@ -204,7 +204,7 @@ const copy = en
         items: [
           "Your profile: display name, avatar, bio, location, website, follower count.",
           "The contact line you fill in yourself (nothing shows up if you leave it empty).",
-          "Your posts, comments, likes and follow relationships.",
+          "Your follow relationships (who you follow, who follows you).",
           "Products you submitted or claimed, with their public fields and the Verified mark.",
           "Account identifier: your public ID is a username (handle) like @solyoung, shown in your profile URL and submission records. Your email is never used as a public identifier.",
           "Your sign-up email is private by default. It only shows up on your own profile page if you switch on “show my email on my profile”.",
@@ -230,7 +230,7 @@ const copy = en
         title: "Your rights & deletion",
         items: [
           "Edit: change display name, bio, location, website and avatar any time from your account page.",
-          "Delete content: you can delete your own posts. Comments can't be deleted from the UI yet — ask us and we'll remove them.",
+          "Delete content: you can edit, hide or delete your own products from the My products page. If someone else listed your site and you want it removed, email us the domain.",
           "Event registrations: cancel your own sign-up at any time before the event ends; it disappears from the host's list immediately.",
           `Delete account: email ${contactLink} with the subject "delete account". We remove the account, its profile, submissions, event registrations, wallet and points within 7 days, except where the law requires retention.`,
           "Export: ask us for a copy of your account data and we'll send it.",
@@ -239,7 +239,7 @@ const copy = en
       security: {
         title: "Security",
         body:
-          "Passwords are PBKDF2-hashed, the session cookie is HttpOnly and Secure, the admin console requires both an account allow-list and a passcode, and write actions are rate-limited. Event registration additionally requires a verified email address. No system is perfectly safe though — please don't post secrets in public posts.",
+          "Passwords are PBKDF2-hashed, the session cookie is HttpOnly and Secure, the admin console requires both an account allow-list and a passcode, and write actions are rate-limited. Event registration additionally requires a verified email address. No system is perfectly safe though — please don't put secrets in public product descriptions or profile fields.",
       },
       minors: {
         title: "Minors",
@@ -270,7 +270,7 @@ const copy = en
       account: {
         title: "账号与登录",
         body:
-          "用<strong>邮箱 + 密码</strong>注册，不需要 GitHub 账号。密码只存<strong>PBKDF2 哈希 + 每个账号独立的随机盐</strong>：明文密码不落库，也无法从库里还原。注册时你还会选一个<strong>公开用户名（handle）</strong>，它就是你在本站所有公开内容的身份——个人主页、帖子、产品提交都显示 @用户名。邮箱只用来登录，永远不会展示给其他人。",
+          "用<strong>邮箱 + 密码</strong>注册，不需要 GitHub 账号。密码只存<strong>PBKDF2 哈希 + 每个账号独立的随机盐</strong>：明文密码不落库，也无法从库里还原。注册时你还会选一个<strong>公开用户名（handle）</strong>，它就是你在本站所有公开内容的身份——个人主页、产品提交都显示 @用户名。邮箱只用来登录，永远不会展示给其他人。",
         points: [
           "登录后写入一枚 Cookie（<code>solhub_session</code>）：HttpOnly、Secure，有效期 30 天。服务端只保存「会话 ID → 账号」的对应关系。",
           "退出登录会立刻删除服务端会话记录并清除这枚 Cookie。",
@@ -299,7 +299,7 @@ const copy = en
           },
           {
             k: "创作者主页",
-            v: "帖子正文与链接、评论、点赞、关注关系。",
+            v: "公开资料、作品列表与关注关系。",
             pub: true,
           },
           {
@@ -329,7 +329,7 @@ const copy = en
           },
           {
             k: "邮箱是否公开（由你决定）",
-            v: "注册邮箱默认不公开。只有你主动开启「在公开主页上展示我的注册邮箱」，它才会出现在你自己的主页上——不会出现在搜索结果、帖子或评论里，随时可以再关掉。",
+            v: "注册邮箱默认不公开。只有你主动开启「在公开主页上展示我的注册邮箱」，它才会出现在你自己的主页上——不会出现在搜索结果或公开页面上，随时可以再关掉。",
             pub: false,
           },
           {
@@ -436,7 +436,7 @@ const copy = en
         items: [
           "个人资料：显示名、头像、简介、所在地、个人网站、粉丝数。",
           "你自己填写的联系方式（不填就没有）。",
-          "你的帖子、评论、点赞和关注关系。",
+          "你的关注关系（关注了谁、谁关注你）。",
           "你提交或认领的产品，以及它们的公开字段与 Verified 标记。",
           "账号标识：你的公开标识是一个用户名（handle），例如 @solyoung，会出现在个人主页地址与产品提交记录里。邮箱绝不会作为公开标识。",
           "注册邮箱默认不公开；只有你在「我」页面开启「公开邮箱」后，它才会出现在你自己的主页上。",
@@ -462,7 +462,7 @@ const copy = en
         title: "你的权利与删除",
         items: [
           "修改：显示名、简介、所在地、个人网站、头像、联系方式，以及「是否公开邮箱」的开关，都可在「我」页面随时改。",
-          "删除内容：自己的帖子可以自行删除；评论目前没有自助删除入口，告诉我们即可帮你删。",
+          "删除内容：自己的产品可以在「我的产品」页面随时编辑、隐藏或删除；如果别人收录了你的网站而你想下线，发邮件说明域名即可。",
           "活动报名：活动结束前可以自己取消，取消后会立刻从主办方的名单里移除。",
           `注销账号：发邮件到 ${contactLink}，标题写「注销账号」，我们会在 7 天内删除账号、资料、提交内容、活动报名、钱包与积分（法律要求保留的除外）。`,
           "导出：可以发邮件索取你的账号数据副本。",
@@ -471,7 +471,7 @@ const copy = en
       security: {
         title: "安全措施",
         body:
-          "密码 PBKDF2 哈希，会话 Cookie HttpOnly + Secure，管理后台需要账号白名单 + 口令双重校验，写操作有频率限制；报名活动额外要求邮箱已验证。但没有绝对安全的系统——请不要在公开帖子里发布敏感信息。",
+          "密码 PBKDF2 哈希，会话 Cookie HttpOnly + Secure，管理后台需要账号白名单 + 口令双重校验，写操作有频率限制；报名活动额外要求邮箱已验证。但没有绝对安全的系统——请不要在公开的产品描述或资料里发布敏感信息。",
       },
       minors: {
         title: "未成年人",
