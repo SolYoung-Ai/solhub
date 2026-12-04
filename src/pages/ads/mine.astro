@@ -21,14 +21,13 @@ const en = locale === "en";
   route="/ads/mine/"
   locale={locale}
 >
-  <div class="container-page py-8 sm:py-10">
-    <header class="mx-auto mb-5 flex max-w-3xl items-end justify-between gap-4">
+  <div class="container-page py-10">
+    <header class="mb-6 flex items-end justify-between gap-4">
       <div>
-        <p class="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-accent">{en ? "Sponsored" : "赞助"}</p>
-        <h1 class="mt-1 font-display text-2xl font-extrabold tracking-tight text-foreground">
+        <h1 class="font-display text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
           {en ? "My sponsored slots" : "我的赞助"}
         </h1>
-        <p class="mt-1.5 max-w-xl text-[13px] leading-6 text-muted-foreground">
+        <p class="mt-1 max-w-xl text-[13px] text-muted-foreground">
           {en
             ? "Everything you bought in one place: what is live, when it ends, renew or take it down."
             : "你买过的位置都在这里：在投状态、到期时间，随时续费、改介绍或下架。"}
