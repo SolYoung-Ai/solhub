@@ -2001,5 +2001,25 @@
     "developerName": "Sol Young",
     "developerLogin": "solyoung",
     "isDemo": false
+  },
+  {
+    "slug": "text-match-cuts",
+    "name": "Text Match Cuts",
+    "icon": "/icons/text-match-cuts.png",
+    "shortDescription": "把一个关键词做成报纸剪报的文字匹配剪辑：网页里打字、实时预览，直接下载 HD/2K/4K 视频，免费无水印。",
+    "websiteUrl": "https://textmatchcuts.com",
+    "category": "creator-tools",
+    "tags": [
+      "视频",
+      "文字特效",
+      "浏览器内",
+      "免费",
+      "无水印"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-06",
+    "developerName": "",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
   }
 ]
