@@ -2303,7 +2303,18 @@ async function handleApi(request, env, ctx) {
     } catch (err) {
       const msg = String((err && err.message) || err);
       console.error("[api] unhandled:", msg);
-      const quota = /kv put|exceeded|429|too many|write limit|quota/i.test(msg);
+      /* 参数类错误（典型：KV expirationTtl 低于 60 秒）不能被归成「额度用尽」，
+         否则前端拿到的是误导性文案，排查方向会被带偏。 */
+      const badArg = /invalid|must be at least|bad request|\b400\b/i.test(msg);
+      const quota = !badArg && /exceeded|429|too many|write limit|quota ?exceeded/i.test(msg);
+      if (badArg) {
+        return json(request, {
+          ok: false,
+          error: "服务端请求参数有误，已记录，请联系管理员",
+          code: "bad_param",
+          detail: msg.slice(0, 200),
+        }, 500);
+      }
       return json(request, {
         ok: false,
         error: quota ? "服务端存储写入额度已用尽，请稍后重试" : "服务端异常，请稍后重试",
