@@ -8,9 +8,11 @@ import {
   Gift,
   Loader2,
   ShieldCheck,
+  Smartphone,
   Sparkles,
   UserPlus,
   Wallet as WalletIcon,
+  X,
 } from "lucide-react";
 import { fetchMe, type AuthUser } from "@/lib/auth";
 import {
@@ -87,6 +89,17 @@ export default function Wallet({ locale = "zh" }: Props) {
   const [payMsg, setPayMsg] = useState<{ tone: "ok" | "warn"; text: string } | null>(null);
   /* 套餐来自支付宝侧（/product），前端不自己定价 */
   const [plans, setPlans] = useState<PayPlan[]>([]);
+  /* 下单成功后打开的付款面板。
+     一人付返回的是 alipays:// 深链，不是网页地址：桌面浏览器没有对应 handler，
+     直接 location.href 会静默失败（页面不动，看起来一直在转圈）。
+     所以统一弹面板——桌面用二维码扫，手机点「在支付宝打开」。 */
+  const [payOrder, setPayOrder] = useState<{
+    points: number;
+    price: number;
+    url: string;
+    qr: string;
+    expire: string;
+  } | null>(null);
 
   const load = useCallback(async () => {
     const me = await fetchMe().catch(() => null);
@@ -123,19 +136,63 @@ export default function Wallet({ locale = "zh" }: Props) {
     };
   }, [state, en, load]);
 
-  /* 点档位：拿支付宝购买入口后整页跳转，付完回到本页自动对账入账 */
+  /* 点档位：拿支付宝付款入口（深链 + 二维码）后弹面板，不再整页跳转 */
   const startPay = async (points: number) => {
     if (payBusy) return;
     setPayBusy(points);
     setPayMsg(null);
-    const res = await createRechargeOrder(points);
-    if (!res.ok) {
+    try {
+      const res = await createRechargeOrder(points);
+      if (!res.ok) {
+        setPayMsg({ tone: "warn", text: res.error });
+        return;
+      }
+      setPayOrder({ points, price: res.price || 0, url: res.url, qr: res.qr, expire: res.expire });
+    } finally {
+      /* 无论成功失败都要复位，否则按钮会一直转圈 */
       setPayBusy(0);
-      setPayMsg({ tone: "warn", text: res.error });
-      return;
     }
-    window.location.href = res.url;
   };
+
+  /* 面板打开期间轮询对账：扫码付完自动入账，不用手动刷新。
+     最多盯 6 分钟（30 分钟有效期的前段），超时就提示用户刷新。 */
+  useEffect(() => {
+    if (!payOrder) return;
+    let alive = true;
+    let tries = 0;
+    const id = window.setInterval(async () => {
+      tries += 1;
+      const r = await syncRecharge().catch(() => null);
+      if (!alive) return;
+      if (r && r.ok && r.added > 0) {
+        setPayMsg({ tone: "ok", text: en ? `Top-up credited: +${fmt(r.added)} points` : `充值到账，+${fmt(r.added)} 积分` });
+        setPayOrder(null);
+        void load();
+        return;
+      }
+      if (tries >= 72 && alive) {
+        setPayOrder(null);
+        setPayMsg({
+          tone: "warn",
+          text: en ? "Haven't seen the payment yet — refresh this page after paying." : "还没收到付款。付完刷新本页，积分会自动到账。",
+        });
+      }
+    }, 5000);
+    return () => {
+      alive = false;
+      window.clearInterval(id);
+    };
+  }, [payOrder, en, load]);
+
+  /* Esc 关掉付款面板 */
+  useEffect(() => {
+    if (!payOrder) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPayOrder(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [payOrder]);
 
   const copy = async (what: "code" | "link") => {
     const text = what === "code" ? data?.code || "" : data?.link || "";
@@ -336,8 +393,8 @@ export default function Wallet({ locale = "zh" }: Props) {
               </div>
               <p className="mt-2.5 text-[11.5px] leading-5 text-muted-foreground">
                 {en
-                  ? "Pick a tier, pay with Alipay, then come back — points are credited automatically. Points never expire and can't be withdrawn or refunded."
-                  : "选档位跳转支付宝付款，回到本页积分自动到账。积分不会过期，也不可提现或退款。"}
+                  ? "Pick a tier and scan the Alipay code — points land automatically, no redeem code needed. Points never expire and can't be withdrawn or refunded."
+                  : "选档位用支付宝扫码付款，积分自动到账，不需要兑换码。积分不会过期，也不可提现或退款。"}
               </p>
               {payMsg && (
                 <p className={`mt-1.5 text-[11.5px] leading-5 ${payMsg.tone === "ok" ? "text-success" : "text-destructive"}`}>
@@ -395,8 +452,8 @@ export default function Wallet({ locale = "zh" }: Props) {
           )}
           <p className="mt-2.5 text-[11.5px] leading-5 text-muted-foreground">
             {en
-              ? "Each code works once. Redeemed points show up in the activity list on the right immediately."
-              : "每张兑换码只能用一次；兑换成功后积分和右侧明细会立刻更新。"}
+              ? "Codes are issued by the team (rewards, compensation, offline sales) — each works once. Top up with Alipay above."
+              : "兑换码由官方发放（活动奖励、补偿、线下购买），每张只能用一次；自己充值用上面的支付宝扫码。"}
           </p>
         </div>
       </section>
@@ -512,6 +569,77 @@ export default function Wallet({ locale = "zh" }: Props) {
       </section>
 
     </div>
+
+    {/* ==================== 付款面板（扫码 / 唤起支付宝） ==================== */}
+    {payOrder && (
+      <div
+        className="fixed inset-0 z-[90] flex items-center justify-center bg-black/50 px-4 py-6"
+        role="dialog"
+        aria-modal="true"
+        aria-label={en ? "Pay with Alipay" : "支付宝付款"}
+        onClick={() => setPayOrder(null)}
+      >
+        <div
+          className="w-full max-w-[326px] overflow-hidden rounded-[20px] border border-border bg-card shadow-2xl"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
+            <div className="min-w-0">
+              <p className="font-display text-[13.5px] font-bold text-foreground">
+                {en ? `${fmt(payOrder.points)} points` : `${fmt(payOrder.points)} 积分`}
+                <span className="ml-1.5 text-accent">¥{payOrder.price}</span>
+              </p>
+              <p className="mt-0.5 text-[11px] text-muted-foreground">{en ? "Pay with Alipay" : "支付宝扫码付款"}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setPayOrder(null)}
+              aria-label={en ? "Close" : "关闭"}
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+
+          <div className="px-4 py-4">
+            {payOrder.qr ? (
+              <div className="mx-auto w-fit rounded-[12px] border border-border bg-white p-2">
+                <img
+                  src={payOrder.qr}
+                  alt={en ? "Alipay QR code" : "支付宝付款二维码"}
+                  width={168}
+                  height={168}
+                  className="block h-[168px] w-[168px]"
+                />
+              </div>
+            ) : (
+              <p className="text-[11.5px] leading-5 text-muted-foreground">
+                {en ? "Open the link below in Alipay to pay." : "请在支付宝里打开下面的链接完成付款。"}
+              </p>
+            )}
+
+            <a
+              href={payOrder.url}
+              className="btn btn-accent mt-3 !h-10 w-full gap-1.5 px-3 text-[12.5px]"
+            >
+              <Smartphone className="h-3.5 w-3.5" aria-hidden="true" />
+              {en ? "Open in Alipay" : "在支付宝中打开"}
+            </a>
+
+            <p className="mt-2.5 text-center text-[11px] leading-4 text-muted-foreground">
+              {en
+                ? "Scan with Alipay on your phone. Points are credited automatically — no need to come back and confirm."
+                : "手机支付宝扫上方二维码即可。付款后积分自动到账，不用回来点确认。"}
+            </p>
+            {payOrder.expire && (
+              <p className="mt-1 text-center text-[10.5px] text-muted-foreground/80">
+                {en ? `Valid until ${payOrder.expire}` : `二维码有效期至 ${payOrder.expire}`}
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
+    )}
     </div>
   );
 }
