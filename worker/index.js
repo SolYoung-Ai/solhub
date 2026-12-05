@@ -2009,45 +2009,38 @@ async function addPoints(env, sid, amount, entry) {
 
 /* ---------------- 支付宝充值（一人付 / OPCPay） ----------------
    链路：钱包点档位 → /pay/order 拿支付宝购买入口 → 付款
-        → 回钱包页 → /pay/sync 查支付宝侧累计发放量，按水位差补积分。
+        → 回钱包页 → /pay/sync 查余额并正式核销 → 交付 SolHub 积分。
 
-   设计要点：加多少积分只认支付宝返回的 total 与本地已结算水位之差，
-   不认前端传来的 points（前端只用来选套餐）。这样改请求参数伪造不了积分；
-   水位法的另一个好处是重复 sync 天然幂等，不会重复加。 */
+   按官方接入要求守三条：
+   1. 套餐与价格一律来自 /product，前端不自己定价；
+   2. 余额够不等于交付凭证，必须 /consume 返回 SUCCEEDED + confirmed 才加积分；
+   3. 核销编号在发请求前先落 KV，超时/重启后按原编号查 /consumption 恢复，
+      不换号重扣；核销成功但交付失败时只补交付。 */
 
 const PAY_TIER_POINTS = [1000, 3000, 5000];
 
-/** 项目官网地址：支付宝要求 callback_url 与官网同域，回调回跳都落在这里 */
 function paySiteOrigin(env) {
   return String(env.SITE_ORIGIN || "https://solhub.work").replace(/\/+$/, "");
 }
 
-/** 档位 → 支付宝套餐编号。没配就让顾客在支付宝页面自己选，不报错。 */
-function paySkuMap(env) {
-  try {
-    const raw = env.OPCPAY_SKUS;
-    if (!raw) return {};
-    const map = JSON.parse(raw);
-    return map && typeof map === "object" ? map : {};
-  } catch {
-    return {};
-  }
+/** API Key 只从服务端环境变量读，兼容两种命名；不落前端、不打日志 */
+function payApiKey(env) {
+  return String(env.opcpay_api_key || env.OPCPAY_KEY || "");
 }
 
-/** 调一人付服务端 API；失败一律返回 {ok:false}，由调用方决定文案 */
-async function opcpayFetch(env, path, payload) {
-  /* 默认走主站代理路径：pay.ai6666.com 在部分网络下不可达，主站这条已验证可用。
-     需要切回官方域名时改 OPCPAY_BASE 即可，不用动代码。 */
+async function opcpayFetch(env, path, payload, method) {
   const base = String(env.OPCPAY_BASE || "https://ai6666.com/opcpay/api/pay/v1").replace(/\/+$/, "");
+  const verb = method || "POST";
   try {
-    const res = await fetch(base + path, {
-      method: "POST",
+    const init = {
+      method: verb,
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${env.OPCPAY_KEY}`,
+        Authorization: `Bearer ${payApiKey(env)}`,
       },
-      body: JSON.stringify(payload),
-    });
+    };
+    if (verb !== "GET") init.body = JSON.stringify(payload || {});
+    const res = await fetch(base + path, init);
     const text = await res.text();
     let data = null;
     try {
@@ -2060,6 +2053,99 @@ async function opcpayFetch(env, path, payload) {
   } catch {
     return { ok: false, error: "支付服务连接失败，请稍后重试" };
   }
+}
+
+/** 读支付宝侧当前套餐：价格、数量、SKU 都以此为准 */
+async function payPlans(env) {
+  const r = await opcpayFetch(env, "/product", null, "GET");
+  if (!r.ok) return { ok: false, error: r.error };
+  const p = r.data || {};
+  const raw = Array.isArray(p.charging_options) ? p.charging_options : [];
+  const plans = raw
+    .map((o) => ({
+      sku: String(o.sku_id || ""),
+      points: Number(o.quota_amount) || 0,
+      price: Number(o.price) || 0,
+      unit: String(o.quota_unit || ""),
+      name: String(o.display_name || ""),
+    }))
+    .filter((x) => x.sku && x.points > 0 && x.unit === "POINT");
+  return {
+    ok: true,
+    capability: String(p.capability_status || ""),
+    plans,
+    reason: String(p.reason_message || ""),
+  };
+}
+
+/**
+ * 核销并交付。返回 { added, balance, capability } 或 { error } 或 { busy:true }。
+ * pending 状态机：consume（已发核销请求，结果未知）→ deliver（核销已确认，待交付）。
+ */
+async function paySettle(env, sid) {
+  const pendKey = `pay:pending:${sid}`;
+  const pend = await kvGetJSON(env, pendKey, null, true);
+
+  const deliver = async (amount, idem) => {
+    const w = await addPoints(env, sid, amount, {
+      type: "recharge",
+      note: `支付宝充值 ${amount} 积分`,
+      ref: `opcpay:${idem}`,
+    });
+    await env.PROFILES.delete(pendKey);
+    return w;
+  };
+
+  /* 上次核销已确认但没交付：只补交付，绝不重新扣一次 */
+  if (pend && pend.stage === "deliver") {
+    const w = await deliver(Number(pend.amount) || 0, pend.idem);
+    return { added: Number(pend.amount) || 0, balance: w.balance };
+  }
+
+  /* 上次核销结果未知：用原编号查，不换号 */
+  if (pend && pend.stage === "consume") {
+    const q = await opcpayFetch(env, "/consumption", { user_id: sid, idempotency_key: pend.idem });
+    const st = q.ok ? String(q.data.status || "") : "";
+    if (st === "SUCCEEDED" && q.data.confirmed) {
+      const w = await deliver(Number(pend.amount) || 0, pend.idem);
+      return { added: Number(pend.amount) || 0, balance: w.balance };
+    }
+    if (st === "FAILED") {
+      await env.PROFILES.delete(pendKey);
+      return { added: 0, error: q.data.message || "上一次核销失败，已作废" };
+    }
+    return { added: 0, busy: true };
+  }
+
+  /* 正常路径：查余额 → 正式核销 → 交付 */
+  const acc = await opcpayFetch(env, "/access", { user_id: sid, amount: 1 });
+  if (!acc.ok) return { added: 0, error: acc.error };
+  const remaining = Math.floor(Number(acc.data.remaining) || 0);
+  const capability = String(acc.data.capability_status || "");
+  if (remaining <= 0) return { added: 0, balance: null, capability };
+
+  const idem = `sync-${sid}-${Date.now().toString(36)}-${newId()}`;
+  await kvPutJSON(env, pendKey, { stage: "consume", idem, amount: remaining, at: new Date().toISOString() });
+
+  const c = await opcpayFetch(env, "/consume", {
+    user_id: sid,
+    idempotency_key: idem,
+    amount: remaining,
+    reason: "SolHub 积分入账",
+  });
+  if (!c.ok) return { added: 0, busy: true };
+
+  const st = String(c.data.status || "");
+  if (st === "SUCCEEDED" && c.data.confirmed) {
+    const w = await deliver(remaining, idem);
+    return { added: remaining, balance: w.balance, capability };
+  }
+  if (st === "FAILED") {
+    await env.PROFILES.delete(pendKey);
+    return { added: 0, error: c.data.message || "核销失败" };
+  }
+  /* UNKNOWN / PROCESSING：保留 pending，下次按原编号恢复 */
+  return { added: 0, busy: true, capability };
 }
 
 /**
@@ -4071,10 +4157,18 @@ async function handleApiInner(request, env, ctx) {
       });
     }
 
-    /* ---------- 支付宝充值：创建购买入口 ---------- */
+    /* ---------- 充值：读套餐（价格来自支付宝侧，前端不硬写） ---------- */
+    if (url.pathname === "/pay/plans" && request.method === "GET") {
+      if (!payApiKey(env)) return json(request, { ok: false, error: "充值通道正在开通中" }, 503);
+      const p = await payPlans(env);
+      if (!p.ok) return json(request, { ok: false, error: p.error }, 502);
+      return json(request, { ok: true, capability: p.capability, plans: p.plans, reason: p.reason });
+    }
+
+    /* ---------- 充值：创建购买入口 ---------- */
     if (url.pathname === "/pay/order" && request.method === "POST") {
       if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
-      if (!env.OPCPAY_KEY) return json(request, { error: "充值通道正在开通中，请先使用兑换码" }, 503);
+      if (!payApiKey(env)) return json(request, { error: "充值通道正在开通中，请先使用兑换码" }, 503);
       const identity = await getIdentity(request, env);
       if (!identity) return json(request, { error: "请先登录" }, 401);
 
@@ -4087,13 +4181,20 @@ async function handleApiInner(request, env, ctx) {
       const points = Number(body.points) || 0;
       if (!PAY_TIER_POINTS.includes(points)) return json(request, { error: "这个档位不存在" }, 400);
 
-      const sku = paySkuMap(env)[points];
+      const p = await payPlans(env);
+      if (!p.ok) return json(request, { error: p.error }, 502);
+      const target = p.plans.find((x) => x.points === points);
+      if (!target) {
+        return json(request, { error: "这个档位还没在支付宝配好，请稍后再试或先用兑换码" }, 400);
+      }
+
+      /* user_id 取服务端登录身份（邮箱），不接受前端指定；重试沿用同一 business key */
       const payload = {
         user_id: identity.login,
         idempotency_key: `ord-${identity.login}-${points}-${Date.now().toString(36)}-${newId()}`,
+        sku_id: target.sku,
         callback_url: `${paySiteOrigin(env)}/wallet/?paid=1`,
       };
-      if (sku) payload.sku_id = String(sku);
 
       const upstream = await opcpayFetch(env, "/purchase", payload);
       if (!upstream.ok) return json(request, { error: upstream.error }, 502);
@@ -4109,71 +4210,47 @@ async function handleApiInner(request, env, ctx) {
           502,
         );
       }
+      /* 购买入口只是入口，不代表已付款；到账必须以核销结果为准 */
       return json(request, {
         ok: true,
         url: rec.purchase_url,
         qr: rec.purchase_qr_code || "",
         expire: rec.expire_time || "",
+        price: target.price,
       });
     }
 
-    /* ---------- 支付宝充值：同步到账 ----------
-       支付宝侧 total 是「当前有效发放额度聚合量」，本地 settled 是已入账水位。
-       total > settled 时补差额。并发保护用 20 秒短锁，避免连点导致双发。 */
+    /* ---------- 充值：核销并交付 ---------- */
     if (url.pathname === "/pay/sync" && request.method === "POST") {
       if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
-      if (!env.OPCPAY_KEY) return json(request, { error: "充值通道正在开通中" }, 503);
+      if (!payApiKey(env)) return json(request, { error: "充值通道正在开通中" }, 503);
       const identity = await getIdentity(request, env);
       if (!identity) return json(request, { error: "请先登录" }, 401);
       const sid = identity.login;
 
-      const upstream = await opcpayFetch(env, "/access", { user_id: sid });
-      if (!upstream.ok) return json(request, { error: upstream.error }, 502);
-
-      const acc = upstream.data || {};
-      const total = Number(acc.total) || 0;
-      const settledKey = `pay:settled:${sid}`;
-      const settled = Number(await env.PROFILES.get(settledKey)) || 0;
-
-      let added = 0;
-      if (total > settled) {
-        const lockKey = `pay:lock:${sid}`;
-        if (await env.PROFILES.get(lockKey)) {
-          const snap = await walletSnapshot(env, sid);
-          return json(request, {
-            ok: true,
-            busy: true,
-            added: 0,
-            total,
-            settled,
-            balance: snap.balance,
-            capability: acc.capability_status || "",
-          });
-        }
-        await env.PROFILES.put(lockKey, "1", { expirationTtl: 20 });
-        try {
-          added = total - settled;
-          await addPoints(env, sid, added, {
-            type: "recharge",
-            note: `支付宝充值 ${added} 积分`,
-            ref: `opcpay:${total}`,
-          });
-          await env.PROFILES.put(settledKey, String(total));
-        } finally {
-          await env.PROFILES.delete(lockKey);
-        }
+      const lockKey = `pay:lock:${sid}`;
+      if (await env.PROFILES.get(lockKey)) {
+        const snap = await walletSnapshot(env, sid);
+        return json(request, { ok: true, busy: true, added: 0, balance: snap.balance });
       }
-
-      const snap = await walletSnapshot(env, sid);
-      return json(request, {
-        ok: true,
-        added,
-        total,
-        settled: Math.max(settled, total),
-        balance: snap.balance,
-        remaining: Number(acc.remaining) || 0,
-        capability: acc.capability_status || "",
-      });
+      await env.PROFILES.put(lockKey, "1", { expirationTtl: 25 });
+      try {
+        const r = await paySettle(env, sid);
+        if (r.error) {
+          const snap = await walletSnapshot(env, sid);
+          return json(request, { ok: false, error: r.error, balance: snap.balance }, 502);
+        }
+        const snap = await walletSnapshot(env, sid);
+        return json(request, {
+          ok: true,
+          busy: !!r.busy,
+          added: r.added || 0,
+          balance: snap.balance,
+          capability: r.capability || "",
+        });
+      } finally {
+        await env.PROFILES.delete(lockKey);
+      }
     }
 
     /* ---------- 活动：列表（公开） ----------
