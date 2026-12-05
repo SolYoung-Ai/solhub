@@ -153,6 +153,8 @@ export default function Wallet({ locale = "zh" }: Props) {
         return;
       }
       setPayOrder({ points, price: res.price || 0, url: res.url, qr: res.qr, expire: res.expire });
+      /* 新开一单，上一单的核对结果不再适用 —— 不带到新面板里 */
+      setCheckMsg(null);
     } finally {
       /* 无论成功失败都要复位，否则按钮会一直转圈 */
       setPayBusy(0);
@@ -218,9 +220,12 @@ export default function Wallet({ locale = "zh" }: Props) {
         return;
       }
       if (r.payStatus === "PENDING") {
+        /* 「还没付」不是错误，只是还没发生：用中性提示，别用报错样式吓人 */
         setCheckMsg({
-          tone: "warn",
-          text: en ? "This order hasn't been paid yet. Finish paying, then check again." : "这笔订单还没付款成功，付完再点一次。",
+          tone: "info",
+          text: en
+            ? "No payment yet — finish scanning and paying, then tap this button again."
+            : "还没收到付款。扫完码付成功后再点一次，积分会自动到账。",
         });
         return;
       }
@@ -229,10 +234,10 @@ export default function Wallet({ locale = "zh" }: Props) {
         return;
       }
       setCheckMsg({
-        tone: "warn",
+        tone: "info",
         text: en
-          ? "No payment found for this order yet — pay with Alipay, then check again."
-          : "还没查到这个订单的付款记录：先用支付宝扫码付掉，再点一次。",
+          ? "No payment record found yet — pay with Alipay first, then tap this button again."
+          : "还没有查到付款记录。先用支付宝扫码付掉，再点一次这个按钮。",
       });
     } finally {
       setCheckBusy(false);
