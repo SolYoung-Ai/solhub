@@ -4249,7 +4249,7 @@ async function handleApiInner(request, env, ctx) {
         const snap = await walletSnapshot(env, sid);
         return json(request, { ok: true, busy: true, added: 0, balance: snap.balance });
       }
-      await env.PROFILES.put(lockKey, "1", { expirationTtl: 25 });
+      await env.PROFILES.put(lockKey, "1", { expirationTtl: 60 });
       try {
         const r = await paySettle(env, sid);
         if (r.error) {
@@ -4294,7 +4294,7 @@ async function handleApiInner(request, env, ctx) {
           const snap = await walletSnapshot(env, sid);
           return json(request, { ok: true, busy: true, added: 0, remaining, capability, balance: snap.balance });
         }
-        await env.PROFILES.put(lockKey, "1", { expirationTtl: 25 });
+        await env.PROFILES.put(lockKey, "1", { expirationTtl: 60 });
         try {
           const r = await paySettle(env, sid);
           const snap = await walletSnapshot(env, sid);
