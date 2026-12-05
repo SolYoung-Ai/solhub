@@ -2021,5 +2021,123 @@
     "developerName": "",
     "developerLogin": "solhub_editor",
     "isDemo": false
+  },
+  {
+    "slug": "superintendent",
+    "name": "Superintendent",
+    "icon": "/icons/superintendent.png",
+    "shortDescription": "本地优先的 SQL 工作台：40GB 级 CSV 自动清洗后直接查，和 Postgres、ClickHouse 等数据库混着 join，MIT 免费开源。",
+    "websiteUrl": "https://superintendent.app",
+    "category": "dev-tools",
+    "tags": [
+      "SQL",
+      "CSV",
+      "数据分析",
+      "开源",
+      "本地优先"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-06",
+    "developerName": "Tanin",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "wafflenote",
+    "name": "Wafflenote",
+    "icon": "/icons/wafflenote.png",
+    "shortDescription": "免费 AI 会议笔记：在电脑本地监听任意通话，自动写出笔记、决定和待办，没有机器人加入会议。",
+    "websiteUrl": "https://www.wafflenote.com",
+    "category": "productivity",
+    "tags": [
+      "AI笔记",
+      "会议记录",
+      "免费",
+      "桌面端"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-06",
+    "developerName": "Vlad",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "snuggly",
+    "name": "Snuggly",
+    "icon": "/icons/snuggly.png",
+    "shortDescription": "免费 macOS 剪贴板管理器：复制历史加密存本机，常用片段 ⇧⌘V 一键粘贴。",
+    "websiteUrl": "https://snuggly.uikraft.com",
+    "category": "productivity",
+    "tags": [
+      "剪贴板",
+      "macOS",
+      "免费",
+      "隐私"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-06",
+    "developerName": "UIKraft",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "offlaneai",
+    "name": "OfflaneAI",
+    "icon": "/icons/offlaneai.png",
+    "shortDescription": "50 个跑在浏览器里的免费 AI 工具：WebGPU 本地推理，文件不上传，模型下载一次即可离线使用。",
+    "websiteUrl": "https://offlaneai.com",
+    "category": "ai-tools",
+    "tags": [
+      "WebGPU",
+      "本地推理",
+      "免费",
+      "无账号",
+      "隐私"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-06",
+    "developerName": "",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "arrumo",
+    "name": "Arrumo AI Video Editor",
+    "icon": "/icons/arrumo.png",
+    "shortDescription": "免费开源的 AI 视频编辑器：agent 写脚本、配音、剪片，六步流程每步等你审批，支持 MCP / A2A / 插件 SDK。",
+    "websiteUrl": "https://arrumo.app",
+    "category": "creator-tools",
+    "tags": [
+      "AI视频",
+      "开源",
+      "桌面端",
+      "免费",
+      "Agent"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-06",
+    "developerName": "DEVS AI",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "spherex-space",
+    "name": "SPHEREx Space",
+    "icon": "/icons/spherex-space.png",
+    "shortDescription": "在 NASA SPHEREx 红外巡天的真实图像里找第九行星：任选一块天区叠加成片，看近距天体移动，免费开源。",
+    "websiteUrl": "https://www.spherex.space",
+    "category": "fun-tools",
+    "tags": [
+      "NASA",
+      "天文",
+      "开源",
+      "免费",
+      "科学"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-06",
+    "developerName": "Aleksandr Ostapenko",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
   }
 ]
