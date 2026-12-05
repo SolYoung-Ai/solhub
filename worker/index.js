@@ -4218,6 +4218,15 @@ async function handleApiInner(request, env, ctx) {
         );
       }
       /* 购买入口只是入口，不代表已付款；到账必须以核销结果为准 */
+      /* 记下这笔下单，事后可拿编号去 /transactions/query 核对到底付没付 */
+      await kvPutJSON(env, `pay:order:${identity.login}`, {
+        idem: payload.idempotency_key,
+        sku: target.sku,
+        points: target.points,
+        price: target.price,
+        at: new Date().toISOString(),
+        expire: rec.expire_time || "",
+      });
       return json(request, {
         ok: true,
         url: rec.purchase_url,
@@ -4258,6 +4267,74 @@ async function handleApiInner(request, env, ctx) {
       } finally {
         await env.PROFILES.delete(lockKey);
       }
+    }
+
+    /* ---------- 充值：用户主动点「我已付款」 ----------
+       比 /pay/sync 多说一句实话：先看支付宝侧到底有没有这笔钱。
+         - 有余额 → 直接核销入账；
+         - 没余额 → 拿上一笔下单编号去 /transactions/query 看是 PENDING 还是 PAID，
+           让前端能区分「你还没付成功」和「付了、权益还在同步」，
+           而不是永远只回一句「未到账」。 */
+    if (url.pathname === "/pay/check" && request.method === "POST") {
+      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
+      if (!payApiKey(env)) return json(request, { error: "充值通道正在开通中" }, 503);
+      const identity = await getIdentity(request, env);
+      if (!identity) return json(request, { error: "请先登录" }, 401);
+      const sid = identity.login;
+
+      const acc = await opcpayFetch(env, "/access", { user_id: sid, amount: 1 });
+      if (!acc.ok) return json(request, { ok: false, error: acc.error }, 502);
+      const d = acc.data || {};
+      const remaining = Math.max(0, Math.floor(Number(d.remaining) || 0));
+      const capability = String(d.capability_status || "");
+
+      if (remaining > 0) {
+        const lockKey = `pay:lock:${sid}`;
+        if (await env.PROFILES.get(lockKey)) {
+          const snap = await walletSnapshot(env, sid);
+          return json(request, { ok: true, busy: true, added: 0, remaining, capability, balance: snap.balance });
+        }
+        await env.PROFILES.put(lockKey, "1", { expirationTtl: 25 });
+        try {
+          const r = await paySettle(env, sid);
+          const snap = await walletSnapshot(env, sid);
+          if (r.error) return json(request, { ok: false, error: r.error, remaining, balance: snap.balance }, 502);
+          return json(request, {
+            ok: true,
+            added: Number(r.added) || 0,
+            busy: !!r.busy,
+            remaining,
+            capability,
+            balance: snap.balance,
+          });
+        } finally {
+          await env.PROFILES.delete(lockKey);
+        }
+      }
+
+      /* 支付宝侧没有余额：查这笔订单的真实支付状态 */
+      const order = await kvGetJSON(env, `pay:order:${sid}`, null, true);
+      let payStatus = "";
+      let checkedAt = "";
+      if (order && order.idem) {
+        const q = await opcpayFetch(env, "/transactions/query", { user_id: sid, idempotency_key: order.idem });
+        if (q.ok) {
+          payStatus = String(q.data.status || "");
+          checkedAt = String(q.data.checked_at || "");
+        }
+      }
+      const snap = await walletSnapshot(env, sid);
+      return json(request, {
+        ok: true,
+        added: 0,
+        remaining: 0,
+        capability,
+        balance: snap.balance,
+        payStatus,
+        checkedAt,
+        orderAt: order ? order.at : "",
+        orderPoints: order ? order.points : 0,
+      });
     }
 
     /* ---------- 活动：列表（公开） ----------
