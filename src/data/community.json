@@ -2603,5 +2603,31 @@
     "verificationMethod": "人工访问 https://mathnotepad.net（HTTP 200，Netlify），核对页面标题「reckoner — a notepad where math answers itself」与 og:description（Free-software calculator notepad… Offline, local-only, AGPL-3.0），并核对其 GitHub 仓库 bell-kevin/reckoner（AGPL-3.0）。免费依据：免费软件、无后端无账号、纯本地运行。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-05",
     "isDemo": false
+  },
+  {
+    "id": "lifex",
+    "slug": "lifex",
+    "name": "LifeX",
+    "icon": "/icons/lifex.png",
+    "shortDescription": "把人生当成游戏来经营：任务、目标、技能、收支与健康，都在一个本地单机应用里推进。",
+    "description": "LifeX 是把人生当成一场游戏来经营的本地单机人生操作系统。日常作息与任务、长期目标拆解、学习/创造/健康三类技能、现实收支与游戏金币、成就和限时活动放在同一套节奏里：完成小事得经验升级，目标能拆成可推进的阶段任务，还提供今日任务建议、目标停滞提醒与周复盘/月度成长报告（AI 建议需自行配置 API Key）。数据只保存在本机，不需要注册账号，打开就能用，免费。",
+    "websiteUrl": "https://lifex.ink",
+    "category": "productivity",
+    "tags": [
+      "人生管理",
+      "目标",
+      "任务",
+      "游戏化",
+      "本地优先"
+    ],
+    "developerName": "Sol Young",
+    "developerLogin": "solyoung",
+    "submittedBy": "solyoung",
+    "publishedAt": "2026-12-05",
+    "launchBatch": "Community",
+    "verificationStatus": "verified",
+    "verificationMethod": "2026-12-05 20:33 人工访问 https://lifex.ink（http 301 → https，HTTP 200，静态 SPA），核对 <title>LifeX</title> 与 meta description「把人生当成一场游戏来经营的本地单机人生操作系统」；从主 bundle 核对功能文案（任务/目标/技能/收支/健康/成就/周复盘），确认「数据仅保存在本机」、无登录与付费墙，AI 功能为自带 API Key；图标取自站点 mark.svg 栅格化 256×256。本条由 Sol Young 本人收录。",
+    "verifiedAt": "2026-12-05",
+    "isDemo": false
   }
 ]
