@@ -1915,7 +1915,7 @@ async function submitQuotaCheck(env, sid, handle, ownedOverride) {
    码本身不可猜测（8 位 Crockford base32，约 1.1e12 种），一次性：used 置位后不再发放。 */
 const REDEEM_CODE_RE = /^SHUB-[0-9A-Z]{4}-[0-9A-Z]{4}$/;
 const REDEEM_AMOUNTS = [1000, 3000, 5000];
-const REDEEM_MAX_BATCH = 20;
+const REDEEM_MAX_BATCH = 100;
 const REDEEM_INDEX_MAX = 300;
 const redeemKey = (code) => `redeem:${code}`;
 const REDEEM_INDEX = "redeem:index:v1";
