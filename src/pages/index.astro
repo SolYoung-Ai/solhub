@@ -36,8 +36,8 @@ const metaDesc = en
 >
   <!-- ===== Hero ===== -->
   <section class="relative overflow-hidden">
-    <div class="container-page relative py-12 text-center sm:py-20">
-      <p class="mb-3 font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-accent sm:mb-4 sm:text-[11px]">
+    <div class="container-page relative py-7 text-center sm:py-20">
+      <p class="mb-2 font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-accent sm:mb-4 sm:text-[11px]">
         SolHub · Discover · Build · Share
       </p>
       {/* 语义上用 h1：这是首页唯一的一句主标题，爬虫与读屏都靠它判断页面主题。
@@ -70,11 +70,13 @@ const metaDesc = en
         </style>
       </noscript>
 
-      <div class="mx-auto mt-8 max-w-xl">
+      <div class="mx-auto mt-5 max-w-xl sm:mt-8">
         <HeroSearch client:load locale={locale} />
       </div>
 
-      <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+      {/* 手机首屏留白很贵：这个按钮与下方区块的「查看全部产品」是同一个去向，
+          小屏隐藏，桌面保留（大屏首屏本来就放得下） */}
+      <div class="mt-6 hidden flex-wrap items-center justify-center gap-3 sm:flex">
         <a href={p("/launches/", locale)} class="btn bg-accent/10 text-accent hover:bg-accent/15 border border-accent/20">
           {en ? "Explore All Products" : "浏览全部产品"}
         </a>

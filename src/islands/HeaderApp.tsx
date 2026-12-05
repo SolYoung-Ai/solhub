@@ -4,10 +4,13 @@ import {
   ChevronsLeft,
   ChevronsRight,
   Compass,
+  FileCode2,
   Flame,
+  Info,
   Languages,
   LogOut,
   Moon,
+  MoreHorizontal,
   Package,
   PlugZap,
   Plus,
@@ -55,6 +58,10 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
   const [searchOpen, setSearchOpen] = useState(false);
   const [user, setUser] = useState<AuthUser | null>(null);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  /* 手机底栏第 6 格「更多」：底栏只放得下 5 个主栏目，
+     分析 / MCP / 文档 / 钱包 / 关于这些原先只在桌面侧栏里，手机完全没有入口。
+     改成抽屉后所有栏目都能从手机到达，顶栏也才腾得下位置。 */
+  const [moreOpen, setMoreOpen] = useState(false);
   const dict = getDict(locale);
   const en = locale === "en";
 
@@ -165,18 +172,21 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
 
   useEffect(() => {
     const onKey = (e: globalThis.KeyboardEvent) => {
-      if (e.key === "Escape") setSearchOpen(false);
+      if (e.key === "Escape") {
+        setSearchOpen(false);
+        setMoreOpen(false);
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
   useEffect(() => {
-    if (!searchOpen) return;
+    if (!searchOpen && !moreOpen) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => { document.body.style.overflow = prev; };
-  }, [searchOpen]);
+  }, [searchOpen, moreOpen]);
 
   const displayName = user ? user.displayName || user.login : "";
   const handle = user ? user.handle || user.login : "";
@@ -366,15 +376,10 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
             <Search className="h-3.5 w-3.5" />
           </button>
 
-          {/* 深浅主题 / 语言切换原先只放在桌面侧栏底部，手机端完全没有入口。
-              这里与搜索按钮共用同一套 32px 描边方块，320px 窄屏也放得下。 */}
+          {/* 深浅主题只留一个 32px 方块：手机顶栏原先挤了「搜索 / 主题 / 安装 /
+              语言 / 头像」五个按钮，logo 被压到只剩一半宽度。安装与语言已移进
+              底栏「更多」抽屉，顶栏回到 搜索 + 主题 + 头像 三个，390px 下也松快。 */}
           <ThemeButton en={en} />
-          {/* 320px 最窄：logo 到 101px、工具组从 109px 起，中间仅 8px。
-              工具组靠 ml-auto 右对齐（右边缘固定在内边距处），所以 gap 从 1.5
-              收到 1 是给按钮之间省空间，避免英文 "Log in" 把整组顶到 logo 上；
-              实测中英两版 320px 均无溢出。 */}
-          <InstallApp locale={locale} />
-          {!noEn && <LangButton locale={locale} currentRoute={currentRoute} />}
 
           {user ? (
             <div className="relative flex h-8 w-8 shrink-0 items-center justify-center">
@@ -411,7 +416,8 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
       <nav
         className="app-tabbar fixed z-40 flex lg:hidden"
         aria-label={en ? "Main navigation" : "主导航"}
-        style={{ "--tab-count": String(tabs.length) } as CSSProperties}
+        /* 最后一格是「更多」按钮（不是链接），滑块等分时要把这一格算进去 */
+        style={{ "--tab-count": String(tabs.length + 1) } as CSSProperties}
       >
         {activeTab >= 0 && (
           <span
@@ -438,11 +444,114 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
             </a>
           );
         })}
+        <button
+          type="button"
+          onClick={() => setMoreOpen(true)}
+          aria-label={en ? "More" : "更多"}
+          aria-haspopup="dialog"
+          className={cx(
+            "flex min-w-0 flex-1 flex-col items-center justify-center gap-1 py-2 text-[10px] leading-none transition-colors",
+            moreOpen ? "font-semibold text-accent" : "text-muted-foreground",
+          )}
+        >
+          <MoreHorizontal className="h-[19px] w-[19px] shrink-0" strokeWidth={moreOpen ? 2.1 : 1.7} />
+          <span className="truncate">{en ? "More" : "更多"}</span>
+        </button>
       </nav>
+
+      {/* ==================== 手机：「更多」抽屉 ==================== */}
+      {moreOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label={en ? "More" : "更多"}>
+          <button
+            type="button"
+            aria-label={en ? "Close" : "关闭"}
+            onClick={() => setMoreOpen(false)}
+            className="absolute inset-0 h-full w-full bg-black/35 animate-fade-in"
+          />
+          <div className="absolute inset-x-0 bottom-0 max-h-[82dvh] overflow-y-auto rounded-t-[22px] border-t border-border bg-background px-4 pb-[calc(18px+env(safe-area-inset-bottom,0px))] pt-3 shadow-[0_-18px_44px_-20px_rgb(9_9_11/0.4)]">
+            <div className="mx-auto mb-3 h-1 w-9 rounded-full bg-foreground/15" aria-hidden="true" />
+            <div className="mb-1 flex items-center justify-between px-1">
+              <p className="font-display text-[15px] font-bold text-foreground">{en ? "All sections" : "全部栏目"}</p>
+              <button
+                type="button"
+                onClick={() => setMoreOpen(false)}
+                aria-label={en ? "Close" : "关闭"}
+                className="inline-flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <MoreSection
+              title={en ? "Create" : "创作"}
+              items={[
+                { href: p("/analyze/", locale), icon: WandSparkles, label: en ? "Analyze a site" : "AI 站点速读" },
+                { href: p("/submit/", locale), icon: Plus, label: translate(dict, "nav.submit") },
+                { href: p("/my-products/", locale), icon: Package, label: en ? "My products" : "我的产品" },
+                { href: p("/wallet/", locale), icon: Wallet, label: en ? "My wallet" : "我的钱包" },
+              ]}
+              onNavigate={() => setMoreOpen(false)}
+            />
+
+            <MoreSection
+              title={en ? "Explore" : "更多"}
+              items={[
+                { href: p("/mcp/", locale), icon: PlugZap, label: "MCP" },
+                { href: p("/docs/", locale), icon: FileCode2, label: en ? "Developer docs" : "开发者文档" },
+                { href: p("/about/", locale), icon: Info, label: translate(dict, "footer.about") },
+                { href: p("/help/", locale), icon: UserRound, label: en ? "Help & feedback" : "帮助与反馈" },
+                { href: p("/privacy/", locale), icon: ShieldCheck, label: translate(dict, "footer.privacy") },
+              ]}
+              onNavigate={() => setMoreOpen(false)}
+            />
+
+            {/* 顶栏腾出来的两个控件放这里：语言切换（有英文版时才给）与安装到桌面。
+                只放两个裸图标的话不知道是干什么的，加一行说明。 */}
+            <div className="mt-4 flex items-center gap-2 border-t border-border pt-3">
+              <span className="text-[12px] text-muted-foreground">{en ? "Language & install" : "语言与安装"}</span>
+              <div className="ml-auto flex items-center gap-1.5">
+                {!noEn && <LangButton locale={locale} currentRoute={currentRoute} />}
+                <InstallApp locale={locale} />
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* 全站搜索浮层 */}
       {searchOpen && <SearchDialog index={searchIndex} locale={locale} onClose={() => setSearchOpen(false)} />}
     </>
+  );
+}
+
+/* ---------------- 「更多」抽屉里的一组入口 ---------------- */
+
+function MoreSection({
+  title, items, onNavigate,
+}: {
+  title: string;
+  items: { href: string; icon: typeof Compass; label: string }[];
+  onNavigate: () => void;
+}) {
+  return (
+    <div className="mt-3">
+      <p className="px-1 pb-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+        {title}
+      </p>
+      <div className="grid grid-cols-2 gap-1.5">
+        {items.map(({ href, icon: Icon, label }) => (
+          <a
+            key={href}
+            href={href}
+            onClick={onNavigate}
+            className="flex min-w-0 items-center gap-2 rounded-[10px] border border-border bg-card px-2.5 py-2.5 text-[13px] font-medium text-foreground/85 transition-colors active:bg-secondary"
+          >
+            <Icon className="h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.8} />
+            <span className="truncate">{label}</span>
+          </a>
+        ))}
+      </div>
+    </div>
   );
 }
 
