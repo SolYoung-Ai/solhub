@@ -4130,6 +4130,51 @@ async function handleApiInner(request, env, ctx) {
       return json(request, { ok: true, total: list.length, codes: list });
     }
 
+    /* ---------- 钱包：管理员手动调整积分 ----------
+       用途：支付宝侧退款后把站内积分扣回（负数），或事故补偿（正数）。
+       扣减时最多扣到 0，绝不让余额变成负数——否则用户下次充值会被"吃掉"。 */
+    if (url.pathname === "/admin/wallet/adjust" && request.method === "POST") {
+      const gate = await requireAdmin(request, env);
+      if (gate.error) return gate.error;
+      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
+      let body = {};
+      try { body = await request.json(); } catch { return json(request, { error: "invalid json" }, 400); }
+
+      const login = String(body.login || "").trim().toLowerCase();
+      const raw = Math.trunc(Number(body.amount));
+      const note = String(body.note || "").trim().slice(0, 60);
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(login)) {
+        return json(request, { error: "请填写用户邮箱（登录账号）" }, 400);
+      }
+      if (!Number.isFinite(raw) || raw === 0 || Math.abs(raw) > 100000) {
+        return json(request, { error: "积分变动需为 ±1 至 ±100000 的整数" }, 400);
+      }
+
+      const account = await kvGetJSON(env, `user:${login}`, null, true);
+      if (!account) return json(request, { error: "没找到这个账号，检查邮箱是否输错" }, 404);
+
+      const before = await walletSnapshot(env, login);
+      /* 负数只能扣掉现有余额，余额不会被扣成负值 */
+      const delta = raw < 0 ? -Math.min(-raw, before.balance) : raw;
+      if (delta === 0) {
+        return json(request, { ok: false, error: `该账号余额为 0，没有可扣回的积分`, balance: 0 }, 409);
+      }
+      const operator = (gate.identity && (gate.identity.login || (gate.identity.user && gate.identity.user.email))) || "admin";
+      const next = await addPoints(env, login, delta, {
+        type: raw < 0 ? "refund" : "grant",
+        note: note || (raw < 0 ? "管理员扣回积分" : "管理员补偿积分"),
+        ref: `admin:${operator}`,
+      });
+      return json(request, {
+        ok: true,
+        balance: next.balance,
+        before: before.balance,
+        applied: delta,
+        requested: raw,
+        clamped: delta !== raw,
+      });
+    }
+
     /* ---------- 兑换码：用户兑换（登录） ---------- */
     if (url.pathname === "/redeem" && request.method === "POST") {
       if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);

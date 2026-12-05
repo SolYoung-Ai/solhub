@@ -14,6 +14,7 @@ import {
   Ticket,
   Trash2,
   UserRound,
+  Wallet,
 } from "lucide-react";
 import { p } from "@/lib/paths";
 import GoldBadge from "@/components/GoldBadge";
@@ -29,6 +30,7 @@ import {
   adminUsers,
   adminVerifyProduct,
   adminVerifyUser,
+  adminWalletAdjust,
   setAdminKey,
   unlockAdmin,
   type AdminRedeemCode,
@@ -88,6 +90,11 @@ export default function AdminConsole({ locale = "zh" }: { locale?: "zh" | "en" }
   const [redeemBusy, setRedeemBusy] = useState(false);
   const [redeemCodes, setRedeemCodes] = useState<AdminRedeemCode[]>([]);
   const [freshCodes, setFreshCodes] = useState<AdminRedeemCode[]>([]);
+  /* 手动调整积分（退款扣回 / 事故补偿） */
+  const [adjLogin, setAdjLogin] = useState("");
+  const [adjAmount, setAdjAmount] = useState(-1000);
+  const [adjNote, setAdjNote] = useState("");
+  const [adjBusy, setAdjBusy] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -118,6 +125,24 @@ export default function AdminConsole({ locale = "zh" }: { locale?: "zh" | "en" }
     setFreshCodes(res.data.codes || []);
     flash(`已生成 ${(res.data.codes || []).length} 张 ${redeemPoints} 积分兑换码`);
     void loadRedeem();
+  };
+
+  /** 手动调整积分：负数扣回（支付宝退款），正数补偿；扣减最多扣到 0 */
+  const adjustPoints = async () => {
+    setAdjBusy(true);
+    setError(null);
+    const res = await adminWalletAdjust(adjLogin.trim(), adjAmount, adjNote.trim());
+    setAdjBusy(false);
+    if (res.status !== "ok" || !res.data) {
+      setError(res.error || "调整失败");
+      return;
+    }
+    const d = res.data;
+    flash(
+      `${adjLogin.trim()} 余额 ${d.before} → ${d.balance}（${d.applied > 0 ? "+" : ""}${d.applied}）` +
+        (d.clamped ? "，余额不足已扣到 0" : ""),
+    );
+    setAdjNote("");
   };
 
   /** 导出兑换码为 CSV（带 BOM，Excel 直接打开不乱码） */
@@ -301,7 +326,7 @@ export default function AdminConsole({ locale = "zh" }: { locale?: "zh" | "en" }
   const TABS = [
     { key: "users" as const, label: "用户", icon: UserRound },
     { key: "products" as const, label: "产品", icon: Package },
-    { key: "redeem" as const, label: "兑换码", icon: Ticket },
+    { key: "redeem" as const, label: "积分", icon: Ticket },
   ];
 
   return (
@@ -558,6 +583,65 @@ export default function AdminConsole({ locale = "zh" }: { locale?: "zh" | "en" }
                 </ul>
               </div>
             )}
+          </div>
+
+          <div className="mt-4 rounded-[14px] border border-border bg-card p-4">
+            <p className="text-[13px] font-semibold text-foreground">手动调整积分</p>
+            <p className="mt-0.5 text-[12px] text-muted-foreground">
+              支付宝侧退款 / 冲正后，用负数把这笔积分扣回；事故补偿用正数。扣减最多扣到 0，不会出现负余额。
+            </p>
+
+            <div className="mt-3 grid gap-2 sm:grid-cols-[minmax(0,1fr)_110px]">
+              <input
+                value={adjLogin}
+                onChange={(e) => setAdjLogin(e.target.value)}
+                placeholder="用户邮箱（登录账号）"
+                className="rounded-[8px] border border-border bg-secondary/40 px-2.5 py-2 text-[12.5px] outline-none placeholder:text-muted-foreground focus:border-accent"
+              />
+              <input
+                type="number"
+                value={adjAmount}
+                onChange={(e) => setAdjAmount(Math.trunc(Number(e.target.value) || 0))}
+                placeholder="±积分"
+                className="rounded-[8px] border border-border bg-secondary/40 px-2.5 py-2 text-center text-[12.5px] outline-none focus:border-accent"
+              />
+            </div>
+
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              {[-1000, -3000, -5000, 1000].map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  onClick={() => setAdjAmount(v)}
+                  className={`rounded-full border px-2.5 py-1 text-[11.5px] font-medium transition-colors ${
+                    adjAmount === v
+                      ? "border-accent bg-accent/10 text-accent"
+                      : "border-border text-muted-foreground hover:border-accent/40 hover:text-foreground"
+                  }`}
+                >
+                  {v > 0 ? `补 ${v}` : `扣 ${-v}`}
+                </button>
+              ))}
+              <input
+                value={adjNote}
+                onChange={(e) => setAdjNote(e.target.value)}
+                placeholder="备注（可选，写进用户积分明细）"
+                className="min-w-0 flex-1 rounded-[8px] border border-border bg-secondary/40 px-2.5 py-1.5 text-[12px] outline-none placeholder:text-muted-foreground focus:border-accent"
+              />
+            </div>
+
+            <div className="mt-2.5 flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => void adjustPoints()}
+                disabled={adjBusy || !adjLogin.trim() || !adjAmount}
+                className="btn btn-accent !h-8 gap-1.5 px-4 text-xs"
+              >
+                {adjBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Wallet className="h-3.5 w-3.5" />}
+                {adjBusy ? "提交中…" : adjAmount < 0 ? "扣回积分" : "发放积分"}
+              </button>
+              <span className="text-[11.5px] text-muted-foreground">操作人记在明细 ref 里（admin:邮箱）</span>
+            </div>
           </div>
 
           <div className="mt-4">
