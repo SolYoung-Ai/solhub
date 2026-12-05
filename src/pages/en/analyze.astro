@@ -1,0 +1,25 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import SiteAnalyze from "@/islands/SiteAnalyze.tsx";
+import type { Locale } from "@/i18n";
+
+const locale: Locale = "en";
+---
+
+<BaseLayout
+  title="AI site brief · SolHub"
+  description="Paste your website and get a clean one-line intro, long description, category, tags and three ready-to-post social posts. Everything can be dropped straight into the SolHub submission form."
+  route="/analyze/"
+  locale={locale}
+>
+  <div class="container-page py-10">
+    <div class="mb-6">
+      <h1 class="font-display text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">AI site brief</h1>
+      <p class="mt-1 max-w-2xl text-[13px] leading-6 text-muted-foreground">
+        Paste your link — get an intro, the right category, and three posts you can send to X. Send the result to the
+        submit form when you're happy with it.
+      </p>
+    </div>
+    <SiteAnalyze client:load locale={locale} />
+  </div>
+</BaseLayout>
