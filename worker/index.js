@@ -2040,6 +2040,13 @@ async function opcpayFetch(env, path, payload, method) {
       },
     };
     if (verb !== "GET") init.body = JSON.stringify(payload || {});
+    /* 上游没有响应时限：不加超时会一直挂着，前端只能干等（转圈）。
+       12 秒拿不到结果就按失败返回，让用户重试。 */
+    try {
+      init.signal = AbortSignal.timeout(12000);
+    } catch {
+      /* 老运行时没有 AbortSignal.timeout，退回无超时 */
+    }
     const res = await fetch(base + path, init);
     const text = await res.text();
     let data = null;

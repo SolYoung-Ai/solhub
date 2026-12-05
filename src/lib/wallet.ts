@@ -163,7 +163,9 @@ export async function fetchPayPlans(): Promise<PayPlansResult> {
   }
 }
 
-export type PayOrderResult = { ok: true; url: string; qr: string } | { ok: false; error: string };
+export type PayOrderResult =
+  | { ok: true; url: string; qr: string; price: number; expire: string }
+  | { ok: false; error: string };
 
 /**
  * 创建一笔充值，返回支付宝购买入口。
@@ -185,9 +187,17 @@ export async function createRechargeOrder(points: number): Promise<PayOrderResul
       url?: string;
       qr?: string;
       error?: string;
+      price?: number;
+      expire?: string;
     };
     if (!res.ok || !data.ok || !data.url) return { ok: false, error: data.error || `创建支付入口失败（${res.status}）` };
-    return { ok: true, url: data.url, qr: data.qr || "" };
+    return {
+      ok: true,
+      url: data.url,
+      qr: data.qr || "",
+      price: Number(data.price) || 0,
+      expire: data.expire || "",
+    };
   } catch {
     return { ok: false, error: "网络错误，请稍后重试" };
   }
