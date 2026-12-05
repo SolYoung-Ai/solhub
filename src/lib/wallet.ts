@@ -233,3 +233,44 @@ export async function syncRecharge(): Promise<PaySyncResult> {
   }
 }
 
+/**
+ * 用户点「我已付款」时的主动核对。
+ * 和 /pay/sync 的区别：没查到余额时会回一笔支付状态（PENDING / PAID / …），
+ * 让界面能说清是「还没付成功」还是「付了、权益还在同步」，而不是干等。
+ */
+export interface RechargeCheckResult {
+  ok: boolean;
+  error?: string;
+  added?: number;
+  busy?: boolean;
+  remaining?: number;
+  capability?: string;
+  balance?: number;
+  payStatus?: string;
+  checkedAt?: string;
+  orderAt?: string;
+  orderPoints?: number;
+}
+
+export async function checkRecharge(): Promise<RechargeCheckResult> {
+  try {
+    const res = await request(`${base()}/pay/check`, { method: "POST" }, { retries: 0, timeoutMs: 20000 });
+    const data = (await res.json().catch(() => ({}))) as RechargeCheckResult;
+    if (!res.ok || !data.ok) return { ok: false, error: data.error || `核对失败（${res.status}）` };
+    return {
+      ok: true,
+      added: Number(data.added) || 0,
+      busy: !!data.busy,
+      remaining: Number(data.remaining) || 0,
+      capability: String(data.capability || ""),
+      balance: Number(data.balance) || 0,
+      payStatus: String(data.payStatus || ""),
+      checkedAt: String(data.checkedAt || ""),
+      orderAt: String(data.orderAt || ""),
+      orderPoints: Number(data.orderPoints) || 0,
+    };
+  } catch {
+    return { ok: false, error: "核对超时，网络不太稳，稍后再点一次" };
+  }
+}
+

@@ -7,6 +7,7 @@ import {
   ChevronUp,
   Gift,
   Loader2,
+  RefreshCw,
   ShieldCheck,
   Smartphone,
   Sparkles,
@@ -17,6 +18,7 @@ import {
 import { fetchMe, type AuthUser } from "@/lib/auth";
 import {
   cachedWallet,
+  checkRecharge,
   createRechargeOrder,
   fetchPayPlans,
   fetchWallet,
@@ -100,6 +102,9 @@ export default function Wallet({ locale = "zh" }: Props) {
     qr: string;
     expire: string;
   } | null>(null);
+  /* 「我已付款」主动核对：付完没反应时点一下，后端会把支付宝侧的状态说清楚 */
+  const [checkBusy, setCheckBusy] = useState(false);
+  const [checkMsg, setCheckMsg] = useState<{ tone: "ok" | "warn" | "info"; text: string } | null>(null);
 
   const load = useCallback(async () => {
     const me = await fetchMe().catch(() => null);
@@ -183,6 +188,56 @@ export default function Wallet({ locale = "zh" }: Props) {
       window.clearInterval(id);
     };
   }, [payOrder, en, load]);
+
+  /* 「我已付款」：主动问一次后端，把「没付成功 / 付了在同步 / 已到账」分清楚 */
+  const doCheck = async () => {
+    if (checkBusy) return;
+    setCheckBusy(true);
+    setCheckMsg(null);
+    try {
+      const r = await checkRecharge();
+      if (!r.ok) {
+        setCheckMsg({ tone: "warn", text: r.error || (en ? "Check failed, try again." : "核对失败，再点一次试试。") });
+        return;
+      }
+      if ((r.added || 0) > 0) {
+        const text = en ? `Credited +${fmt(r.added || 0)} points` : `已到账 +${fmt(r.added || 0)} 积分`;
+        setCheckMsg({ tone: "ok", text });
+        setPayMsg({ tone: "ok", text });
+        setPayOrder(null);
+        void load();
+        return;
+      }
+      if (r.payStatus === "PAID") {
+        setCheckMsg({
+          tone: "info",
+          text: en
+            ? "Alipay has charged you — the entitlement is still syncing. Try again in ~10 seconds."
+            : "支付宝已扣款，权益还在同步。等 10 秒左右再点一次就会到账。",
+        });
+        return;
+      }
+      if (r.payStatus === "PENDING") {
+        setCheckMsg({
+          tone: "warn",
+          text: en ? "This order hasn't been paid yet. Finish paying, then check again." : "这笔订单还没付款成功，付完再点一次。",
+        });
+        return;
+      }
+      if (r.payStatus === "REFUNDED") {
+        setCheckMsg({ tone: "warn", text: en ? "This order was refunded." : "这笔订单已退款。" });
+        return;
+      }
+      setCheckMsg({
+        tone: "warn",
+        text: en
+          ? "No payment found for this order yet — pay with Alipay, then check again."
+          : "还没查到这个订单的付款记录：先用支付宝扫码付掉，再点一次。",
+      });
+    } finally {
+      setCheckBusy(false);
+    }
+  };
 
   /* Esc 关掉付款面板 */
   useEffect(() => {
@@ -270,6 +325,22 @@ export default function Wallet({ locale = "zh" }: Props) {
   /* 后端字段理论上齐全，但老缓存 / 灰度期间可能缺项，这里兜一层，别整页白屏 */
   const invitedRows = Array.isArray(data.invited) ? data.invited : [];
   const ledgerRows = Array.isArray(data.ledger) ? data.ledger : [];
+
+  /* 核对结果提示：付款面板和充值卡各显示一次，共用同一段 */
+  const checkMsgNode = checkMsg ? (
+    <p
+      className={`mt-2 rounded-[10px] px-3 py-2 text-[11.5px] leading-5 ${
+        checkMsg.tone === "ok"
+          ? "bg-success/10 text-success"
+          : checkMsg.tone === "info"
+            ? "bg-secondary/60 text-foreground/80"
+            : "bg-destructive/10 text-destructive"
+      }`}
+      role="status"
+    >
+      {checkMsg.text}
+    </p>
+  ) : null;
 
   return (
     <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
@@ -396,6 +467,18 @@ export default function Wallet({ locale = "zh" }: Props) {
                   ? "Pick a tier and scan the Alipay code — points land automatically, no redeem code needed. Points never expire and can't be withdrawn or refunded."
                   : "选档位用支付宝扫码付款，积分自动到账，不需要兑换码。积分不会过期，也不可提现或退款。"}
               </p>
+              {!payOrder && (
+                <button
+                  type="button"
+                  onClick={() => void doCheck()}
+                  disabled={checkBusy}
+                  className="mt-1.5 inline-flex items-center gap-1 text-[11.5px] font-medium text-accent hover:underline disabled:opacity-60"
+                >
+                  {checkBusy ? <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" /> : null}
+                  {en ? "Already paid? Check the credit" : "已付款没到账？点这里检查"}
+                </button>
+              )}
+              {checkMsgNode}
               {payMsg && (
                 <p className={`mt-1.5 text-[11.5px] leading-5 ${payMsg.tone === "ok" ? "text-success" : "text-destructive"}`}>
                   {payMsg.text}
@@ -636,6 +719,21 @@ export default function Wallet({ locale = "zh" }: Props) {
                 {en ? `Valid until ${payOrder.expire}` : `二维码有效期至 ${payOrder.expire}`}
               </p>
             )}
+
+            <button
+              type="button"
+              onClick={() => void doCheck()}
+              disabled={checkBusy}
+              className="mt-3 flex h-9 w-full items-center justify-center gap-1.5 rounded-[10px] border border-border bg-secondary/50 text-[12px] font-medium text-foreground transition-colors hover:border-accent/50 hover:text-accent disabled:opacity-60"
+            >
+              {checkBusy ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+              ) : (
+                <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              {checkBusy ? (en ? "Checking…" : "正在核对…") : en ? "I've paid — check now" : "我已付款，检查一下"}
+            </button>
+            {checkMsgNode}
           </div>
         </div>
       </div>
