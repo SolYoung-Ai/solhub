@@ -1,16 +1,13 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   CalendarDays,
   ChevronsLeft,
   ChevronsRight,
   Compass,
-  FileCode2,
   Flame,
-  Info,
   Languages,
   LogOut,
   Moon,
-  MoreHorizontal,
   Package,
   PlugZap,
   Plus,
@@ -58,10 +55,12 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
   const [searchOpen, setSearchOpen] = useState(false);
   const [user, setUser] = useState<AuthUser | null>(null);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
-  /* 手机底栏第 6 格「更多」：底栏只放得下 5 个主栏目，
-     分析 / MCP / 文档 / 钱包 / 关于这些原先只在桌面侧栏里，手机完全没有入口。
-     改成抽屉后所有栏目都能从手机到达，顶栏也才腾得下位置。 */
-  const [moreOpen, setMoreOpen] = useState(false);
+  /* 手机底栏：按桌面侧栏的完整顺序铺开，放不下就整条横滑。
+     滑块不再按「第几格 × 等分宽度」算 —— 横滑后每格固定宽，
+     位置得实测，所以存一个 {x, w}。 */
+  const tabbarRef = useRef<HTMLElement | null>(null);
+  const tabRefs = useRef<(HTMLAnchorElement | null)[]>([]);
+  const [thumb, setThumb] = useState<{ x: number; w: number } | null>(null);
   const dict = getDict(locale);
   const en = locale === "en";
 
@@ -143,7 +142,6 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
     path: string;
     icon: typeof Compass;
     match: (r: string) => boolean;
-    bottom?: boolean;
   }[] = [
     { label: translate(dict, "nav.discover"), path: "/", icon: Compass, match: (r) => r === "/" },
     { label: translate(dict, "nav.launches"), path: "/launches/", icon: Package, match: (r) => r.startsWith("/launches/") },
@@ -152,17 +150,50 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
     { label: translate(dict, "nav.hot"), path: "/hot/", icon: Flame, match: (r) => r.startsWith("/hot/") },
     { label: translate(dict, "nav.events"), path: "/events/", icon: CalendarDays, match: (r) => r.startsWith("/events/") },
     { label: translate(dict, "nav.world"), path: "/world/", icon: Users, match: (r) => r.startsWith("/world/") },
-    /* AI 站点速读：给创作者用的填表助手，放在「创作者」下面；手机底栏只留五个主栏目，所以 bottom: false */
-    { label: translate(dict, "nav.analyze"), path: "/analyze/", icon: WandSparkles, match: (r) => r.startsWith("/analyze/"), bottom: false },
-    { label: translate(dict, "nav.mcp"), path: "/mcp/", icon: PlugZap, match: (r) => r.startsWith("/mcp/"), bottom: false },
+    /* AI 站点速读：给创作者用的填表助手，放在「创作者」下面 */
+    { label: translate(dict, "nav.analyze"), path: "/analyze/", icon: WandSparkles, match: (r) => r.startsWith("/analyze/") },
+    { label: translate(dict, "nav.mcp"), path: "/mcp/", icon: PlugZap, match: (r) => r.startsWith("/mcp/") },
     /* 「我」已从主导航移除（2026-11-26）：和侧栏底部的头像/账号菜单重复，
        个人中心改为只从账号菜单进入，主导航专注内容栏目。 */
   ];
 
-  /* 手机底栏只放主栏目；滑块位置按「当前项在数组里的下标」算，
-     交给 CSS 的 --tab-index / --tab-count，切换时用 transform 滑过去。 */
-  const tabs = NAV.filter((item) => item.bottom !== false);
+  /* 手机底栏与桌面侧栏共用同一份 NAV：顺序完全一致、一个都不漏。
+     390px 塞不下 7 个，底栏整体横向滚动（不隐藏栏目、不做「更多」二级面板）。 */
+  const tabs = NAV;
   const activeTab = tabs.findIndex((item) => item.match(currentRoute));
+
+  /* 滑块位置实测：底栏是横滑容器，每格固定宽，不能用「百分比等分」算。
+     同时把当前栏目滚进可视区 —— 从分享链接直接进 /analyze/ 时，
+     底栏能自己滑到那一格，而不是停在最左边。 */
+  useEffect(() => {
+    const bar = tabbarRef.current;
+    const el = activeTab >= 0 ? tabRefs.current[activeTab] : null;
+    if (!bar || !el) {
+      setThumb(null);
+      return;
+    }
+    const measure = () => {
+      const b = bar.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
+      setThumb({ x: r.left - b.left + bar.scrollLeft, w: r.width });
+    };
+    measure();
+    /* 把当前栏目带进可视区，并对齐到整格起点：直接按像素滚会让左边缘
+       露出半格（第一个字被切一半，看着像排版坏了）。按格子宽度取整后，
+       左边缘永远是一个完整的栏目。 */
+    const barGeo = bar.getBoundingClientRect();
+    const contentLeft = el.getBoundingClientRect().left - barGeo.left + bar.scrollLeft;
+    const unit = el.offsetWidth || 1;
+    const pad = 10;
+    if (contentLeft < bar.scrollLeft + pad) {
+      bar.scrollLeft = 0;
+    } else if (contentLeft + unit > bar.scrollLeft + bar.clientWidth - pad) {
+      const target = contentLeft + unit - bar.clientWidth + pad;
+      bar.scrollLeft = Math.max(0, Math.ceil(target / unit) * unit);
+    }
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [activeTab, currentRoute]);
 
   useEffect(() => {
     const onOpen = () => setSearchOpen(true);
@@ -172,21 +203,18 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
 
   useEffect(() => {
     const onKey = (e: globalThis.KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setSearchOpen(false);
-        setMoreOpen(false);
-      }
+      if (e.key === "Escape") setSearchOpen(false);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
   useEffect(() => {
-    if (!searchOpen && !moreOpen) return;
+    if (!searchOpen) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => { document.body.style.overflow = prev; };
-  }, [searchOpen, moreOpen]);
+  }, [searchOpen]);
 
   const displayName = user ? user.displayName || user.login : "";
   const handle = user ? user.handle || user.login : "";
@@ -376,10 +404,11 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
             <Search className="h-3.5 w-3.5" />
           </button>
 
-          {/* 深浅主题只留一个 32px 方块：手机顶栏原先挤了「搜索 / 主题 / 安装 /
-              语言 / 头像」五个按钮，logo 被压到只剩一半宽度。安装与语言已移进
-              底栏「更多」抽屉，顶栏回到 搜索 + 主题 + 头像 三个，390px 下也松快。 */}
+          {/* 手机顶栏只放三个常驻控件：搜索 / 主题 / 语言（+ 头像或登录）。
+              安装引导不在顶栏 —— 页面上不再给它位置，用户用浏览器自带的
+              「安装应用」也能装。 */}
           <ThemeButton en={en} />
+          {!noEn && <LangButton locale={locale} currentRoute={currentRoute} />}
 
           {user ? (
             <div className="relative flex h-8 w-8 shrink-0 items-center justify-center">
@@ -413,110 +442,41 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
       </header>
 
       {/* ==================== 手机：底部标签栏 ==================== */}
+      {/* 与桌面侧栏同一份 NAV、同一个顺序（发现 → 产品 → 热点 → 活动 → 创作者 → 分析 → MCP）。
+          390px 放不下就整条横向滑动 —— 不藏栏目，也不另开「更多」面板。 */}
       <nav
-        className="app-tabbar fixed z-40 flex lg:hidden"
+        ref={tabbarRef}
+        className="app-tabbar chips-scroll fixed z-40 flex lg:hidden"
         aria-label={en ? "Main navigation" : "主导航"}
-        /* 最后一格是「更多」按钮（不是链接），滑块等分时要把这一格算进去 */
-        style={{ "--tab-count": String(tabs.length + 1) } as CSSProperties}
       >
-        {activeTab >= 0 && (
+        {thumb && (
           <span
             className="app-tabbar-thumb"
-            style={{ "--tab-index": String(activeTab) } as CSSProperties}
+            style={{ left: thumb.x, width: thumb.w }}
             aria-hidden="true"
           />
         )}
-        {tabs.map((item) => {
+        {tabs.map((item, i) => {
           const on = item.match(currentRoute);
           const Icon = item.icon;
           return (
             <a
               key={item.path}
+              ref={(el) => { tabRefs.current[i] = el; }}
               href={p(item.path, locale)}
               aria-current={on ? "page" : undefined}
               className={cx(
-                "flex min-w-0 flex-1 flex-col items-center justify-center gap-1 py-2 text-[10px] leading-none transition-colors",
+                "flex w-[54px] shrink-0 flex-col items-center justify-center gap-1 py-2 text-[10px] leading-none transition-colors",
                 on ? "font-semibold text-accent" : "text-muted-foreground",
               )}
             >
               <Icon className="h-[19px] w-[19px] shrink-0" strokeWidth={on ? 2.1 : 1.7} />
-              <span className="truncate">{item.label}</span>
+              <span className="max-w-full truncate">{item.label}</span>
             </a>
           );
         })}
-        <button
-          type="button"
-          onClick={() => setMoreOpen(true)}
-          aria-label={en ? "More" : "更多"}
-          aria-haspopup="dialog"
-          className={cx(
-            "flex min-w-0 flex-1 flex-col items-center justify-center gap-1 py-2 text-[10px] leading-none transition-colors",
-            moreOpen ? "font-semibold text-accent" : "text-muted-foreground",
-          )}
-        >
-          <MoreHorizontal className="h-[19px] w-[19px] shrink-0" strokeWidth={moreOpen ? 2.1 : 1.7} />
-          <span className="truncate">{en ? "More" : "更多"}</span>
-        </button>
       </nav>
 
-      {/* ==================== 手机：「更多」抽屉 ==================== */}
-      {moreOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label={en ? "More" : "更多"}>
-          <button
-            type="button"
-            aria-label={en ? "Close" : "关闭"}
-            onClick={() => setMoreOpen(false)}
-            className="absolute inset-0 h-full w-full bg-black/35 animate-fade-in"
-          />
-          <div className="absolute inset-x-0 bottom-0 max-h-[82dvh] overflow-y-auto rounded-t-[22px] border-t border-border bg-background px-4 pb-[calc(18px+env(safe-area-inset-bottom,0px))] pt-3 shadow-[0_-18px_44px_-20px_rgb(9_9_11/0.4)]">
-            <div className="mx-auto mb-3 h-1 w-9 rounded-full bg-foreground/15" aria-hidden="true" />
-            <div className="mb-1 flex items-center justify-between px-1">
-              <p className="font-display text-[15px] font-bold text-foreground">{en ? "All sections" : "全部栏目"}</p>
-              <button
-                type="button"
-                onClick={() => setMoreOpen(false)}
-                aria-label={en ? "Close" : "关闭"}
-                className="inline-flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <MoreSection
-              title={en ? "Create" : "创作"}
-              items={[
-                { href: p("/analyze/", locale), icon: WandSparkles, label: en ? "Analyze a site" : "AI 站点速读" },
-                { href: p("/submit/", locale), icon: Plus, label: translate(dict, "nav.submit") },
-                { href: p("/my-products/", locale), icon: Package, label: en ? "My products" : "我的产品" },
-                { href: p("/wallet/", locale), icon: Wallet, label: en ? "My wallet" : "我的钱包" },
-              ]}
-              onNavigate={() => setMoreOpen(false)}
-            />
-
-            <MoreSection
-              title={en ? "Explore" : "更多"}
-              items={[
-                { href: p("/mcp/", locale), icon: PlugZap, label: "MCP" },
-                { href: p("/docs/", locale), icon: FileCode2, label: en ? "Developer docs" : "开发者文档" },
-                { href: p("/about/", locale), icon: Info, label: translate(dict, "footer.about") },
-                { href: p("/help/", locale), icon: UserRound, label: en ? "Help & feedback" : "帮助与反馈" },
-                { href: p("/privacy/", locale), icon: ShieldCheck, label: translate(dict, "footer.privacy") },
-              ]}
-              onNavigate={() => setMoreOpen(false)}
-            />
-
-            {/* 顶栏腾出来的两个控件放这里：语言切换（有英文版时才给）与安装到桌面。
-                只放两个裸图标的话不知道是干什么的，加一行说明。 */}
-            <div className="mt-4 flex items-center gap-2 border-t border-border pt-3">
-              <span className="text-[12px] text-muted-foreground">{en ? "Language & install" : "语言与安装"}</span>
-              <div className="ml-auto flex items-center gap-1.5">
-                {!noEn && <LangButton locale={locale} currentRoute={currentRoute} />}
-                <InstallApp locale={locale} />
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* 全站搜索浮层 */}
       {searchOpen && <SearchDialog index={searchIndex} locale={locale} onClose={() => setSearchOpen(false)} />}
@@ -524,36 +484,6 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
   );
 }
 
-/* ---------------- 「更多」抽屉里的一组入口 ---------------- */
-
-function MoreSection({
-  title, items, onNavigate,
-}: {
-  title: string;
-  items: { href: string; icon: typeof Compass; label: string }[];
-  onNavigate: () => void;
-}) {
-  return (
-    <div className="mt-3">
-      <p className="px-1 pb-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-        {title}
-      </p>
-      <div className="grid grid-cols-2 gap-1.5">
-        {items.map(({ href, icon: Icon, label }) => (
-          <a
-            key={href}
-            href={href}
-            onClick={onNavigate}
-            className="flex min-w-0 items-center gap-2 rounded-[10px] border border-border bg-card px-2.5 py-2.5 text-[13px] font-medium text-foreground/85 transition-colors active:bg-secondary"
-          >
-            <Icon className="h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.8} />
-            <span className="truncate">{label}</span>
-          </a>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 /* ---------------- 头像 ---------------- */
 
