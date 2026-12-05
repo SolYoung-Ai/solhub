@@ -8,6 +8,7 @@ import {
   Package,
   ShieldAlert,
   UploadCloud,
+  WandSparkles,
 } from "lucide-react";
 import { productCategories } from "@/data/product-categories";
 import { siteConfig } from "@/data/site";
@@ -18,6 +19,7 @@ import { isValidHttpUrl } from "@/lib/utils";
 import { request } from "@/lib/net";
 import { fetchMe, type AuthUser } from "@/lib/auth";
 import { Message } from "@/components/tool-ui";
+import { analyzeSite, takeBrief, type SiteBrief } from "@/lib/site-brief";
 import type { Locale } from "@/i18n";
 
 /**
@@ -97,6 +99,59 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
   const htmlInputRef = useRef<HTMLInputElement>(null);
   const [htmlMeta, setHtmlMeta] = useState<{ name: string; size: number } | null>(null);
   const [htmlContent, setHtmlContent] = useState("");
+  /* AI 分析：只补空白字段，用户已经写过的内容一律不动 */
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiMsg, setAiMsg] = useState<{ tone: "ok" | "warn"; text: string } | null>(null);
+
+  /** 把分析结果填进来。已有内容的字段跳过，避免覆盖用户手写的东西。 */
+  const applyBrief = (brief: SiteBrief) => {
+    let filled = 0;
+    const next = { ...form };
+    const put = (key: keyof FormState, val: string) => {
+      if (val && !String(next[key] || "").trim()) {
+        (next[key] as string) = val;
+        filled += 1;
+      }
+    };
+    put("name", brief.name);
+    put("websiteUrl", brief.url);
+    put("shortDescription", brief.tagline);
+    put("description", brief.description);
+    put("tags", brief.tags.join(", "));
+    put("iconUrl", brief.icon);
+    /* 分类是下拉框，空不了：只在用户没动过（还是默认值）时才换成 AI 的判断 */
+    if (brief.category && next.category === initial.category) {
+      next.category = brief.category;
+      filled += 1;
+    }
+    setForm(next);
+    setErrors({});
+    setAiMsg({
+      tone: "ok",
+      text:
+        filled > 0
+          ? en
+            ? `Filled ${filled} fields from AI — edit anything you like.`
+            : `已用 AI 结果填入 ${filled} 个字段，都可以自己改。`
+          : en
+            ? "Those fields are already filled, so nothing was overwritten."
+            : "这些字段你已经填过，没有覆盖任何内容。",
+    });
+  };
+
+  const runAi = async () => {
+    const target = form.websiteUrl.trim();
+    if (!target || aiBusy) return;
+    setAiBusy(true);
+    setAiMsg(null);
+    const res = await analyzeSite(target, locale);
+    setAiBusy(false);
+    if (!res.ok) {
+      setAiMsg({ tone: "warn", text: res.error });
+      return;
+    }
+    applyBrief(res.data);
+  };
 
   useEffect(() => {
     void fetchMe().then((u) => {
@@ -117,6 +172,9 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
     } catch {
       /* 地址栏解析失败时保持默认选项卡 */
     }
+    /* 从「AI 站点速读」页带过来的结果：预填空白字段，读完即删 */
+    const carried = takeBrief();
+    if (carried) applyBrief(carried);
   }, []);
 
   const isHosted = form.kind === "hosted";
@@ -539,6 +597,46 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
               className="input font-mono sm:!text-[13px]"
               aria-required={needsUrl}
             />
+            {!isHosted && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => void runAi()}
+                  disabled={aiBusy || !form.websiteUrl.trim()}
+                  className="mt-1.5 inline-flex items-center gap-1 text-[11.5px] font-medium text-accent hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {aiBusy ? (
+                    <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <WandSparkles className="h-3 w-3" aria-hidden="true" />
+                  )}
+                  {aiBusy
+                    ? en
+                      ? "Reading the site…"
+                      : "正在读这个网站…"
+                    : en
+                      ? "Fill the form with AI from this URL"
+                      : "用 AI 分析这个网址，自动填好下面的内容"}
+                </button>
+                {aiMsg && (
+                  <p
+                    className={`mt-1 text-[11px] leading-5 ${
+                      aiMsg.tone === "ok" ? "text-success" : "text-destructive"
+                    }`}
+                  >
+                    {aiMsg.text}
+                    {aiMsg.tone === "warn" && (
+                      <>
+                        {" "}
+                        <a href={p("/analyze/", locale)} className="font-medium underline">
+                          {en ? "Open analyzer" : "去分析页"}
+                        </a>
+                      </>
+                    )}
+                  </p>
+                )}
+              </>
+            )}
           </Field>
         </div>
 

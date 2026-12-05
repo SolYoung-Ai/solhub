@@ -554,8 +554,9 @@ async function kvGetJSON(env, key, fallback, fresh) {
   if (!raw) return fallback;
   try { return JSON.parse(raw); } catch { return fallback; }
 }
-async function kvPutJSON(env, key, val) {
-  await env.PROFILES.put(key, JSON.stringify(val));
+async function kvPutJSON(env, key, val, opts) {
+  /* opts 透传 KV put 选项（expirationTtl 最短 60 秒，小于 60 会被 400 拒绝） */
+  await env.PROFILES.put(key, JSON.stringify(val), opts);
 }
 
 /* ---------------- 限流（基于 Workers 内置 Cache API） ---------------- */
@@ -706,8 +707,214 @@ const CATEGORY_NAMES = {
   "web-archives": "网页档案",
 };
 
-const VCODE_PURPOSES = ["register", "verify", "change", "reset"];
-const VCODE_TTL = 600;            // 验证码有效期 10 分钟
+/* ---------------- AI 站点速读（/ai/site-brief） ----------------
+   用户填自己的网址 → 抓首页 → 模型写成「一句话介绍 / 详细描述 / 分类标签 / 推文」，
+   目的是帮他填出提交产品表单里那些必需的字段。
+
+   三条底线：
+   1. SSRF：只允许 http(s)，且拒绝回环 / 内网 / 元数据地址（169.254.169.254 之类）；
+   2. 成本：单次正文只截 2500 字，同一网址结果缓存 7 天，每人每天限次 + 全站日上限；
+   3. 不编造：提示词要求模型只在抓到的事实上写，拿不到就写「未说明」，
+      且结果必须由用户在前端确认后才可能进提交表单。 */
+
+const AI_CACHE_TTL = 60 * 60 * 24 * 7;
+const AI_TEXT_MAX = 2500;       // 送进模型的正文上限（字）
+const AI_FETCH_MAX = 400000;    // 抓回来的 HTML 上限（字节，防超大页面）
+const AI_TWEETS_MAX = 6;        // 中英各 3 条
+
+/** 私网 / 回环 / 云元数据地址一律不放行。DNS 重绑定这类攻击 Worker 侧看不了解析结果，
+    但这道门至少挡掉了「直接填 127.0.0.1 / 内网段」这类最省事的滥用。 */
+function isPrivateHost(host) {
+  const h = String(host || "").toLowerCase().replace(/^\[|\]$/g, "");
+  if (!h) return true;
+  if (h === "localhost" || h.endsWith(".local") || h.endsWith(".internal") || h.endsWith(".lan")) return true;
+  if (h === "::1" || h === "0.0.0.0") return true;
+  const m = h.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (!m) return false;
+  const [a, b] = [Number(m[1]), Number(m[2])];
+  if (a === 10 || a === 127 || a === 0) return true;
+  if (a === 169 && b === 254) return true;          // link-local（含云元数据）
+  if (a === 172 && b >= 16 && b <= 31) return true;
+  if (a === 192 && b === 168) return true;
+  if (a === 100 && b >= 64 && b <= 127) return true; // CGNAT
+  return false;
+}
+
+function parseTargetUrl(raw) {
+  let u;
+  try { u = new URL(String(raw || "").trim()); } catch { return { error: "网址格式不对，要带 https://" }; }
+  if (u.protocol !== "http:" && u.protocol !== "https:") return { error: "只支持 http / https 网址" };
+  if (isPrivateHost(u.hostname)) return { error: "这个地址不能访问（内网 / 本机地址）" };
+  u.hash = "";
+  return { url: u };
+}
+
+/** 网页里的 entity 太多，交给模型前先粗解一遍，省 token 也更准 */
+function decodeEntities(s) {
+  return String(s || "")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&#(\d+);/g, (_, d) => String.fromCharCode(Number(d)));
+}
+
+function htmlMeta(html, prop) {
+  const re = new RegExp(`<meta[^>]+(?:property|name)=["']${prop}["'][^>]*>`, "i");
+  const tag = html.match(re);
+  if (!tag) return "";
+  const c = tag[0].match(/content=["']([^"']*)["']/i);
+  return c ? decodeEntities(c[1]).trim() : "";
+}
+
+/** 把首页 HTML 压成「标题 + 描述 + 正文片段」，这是模型唯一的事实来源 */
+function readSite(html, finalUrl) {
+  const head = html.slice(0, 200000);
+  const title = decodeEntities((head.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || "").trim();
+  const ogTitle = htmlMeta(head, "og:title");
+  const desc =
+    htmlMeta(head, "description") || htmlMeta(head, "og:description") || htmlMeta(head, "twitter:description");
+  const siteName = htmlMeta(head, "og:site_name");
+  const ogImage = htmlMeta(head, "og:image") || htmlMeta(head, "twitter:image");
+  const headings = [...head.matchAll(/<h([12])[^>]*>([\s\S]*?)<\/h\1>/gi)]
+    .map((m) => decodeEntities(m[2].replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim())
+    .filter(Boolean)
+    .slice(0, 10);
+
+  const body = head
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<noscript[\s\S]*?<\/noscript>/gi, " ")
+    .replace(/<svg[\s\S]*?<\/svg>/gi, " ")
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/<[^>]+>/g, " ");
+  const text = decodeEntities(body).replace(/\s+/g, " ").trim().slice(0, AI_TEXT_MAX);
+
+  /* og:image 可能是相对路径，补成绝对地址，提交表单的图标框能直接用 */
+  let icon = "";
+  if (ogImage) {
+    try { icon = new URL(ogImage, finalUrl).toString(); } catch { icon = ""; }
+  }
+
+  return { title: title || ogTitle, desc, siteName, headings, text, icon, finalUrl };
+}
+
+/** 交给模型的任务说明。分类 slug 必须闭集，否则前端下拉框选不中。 */
+function aiPrompt(site, urlStr) {
+  const cats = Object.entries(CATEGORY_NAMES)
+    .map(([slug, name]) => `${slug}（${name}）`)
+    .join("、");
+  const facts = [
+    `网址：${urlStr}`,
+    `页面标题：${site.title || "（无）"}`,
+    `站点名：${site.siteName || "（无）"}`,
+    `meta 描述：${site.desc || "（无）"}`,
+    `页面小标题：${site.headings.join(" / ") || "（无）"}`,
+    `正文片段：${site.text || "（无）"}`,
+  ].join("\n");
+
+  return [
+    {
+      role: "system",
+      content:
+        "你是独立开发者产品目录的编辑，负责把一个陌生网站写成收录卡片和推特推广文案。" +
+        "只依据用户给出的事实，不要编造功能、价格、用户量。信息不足时写「未说明」，不要猜。" +
+        "输出必须是单个 JSON 对象，不要 markdown 代码块，不要任何解释。",
+    },
+    {
+      role: "user",
+      content:
+        `${facts}\n\n请输出这个 JSON（字段齐全，不要多也不要少）：\n` +
+        `{\n` +
+        `  "name": "产品名，去掉「首页」「- xxx」这类后缀，≤24字",\n` +
+        `  "tagline": "一句话介绍，≤40字，说清是什么+给谁用，不要形容词堆砌",\n` +
+        `  "description": "详细描述，80-140字，2-3句，写具体能力和使用场景",\n` +
+        `  "category": "从这些 slug 里选一个最贴的：${cats}",\n` +
+        `  "tags": ["3-5个中文短标签，每个≤6字"],\n` +
+        `  "audience": "目标用户，≤20字",\n` +
+        `  "pricing": "free / freemium / paid / unknown 之一（页面没写就 unknown）",\n` +
+        `  "highlights": ["3条具体能力，每条≤18字，动词开头"],\n` +
+        `  "tweets_zh": ["3条中文推文，每条≤110字，风格分别为：直给价值 / 开发故事或痛点 / 亮点清单"],\n` +
+        `  "tweets_en": ["3条英文推文，每条≤200字符，角度同上"],\n` +
+        `  "icon": "页面里的 og:image 绝对地址，没有就空字符串"\n` +
+        `}\n` +
+        `推文要求：像真人说话，别用「赋能」「一站式」这类词；每条最多 2 个 # 标签；不 @ 任何账号；不加链接（前端会附）。`,
+    },
+  ];
+}
+
+function clampStr(v, max) {
+  return String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, max);
+}
+
+/** 模型返回的 JSON 可能缺字段 / 类型不对，这里统一收口，前端可以无脑渲染 */
+function normalizeBrief(raw, fallbackName, iconFromPage) {
+  const o = raw && typeof raw === "object" ? raw : {};
+  const list = (v, n, max) =>
+    (Array.isArray(v) ? v : []).map((x) => clampStr(x, max)).filter(Boolean).slice(0, n);
+  const cat = String(o.category || "").trim();
+  const pricing = ["free", "freemium", "paid", "unknown"].includes(String(o.pricing))
+    ? String(o.pricing)
+    : "unknown";
+  const icon = clampStr(o.icon, 400);
+  return {
+    name: clampStr(o.name, 40) || fallbackName,
+    tagline: clampStr(o.tagline, 80),
+    description: clampStr(o.description, 400),
+    category: CATEGORY_NAMES[cat] ? cat : "web-utilities",
+    tags: list(o.tags, 5, 12),
+    audience: clampStr(o.audience, 40),
+    pricing,
+    highlights: list(o.highlights, 3, 40),
+    tweets: {
+      zh: list(o.tweets_zh, 3, 220),
+      en: list(o.tweets_en, 3, 280),
+    },
+    icon: /^https?:\/\//i.test(icon) ? icon : iconFromPage || "",
+  };
+}
+
+async function deepseekChat(env, messages) {
+  const key = String(env.DEEPSEEK_API_KEY || env.deepseek_api_key || "");
+  if (!key) return { error: "AI 尚未配置（缺少 DEEPSEEK_API_KEY）" };
+  const base = String(env.DEEPSEEK_BASE || "https://api.deepseek.com").replace(/\/+$/, "");
+  try {
+    const res = await fetch(`${base}/chat/completions`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
+      body: JSON.stringify({
+        model: env.DEEPSEEK_MODEL || "deepseek-chat",
+        messages,
+        temperature: 0.4,
+        max_tokens: 1600,
+        response_format: { type: "json_object" },
+      }),
+      signal: AbortSignal.timeout(45000),
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok) {
+      const msg = (data && data.error && data.error.message) || `模型返回 ${res.status}`;
+      return { error: `AI 服务出错：${String(msg).slice(0, 160)}` };
+    }
+    const content = data && data.choices && data.choices[0] && data.choices[0].message
+      ? data.choices[0].message.content
+      : "";
+    const json = String(content || "").replace(/^```json\s*|```$/g, "").trim();
+    try { return { data: JSON.parse(json) }; } catch { return { error: "AI 返回的内容不是 JSON，稍后重试" }; }
+  } catch (err) {
+    const msg = String((err && err.message) || err);
+    return { error: /timeout|abort/i.test(msg) ? "AI 响应超时，稍后重试" : "AI 请求失败，稍后重试" };
+  }
+}
+
+async function sha1Hex(s) {
+  const buf = await crypto.subtle.digest("SHA-1", new TextEncoder().encode(s));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+const VCODE_PURPOSES = ["register", "verify", "change", "reset"];const VCODE_TTL = 600;            // 验证码有效期 10 分钟
 const VCODE_COOLDOWN = 60;        // 同一邮箱重发冷却（秒）
 const VCODE_WINDOW_MAX = 3;       // 同一邮箱 10 分钟内最多发码次数
 /* 全站每日 / 累计发码预算 —— 费用的第一道防线。
@@ -4128,6 +4335,101 @@ async function handleApiInner(request, env, ctx) {
       if (gate.error) return gate.error;
       const list = (await kvGetJSON(env, REDEEM_INDEX, [])) || [];
       return json(request, { ok: true, total: list.length, codes: list });
+    }
+
+    /* ---------- AI 站点速读：填网址 → 介绍 / 分类 / 推文 ---------- */
+    if (url.pathname === "/ai/site-brief" && request.method === "POST") {
+      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
+      const identity = await getIdentity(request, env);
+      if (!identity) return json(request, { error: "请先登录后再分析" }, 401);
+      const sid = identity.login;
+
+      let body = {};
+      try { body = await request.json(); } catch { return json(request, { error: "invalid json" }, 400); }
+      const target = parseTargetUrl(body.url);
+      if (target.error) return json(request, { error: target.error }, 400);
+      const u = target.url;
+      /* 归一化：去掉末尾斜杠与 hash，同一页面只算一次 */
+      const canon = (u.origin + u.pathname.replace(/\/+$/, "") + (u.search || "")).toLowerCase();
+      const cacheKey = `ai:brief:${await sha1Hex(canon)}`;
+
+      /* 命中缓存不消耗次数：同一网址反复点不重复花钱 */
+      const hit = await kvGetJSON(env, cacheKey, null, true);
+      if (hit && hit.data) {
+        return json(request, { ok: true, data: hit.data, cached: true, remaining: null });
+      }
+
+      const day = new Date().toISOString().slice(0, 10);
+      const perDay = Math.max(1, Number(env.AI_DAILY_LIMIT) || 5);
+      const siteCap = Math.max(1, Number(env.AI_SITE_DAILY_CAP) || 200);
+      const qKey = `ai:quota:${sid}:${day}`;
+      const used = Number((await kvGetJSON(env, qKey, null, true)) || 0);
+      if (used >= perDay) {
+        return json(request, {
+          error: `今天的分析次数用完了（每天 ${perDay} 次），明天再来或先手动填。`,
+          remaining: 0,
+          limited: "user",
+        }, 429);
+      }
+      const allKey = `ai:quota:all:${day}`;
+      const usedAll = Number((await kvGetJSON(env, allKey, null, true)) || 0);
+      if (usedAll >= siteCap) {
+        return json(request, { error: "今天站点整体分析额度已用完，明天再来。", remaining: 0, limited: "site" }, 429);
+      }
+
+      /* 抓首页。UA 写明是爬虫并给站点地址，被挡（403）时如实回报，不偷偷换 UA 绕过。 */
+      let html = "";
+      let finalUrl = u.toString();
+      try {
+        const res = await fetch(u.toString(), {
+          redirect: "follow",
+          headers: {
+            "user-agent": "Mozilla/5.0 (compatible; SolHubBot/1.0; +https://solhub.work/analyze/)",
+            accept: "text/html,application/xhtml+xml",
+            "accept-language": "zh-CN,zh;q=0.9,en;q=0.8",
+          },
+          signal: AbortSignal.timeout(12000),
+        });
+        if (res.status === 403 || res.status === 429) {
+          return json(request, { error: "对方站点拒绝了抓取（403/429）。可以自己写一句话介绍，或稍后再试。" }, 422);
+        }
+        if (!res.ok) {
+          return json(request, { error: `打不开这个网址（HTTP ${res.status}），确认一下是否可正常访问。` }, 422);
+        }
+        const ctype = String(res.headers.get("content-type") || "");
+        if (ctype && !/html|xml|text\/plain/i.test(ctype)) {
+          return json(request, { error: "这个地址不是网页（不是 HTML），换成官网首页再试。" }, 422);
+        }
+        finalUrl = res.url || finalUrl;
+        html = (await res.text()).slice(0, AI_FETCH_MAX);
+      } catch (err) {
+        const msg = String((err && err.message) || err);
+        return json(request, {
+          error: /timeout|abort/i.test(msg) ? "打开这个网址超时了，站点可能太慢。" : "抓不到这个网址，检查一下是否写对。",
+        }, 422);
+      }
+
+      const site = readSite(html, finalUrl);
+      if (!site.title && !site.desc && site.text.length < 40) {
+        return json(request, {
+          error: "这个页面几乎是空的（可能需要登录或是纯 JS 渲染）。可以自己填一句话介绍，我再帮你写成推文。",
+        }, 422);
+      }
+
+      const ai = await deepseekChat(env, aiPrompt(site, u.toString()));
+      if (ai.error) return json(request, { error: ai.error }, 502);
+
+      const data = normalizeBrief(ai.data, site.siteName || site.title, site.icon);
+      data.url = finalUrl;
+      data.fetched = { title: site.title, description: site.desc };
+
+      /* 先写缓存（7 天），再记次数：模型已经花过钱了，缓存必须落地 */
+      await kvPutJSON(env, cacheKey, { data, at: new Date().toISOString() }, { expirationTtl: AI_CACHE_TTL });
+      const next = used + 1;
+      await kvPutJSON(env, qKey, next, { expirationTtl: 172800 });
+      await kvPutJSON(env, allKey, usedAll + 1, { expirationTtl: 172800 });
+
+      return json(request, { ok: true, data, cached: false, remaining: Math.max(0, perDay - next) });
     }
 
     /* ---------- 钱包：管理员手动调整积分 ----------

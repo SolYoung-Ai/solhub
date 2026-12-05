@@ -1,0 +1,35 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import SiteAnalyze from "@/islands/SiteAnalyze.tsx";
+import type { Locale } from "@/i18n";
+
+interface Props {
+  locale?: Locale;
+}
+const locale = Astro.props.locale ?? "zh";
+---
+
+<BaseLayout
+  title={locale === "en" ? "AI site brief · SolHub" : "AI 站点速读 · SolHub"}
+  description={
+    locale === "en"
+      ? "Paste your website and get a clean one-line intro, long description, category, tags and three ready-to-post social posts. Everything can be dropped straight into the SolHub submission form."
+      : "填入你的网站，AI 读一遍首页，写出简介、详细描述、分类、标签，再给 3 条中文和 3 条英文推广文案；一键带进提交产品表单，所有字段都能自己改。"
+  }
+  route="/analyze/"
+  locale={locale}
+>
+  <div class="container-page py-10">
+    <div class="mb-6">
+      <h1 class="font-display text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
+        {locale === "en" ? "AI site brief" : "AI 站点速读"}
+      </h1>
+      <p class="mt-1 max-w-2xl text-[13px] leading-6 text-muted-foreground">
+        {locale === "en"
+          ? "Paste your link — get an intro, the right category, and three posts you can send to X. Send the result to the submit form when you're happy with it."
+          : "贴一个网址，把它写成能用的介绍、对的分类，和三条能直接发出去的文案。满意了就一键带去提交产品。"}
+      </p>
+    </div>
+    <SiteAnalyze client:load locale={locale} />
+  </div>
+</BaseLayout>

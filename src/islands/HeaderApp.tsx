@@ -15,6 +15,7 @@ import {
   ShieldCheck,
   Sun,
   Users,
+  WandSparkles,
   Megaphone,
   UserCog,
   UserRound,
@@ -144,6 +145,8 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
     { label: translate(dict, "nav.hot"), path: "/hot/", icon: Flame, match: (r) => r.startsWith("/hot/") },
     { label: translate(dict, "nav.events"), path: "/events/", icon: CalendarDays, match: (r) => r.startsWith("/events/") },
     { label: translate(dict, "nav.world"), path: "/world/", icon: Users, match: (r) => r.startsWith("/world/") },
+    /* AI 站点速读：给创作者用的填表助手，放在「创作者」下面；手机底栏只留五个主栏目，所以 bottom: false */
+    { label: translate(dict, "nav.analyze"), path: "/analyze/", icon: WandSparkles, match: (r) => r.startsWith("/analyze/"), bottom: false },
     { label: translate(dict, "nav.mcp"), path: "/mcp/", icon: PlugZap, match: (r) => r.startsWith("/mcp/"), bottom: false },
     /* 「我」已从主导航移除（2026-11-26）：和侧栏底部的头像/账号菜单重复，
        个人中心改为只从账号菜单进入，主导航专注内容栏目。 */
