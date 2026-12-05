@@ -15,6 +15,7 @@ import {
 import { fetchMe, type AuthUser } from "@/lib/auth";
 import { cachedWallet, fetchWallet, redeemCode, type WalletData, type WalletLedgerItem } from "@/lib/wallet";
 import { copyText } from "@/lib/utils";
+import { BEST_TIER_POINTS, RECHARGE_SHOP, RECHARGE_TIERS, rechargeUrl } from "@/lib/recharge";
 import GoldBadge from "@/components/GoldBadge";
 import BlueBadge from "@/components/BlueBadge";
 import { p } from "@/lib/paths";
@@ -230,6 +231,64 @@ export default function Wallet({ locale = "zh" }: Props) {
           </div>
         </div>
       </div>
+
+      {/* ---------------- 充值积分（左栏，先买后兑） ---------------- */}
+      <section className="mt-4 overflow-hidden rounded-[20px] border border-border bg-card">
+        <div className="flex items-center justify-between gap-2 border-b border-border px-5 py-3.5">
+          <div className="flex items-center gap-2">
+            <Sparkles className="h-4 w-4 text-accent" aria-hidden="true" />
+            <h2 className="font-display text-[15px] font-bold text-foreground">{en ? "Top up points" : "充值积分"}</h2>
+          </div>
+          <span className="shrink-0 text-[11px] text-muted-foreground">
+            {en ? "Code delivered instantly" : "付款即发兑换码"}
+          </span>
+        </div>
+        <div className="px-5 py-4">
+          <div className="grid gap-2 sm:grid-cols-3">
+            {RECHARGE_TIERS.map((t) => {
+              const href = rechargeUrl(t.points);
+              return (
+                <a
+                  key={t.points}
+                  href={href || undefined}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-disabled={!href}
+                  onClick={(e) => {
+                    if (!href) e.preventDefault();
+                  }}
+                  className={`relative flex flex-col items-start rounded-[12px] border px-3.5 py-3 transition-colors ${
+                    href
+                      ? "border-border bg-secondary/40 hover:border-accent/50 hover:bg-accent/5"
+                      : "cursor-not-allowed border-border bg-secondary/20 opacity-60"
+                  }`}
+                >
+                  {t.points === BEST_TIER_POINTS && (
+                    <span className="absolute right-2 top-2 rounded-full bg-accent/12 px-1.5 py-0.5 text-[10px] font-semibold text-accent">
+                      {en ? "Best value" : "最划算"}
+                    </span>
+                  )}
+                  <span className="font-display text-[17px] font-extrabold leading-none text-foreground">
+                    {fmt(t.points)}
+                  </span>
+                  <span className="mt-0.5 text-[11px] text-muted-foreground">{en ? "points" : "积分"}</span>
+                  <span className="mt-1.5 text-[13px] font-semibold text-accent">¥{t.price}</span>
+                </a>
+              );
+            })}
+          </div>
+          <p className="mt-2.5 text-[11.5px] leading-5 text-muted-foreground">
+            {en
+              ? "Pay on the store page and a redeem code is issued right away — paste it below to credit your wallet. Points never expire and can't be withdrawn."
+              : "在店铺页付款后立刻发放兑换码，回到下面「兑换码」填进去即可到账。积分不会过期，也不可提现或退款。"}
+          </p>
+          {!RECHARGE_SHOP && (
+            <p className="mt-1.5 text-[11.5px] leading-5 text-muted-foreground/80">
+              {en ? "Top-up is being set up — existing codes still work." : "购买通道正在开通中，暂时先用已有兑换码。"}
+            </p>
+          )}
+        </div>
+      </section>
 
       {/* ---------------- 兑换码（左栏） ---------------- */}
       <section className="mt-4 overflow-hidden rounded-[20px] border border-border bg-card">
