@@ -191,3 +191,14 @@ export const adminRedeemCreate = (points: number, count = 1) =>
 
 /** 最近生成的兑换码（含使用状态） */
 export const adminRedeemList = () => call<{ total: number; codes: AdminRedeemCode[] }>("/admin/redeem/list");
+
+/** 手动调整某个账号的积分：负数=扣回（支付宝退款），正数=补偿。扣减最多扣到 0。 */
+export const adminWalletAdjust = (login: string, amount: number, note: string) =>
+  call<{ balance: number; before: number; applied: number; requested: number; clamped: boolean }>(
+    "/admin/wallet/adjust",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ login, amount, note }),
+    },
+  );
