@@ -10,17 +10,17 @@ interface Props {
 const locale = Astro.props.locale ?? "zh";
 const en = locale === "en";
 
-const updated = "2026-12-05";
+const updated = "2026-12-06";
 const contact = "solyoungwork@gmail.com";
 const contactLink = `<a href="mailto:${contact}">${contact}</a>`;
 
 const metaDesc = en
-  ? `SolHub privacy: what we collect (email, display name, product submissions, event registrations, points), where it lives (Cloudflare KV, global edge), what is public, and how to delete it. ${adsEnabled ? "Google AdSense slots on content pages, with consent control." : "No ads, no tracking"}, tools run locally.`
-  : `SolHub 隐私说明：我们收集什么（邮箱、显示名、产品提交、活动报名、积分）、数据存在哪里（Cloudflare KV 全球边缘节点）、哪些内容公开可见、以及如何删除。${adsEnabled ? "内容页有 Google AdSense 广告位，可关闭个性化。" : "没有广告，没有跟踪"}，工具本地运行。`;
+  ? `SolHub privacy: what we collect (email, display name, product submissions, event registrations, points and top-up orders), where it lives (Cloudflare KV, DeepSeek for AI analysis), what is public, and how to delete it. ${adsEnabled ? "Google AdSense slots on content pages, with consent control." : "No ads, no tracking"}, tools run locally.`
+  : `SolHub 隐私说明：我们收集什么（邮箱、显示名、产品提交、活动报名、积分与充值订单）、数据存在哪里（Cloudflare KV，AI 分析用 DeepSeek）、哪些内容公开可见、以及如何删除。${adsEnabled ? "内容页有 Google AdSense 广告位，可关闭个性化。" : "没有广告，没有跟踪"}，工具本地运行。`;
 
 const copy = en
   ? {
-      lede: `SolHub keeps one rule: <strong>collect only what the product needs</strong>. ${adsEnabled ? "Content pages carry Google AdSense slots; we never run behavioural profiling of our own and never upload your tool inputs." : "No ads, no profiling, no uploading your tool inputs."} Everything below follows the real data flow — if it isn't written here, we don't collect it.`,
+      lede: `SolHub keeps one rule: <strong>collect only what the product needs</strong>. ${adsEnabled ? "Content pages carry Google AdSense slots; we never run behavioural profiling of our own." : "No ads, no profiling."} Tool inputs never leave your browser — the one exception is the AI site brief, which sends only the URL you type and that page's public text to the model. Everything below follows the real data flow — if it isn't written here, we don't collect it.`,
       updatedLabel: "Last updated",
       tocLabel: "On this page",
       toc: [
@@ -81,6 +81,11 @@ const copy = en
             pub: true,
           },
           {
+            k: "AI site brief",
+            v: "The URL you ask us to analyse, the public text of that page (title, description, body), and the generated result (summary, category, tags, promo posts). Results are cached per URL for 7 days so the same link isn't re-analysed; we also keep a per-day count of how many analyses an account ran — not their content.",
+            pub: false,
+          },
+          {
             k: "Events you host",
             v: "Title, description, cover URL, contact email, the registration form fields you define, the duration tier you bought (7 / 15 / 30 / 60 days) and the points paid. Everything except the points is public once the event is approved.",
             pub: true,
@@ -92,7 +97,7 @@ const copy = en
           },
           {
             k: "Points & wallet",
-            v: "Your point balance and ledger (invite rewards, redeemed codes, spending on events and sponsored slots), the invite code derived from your account, and who invited you.",
+            v: "Your point balance and ledger (invite rewards, redeemed codes, Alipay top-ups, spending on events and sponsored slots), top-up order records (tier, amount, Alipay order id, points credited), the invite code derived from your account, and who invited you.",
             pub: false,
           },
           {
@@ -107,13 +112,13 @@ const copy = en
           },
         ],
         never:
-          "<strong>We do not collect:</strong> real name, ID documents, payment details, precise location, contacts, device fingerprint, or behavioural history. A phone number only enters our system if you type one into an event's signup form — it is visible to that host and nobody else.",
+          "<strong>We do not collect:</strong> real name, ID documents, card numbers or payment accounts, precise location, contacts, device fingerprint, or behavioural history. A phone number only enters our system if you type one into an event's signup form — it is visible to that host and nobody else.",
         publicTag: "Public",
         privateTag: "Private",
       },
       where: {
         title: "Where data lives",
-        intro: "Five providers. Your account data is stored in Cloudflare KV across its global edge network; the site files and the email provider handle only what a verification code needs.",
+        intro: "Six providers. Your account data is stored in Cloudflare KV across its global edge network; the site files, the email provider and the model API only touch what their one job needs.",
         items: [
           {
             k: "Accounts, profiles, events, registrations, wallet, sponsored slots",
@@ -126,6 +131,10 @@ const copy = en
           {
             k: "The pages themselves",
             v: "Static hosting on GitHub Pages. As infrastructure providers, GitHub may keep standard access logs (IP, user agent, timestamp).",
+          },
+          {
+            k: "AI site brief",
+            v: "DeepSeek (api.deepseek.com). The request carries only the public page text and the URL — never your email, password or account data. The API key lives in server-side secrets and is never shipped to the browser.",
           },
           {
             k: "Verification & notification emails",
@@ -154,6 +163,10 @@ const copy = en
             v: "localStorage. Draft text of the submission form. Clear it any time from your browser.",
           },
           {
+            k: "solhub:brief",
+            v: "sessionStorage. A copy of the AI analysis result, carried over to the submit form. It is removed once used and dies with the tab.",
+          },
+          {
             k: "solhub:auth",
             v: "sessionStorage. A session token sent as a header when third-party cookies are blocked (e.g. iOS Safari). Dies when you close the tab.",
           },
@@ -172,7 +185,7 @@ const copy = en
         ],
         footnote: adsEnabled
           ? "Besides our own cookie, Google AdSense may store advertising cookies (see the section below). No other third-party pixels or analytics scripts."
-          : "No advertising identifiers, no cross-site pixels. The only third-party requests are the font stylesheet and calls to our own API host.",
+          : "No advertising identifiers, no cross-site pixels. The only third-party requests are the font stylesheet, calls to our own API host, and the Alipay QR image shown in the payment panel.",
       },
       ads: {
         title: "Advertising",
@@ -212,6 +225,7 @@ const copy = en
           "Events you host are public once approved: title, description, host @handle and your contact email.",
           "Event registrations are private — only the host and site admins can see what you submitted.",
           "Sponsored slot cards are public while they run: product name, icon, tagline and the buyer's @handle.",
+          "AI analysis results are never published — they are shown to you only, until you decide to submit them as a product.",
         ],
         footnote: `Want a different username? You can change it from your account page; old profile links keep working.`,
       },
@@ -223,8 +237,8 @@ const copy = en
             : "No advertising, no user profiling, no selling or sharing data with marketing third parties.",
           "No third-party analytics or tracking scripts — no Google Analytics, no pixel, no attribution SDK.",
           "Event registrations are never reused for recommendations, ads or any secondary distribution — they belong to that one host.",
-          "Online tools (QR, JSON-LD, robots.txt, UTM, Markdown and the rest) compute entirely in your browser; your input is never uploaded.",
-          "This site never handles payments: point top-ups go through Alipay; we don't receive or store card numbers, payment accounts or billing addresses — only the fact that an order was paid and how many points to credit.",
+          "Online tools (QR, JSON-LD, robots.txt, UTM, Markdown and the rest) compute entirely in your browser; your input is never uploaded. The AI site brief is the one feature that sends anything to a server — only the public text of the URL you give us, never your account data.",
+          "This site never handles payments: point top-ups are collected by Alipay directly (via the OPCPay integration), so the money goes straight to the site owner's Alipay account. We don't receive or store card numbers, payment accounts or billing addresses — only the order id, amount and how many points to credit. If an order is refunded on Alipay's side, the matching points are deducted.",
         ],
       },
       rights: {
@@ -235,12 +249,13 @@ const copy = en
           "Event registrations: cancel your own sign-up at any time before the event ends; it disappears from the host's list immediately.",
           `Delete account: email ${contactLink} with the subject "delete account". We remove the account, its profile, submissions, event registrations, wallet and points within 7 days, except where the law requires retention.`,
           "Export: ask us for a copy of your account data and we'll send it.",
+          "AI analysis cache: each result is kept for 7 days under its URL. Want one cleared sooner? Email us the URL.",
         ],
       },
       security: {
         title: "Security",
         body:
-          "Passwords are PBKDF2-hashed, the session cookie is HttpOnly and Secure, the admin console requires both an account allow-list and a passcode, and write actions are rate-limited. Event registration additionally requires a verified email address. No system is perfectly safe though — please don't put secrets in public product descriptions or profile fields.",
+          "Passwords are PBKDF2-hashed, the session cookie is HttpOnly and Secure, the admin console requires both an account allow-list and a passcode, and write actions are rate-limited. Event registration additionally requires a verified email address. The Alipay and model API keys exist only as server-side secrets — never in the page, never in the repository. No system is perfectly safe though — please don't put secrets in public product descriptions or profile fields.",
       },
       minors: {
         title: "Minors",
@@ -253,7 +268,7 @@ const copy = en
       },
     }
   : {
-      lede: `SolHub 只有一条原则：<strong>只收产品真正需要的数据</strong>。${adsEnabled ? "内容页有 Google AdSense 广告位，我们自己不做用户画像，工具输入依然不上传。" : "不做广告，不做用户画像，工具输入不上传。"}下面按真实的数据流向逐条写清楚——没写进这份说明的数据，我们就没有收集。`,
+      lede: `SolHub 只有一条原则：<strong>只收产品真正需要的数据</strong>。${adsEnabled ? "内容页有 Google AdSense 广告位，我们自己不做用户画像。" : "不做广告，不做用户画像。"}工具输入不出你的浏览器——唯一例外是「AI 站点速读」，它只把你填的网址和该页面的公开文字发给模型。下面按真实的数据流向逐条写清楚——没写进这份说明的数据，我们就没有收集。`,
       updatedLabel: "最后更新",
       tocLabel: "本页内容",
       toc: [
@@ -309,6 +324,11 @@ const copy = en
             pub: true,
           },
           {
+            k: "AI 站点速读",
+            v: "你要求分析的网址、该页面的公开文字（标题、描述、正文），以及模型生成的结果（介绍、分类、标签、推广文案）。结果按网址缓存 7 天，同一链接不重复分析；另外会记一个每日分析次数，不记分析内容。",
+            pub: false,
+          },
+          {
             k: "你发起的活动",
             v: "标题、正文、封面地址、联系邮箱、你配置的报名表单字段、购买的时长档位（7 / 15 / 30 / 60 天）以及支付的积分。除积分外，活动审核通过后这些内容都公开。",
             pub: true,
@@ -320,7 +340,7 @@ const copy = en
           },
           {
             k: "积分与钱包",
-            v: "积分余额与收支明细（邀请奖励、兑换码、活动与赞助位消费）、按账号生成的邀请码，以及邀请你的人。",
+            v: "积分余额与收支明细（邀请奖励、兑换码、支付宝充值、活动与赞助位消费）、充值订单记录（档位、金额、支付宝订单号、入账积分）、按账号生成的邀请码，以及邀请你的人。",
             pub: false,
           },
           {
@@ -340,13 +360,13 @@ const copy = en
           },
         ],
         never:
-          "<strong>我们不收集：</strong>真实姓名、身份证件、支付信息、精确位置、通讯录、设备指纹、浏览行为轨迹。手机号只有你自己写进某个活动的报名表单时才会出现，且仅该活动的主办方可见。",
+          "<strong>我们不收集：</strong>真实姓名、身份证件、银行卡号或支付账号、精确位置、通讯录、设备指纹、浏览行为轨迹。手机号只有你自己写进某个活动的报名表单时才会出现，且仅该活动的主办方可见。",
         publicTag: "公开可见",
         privateTag: "不公开",
       },
       where: {
         title: "数据存在哪里",
-        intro: "五家服务商。账号数据存储在 Cloudflare KV 全球边缘节点；站点文件与邮件服务商只接触投递验证码所必需的内容。",
+        intro: "六家服务商。账号数据存储在 Cloudflare KV 全球边缘节点；站点文件、邮件服务商与模型接口只接触各自那一件事所必需的内容。",
         items: [
           {
             k: "账号、资料、活动、报名、积分钱包、赞助位",
@@ -359,6 +379,10 @@ const copy = en
           {
             k: "页面本身",
             v: "GitHub Pages 静态托管。GitHub 作为基础设施服务商，可能保留常规访问日志（IP、浏览器标识、时间）。",
+          },
+          {
+            k: "AI 站点速读",
+            v: "DeepSeek（api.deepseek.com）。请求里只有网页公开文字和网址，不含你的邮箱、密码或账号资料；密钥只存在服务端，页面里拿不到。",
           },
           {
             k: "验证与通知邮件",
@@ -387,6 +411,10 @@ const copy = en
             v: "localStorage。提交表单的草稿，随时可在浏览器里清除。",
           },
           {
+            k: "solhub:brief",
+            v: "sessionStorage。AI 分析结果的一份副本，用来带到提交产品页；带过去即删除，关掉标签页也会失效。",
+          },
+          {
             k: "solhub:auth",
             v: "sessionStorage。会话令牌，在浏览器拦截第三方 Cookie 时（如 iOS Safari）改用请求头携带，关掉标签页即失效。",
           },
@@ -405,7 +433,7 @@ const copy = en
         ],
         footnote: adsEnabled
           ? "除本站自己的 Cookie 外，Google AdSense 可能写入广告 Cookie（见下一节）。没有其它第三方像素或统计脚本。"
-          : "没有广告标识符，没有跨站像素。第三方请求只有字体样式表，以及发往本站自有接口域名的接口调用。",
+          : "没有广告标识符，没有跨站像素。第三方请求只有字体样式表、发往本站自有接口域名的接口调用，以及付款面板里的支付宝二维码图片（mobilecodec.alipay.com）。",
       },
       ads: {
         title: "广告",
@@ -445,6 +473,7 @@ const copy = en
           "你发起的活动审核通过后公开：标题、正文、主办方 @用户名与联系邮箱。",
           "活动报名信息不公开：只有该活动的主办方和管理员能看到你提交的内容。",
           "赞助位投放期间卡片公开：产品名、图标、介绍与投放者的 @用户名。",
+          "AI 分析结果不公开：只有你自己能看到，除非你把它提交成产品。",
         ],
         footnote: `想换用户名？在「我」页面就能改；旧的个人主页链接依然有效。`,
       },
@@ -456,8 +485,9 @@ const copy = en
             : "不投放广告、不做用户画像、不出售或共享数据给第三方营销。",
           "不加载第三方统计与跟踪脚本——没有 Google Analytics、没有埋点、没有归因 SDK。",
           "活动报名信息不会被用于推荐、广告或任何二次分发——它只属于那一场活动的主办方。",
-          "所有在线工具（二维码、JSON-LD、robots.txt、UTM、Markdown 等）全部在浏览器本地计算，输入不会上传。",
-          "站点本身不处理支付：积分充值通过支付宝完成，我们不接收也不存储银行卡号、支付账号或账单地址，只收到「某笔订单已支付、应入账多少积分」这一结果。",
+          "其余在线工具（二维码、JSON-LD、robots.txt、UTM、Markdown 等）全部在浏览器本地计算，输入不会上传；唯一会把内容发到服务端的是「AI 站点速读」，而且只发送你所填网址的公开网页文字，不附带账号资料。",
+          "AI 生成的内容不会自动上架：它只填你留空的字段，发布与否由你确认。",
+          "站点本身不处理支付：积分充值由支付宝直接收款（通过一人付接入），钱直接进入站长的支付宝账户。我们不接收也不存储银行卡号、支付账号或账单地址，只记录订单号、金额与应入账的积分；支付宝侧发生退款时，会扣回对应积分。",
         ],
       },
       rights: {
@@ -468,12 +498,13 @@ const copy = en
           "活动报名：活动结束前可以自己取消，取消后会立刻从主办方的名单里移除。",
           `注销账号：发邮件到 ${contactLink}，标题写「注销账号」，我们会在 7 天内删除账号、资料、提交内容、活动报名、钱包与积分（法律要求保留的除外）。`,
           "导出：可以发邮件索取你的账号数据副本。",
+          "AI 分析缓存：结果按网址保存 7 天；想提前清掉，发邮件说明网址即可。",
         ],
       },
       security: {
         title: "安全措施",
         body:
-          "密码 PBKDF2 哈希，会话 Cookie HttpOnly + Secure，管理后台需要账号白名单 + 口令双重校验，写操作有频率限制；报名活动额外要求邮箱已验证。但没有绝对安全的系统——请不要在公开的产品描述或资料里发布敏感信息。",
+          "密码 PBKDF2 哈希，会话 Cookie HttpOnly + Secure，管理后台需要账号白名单 + 口令双重校验，写操作有频率限制；报名活动额外要求邮箱已验证。支付宝与模型的密钥只存在服务端变量里，不在页面代码里，也不进仓库。但没有绝对安全的系统——请不要在公开的产品描述或资料里发布敏感信息。",
       },
       minors: {
         title: "未成年人",
