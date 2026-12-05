@@ -330,7 +330,9 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
 
       {/* 筛选与排序工具条 */}
       <div className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center gap-1.5">
+        {/* 分类：手机上 15 个分类如果按行换行会吃掉大半个首屏（把列表推到第二屏），
+            小屏改成单行横滑，滑到边缘能看出还有内容；≥sm 才回到换行铺开。 */}
+        <div className="chips-scroll -mx-4 flex flex-nowrap items-center gap-1.5 overflow-x-auto px-4 pb-0.5 [&>*]:shrink-0 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
           {/* 分类：glisse 原生玻璃按钮，选中态用品牌橙填充 */}
           <Button
             size="sm"

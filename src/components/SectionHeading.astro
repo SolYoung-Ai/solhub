@@ -10,8 +10,8 @@ interface Props {
 const { eyebrow, title, description, actionHref, actionLabel } = Astro.props;
 ---
 
-<div class="mb-6 flex flex-wrap items-end justify-between gap-4">
-  <div class="max-w-2xl">
+<div class="mb-4 flex flex-wrap items-start justify-between gap-3 sm:mb-6 sm:items-end sm:gap-4">
+  <div class="min-w-0 max-w-2xl">
     {
       eyebrow && (
         <p class="mb-1 font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">
@@ -19,12 +19,14 @@ const { eyebrow, title, description, actionHref, actionLabel } = Astro.props;
         </p>
       )
     }
-    <h2 class="font-display text-2xl font-bold tracking-tight text-foreground sm:text-[28px]">
+    <h2 class="font-display text-[22px] font-bold tracking-tight text-foreground sm:text-[28px]">
       {title}
     </h2>
     {
       description && (
-        <p class="mt-2 text-sm leading-6 text-muted-foreground">{description}</p>
+        <p class="mt-1.5 line-clamp-2 text-[13px] leading-6 text-muted-foreground sm:mt-2 sm:text-sm">
+          {description}
+        </p>
       )
     }
   </div>
@@ -32,7 +34,7 @@ const { eyebrow, title, description, actionHref, actionLabel } = Astro.props;
     actionHref && actionLabel && (
       <a
         href={actionHref}
-        class="btn btn-outline !h-8 text-[13px]"
+        class="btn btn-outline shrink-0 !h-8 whitespace-nowrap text-[13px]"
       >
         {actionLabel}
         <span aria-hidden="true">→</span>
