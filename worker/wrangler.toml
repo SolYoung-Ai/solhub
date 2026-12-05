@@ -19,6 +19,12 @@ workers_dev = true
 # 管理后台白名单（逗号分隔的登录名；邮箱账号即邮箱地址）
 [vars]
 ADMIN_EMAILS = "solyoungwork@gmail.com"
+# 支付宝充值（一人付 / OPCPay）。密钥走 secret：wrangler secret put OPCPAY_KEY
+OPCPAY_BASE = "https://ai6666.com/opcpay/api/pay/v1"
+SITE_ORIGIN = "https://solhub.work"
+# 档位 → 支付宝套餐编号（套餐配好后填 JSON，例如 {"1000":"sku_xxx"}）。
+# 留空时由顾客在支付宝页面自选套餐。
+# OPCPAY_SKUS = ""
 
 # 定时任务：每 30 分钟抓一轮热点 + 每日推荐配额内挑社区产品。
 # 2026-12-01 起后端全量在 Worker，热点抓取与备份都跑在这里。

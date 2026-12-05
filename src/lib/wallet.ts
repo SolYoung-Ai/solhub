@@ -128,3 +128,66 @@ export async function redeemCode(raw: string): Promise<RedeemResult> {
     return { ok: false, error: "网络错误，请稍后重试" };
   }
 }
+
+/* ---------------- 支付宝充值（一人付 / OPCPay） ---------------- */
+
+export type PayOrderResult = { ok: true; url: string; qr: string } | { ok: false; error: string };
+
+/**
+ * 创建一笔充值，返回支付宝购买入口。
+ * points 只用于选套餐；实际入账多少由后端按支付宝侧发放量结算，改这个数字没用。
+ */
+export async function createRechargeOrder(points: number): Promise<PayOrderResult> {
+  try {
+    const res = await request(
+      `${base()}/pay/order`,
+      {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ points }),
+      },
+      { retries: 0 },
+    );
+    const data = (await res.json().catch(() => ({}))) as {
+      ok?: boolean;
+      url?: string;
+      qr?: string;
+      error?: string;
+    };
+    if (!res.ok || !data.ok || !data.url) return { ok: false, error: data.error || `创建支付入口失败（${res.status}）` };
+    return { ok: true, url: data.url, qr: data.qr || "" };
+  } catch {
+    return { ok: false, error: "网络错误，请稍后重试" };
+  }
+}
+
+export type PaySyncResult =
+  | { ok: true; added: number; balance: number; capability: string }
+  | { ok: false; error: string };
+
+/**
+ * 对账：把支付宝侧已付款、但还没进钱包的额度补进来。
+ * 后端按「累计发放量 − 已结算水位」补差额，重复调用不会重复加。
+ */
+export async function syncRecharge(): Promise<PaySyncResult> {
+  try {
+    const res = await request(`${base()}/pay/sync`, { method: "POST" }, { retries: 0 });
+    const data = (await res.json().catch(() => ({}))) as {
+      ok?: boolean;
+      added?: number;
+      balance?: number;
+      capability?: string;
+      error?: string;
+    };
+    if (!res.ok || !data.ok) return { ok: false, error: data.error || `对账失败（${res.status}）` };
+    return {
+      ok: true,
+      added: Number(data.added) || 0,
+      balance: Number(data.balance) || 0,
+      capability: String(data.capability || ""),
+    };
+  } catch {
+    return { ok: false, error: "网络错误，请稍后重试" };
+  }
+}
+

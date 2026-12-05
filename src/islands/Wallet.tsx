@@ -13,9 +13,17 @@ import {
   Wallet as WalletIcon,
 } from "lucide-react";
 import { fetchMe, type AuthUser } from "@/lib/auth";
-import { cachedWallet, fetchWallet, redeemCode, type WalletData, type WalletLedgerItem } from "@/lib/wallet";
+import {
+  cachedWallet,
+  createRechargeOrder,
+  fetchWallet,
+  redeemCode,
+  syncRecharge,
+  type WalletData,
+  type WalletLedgerItem,
+} from "@/lib/wallet";
 import { copyText } from "@/lib/utils";
-import { BEST_TIER_POINTS, RECHARGE_SHOP, RECHARGE_TIERS, rechargeUrl } from "@/lib/recharge";
+import { BEST_TIER_POINTS, RECHARGE_ENABLED, RECHARGE_TIERS } from "@/lib/recharge";
 import GoldBadge from "@/components/GoldBadge";
 import BlueBadge from "@/components/BlueBadge";
 import { p } from "@/lib/paths";
@@ -72,6 +80,9 @@ export default function Wallet({ locale = "zh" }: Props) {
   const [redeemInput, setRedeemInput] = useState("");
   const [redeemBusy, setRedeemBusy] = useState(false);
   const [redeemMsg, setRedeemMsg] = useState<{ tone: "ok" | "warn"; text: string } | null>(null);
+  /* 充值：正在下单的档位（0 = 空闲）+ 提示 */
+  const [payBusy, setPayBusy] = useState(0);
+  const [payMsg, setPayMsg] = useState<{ tone: "ok" | "warn"; text: string } | null>(null);
 
   const load = useCallback(async () => {
     const me = await fetchMe().catch(() => null);
@@ -88,6 +99,38 @@ export default function Wallet({ locale = "zh" }: Props) {
   useEffect(() => {
     void load();
   }, [load]);
+
+  /* 从支付宝回来（或每次进钱包）对一次账：把已付款但还没入账的额度补进来。
+     后端按「支付宝累计发放量 − 已结算水位」补差额，重复跑也不会重复加。 */
+  useEffect(() => {
+    if (state !== "ready") return;
+    let alive = true;
+    void syncRecharge().then((res) => {
+      if (!alive || !res.ok || res.added <= 0) return;
+      setRedeemMsg({
+        tone: "ok",
+        text: en ? `Alipay top-up credited: +${fmt(res.added)} points` : `支付宝充值到账，+${fmt(res.added)} 积分`,
+      });
+      void load();
+    });
+    return () => {
+      alive = false;
+    };
+  }, [state, en, load]);
+
+  /* 点档位：拿支付宝购买入口后整页跳转，付完回到本页自动对账入账 */
+  const startPay = async (points: number) => {
+    if (payBusy) return;
+    setPayBusy(points);
+    setPayMsg(null);
+    const res = await createRechargeOrder(points);
+    if (!res.ok) {
+      setPayBusy(0);
+      setPayMsg({ tone: "warn", text: res.error });
+      return;
+    }
+    window.location.href = res.url;
+  };
 
   const copy = async (what: "code" | "link") => {
     const text = what === "code" ? data?.code || "" : data?.link || "";
@@ -232,7 +275,7 @@ export default function Wallet({ locale = "zh" }: Props) {
         </div>
       </div>
 
-      {/* ---------------- 充值积分（左栏，先买后兑） ---------------- */}
+      {/* ---------------- 充值积分（左栏，支付宝付款自动到账） ---------------- */}
       <section className="mt-4 overflow-hidden rounded-[20px] border border-border bg-card">
         <div className="flex items-center justify-between gap-2 border-b border-border px-5 py-3.5">
           <div className="flex items-center gap-2">
@@ -240,27 +283,24 @@ export default function Wallet({ locale = "zh" }: Props) {
             <h2 className="font-display text-[15px] font-bold text-foreground">{en ? "Top up points" : "充值积分"}</h2>
           </div>
           <span className="shrink-0 text-[11px] text-muted-foreground">
-            {en ? "Code delivered instantly" : "付款即发兑换码"}
+            {en ? "Alipay · auto credit" : "支付宝付款 · 自动到账"}
           </span>
         </div>
         <div className="px-5 py-4">
           <div className="grid gap-2 sm:grid-cols-3">
             {RECHARGE_TIERS.map((t) => {
-              const href = rechargeUrl(t.points);
+              const busy = payBusy === t.points;
+              const disabled = !RECHARGE_ENABLED || payBusy > 0;
               return (
-                <a
+                <button
                   key={t.points}
-                  href={href || undefined}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-disabled={!href}
-                  onClick={(e) => {
-                    if (!href) e.preventDefault();
-                  }}
-                  className={`relative flex flex-col items-start rounded-[12px] border px-3.5 py-3 transition-colors ${
-                    href
-                      ? "border-border bg-secondary/40 hover:border-accent/50 hover:bg-accent/5"
-                      : "cursor-not-allowed border-border bg-secondary/20 opacity-60"
+                  type="button"
+                  onClick={() => void startPay(t.points)}
+                  disabled={disabled}
+                  className={`relative flex flex-col items-start rounded-[12px] border px-3.5 py-3 text-left transition-colors ${
+                    disabled
+                      ? "cursor-not-allowed border-border bg-secondary/20 opacity-60"
+                      : "border-border bg-secondary/40 hover:border-accent/50 hover:bg-accent/5"
                   }`}
                 >
                   {t.points === BEST_TIER_POINTS && (
@@ -272,19 +312,22 @@ export default function Wallet({ locale = "zh" }: Props) {
                     {fmt(t.points)}
                   </span>
                   <span className="mt-0.5 text-[11px] text-muted-foreground">{en ? "points" : "积分"}</span>
-                  <span className="mt-1.5 text-[13px] font-semibold text-accent">¥{t.price}</span>
-                </a>
+                  <span className="mt-1.5 flex items-center gap-1.5 text-[13px] font-semibold text-accent">
+                    {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : null}
+                    ¥{t.price}
+                  </span>
+                </button>
               );
             })}
           </div>
           <p className="mt-2.5 text-[11.5px] leading-5 text-muted-foreground">
             {en
-              ? "Pay on the store page and a redeem code is issued right away — paste it below to credit your wallet. Points never expire and can't be withdrawn."
-              : "在店铺页付款后立刻发放兑换码，回到下面「兑换码」填进去即可到账。积分不会过期，也不可提现或退款。"}
+              ? "Pick a tier, pay with Alipay, then come back — points are credited automatically. Points never expire and can't be withdrawn or refunded."
+              : "选档位跳转支付宝付款，回到本页积分自动到账。积分不会过期，也不可提现或退款。"}
           </p>
-          {!RECHARGE_SHOP && (
-            <p className="mt-1.5 text-[11.5px] leading-5 text-muted-foreground/80">
-              {en ? "Top-up is being set up — existing codes still work." : "购买通道正在开通中，暂时先用已有兑换码。"}
+          {payMsg && (
+            <p className={`mt-1.5 text-[11.5px] leading-5 ${payMsg.tone === "ok" ? "text-success" : "text-destructive"}`}>
+              {payMsg.text}
             </p>
           )}
         </div>
