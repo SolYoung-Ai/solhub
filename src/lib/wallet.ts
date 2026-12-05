@@ -131,6 +131,38 @@ export async function redeemCode(raw: string): Promise<RedeemResult> {
 
 /* ---------------- 支付宝充值（一人付 / OPCPay） ---------------- */
 
+export interface PayPlan {
+  sku: string;
+  points: number;
+  price: number;
+  name?: string;
+}
+
+export type PayPlansResult = { ok: true; plans: PayPlan[]; capability: string } | { ok: false; error: string };
+
+/**
+ * 读支付宝侧已经配好的套餐。
+ * 价格与数量都以 /product 为准：前端不写死价格，改了套餐页面自动跟着变。
+ */
+export async function fetchPayPlans(): Promise<PayPlansResult> {
+  try {
+    const res = await request(`${base()}/pay/plans`, { cache: "no-store" }, { retries: 1 });
+    const data = (await res.json().catch(() => ({}))) as {
+      ok?: boolean;
+      plans?: PayPlan[];
+      capability?: string;
+      error?: string;
+    };
+    if (!res.ok || !data.ok) return { ok: false, error: data.error || "套餐读取失败" };
+    const plans = Array.isArray(data.plans)
+      ? data.plans.filter((x) => x && x.sku && Number(x.points) > 0)
+      : [];
+    return { ok: true, plans, capability: String(data.capability || "") };
+  } catch {
+    return { ok: false, error: "网络错误，请稍后重试" };
+  }
+}
+
 export type PayOrderResult = { ok: true; url: string; qr: string } | { ok: false; error: string };
 
 /**

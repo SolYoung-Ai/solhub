@@ -1,28 +1,20 @@
 /**
- * 积分充值档位。
+ * 充值档位不再由前端写死。
  *
- * 收款走支付宝（一人付 / OPCPay）：
- *   点档位 → 后端 /pay/order 拿到支付宝购买入口 → 付款
- *   → 回到钱包页自动 /pay/sync 对账入账。
+ * 价格、数量、SKU 全部来自支付宝侧（一人付 `/product`），由
+ * `src/lib/wallet.ts` 的 `fetchPayPlans()` 读取。这样在支付宝里改了套餐，
+ * 页面自动跟着变，不会出现「页面显示 10 元、实际扣 12 元」。
  *
- * SolHub 不接触任何银行卡号或支付凭证；加多少积分只认支付宝侧返回的
- * 累计发放量，前端传的 points 仅用于选套餐。
+ * 这里只保留与价格无关的展示辅助：算单价、挑出「最划算」。
  */
-export interface RechargeTier {
-  points: number;
-  price: number;
-  /** 每 1000 积分的单价，用于前端标「最划算」 */
-  perK: number;
+
+/** 每 1000 积分的单价 */
+export function perK(plan: { points: number; price: number }): number {
+  return plan.points > 0 ? (plan.price / plan.points) * 1000 : Number.POSITIVE_INFINITY;
 }
 
-export const RECHARGE_TIERS: RechargeTier[] = [
-  { points: 1000, price: 10, perK: 10 },
-  { points: 3000, price: 25, perK: 8.33 },
-  { points: 5000, price: 40, perK: 8 },
-];
-
-/** 按钮是否可点。真正可用性由后端 /pay/order 判断（未配密钥返回 503）。 */
-export const RECHARGE_ENABLED = true;
-
-/** 单价最低的档位，用于「最划算」标签。 */
-export const BEST_TIER_POINTS = RECHARGE_TIERS.reduce((a, b) => (b.perK < a.perK ? b : a)).points;
+/** 单价最低的档位 points 值，用于「最划算」角标；没有套餐返回 0 */
+export function bestPoints(plans: { points: number; price: number }[]): number {
+  if (!plans.length) return 0;
+  return plans.reduce((a, b) => (perK(b) < perK(a) ? b : a)).points;
+}

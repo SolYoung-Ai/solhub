@@ -16,14 +16,16 @@ import { fetchMe, type AuthUser } from "@/lib/auth";
 import {
   cachedWallet,
   createRechargeOrder,
+  fetchPayPlans,
   fetchWallet,
   redeemCode,
   syncRecharge,
+  type PayPlan,
   type WalletData,
   type WalletLedgerItem,
 } from "@/lib/wallet";
 import { copyText } from "@/lib/utils";
-import { BEST_TIER_POINTS, RECHARGE_ENABLED, RECHARGE_TIERS } from "@/lib/recharge";
+import { bestPoints } from "@/lib/recharge";
 import GoldBadge from "@/components/GoldBadge";
 import BlueBadge from "@/components/BlueBadge";
 import { p } from "@/lib/paths";
@@ -83,11 +85,14 @@ export default function Wallet({ locale = "zh" }: Props) {
   /* 充值：正在下单的档位（0 = 空闲）+ 提示 */
   const [payBusy, setPayBusy] = useState(0);
   const [payMsg, setPayMsg] = useState<{ tone: "ok" | "warn"; text: string } | null>(null);
+  /* 套餐来自支付宝侧（/product），前端不自己定价 */
+  const [plans, setPlans] = useState<PayPlan[]>([]);
 
   const load = useCallback(async () => {
     const me = await fetchMe().catch(() => null);
     setUser(me);
-    const res = await fetchWallet();
+    const [res, planRes] = await Promise.all([fetchWallet(), fetchPayPlans().catch(() => null)]);
+    if (planRes && planRes.ok) setPlans(planRes.plans);
     if (res.ok) {
       setData(res.data);
       setState("ready");
@@ -287,48 +292,59 @@ export default function Wallet({ locale = "zh" }: Props) {
           </span>
         </div>
         <div className="px-5 py-4">
-          <div className="grid gap-2 sm:grid-cols-3">
-            {RECHARGE_TIERS.map((t) => {
-              const busy = payBusy === t.points;
-              const disabled = !RECHARGE_ENABLED || payBusy > 0;
-              return (
-                <button
-                  key={t.points}
-                  type="button"
-                  onClick={() => void startPay(t.points)}
-                  disabled={disabled}
-                  className={`relative flex flex-col items-start rounded-[12px] border px-3.5 py-3 text-left transition-colors ${
-                    disabled
-                      ? "cursor-not-allowed border-border bg-secondary/20 opacity-60"
-                      : "border-border bg-secondary/40 hover:border-accent/50 hover:bg-accent/5"
-                  }`}
-                >
-                  {t.points === BEST_TIER_POINTS && (
-                    <span className="absolute right-2 top-2 rounded-full bg-accent/12 px-1.5 py-0.5 text-[10px] font-semibold text-accent">
-                      {en ? "Best value" : "最划算"}
-                    </span>
-                  )}
-                  <span className="font-display text-[17px] font-extrabold leading-none text-foreground">
-                    {fmt(t.points)}
-                  </span>
-                  <span className="mt-0.5 text-[11px] text-muted-foreground">{en ? "points" : "积分"}</span>
-                  <span className="mt-1.5 flex items-center gap-1.5 text-[13px] font-semibold text-accent">
-                    {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : null}
-                    ¥{t.price}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-          <p className="mt-2.5 text-[11.5px] leading-5 text-muted-foreground">
-            {en
-              ? "Pick a tier, pay with Alipay, then come back — points are credited automatically. Points never expire and can't be withdrawn or refunded."
-              : "选档位跳转支付宝付款，回到本页积分自动到账。积分不会过期，也不可提现或退款。"}
-          </p>
-          {payMsg && (
-            <p className={`mt-1.5 text-[11.5px] leading-5 ${payMsg.tone === "ok" ? "text-success" : "text-destructive"}`}>
-              {payMsg.text}
+          {plans.length === 0 ? (
+            <p className="text-[11.5px] leading-5 text-muted-foreground">
+              {en
+                ? "Top-up isn't live yet — existing redeem codes below still work."
+                : "充值通道正在开通中，暂时先用下面的兑换码。"}
             </p>
+          ) : (
+            <>
+              <div className="grid gap-2 sm:grid-cols-3">
+                {plans.map((t) => {
+                  const busy = payBusy === t.points;
+                  const disabled = payBusy > 0;
+                  const isBest = t.points === bestPoints(plans);
+                  return (
+                    <button
+                      key={t.sku}
+                      type="button"
+                      onClick={() => void startPay(t.points)}
+                      disabled={disabled}
+                      className={`relative flex flex-col items-start rounded-[12px] border px-3.5 py-3 text-left transition-colors ${
+                        disabled
+                          ? "cursor-not-allowed border-border bg-secondary/20 opacity-60"
+                          : "border-border bg-secondary/40 hover:border-accent/50 hover:bg-accent/5"
+                      }`}
+                    >
+                      {isBest && plans.length > 1 && (
+                        <span className="absolute right-2 top-2 rounded-full bg-accent/12 px-1.5 py-0.5 text-[10px] font-semibold text-accent">
+                          {en ? "Best value" : "最划算"}
+                        </span>
+                      )}
+                      <span className="font-display text-[17px] font-extrabold leading-none text-foreground">
+                        {fmt(t.points)}
+                      </span>
+                      <span className="mt-0.5 text-[11px] text-muted-foreground">{en ? "points" : "积分"}</span>
+                      <span className="mt-1.5 flex items-center gap-1.5 text-[13px] font-semibold text-accent">
+                        {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : null}
+                        ¥{t.price}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="mt-2.5 text-[11.5px] leading-5 text-muted-foreground">
+                {en
+                  ? "Pick a tier, pay with Alipay, then come back — points are credited automatically. Points never expire and can't be withdrawn or refunded."
+                  : "选档位跳转支付宝付款，回到本页积分自动到账。积分不会过期，也不可提现或退款。"}
+              </p>
+              {payMsg && (
+                <p className={`mt-1.5 text-[11.5px] leading-5 ${payMsg.tone === "ok" ? "text-success" : "text-destructive"}`}>
+                  {payMsg.text}
+                </p>
+              )}
+            </>
           )}
         </div>
       </section>
