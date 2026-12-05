@@ -3,6 +3,7 @@ import {
   BadgeCheck,
   Ban,
   Copy,
+  Download,
   KeyRound,
   Loader2,
   Lock,
@@ -117,6 +118,23 @@ export default function AdminConsole({ locale = "zh" }: { locale?: "zh" | "en" }
     setFreshCodes(res.data.codes || []);
     flash(`已生成 ${(res.data.codes || []).length} 张 ${redeemPoints} 积分兑换码`);
     void loadRedeem();
+  };
+
+  /** 导出兑换码为 CSV（带 BOM，Excel 直接打开不乱码） */
+  const downloadCsv = (rows: AdminRedeemCode[], filename: string) => {
+    if (rows.length === 0) return;
+    const header = "code,points,createdAt,used,usedBy,usedAt\n";
+    const body = rows
+      .map((c) => `${c.code},${c.points},${c.createdAt},${c.used ? 1 : 0},${c.usedBy || ""},${c.usedAt || ""}`)
+      .join("\n");
+    const blob = new Blob(["\ufeff" + header + body], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+    flash(`已导出 ${rows.length} 张兑换码`);
   };
 
   const loadStats = useCallback(async () => {
@@ -489,9 +507,9 @@ export default function AdminConsole({ locale = "zh" }: { locale?: "zh" | "en" }
               <input
                 type="number"
                 min={1}
-                max={20}
+                max={100}
                 value={redeemCount}
-                onChange={(e) => setRedeemCount(Math.min(20, Math.max(1, Number(e.target.value) || 1)))}
+                onChange={(e) => setRedeemCount(Math.min(100, Math.max(1, Number(e.target.value) || 1)))}
                 className="w-16 rounded-[8px] border border-border bg-secondary/40 px-2 py-1.5 text-center text-[12.5px] outline-none focus:border-accent"
               />
               <button type="button" onClick={() => void createRedeem()} disabled={redeemBusy} className="btn btn-accent !h-8 gap-1.5 px-4 text-xs">
@@ -504,13 +522,24 @@ export default function AdminConsole({ locale = "zh" }: { locale?: "zh" | "en" }
               <div className="mt-4 rounded-[10px] border border-success/30 bg-success/5 p-3">
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-[12px] font-semibold text-success">刚生成的 {freshCodes.length} 张（{freshCodes[0].points} 积分 / 张）</p>
-                  <button
-                    type="button"
-                    onClick={() => void copyText(freshCodes.map((c) => c.code).join("\n")).then((ok) => ok && flash("已复制全部兑换码"))}
-                    className="btn btn-outline !h-7 gap-1 px-2.5 text-[11px]"
-                  >
-                    <Copy className="h-3 w-3" /> 复制全部
-                  </button>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => void copyText(freshCodes.map((c) => c.code).join("\n")).then((ok) => ok && flash("已复制全部兑换码"))}
+                      className="btn btn-outline !h-7 gap-1 px-2.5 text-[11px]"
+                    >
+                      <Copy className="h-3 w-3" /> 复制全部
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        downloadCsv(freshCodes, `solhub-redeem-${freshCodes[0].points}-${new Date().toISOString().slice(0, 10)}.csv`)
+                      }
+                      className="btn btn-outline !h-7 gap-1 px-2.5 text-[11px]"
+                    >
+                      <Download className="h-3 w-3" /> CSV
+                    </button>
+                  </div>
                 </div>
                 <ul className="mt-2 grid gap-1.5 sm:grid-cols-2">
                   {freshCodes.map((c) => (
@@ -534,9 +563,18 @@ export default function AdminConsole({ locale = "zh" }: { locale?: "zh" | "en" }
           <div className="mt-4">
             <div className="flex items-center justify-between">
               <p className="text-[13px] font-semibold text-foreground">最近生成</p>
-              <button type="button" onClick={() => void loadRedeem()} className="text-[11.5px] text-accent hover:underline">
-                刷新
-              </button>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => downloadCsv(redeemCodes.filter((c) => !c.used), `solhub-redeem-unused-${new Date().toISOString().slice(0, 10)}.csv`)}
+                  className="text-[11.5px] text-accent hover:underline"
+                >
+                  导出未使用 CSV
+                </button>
+                <button type="button" onClick={() => void loadRedeem()} className="text-[11.5px] text-accent hover:underline">
+                  刷新
+                </button>
+              </div>
             </div>
             {redeemCodes.length === 0 ? (
               <p className="py-10 text-center text-[12.5px] text-muted-foreground">还没有生成过兑换码</p>
