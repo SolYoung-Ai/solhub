@@ -65,8 +65,10 @@ export default function PlatformPicker({
     <div className="fixed inset-0 z-50 animate-fade-in" role="dialog" aria-modal="true" aria-label={en ? "Pick your platforms" : "选择投放平台"}>
       <div className="absolute inset-0 glass-scrim" onClick={onClose} aria-hidden="true" />
       <div className="absolute inset-0 overflow-y-auto overscroll-contain">
-        <div className="flex min-h-full items-center justify-center px-4 py-6">
-          <div className="animate-dialog-in glass-sheet relative w-full max-w-lg rounded-[24px] p-5 sm:p-6">
+        {/* 内边距 12px 与弹窗的 max-h 24px 必须对得上：两者相加正好等于视口高，
+            否则在矮窗口（横屏手机 / 键盘弹起）里顶部会被裁掉一截。 */}
+        <div className="flex min-h-full items-center justify-center p-3">
+          <div className="animate-dialog-in glass-sheet relative max-h-[calc(100dvh-1.5rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-[24px] p-5 sm:p-6">
             <button
               type="button"
               onClick={onClose}

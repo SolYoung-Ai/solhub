@@ -1106,7 +1106,9 @@ html.viewport-mobile .app-tabbar {
   }
 }
 .animate-rise {
-  animation: rise 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  /* 同样不要 fill：终态 transform:none 填满后会变成 identity matrix，
+     卡片里任何 fixed 下拉 / 浮层都会改成按卡片定位。 */
+  animation: rise 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 @keyframes fade-in {
   from {
@@ -1130,7 +1132,7 @@ html.viewport-mobile .app-tabbar {
   }
 }
 .animate-dialog-in {
-  animation: dialog-in 0.16s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: dialog-in 0.16s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* 整页入场：静态站每次跳页都是整页刷新，加一层 8px 上浮 + 淡入，
@@ -1147,8 +1149,13 @@ html.viewport-mobile .app-tabbar {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  /* 不能写 fill-mode: both。动画结束后终态 transform:none 会被算成
+     matrix(1,0,0,1,0,0) —— 不是 none，于是 main 成了 fixed 后代的
+     包含块：弹窗（选平台、登录、钱包）会按 main 而不是视口定位，
+     滚到页面中段时弹窗跑到半屏外、遮罩只盖住内容列。
+     终态就是元素的自然状态，本来也不需要 fill。 */
   .app-content > main {
-    animation: page-in 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: page-in 0.32s cubic-bezier(0.16, 1, 0.3, 1);
   }
 }
 
