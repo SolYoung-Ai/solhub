@@ -76,8 +76,8 @@ const copy = en
             pub: true,
           },
           {
-            k: "Product submission",
-            v: "Product name, website URL, tagline, description, tags, category, developer name, icon URL.",
+            k: "Product submission and icon",
+            v: "Product name, website URL, tagline, description, tags, category, developer name, icon URL. An icon uploaded on the submit page is compressed in your browser, stored in our KV storage and served from a static image URL; that URL is public with the product, and replaced icons are no longer referenced.",
             pub: true,
           },
           {
@@ -218,7 +218,7 @@ const copy = en
           "Your profile: display name, avatar, bio, location, website, follower count.",
           "The contact line you fill in yourself (nothing shows up if you leave it empty).",
           "Your follow relationships (who you follow, who follows you).",
-          "Products you submitted or claimed, with their public fields and the Verified mark.",
+          "Products you submitted or claimed, with their public fields, icon and Verified mark (uploaded icons live in KV, served as /icon/<id>).",
           "Product updates you post from “My products” are public: the text (up to 200 characters), the product it belongs to, your public name and the publish time. They are stored in our KV store and you can delete your own updates at any time.",
           "Account identifier: your public ID is a username (handle) like @solyoung, shown in your profile URL and submission records. Your email is never used as a public identifier.",
           "Your sign-up email is private by default. It only shows up on your own profile page if you switch on “show my email on my profile”.",
@@ -320,8 +320,8 @@ const copy = en
             pub: true,
           },
           {
-            k: "产品提交",
-            v: "产品名称、官网地址、一句话介绍、详细描述、标签、分类、开发者名、图标地址。",
+            k: "产品提交与图标",
+            v: "产品名称、官网地址、一句话介绍、详细描述、标签、分类、开发者名、图标地址。在提交页上传的图标会先在浏览器里压缩，再存到我们的存储（KV）并生成一个静态图片地址；这个地址随产品公开，换图后旧图不再被引用。",
             pub: true,
           },
           {
@@ -467,7 +467,7 @@ const copy = en
           "个人资料：显示名、头像、简介、所在地、个人网站、粉丝数。",
           "你自己填写的联系方式（不填就没有）。",
           "你的关注关系（关注了谁、谁关注你）。",
-          "你提交或认领的产品，以及它们的公开字段与 Verified 标记。",
+          "你提交或认领的产品，以及它们的公开字段、图标与 Verified 标记（上传的图标存在 KV，公开地址形如 /icon/<id>）。",
           "你在「我的产品」里发布的产品更新是公开的：正文（最多 200 字）、所属产品、你的公开名称与发布时间。它们存在我们的 KV 存储里，你可以随时删除自己发的更新。",
           "账号标识：你的公开标识是一个用户名（handle），例如 @solyoung，会出现在个人主页地址与产品提交记录里。邮箱绝不会作为公开标识。",
           "注册邮箱默认不公开；只有你在「我」页面开启「公开邮箱」后，它才会出现在你自己的主页上。",
