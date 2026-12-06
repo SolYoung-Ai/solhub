@@ -304,7 +304,7 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
   const countsReady = hostedReady && communityReady;
   const kindTabs: { key: KindFilter; label: string; count: number; icon: typeof Globe }[] = [
     { key: "all", label: locale === "en" ? "All" : "全部", count: kindCounts.all, icon: LayoutGrid },
-    { key: "site", label: locale === "en" ? "Websites" : "网站", count: kindCounts.site, icon: Globe },
+    { key: "site", label: locale === "en" ? "Sites" : "网站", count: kindCounts.site, icon: Globe },
     { key: "tool", label: locale === "en" ? "Tools" : "工具", count: kindCounts.tool, icon: AppWindow },
   ];
 
@@ -329,13 +329,13 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
       )}
 
       {/* 一级筛选：网站 / 工具。
-         不用 glisse 的分段控件：它把每段写死成 84px，而英文标签加计数
-         （「Websites 123」）比 84 还宽，选中时的白色胶囊会盖不住文字。
-          这里按内容自适应，窄屏还能横滑。 */}
+         不用 glisse 的分段控件：它把每段写死成 84px，英文标签加计数会顶到胶囊边。
+         这里按内容自适应；数字单独做成小 chip，和文字之间留出固定呼吸位，
+         选中态的白色胶囊始终完整包住内容。窄屏整条横滑，不挤压文字。 */}
       <div
         role="tablist"
         aria-label={locale === "en" ? "Content type" : "内容类型"}
-        className="mb-3 inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-border bg-secondary/45 p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="mb-3 flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-border bg-secondary/45 p-1 [scrollbar-width:none] sm:w-fit [&::-webkit-scrollbar]:hidden"
       >
         {kindTabs.map(({ key, label, count }) => {
           const active = kind === key;
@@ -347,7 +347,7 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
               aria-selected={active}
               onClick={() => setKind(key)}
               className={cx(
-                "inline-flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[13px] font-medium transition-colors",
+                "inline-flex h-8 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 text-[13px] font-medium transition-colors sm:px-3.5",
                 active
                   ? "bg-card text-foreground shadow-[0_1px_2px_rgb(0_0_0/0.1)]"
                   : "text-muted-foreground hover:text-foreground",
@@ -357,7 +357,14 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
               {/* 工具数还没拉到就不显示：All 与 Tools 都含工具，SSR 时会是
                   「All 123 / Tools 0」这种会跳变的假数字 */}
               {countsReady ? (
-                <span className="text-[11px] tabular-nums opacity-55">{count}</span>
+                <span
+                  className={cx(
+                    "rounded-full px-1.5 py-0.5 text-[11px] font-semibold tabular-nums",
+                    active ? "bg-foreground/[0.07] text-foreground/70" : "bg-foreground/[0.045] text-muted-foreground/80",
+                  )}
+                >
+                  {count}
+                </span>
               ) : null}
             </button>
           );
@@ -421,8 +428,26 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
       <div className="mt-6">
         {shown.length === 0 && (
           <div className="card p-10 text-center">
-            <p className="text-sm text-foreground/70">{locale === "en" ? "Nothing matches your criteria." : "没有符合条件的内容。"}</p>
-            <p className="mt-1 text-xs text-muted-foreground">{locale === "en" ? "Try adjusting the category, keywords or sort order." : "试试调整分类、关键词或排序方式。"}</p>
+            {kind === "tool" && kindCounts.tool === 0 ? (
+              <>
+                <p className="text-sm text-foreground/70">
+                  {locale === "en" ? "No hosted tools yet." : "暂时没有托管的工具。"}
+                </p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {locale === "en"
+                    ? "You can upload a self-contained HTML tool and it will appear here."
+                    : "上传一个自包含的 HTML 工具，就会出现在这里。"}
+                </p>
+                <a href={p("/submit/", locale)} className="btn btn-accent mt-4 !h-9 px-4 text-xs">
+                  {locale === "en" ? "Upload a tool" : "上传工具"}
+                </a>
+              </>
+            ) : (
+              <>
+                <p className="text-sm text-foreground/70">{locale === "en" ? "Nothing matches your criteria." : "没有符合条件的内容。"}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{locale === "en" ? "Try adjusting the category, keywords or sort order." : "试试调整分类、关键词或排序方式。"}</p>
+              </>
+            )}
           </div>
         )}
 
