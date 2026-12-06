@@ -4,11 +4,12 @@ import {
   Coins,
   ExternalLink,
   FileCode2,
+  ImagePlus,
   Loader2,
   Package,
-  ShieldAlert,
   UploadCloud,
   WandSparkles,
+  X,
 } from "lucide-react";
 import { productCategories } from "@/data/product-categories";
 import { siteConfig } from "@/data/site";
@@ -61,6 +62,34 @@ type Errors = Partial<Record<keyof FormState, string>> & { htmlFile?: string };
 
 const HOSTED_HTML_MAX = 1024 * 1024; /* 与后端 /hosted/submit 的上限一致 */
 
+/** 图标先在本机压到 256px 再上传：几 MB 的手机截图也能直接用。
+    压完超过 ~120KB 就退成 JPEG（照片类 PNG 会很肥）。 */
+async function shrinkImage(file: File, max = 256): Promise<string> {
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
+    const w = Math.max(1, Math.round(bitmap.width * scale));
+    const h = Math.max(1, Math.round(bitmap.height * scale));
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("no-canvas");
+    ctx.drawImage(bitmap, 0, 0, w, h);
+    bitmap.close?.();
+    const png = canvas.toDataURL("image/png");
+    return png.length > 120 * 1024 ? canvas.toDataURL("image/jpeg", 0.86) : png;
+  } catch {
+    /* 老浏览器 / 特殊格式：退回原图，后端仍会拦体积 */
+    return await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ""));
+      reader.onerror = () => reject(new Error("read-failed"));
+      reader.readAsDataURL(file);
+    });
+  }
+}
+
 interface SubmitResult {
   kind: SubmitKind;
   message: string;
@@ -102,6 +131,50 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
   /* AI 分析：只补空白字段，用户已经写过的内容一律不动 */
   const [aiBusy, setAiBusy] = useState(false);
   const [aiMsg, setAiMsg] = useState<{ tone: "ok" | "warn"; text: string } | null>(null);
+  /* 图标：本机读成 data URL 先出预览，提交时才上传换短链接 */
+  const [iconBusy, setIconBusy] = useState(false);
+  const [iconErr, setIconErr] = useState<string | null>(null);
+  const formRef = useRef<HTMLDivElement>(null);
+
+  const pickIcon = async (file: File | undefined) => {
+    if (!file) return;
+    setIconErr(null);
+    if (!/^image\//i.test(file.type)) {
+      setIconErr(en ? "Please choose an image file." : "请选择图片文件（PNG / JPG / WebP / GIF）。");
+      return;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      setIconErr(en ? "Image is larger than 8MB." : "图片超过 8MB，请换一张。");
+      return;
+    }
+    try {
+      set("iconUrl", await shrinkImage(file));
+    } catch {
+      setIconErr(en ? "Could not read that image." : "图片读取失败，请换一张。");
+    }
+  };
+
+  /** 提交前把本地图片换成 /icon/<id> 短链接；上传失败就原样退回 data URL，
+      由 /publish 自己转存（两条路都能出图，不会再有「传了没图」）。 */
+  const resolveIcon = async (): Promise<string> => {
+    const raw = form.iconUrl.trim();
+    if (!raw || !raw.startsWith("data:")) return raw;
+    setIconBusy(true);
+    try {
+      const res = await request(`${base()}/icon`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ dataUrl: raw }),
+      }, { retries: 0 });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.url) return String(data.url);
+    } catch {
+      /* 网络失败：交给后端兜底 */
+    } finally {
+      setIconBusy(false);
+    }
+    return raw;
+  };
 
   /** 把分析结果填进来。已有内容的字段跳过，避免覆盖用户手写的东西。 */
   const applyBrief = (brief: SiteBrief) => {
@@ -301,6 +374,7 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
     if (form.kind === "product" && me) {
       setStatus("submitting");
       try {
+        const iconUrl = await resolveIcon();
         const res = await request(`${base()}/publish`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -311,7 +385,7 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
             websiteUrl: form.websiteUrl.trim(),
             category: form.category,
             tags: form.tags.split(/[,，]/).map((t) => t.trim()).filter(Boolean),
-            iconUrl: form.iconUrl.trim() || undefined,
+            iconUrl: iconUrl || undefined,
             developerName: form.developerName.trim(),
           }),
         }, { retries: 0 });
@@ -381,6 +455,7 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
       }
       setStatus("submitting");
       try {
+        const iconUrl = await resolveIcon();
         const res = await request(`${base()}/hosted/submit`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -390,6 +465,7 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
             category: form.category,
             tags: form.tags.split(/[,，]/).map((t) => t.trim()).filter(Boolean),
             websiteUrl: form.websiteUrl.trim(),
+            icon: iconUrl || "",
             html: htmlContent,
           }),
         }, { retries: 0 });
@@ -434,390 +510,370 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
     });
   };
 
-  const modeNote = isHosted
-    ? en
-      ? "Log in, pick your .html file and submit — the tool goes live immediately and is listed under Products → Online tools. It runs in an isolated iframe that cannot access SolHub cookies or your account data. You can delete it anytime from My Account."
-      : "登录后选择 .html 文件提交，工具会立即上线，并出现在「产品」列表里。它在隔离沙箱 iframe 中运行，无法访问 SolHub 的 Cookie 与你的账号数据；随时可在「我」页面删除。"
-    : form.kind === "product" && me
-      ? en
-        ? "Logged-in product submissions are checked automatically (the link must open) and go live immediately. The yellow creator badge lights up once your email is verified and you have 10 works."
-        : "登录状态提交：官网链接可以正常打开即可通过自动检测，产品立即收录上线，无需人工审核；邮箱验证成功且名下满 10 个作品后，黄V自动点亮。"
-      : en
-        ? "Fill the form and click submit — your email client opens with all info pre-filled. Send it and we'll review within 24 hours."
-        : "填完表单点击提交，邮箱会自动打开并填好所有信息，发送即完成，我们会在 24 小时内核验。";
-
   return (
-    <div className="space-y-6">
-      {/* 登录引导（产品一键收录 / 托管上传都需要账号） */}
+    <div className="space-y-4">
+      {/* 未登录：一行提示，不占版面 */}
       {!me && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-accent/30 bg-accent/5 p-4">
-          <div className="text-[13px] leading-6">
-            <p className="font-bold text-foreground">
-              {isHosted
-                ? (en ? "Log in to upload a hosted tool" : "登录后即可上传托管工具")
-                : (en ? "Tip: log in to publish a product in one click" : "提示：登录后产品可以一键收录")}
-            </p>
-            <p className="mt-0.5 text-muted-foreground">
-              {isHosted
-                ? (en
-                  ? "Hosted tools are tied to your account so you can manage or delete them; without login you can't upload."
-                  : "托管工具会归属到你的账号名下，方便后续管理和删除；未登录无法上传。")
-                : (en
-                  ? "Logged-in product submissions skip the email step and are managed from My Account."
-                  : "登录后提交产品无需走邮件流程，直接收录到你的账号名下。")}
-            </p>
-          </div>
-          <a href={p("/login/?next=" + encodeURIComponent("/submit/?type=hosted"), locale)} className="btn btn-accent shrink-0 !h-9 px-4 text-xs">
-            {en ? "Log in / Sign up" : "登录 / 注册"}
-          </a>
-        </div>
-      )}
-
-      {/* 上架配额：前 N 个免费，超出按个收费 */}
-      {me && quota && (
-        <div className="flex flex-wrap items-start gap-2.5 rounded-[8px] border border-accent/25 bg-accent/5 p-4 text-[13px] leading-6">
-          <Coins className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
-          <div className="min-w-0 flex-1">
-            <p className="font-semibold text-foreground">
-              {en
-                ? `Listing quota: first ${quota.freeQuota} free, ${quota.price} points each after that`
-                : `上架额度：前 ${quota.freeQuota} 个免费，第 ${quota.freeQuota + 1} 个起每个 ${quota.price} 积分`}
-            </p>
-            <p className="mt-1 text-muted-foreground">
-              {en
-                ? `You have ${quota.owned} live ${quota.owned === 1 ? "product" : "products"}, ${quota.freeLeft} free slot${quota.freeLeft === 1 ? "" : "s"} left, balance ${quota.balance} points. Deleting a product frees a slot.`
-                : `当前在架 ${quota.owned} 个，还剩 ${quota.freeLeft} 个免费名额，钱包余额 ${quota.balance} 积分。删除产品会释放名额。`}
-            </p>
-            <p className="mt-1 text-muted-foreground">
-              {quota.verified
-                ? (en ? "Yellow creator badge: on." : "黄V认证：已点亮。")
-                : (en
-                  ? `Yellow badge: email ${quota.emailVerified ? "verified" : "not verified"}, ${quota.works ?? 0}/${quota.badgeWorks ?? 10} works — both required.`
-                  : `黄V进度：邮箱${quota.emailVerified ? "已验证" : "未验证"} · 作品 ${quota.works ?? 0}/${quota.badgeWorks ?? 10}（两项同时满足自动点亮）`)}
-            </p>
-          </div>
-          <a href={p("/wallet/", locale)} className="btn btn-outline shrink-0 !h-8 px-3 text-xs">
-            {en ? "Wallet" : "去钱包"}
-          </a>
-        </div>
-      )}
-
-      {/* 提交后会发生什么 */}
-      <div className="flex items-start gap-2.5 rounded-[8px] border border-border bg-secondary/40 p-4 text-[13px] leading-6 text-muted-foreground">
-        <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-warning" aria-hidden="true" />
-        <div>
-          <p className="font-semibold text-foreground/80">{en ? "What happens after you submit" : "提交后会发生什么"}</p>
-          <p className="mt-1">{modeNote}</p>
-          <p className="mt-1">
-            {en
-              ? "Anything violating laws, infringing others, or containing malicious instructions will be removed."
-              : "违法违规、侵权或夹带恶意指令的内容会被下架。"}
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-accent/30 bg-accent/5 px-4 py-3">
+          <p className="text-[12.5px] leading-5 text-foreground/80">
+            {isHosted
+              ? (en ? "Log in to upload — the tool is tied to your account." : "登录后才能上传托管工具，工具会归到你账号名下。")
+              : (en ? "Log in to publish in one click, no email needed." : "登录后提交不用发邮件，直接收录到你账号。")}
           </p>
+          <a
+            href={p("/login/?next=" + encodeURIComponent("/submit/?type=hosted"), locale)}
+            className="btn btn-accent shrink-0 !h-8 px-3.5 text-xs"
+          >
+            {en ? "Log in" : "登录"}
+          </a>
         </div>
-      </div>
+      )}
 
-      {/* 收录标准 */}
-      <div className="rounded-[8px] border border-border bg-card p-4">
-        <p className="text-[13px] font-bold text-foreground">{en ? "Listing criteria" : "收录标准"}</p>
-        <ul className="mt-2 grid gap-1.5 text-[13px] leading-6 text-muted-foreground sm:grid-cols-2">
-          {(en
-            ? [
-              "The site or tool opens and is publicly accessible",
-              "Product info is real and complete (name, description, URL)",
-              "Original work — no infringing or illegal content",
-              "Ready to use, not a placeholder or under-construction page",
-            ]
-            : [
-              "网站或工具可正常访问，无需登录即可浏览",
-              "产品信息真实完整（名称、介绍、链接一致）",
-              "原创产品，无侵权或违法违规内容",
-              "已可正常使用，不是占位页或半成品",
-            ]).map((item) => (
-            <li key={item} className="flex items-start gap-1.5">
-              <CheckCircle2 className="mt-1 h-3.5 w-3.5 shrink-0 text-success" aria-hidden="true" />
-              {item}
-            </li>
-          ))}
-        </ul>
-      </div>
+      {/* AI 速填：表单第一屏就是它 */}
+      {!isHosted && (
+        <div className="rounded-[10px] border border-accent/35 bg-accent/[0.06] p-4">
+          <div className="flex items-start gap-2.5">
+            <WandSparkles className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+            <div className="min-w-0">
+              <p className="text-[13px] font-bold text-foreground">{en ? "Let AI fill the form" : "让 AI 替你填表"}</p>
+              <p className="mt-0.5 text-[12.5px] leading-5 text-muted-foreground">
+                {en
+                  ? "Paste your URL — AI reads the site and fills name, intro, category, tags and logo. Anything you typed yourself stays untouched."
+                  : "粘贴官网链接，自动读出名称、介绍、分类、标签和图标；你手写过的内容不会被覆盖。"}
+              </p>
+            </div>
+          </div>
+          <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+            <input
+              type="url"
+              value={form.websiteUrl}
+              onChange={(e) => set("websiteUrl", e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  void runAi();
+                }
+              }}
+              placeholder="https://your-product.com"
+              className="input h-10 flex-1 font-mono !text-[13px]"
+              aria-label={en ? "Product website URL" : "产品官网链接"}
+            />
+            <button
+              type="button"
+              onClick={() => void runAi()}
+              disabled={aiBusy || !form.websiteUrl.trim()}
+              className="btn btn-accent !h-10 shrink-0 px-4"
+            >
+              {aiBusy ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <WandSparkles className="h-4 w-4" aria-hidden="true" />
+              )}
+              {aiBusy ? (en ? "Reading…" : "正在读…") : en ? "Fill with AI" : "AI 填写"}
+            </button>
+          </div>
+          {aiMsg ? (
+            <p className={`mt-2 text-[12px] leading-5 ${aiMsg.tone === "ok" ? "text-success" : "text-destructive"}`}>
+              {aiMsg.text}
+              {aiMsg.tone === "warn" && (
+                <>
+                  {" "}
+                  <a href={p("/analyze/", locale)} className="font-medium underline">
+                    {en ? "Open analyzer" : "去分析页"}
+                  </a>
+                </>
+              )}
+            </p>
+          ) : (
+            <p className="mt-2 text-[11.5px] leading-5 text-muted-foreground/80">
+              {en ? "Only the URL is required — everything below stays editable." : "只填网址就够了，下面的内容都能改。"}
+            </p>
+          )}
+        </div>
+      )}
 
-      {/* 类型切换：网站 / 在线工具（托管） */}
+      {/* 额度：一行，不是一整块 */}
+      {me && quota && (
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 px-1 text-[12px] text-muted-foreground">
+          <Coins className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
+          <span>
+            {en
+              ? `${quota.owned} live · ${quota.freeLeft} free slot${quota.freeLeft === 1 ? "" : "s"} left · ${quota.balance} pts`
+              : `在架 ${quota.owned} 个 · 免费名额剩 ${quota.freeLeft} 个 · 余额 ${quota.balance} 积分`}
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>
+            {quota.verified
+              ? (en ? "yellow badge on" : "黄V已点亮")
+              : en
+                ? `badge ${quota.works ?? 0}/${quota.badgeWorks ?? 10}${quota.emailVerified ? "" : " · email unverified"}`
+                : `黄V ${quota.works ?? 0}/${quota.badgeWorks ?? 10}${quota.emailVerified ? "" : " · 邮箱未验证"}`}
+          </span>
+          {quota.freeLeft <= 0 && (
+            <>
+              <span aria-hidden="true">·</span>
+              <a href={p("/wallet/", locale)} className="font-medium text-accent hover:underline">
+                {en ? "top up points" : "去充积分"}
+              </a>
+            </>
+          )}
+        </div>
+      )}
+
+      {/* 类型切换 */}
       <div role="tablist" aria-label={en ? "Submission type" : "提交类型"} className="grid gap-2 sm:grid-cols-2">
         <TypeTab
           active={form.kind === "product"}
           onClick={() => setKind("product")}
           icon={<Package className="h-4 w-4" aria-hidden="true" />}
-          title={en ? "Submit a website / tool" : "提交网站 / 在线工具"}
-          desc={en ? "External link, live once it opens" : "外链产品，链接可访问即上线"}
+          title={en ? "Website / online tool" : "网站 / 在线工具"}
+          desc={en ? "External link, live once it opens" : "外链产品，能打开就上线"}
         />
         <TypeTab
           active={isHosted}
           onClick={() => setKind("hosted")}
           icon={<FileCode2 className="h-4 w-4" aria-hidden="true" />}
-          title={en ? "Hosted tool" : "托管工具"}
-          desc={en ? "Upload HTML, runs in a sandbox here" : "上传 HTML，本站沙箱内运行"}
+          title={en ? "Hosted HTML tool" : "托管 HTML 工具"}
+          desc={en ? "Upload one file, runs in sandbox" : "上传单个文件，沙箱运行"}
         />
       </div>
 
-      <form
-        className="space-y-5"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void handleSubmit();
-        }}
-        noValidate
-      >
-        <div className="grid gap-5 sm:grid-cols-2">
-          <Field
-            label={form.kind === "product" ? (en ? "Product name" : "产品名称") : (en ? "Tool name" : "工具名称")}
-            required
-            error={errors.name}
-            hint={en ? "Shown in lists and search" : "将展示在列表与搜索中"}
-          >
-            <input
-              type="text"
-              value={form.name}
-              onChange={(e) => set("name", e.target.value)}
-              placeholder={form.kind === "product" ? (en ? "e.g. SolHub" : "例如：SolHub") : (en ? "e.g. Markdown editor" : "例如：Markdown 编辑器")}
-              className="input"
-              aria-required="true"
-            />
-          </Field>
-          <Field
-            label={needsUrl ? (en ? "Product website URL" : "产品官网 URL") : (en ? "Tool homepage URL" : "工具主页 URL")}
-            required={needsUrl}
-            error={errors.websiteUrl}
-            hint={isHosted ? (en ? "Optional" : "可选") : (en ? "We will visit it during review" : "核验时会实际访问")}
-          >
-            <input
-              type="url"
-              value={form.websiteUrl}
-              onChange={(e) => set("websiteUrl", e.target.value)}
-              placeholder="https://example.com"
-              className="input font-mono sm:!text-[13px]"
-              aria-required={needsUrl}
-            />
-            {!isHosted && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => void runAi()}
-                  disabled={aiBusy || !form.websiteUrl.trim()}
-                  className="mt-1.5 inline-flex items-center gap-1 text-[11.5px] font-medium text-accent hover:underline disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {aiBusy ? (
-                    <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
-                  ) : (
-                    <WandSparkles className="h-3 w-3" aria-hidden="true" />
-                  )}
-                  {aiBusy
-                    ? en
-                      ? "Reading the site…"
-                      : "正在读这个网站…"
-                    : en
-                      ? "Fill the form with AI from this URL"
-                      : "用 AI 分析这个网址，自动填好下面的内容"}
-                </button>
-                {aiMsg && (
-                  <p
-                    className={`mt-1 text-[11px] leading-5 ${
-                      aiMsg.tone === "ok" ? "text-success" : "text-destructive"
-                    }`}
-                  >
-                    {aiMsg.text}
-                    {aiMsg.tone === "warn" && (
-                      <>
-                        {" "}
-                        <a href={p("/analyze/", locale)} className="font-medium underline">
-                          {en ? "Open analyzer" : "去分析页"}
-                        </a>
-                      </>
-                    )}
-                  </p>
-                )}
-              </>
-            )}
-          </Field>
-        </div>
-
-        {isHosted && (
-          <Field
-            label={en ? "HTML file" : "HTML 文件"}
-            required
-            error={errors.htmlFile}
-            hint={en ? "≤1MB, all styles/scripts inline" : "≤1MB，自包含（样式与脚本全部内联）"}
-          >
-            <div className="flex flex-wrap items-center gap-3 rounded-[8px] border border-dashed border-border-strong bg-secondary/40 p-4">
-              <label className="btn btn-outline shrink-0 cursor-pointer !h-9">
-                <UploadCloud className="h-4 w-4" aria-hidden="true" />
-                {htmlMeta ? (en ? "Replace file" : "重新选择") : en ? "Choose .html file" : "选择 .html 文件"}
-                <input
-                  ref={htmlInputRef}
-                  type="file"
-                  accept=".html,.htm,text/html"
-                  className="hidden"
-                  onChange={handleHtmlFile}
-                />
-              </label>
-              {htmlMeta ? (
-                <div className="min-w-0 flex-1 text-[13px]">
-                  <p className="truncate font-medium text-foreground">{htmlMeta.name}</p>
-                  <p className="text-muted-foreground">{(htmlMeta.size / 1024).toFixed(1)} KB</p>
-                </div>
-              ) : (
-                <p className="min-w-0 flex-1 text-muted-foreground">
-                  {en
-                    ? "Runs in a sandboxed iframe on our side — the page cannot access SolHub cookies or your data."
-                    : "文件将在本站沙箱 iframe 中托管运行，无法访问 SolHub 的 Cookie 与你的账号数据。"}
-                </p>
-              )}
-              {htmlMeta && (
-                <button type="button" onClick={clearHtmlFile} className="btn btn-outline shrink-0 !h-8 px-3 text-xs">
-                  {en ? "Remove" : "移除"}
-                </button>
-              )}
-            </div>
-          </Field>
-        )}
-
-        <Field label={en ? "One-line description" : "一句话介绍"} required error={errors.shortDescription} hint={`${form.shortDescription.length}/200`}>
-          <textarea
-            value={form.shortDescription}
-            onChange={(e) => set("shortDescription", e.target.value)}
-            rows={2}
-            placeholder={en ? "e.g. A free online JSON formatter that works offline in your browser." : "例如：一款免费的在线 JSON 格式化工具，纯浏览器本地运行，无需登录。"}
-            className="input resize-y"
-            aria-required="true"
-          />
-        </Field>
-
-        <Field
-          label={en ? "Detailed description" : "详细描述"}
-          required
-          error={errors.description}
-          hint={`${form.description.length}/2000`}
+      <div ref={formRef} className="scroll-mt-6">
+        <form
+          className="space-y-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void handleSubmit();
+          }}
+          noValidate
         >
-          <textarea
-            value={form.description}
-            onChange={(e) => set("description", e.target.value)}
-            rows={5}
-            placeholder={en
-              ? "Suggested structure:\n1. What it is — one sentence on the product\n2. Who it's for and what problem it solves\n3. Highlights — what makes it different"
-              : "建议按下面的结构写：\n1. 它是什么 —— 一句话说清产品定位\n2. 为谁解决什么问题 —— 目标用户与使用场景\n3. 有什么亮点 —— 与同类产品相比的差异点"}
-            className="input resize-y"
-            aria-required="true"
-          />
-        </Field>
-
-        <div className="grid gap-5 sm:grid-cols-2">
-          <Field label={en ? "Category" : "分类"} required>
-            <select value={form.category} onChange={(e) => set("category", e.target.value)} className="input select" aria-required="true">
-              {productCategories.map((c) => (
-                <option key={c.slug} value={c.slug}>{productCategoryNameLocalized(c.slug, c.name, locale)}</option>
-              ))}
-            </select>
-          </Field>
-          <Field label={en ? "Tags" : "标签"} required error={errors.tags} hint={en ? "comma-separated, max 8" : "用逗号分隔，最多 8 个"}>
-            <input
-              type="text"
-              value={form.tags}
-              onChange={(e) => set("tags", e.target.value)}
-              placeholder="video, ai, free"
-              className="input"
-              aria-required="true"
-            />
-          </Field>
-        </div>
-
-        <div className="grid gap-5 sm:grid-cols-2">
-          <Field
-            label={en ? "Icon" : "图标"}
-            error={errors.iconUrl}
-            hint={en ? "Square, ≥128×128 PNG/JPG" : "建议正方形 ≥128×128，PNG/JPG"}
-          >
-            <div className="flex gap-2">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field
+              label={form.kind === "product" ? (en ? "Product name" : "产品名称") : (en ? "Tool name" : "工具名称")}
+              required
+              error={errors.name}
+            >
+              <input
+                type="text"
+                value={form.name}
+                onChange={(e) => set("name", e.target.value)}
+                placeholder={form.kind === "product" ? (en ? "e.g. SolHub" : "例如：SolHub") : (en ? "e.g. Markdown editor" : "例如：Markdown 编辑器")}
+                className="input"
+                aria-required="true"
+              />
+            </Field>
+            <Field
+              label={needsUrl ? (en ? "Website URL" : "官网链接") : (en ? "Tool homepage (optional)" : "工具主页（可选）")}
+              required={needsUrl}
+              error={errors.websiteUrl}
+            >
               <input
                 type="url"
-                value={form.iconUrl}
-                onChange={(e) => set("iconUrl", e.target.value)}
-                placeholder="https://example.com/icon.png"
-                className="input font-mono !text-[13px] flex-1"
+                value={form.websiteUrl}
+                onChange={(e) => set("websiteUrl", e.target.value)}
+                placeholder="https://example.com"
+                className="input font-mono sm:!text-[13px]"
+                aria-required={needsUrl}
               />
-              <label className="btn btn-outline shrink-0 cursor-pointer !h-9">
-                <UploadCloud className="h-4 w-4" />
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (!file) return;
-                    const reader = new FileReader();
-                    reader.onload = () => {
-                      if (reader.result) set("iconUrl", reader.result as string);
-                    };
-                    reader.readAsDataURL(file);
-                  }}
-                />
-              </label>
-            </div>
-          </Field>
-          <Field label={en ? "Developer / team name" : "开发者 / 团队名称"} required error={errors.developerName}>
-            <input
-              type="text"
-              value={form.developerName}
-              onChange={(e) => set("developerName", e.target.value)}
-              placeholder={en ? "Your name or team name" : "你的名字或团队名"}
-              className="input"
+            </Field>
+          </div>
+
+          {isHosted && (
+            <Field
+              label={en ? "HTML file" : "HTML 文件"}
+              required
+              error={errors.htmlFile}
+              hint={en ? "≤1MB, self-contained" : "≤1MB，样式与脚本内联"}
+            >
+              <div className="flex flex-wrap items-center gap-3 rounded-[8px] border border-dashed border-border-strong bg-secondary/40 p-3.5">
+                <label className="btn btn-outline shrink-0 cursor-pointer !h-9">
+                  <UploadCloud className="h-4 w-4" aria-hidden="true" />
+                  {htmlMeta ? (en ? "Replace file" : "重新选择") : en ? "Choose .html" : "选择 .html"}
+                  <input
+                    ref={htmlInputRef}
+                    type="file"
+                    accept=".html,.htm,text/html"
+                    className="hidden"
+                    onChange={handleHtmlFile}
+                  />
+                </label>
+                {htmlMeta ? (
+                  <div className="min-w-0 flex-1 text-[13px]">
+                    <p className="truncate font-medium text-foreground">{htmlMeta.name}</p>
+                    <p className="text-muted-foreground">{(htmlMeta.size / 1024).toFixed(1)} KB</p>
+                  </div>
+                ) : (
+                  <p className="min-w-0 flex-1 text-[12px] leading-5 text-muted-foreground">
+                    {en ? "Runs in a sandboxed iframe — no access to SolHub cookies." : "在沙箱 iframe 内运行，访问不到 SolHub 的 Cookie。"}
+                  </p>
+                )}
+                {htmlMeta && (
+                  <button type="button" onClick={clearHtmlFile} className="btn btn-outline shrink-0 !h-8 px-3 text-xs">
+                    {en ? "Remove" : "移除"}
+                  </button>
+                )}
+              </div>
+            </Field>
+          )}
+
+          <Field
+            label={en ? "One-line intro" : "一句话介绍"}
+            required
+            error={errors.shortDescription}
+            hint={`${form.shortDescription.length}/200`}
+          >
+            <textarea
+              value={form.shortDescription}
+              onChange={(e) => set("shortDescription", e.target.value)}
+              rows={2}
+              placeholder={en ? "e.g. A free JSON formatter that runs entirely in your browser." : "例如：免费的在线 JSON 格式化工具，纯浏览器运行，不用登录。"}
+              className="input resize-y"
               aria-required="true"
             />
           </Field>
-        </div>
 
-        <Field label={en ? "Contact" : "联系方式"} hint={en ? "For review contact only — never shown publicly" : "仅用于核验联系，不会公开显示"}>
-          <input
-            type="text"
-            value={form.contact}
-            onChange={(e) => set("contact", e.target.value)}
-            placeholder={en ? "Email / WeChat / X handle" : "邮箱 / 微信 / X 账号"}
-            className="input"
-          />
-        </Field>
+          <Field
+            label={en ? "Detailed description" : "详细描述"}
+            required
+            error={errors.description}
+            hint={`${form.description.length}/2000`}
+          >
+            <textarea
+              value={form.description}
+              onChange={(e) => set("description", e.target.value)}
+              rows={5}
+              placeholder={en
+                ? "What it is · who it's for · what makes it different"
+                : "它是什么 · 给谁用 · 有什么不一样"}
+              className="input resize-y"
+              aria-required="true"
+            />
+          </Field>
 
-        <div className="flex flex-wrap items-center gap-3 border-t border-border pt-5">
-          <button type="button" onClick={handlePreview} className="btn btn-outline !h-10 px-5">
-            {en ? "Preview" : "预览"}
-          </button>
-          <button type="submit" disabled={status === "submitting"} className="btn btn-accent !h-10 px-6">
-            {status === "submitting" ? (
-              <><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> {en ? "Submitting…" : "提交中…"}</>
-            ) : form.kind === "product" && me ? (
-              <>{en ? "Submit" : "提交产品"}</>
-            ) : isHosted ? (
-              <>{me ? (en ? "Upload & host" : "上传并托管") : (en ? "Log in to upload" : "登录后上传")}</>
-            ) : (
-              <>{en ? "Submit via email" : "发送邮件提交"}</>
-            )}
-          </button>
-        </div>
-      </form>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label={en ? "Category" : "分类"} required>
+              <select value={form.category} onChange={(e) => set("category", e.target.value)} className="input select" aria-required="true">
+                {productCategories.map((c) => (
+                  <option key={c.slug} value={c.slug}>{productCategoryNameLocalized(c.slug, c.name, locale)}</option>
+                ))}
+              </select>
+            </Field>
+            <Field label={en ? "Tags" : "标签"} required error={errors.tags} hint={en ? "comma-separated, max 8" : "逗号分隔，最多 8 个"}>
+              <input
+                type="text"
+                value={form.tags}
+                onChange={(e) => set("tags", e.target.value)}
+                placeholder="video, ai, free"
+                className="input"
+                aria-required="true"
+              />
+            </Field>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label={en ? "Logo" : "图标"} error={errors.iconUrl || iconErr || undefined} hint={en ? "auto-resized" : "自动压缩"}>
+              <div className="flex items-center gap-2.5">
+                <span className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-[8px] border border-border bg-card">
+                  {form.iconUrl ? (
+                    <img src={form.iconUrl} alt="" className="h-full w-full object-cover" />
+                  ) : (
+                    <ImagePlus className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+                  )}
+                </span>
+                <label className="btn btn-outline shrink-0 cursor-pointer !h-9 px-3 text-xs">
+                  {form.iconUrl ? (en ? "Replace" : "换一张") : en ? "Upload" : "上传图片"}
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      void pickIcon(e.target.files?.[0]);
+                      e.target.value = "";
+                    }}
+                  />
+                </label>
+                {form.iconUrl && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      set("iconUrl", "");
+                      setIconErr(null);
+                    }}
+                    className="btn btn-outline !h-9 !w-9 !px-0"
+                    aria-label={en ? "Remove logo" : "移除图标"}
+                  >
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+              <input
+                type="url"
+                value={form.iconUrl.startsWith("data:") ? "" : form.iconUrl}
+                onChange={(e) => set("iconUrl", e.target.value)}
+                placeholder={en ? "or paste an image URL" : "或粘贴图片链接"}
+                className="input mt-2 h-9 font-mono !text-[12px]"
+              />
+            </Field>
+            <Field label={en ? "Developer / team" : "开发者 / 团队"} required error={errors.developerName}>
+              <input
+                type="text"
+                value={form.developerName}
+                onChange={(e) => set("developerName", e.target.value)}
+                placeholder={en ? "Your name or team name" : "你的名字或团队名"}
+                className="input"
+                aria-required="true"
+              />
+            </Field>
+          </div>
+
+          <Field label={en ? "Contact (optional)" : "联系方式（可选）"} hint={en ? "never shown publicly" : "不会公开显示"}>
+            <input
+              type="text"
+              value={form.contact}
+              onChange={(e) => set("contact", e.target.value)}
+              placeholder={en ? "Email / WeChat / X handle" : "邮箱 / 微信 / X 账号"}
+              className="input"
+            />
+          </Field>
+
+          <div className="flex flex-wrap items-center gap-3 border-t border-border pt-4">
+            <button type="submit" disabled={status === "submitting" || iconBusy} className="btn btn-accent !h-10 px-6">
+              {status === "submitting" || iconBusy ? (
+                <><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> {iconBusy ? (en ? "Uploading logo…" : "正在上传图标…") : en ? "Submitting…" : "提交中…"}</>
+              ) : form.kind === "product" && me ? (
+                <>{en ? "Publish now" : "提交并上线"}</>
+              ) : isHosted ? (
+                <>{me ? (en ? "Upload & host" : "上传并托管") : (en ? "Log in to upload" : "登录后上传")}</>
+              ) : (
+                <>{en ? "Submit via email" : "发送邮件提交"}</>
+              )}
+            </button>
+            <button type="button" onClick={handlePreview} className="text-[12.5px] font-medium text-muted-foreground hover:text-foreground">
+              {en ? "Preview first" : "先预览一下"}
+            </button>
+            <span className="ml-auto text-[11.5px] leading-4 text-muted-foreground/80">
+              {en ? "Live once the link opens · illegal content removed" : "链接能打开就上线 · 违规内容会下架"}
+            </span>
+          </div>
+        </form>
+      </div>
 
       {/* 预览 */}
       {showPreview && Object.values(errors).every((v) => !v) && (
-        <div className="card border-accent/30 p-5">
-          <p className="mb-3 flex items-center gap-2 text-sm font-bold text-foreground">
+        <div className="card border-accent/30 p-4">
+          <p className="mb-2.5 flex items-center gap-2 text-[13px] font-bold text-foreground">
             <CheckCircle2 className="h-4 w-4 text-success" aria-hidden="true" />
-            {en ? "Submission preview" : "提交预览"}
+            {en ? "Preview" : "预览"}
           </p>
-          <dl className="grid gap-x-6 gap-y-2 text-[13px] sm:grid-cols-2">
+          <dl className="grid gap-x-6 gap-y-2 text-[12.5px] sm:grid-cols-2">
             <PreviewRow label={en ? "Name" : "名称"} value={form.name} />
             <PreviewRow label="URL" value={form.websiteUrl || (isHosted ? (en ? "(hosted here)" : "（本站托管）") : "")} />
             <PreviewRow label={en ? "Category" : "分类"} value={categoryLabel} />
             <PreviewRow label={en ? "Tags" : "标签"} value={form.tags} />
             <PreviewRow label={en ? "Developer" : "开发者"} value={form.developerName} />
             <div className="sm:col-span-2">
-              <dt className="text-muted-foreground">{en ? "One-line description" : "一句话介绍"}</dt>
+              <dt className="text-muted-foreground">{en ? "One-line intro" : "一句话介绍"}</dt>
               <dd className="mt-0.5 text-foreground">{form.shortDescription}</dd>
             </div>
             <div className="sm:col-span-2">
@@ -830,12 +886,12 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
 
       {/* 结果反馈 */}
       {status === "success" && result && (
-        <div className="card border-success/30 bg-success/5 p-5">
-          <p className="flex items-center gap-2 text-sm font-bold text-success">
+        <div className="card border-success/30 bg-success/5 p-4">
+          <p className="flex items-center gap-2 text-[13px] font-bold text-success">
             <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-            {en ? "Submission processed" : "提交已处理"}
+            {en ? "Done" : "提交完成"}
           </p>
-          <p className="mt-2 text-[13px] leading-6 text-foreground/75">{result.message}</p>
+          <p className="mt-1.5 text-[12.5px] leading-6 text-foreground/75">{result.message}</p>
           {typeof result.charged === "number" && result.charged > 0 && (
             <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-accent/10 px-2.5 py-1 text-[11.5px] font-medium text-accent">
               <Coins className="h-3 w-3" aria-hidden="true" />
@@ -846,7 +902,7 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
             {result.via === "hosted" && result.path ? (
               <>
                 <a href={p(result.path, locale)} className="btn btn-accent !h-8 px-3 text-xs">
-                  {en ? "Open your hosted tool" : "打开托管页"} <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  {en ? "Open your tool" : "打开托管页"} <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
                 <a href={p("/launches/?kind=tool", locale)} className="btn btn-outline !h-8 px-3 text-xs">
                   {en ? "See it under Tools" : "在产品页看工具"}
@@ -854,12 +910,12 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
               </>
             ) : (
               <a href={p("/launches/", locale)} className="btn btn-accent !h-8 px-3 text-xs">
-                {en ? "View community products" : "查看社区产品"} <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                {en ? "View products" : "查看产品"} <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
             )}
             {result.via === "publish" && me && (
               <a href={p("/my-submissions/", locale)} className="btn btn-outline !h-8 px-3 text-xs">
-                {en ? "My account" : "前往个人中心"}
+                {en ? "My account" : "个人中心"}
               </a>
             )}
           </div>

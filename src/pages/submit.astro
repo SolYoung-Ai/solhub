@@ -12,8 +12,20 @@ const locale = Astro.props.locale ?? "zh";
 const en = locale === "en";
 
 const metaDesc = en
-  ? "Submit your website or online tool to SolHub. Website links go live once they open; self-contained HTML tools can be uploaded and run in our sandbox."
-  : "把你开发的网站或在线工具提交到 SolHub。网站链接可访问即自动收录；自包含 HTML 工具可直接上传，在沙箱内运行。";
+  ? "Submit your website or online tool to SolHub. Paste the URL and AI fills in the details; links that open are listed instantly."
+  : "把你开发的网站或在线工具提交到 SolHub。贴一个网址，AI 先把资料填好；链接能打开即自动收录上线。";
+
+const steps = en
+  ? [
+      ["Paste your URL", "AI reads the site and fills the form"],
+      ["Check the fields", "Edit anything; upload your logo"],
+      ["Submit", "Live the moment the link opens"],
+    ]
+  : [
+      ["粘贴官网链接", "AI 读完自动填好表单"],
+      ["检查、改一下", "可以换 Logo、改分类"],
+      ["提交", "链接能打开就自动上线"],
+    ];
 ---
 
 <BaseLayout
@@ -22,95 +34,74 @@ const metaDesc = en
   route="/submit/"
   locale={locale}
 >
-  <section class="border-b border-border bg-secondary/30 py-8 sm:py-10">
+  <section class="border-b border-border bg-secondary/30 py-7 sm:py-9">
     <div class="container-page">
-      <p class="mb-3 font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-accent">
+      <p class="mb-2 font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-accent">
         Launch
       </p>
-      <h1 class="font-display text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
-        {en ? "Submit a Website or Online Tool" : "提交网站 / 在线工具"}
+      <h1 class="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+        {en ? "Submit a product" : "提交产品"}
       </h1>
-      <p class="mt-3 max-w-2xl text-[15px] leading-7 text-muted-foreground">
+      <p class="mt-2 max-w-xl text-[14px] leading-6 text-muted-foreground">
         {en
-          ? "Built a website or an online tool? Pick the matching tab below. Website links that open are published instantly; self-contained HTML tools can be uploaded and hosted in a sandbox right here."
-          : "开发了网站或在线工具？下面选对应的类型提交：外链产品可访问即自动收录；自包含 HTML 工具可直接上传，托管到本站沙箱运行。"}
+          ? "Paste a URL — AI fills in the details for you. Links that open go live right away, no review queue."
+          : "贴一个网址，AI 帮你把资料填好。链接能打开就自动上线，不用等审核。"}
       </p>
-      <p class="mt-3 inline-flex max-w-2xl items-center gap-2 rounded-full border border-accent/25 bg-accent/5 px-3.5 py-1.5 text-[13px] font-medium text-foreground/80">
-        <svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0" aria-hidden="true">
-          <path fill="#F08A4B" d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"></path>
-          <path stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M8.6 12.2l2.3 2.3 4.5-4.5"></path>
-        </svg>
-        {en
-          ? "Verify your email and have 10 works — your yellow creator badge lights up automatically."
-          : "完成邮箱验证且名下满 10 个作品，黄V认证自动点亮。"}
-      </p>
+      <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12.5px] text-muted-foreground">
+        <span class="font-medium text-foreground/75">{en ? "Free for the first 5" : "前 5 个免费"}</span>
+        <span aria-hidden="true">·</span>
+        <span>{en ? "instantly listed" : "提交即收录"}</span>
+        <span aria-hidden="true">·</span>
+        <span>{en ? "badge after 10 works" : "满 10 个作品点亮黄V"}</span>
+      </div>
     </div>
   </section>
 
-  <section class="py-8 sm:py-12">
-    <div class="container-page grid gap-10 lg:grid-cols-[1fr_280px]">
-      <div>
+  <section class="py-6 sm:py-9">
+    <div class="container-page grid gap-8 lg:grid-cols-[1fr_288px]">
+      <div class="min-w-0">
         <SubmitForm client:load locale={locale} />
       </div>
-      <aside class="space-y-4">
-        <div class="card p-5">
-          <h2 class="text-sm font-bold text-foreground">{en ? "Submission flow" : "提交流程"}</h2>
-          <ol class="mt-3 space-y-3 text-[13px] leading-6 text-muted-foreground">
-            <li class="flex gap-2.5">
-              <span class="font-display shrink-0 text-accent">01</span>
-              {en ? "Log in (needed for one-click publishing and hosted uploads)" : "登录（一键收录与托管上传都需要账号）"}
-            </li>
-            <li class="flex gap-2.5">
-              <span class="font-display shrink-0 text-accent">02</span>
-              {en ? "Fill in the fields for the type you picked" : "按所选类型填写信息"}
-            </li>
-            <li class="flex gap-2.5">
-              <span class="font-display shrink-0 text-accent">03</span>
-              {en ? "Products go live instantly once the link opens" : "链接可正常打开即自动收录上线"}
-            </li>
-            <li class="flex gap-2.5">
-              <span class="font-display shrink-0 text-accent">04</span>
-              {en ? "Manage anytime — edit or delete in My Account" : "随时在「个人中心」编辑或删除"}
-            </li>
-            <li class="flex gap-2.5">
-              <span class="font-display shrink-0 text-accent">05</span>
-              {en
-                ? "First 5 products free, then 100 points each (deleting frees a slot)"
-                : "前 5 个产品免费，第 6 个起每个 100 积分（删除可释放名额）"}
-            </li>
+      <aside class="space-y-3 lg:sticky lg:top-6 lg:self-start">
+        <div class="card p-4">
+          <h2 class="text-[13px] font-bold text-foreground">{en ? "How it works" : "三步上线"}</h2>
+          <ol class="mt-2.5 space-y-2.5 text-[12.5px] leading-5 text-muted-foreground">
+            {steps.map(([title, desc], i) => (
+              <li class="flex gap-2.5">
+                <span class="font-display shrink-0 text-accent">{String(i + 1).padStart(2, "0")}</span>
+                <span>
+                  <span class="font-semibold text-foreground/85">{title}</span>
+                  <span class="mt-0.5 block">{desc}</span>
+                </span>
+              </li>
+            ))}
           </ol>
-          <p class="mt-3 border-t border-border pt-3 text-xs leading-5 text-muted-foreground">
-            {en
-              ? "Products need no manual review — as long as the link opens, they are published. Illegal, infringing or malicious content will be removed."
-              : "产品无需人工审核：链接可正常打开即自动收录。违法违规、侵权或夹带恶意指令的内容会被下架。"}
-          </p>
         </div>
-        <div class="card p-5">
-          <h2 class="text-sm font-bold text-foreground">{en ? "Listing criteria" : "收录标准"}</h2>
-          <ul class="mt-2 space-y-1.5 text-[13px] leading-6 text-muted-foreground">
-            <li>· {en ? "Official site opens publicly" : "官网可公开访问"}</li>
-            <li>· {en ? "Info is real and complete" : "产品信息真实完整"}</li>
-            <li>· {en ? "Original, no infringing content" : "原创产品，无侵权内容"}</li>
-            <li>· {en ? "Ready to use, not a placeholder" : "已可正常使用，非半成品"}</li>
+
+        <div class="card p-4">
+          <h2 class="text-[13px] font-bold text-foreground">{en ? "Listing criteria" : "收录标准"}</h2>
+          <ul class="mt-2 space-y-1 text-[12.5px] leading-5 text-muted-foreground">
+            <li>· {en ? "Opens publicly, no login wall" : "可直接打开，无需登录"}</li>
+            <li>· {en ? "Real info — name, intro, URL match" : "信息真实，名称、介绍、链接一致"}</li>
+            <li>· {en ? "Original work, no infringement" : "原创，无侵权或违规内容"}</li>
+            <li>· {en ? "Usable now, not a placeholder" : "已可使用，不是占位页"}</li>
           </ul>
         </div>
-        <div class="card p-5">
-          <h2 class="text-sm font-bold text-foreground">{en ? "Modify or delete" : "修改或删除"}</h2>
-          <p class="mt-2 text-[13px] leading-6 text-muted-foreground">
+
+        <div class="card p-4">
+          <h2 class="text-[13px] font-bold text-foreground">{en ? "Edit or remove" : "修改与删除"}</h2>
+          <p class="mt-2 text-[12.5px] leading-5 text-muted-foreground">
             {en
-              ? "Logged in? Edit or delete your products anytime from My Account — no email needed."
-              : "登录用户在「个人中心」即可随时编辑或删除自己收录的产品，无需发邮件。"}
+              ? "Log in and manage everything from My Account. Email submissions: reply to the confirmation mail with the product name."
+              : "登录后在「个人中心」随时改或删。走邮件提交的，直接回复确认邮件并注明产品名称即可。"}
           </p>
-          <p class="mt-2 text-[13px] leading-6 text-muted-foreground">
-            {en
-              ? `Submitted via email? Email ${siteConfig.submitEmail} from the same address with your product name — processed within 24 hours.`
-              : `邮件提交的用户：用提交时的邮箱发邮件到 ${siteConfig.submitEmail} 并注明产品名称，24 小时内处理。`}
+          <p class="mt-1.5 text-[12.5px] leading-5 text-muted-foreground">
+            {en ? "Anything illegal or malicious is removed." : "违法违规或夹带恶意指令的内容会被下架。"}
           </p>
-          <p class="mt-2 text-[13px] leading-6 text-muted-foreground">
-            {en
-              ? "Hosted tools can be deleted anytime from My Account → Hosted tools."
-              : "托管工具可随时在「我 → 托管工具」里删除。"}
-          </p>
+          <a
+            href={`mailto:${siteConfig.submitEmail}`}
+            class="mt-2 inline-block font-mono text-[11.5px] text-accent hover:underline"
+          >{siteConfig.submitEmail}</a>
         </div>
       </aside>
     </div>

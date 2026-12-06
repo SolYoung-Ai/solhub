@@ -188,6 +188,41 @@ function fromB64(b64) {
   return Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
 }
 
+/* ---------------- 产品图标（Logo）外置 ----------------
+   提交表单里「上传图标」在浏览器端读成 data URL。历史实现把它直接塞进
+   /publish 的 iconUrl，但写目录时有意丢掉 data:（不让每条产品记录内联
+   几十 KB 图片，否则列表接口会被撑爆），于是「上传了 Logo，收录后却没有图」。
+   现在改成和头像同一套做法：图片进 picon:<id> 独立键，产品记录里只留
+   `${API}/icon/<id>` 短链接，前端 <img> 直接加载并被缓存。 */
+const ICON_MAX_BYTES = 240 * 1024;
+
+/** 只看魔术字，不信 data URL 里声明的 MIME（防止把 SVG/HTML 冒充成 PNG 存进来） */
+function sniffImageMime(bytes) {
+  if (!bytes || bytes.length < 12) return "";
+  const b = bytes;
+  if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return "image/png";
+  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "image/jpeg";
+  if (b[0] === 0x47 && b[1] === 0x49 && b[2] === 0x46) return "image/gif";
+  if (b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 && b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50) return "image/webp";
+  return "";
+}
+
+/** data URL → picon:<id>，返回 id；任何不合规的输入都返回空串（调用方据此降级） */
+async function saveProductIcon(env, dataUrl) {
+  if (!env || !env.PROFILES) return "";
+  const m = /^data:image\/[a-z0-9.+-]+;base64,([A-Za-z0-9+/=\s]+)$/i.exec(String(dataUrl || "").trim());
+  if (!m) return "";
+  const b64 = m[1].replace(/\s+/g, "");
+  let bytes;
+  try { bytes = fromB64(b64); } catch { return ""; }
+  if (!bytes.length || bytes.length > ICON_MAX_BYTES) return "";
+  const mime = sniffImageMime(bytes);
+  if (!mime) return "";
+  const id = crypto.randomUUID().replace(/-/g, "").slice(0, 16);
+  await env.PROFILES.put(`picon:${id}`, `data:${mime};base64,${b64}`);
+  return id;
+}
+
 async function hashPassword(password, saltB64) {
   const key = await crypto.subtle.importKey(
     "raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"],
@@ -1657,7 +1692,7 @@ function hostedCard(t, imgBase) {
     slug: `tool-${t.id}`,
     name: t.name,
     shortDescription: t.description || "",
-    icon: t.hasLogo ? `${imgBase}/hosted/logo/${t.id}` : "",
+    icon: t.icon || (t.hasLogo ? `${imgBase}/hosted/logo/${t.id}` : ""),
     websiteUrl: href,
     href,
     kind: "tool",
@@ -2481,6 +2516,8 @@ function hostedMeta(rec) {
     /* 官方工具：署名 + 是否有图标（列表按需拼 /hosted/logo/<id>，不塞 base64） */
     author: rec.author || "",
     hasLogo: !!rec.logo,
+    /* 提交者自带图标（picon 短链接），官方 logo 仍走 /hosted/logo/<id> */
+    icon: rec.icon || "",
     /* 归属用 PID（公开标识）而不是 owner（邮箱登录名）：主页要按人聚合作品 */
     ownerPid: rec.ownerPid || "",
     ownerType: rec.ownerType || "user",
@@ -3329,6 +3366,20 @@ async function handleApiInner(request, env, ctx) {
         else if (prev && prev.logo) rec.logo = prev.logo;
         rec.author = String(body.author || "").trim().slice(0, 40) || (prev && prev.author) || "SolHub 官方";
       }
+      /* 普通用户也可以给自己的托管工具带图标：表单里一直有「图标」字段，
+         以前提交后被静默丢掉。data URL 转存 picon，rec.icon 只留短链接；
+         官方 Logo（rec.logo）仍然只有管理员能设。 */
+      if (!admin) {
+        const rawHostedIcon = String(body.icon || "").trim();
+        if (/^data:image\//i.test(rawHostedIcon)) {
+          const iconId = await saveProductIcon(env, rawHostedIcon);
+          rec.icon = iconId ? `${apiBaseOf(request, env)}/icon/${iconId}` : ((prev && prev.icon) || "");
+        } else if (rawHostedIcon) {
+          rec.icon = rawHostedIcon.slice(0, 300);
+        } else if (prev && prev.icon) {
+          rec.icon = prev.icon;
+        }
+      }
       /* 超额扣积分：仅新建收取，覆盖已有工具（prev 存在）不重复收费 */
       let hostedCharged = 0;
       if (hostedQuota.charge > 0 && !prev) {
@@ -3765,6 +3816,16 @@ async function handleApiInner(request, env, ctx) {
         }, 402);
       }
 
+      /* 图标：外链原样存；表单上传的 data URL 转存成 /icon/<id> 短链接
+         （以前这里直接丢掉 data:，等于「上传了 Logo 但页面没有图」）。 */
+      const rawIcon = String(data.iconUrl || "").trim();
+      let icon = "";
+      if (/^data:image\//i.test(rawIcon)) {
+        const iconId = await saveProductIcon(env, rawIcon);
+        if (iconId) icon = `${apiBaseOf(request, env)}/icon/${iconId}`;
+      } else if (rawIcon) {
+        icon = rawIcon.slice(0, 300);
+      }
       const newProduct = {
         id: slug,
         slug,
@@ -3772,7 +3833,7 @@ async function handleApiInner(request, env, ctx) {
         shortDescription: String(data.shortDescription || "").slice(0, 120),
         description: String(data.description || data.shortDescription || "").slice(0, 500),
         websiteUrl,
-        icon: data.iconUrl && !String(data.iconUrl).startsWith("data:") ? data.iconUrl : "",
+        icon,
         category: String(data.category || "other"),
         tags: Array.isArray(data.tags) ? data.tags.slice(0, 8) : String(data.tags || "").split(",").map((t) => t.trim()).filter(Boolean),
         developerName: String(data.developerName || who.name).slice(0, 80),
@@ -4144,6 +4205,51 @@ async function handleApiInner(request, env, ctx) {
         "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox",
         "Cache-Control": "public, max-age=3600",
         ETag: `W/"${bytes.length}"`,
+      };
+      const inm = request.headers.get("If-None-Match") || "";
+      if (inm && inm === headers.ETag) return new Response(null, { status: 304, headers });
+      return new Response(bytes, { status: 200, headers });
+    }
+
+    /* ---------- 产品图标上传（登录后） ----------
+       提交表单选完图先传这里，拿回 /icon/<id> 短链接再随表单提交。
+       限流 30 次/小时，挡脚本刷 KV；图片解码后 ≤240KB，只认 PNG/JPG/GIF/WebP。 */
+    if (url.pathname === "/icon" && request.method === "POST") {
+      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
+      const identity = await getIdentity(request, env);
+      if (!identity) return json(request, { ok: false, error: "请先登录再上传图标" }, 401);
+      const rlKey = `iconup:${identity.login}`;
+      const rl = await rateLimitPeek(rlKey);
+      if (rl.count >= 30) {
+        return json(request, { ok: false, error: `上传过于频繁，请 ${retryAfterSec(rl.startedAt, 3600)} 秒后再试` }, 429);
+      }
+      await rateLimitHit(rlKey, 3600);
+      const body = await request.json().catch(() => null);
+      const dataUrl = String((body && body.dataUrl) || "");
+      if (!/^data:image\//i.test(dataUrl)) return json(request, { ok: false, error: "请选择图片文件（PNG / JPG / WebP / GIF）" }, 400);
+      if (dataUrl.length > ICON_MAX_BYTES * 1.6) return json(request, { ok: false, error: "图片太大，请压缩后重试" }, 413);
+      const id = await saveProductIcon(env, dataUrl);
+      if (!id) return json(request, { ok: false, error: "图片无法识别，请换一张（PNG / JPG / WebP / GIF）" }, 400);
+      return json(request, { ok: true, url: `${apiBaseOf(request, env)}/icon/${id}` });
+    }
+
+    /* ---------- 产品图标出图（可被浏览器与 CDN 缓存） ---------- */
+    if (url.pathname.startsWith("/icon/") && request.method === "GET") {
+      const h0 = { ...corsFor(request) };
+      if (!env.PROFILES) return new Response(null, { status: 404, headers: h0 });
+      const id = url.pathname.slice("/icon/".length).replace(/[^a-zA-Z0-9]/g, "").slice(0, 32);
+      const raw = id ? await env.PROFILES.get(`picon:${id}`) : "";
+      const m = raw ? /^data:(image\/[a-z0-9.+-]+);base64,([\s\S]+)$/i.exec(raw) : null;
+      if (!m) return new Response(null, { status: 404, headers: h0 });
+      let bytes;
+      try { bytes = fromB64(m[2]); } catch { return new Response(null, { status: 404, headers: h0 }); }
+      const headers = {
+        ...h0,
+        "Content-Type": m[1],
+        "X-Content-Type-Options": "nosniff",
+        "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+        "Cache-Control": "public, max-age=86400",
+        ETag: `W/"${bytes.length}-${id.slice(0, 8)}"`,
       };
       const inm = request.headers.get("If-None-Match") || "";
       if (inm && inm === headers.ETag) return new Response(null, { status: 304, headers });
