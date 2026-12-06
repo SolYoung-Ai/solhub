@@ -4494,11 +4494,18 @@ async function handleApiInner(request, env, ctx) {
     if (url.pathname === "/updates" && request.method === "GET") {
       if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
       const slug = String(url.searchParams.get("slug") || "").trim().slice(0, 80);
+      /* login：按作者过滤，给创作者主页用（?login=<handle>）。
+         条目里存的是 SID（邮箱账号是邮箱地址），这里先把 handle 解析回 SID 再比。 */
+      const who = String(url.searchParams.get("login") || "").trim().slice(0, 120);
       const limit = Math.min(Math.max(1, Number(url.searchParams.get("limit") || 20) || 20), 60);
       const offset = Math.min(Math.max(0, Number(url.searchParams.get("offset") || 0) || 0), 1000);
 
       const all = await readUpdates(env);
-      const filtered = slug ? all.filter((u) => u.slug === slug) : all;
+      let filtered = slug ? all.filter((u) => u.slug === slug) : all;
+      if (who) {
+        const sid = await sidOf(env, who);
+        filtered = filtered.filter((u) => u.login === sid || u.login === who);
+      }
       const items = filtered.slice(offset, offset + limit);
 
       return json(request, {

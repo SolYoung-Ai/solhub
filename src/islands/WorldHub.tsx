@@ -29,8 +29,14 @@ const TABS: { key: Tab; zh: string; en: string }[] = [
 
 function tabFromUrl(): Tab {
   if (typeof window === "undefined") return "updates";
-  const t = new URLSearchParams(window.location.search).get("tab");
-  return t === "hot" || t === "creators" ? t : "updates";
+  const qs = new URLSearchParams(window.location.search);
+  const t = qs.get("tab");
+  if (t === "hot" || t === "creators") return t;
+  /* 带 ?u= / ?h= 的链接是「某人的主页」，一律落到创作者栏。
+     以前 /world/?u=xxx（产品页的开发者入口、钱包、我的产品里都是这种）
+     会停在默认的更新流，看着像是点错了地方。 */
+  if (qs.get("u") || qs.get("h")) return "creators";
+  return "updates";
 }
 
 export default function WorldHub({ locale = "zh" }: { locale?: Locale }) {

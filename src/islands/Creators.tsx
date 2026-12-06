@@ -13,6 +13,7 @@ import {
   MapPin,
   Package,
   Plus,
+  Rss,
   Search,
   Share,
   ShieldCheck,
@@ -39,6 +40,7 @@ import {
   type CreatorList,
   type PublicProfile,
 } from "@/lib/world";
+import { fetchUpdates, type ProductUpdate } from "@/lib/updates";
 import type { Locale } from "@/i18n";
 
 /* 公开标识就是 handle；历史数据里若仍是邮箱形态，只展示 @ 前缀，避免泄露邮箱 */
@@ -80,6 +82,22 @@ function ProductIcon({ name, src }: { name: string; src?: string }) {
       {(name || "?").slice(0, 1)}
     </span>
   );
+}
+
+/** 主页更新里的相对时间：短，避免在 336px 的窄栏里折行 */
+function shortAgo(iso: string, en: boolean): string {
+  const t = Date.parse(iso);
+  if (!Number.isFinite(t)) return "";
+  const diff = Math.max(0, Date.now() - t);
+  if (diff < 60_000) return en ? "now" : "刚刚";
+  const min = Math.floor(diff / 60_000);
+  if (min < 60) return en ? `${min}m` : `${min} 分钟前`;
+  const hr = Math.floor(min / 60);
+  if (hr < 24) return en ? `${hr}h` : `${hr} 小时前`;
+  const day = Math.floor(hr / 24);
+  if (day < 30) return en ? `${day}d` : `${day} 天前`;
+  const d = new Date(t);
+  return `${d.getMonth() + 1}/${d.getDate()}`;
 }
 
 const EMPTY: CreatorList = { total: 0, counts: { all: 0, verified: 0, products: 0 }, creators: [] };
@@ -125,6 +143,8 @@ export default function Creators({
   /* 断网 ≠ 用户不存在：单独存一个状态，否则弱网下分享链接会显示「账号已注销」 */
   const [profileError, setProfileError] = useState(false);
   const [profileReload, setProfileReload] = useState(0);
+  /* 这位作者发过的产品更新：资料卡底部展示，把卡片下方的空白用起来 */
+  const [creatorUpdates, setCreatorUpdates] = useState<ProductUpdate[]>([]);
   const [toast, setToast] = useState<string | null>(null);
   /* 独立展示页 SSR 时读不到 URL 上的 ?h=，先用加载态占位，水合后再决定内容 */
   const [shellReady, setShellReady] = useState(false);
@@ -216,6 +236,24 @@ export default function Creators({
     };
   }, [viewUser, standalone, profileReload]);
 
+  /* 作者更新：和资料并行拉，失败静默（主页本来就不该因为更新流挂掉而报错） */
+  useEffect(() => {
+    if (!viewUser) {
+      setCreatorUpdates([]);
+      return;
+    }
+    let alive = true;
+    setCreatorUpdates([]);
+    void fetchUpdates({ login: viewUser, limit: 4 })
+      .then((page) => {
+        if (alive) setCreatorUpdates(page.items);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [viewUser]);
+
   const openUser = useCallback((login: string) => {
     setViewUser(login);
     const url = new URL(window.location.href);
@@ -255,7 +293,7 @@ export default function Creators({
 
   const follow = async (login: string) => {
     if (!me) {
-      window.location.href = p(`/login/?next=${encodeURIComponent(`/world/?u=${login}`)}`, locale);
+      window.location.href = p(`/login/?next=${encodeURIComponent(`/world/?tab=creators&u=${login}`)}`, locale);
       return;
     }
     const res = await toggleFollow(login);
@@ -440,6 +478,31 @@ export default function Creators({
                     <span className="text-[11.5px] text-muted-foreground">{en ? "Listed" : "收录"}</span>
                   </div>
                 </div>
+
+                {/* 作者的产品更新：原来资料卡下面是一大片空白，把这里填上 */}
+                {creatorUpdates.length > 0 && (
+                  <div className="mt-4 border-t border-border pt-3.5">
+                    <div className="flex items-center gap-1.5">
+                      <Rss className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                      <span className="text-[12.5px] font-semibold text-foreground">{en ? "Updates" : "更新"}</span>
+                      <span className="text-[11px] text-muted-foreground">{creatorUpdates.length}</span>
+                    </div>
+                    <ul className="mt-2.5 space-y-2">
+                      {creatorUpdates.map((u) => (
+                        <li key={u.id} className="rounded-[12px] border border-border bg-secondary/25 px-3 py-2.5">
+                          <div className="flex items-center gap-1.5 text-[11px] leading-none text-muted-foreground">
+                            <span className="truncate font-medium text-foreground/75">{u.name}</span>
+                            <span aria-hidden="true">·</span>
+                            <span className="shrink-0">{shortAgo(u.createdAt, en)}</span>
+                          </div>
+                          <p className="mt-1.5 whitespace-pre-wrap break-words text-[12.5px] leading-5 text-foreground/85">
+                            {u.text}
+                          </p>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </div>
             </aside>
 

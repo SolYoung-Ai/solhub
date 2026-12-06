@@ -549,7 +549,7 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
               </h1>
               <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted-foreground">
                 <a
-                  href={p(`/world/?u=${encodeURIComponent(user.handle || user.login)}`, locale)}
+                  href={p(`/world/?tab=creators&u=${encodeURIComponent(user.handle || user.login)}`, locale)}
                   className="font-medium text-accent hover:underline"
                 >
                   @{user.handle || user.login}
@@ -1146,7 +1146,7 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
                     <p className="truncate text-[13px] font-bold text-foreground">{u.name}</p>
                     <p className="truncate text-[11px] text-muted-foreground">@{u.login}</p>
                   </div>
-                  <a href={p(`/world/?u=${encodeURIComponent(u.login)}`, locale)} className="btn btn-outline !h-7 shrink-0 px-3 text-[11px]">
+                  <a href={p(`/world/?tab=creators&u=${encodeURIComponent(u.login)}`, locale)} className="btn btn-outline !h-7 shrink-0 px-3 text-[11px]">
                     {en ? "View" : "查看"}
                   </a>
                 </li>

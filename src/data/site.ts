@@ -9,7 +9,7 @@
  * 改地址只需要改这一行。地址写错会导致邮件静默退回、投稿等于丢失，
  * 所以不要在任何组件里手写邮箱字符串。
  */
-export const ADMIN_EMAIL = "soyoang@outlook.com";
+export const ADMIN_EMAIL = "solyoungwork@qq.com";
 
 export const siteConfig = {
   name: "SolHub",

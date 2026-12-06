@@ -580,7 +580,7 @@ export default function Wallet({ locale = "zh" }: Props) {
             {invitedRows.slice(0, 8).map((it) => (
               <a
                 key={it.login + it.at}
-                href={p(`/world/?u=${encodeURIComponent(it.login)}`, locale)}
+                href={p(`/world/?tab=creators&u=${encodeURIComponent(it.login)}`, locale)}
                 className="rounded-full border border-border bg-secondary/60 px-2 py-0.5 text-[11px] text-foreground/80 hover:border-accent/40 hover:text-accent"
               >
                 @{it.login}

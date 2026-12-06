@@ -29,11 +29,14 @@ export interface UpdatesPage {
 
 export async function fetchUpdates(opts: {
   slug?: string;
+  /** 只看某个作者发的（创作者主页用；接受 handle，服务端会解析成账号） */
+  login?: string;
   limit?: number;
   offset?: number;
 } = {}): Promise<UpdatesPage> {
   const qs = new URLSearchParams();
   if (opts.slug) qs.set("slug", opts.slug);
+  if (opts.login) qs.set("login", opts.login);
   qs.set("limit", String(opts.limit ?? 20));
   qs.set("offset", String(opts.offset ?? 0));
 
