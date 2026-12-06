@@ -54,6 +54,12 @@ export default function WorldHub({ locale = "zh" }: { locale?: Locale }) {
     const url = new URL(window.location.href);
     if (next === "updates") url.searchParams.delete("tab");
     else url.searchParams.set("tab", next);
+    /* 离开创作者栏时清掉 ?u= / ?h=：否则带着「某人的主页」地址切到更新/热点，
+       刷新一次又会被 tabFromUrl 送回主页。 */
+    if (next !== "creators") {
+      url.searchParams.delete("u");
+      url.searchParams.delete("h");
+    }
     window.history.replaceState({}, "", url);
   };
 
