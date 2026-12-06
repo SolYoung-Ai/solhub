@@ -487,7 +487,7 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
     <div className="space-y-4">
       {/* 未登录：一行提示，不占版面 */}
       {!me && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-accent/30 bg-accent/5 px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-border bg-secondary/40 px-4 py-3">
           <p className="text-[12.5px] leading-5 text-foreground/80">
             {isHosted
               ? (en ? "Log in to upload — the tool is tied to your account." : "登录后才能上传托管工具，工具会归到你账号名下。")
