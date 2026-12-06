@@ -82,6 +82,19 @@ export default function SiteAnalyze({ locale = "zh" }: { locale?: Locale }) {
 
   const [quota, setQuota] = useState({ freeLeft: 3, freeLimit: 3, price: 50, balance: 0 });
   const reportRef = useRef<HTMLDivElement | null>(null);
+  const urlRef = useRef<HTMLInputElement | null>(null);
+  const [urlHint, setUrlHint] = useState<string | null>(null);
+
+  /* 上次分析过的网址：重开页面直接填好，省得每次都要去翻链接。
+     放进 localStorage 而不是后端，删了链接等于删了记录。 */
+  useEffect(() => {
+    try {
+      const last = localStorage.getItem("solhub:analyze:url");
+      if (last) setUrl((cur) => cur || last);
+    } catch {
+      /* 隐私模式下写不了，忽略 */
+    }
+  }, []);
 
   useEffect(() => {
     void fetchMe()
@@ -147,6 +160,11 @@ export default function SiteAnalyze({ locale = "zh" }: { locale?: Locale }) {
       balance: res.balance ?? q.balance,
     }));
     setUrl(res.data.url || t);
+    try {
+      localStorage.setItem("solhub:analyze:url", res.data.url || t);
+    } catch {
+      /* 同上，隐私模式下存不了不关键 */
+    }
     void refreshMine();
     window.setTimeout(() => reportRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
   };
@@ -195,7 +213,15 @@ export default function SiteAnalyze({ locale = "zh" }: { locale?: Locale }) {
   };
 
   const start = () => {
-    if (!url.trim() || busy) return;
+    if (busy) return;
+    /* 网址为空时按钮以前是 disabled，点下去毫无反应，看起来像坏了。
+       现在照常可点：聚焦输入框 + 说清楚缺什么。 */
+    if (!url.trim()) {
+      setUrlHint(en ? "Paste your site URL first — e.g. https://yoursite.com" : "先把官网地址贴进来，例如 https://yoursite.com");
+      urlRef.current?.focus();
+      return;
+    }
+    setUrlHint(null);
     if (!me) {
       setErr(en ? "Sign in first — analysis needs an account so we can cap daily usage." : "先登录一下：分析要登录，主要是为了算每天的免费次数。");
       setErrCode("login");
@@ -265,27 +291,50 @@ export default function SiteAnalyze({ locale = "zh" }: { locale?: Locale }) {
                   <Globe2 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   <input
                     id="site-url"
+                    ref={urlRef}
                     value={url}
-                    onChange={(e) => setUrl(e.target.value)}
+                    onChange={(e) => {
+                      setUrl(e.target.value);
+                      if (urlHint) setUrlHint(null);
+                    }}
                     onKeyDown={(e) => {
                       if (e.key === "Enter") start();
                     }}
                     placeholder="https://yoursite.com"
                     inputMode="url"
                     autoComplete="off"
-                    className="w-full rounded-[10px] border border-border bg-secondary/40 py-2.5 pl-9 pr-3 text-[13.5px] outline-none transition-colors placeholder:text-muted-foreground focus:border-accent"
+                    aria-invalid={!!urlHint}
+                    className={`w-full rounded-[10px] border bg-secondary/40 py-2.5 pl-9 pr-3 text-[13.5px] outline-none transition-colors placeholder:text-muted-foreground focus:border-accent ${
+                      urlHint ? "border-destructive/50" : "border-border"
+                    }`}
                   />
                 </div>
                 <button
                   type="button"
                   onClick={start}
-                  disabled={busy || !url.trim()}
+                  disabled={busy}
                   className="btn btn-accent !h-10 shrink-0 gap-1.5 px-4 text-[13px]"
                 >
                   {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <WandSparkles className="h-4 w-4" />}
-                  {busy ? (en ? "Analyzing…" : "分析中…") : en ? "Analyze" : "开始分析"}
+                  {busy
+                    ? en
+                      ? "Analyzing…"
+                      : "分析中…"
+                    : outOfFree
+                      ? en
+                        ? `Analyze · ${quota.price} points`
+                        : `开始分析 · ${quota.price} 积分`
+                      : en
+                        ? "Analyze"
+                        : "开始分析"}
                 </button>
               </div>
+
+              {urlHint && (
+                <p className="mt-2 text-[11.5px] text-destructive" role="alert">
+                  {urlHint}
+                </p>
+              )}
 
               <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11.5px] leading-5 text-muted-foreground">
                 <span>{en ? "Reads the page once, then writes your intro, category and a playbook per platform." : "读一次首页，写出介绍、分类，再按平台给打法步骤和现成文案。"}</span>
