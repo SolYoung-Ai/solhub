@@ -1918,7 +1918,7 @@
     ],
     "verificationStatus": "verified",
     "publishedAt": "2026-12-05",
-    "developerName": "",
+    "developerName": "SolHub",
     "developerLogin": "solhub_editor",
     "isDemo": false
   },
@@ -1938,7 +1938,7 @@
     ],
     "verificationStatus": "verified",
     "publishedAt": "2026-12-05",
-    "developerName": "",
+    "developerName": "SolHub",
     "developerLogin": "solhub_editor",
     "isDemo": false
   },
@@ -2018,7 +2018,7 @@
     ],
     "verificationStatus": "verified",
     "publishedAt": "2026-12-06",
-    "developerName": "",
+    "developerName": "SolHub",
     "developerLogin": "solhub_editor",
     "isDemo": false
   },
@@ -2096,7 +2096,7 @@
     ],
     "verificationStatus": "verified",
     "publishedAt": "2026-12-06",
-    "developerName": "",
+    "developerName": "SolHub",
     "developerLogin": "solhub_editor",
     "isDemo": false
   },
@@ -2138,6 +2138,24 @@
     "publishedAt": "2026-12-06",
     "developerName": "Aleksandr Ostapenko",
     "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "orkas-mxb19aoh",
+    "name": "Orkas",
+    "icon": "",
+    "shortDescription": "让桌面上的 AI 团队把发布需求、反馈和进度材料整理成可复核的团队交付。",
+    "websiteUrl": "https://orkas.ai/?lang=zh&source=dir_solhubwork",
+    "category": "ai-tools",
+    "tags": [
+      "AI Agent",
+      "桌面效率",
+      "开源"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-05",
+    "developerName": "Orkas",
+    "developerLogin": "coluntina",
     "isDemo": false
   },
   {
@@ -2216,7 +2234,7 @@
     ],
     "verificationStatus": "verified",
     "publishedAt": "2026-12-06",
-    "developerName": "",
+    "developerName": "SolHub",
     "developerLogin": "solhub_editor",
     "isDemo": false
   },
@@ -2278,6 +2296,63 @@
     "publishedAt": "2026-12-06",
     "developerName": "swarkentin",
     "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "solhub-mxbh9cwm",
+    "name": "SolHub",
+    "icon": "https://solhub-auth.solyoung.top/icon/9b1101fb078e490e",
+    "shortDescription": "发现独立开发者产品，使用免费在线工具的发现平台",
+    "websiteUrl": "https://solhub.work",
+    "category": "web-utilities",
+    "tags": [
+      "产品发现",
+      "在线工具",
+      "独立开发",
+      "工具导航"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-06",
+    "developerName": "SolYoung",
+    "developerLogin": "solyoung",
+    "isDemo": false
+  },
+  {
+    "slug": "aidropagent-shipping-cost-calculator-mxbo3hub",
+    "name": "AIDropAgent Shipping Cost Calculator",
+    "icon": "",
+    "shortDescription": "Estimate per-order and monthly fulfillment costs for ecommerce parcels shipping from China.",
+    "websiteUrl": "https://aidropagent.com/shipping-cost-calculator/",
+    "category": "web-utilities",
+    "tags": [
+      "shipping calculator",
+      "ecommerce",
+      "order fulfillment",
+      "parcel"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-06",
+    "developerName": "AIDropAgent Team",
+    "developerLogin": "aidropagent",
+    "isDemo": false
+  },
+  {
+    "slug": "ai-game-makers-mxbpzpd4",
+    "name": "AI Game Makers",
+    "icon": "",
+    "shortDescription": "一句话生成可玩的 Roblox 游戏的 AI 工具，不用写代码，约 35 分钟导出 .rbxlx 文件，可以免费试。",
+    "websiteUrl": "https://aigamemakers.com/",
+    "category": "ai-tools",
+    "tags": [
+      "Roblox AI Game Maker",
+      "AI Game Maker",
+      "Roblox game generator",
+      "no-code"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-06",
+    "developerName": "AI Game Makers",
+    "developerLogin": "aigamemakers",
     "isDemo": false
   }
 ]

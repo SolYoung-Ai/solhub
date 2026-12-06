@@ -3041,5 +3041,53 @@
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-06",
     "isDemo": false
+  },
+  {
+    "id": "aidropagent-shipping-cost-calculator-mxbo3hub",
+    "slug": "aidropagent-shipping-cost-calculator-mxbo3hub",
+    "name": "AIDropAgent Shipping Cost Calculator",
+    "shortDescription": "Estimate per-order and monthly fulfillment costs for ecommerce parcels shipping from China.",
+    "description": "For ecommerce sellers comparing quotes, the calculator estimates storage, handling, packing and transportation. Enter destination, packed dimensions, actual weight and order volume. Use the same parcel profile for each comparison, and request a confirmed quote for any charge marked pending.",
+    "websiteUrl": "https://aidropagent.com/shipping-cost-calculator/",
+    "category": "web-utilities",
+    "tags": [
+      "shipping calculator",
+      "ecommerce",
+      "order fulfillment",
+      "parcel"
+    ],
+    "developerName": "AIDropAgent Team",
+    "developerLogin": "aidropagent",
+    "submittedBy": "aidropagent",
+    "publishedAt": "2026-12-06",
+    "launchBatch": "Community",
+    "verificationStatus": "verified",
+    "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
+    "verifiedAt": "2026-12-06",
+    "isDemo": false
+  },
+  {
+    "id": "ai-game-makers-mxbpzpd4",
+    "slug": "ai-game-makers-mxbpzpd4",
+    "name": "AI Game Makers",
+    "shortDescription": "一句话生成可玩的 Roblox 游戏的 AI 工具，不用写代码，约 35 分钟导出 .rbxlx 文件，可以免费试。",
+    "description": "AI Game Makers 是一个 Roblox AI 游戏生成器：用一句话描述你想做的游戏，AI 会自动写好地图、脚本和界面，不需要会写代码。生成后可以在 3D 里直接试玩，约 35 分钟就能导出 .rbxlx 文件，放进 Roblox Studio 继续编辑和发布。适合想做 Roblox 游戏的创作者、学生和老师，用来快速做出能玩的原型。可以先免费试用。",
+    "websiteUrl": "https://aigamemakers.com/",
+    "category": "ai-tools",
+    "tags": [
+      "Roblox AI Game Maker",
+      "AI Game Maker",
+      "Roblox game generator",
+      "no-code"
+    ],
+    "developerName": "AI Game Makers",
+    "developerLogin": "aigamemakers",
+    "submittedBy": "aigamemakers",
+    "publishedAt": "2026-12-06",
+    "launchBatch": "Community",
+    "verificationStatus": "verified",
+    "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
+    "verifiedAt": "2026-12-06",
+    "isDemo": false
   }
 ]
