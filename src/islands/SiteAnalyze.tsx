@@ -169,6 +169,12 @@ export default function SiteAnalyze({ locale = "zh" }: { locale?: Locale }) {
     window.setTimeout(() => reportRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
   };
 
+  /* 收起已展开的历史结果：只清本地展示，不动账号里的记录 */
+  const collapse = () => {
+    setActiveId(null);
+    setBrief(null);
+  };
+
   const openSaved = async (id: string) => {
     if (busy) return;
     setErr(null);
@@ -360,6 +366,7 @@ export default function SiteAnalyze({ locale = "zh" }: { locale?: Locale }) {
               error={mineError}
               activeId={activeId}
               onOpen={(id) => void openSaved(id)}
+              onCollapse={collapse}
               onDelete={(id) => void removeSaved(id)}
               onNew={() => {
                 setTab("new");
@@ -417,6 +424,7 @@ export default function SiteAnalyze({ locale = "zh" }: { locale?: Locale }) {
                   }
                   busy={busy}
                   onToSubmit={toSubmit}
+                  onCollapse={tab === "mine" ? collapse : undefined}
                 />
               </div>
             )}

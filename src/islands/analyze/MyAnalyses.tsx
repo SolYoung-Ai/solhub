@@ -1,4 +1,4 @@
-import { Loader2, Plus, Trash2 } from "lucide-react";
+import { ChevronDown, Loader2, Plus, Trash2 } from "lucide-react";
 import { platformName } from "@/data/platforms";
 import type { AnalysisRow } from "@/lib/site-brief";
 
@@ -27,6 +27,7 @@ export default function MyAnalyses({
   error,
   activeId,
   onOpen,
+  onCollapse,
   onDelete,
   onNew,
   confirmId,
@@ -38,6 +39,7 @@ export default function MyAnalyses({
   error?: string;
   activeId: string | null;
   onOpen: (id: string) => void;
+  onCollapse: () => void;
   onDelete: (id: string) => void;
   onNew: () => void;
   confirmId: string | null;
@@ -80,7 +82,12 @@ export default function MyAnalyses({
         <ul className="divide-y divide-border">
           {items.map((it) => (
             <li key={it.id} className={`flex items-start gap-3 px-4 py-3 transition-colors ${activeId === it.id ? "bg-accent/[0.04]" : ""}`}>
-              <button type="button" onClick={() => onOpen(it.id)} className="flex min-w-0 flex-1 items-start gap-3 text-left">
+              <button
+                type="button"
+                onClick={() => (activeId === it.id ? onCollapse() : onOpen(it.id))}
+                aria-expanded={activeId === it.id}
+                className="flex min-w-0 flex-1 items-start gap-3 text-left"
+              >
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-[8px] border border-border bg-secondary text-[12px] font-bold text-muted-foreground">
                   {it.icon ? <img src={it.icon} alt="" className="h-full w-full object-cover" loading="lazy" /> : (it.name || "?").slice(0, 1)}
                 </span>
@@ -120,14 +127,28 @@ export default function MyAnalyses({
                   </button>
                 </span>
               ) : (
-                <button
-                  type="button"
-                  onClick={() => onAskDelete(it.id)}
-                  className="shrink-0 rounded-[6px] p-1.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-destructive"
-                  aria-label={en ? "Delete analysis" : "删除这条分析"}
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
+                <span className="flex shrink-0 items-center">
+                  <button
+                    type="button"
+                    onClick={() => (activeId === it.id ? onCollapse() : onOpen(it.id))}
+                    className="rounded-[6px] p-1.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                    aria-label={activeId === it.id ? (en ? "Collapse" : "收起") : en ? "Open" : "展开"}
+                  >
+                    <ChevronDown
+                      className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                        activeId === it.id ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onAskDelete(it.id)}
+                    className="rounded-[6px] p-1.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-destructive"
+                    aria-label={en ? "Delete analysis" : "删除这条分析"}
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </span>
               )}
             </li>
           ))}

@@ -2,6 +2,7 @@ import { useState } from "react";
 import {
   ArrowRight,
   Check,
+  ChevronUp,
   Clock,
   Copy,
   ExternalLink,
@@ -40,6 +41,7 @@ export default function AnalysisReport({
   onRegenerate,
   busy,
   onToSubmit,
+  onCollapse,
 }: {
   brief: SiteBrief;
   en: boolean;
@@ -52,6 +54,8 @@ export default function AnalysisReport({
   onRegenerate: () => void;
   busy: boolean;
   onToSubmit: () => void;
+  /** 只有从「我的分析」打开的历史结果才给收起入口：新建分析的报告收起来就没地方再展开了 */
+  onCollapse?: () => void;
 }) {
   const [twLang, setTwLang] = useState<"zh" | "en">(en ? "en" : "zh");
   const plans = brief.plans ?? [];
@@ -112,16 +116,31 @@ export default function AnalysisReport({
                     : "刚刚生成 · 用掉一次免费额度"}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={onRegenerate}
-            disabled={busy}
-            className="inline-flex shrink-0 items-center gap-1 rounded-[8px] border border-border px-2 py-1 text-[11.5px] text-muted-foreground transition-colors hover:border-accent/50 hover:text-accent disabled:opacity-50"
-            title={en ? `${price} points per run` : `每次 ${price} 积分`}
-          >
-            <RefreshCw className={`h-3 w-3 ${busy ? "animate-spin" : ""}`} />
-            {en ? "Redo" : "重新生成"}
-          </button>
+          <div className="flex shrink-0 items-center gap-1.5">
+            {onCollapse && (
+              <button
+                type="button"
+                onClick={onCollapse}
+                disabled={busy}
+                aria-label={en ? "Collapse" : "收起"}
+                title={en ? "Collapse" : "收起"}
+                className="inline-flex items-center gap-1 rounded-[8px] border border-border px-2 py-1 text-[11.5px] text-muted-foreground transition-colors hover:border-accent/50 hover:text-accent disabled:opacity-50"
+              >
+                <ChevronUp className="h-3 w-3" />
+                <span className="hidden sm:inline">{en ? "Collapse" : "收起"}</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onRegenerate}
+              disabled={busy}
+              className="inline-flex items-center gap-1 rounded-[8px] border border-border px-2 py-1 text-[11.5px] text-muted-foreground transition-colors hover:border-accent/50 hover:text-accent disabled:opacity-50"
+              title={en ? `${price} points per run` : `每次 ${price} 积分`}
+            >
+              <RefreshCw className={`h-3 w-3 ${busy ? "animate-spin" : ""}`} />
+              <span className="hidden sm:inline">{en ? "Redo" : "重新生成"}</span>
+            </button>
+          </div>
         </div>
 
         <div className="px-5 py-4">
