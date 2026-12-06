@@ -21,17 +21,17 @@ const features = [
   },
   {
     icon: ShieldCheck,
-    title: en ? "Verification that means something" : "核验有据可查",
+    title: en ? "Verification you can trust" : "核验有据可查",
     desc: en
       ? "A green badge means the link was actually opened and checked."
       : "绿色核验标代表链接被真的打开检查过，不是自动盖章。",
   },
   {
     icon: BadgeCheck,
-    title: en ? "Verified creator badge" : "认证创作者徽章",
+    title: en ? "Verified developer badge" : "认证开发者徽章",
     desc: en
-      ? "Verify your email and have 1 work — the yellow creator badge lights up automatically."
-      : "完成邮箱验证且名下有 1 个作品，主页上的黄V自动点亮。",
+      ? "Verify your email and publish 1 product — your developer badge lights up automatically."
+      : "完成邮箱验证且名下有 1 个产品，主页上的黄V自动点亮。",
   },
   {
     icon: AppWindow,
@@ -48,7 +48,7 @@ const features = [
   description={
     en
       ? "SolHub is a product catalog and toolbox for independent makers: submit and go live, real verification, click-based ranking, and tools that run in the sandbox."
-      : "SolHub 是面向独立创作者的产品目录与在线工具箱：提交即上线、核验有据可查、按真实点击排名，工具上传后直接在站内沙箱运行。"
+      : "SolHub 是面向独立开发者的产品目录与在线工具箱：提交即上线、核验有据可查、按真实点击排名，工具上传后直接在站内沙箱运行。"
   }
   route="/join/"
   locale={locale}
@@ -59,7 +59,7 @@ const features = [
         <!-- 左：介绍 -->
         <div>
           <p class="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-accent">
-            {en ? "For independent makers" : "全球创作者计划"}
+            {en ? "For independent developers" : "开发者计划"}
           </p>
           <h1 class="mt-2 font-display text-[28px] font-extrabold leading-[1.2] tracking-tight text-foreground sm:text-[36px]">
             {en ? "Good work deserves" : "让认真做的产品，"}
@@ -68,7 +68,7 @@ const features = [
           <p class="mt-3 max-w-lg text-[14px] leading-7 text-muted-foreground">
             {en
               ? "SolHub is a product catalog and online toolbox for independent makers worldwide — transparent rankings, verification you can check, and tools that run right in the page."
-              : "SolHub 是一个面向全球独立创作者的产品目录与在线工具箱：排名规则公开、核验能追溯到证据、工具直接在页面里运行。没有广告位竞价，也没有排队等审核。"}
+              : "SolHub 是一个面向全球独立开发者的产品目录与在线工具箱：排名规则公开、核验能追溯到证据、工具直接在页面里运行。没有广告位竞价，也没有排队等审核。"}
           </p>
 
           <div class="mt-6 grid gap-3 sm:grid-cols-2">

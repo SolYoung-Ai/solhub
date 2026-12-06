@@ -24,7 +24,7 @@ type Tab = "updates" | "hot" | "creators";
 const TABS: { key: Tab; zh: string; en: string }[] = [
   { key: "updates", zh: "更新", en: "Updates" },
   { key: "hot", zh: "热点", en: "Hot" },
-  { key: "creators", zh: "创作者", en: "Creators" },
+  { key: "creators", zh: "开发者", en: "Developers" },
 ];
 
 function tabFromUrl(): Tab {
@@ -75,8 +75,8 @@ export default function WorldHub({ locale = "zh" }: { locale?: Locale }) {
         />
         <span className="text-[11px] text-muted-foreground">
           {en
-            ? "Author updates · 42 outlets · creators"
-            : "作者更新 · 42 家媒体 · 创作者名录"}
+            ? "Developer updates · 42 sources · developer directory"
+            : "作者更新 · 42 家媒体 · 开发者名录"}
         </span>
       </div>
 

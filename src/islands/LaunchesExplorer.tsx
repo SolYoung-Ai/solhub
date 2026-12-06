@@ -117,12 +117,23 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
   /* 社区那部分产品以云端实时数据为准：静态构建里的 community.json 可能是旧的
      （用户删了但仓库没同步成功 → 列表还挂着已删除的产品）。接口失败就退回构建期数据。 */
   const [liveCommunity, setLiveCommunity] = useState<Product[] | null>(null);
+  /* 计数要等社区与托管工具都拉完再显示：构建期产物里的数字（121）
+     和运行时真值（136）差一截，先显示再跳变比不显示更难看。 */
+  const [communityReady, setCommunityReady] = useState(false);
   useEffect(() => {
-    if (!products.some((p) => p.submittedBy)) return;
+    if (!products.some((p) => p.submittedBy)) {
+      setCommunityReady(true);
+      return;
+    }
     let alive = true;
-    fetchLiveCommunity().then((list) => {
-      if (alive && list) setLiveCommunity(list);
-    });
+    fetchLiveCommunity()
+      .then((list) => {
+        if (alive && list) setLiveCommunity(list);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (alive) setCommunityReady(true);
+      });
     return () => {
       alive = false;
     };
@@ -171,10 +182,16 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
 
   /* 公开托管工具：客户端拉取（接口异常就当作没有，不影响静态列表） */
   const [hosted, setHosted] = useState<HostedTool[]>([]);
+  /* 工具数是客户端拉的，服务端产物里一定是 0。加载完之前不显示数字 ——
+     否则英文页首屏会写着「Tools 0」，看着像工具全没了。 */
+  const [hostedReady, setHostedReady] = useState(false);
   useEffect(() => {
     let alive = true;
     fetchHostedTools().then((list) => {
-      if (alive) setHosted(list);
+      if (alive) {
+        setHosted(list);
+        setHostedReady(true);
+      }
     });
     return () => {
       alive = false;
@@ -284,6 +301,7 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
   const total = rows.length;
   const rankOf = (p: Product) => ranked.findIndex((r) => r.id === p.id) + 1;
 
+  const countsReady = hostedReady && communityReady;
   const kindTabs: { key: KindFilter; label: string; count: number; icon: typeof Globe }[] = [
     { key: "all", label: locale === "en" ? "All" : "全部", count: kindCounts.all, icon: LayoutGrid },
     { key: "site", label: locale === "en" ? "Websites" : "网站", count: kindCounts.site, icon: Globe },
@@ -310,23 +328,41 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
         </div>
       )}
 
-      {/* 一级筛选：网站 / 工具 —— glisse 原生分段控件 */}
-      <SegmentedControl
-        size="md"
-        className="mb-3"
+      {/* 一级筛选：网站 / 工具。
+         不用 glisse 的分段控件：它把每段写死成 84px，而英文标签加计数
+         （「Websites 123」）比 84 还宽，选中时的白色胶囊会盖不住文字。
+          这里按内容自适应，窄屏还能横滑。 */}
+      <div
+        role="tablist"
         aria-label={locale === "en" ? "Content type" : "内容类型"}
-        items={kindTabs.map(({ key, label, count }) => ({
-          value: key,
-          label: (
-            <span className="inline-flex items-center gap-1.5">
+        className="mb-3 inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-border bg-secondary/45 p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {kindTabs.map(({ key, label, count }) => {
+          const active = kind === key;
+          return (
+            <button
+              key={key}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setKind(key)}
+              className={cx(
+                "inline-flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-[13px] font-medium transition-colors",
+                active
+                  ? "bg-card text-foreground shadow-[0_1px_2px_rgb(0_0_0/0.1)]"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
+            >
               {label}
-              <span className="text-[11px] tabular-nums opacity-55">{count}</span>
-            </span>
-          ),
-        }))}
-        value={kind}
-        onValueChange={(v) => setKind(v as KindFilter)}
-      />
+              {/* 工具数还没拉到就不显示：All 与 Tools 都含工具，SSR 时会是
+                  「All 123 / Tools 0」这种会跳变的假数字 */}
+              {countsReady ? (
+                <span className="text-[11px] tabular-nums opacity-55">{count}</span>
+              ) : null}
+            </button>
+          );
+        })}
+      </div>
 
       {/* 筛选与排序工具条 */}
       <div className="flex flex-col gap-3">
@@ -409,7 +445,7 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
                   <div className="pointer-events-none relative z-10 flex min-w-0 flex-1 items-center gap-4 py-4 pl-4 sm:pl-5">
                     {sort === "ranked" && row.order !== null ? (
                       <span
-                        className="font-display w-7 shrink-0 text-center text-base font-bold text-muted-foreground/50"
+                        className="font-display min-w-7 shrink-0 px-0.5 text-center text-base font-bold text-muted-foreground/50"
                         aria-label={`${locale === "en" ? "Rank" : "第"} ${row.order} ${locale === "en" ? "" : "名"}`}
                       >
                         #{row.order}
@@ -433,11 +469,8 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
                       <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                         <span className="font-display text-[15px] font-bold text-foreground group-hover:text-accent">{t.name}</span>
                         {/* 与目录产品同一套标签：形态（灰）+ 分类（灰）+ 核验状态，不给托管工具搞特殊样式 */}
-                        <span className="badge border-border-strong bg-secondary/60 text-muted-foreground">
+                        <span className="badge hidden border-border-strong bg-secondary/60 text-muted-foreground sm:inline-flex">
                           {locale === "en" ? "Tool" : "工具"}
-                        </span>
-                        <span className="badge border-border-strong bg-secondary/60 text-muted-foreground">
-                          {productCategoryNameLocalized(t.category, productCategoryName(t.category), locale)}
                         </span>
                         <span className="badge inline-flex items-center gap-1 border-success/30 bg-success/10 text-success">
                           <ShieldCheck className="h-3 w-3" aria-hidden="true" />
@@ -445,14 +478,16 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
                         </span>
                       </span>
                       {t.description && (
-                        <span className="mt-0.5 block truncate text-[13px] text-muted-foreground">{t.description}</span>
+                        <span className="mt-0.5 line-clamp-2 text-[13px] leading-5 text-muted-foreground sm:line-clamp-1">{t.description}</span>
                       )}
                       <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+                        {/* 手机上形态 badge 下移成一个小图标，避免和标题挤成三行 */}
+                        <AppWindow className="h-3 w-3 shrink-0 sm:hidden" aria-hidden="true" />
                         <span className="font-medium text-foreground/60">
                           {productCategoryNameLocalized(t.category, productCategoryName(t.category), locale)}
                         </span>
-                        {t.tags.slice(0, 3).map((tag) => (
-                          <span key={tag}>#{tag}</span>
+                        {t.tags.slice(0, 3).map((tag, i) => (
+                          <span key={tag} className={i >= 2 ? "hidden sm:inline" : undefined}>#{tag}</span>
                         ))}
                         <span>{locale === "en" ? `Added ${formatDateIso(t.createdAt)}` : `收录于 ${formatDateIso(t.createdAt)}`}</span>
                       </span>
@@ -495,7 +530,7 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
                   {rank !== null ? (
                     <span
                       className={cx(
-                        "font-display w-7 shrink-0 text-center text-base font-bold",
+                        "font-display min-w-7 shrink-0 px-0.5 text-center text-base font-bold",
                         rank === 1 ? "text-accent" : rank === 2 ? "text-foreground/80" : "text-muted-foreground/50",
                       )}
                       aria-label={`${locale === "en" ? "Rank" : "第"} ${rank} ${locale === "en" ? "" : "名"}`}
@@ -517,21 +552,20 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
                       <span className="font-display text-[15px] font-bold text-foreground group-hover:text-accent">
                         {product.name}
                       </span>
-                      <span className="badge border-border-strong bg-secondary/60 text-muted-foreground">
+                      <span className="badge hidden border-border-strong bg-secondary/60 text-muted-foreground sm:inline-flex">
                         {locale === "en" ? "Website" : "网站"}
-                      </span>
-                      <span className="badge border-border-strong bg-secondary/60 text-muted-foreground">
-                        {productCategoryNameLocalized(product.category, productCategoryName(product.category), locale)}
                       </span>
                       <VerificationBadge status={product.verificationStatus} isDemo={product.isDemo} locale={locale} />
                     </span>
-                    <span className="mt-0.5 block truncate text-[13px] text-muted-foreground">
+                    <span className="mt-0.5 line-clamp-2 text-[13px] leading-5 text-muted-foreground sm:line-clamp-1">
                       {productShortDescription(product.slug, product.shortDescription, locale)}
                     </span>
                     <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+                      {/* 手机上形态 badge 下移成一个小图标，避免和长标题挤成三行 */}
+                      <Globe className="h-3 w-3 shrink-0 sm:hidden" aria-hidden="true" />
                       <span className="font-medium text-foreground/60">{productCategoryNameLocalized(product.category, productCategoryName(product.category), locale)}</span>
-                      {product.tags.slice(0, 3).map((t) => (
-                        <span key={t}>#{t}</span>
+                      {product.tags.slice(0, 3).map((t, i) => (
+                        <span key={t} className={i >= 2 ? "hidden sm:inline" : undefined}>#{t}</span>
                       ))}
                       <span>{locale === "en" ? `Added ${formatDateIso(product.publishedAt)}` : `收录于 ${formatDateIso(product.publishedAt)}`}</span>
                     </span>

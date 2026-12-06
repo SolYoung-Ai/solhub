@@ -20,7 +20,7 @@ const endpointFallback = "https://mcp.solyoung.top/mcp";
 
 const metaDesc = en
   ? "SolHub's official MCP server: let Claude, ChatGPT, Cursor and other AI clients search products, read hot news, browse creators and events, and — after signing in — submit products or create events."
-  : "SolHub 官方 MCP：让 Claude、ChatGPT、Cursor 等 AI 客户端直接查产品库、热点、创作者与活动，登录后还能提交产品、发起活动。";
+  : "SolHub 官方 MCP：让 Claude、ChatGPT、Cursor 等 AI 客户端直接查产品库、热点、开发者与活动，登录后还能提交产品、发起活动。";
 
 const tools = en
   ? [
@@ -34,7 +34,7 @@ const tools = en
   : [
       { name: "search_products", desc: "搜索产品库（99+ 产品与在线工具），支持关键词、分类、来源筛选。", auth: "公开" },
       { name: "get_hot_news", desc: "读取 39 家媒体的中文热点，每 30 分钟更新，支持分类与关键词。", auth: "公开" },
-      { name: "list_creators", desc: "查看创作者名录，含作品数与黄V认证，不返回隐私字段。", auth: "公开" },
+      { name: "list_creators", desc: "查看开发者名录，含产品数与黄V认证，不返回隐私字段。", auth: "公开" },
       { name: "list_events", desc: "查看活动列表：招募、比赛、Meetup，含报名状态。", auth: "公开" },
       { name: "submit_product", desc: "提交产品到社区目录，自动检测官网可访问性并防重复收录。", auth: "需登录" },
       { name: "create_event", desc: "创建活动草稿（免费），或提交审核（消耗积分）。", auth: "需登录" },
@@ -70,7 +70,7 @@ const faqs = en
   : [
       {
         q: "SolHub MCP 服务器是什么？",
-        a: "它通过模型上下文协议（MCP）把 Claude、ChatGPT、Cursor 等 AI 工具接到 SolHub。助手可以搜产品库、读热点、看创作者和活动；登录后还能代你提交产品、发起活动。",
+        a: "它通过模型上下文协议（MCP）把 Claude、ChatGPT、Cursor 等 AI 工具接到 SolHub。助手可以搜产品库、读热点、看开发者和活动；登录后还能代你提交产品、发起活动。",
       },
       {
         q: "我的助手能替我发布或修改内容吗？",
@@ -86,7 +86,7 @@ const faqs = en
       },
       {
         q: "助手能看到哪些数据？",
-        a: "公开的产品信息（名称、简介、分类、标签、网址）、带作品数与认证状态的创作者名录、公开活动，以及中文热点。邮箱等隐私字段不会通过 MCP 工具返回。",
+        a: "公开的产品信息（名称、简介、分类、标签、网址）、带产品数与认证状态的开发者名录、公开活动，以及中文热点。邮箱等隐私字段不会通过 MCP 工具返回。",
       },
       {
         q: "怎么断开连接？",
@@ -115,8 +115,8 @@ const faqs = en
       </p>
       <p class="mx-auto mt-5 max-w-2xl text-sm leading-7 text-muted-foreground">
         {en
-          ? "Connect Claude, ChatGPT, Codex, Cursor, VS Code and other AI tools to SolHub. Research products, track the hot feed, browse creators, and submit your own work — from the assistants you already use."
-          : "把 Claude、ChatGPT、Codex、Cursor、VS Code 等 AI 工具接到 SolHub。用你已经在用的助手查产品、追热点、看创作者，也能提交自己的作品。"}
+          ? "Connect Claude, ChatGPT, Codex, Cursor, VS Code and other AI tools to SolHub. Research products, track the hot feed, browse developers, and publish your own products — from the assistants you already use."
+          : "把 Claude、ChatGPT、Codex、Cursor、VS Code 等 AI 工具接到 SolHub。用你已经在用的助手查产品、追热点、看开发者，也能提交自己的产品。"}
       </p>
 
       <div class="mx-auto mt-9 flex max-w-2xl flex-col gap-2 sm:flex-row">

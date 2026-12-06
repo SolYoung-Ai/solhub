@@ -67,7 +67,7 @@ function initials(name: string): string {
       )
     }
     <div class="min-w-0 flex-1">
-      <h3 class="font-display truncate text-[15px] font-bold text-foreground group-hover:text-accent">
+      <h3 class="font-display line-clamp-2 text-[15px] font-bold leading-snug text-foreground group-hover:text-accent">
         {product.name}
       </h3>
       <p class="mt-0.5 text-[11px] text-muted-foreground">
@@ -95,7 +95,7 @@ function initials(name: string): string {
   <div class="mt-4 flex items-center justify-between gap-2 border-t border-border pt-3">
     <Badge status={product.verificationStatus} isDemo={product.isDemo} locale={locale} />
     <span class="flex items-center gap-1 text-xs text-muted-foreground">
-      <span>{formatDateIso(product.publishedAt)}</span>
+      <span class="whitespace-nowrap">{formatDateIso(product.publishedAt)}</span>
       <span class="text-muted-foreground/50 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true">→</span>
     </span>
   </div>

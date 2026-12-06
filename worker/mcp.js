@@ -68,7 +68,7 @@ const TOOLS = [
   {
     name: "list_creators",
     description:
-      "查看 SolHub 创作者名录（带作品数与黄V认证状态）。可搜索姓名/用户名/简介，或只看已认证、有作品的人。不返回邮箱等隐私字段。",
+      "查看 SolHub 开发者名录（带产品数与黄V认证状态）。可搜索姓名/用户名/简介，或只看已认证、有产品的人。不返回邮箱等隐私字段。",
     inputSchema: {
       type: "object",
       properties: {

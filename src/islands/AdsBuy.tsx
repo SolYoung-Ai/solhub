@@ -172,8 +172,8 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
       {!enough && (
         <p className="mt-3 rounded-[12px] border border-warning/30 bg-warning/10 px-3.5 py-2.5 text-[12.5px] leading-5 text-warning">
           {en
-            ? `You need ${data.price - data.balance} more points. Invite creators — both of you get 100 points.`
-            : `还差 ${data.price - data.balance} 积分。去邀请创作者：你和被邀请的人都各得 100 积分。`}
+            ? `You need ${data.price - data.balance} more points. Invite developers — you both get 100 points.`
+            : `还差 ${data.price - data.balance} 积分。去邀请开发者：你和被邀请的人都各得 100 积分。`}
           <a href={p("/wallet/", locale)} className="ml-1 underline underline-offset-2">
             {en ? "Open wallet" : "打开钱包"}
           </a>

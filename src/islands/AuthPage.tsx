@@ -144,7 +144,7 @@ export default function AuthPage({ locale = "zh", next = "" }: { locale?: Locale
       icon: <Pencil className="h-4 w-4" aria-hidden="true" />,
       title: en ? "Manage anytime" : "随时管理",
       desc: en
-        ? "Edit or delete your published products whenever you want from My Account."
+        ? "Edit or delete your published products whenever you want from Account → Security."
         : "在「个人中心」随时编辑或删除已收录的产品与工具。",
     },
     {
@@ -156,10 +156,10 @@ export default function AuthPage({ locale = "zh", next = "" }: { locale?: Locale
     },
     {
       icon: <CheckCircle2 className="h-4 w-4" aria-hidden="true" />,
-      title: en ? "Your creator profile" : "个人创作者主页",
+      title: en ? "Your developer profile" : "个人开发者主页",
       desc: en
         ? "Set a display name, bio and website so users know who built the product."
-        : "设置昵称、简介与个人网站，让用户了解产品背后的创作者。",
+        : "设置昵称、简介与个人网站，让用户了解产品背后的开发者。",
     },
   ];
 

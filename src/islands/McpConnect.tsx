@@ -214,7 +214,7 @@ const EXAMPLES = (locale: Locale) => {
           prompts: [
             "把这个网站提交到 SolHub 产品库：https://example.com",
             "帮我看看 SolHub 现在有哪些活动可以报名。",
-            "创建一个创作者聚会活动草稿，标题叫「周末见面会」。",
+            "创建一个开发者聚会活动草稿，标题叫「周末见面会」。",
           ],
         },
       ]

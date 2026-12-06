@@ -187,7 +187,7 @@ export default function JoinSignup({ locale = "zh" }: Props) {
 
         <button type="submit" disabled={busy} className="btn btn-accent !h-11 w-full gap-1.5 text-sm disabled:opacity-60">
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-          {mode === "register" ? (en ? "Create creator account" : "注册成为创作者") : en ? "Sign in" : "登录"}
+          {mode === "register" ? (en ? "Create developer account" : "注册成为开发者") : en ? "Sign in" : "登录"}
           {!busy && <ArrowRight className="h-4 w-4" aria-hidden="true" />}
         </button>
       </form>

@@ -8,8 +8,8 @@ import { p } from "@/lib/paths";
      Intentionally not using BaseLayout — no global sidebar / topbar / tabbar,
      so a shared link opens as a clean personal card + product list. -->
 <ProfileLayout
-  title="Creator profile"
-  description="A creator's SolHub profile: bio, products and contact details."
+  title="Developer profile"
+  description="A developer's SolHub profile: bio, products and contact details."
   route="/u/"
   locale="en"
   noIndex={true}
@@ -29,7 +29,7 @@ import { p } from "@/lib/paths";
 
     <div class="mx-auto mt-8 flex w-full max-w-2xl flex-wrap items-center justify-between gap-2 border-t border-border pt-5 text-[12px] text-muted-foreground">
       <span>
-        Powered by <a href={p("/", "en")} class="text-accent hover:underline">SolHub</a> · A creator showcase page
+        Powered by <a href={p("/", "en")} class="text-accent hover:underline">SolHub</a> · A developer showcase page
       </span>
       <a href={p("/", "en")} class="hover:text-foreground">Visit SolHub →</a>
     </div>

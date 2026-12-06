@@ -225,7 +225,7 @@ const t = en
       data: {
         title: "数据边界",
         body:
-          "MCP 只返回公开站点已经展示的内容：产品名、简介、分类、标签、网址；创作者的用户名、名称、简介、认证状态与作品数；公开活动；中文热点。邮箱与其它隐私字段不会返回，也没有任何「列出用户」的接口。",
+          "MCP 只返回公开站点已经展示的内容：产品名、简介、分类、标签、网址；开发者的用户名、名称、简介、认证状态与产品数；公开活动；中文热点。邮箱与其它隐私字段不会返回，也没有任何「列出用户」的接口。",
         note:
           "工具输入只在内存里处理、不落库——写操作除外，它会在你账号下生成正常的站点记录（一条产品或一个活动）。",
       },
@@ -272,7 +272,7 @@ const tools: Tool[] = [
   {
     name: "list_creators",
     auth: "public",
-    what: en ? "Browse the creator directory with product counts and verified state." : "浏览创作者名录，含作品数与认证状态。",
+    what: en ? "Browse the creator directory with product counts and verified state." : "浏览开发者名录，含产品数与认证状态。",
     params: [
       { k: "q", type: "string", d: en ? "Keyword over name, handle, bio, site" : "关键词，匹配名称/用户名/简介/网站" },
       { k: "filter", type: "all | verified | products", d: en ? "Filter, default all" : "筛选，默认 all" },
@@ -341,23 +341,26 @@ const curlCall = `curl -s ${endpoint} \\
   -H 'content-type: application/json' \\
   -d '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"search_products","arguments":{"q":"lifex","limit":3}}}'`;
 
+/* 占位符跟着语言走：英文页里出现「会话令牌」会显得没翻完 */
+const TOKEN_PH = en ? "<session token>" : "<会话令牌>";
+
 const curlWrite = `curl -s ${endpoint} \\
   -H 'content-type: application/json' \\
-  -H 'authorization: Bearer <会话令牌>' \\
-  -d '{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"submit_product","arguments":{"name":"LifeX","websiteUrl":"https://lifex.ink","shortDescription":"把人生当成游戏来经营"}}}'`;
+  -H 'authorization: Bearer ${TOKEN_PH}' \\
+  -d '{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"submit_product","arguments":{"name":"LifeX","websiteUrl":"https://lifex.ink","shortDescription":"${en ? "A personal OS for indie makers" : "把人生当成游戏来经营"}"}}}'`;
 
 const configHttp = `{
   "mcpServers": {
     "solhub": {
       "type": "http",
       "url": "${endpoint}",
-      "headers": { "Authorization": "Bearer <会话令牌>" }
+      "headers": { "Authorization": "Bearer ${TOKEN_PH}" }
     }
   }
 }`;
 
 const configStdio = `npx -y mcp-remote ${endpoint} \\
-  --header "Authorization: Bearer <会话令牌>"`;
+  --header "Authorization: Bearer ${TOKEN_PH}"`;
 
 const respInit = `{
   "jsonrpc": "2.0",
@@ -510,7 +513,7 @@ const respError = `{
                   </div>
                   <p class="px-4 py-2.5 text-[13px] leading-6 text-foreground">{tool.what}</p>
                   <div class="overflow-x-auto">
-                    <table class="w-full text-left text-[12px]">
+                    <table class="w-full min-w-max text-left text-[12px]">
                       <thead class="border-y border-border text-[11px] text-muted-foreground">
                         <tr>
                           <th class="px-4 py-2 font-semibold">{t.tools.paramHead}</th>
@@ -547,7 +550,7 @@ const respError = `{
           <h2 class="font-display text-xl font-bold text-foreground">{t.errors.title}</h2>
           <p class="mt-2 text-[13.5px] leading-7 text-muted-foreground">{t.errors.body}</p>
           <div class="mt-4 overflow-x-auto rounded-[14px] border border-border bg-card">
-            <table class="w-full text-left text-[12.5px]">
+            <table class="w-full min-w-max text-left text-[12.5px]">
               <thead class="border-b border-border bg-secondary/40 text-[11px] text-muted-foreground">
                 <tr>
                   {t.errors.tableHead.map((h) => <th class="px-4 py-2 font-semibold">{h}</th>)}

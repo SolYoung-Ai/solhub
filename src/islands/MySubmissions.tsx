@@ -543,7 +543,7 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
 
             <div className="mt-3">
               <h1 className="flex flex-wrap items-center gap-1.5 font-display text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
-                {user.displayName || (en ? "Anonymous creator" : "匿名创作者")}
+                {user.displayName || (en ? "Anonymous developer" : "匿名开发者")}
                 {/* 黄V：与公开主页（/world/?u=）口径一致，读公开资料里的 verified */}
                 {world?.user.verified && <GoldBadge className="h-[18px] w-[18px] shrink-0" />}
               </h1>
@@ -781,7 +781,7 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
           </button>
         ))}
         <a href={p("/world/", locale)} className="ml-auto shrink-0 px-2 text-[12px] text-accent hover:underline">
-          {en ? "Open Creators →" : "进入创作者 →"}
+          {en ? "Developers →" : "进入开发者 →"}
         </a>
       </div>
 
@@ -1126,11 +1126,11 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
                 {tab === "following"
-                  ? (en ? "Find creators in the directory and follow them." : "去「创作者」里找到感兴趣的人，点关注即可。")
+                  ? (en ? "Find developers in the directory and follow them." : "去「开发者」里找到感兴趣的人，点关注即可。")
                   : (en ? "Submit a product to get discovered." : "提交产品，会有人找到你。")}
               </p>
               <a href={p("/world/", locale)} className="btn btn-outline mt-4 !h-9 px-5 text-xs">
-                {en ? "Explore creators" : "逛逛创作者"}
+                {en ? "Explore developers" : "逛逛开发者"}
               </a>
             </div>
           ) : (

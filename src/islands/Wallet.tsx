@@ -367,7 +367,7 @@ export default function Wallet({ locale = "zh" }: Props) {
         <div className="relative flex items-start justify-between">
           <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-white/70">
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            {en ? "SolHub · Creator wallet" : "SolHub · 创作者钱包"}
+            {en ? "SolHub · Developer wallet" : "SolHub · 开发者钱包"}
           </div>
           <div className="flex items-center gap-2.5">
             {/* 芯片 */}
@@ -557,12 +557,12 @@ export default function Wallet({ locale = "zh" }: Props) {
           </span>
           <div className="min-w-0">
             <h2 className="font-display text-[13.5px] font-bold text-foreground">
-              {en ? "Global Creator Program" : "全球创作者计划"}
+              {en ? "Developer Program" : "开发者计划"}
             </h2>
             <p className="mt-0.5 text-[11.5px] leading-[18px] text-muted-foreground">
               {en
-                ? `Invite a creator — you both get ${data.invitePoints} pts.`
-                : `邀请 1 位创作者，你和 TA 各得 ${data.invitePoints} 积分。`}
+                ? `Invite a developer — you both get ${data.invitePoints} points.`
+                : `邀请 1 位开发者，你和 TA 各得 ${data.invitePoints} 积分。`}
             </p>
           </div>
         </div>
@@ -594,7 +594,7 @@ export default function Wallet({ locale = "zh" }: Props) {
 
         <div className="border-t border-border px-4 py-2.5">
           <a href={p("/join/", locale)} className="inline-flex items-center gap-1 text-[11.5px] text-accent hover:underline">
-            {en ? "Open the creator program" : "了解全球创作者计划"}
+            {en ? "Join the developer program" : "了解开发者计划"}
             <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
           </a>
         </div>
@@ -628,7 +628,7 @@ export default function Wallet({ locale = "zh" }: Props) {
                 <ShieldCheck className="mx-auto h-6 w-6 text-muted-foreground/50" aria-hidden="true" />
                 <p className="mt-2 text-[12.5px] font-medium text-foreground/70">{en ? "No activity yet" : "还没有积分记录"}</p>
                 <p className="mt-1 text-[11.5px] text-muted-foreground">
-                  {en ? "Invite your first creator — points will show up here." : "邀请第一位创作者，积分就会出现在这里。"}
+                  {en ? "Invite your first developer — points will show up here." : "邀请第一位开发者，积分就会出现在这里。"}
                 </p>
               </div>
             ) : (

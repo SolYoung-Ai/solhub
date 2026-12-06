@@ -84,7 +84,7 @@ export default function HeroSearch({ locale = "zh" }: { locale?: Locale }) {
           }}
           placeholder={
             locale === "en"
-              ? narrow ? "Search products…" : "Search websites, tools or keywords, e.g. “json”, “qr code”, “compressor”…"
+              ? narrow ? "Search products…" : "Search websites, tools, keywords — “json”, “qr code”…"
               : narrow ? "搜索网站、工具…" : "搜索网站、在线工具或关键词，比如 “json”“二维码”“压缩”…"
           }
           /* 移动端 16px：iOS Safari 对小于 16px 的输入框会在聚焦时自动放大页面。

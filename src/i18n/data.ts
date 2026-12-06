@@ -64,7 +64,7 @@ export const productCatEn: Record<string, { name: string; description: string }>
   services: { name: "Design & Services", description: "Web building, branding and business collaboration services." },
   "ai-tools": { name: "AI Tools", description: "Products and tools powered by AI." },
   productivity: { name: "Productivity", description: "Products that help you get work done more efficiently." },
-  "creator-tools": { name: "Creator Tools", description: "Gear for image, video and content creators." },
+  "creator-tools": { name: "Creator Tools", description: "Tools for photo, video and design creators." },
   "fun-tools": { name: "Fun Tools", description: "Tests, entertainment and light interactive products." },
   "growth-marketing": { name: "Growth & Marketing", description: "Acquisition, promotion and growth products." },
   "design-tools": { name: "Design Tools", description: "Visual and design products." },
@@ -105,7 +105,7 @@ export const productShortEn: Record<string, string> = {
 
 export const productDescEn: Record<string, string> = {
   solyoung:
-    "SolYoung is the personal site of independent creator Song Yang (Sol Young): a digital-archive layout hosting a portfolio, an on-now timeline, essays and product entries. It's the home base of his personal brand, covering image work, AI practice and lightweight product development — continuously updated.",
+    "SolYoung is the personal site of independent developer Song Yang (Sol Young): a digital-archive layout hosting a portfolio, an on-now timeline, essays and product entries. It's the home base of his personal brand, covering image work, AI practice and lightweight product development — continuously updated.",
   myos:
     "My.OS is an online personal creation system: records, inspiration, projects, now and archives in one entry point, reducing the anxiety of scattered ideas. Free to use.",
   verity:

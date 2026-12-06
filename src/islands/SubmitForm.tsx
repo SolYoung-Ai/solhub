@@ -388,7 +388,7 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
         const charged = typeof data.charged === "number" ? data.charged : 0;
         const baseMessage = data.verifiedGranted
           ? (en
-            ? "Published! Your product is live, and your yellow creator badge has been lit (verified email + a live product) — check it on your profile."
+            ? "Published! Your product is live, and your developer badge is on (verified email + a live product) — check it on your profile."
             : "发布成功！产品已收录上线，邮箱已验证，黄V已自动点亮——去个人主页看看吧。")
           : (en
             ? "Published! Your product is live on the community list (site rebuilds within ~2 minutes). Manage it anytime in My Account."

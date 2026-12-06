@@ -4,7 +4,7 @@ import type { Product } from "@/data/types";
 import { products } from "@/data/products";
 import { productCategoryName } from "@/data/product-categories";
 import { rankProducts } from "@/lib/ranking";
-import { formatDateZh } from "@/lib/utils";
+import { formatDateIso, formatDateZh } from "@/lib/utils";
 import { p, absoluteUrl } from "@/lib/paths";
 import Badge from "@/components/Badge.astro";
 import ProductCard from "@/components/ProductCard.astro";
@@ -53,7 +53,7 @@ const meta = statusMeta[product.verificationStatus];
 
 const related = rankProducts(products)
   .filter((p) => p.id !== product.id)
-  .slice(0, 3);
+  .slice(0, 2);
 
 const shortDesc = productShortDescription(product.slug, product.shortDescription, locale);
 const fullDesc = productDescription(product.slug, product.description, locale);
@@ -186,7 +186,7 @@ const schemaJsonLd = {
         <!-- 相关产品 -->
         <div class="mt-12 border-t border-border pt-8">
           <h2 class="font-display text-lg font-bold text-foreground">{en ? "You may also like" : "你可能也感兴趣"}</h2>
-          <div class="mt-4 grid gap-4 sm:grid-cols-3">
+          <div class="mt-4 grid gap-4 sm:grid-cols-2">
             {
               related.map((item) => (
                 <ProductCard product={item} locale={locale} />
@@ -210,7 +210,7 @@ const schemaJsonLd = {
           {
             product.verificationStatus === "verified" && product.verifiedAt && (
               <p class="mt-3 break-words border-t border-border pt-3 text-xs text-muted-foreground [overflow-wrap:anywhere]">
-                {en ? "Verified at" : "核验时间"}：{formatDateZh(product.verifiedAt)}
+                {en ? "Verified at" : "核验时间"}：{en ? formatDateIso(product.verifiedAt) : formatDateZh(product.verifiedAt)}
                 <br />
                 {en ? "Method" : "核验方式"}：{product.verificationMethod}
               </p>
@@ -263,10 +263,10 @@ const schemaJsonLd = {
           }
           <div class="flex items-center justify-between py-2">
             <dt class="text-muted-foreground">{en ? "Added" : "收录时间"}</dt>
-            <dd class="font-medium text-foreground">{formatDateZh(product.publishedAt)}</dd>
+            <dd class="font-medium text-foreground">{en ? formatDateIso(product.publishedAt) : formatDateZh(product.publishedAt)}</dd>
           </div>
           <div class="flex items-center justify-between py-2">
-            <dt class="text-muted-foreground">{en ? "Curated batch" : "精选批次"}</dt>
+            <dt class="text-muted-foreground">{en ? "Batch" : "精选批次"}</dt>
             <dd class="font-medium text-foreground">{product.launchBatch}</dd>
           </div>
         </dl>

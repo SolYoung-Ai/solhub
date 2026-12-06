@@ -317,7 +317,7 @@ export default function Creators({
       <div className="mx-auto w-full max-w-2xl rounded-[18px] border border-dashed border-border bg-card px-6 py-16 text-center">
         <UserRound className="mx-auto h-8 w-8 text-muted-foreground/60" aria-hidden="true" />
         <h1 className="mt-3 font-display text-lg font-bold text-foreground">
-          {en ? "Creator not found" : "没有找到这位创作者"}
+          {en ? "Developer not found" : "没有找到这位开发者"}
         </h1>
         <p className="mt-1.5 text-[13px] text-muted-foreground">
           {en ? "This profile link is incomplete or the username is missing." : "这个主页链接不完整，可能缺少用户名。"}
@@ -604,7 +604,7 @@ export default function Creators({
                   {en ? "The account may have been deleted or the link is wrong." : "账号可能已注销，或者链接里的用户名不对。"}
                 </p>
                 <button type="button" onClick={closeUser} className="btn btn-outline mt-4 !h-8 px-4 text-xs">
-                  {en ? "Back to creators" : "返回创作者"}
+                  {en ? "Back to developers" : "返回开发者"}
                 </button>
               </div>
             ) : (
@@ -635,7 +635,7 @@ export default function Creators({
           <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-4 sm:px-5">
             <div className="min-w-0">
               <h1 className="font-display text-[21px] font-extrabold tracking-tight text-foreground sm:text-[23px]">
-                {en ? "Creators" : "创作者"}
+                {en ? "Developers" : "开发者"}
               </h1>
               <p className="mt-0.5 text-[12.5px] text-muted-foreground">
                 {loading
@@ -643,8 +643,8 @@ export default function Creators({
                     ? "Loading…"
                     : "加载中…"
                   : en
-                    ? `${data.counts.all} creators · ranked by products`
-                    : `${data.counts.all} 位创作者 · 按收录数量排序`}
+                    ? `${data.counts.all} developers · ranked by product count`
+                    : `${data.counts.all} 位开发者 · 按收录数量排序`}
               </p>
             </div>
             <a
@@ -686,8 +686,8 @@ export default function Creators({
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder={en ? "Search creators" : "搜索创作者"}
-                aria-label={en ? "Search creators" : "搜索创作者"}
+                placeholder={en ? "Search developers" : "搜索开发者"}
+                aria-label={en ? "Search developers" : "搜索开发者"}
                 className="h-8 w-full rounded-full border border-border bg-secondary/30 pl-8 pr-8 text-[12.5px] text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-accent"
               />
               {query && (
@@ -714,19 +714,19 @@ export default function Creators({
               <p className="mt-3 text-sm font-medium text-foreground/70">
                 {searching
                   ? en
-                    ? "No creators match that keyword"
-                    : "没有找到匹配的创作者"
+                    ? "No developers match that keyword"
+                    : "没有找到匹配的开发者"
                   : filter === "products"
                     ? en
-                      ? "No creators with products yet"
-                      : "还没有收录任何产品的创作者"
+                      ? "No developers with products yet"
+                      : "还没有收录任何产品的开发者"
                     : filter === "verified"
                       ? en
-                        ? "No verified creators yet"
-                        : "还没有已认证的创作者"
+                        ? "No verified developers yet"
+                        : "还没有已认证的开发者"
                       : en
-                        ? "No creators yet"
-                        : "还没有创作者"}
+                        ? "No developers yet"
+                        : "还没有开发者"}
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
                 {searching ? (en ? "Try another keyword." : "换个关键词试试。") : en ? "Be the first one." : "成为第一个。"}

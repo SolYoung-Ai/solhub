@@ -59,6 +59,8 @@ const copy = {
   methodAuto: en ? "Automatic (sandbox run)" : "系统自动核验（沙箱运行）",
   category: en ? "Category" : "分类",
   developer: en ? "Uploader" : "上传者",
+  /* 官方工具的 author 在数据里固定是「SolHub 官方」，英文页要换成英文名 */
+  officialName: en ? "SolHub Official" : "SolHub 官方",
   communityUser: en ? "Community member" : "社区用户",
   addedAt: en ? "Added" : "收录时间",
   ctaTitle: en ? "Host your own tool" : "托管你自己的工具",
@@ -463,7 +465,7 @@ const copy = {
         dev.textContent = "";
         dev.appendChild(a);
       } else if (t.author) {
-        el("tool-dev").textContent = t.author;
+        el("tool-dev").textContent = t.author === "SolHub 官方" ? copy.officialName : t.author;
       }
 
       if (t.author && copy.verificationTextOfficial) {

@@ -49,7 +49,7 @@ export const rankingRules: { title: string; detail: string }[] = [
   },
   {
     title: "全球精选",
-    detail: "收录范围覆盖全球独立创作者的产品与在线工具，由 SolHub 编辑维护精选批次；点击量持平时按精选顺序排列。",
+    detail: "收录范围覆盖全球独立开发者的产品与在线工具，由 SolHub 编辑维护精选批次；点击量持平时按精选顺序排列。",
   },
   {
     title: "按点击量排名",

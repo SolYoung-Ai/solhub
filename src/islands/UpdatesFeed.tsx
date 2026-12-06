@@ -155,17 +155,19 @@ export default function UpdatesFeed({ locale = "zh" }: { locale?: Locale }) {
 
   return (
     <div>
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-[13px] text-muted-foreground">
+      {/* 英文「1 update from product authors」比中文长一截，和两个按钮挤在一行
+          会把「Post an update」顶出屏幕；允许换行后按钮整体靠右。 */}
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <p className="min-w-0 text-[13px] text-muted-foreground">
           {total > 0
             ? en
-              ? `${total} updates from product authors`
+              ? `${total} ${total === 1 ? "update" : "updates"} from product authors`
               : `${total} 条更新，全部来自产品作者`
             : en
               ? "No updates yet"
               : "还没有更新"}
         </p>
-        <div className="flex items-center gap-2">
+        <div className="ml-auto flex shrink-0 items-center gap-2">
           <button
             type="button"
             onClick={() => void load()}

@@ -17,7 +17,7 @@ import {
 const DEFAULT_FIELDS: EventField[] = [
   { key: "intro", label: "报名原因", type: "textarea", required: true, placeholder: "用一段话说清你为什么想参加" },
   { key: "contact", label: "联系方式", type: "text", required: true, placeholder: "微信 / Telegram / 手机号" },
-  { key: "work", label: "作品或链接", type: "url", required: false, placeholder: "https://" },
+  { key: "work", label: "产品或链接", type: "url", required: false, placeholder: "https://" },
 ];
 
 const FIELD_TYPES: { value: EventField["type"]; label: string }[] = [
@@ -226,7 +226,7 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
 
       <div className="mt-6 space-y-5 rounded-[16px] border border-border bg-card p-5 sm:p-6">
         <Field label={en ? "Title" : "活动标题"} required>
-          <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={80} className={input} placeholder={en ? "e.g. Global creator recruitment" : "例如：全球创作者招募计划"} />
+          <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={80} className={input} placeholder={en ? "e.g. Community meetup" : "例如：开发者线下聚会"} />
         </Field>
 
         <Field label={en ? "One-line summary" : "一句话简介"} hint={en ? "Shown on cards" : "列表卡片上显示"}>
