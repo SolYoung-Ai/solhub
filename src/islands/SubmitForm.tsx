@@ -6,6 +6,7 @@ import {
   FileCode2,
   ImagePlus,
   Loader2,
+  MailWarning,
   Package,
   UploadCloud,
   WandSparkles,
@@ -593,6 +594,22 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
         </div>
       )}
 
+      {/* 邮箱没验证：直接拦住提交，别让人填完一整页才被服务端退回来 */}
+      {me && quota && quota.emailVerified === false && (
+        <div className="flex items-start gap-2 rounded-[12px] border border-amber-400/35 bg-amber-400/10 px-3 py-2.5 text-[12px] leading-5 text-amber-900 dark:text-amber-200">
+          <MailWarning className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>
+            {en ? "Verify your email before publishing. Open " : "提交前需要先验证邮箱：打开 "}
+            <a href={p("/account/", locale)} className="font-semibold underline decoration-amber-500/60 underline-offset-2">
+              {en ? "Account → Security" : "个人中心 → 账号安全"}
+            </a>
+            {en
+              ? " to send the verification email, then click the link in it and come back here."
+              : " 发送验证邮件，点开邮件里的链接后再回来提交。"}
+          </span>
+        </div>
+      )}
+
       {/* 类型切换 */}
       <div role="tablist" aria-label={en ? "Submission type" : "提交类型"} className="grid gap-2 sm:grid-cols-2">
         <TypeTab
@@ -811,7 +828,7 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
           </Field>
 
           <div className="flex flex-wrap items-center gap-3 border-t border-border pt-4">
-            <button type="submit" disabled={status === "submitting" || iconBusy} className="btn btn-accent !h-10 px-6">
+            <button type="submit" disabled={status === "submitting" || iconBusy || (!!me && !!quota && quota.emailVerified === false)} className="btn btn-accent !h-10 px-6">
               {status === "submitting" || iconBusy ? (
                 <><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> {iconBusy ? (en ? "Uploading logo…" : "正在上传图标…") : en ? "Submitting…" : "提交中…"}</>
               ) : form.kind === "product" && me ? (

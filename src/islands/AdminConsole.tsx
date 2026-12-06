@@ -40,7 +40,7 @@ import {
   type AdminUser,
 } from "@/lib/admin";
 
-function Tag({ tone, children }: { tone: "accent" | "gold" | "danger" | "muted"; children: React.ReactNode }) {
+function Tag({ tone, children }: { tone: "accent" | "gold" | "danger" | "muted" | "warn"; children: React.ReactNode }) {
   const cls =
     tone === "gold"
       ? "bg-[#fdf3d3] text-[#9a6b00]"
@@ -48,7 +48,9 @@ function Tag({ tone, children }: { tone: "accent" | "gold" | "danger" | "muted";
         ? "bg-destructive/10 text-destructive"
         : tone === "accent"
           ? "bg-accent/10 text-accent"
-          : "bg-secondary text-muted-foreground";
+          : tone === "warn"
+            ? "bg-amber-400/15 text-amber-700"
+            : "bg-secondary text-muted-foreground";
   return (
     <span className={`inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5 text-[10.5px] font-semibold leading-none ${cls}`}>
       {children}
@@ -405,6 +407,8 @@ export default function AdminConsole({ locale = "zh" }: { locale?: "zh" | "en" }
                   {u.verified && <GoldBadge />}
                   {u.isAdmin && <Tag tone="accent">管理员</Tag>}
                   {u.banned && <Tag tone="danger">已封禁</Tag>}
+                  {u.emailVerified === true && <Tag tone="muted">邮箱已验证</Tag>}
+                  {u.emailVerified === false && <Tag tone="warn">邮箱未验证</Tag>}
                 </div>
                 <div className="mt-0.5 truncate text-[13px] text-muted-foreground">
                   {u.handle && u.handle !== u.login ? <span className="text-foreground">@{u.handle}</span> : null}

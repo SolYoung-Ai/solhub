@@ -2067,6 +2067,8 @@ async function listAllUsers(env, cap, imgBase) {
       createdAt: u.createdAt || "",
       verified: !!u.verified,
       verifiedAt: u.verifiedAt || "",
+      /* 邮箱账号才有「邮箱验证」概念；历史 GitHub 账号返回 undefined，管理台不显示 */
+      emailVerified: isEmail ? !!u.emailVerified : undefined,
     });
   });
 
@@ -3484,6 +3486,14 @@ async function handleApiInner(request, env, ctx) {
       const admin = adminKeyOk(request, env);
       const identity = admin ? { login: "solhub", type: "official" } : await getIdentity(request, env);
       if (!identity) return json(request, { error: "请先登录" }, 401);
+      /* 与 /publish 同一口径：先验邮箱才能新上传（管理员脚本不受限） */
+      if (!admin && !identity.user?.emailVerified) {
+        return json(
+          request,
+          { ok: false, error: "上传工具前需要先验证邮箱：打开「个人中心 → 账号安全」发送验证邮件，点开邮件里的链接后再回来上传", code: "email_unverified" },
+          403,
+        );
+      }
       /* 限流：同一账号每小时最多 10 次（含失败），挡脚本刷库；管理员不限 */
       if (!admin) {
         const rlKey = `hostedsub:${identity.login}`;
@@ -3938,6 +3948,15 @@ async function handleApiInner(request, env, ctx) {
       if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
       const identity = await getIdentity(request, env);
       if (!identity) return json(request, { error: "请先登录" }, 401);
+      /* 2026-12-06 起：邮箱未验证不许提交（已有产品不受影响，仍可编辑/删除）。
+         目的是让「黄V」与「能上架」都指向同一个可信身份：邮箱能收信。 */
+      if (!identity.user?.emailVerified) {
+        return json(
+          request,
+          { error: "提交产品前需要先验证邮箱：打开「个人中心 → 账号安全」发送验证邮件，点开邮件里的链接后再回来提交", code: "email_unverified" },
+          403,
+        );
+      }
 
       /* 提交限流：同一账号 1 小时最多 6 个。
          产品目录是「整块读-改-写」，不限流的话一个账号脚本连刷几十条

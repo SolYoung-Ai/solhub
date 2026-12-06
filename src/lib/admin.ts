@@ -107,6 +107,8 @@ export interface AdminUser {
   createdAt: string;
   verified: boolean;
   verifiedAt: string;
+  /** 邮箱是否已验证；历史 GitHub 账号没有这个概念，为 undefined */
+  emailVerified?: boolean;
   banned: boolean;
   banReason: string;
   bannedAt: string;
