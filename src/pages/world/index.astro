@@ -1,20 +1,34 @@
 ---
+/**
+ * 世界（/world/）—— 产品更新 + 热点 + 创作者
+ *
+ * 2026-12 改版：热点从独立栏目并进来，导航上的「热点」换成「世界」。
+ * 更新流只有产品作者能发（见 worker 的 /updates），不是开放论坛。
+ */
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import Creators from "@/islands/Creators.tsx";
+import WorldHub from "@/islands/WorldHub.tsx";
 import AdRail from "@/islands/AdRail.tsx";
 ---
 
 <BaseLayout
-  title="创作者 · SolHub"
-  description="SolHub 创作者名录：认识独立开发者，看看他们做过什么、在哪里能找到他们。按作品数量排序，支持按认证状态筛选与搜索。"
+  title="世界 · SolHub"
+  description="产品作者的最新更新、42 家媒体的全网热点、以及独立开发者名录。更新由作者本人发布，挂在产品上。"
   route="/world/"
   locale="zh"
 >
   <section class="py-5 sm:py-7">
     <div class="container-page">
+      <div class="mb-4">
+        <h1 class="font-display text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
+          世界
+        </h1>
+        <p class="mt-1 text-[13px] text-muted-foreground">
+          产品作者在做什么、全网在聊什么、谁在独立做东西。
+        </p>
+      </div>
       <div class="lg:flex lg:items-stretch lg:gap-6">
         <div class="min-w-0 flex-1">
-          <Creators client:load locale="zh" />
+          <WorldHub client:load locale="zh" />
         </div>
         <AdRail client:idle locale="zh" />
       </div>

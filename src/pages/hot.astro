@@ -1,60 +1,9 @@
 ---
 /**
- * 热点（/hot/）—— AI、产品、科技、金融的全网最新动态
+ * 热点已并入「世界」（2026-12-06）。
  *
- * 内容不是站内生产的，是聚合 42 家媒体（中文 15 + 全球 27）的公开 RSS：
- * 只取标题 + 链接 + 一句导语，每条都跳回原站。这是「导流式聚合」，不是转载 ——
- * 页面上不出现任何正文段落，也没有镜像图。
- *
- * 为什么读者看到的全是中文：中文源本就中文供稿；全球源（TechCrunch / The Verge /
- * WIRED / WSJ…）的标题与摘要在云函数里翻成中文再入库，翻译见 worker/translate.js。
- * 翻不出来的条目留在库里等下一轮重试，不会以英文乱入一个中文列表。
+ * 保留这个地址只做重定向：外部已分享的 /hot/ 链接、搜索结果的旧地址不会 404。
+ * 内容搬到了 /world/?tab=hot，数据接口 /hot 不变（小程序和 MCP 还在用）。
  */
-import BaseLayout from "@/layouts/BaseLayout.astro";
-import HotFeed from "@/islands/HotFeed.tsx";
-import AdRail from "@/islands/AdRail.tsx";
-import type { Locale } from "@/i18n";
-
-interface Props {
-  locale?: Locale;
-}
-
-const locale = Astro.props.locale ?? "zh";
-const en = locale === "en";
-
-const metaDesc = en
-  ? "A running feed of what's happening in AI, products, tech, finance and world affairs — aggregated from 42 media outlets worldwide, refreshed every 15 minutes, every headline in Chinese and linked to the original."
-  : "AI、产品、科技、金融和时政的最新动态：聚合 42 家媒体（中文 15 家 + 全球 27 家）的公开 RSS，每 30 分钟更新一次，标题统一中文，每条都跳回原文。";
+return Astro.redirect("/world/?tab=hot", 301);
 ---
-
-<BaseLayout title={en ? "Hot" : "热点"} description={metaDesc} route="/hot/" locale={locale}>
-  <section class="border-b border-border bg-secondary/30 py-6 sm:py-8">
-    <div class="container-page">
-      <div class="flex flex-wrap items-center gap-2">
-        <h1 class="font-display text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
-          {en ? "Hot right now" : "热点"}
-        </h1>
-        <span class="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] text-muted-foreground">
-          {en ? "Auto-refreshed" : "自动更新"}
-        </span>
-        <span class="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] text-muted-foreground">
-          {en ? "Links to originals" : "跳转原文"}
-        </span>
-        <span class="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] text-muted-foreground">
-          {en ? "42 outlets" : "42 家媒体"}
-        </span>
-      </div>
-    </div>
-  </section>
-
-  <section class="py-6 sm:py-8">
-    <div class="container-page">
-      <div class="lg:flex lg:items-stretch lg:gap-6">
-        <div class="min-w-0 flex-1">
-          <HotFeed client:load locale={locale} />
-        </div>
-        <AdRail client:idle locale={locale} />
-      </div>
-    </div>
-  </section>
-</BaseLayout>

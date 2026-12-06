@@ -9,6 +9,7 @@ import {
   Megaphone,
   PackagePlus,
   Pencil,
+  Rss,
   Trash2,
   WifiOff,
 } from "lucide-react";
@@ -19,6 +20,7 @@ import { SegmentedControl } from "glisse";
 import "glisse/styles.css";
 import { p } from "@/lib/paths";
 import { request } from "@/lib/net";
+import { publishUpdate } from "@/lib/updates";
 import { base } from "@/lib/api-base";
 import { fetchMeState, type AuthUser } from "@/lib/auth";
 import { ensureHttps } from "@/lib/utils";
@@ -82,6 +84,11 @@ function MyProducts({ locale = "zh" }: { locale?: Locale }) {
   const [busySlug, setBusySlug] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+
+  /* 发一条产品更新（世界 · 更新）：挂在产品上，200 字以内，不放链接 */
+  const [updateSlug, setUpdateSlug] = useState<string | null>(null);
+  const [updateText, setUpdateText] = useState("");
+  const [updateBusy, setUpdateBusy] = useState(false);
 
   const loadProducts = useCallback(async () => {
     try {
@@ -174,6 +181,22 @@ function MyProducts({ locale = "zh" }: { locale?: Locale }) {
     void mutate(prod.slug, { hidden: next }, next
       ? (en ? "Product hidden." : "产品已隐藏。")
       : (en ? "Product is public again." : "产品已重新公开。"));
+  };
+
+  const submitUpdate = async (slug: string) => {
+    setUpdateBusy(true);
+    setActionError(null);
+    setNotice(null);
+    try {
+      await publishUpdate(slug, updateText.trim());
+      setNotice(en ? "Update published to World." : "更新已发布到「世界」。");
+      setUpdateSlug(null);
+      setUpdateText("");
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : (en ? "Failed to publish." : "发布失败，稍后再试。"));
+    } finally {
+      setUpdateBusy(false);
+    }
   };
 
   const deleteProduct = async (slug: string) => {
@@ -357,6 +380,18 @@ function MyProducts({ locale = "zh" }: { locale?: Locale }) {
                           <Pencil className="h-3 w-3" /> {en ? "Edit" : "修改"}
                         </button>
                         <button
+                          onClick={() => {
+                            setUpdateSlug(updateSlug === prod.slug ? null : prod.slug);
+                            setUpdateText("");
+                            setActionError(null);
+                            setNotice(null);
+                          }}
+                          className="btn btn-outline !h-7 gap-1.5 px-3 text-xs"
+                          title={en ? "Post a short update to World" : "在世界页发一条产品更新"}
+                        >
+                          <Rss className="h-3 w-3" /> {en ? "Post update" : "发更新"}
+                        </button>
+                        <button
                           onClick={() => toggleHidden(prod)}
                           disabled={busy}
                           className="btn btn-outline !h-7 gap-1.5 px-3 text-xs"
@@ -378,6 +413,43 @@ function MyProducts({ locale = "zh" }: { locale?: Locale }) {
                           className="btn btn-outline !h-7 gap-1.5 px-3 text-xs text-destructive hover:bg-destructive/10"
                         >
                           <Trash2 className="h-3 w-3" /> {en ? "Delete" : "删除"}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+                {updateSlug === prod.slug && !editingThis && (
+                  <div className="mt-3 rounded-[10px] border border-border bg-secondary/40 p-3">
+                    <textarea
+                      autoFocus
+                      value={updateText}
+                      onChange={(e) => setUpdateText(e.target.value)}
+                      rows={3}
+                      maxLength={200}
+                      className="input w-full resize-y !text-[13px]"
+                      placeholder={en
+                        ? "What changed? New version, new feature, limited-time free access."
+                        : "这次更新了什么：新版本、新功能、限时免费。"}
+                    />
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      <span className="text-[11px] tabular-nums text-muted-foreground">{updateText.length}/200</span>
+                      <span className="text-[11px] text-muted-foreground">
+                        {en ? "No links. Up to 5 per day." : "不放链接，每天最多 5 条。"}
+                      </span>
+                      <div className="ml-auto flex gap-2">
+                        <button
+                          onClick={() => { setUpdateSlug(null); setUpdateText(""); }}
+                          className="btn btn-outline !h-8 px-3 text-xs"
+                        >
+                          {en ? "Cancel" : "取消"}
+                        </button>
+                        <button
+                          onClick={() => void submitUpdate(prod.slug)}
+                          disabled={updateBusy || !updateText.trim()}
+                          className="btn btn-accent !h-8 gap-1.5 px-3 text-xs"
+                        >
+                          {updateBusy ? <Loader2 className="h-3 w-3 animate-spin" /> : <Check className="h-3 w-3" />}
+                          {en ? "Publish" : "发布"}
                         </button>
                       </div>
                     </div>

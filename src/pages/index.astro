@@ -113,7 +113,7 @@ const metaDesc = en
             description={en
               ? "What's moving in AI, products, tech and finance — refreshed every 15 minutes, each headline opens the original."
               : "AI、产品、科技、金融的最新动态，每 15 分钟抓一轮，每条都跳回原文。"}
-            actionHref={p("/hot/", locale)}
+            actionHref={p("/world/?tab=hot", locale)}
             actionLabel={en ? "View all" : "查看全部热点"}
           />
           <HotFeed client:visible locale={locale} limit={HOT_PREVIEW} />

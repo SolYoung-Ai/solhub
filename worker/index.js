@@ -1906,6 +1906,60 @@ const EMPTY_HOT = { fetchedAt: null, items: [] };
 
 let hotCache = null; // { at: number, data: { fetchedAt, items } }
 
+/* ---------------- 产品更新流（世界 · 更新） ----------------
+   只有产品作者能发，一条 200 字以内，必须挂在某个产品上；没有自由发帖、没有评论、
+   没有外链。这是「有边界的 UGC」：审核面压到最小，也不会变成垃圾广告墙。
+
+   存储沿用 catalog:index:v1 的单键索引模式：一次读拿全量，写时读改写。
+   写入量级是每天几条，KV 免费额度（1000 写/天）足够；真到多作者高频发布
+   再换 D1 —— 现在上 D1 属于提前优化，反而多一份要维护的绑定。 */
+
+const UPDATES_KEY = "updates:index:v1";
+const UPDATES_MAX = 300;
+const UPDATES_TEXT_MAX = 200;
+const UPDATES_PER_DAY = 5;
+const UPDATES_COOLDOWN_MS = 10 * 60 * 1000;
+
+async function readUpdates(env) {
+  const list = await kvGetJSON(env, UPDATES_KEY, []);
+  if (!Array.isArray(list)) return [];
+  return list.filter((u) => u && typeof u.id === "string" && typeof u.text === "string" && u.slug);
+}
+
+/** 按北京时间切天：读者和作者都在 UTC+8，"今天发了几条"要按本地日历算 */
+function updateDayKey(ts) {
+  if (!Number.isFinite(ts)) return "";
+  return new Date(ts + 8 * 3600 * 1000).toISOString().slice(0, 10);
+}
+
+/** 产品归属：目录条目（developerLogin）/ 社区提交（submittedBy）/ 本人认领（productSlugs） */
+async function productForUpdate(env, slug, login) {
+  const [community, index, user] = await Promise.all([
+    readCommunity(env),
+    readProductIndex(env),
+    kvGetJSON(env, `user:${login}`, null),
+  ]);
+  const entry =
+    community.find((p) => p && p.slug === slug) || index.find((p) => p && p.slug === slug);
+  if (!entry) return null;
+
+  const pid = await pidOf(env, login);
+  const owners = new Set(
+    [entry.developerLogin, entry.submittedBy].filter(Boolean).map((v) => String(v)),
+  );
+  const claimed = claimedSlugsOf(user);
+  const mine = owners.has(login) || (!!pid && owners.has(pid)) || claimed.includes(slug);
+
+  return {
+    slug,
+    name: entry.name || slug,
+    icon: entry.icon || "",
+    websiteUrl: entry.websiteUrl || "",
+    developerName: entry.developerName || "",
+    mine,
+  };
+}
+
 async function readHotFeed(env) {
   const now = Date.now();
   if (hotCache && now - hotCache.at < HOT_TTL_MS) return hotCache.data;
@@ -4094,6 +4148,99 @@ async function handleApiInner(request, env, ctx) {
       const inm = request.headers.get("If-None-Match") || "";
       if (inm && inm === headers.ETag) return new Response(null, { status: 304, headers });
       return new Response(bytes, { status: 200, headers });
+    }
+
+    /* ---------- 产品更新流（/updates） ----------
+       世界页的「更新」栏目数据源。读公开、写要登录 + 产品归属，删只能删自己的。 */
+    if (url.pathname === "/updates" && request.method === "GET") {
+      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
+      const slug = String(url.searchParams.get("slug") || "").trim().slice(0, 80);
+      const limit = Math.min(Math.max(1, Number(url.searchParams.get("limit") || 20) || 20), 60);
+      const offset = Math.min(Math.max(0, Number(url.searchParams.get("offset") || 0) || 0), 1000);
+
+      const all = await readUpdates(env);
+      const filtered = slug ? all.filter((u) => u.slug === slug) : all;
+      const items = filtered.slice(offset, offset + limit);
+
+      return json(request, {
+        total: filtered.length,
+        hasMore: offset + items.length < filtered.length,
+        items,
+      });
+    }
+
+    if (url.pathname === "/updates" && request.method === "POST") {
+      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
+      const identity = await getIdentity(request, env);
+      if (!identity) return json(request, { error: "登录后才能发布更新" }, 401);
+
+      let body;
+      try {
+        body = await request.json();
+      } catch {
+        return json(request, { error: "请求格式不对" }, 400);
+      }
+      const slug = String(body?.slug || "").trim().slice(0, 80);
+      const text = String(body?.text || "").replace(/\s+/g, " ").trim();
+      if (!slug) return json(request, { error: "缺少产品" }, 400);
+      if (!text) return json(request, { error: "更新内容不能为空" }, 400);
+      if (text.length > UPDATES_TEXT_MAX) {
+        return json(request, { error: `更新最多 ${UPDATES_TEXT_MAX} 字` }, 400);
+      }
+      /* 不放外链：产品页本来就有官网入口，允许链接等于给垃圾广告开一条通道 */
+      if (/https?:\/\//i.test(text)) {
+        return json(request, { error: "更新里不放链接，产品页已有官网入口" }, 400);
+      }
+
+      const product = await productForUpdate(env, slug, identity.login);
+      if (!product) return json(request, { error: "产品不存在" }, 404);
+      if (!product.mine && !isAdminLogin(env, identity.login)) {
+        return json(request, { error: "只有产品作者能发更新" }, 403);
+      }
+
+      const list = await readUpdates(env);
+      const now = Date.now();
+      const today = updateDayKey(now);
+      const todayCount = list.filter(
+        (u) => u.login === identity.login && updateDayKey(Date.parse(u.createdAt)) === today,
+      ).length;
+      if (todayCount >= UPDATES_PER_DAY) {
+        return json(request, { error: `一天最多发 ${UPDATES_PER_DAY} 条更新` }, 429);
+      }
+      const lastSame = list.find((u) => u.slug === slug);
+      if (lastSame && now - Date.parse(lastSame.createdAt) < UPDATES_COOLDOWN_MS) {
+        return json(request, { error: "同一个产品 10 分钟内只能发一条" }, 429);
+      }
+
+      const entry = {
+        id: `u${now.toString(36)}${Math.random().toString(36).slice(2, 6)}`,
+        slug: product.slug,
+        name: product.name,
+        icon: product.icon,
+        websiteUrl: product.websiteUrl,
+        login: identity.login,
+        developerName: product.developerName,
+        text,
+        createdAt: new Date(now).toISOString(),
+      };
+      await kvPutJSON(env, UPDATES_KEY, [entry, ...list].slice(0, UPDATES_MAX));
+      return json(request, { ok: true, update: entry });
+    }
+
+    if (url.pathname.startsWith("/updates/") && request.method === "DELETE") {
+      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
+      const identity = await getIdentity(request, env);
+      if (!identity) return json(request, { error: "未登录" }, 401);
+
+      const id = decodeURIComponent(url.pathname.slice("/updates/".length));
+      const list = await readUpdates(env);
+      const entry = list.find((u) => u.id === id);
+      if (!entry) return json(request, { error: "更新不存在" }, 404);
+      if (entry.login !== identity.login && !isAdminLogin(env, identity.login)) {
+        return json(request, { error: "只能删除自己发的更新" }, 403);
+      }
+      await kvPutJSON(env, UPDATES_KEY, list.filter((u) => u.id !== id));
+      return json(request, { ok: true });
     }
 
     /* ---------- 热点（/hot） ----------

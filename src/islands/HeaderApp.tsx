@@ -4,7 +4,6 @@ import {
   ChevronsLeft,
   ChevronsRight,
   Compass,
-  Flame,
   Languages,
   LogOut,
   Moon,
@@ -147,9 +146,10 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
     { label: translate(dict, "nav.launches"), path: "/launches/", icon: Package, match: (r) => r.startsWith("/launches/") },
     /* 热点占的是原来的赞助位。赞助墙 2026-11 已整体下线（页面、首页板块、
        页脚与账号菜单入口一并移除），恢复时把 src/pages/sponsors/ 一起还原。 */
-    { label: translate(dict, "nav.hot"), path: "/hot/", icon: Flame, match: (r) => r.startsWith("/hot/") },
+    /* 世界（2026-12-06）：原「热点」并入世界，这里占热点的位置。
+       更新流 / 热点 / 创作者在 /world/ 里用 tab 切；/hot/ 走 301 到 /world/?tab=hot。 */
+    { label: translate(dict, "nav.world"), path: "/world/", icon: Users, match: (r) => r.startsWith("/world/") || r.startsWith("/hot/") },
     { label: translate(dict, "nav.events"), path: "/events/", icon: CalendarDays, match: (r) => r.startsWith("/events/") },
-    { label: translate(dict, "nav.world"), path: "/world/", icon: Users, match: (r) => r.startsWith("/world/") },
     /* AI 站点速读：给创作者用的填表助手，放在「创作者」下面 */
     { label: translate(dict, "nav.analyze"), path: "/analyze/", icon: WandSparkles, match: (r) => r.startsWith("/analyze/") },
     { label: translate(dict, "nav.mcp"), path: "/mcp/", icon: PlugZap, match: (r) => r.startsWith("/mcp/") },
@@ -158,7 +158,7 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
   ];
 
   /* 手机底栏与桌面侧栏共用同一份 NAV：顺序完全一致、一个都不漏。
-     390px 塞不下 7 个，底栏整体横向滚动（不隐藏栏目、不做「更多」二级面板）。 */
+     2026-12 热点并入世界后是 6 格，390px 下刚好放得下；更窄的屏仍可横滑。 */
   const tabs = NAV;
   const activeTab = tabs.findIndex((item) => item.match(currentRoute));
 

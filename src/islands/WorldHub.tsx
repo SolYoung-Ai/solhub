@@ -1,0 +1,76 @@
+/**
+ * 世界（/world/）
+ * =================
+ *
+ * 一个栏目装三样东西，用 tab 切：
+ *  - 更新：产品作者发的短更新（2026-12 新增，替代原来独立的发帖功能）
+ *  - 热点：42 家媒体的聚合流（原 /hot/，页面已 301 到这里）
+ *  - 创作者：创作者名录（原 /world/ 的内容，保留原入口）
+ *
+ * tab 状态放 URL（?tab=hot），这样分享出去能直达对应栏目；
+ * 只在切换时 replaceState，不刷新页面，也不触发整页请求。
+ */
+
+import { useEffect, useState } from "react";
+import { SegmentedControl } from "glisse";
+import "glisse/styles.css";
+import UpdatesFeed from "./UpdatesFeed";
+import HotFeed from "./HotFeed";
+import Creators from "./Creators";
+import type { Locale } from "@/i18n";
+
+type Tab = "updates" | "hot" | "creators";
+
+const TABS: { key: Tab; zh: string; en: string }[] = [
+  { key: "updates", zh: "更新", en: "Updates" },
+  { key: "hot", zh: "热点", en: "Hot" },
+  { key: "creators", zh: "创作者", en: "Creators" },
+];
+
+function tabFromUrl(): Tab {
+  if (typeof window === "undefined") return "updates";
+  const t = new URLSearchParams(window.location.search).get("tab");
+  return t === "hot" || t === "creators" ? t : "updates";
+}
+
+export default function WorldHub({ locale = "zh" }: { locale?: Locale }) {
+  const en = locale === "en";
+  const [tab, setTab] = useState<Tab>(tabFromUrl);
+
+  useEffect(() => {
+    const onPop = () => setTab(tabFromUrl());
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
+  const pick = (next: Tab) => {
+    setTab(next);
+    const url = new URL(window.location.href);
+    if (next === "updates") url.searchParams.delete("tab");
+    else url.searchParams.set("tab", next);
+    window.history.replaceState({}, "", url);
+  };
+
+  return (
+    <div>
+      <div className="mb-5 flex flex-wrap items-center gap-3">
+        <SegmentedControl
+          size="md"
+          aria-label={en ? "World sections" : "世界栏目"}
+          items={TABS.map((t) => ({ value: t.key, label: en ? t.en : t.zh }))}
+          value={tab}
+          onValueChange={(v) => pick(v as Tab)}
+        />
+        <span className="text-[11px] text-muted-foreground">
+          {en
+            ? "Author updates · 42 outlets · creators"
+            : "作者更新 · 42 家媒体 · 创作者名录"}
+        </span>
+      </div>
+
+      {tab === "updates" && <UpdatesFeed locale={locale} />}
+      {tab === "hot" && <HotFeed locale={locale} />}
+      {tab === "creators" && <Creators locale={locale} />}
+    </div>
+  );
+}

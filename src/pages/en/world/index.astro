@@ -1,17 +1,35 @@
 ---
+/**
+ * World (/en/world/) — product updates + hot feed + creator directory.
+ * Hot was merged in here in 2026-12; /en/hot/ now redirects.
+ */
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import Creators from "@/islands/Creators.tsx";
+import WorldHub from "@/islands/WorldHub.tsx";
+import AdRail from "@/islands/AdRail.tsx";
 ---
 
 <BaseLayout
-  title="Creators · SolHub"
-  description="SolHub creator directory: meet indie developers, see what they have built and where to find them. Ranked by products, with verification filters and search."
+  title="World · SolHub"
+  description="What indie product authors shipped, hot stories from 42 outlets, and the creator directory. Updates are posted by the authors themselves and attached to a product."
   route="/world/"
   locale="en"
 >
   <section class="py-5 sm:py-7">
     <div class="container-page">
-      <Creators client:load locale="en" />
+      <div class="mb-4">
+        <h1 class="font-display text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
+          World
+        </h1>
+        <p class="mt-1 text-[13px] text-muted-foreground">
+          What authors are shipping, what the web is talking about, and who is building alone.
+        </p>
+      </div>
+      <div class="lg:flex lg:items-stretch lg:gap-6">
+        <div class="min-w-0 flex-1">
+          <WorldHub client:load locale="en" />
+        </div>
+        <AdRail client:idle locale="en" />
+      </div>
     </div>
   </section>
 </BaseLayout>
