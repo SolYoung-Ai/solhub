@@ -6,6 +6,7 @@ import {
   Clock,
   Copy,
   ExternalLink,
+  Languages,
   Lightbulb,
   RefreshCw,
   Sparkles,
@@ -58,6 +59,8 @@ export default function AnalysisReport({
   onCollapse?: () => void;
 }) {
   const [twLang, setTwLang] = useState<"zh" | "en">(en ? "en" : "zh");
+  /* 英文文案下面挂中文对照，默认展开：看不懂英文就不敢照着发 */
+  const [showZh, setShowZh] = useState(true);
   const plans = brief.plans ?? [];
   const tweets = brief.tweets ?? { zh: [], en: [] };
   const hasTweets = tweets.zh.length > 0 || tweets.en.length > 0;
@@ -209,6 +212,7 @@ export default function AnalysisReport({
 
           {plans.map((plan, pi) => {
             const meta = platformMap[plan.platform];
+            const zhList = plan.copiesZh ?? [];
             return (
               <section key={plan.platform} className="overflow-hidden rounded-[20px] border border-border bg-card">
                 <div className="flex items-center gap-2 border-b border-border px-5 py-3">
@@ -240,14 +244,40 @@ export default function AnalysisReport({
 
                 {plan.copies.length > 0 && (
                   <div className="border-t border-border">
-                    <p className="px-5 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
-                      {en ? "Ready to post" : "现成文案"}
-                    </p>
+                    <div className="flex items-center gap-2 px-5 pb-1 pt-3">
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+                        {en ? "Ready to post" : "现成文案"}
+                      </p>
+                      {zhList.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setShowZh((v) => !v)}
+                          aria-pressed={showZh}
+                          className="ml-auto inline-flex items-center gap-1 rounded-full border border-border px-2 py-0.5 text-[10.5px] text-muted-foreground transition-colors hover:border-accent/40 hover:text-accent"
+                        >
+                          <Languages className="h-3 w-3" />
+                          {showZh ? (en ? "Hide Chinese" : "隐藏中文") : en ? "Show Chinese" : "显示中文"}
+                        </button>
+                      )}
+                    </div>
                     <ul className="divide-y divide-border">
                       {plan.copies.map((c, i) => (
-                        <li key={`${plan.platform}-${i}`} className="flex items-start gap-2 px-5 py-3">
-                          <p className="min-w-0 flex-1 whitespace-pre-wrap text-[12.5px] leading-6 text-foreground/85">{c}</p>
-                          {copyBtn(c, `${plan.platform}${i}`)}
+                        <li key={`${plan.platform}-${i}`} className="px-5 py-3">
+                          <div className="flex items-start gap-2">
+                            <p className="min-w-0 flex-1 whitespace-pre-wrap text-[12.5px] leading-6 text-foreground/85">{c}</p>
+                            {copyBtn(c, `${plan.platform}${i}`)}
+                          </div>
+                          {showZh && zhList[i] && (
+                            <div className="mt-2 flex items-start gap-1.5 rounded-[8px] bg-secondary/60 px-2.5 py-2">
+                              <span className="mt-[1px] shrink-0 rounded-[4px] bg-background px-1 text-[10px] font-semibold leading-4 text-muted-foreground">
+                                中
+                              </span>
+                              <p className="min-w-0 flex-1 whitespace-pre-wrap text-[11.5px] leading-5 text-muted-foreground">
+                                {zhList[i]}
+                              </p>
+                              {copyBtn(zhList[i], `${plan.platform}${i}zh`)}
+                            </div>
+                          )}
                         </li>
                       ))}
                     </ul>

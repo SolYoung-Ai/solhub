@@ -20,6 +20,8 @@ export interface PlatformPlan {
   why: string;
   steps: string[];
   copies: string[];
+  /** 中文对照：只有英文平台（X / LinkedIn / Product Hunt / Instagram）才有，逐条对应 copies */
+  copiesZh?: string[];
   tip: string;
 }
 

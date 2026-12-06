@@ -841,6 +841,7 @@ const AI_PLATFORMS = {
   x: {
     zh: "X / Twitter",
     en: "X / Twitter",
+    langEn: true,
     max: 300,
     spec: "3 条英文推文，每条 ≤280 字符；第一条第一句就是钩子；每条最多 2 个 # 标签；不 @ 任何账号。",
   },
@@ -879,6 +880,7 @@ const AI_PLATFORMS = {
   linkedin: {
     zh: "LinkedIn",
     en: "LinkedIn",
+    langEn: true,
     max: 1400,
     spec:
       "2 条英文帖子，每条 ≤1300 字符；第一行是钩子，3 段短句，最多 3 个 # 标签；" +
@@ -887,12 +889,14 @@ const AI_PLATFORMS = {
   producthunt: {
     zh: "Product Hunt",
     en: "Product Hunt",
+    langEn: true,
     max: 1600,
     spec: "英文：1 条 tagline（≤60 字符）+ 2 版 first comment（150-220 词，maker 第一人称讲为什么做）。",
   },
   instagram: {
     zh: "Instagram",
     en: "Instagram",
+    langEn: true,
     max: 1200,
     spec: "2 条英文 caption：钩子一句 + 3 行短句 + 一句行动号召，结尾 8-12 个 # 标签。",
   },
@@ -938,6 +942,8 @@ function aiPrompt(site, urlStr, platforms, extra) {
     .join("\n");
 
   const wantPlans = platforms.length > 0;
+  /* 英文平台要附中文对照：用户看得懂才敢照着发 */
+  const enPlatforms = platforms.filter((k) => AI_PLATFORMS[k].langEn);
 
   const schema = wantPlans
     ? `{\n` +
@@ -955,6 +961,7 @@ function aiPrompt(site, urlStr, platforms, extra) {
       `      "why": "为什么这个产品适合这个平台，≤50字",\n` +
       `      "steps": ["第1步怎么做（≤30字，动词开头）", "第2步", "第3步"],\n` +
       `      "copies": ["可直接发布的第1条文案，严格按该平台格式和长度", "第2条"],\n` +
+      `      "copies_zh": ["copies 逐条对应的中文翻译，条数必须与 copies 相同；纯中文平台给空数组"],\n` +
       `      "tip": "发布节奏或一个容易踩的坑，≤40字"\n` +
       `    }\n` +
       `  ],\n` +
@@ -978,7 +985,12 @@ function aiPrompt(site, urlStr, platforms, extra) {
     ? `要推广的平台（只写这几个，顺序一致）：\n${platformBrief}\n\n` +
       `plan 的要求：why 说人话、讲清这个平台的人群和这个产品哪里对得上；` +
       `steps 是「今天能照着做的动作」，不要写「持续输出优质内容」这种空话；` +
-      `copies 必须能直接复制发布，严格贴合该平台的字数和排版习惯，不要出现「[链接]」占位符。`
+      `copies 必须能直接复制发布，严格贴合该平台的字数和排版习惯，不要出现「[链接]」占位符。\n` +
+      (enPlatforms.length
+        ? `这几个平台用英文写文案：${enPlatforms.map((k) => AI_PLATFORMS[k].zh).join("、")}。` +
+          `它们的每条 copies 都要在 copies_zh 里给一条对应的中文翻译（同顺序、同条数），` +
+          `翻译要通顺、保留原意，不要音译硬套，# 标签保持原样；其余平台 copies_zh 给空数组。`
+        : `copies_zh 全部给空数组（这次没有英文平台）。`)
     : `推文要求：像真人说话，别用「赋能」「一站式」这类词；每条最多 2 个 # 标签；不 @ 任何账号；不加链接（前端会附）。`;
 
   return [
@@ -1052,6 +1064,13 @@ function normalizePlans(raw, wanted) {
         .map((s) => clampText(s, max))
         .filter(Boolean)
         .slice(0, 3),
+      /* 只有英文平台才有中文对照；中文平台的模型爱把原文再抄一遍，直接丢掉 */
+      copiesZh: AI_PLATFORMS[key].langEn
+        ? (Array.isArray(p.copies_zh) ? p.copies_zh : [])
+            .map((s) => clampText(s, 900))
+            .filter(Boolean)
+            .slice(0, 3)
+        : [],
       tip: clampStr(p.tip, 100),
     });
   }
@@ -4916,7 +4935,7 @@ async function handleApiInner(request, env, ctx) {
         }, 422);
       }
 
-      const ai = await deepseekChat(env, aiPrompt(site, u.toString(), platforms, extra), platforms.length ? 2800 : 1600);
+      const ai = await deepseekChat(env, aiPrompt(site, u.toString(), platforms, extra), platforms.length ? 3400 : 1600);
       if (ai.error) {
         await refund("模型出错");
         return json(request, { error: ai.error }, 502);
