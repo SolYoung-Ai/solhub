@@ -4,6 +4,7 @@ import {
   ChevronsLeft,
   ChevronsRight,
   Compass,
+  Globe,
   Languages,
   LogOut,
   Moon,
@@ -13,7 +14,6 @@ import {
   Search,
   ShieldCheck,
   Sun,
-  Users,
   WandSparkles,
   Megaphone,
   UserCog,
@@ -148,7 +148,7 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
        页脚与账号菜单入口一并移除），恢复时把 src/pages/sponsors/ 一起还原。 */
     /* 世界（2026-12-06）：原「热点」并入世界，这里占热点的位置。
        更新流 / 热点 / 创作者在 /world/ 里用 tab 切；/hot/ 走 301 到 /world/?tab=hot。 */
-    { label: translate(dict, "nav.world"), path: "/world/", icon: Users, match: (r) => r.startsWith("/world/") || r.startsWith("/hot/") },
+    { label: translate(dict, "nav.world"), path: "/world/", icon: Globe, match: (r) => r.startsWith("/world/") || r.startsWith("/hot/") },
     { label: translate(dict, "nav.events"), path: "/events/", icon: CalendarDays, match: (r) => r.startsWith("/events/") },
     /* AI 站点速读：给创作者用的填表助手，放在「创作者」下面 */
     { label: translate(dict, "nav.analyze"), path: "/analyze/", icon: WandSparkles, match: (r) => r.startsWith("/analyze/") },
