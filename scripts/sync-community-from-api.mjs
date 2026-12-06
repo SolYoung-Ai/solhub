@@ -14,7 +14,23 @@ import path from "node:path";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const target = path.join(root, "src/data/community.json");
-const api = (process.env.SOLHUB_API_BASE || "https://solhub-auth.solyoung.top").replace(/\/$/, "");
+const CUSTOM = (process.env.SOLHUB_API_BASE || "").replace(/\/$/, "");
+
+/**
+ * 候选入口，按顺序尝试。
+ *
+ * 2026-12-06 发现：GitHub Actions 请求 solhub-auth.solyoung.top 会被 Cloudflare
+ * 的托管挑战（cf-mitigated=challenge）拦成 403，导致社区目录永远同步不到构建产物里，
+ * 新提交的产品详情页长期 404。
+ *
+ * workers.dev 域名不受我们 zone 的 WAF / 安全等级约束（那是 Cloudflare 自己的域），
+ * 所以先走它；自定义域名留作回退，本地手动跑脚本时用得上。
+ */
+const ENDPOINTS = [
+  ...(CUSTOM ? [CUSTOM] : []),
+  "https://solhub-auth.solyoungwork.workers.dev",
+  "https://solhub-auth.solyoung.top",
+];
 
 /** 仓库里 community.json 的字段白名单：丢掉接口带出的空串与前端专用字段。 */
 const FIELDS = [
@@ -34,28 +50,28 @@ function normalize(p) {
   return out;
 }
 
-async function fetchCommunity() {
+/** 单次抓取：成功返回产品数组，失败抛出带诊断信息的错误 */
+async function fetchOnce(base) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 20000);
   try {
-    const res = await fetch(`${api}/community`, {
+    const res = await fetch(`${base}/community`, {
       cache: "no-store",
       signal: ctrl.signal,
-      /* Cloudflare 会按 UA 判定爬虫：明确声明自己是构建机器人，免得被 Bot 规则拦成 403 */
+      /* Cloudflare 会按 UA 判定爬虫：明确声明自己是构建机器人 */
       headers: { "user-agent": "SolHub-Build/1.0 (+https://solhub.work/docs/)" },
     });
     if (!res.ok) {
-      /* 出问题时把能定位的东西打出来：状态、Cloudflare 相关头、响应体前 300 字 */
       let body = "";
       try {
-        body = (await res.text()).slice(0, 300);
+        body = (await res.text()).slice(0, 200);
       } catch {
         /* 忽略 */
       }
-      const headers = ["server", "cf-mitigated", "cf-ray", "cf-chl-bypass", "content-type"]
+      const headers = ["server", "cf-mitigated", "cf-ray", "content-type"]
         .map((h) => `${h}=${res.headers.get(h) || "-"}`)
         .join(" ");
-      throw new Error(`HTTP ${res.status} ${headers} body=${body.replace(/\s+/g, " ")}`);
+      throw new Error(`HTTP ${res.status} ${headers} body=${body.replace(/\s+/g, " ").slice(0, 120)}`);
     }
     const data = await res.json();
     if (!data || !Array.isArray(data.products)) throw new Error("返回体没有 products 数组");
@@ -63,6 +79,23 @@ async function fetchCommunity() {
   } finally {
     clearTimeout(timer);
   }
+}
+
+/** 逐个候选入口试，第一个成功的就用；全失败时把每次的错误一起报出来 */
+async function fetchCommunity() {
+  const errors = [];
+  for (const base of ENDPOINTS) {
+    try {
+      const list = await fetchOnce(base);
+      console.log(`社区目录来自 ${base}（${list.length} 条）`);
+      return list;
+    } catch (e) {
+      const msg = e && e.message ? e.message : String(e);
+      errors.push(`${base} -> ${msg}`);
+      console.warn(`同步入口失败：${base} -> ${msg}`);
+    }
+  }
+  throw new Error(errors.join(" | "));
 }
 
 const before = readFileSync(target, "utf8");
