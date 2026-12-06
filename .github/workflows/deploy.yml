@@ -3,6 +3,11 @@ name: Build & Deploy to solhub.work
 on:
   push:
     branches: [main]
+  # 云端社区目录是运行时真源，产品详情页却是构建期烘出来的：用户刚提交的产品
+  # 要等下一次构建才有 /products/<slug>/ 这个文件。每 30 分钟同步一次，
+  # 把「详情页最迟半小时内可用」变成可承诺的事（这段时间由 404 兜底页渲染）。
+  schedule:
+    - cron: "*/30 * * * *"
   workflow_dispatch:
 
 permissions:

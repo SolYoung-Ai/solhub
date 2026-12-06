@@ -1,10 +1,64 @@
 ---
 import { baseUrl } from "@/lib/paths";
+import { base as apiEndpoint } from "@/lib/api-base";
+import { productCategories } from "@/data/product-categories";
+import { productCategoryNameLocalized } from "@/i18n/data";
 import "../styles/global.css";
 
 const base = baseUrl();
+/** 兜底页要直连公开的 /community（构建期固化地址，避免运行时猜域名） */
+const apiBase = apiEndpoint();
 const pathname = Astro.url.pathname;
 const en = pathname.includes("/en/") || pathname.endsWith("/en");
+
+/** 分类 slug → 中英名，供兜底渲染用（构建期烘进去，运行时不再请求） */
+const catNames = Object.fromEntries(
+  productCategories.map((c) => [
+    c.slug,
+    { zh: c.name, en: productCategoryNameLocalized(c.slug, c.name, "en") },
+  ]),
+);
+
+const t = {
+  zh: {
+    home: "回到首页",
+    browse: "浏览产品",
+    breadcrumb: "产品",
+    visit: "访问官网",
+    detail: "详细介绍",
+    developer: "开发者",
+    category: "分类",
+    tags: "标签",
+    added: "收录于",
+    kindSite: "网站",
+    kindTool: "在线工具",
+    verified: "已核验",
+    pending: "待核验",
+    unverified: "未核验",
+    fromCommunity: "该产品由社区提交，以上内容来自提交信息。",
+    nfTitle: "这个页面不存在",
+    nfText: "链接可能已失效，或者页面被移动了。你可以回到首页，或者去发现一些产品和工具。",
+  },
+  en: {
+    home: "Back to home",
+    browse: "Explore products",
+    breadcrumb: "Products",
+    visit: "Visit website",
+    detail: "About",
+    developer: "Developer",
+    category: "Category",
+    tags: "Tags",
+    added: "Added on",
+    kindSite: "Website",
+    kindTool: "Online tool",
+    verified: "Verified",
+    pending: "Pending",
+    unverified: "Unverified",
+    fromCommunity: "Submitted by the community. The details above come from the submission.",
+    nfTitle: "This page doesn't exist",
+    nfText: "The link may be broken, or the page has moved. Head back home, or go discover some products and tools.",
+  },
+};
 ---
 
 <!doctype html>
@@ -15,14 +69,18 @@ const en = pathname.includes("/en/") || pathname.endsWith("/en");
     <meta name="robots" content="noindex" />
     <meta name="solhub-base" content={base} />
     <title>{en ? "Page not found" : "页面不存在"} · SolHub</title>
+    <meta name="description" content={en ? t.en.nfText : t.zh.nfText} />
     <link rel="icon" type="image/png" href={`${base}favicon.png`} />
 
     <!--
-      创作者短链接兜底。
-      GitHub Pages 是纯静态托管，不存在 /@<handle> 这个文件，请求会落到本 404 页。
-      在 React 水合之前同步重定向到独立展示页 /u/?h=<handle>，
-      既拿到干净的 200 页面，地址栏也不会停在 404 上。
-      支持：/@handle、/u/handle、/en/@handle，以及 ?lang=en。
+      两类「静态站没有这个文件」的兜底，在 React 水合之前同步处理
+      （GitHub Pages 是纯静态托管，未匹配路径一律落到本页，URL 保持原样）：
+
+      1. 创作者短链接：/@handle、/u/handle、/en/@handle → 重定向到 /u/?h=<handle>
+      2. 产品详情：/products/<slug>/（含 /en/ 前缀）→ 交给下方脚本就地渲染。
+         产品页是构建期烘进静态站的，刚提交的产品在下一次构建前没有 HTML 文件，
+         这里从公开的 /community 接口取同一条数据渲染，用户点开就能看到内容；
+         构建完成后自然走真正的静态页。
     -->
     <script is:inline>
       (function () {
@@ -32,59 +90,292 @@ const en = pathname.includes("/en/") || pathname.endsWith("/en");
           if (meta) base = meta.getAttribute("content") || "/";
 
           var path = location.pathname;
-          /* 去掉 base 前缀（项目站点部署时形如 /solhub/@handle） */
+          /* 去掉 base 前缀（项目站点部署时形如 /solhub/xxx） */
           if (base !== "/" && path.indexOf(base) === 0) {
             path = "/" + path.slice(base.length);
           }
 
-          /* 可选 /en 前缀：让 /en/@handle 也能正确落到英文展示页 */
           var enPath = false;
           if (path.indexOf("/en/") === 0) {
             enPath = true;
             path = path.slice(3);
           }
 
-          var m = path.match(/^\/@([^/?#]+)\/?$/) || path.match(/^\/u\/([^/?#]+)\/?$/);
-          if (!m || !m[1]) return;
-
-          var handle = decodeURIComponent(m[1]);
           var lang = enPath ? "en" : "zh";
           try {
             var q = new URLSearchParams(location.search);
             if (q.get("lang") === "en") lang = "en";
             else if (!enPath && localStorage.getItem("solhub:lang") === "en") lang = "en";
           } catch (e) {}
+          /* 404.html 只构建一份（英文站共用同一个文件），页面文案按实际路径的语言切换 */
+          window.__pfLang = lang;
 
-          var target = base + (lang === "en" ? "en/" : "") + "u/?h=" + encodeURIComponent(handle);
-          location.replace(target);
-        } catch (e) { /* 兜底：留在 404 页 */ }
-
-        /* 主题：避免短链接跳转前白屏闪烁 */
-        try {
-          var t = localStorage.getItem("solhub:theme");
-          if (t === "dark") {
-            document.documentElement.classList.add("dark");
+          var m = path.match(/^\/@([^/?#]+)\/?$/) || path.match(/^\/u\/([^/?#]+)\/?$/);
+          if (m && m[1]) {
+            location.replace(
+              base + (lang === "en" ? "en/" : "") + "u/?h=" + encodeURIComponent(decodeURIComponent(m[1])),
+            );
+          } else {
+            var pm = path.match(/^\/products\/([^/?#]+)\/?$/);
+            if (pm && pm[1]) {
+              window.__pf = { slug: decodeURIComponent(pm[1]), en: lang === "en", base: base };
+            }
           }
+        } catch (e) {
+          /* 兜底：留在 404 页 */
+        }
+
+        /* 主题：避免渲染前白屏闪烁 */
+        try {
+          var th = localStorage.getItem("solhub:theme");
+          if (th === "dark") document.documentElement.classList.add("dark");
           document.documentElement.classList.remove("theme-init");
         } catch (e) {}
       })();
     </script>
   </head>
   <body class="min-h-dvh">
-    <div class="container-page flex flex-col items-center py-28 text-center">
+    <!-- 404 与产品兜底共用一条极简顶栏：这不是完整导航（完整导航是 React 岛屿），
+         只是让页面不像被从站里摘出来，且始终有路可回。 -->
+    <header class="border-b border-border bg-background/95">
+      <div class="container-page flex h-14 items-center justify-between gap-4">
+        <a href={base} class="flex items-center gap-2 hover:opacity-80">
+          <img src={`${base}favicon.png`} alt="" class="h-6 w-6 rounded-[6px]" />
+          <span class="font-display text-[15px] font-bold tracking-tight text-foreground">SolHub</span>
+        </a>
+        <nav class="flex items-center gap-4 text-[12.5px] text-muted-foreground" aria-label={en ? "Shortcuts" : "快捷入口"}>
+          <a href={`${base}launches/`} class="hover:text-foreground" data-en="Products">{en ? "Products" : "产品"}</a>
+          <a href={`${base}world/`} class="hover:text-foreground" data-en="World">{en ? "World" : "世界"}</a>
+          <a href={`${base}submit/`} class="hover:text-foreground" data-en="Submit">{en ? "Submit" : "提交"}</a>
+        </nav>
+      </div>
+    </header>
+
+    <div id="pf-page" hidden></div>
+
+    <div id="nf-default" class="container-page flex flex-col items-center py-28 text-center">
       <p class="font-display text-7xl font-extrabold tracking-tight text-accent" aria-hidden="true">404</p>
-      <h1 class="font-display mt-4 text-2xl font-bold text-foreground">
-        {en ? "This page doesn't exist" : "这个页面不存在"}
+      <h1 class="font-display mt-4 text-2xl font-bold text-foreground" data-en={t.en.nfTitle}>
+        {en ? t.en.nfTitle : t.zh.nfTitle}
       </h1>
-      <p class="mt-2 max-w-md text-sm leading-6 text-muted-foreground">
-        {en
-          ? "The link may be broken, or the page has moved. Head back home, or go discover some products and tools."
-          : "链接可能已失效，或者页面被移动了。你可以回到首页，或者去发现一些产品和工具。"}
+      <p class="mt-2 max-w-md text-sm leading-6 text-muted-foreground" data-en={t.en.nfText}>
+        {en ? t.en.nfText : t.zh.nfText}
       </p>
       <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
-        <a href={base} class="btn btn-primary">{en ? "Back to home" : "回到首页"}</a>
-        <a href={`${base}launches/`} class="btn btn-outline">{en ? "Explore products" : "浏览产品"}</a>
+        <a href={base} class="btn btn-primary" data-en={t.en.home}>{en ? t.en.home : t.zh.home}</a>
+        <a href={`${base}launches/`} class="btn btn-outline" data-en={t.en.browse}>{en ? t.en.browse : t.zh.browse}</a>
       </div>
     </div>
+
+    <script is:inline define:vars={{ apiBase, catNames, t }}>
+      (function () {
+        /* 英文路径进来时，先把静态文案换成英文（404.html 只有一份） */
+        if (window.__pfLang === "en") {
+          try {
+            document.documentElement.lang = "en";
+            document.title = "Page not found · SolHub";
+            var i18nNodes = document.querySelectorAll("[data-en]");
+            for (var n = 0; n < i18nNodes.length; n += 1) {
+              i18nNodes[n].textContent = i18nNodes[n].getAttribute("data-en");
+            }
+          } catch (e) {}
+        }
+
+        var info = window.__pf;
+        if (!info) return;
+
+        var page = document.getElementById("pf-page");
+        var fallback = document.getElementById("nf-default");
+        if (!page) return;
+
+        var base = info.base || "/";
+        var api = String(apiBase).replace(/\/$/, "");
+        var lang = info.en ? "en" : "zh";
+
+        function esc(s) {
+          return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+          });
+        }
+
+        function dayOf(iso) {
+          var m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+          return m ? m[1] + "-" + m[2] + "-" + m[3] : "";
+        }
+
+        /* 图标加载失败（外链挂掉或离线）时退回首字母块，别留白 */
+        page.addEventListener(
+          "error",
+          function (e) {
+            var img = e.target;
+            if (!img || img.tagName !== "IMG" || img.getAttribute("data-pf-icon") !== "1") return;
+            var span = document.createElement("span");
+            span.className =
+              "grid h-16 w-16 shrink-0 place-items-center rounded-[16px] border border-border bg-secondary/60 font-display text-xl font-bold text-muted-foreground";
+            span.textContent = img.getAttribute("data-initial") || "?";
+            img.replaceWith(span);
+          },
+          true,
+        );
+
+        function render(p) {
+          var L = t[lang];
+          var name = p.name || p.slug;
+          var shortDesc = (lang === "en" && p.shortDescriptionEn) || p.shortDescription || "";
+          var desc = (lang === "en" && p.descriptionEn) || p.description || shortDesc;
+          var website = /^https?:\/\//i.test(p.websiteUrl || "") ? p.websiteUrl : "";
+          var cat = catNames[p.category] ? catNames[p.category][lang] : p.category || "";
+          var kind = p.kind === "tool" ? L.kindTool : L.kindSite;
+          var tags = Array.isArray(p.tags) ? p.tags.filter(Boolean).slice(0, 8) : [];
+          var added = dayOf(p.publishedAt);
+
+          var verify =
+            p.verificationStatus === "verified"
+              ? { text: L.verified, cls: "border-success/40 bg-success/10 text-success" }
+              : p.verificationStatus === "pending"
+                ? { text: L.pending, cls: "border-accent/40 bg-accent/10 text-accent" }
+                : { text: L.unverified, cls: "border-border bg-secondary/50 text-muted-foreground" };
+
+                  var initial = esc(String(name).slice(0, 1).toUpperCase());
+          var icon = p.icon
+            ? '<img src="' +
+              esc(p.icon) +
+              '" alt="" data-pf-icon="1" data-initial="' +
+              initial +
+              '" class="h-16 w-16 shrink-0 rounded-[16px] border border-border bg-card object-cover" />'
+            : '<span class="grid h-16 w-16 shrink-0 place-items-center rounded-[16px] border border-border bg-secondary/60 font-display text-xl font-bold text-muted-foreground">' +
+              initial +
+              "</span>";
+
+          var tagHtml = tags
+            .map(function (tag) {
+              return '<span class="badge border-border bg-secondary/50 text-muted-foreground">#' + esc(tag) + "</span>";
+            })
+            .join("");
+
+          var rows = [
+            [L.developer, p.developerName || "SolHub"],
+            [L.category, cat],
+            [L.added, added],
+          ]
+            .filter(function (r) {
+              return r[1];
+            })
+            .map(function (r) {
+              return (
+                '<div class="flex items-start justify-between gap-4 py-2.5">' +
+                '<dt class="shrink-0 text-muted-foreground">' +
+                esc(r[0]) +
+                "</dt>" +
+                '<dd class="text-right text-foreground">' +
+                esc(r[1]) +
+                "</dd>" +
+                "</div>"
+              );
+            })
+            .join("");
+
+          page.innerHTML =
+            '<div class="container-page py-8 md:py-10">' +
+            '<nav class="mb-4 flex items-center gap-1.5 text-[12.5px] text-muted-foreground" aria-label="breadcrumb">' +
+            '<a href="' +
+            base +
+            'launches/" class="hover:text-foreground">' +
+            esc(L.breadcrumb) +
+            "</a>" +
+            '<span aria-hidden="true">/</span><span class="truncate text-foreground">' +
+            esc(name) +
+            "</span>" +
+            "</nav>" +
+            '<div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">' +
+            '<div class="space-y-4">' +
+            '<div class="card p-5">' +
+            '<div class="flex items-start gap-4">' +
+            icon +
+            '<div class="min-w-0 flex-1">' +
+            '<h1 class="font-display text-2xl font-bold tracking-tight break-words text-foreground">' +
+            esc(name) +
+            "</h1>" +
+            '<p class="mt-1 text-[13.5px] leading-6 text-muted-foreground">' +
+            esc(shortDesc) +
+            "</p>" +
+            '<div class="mt-3 flex flex-wrap items-center gap-1.5">' +
+            '<span class="badge border-border bg-secondary/50 text-muted-foreground">' +
+            esc(kind) +
+            "</span>" +
+            (cat
+              ? '<span class="badge border-border bg-secondary/50 text-muted-foreground">' + esc(cat) + "</span>"
+              : "") +
+            '<span class="badge ' +
+            verify.cls +
+            '">' +
+            esc(verify.text) +
+            "</span>" +
+            "</div></div></div>" +
+            '<div class="mt-4 flex flex-wrap gap-2">' +
+            (website
+              ? '<a href="' +
+                esc(website) +
+                '" target="_blank" rel="noopener noreferrer" class="btn btn-primary !h-10 px-4">' +
+                esc(L.visit) +
+                " ↗</a>"
+              : "") +
+            '<a href="' +
+            base +
+            'launches/" class="btn btn-outline !h-10 px-4">' +
+            esc(L.browse) +
+            "</a>" +
+            "</div></div>" +
+            '<div class="card p-5">' +
+            '<h2 class="font-display text-sm font-bold text-foreground">' +
+            esc(L.detail) +
+            "</h2>" +
+            '<p class="mt-2 whitespace-pre-line text-[13.5px] leading-7 text-foreground/80">' +
+            esc(desc) +
+            "</p>" +
+            "</div></div>" +
+            '<aside class="space-y-4">' +
+            '<dl class="card divide-y divide-border p-5 text-sm">' +
+            rows +
+            "</dl>" +
+            (tagHtml
+              ? '<div class="card p-5"><p class="text-[12px] text-muted-foreground">' +
+                esc(L.tags) +
+                '</p><div class="mt-2 flex flex-wrap gap-1.5">' +
+                tagHtml +
+                "</div></div>"
+              : "") +
+            '<p class="px-1 text-[11.5px] leading-5 text-muted-foreground/80">' +
+            esc(L.fromCommunity) +
+            "</p>" +
+            "</aside></div></div>";
+
+          if (fallback) fallback.hidden = true;
+          page.hidden = false;
+
+          document.title = name + " · SolHub";
+          var md = document.querySelector('meta[name="description"]');
+          if (md) md.setAttribute("content", shortDesc || name);
+        }
+
+        fetch(api + "/community", { cache: "no-store" })
+          .then(function (r) {
+            return r.ok ? r.json() : null;
+          })
+          .then(function (data) {
+            var list = data && Array.isArray(data.products) ? data.products : [];
+            var found = null;
+            for (var i = 0; i < list.length; i += 1) {
+              if (list[i] && list[i].slug === info.slug) {
+                found = list[i];
+                break;
+              }
+            }
+            /* 找不到（已删除或链接写错）就留在默认 404，不编造内容 */
+            if (found) render(found);
+          })
+          .catch(function () {});
+      })();
+    </script>
   </body>
 </html>
