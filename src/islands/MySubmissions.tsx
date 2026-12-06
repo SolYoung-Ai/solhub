@@ -18,7 +18,6 @@ import {
   Share2,
   ShieldCheck,
   Trash2,
-  User,
   WifiOff,
 } from "lucide-react";
 import { p } from "@/lib/paths";
@@ -27,6 +26,7 @@ import { avatarOf, fetchMeState, logout, resizeImageToDataUrl, saveProfile, type
 import { copyText, ensureHttps } from "@/lib/utils";
 import { fetchFollowList, fetchProfile, type FollowUser, type PublicProfile } from "@/lib/world";
 import GoldBadge from "@/components/GoldBadge";
+import Avatar from "@/components/Avatar";
 import { base } from "@/lib/api-base";
 import { COVER_PRESETS, DEFAULT_COVER, coverVars, normalizeCover } from "@/lib/covers";
 import { filterFavorites, readFavorites, removeFavorite, subscribeFavorites, type FavItem } from "@/lib/favorites";
@@ -508,13 +508,11 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
         {!editingProfile ? (
           <div className="px-5 pb-5 sm:px-7 sm:pb-6">
             <div className="-mt-10 flex items-end justify-between sm:-mt-12">
-              {avatar ? (
-                <img src={avatar} alt="" className="h-20 w-20 rounded-full border-4 border-card bg-card object-cover sm:h-24 sm:w-24" />
-              ) : (
-                <span className="flex h-20 w-20 items-center justify-center rounded-full border-4 border-card bg-secondary sm:h-24 sm:w-24">
-                  <User className="h-9 w-9 text-muted-foreground" aria-hidden="true" />
-                </span>
-              )}
+              <Avatar
+                name={pf.displayName || user.displayName || user.login}
+                src={avatar}
+                className="h-20 w-20 border-4 border-card text-3xl sm:h-24 sm:w-24"
+              />
               {/* 窄屏用 flex-wrap + 短文案 + 收窄 padding：三个按钮放不下时换行而不是被裁掉 */}
               <div className="flex flex-wrap justify-end gap-1.5 sm:gap-2">
                 <button
@@ -629,13 +627,11 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
           <div className="space-y-4 border-t border-border px-5 py-5 sm:px-7">
             <p className="text-sm font-bold text-foreground">{en ? "Edit profile" : "编辑资料"}</p>
             <div className="flex items-center gap-4">
-              {pf.avatar ? (
-                <img src={pf.avatar} alt="" className="h-16 w-16 rounded-full border border-border object-cover" />
-              ) : (
-                <span className="flex h-16 w-16 items-center justify-center rounded-full border border-border bg-secondary">
-                  <User className="h-7 w-7 text-muted-foreground" aria-hidden="true" />
-                </span>
-              )}
+              <Avatar
+                name={pf.displayName || user.displayName || user.login}
+                src={pf.avatar}
+                className="h-16 w-16 border border-border text-2xl"
+              />
               <label className="btn btn-outline cursor-pointer !h-8 gap-1.5 px-4 text-xs">
                 <Camera className="h-3.5 w-3.5" />
                 {en ? "Change avatar" : "更换头像"}
@@ -1141,13 +1137,11 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
             <ul className="mt-4 grid gap-3 sm:grid-cols-2">
               {followList.map((u) => (
                 <li key={u.login} className="flex items-center gap-3 rounded-[16px] border border-border bg-card px-4 py-3">
-                  {u.avatar ? (
-                    <img src={u.avatar} alt="" className="h-9 w-9 rounded-full border border-border object-cover" />
-                  ) : (
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-secondary font-display text-[13px] font-bold uppercase text-foreground">
-                      {(u.name || u.login).slice(0, 1)}
-                    </span>
-                  )}
+                  <Avatar
+                    name={u.name || u.login}
+                    src={u.avatar}
+                    className="h-9 w-9 border border-border text-[13px]"
+                  />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[13px] font-bold text-foreground">{u.name}</p>
                     <p className="truncate text-[11px] text-muted-foreground">@{u.login}</p>

@@ -1893,3 +1893,24 @@ html.dark .profile-cover {
 .chips-scroll::-webkit-scrollbar {
   display: none;
 }
+
+/* ---------- 默认头像：白底 + 名字首字 ----------
+   没设头像的用户以前用 bg-secondary（4.5% 透明黑）兜底，压在个人主页封面
+   上会透出封面的渐变，看着像半成品。改成不透明的白底 + 内侧发丝描边：
+   深浅色主题都成立（深色下白圆更像标准默认头像），也不受背后色块影响。
+   尺寸 / 字号 / 外边框由组件传入的 className 决定，这里只管「底色 + 字」。 */
+.avatar-letter {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 9999px;
+  background-color: #fff;
+  color: #131316;
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
+  box-shadow: inset 0 0 0 1px rgb(16 16 20 / 0.09);
+}

@@ -1,6 +1,7 @@
 import { Component, useEffect, useState } from "react";
-import { Loader2, LogIn, Pencil, ShieldCheck, User } from "lucide-react";
+import { Loader2, LogIn, Pencil, ShieldCheck } from "lucide-react";
 import AccountPanel from "@/components/AccountPanel";
+import Avatar from "@/components/Avatar";
 import { avatarOf, fetchMeState, type AuthUser } from "@/lib/auth";
 import { p } from "@/lib/paths";
 import type { Locale } from "@/i18n";
@@ -108,13 +109,11 @@ function AccountPage({ locale = "zh" }: { locale?: Locale }) {
       {/* 身份卡：这是谁的账号（只读概览，编辑公开资料请去个人主页） */}
       <div className="overflow-hidden rounded-[16px] border border-border bg-card">
         <div className="flex items-center gap-4 px-5 py-5 sm:px-7">
-          {avatar ? (
-            <img src={avatar} alt="" className="h-16 w-16 shrink-0 rounded-full border border-border object-cover" />
-          ) : (
-            <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-secondary">
-              <User className="h-7 w-7 text-muted-foreground" aria-hidden="true" />
-            </span>
-          )}
+          <Avatar
+            name={displayName}
+            src={avatar}
+            className="h-16 w-16 border border-border text-2xl"
+          />
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
               <h1 className="truncate font-display text-lg font-extrabold tracking-tight text-foreground">

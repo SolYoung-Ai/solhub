@@ -25,6 +25,7 @@ import { p, baseUrl } from "@/lib/paths";
 import { coverVars, normalizeCover } from "@/lib/covers";
 import GoldBadge from "@/components/GoldBadge";
 import BlueBadge from "@/components/BlueBadge";
+import Avatar from "@/components/Avatar";
 import VerifiedBadge from "@/components/VerifiedBadge";
 import { fetchMe, type AuthUser } from "@/lib/auth";
 import { copyText, ensureHttps } from "@/lib/utils";
@@ -46,38 +47,7 @@ function cleanHandle(login: string): string {
   return login;
 }
 
-/** 头像：服务端给的是 /avatar/<login> 短链接，取不到时退回首字母，不出现破图 */
-function Avatar({
-  name,
-  src,
-  className = "h-10 w-10 text-[15px]",
-}: {
-  name: string;
-  src?: string;
-  className?: string;
-}) {
-  const [broken, setBroken] = useState(false);
-  useEffect(() => setBroken(false), [src]);
-  if (src && !broken) {
-    return (
-      <img
-        src={src}
-        alt=""
-        loading="lazy"
-        decoding="async"
-        onError={() => setBroken(true)}
-        className={`${className} shrink-0 rounded-full border border-border object-cover`}
-      />
-    );
-  }
-  return (
-    <span
-      className={`${className} flex shrink-0 items-center justify-center rounded-full bg-secondary font-display font-bold uppercase text-foreground`}
-    >
-      {(name || "?").slice(0, 1)}
-    </span>
-  );
-}
+/** 头像统一走公共 Avatar（没有头像时是白底 + 首字，不再用半透明底） */
 
 /**
  * 产品图标：与头像同样的兜底逻辑。
@@ -375,7 +345,7 @@ export default function Creators({
                   <Avatar
                     name={profile.user.name || profile.user.login}
                     src={profile.user.avatar}
-                    className="h-[76px] w-[76px] border-4 text-2xl"
+                    className="h-[76px] w-[76px] border-4 border-card text-2xl"
                   />
                   {!profile.isSelf && (
                     <button
@@ -712,7 +682,7 @@ export default function Creators({
                     <span className="w-6 shrink-0 text-right text-[12px] font-medium tabular-nums text-muted-foreground">
                       {i + 1}
                     </span>
-                    <Avatar name={c.name} src={c.avatar} className="h-10 w-10 text-[15px]" />
+                    <Avatar name={c.name} src={c.avatar} className="h-10 w-10 border border-border text-[15px]" />
                     <div className="min-w-0 flex-1">
                       {/* 手机端把 @handle 换到下一行：名字 + 认证 + 官方标
                           已经占满一行，再塞 handle 会把名字截成 "SolHub …" */}

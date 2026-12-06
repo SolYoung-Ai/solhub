@@ -9,6 +9,7 @@ import {
   Trophy,
   X,
 } from "lucide-react";
+import Avatar from "@/components/Avatar";
 import { p } from "@/lib/paths";
 import type { Locale } from "@/i18n";
 import {
@@ -226,7 +227,7 @@ export default function EventManage({ locale = "zh" }: { locale?: Locale }) {
               return (
                 <li key={r.id} className="px-4 py-3.5">
                   <div className="flex items-start gap-3">
-                    <RegAvatar name={r.name || r.handle} src={r.avatar} />
+                    <Avatar name={r.name || r.handle} src={r.avatar} className="h-9 w-9 border border-border text-[12px]" />
 
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-1.5">
@@ -427,21 +428,3 @@ export default function EventManage({ locale = "zh" }: { locale?: Locale }) {
   );
 }
 
-function RegAvatar({ name, src }: { name: string; src?: string }) {
-  const [broken, setBroken] = useState(false);
-  if (src && !broken) {
-    return (
-      <img
-        src={src}
-        alt=""
-        onError={() => setBroken(true)}
-        className="h-9 w-9 shrink-0 rounded-full border border-border object-cover"
-      />
-    );
-  }
-  return (
-    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary text-[12px] font-semibold text-foreground/70">
-      {(name || "?").slice(0, 1).toUpperCase()}
-    </span>
-  );
-}

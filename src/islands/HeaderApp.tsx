@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import type { SearchIndexEntry } from "@/data/types";
 import InstallApp from "@/components/InstallApp";
+import Avatar from "@/components/Avatar";
 import { searchIndex } from "@/lib/search";
 import { avatarOf, fetchMe, logout, type AuthUser } from "@/lib/auth";
 import { cx } from "@/lib/utils";
@@ -358,7 +359,7 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
                   title={displayName}
                   className="side-row flex w-full items-center justify-center gap-2.5 rounded-[8px] p-1.5 transition-colors hover:bg-secondary xl:justify-start"
                 >
-                  <Avatar user={user} size={30} />
+                  <Avatar name={user.displayName || user.login} src={avatarOf(user)} className="h-[30px] w-[30px] text-[12px]" />
                   <span className="side-label hidden min-w-0 text-left xl:block">
                     <span className="block truncate text-[13px] font-medium leading-4 text-foreground">{displayName}</span>
                     <span className="block truncate text-[11px] leading-4 text-muted-foreground">@{handle}</span>
@@ -419,7 +420,7 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
                 aria-expanded={userMenuOpen}
                 className="inline-flex h-8 w-8 items-center justify-center overflow-hidden rounded-full border border-border"
               >
-                <Avatar user={user} size={32} />
+                <Avatar name={user.displayName || user.login} src={avatarOf(user)} className="h-8 w-8 text-[12px]" />
               </button>
               {userMenuOpen && (
                 <div
@@ -484,24 +485,6 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
   );
 }
 
-
-/* ---------------- 头像 ---------------- */
-
-function Avatar({ user, size = 32 }: { user: AuthUser; size?: number }) {
-  const src = avatarOf(user);
-  if (src) {
-    return <img src={src} alt="" width={size} height={size} className="shrink-0 rounded-full object-cover" style={{ width: size, height: size }} />;
-  }
-  return (
-    <span
-      className="inline-flex shrink-0 items-center justify-center rounded-full bg-secondary font-display text-[12px] font-bold uppercase text-foreground"
-      style={{ width: size, height: size }}
-      aria-hidden="true"
-    >
-      {(user.displayName || user.login).slice(0, 1)}
-    </span>
-  );
-}
 
 /* ---------------- 账号菜单（桌面侧栏 / 手机顶栏共用） ---------------- */
 

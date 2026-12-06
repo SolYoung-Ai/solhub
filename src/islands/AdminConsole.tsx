@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { p } from "@/lib/paths";
 import GoldBadge from "@/components/GoldBadge";
+import Avatar from "@/components/Avatar";
 import { copyText } from "@/lib/utils";
 import {
   adminBan,
@@ -38,25 +39,6 @@ import {
   type AdminStats,
   type AdminUser,
 } from "@/lib/admin";
-
-function Avatar({ name, src }: { name: string; src?: string }) {
-  const [broken, setBroken] = useState(false);
-  if (src && !broken) {
-    return (
-      <img
-        src={src}
-        alt=""
-        onError={() => setBroken(true)}
-        className="h-10 w-10 shrink-0 rounded-full border border-border object-cover"
-      />
-    );
-  }
-  return (
-    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border bg-secondary text-[13px] font-semibold text-muted-foreground">
-      {(name || "?").slice(0, 1).toUpperCase()}
-    </div>
-  );
-}
 
 function Tag({ tone, children }: { tone: "accent" | "gold" | "danger" | "muted"; children: React.ReactNode }) {
   const cls =
@@ -416,7 +398,7 @@ export default function AdminConsole({ locale = "zh" }: { locale?: "zh" | "en" }
           )}
           {users.map((u) => (
             <li key={u.login} className="flex items-start gap-3 py-4">
-              <Avatar name={u.name} src={u.avatar} />
+              <Avatar name={u.name} src={u.avatar} className="h-10 w-10 border border-border text-[13px]" />
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span className="truncate font-bold text-foreground">{u.name}</span>
