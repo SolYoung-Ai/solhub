@@ -38,8 +38,25 @@ async function fetchCommunity() {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 20000);
   try {
-    const res = await fetch(`${api}/community`, { cache: "no-store", signal: ctrl.signal });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const res = await fetch(`${api}/community`, {
+      cache: "no-store",
+      signal: ctrl.signal,
+      /* Cloudflare 会按 UA 判定爬虫：明确声明自己是构建机器人，免得被 Bot 规则拦成 403 */
+      headers: { "user-agent": "SolHub-Build/1.0 (+https://solhub.work/docs/)" },
+    });
+    if (!res.ok) {
+      /* 出问题时把能定位的东西打出来：状态、Cloudflare 相关头、响应体前 300 字 */
+      let body = "";
+      try {
+        body = (await res.text()).slice(0, 300);
+      } catch {
+        /* 忽略 */
+      }
+      const headers = ["server", "cf-mitigated", "cf-ray", "cf-chl-bypass", "content-type"]
+        .map((h) => `${h}=${res.headers.get(h) || "-"}`)
+        .join(" ");
+      throw new Error(`HTTP ${res.status} ${headers} body=${body.replace(/\s+/g, " ")}`);
+    }
     const data = await res.json();
     if (!data || !Array.isArray(data.products)) throw new Error("返回体没有 products 数组");
     return data.products.map(normalize).filter((p) => p.slug && p.name);

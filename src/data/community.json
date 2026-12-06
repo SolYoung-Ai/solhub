@@ -2518,6 +2518,7 @@
       "GitHub",
       "可视化"
     ],
+    "developerName": "SolHub",
     "developerLogin": "solhub_editor",
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-05",
@@ -2543,6 +2544,7 @@
       "免注册",
       "隐私"
     ],
+    "developerName": "SolHub",
     "developerLogin": "solhub_editor",
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-05",
@@ -2646,7 +2648,7 @@
       "免费",
       "无水印"
     ],
-    "developerName": "",
+    "developerName": "SolHub",
     "developerLogin": "solhub_editor",
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-06",
@@ -2748,7 +2750,7 @@
       "无账号",
       "隐私"
     ],
-    "developerName": "",
+    "developerName": "SolHub",
     "developerLogin": "solhub_editor",
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-06",
@@ -2808,6 +2810,29 @@
     "verificationStatus": "verified",
     "verificationMethod": "2026-12-06 03:05 实际访问 https://www.spherex.space（HTTP 200），核对 <title>SPHEREx Space</title> 与 og:description（含「Free, open source, no account needed to look」）；免费依据：官网明示免费开源 Apache-2.0、浏览无需账号；署名来自 Product Hunt 2026-12-03 上新页（hunter/maker Aleksandr Ostapenko，两人团队）。 本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-06",
+    "isDemo": false
+  },
+  {
+    "id": "orkas-mxb19aoh",
+    "slug": "orkas-mxb19aoh",
+    "name": "Orkas",
+    "shortDescription": "让桌面上的 AI 团队把发布需求、反馈和进度材料整理成可复核的团队交付。",
+    "description": "准备一次产品发布时，可以把已有的更新说明、反馈表和发布计划交给 Orkas。Commander 协调研究、文档和表格助手，把重要改动、待核对信息和负责人汇成一份可编辑的发布简报。团队仍可回看原始材料，确认关键内容再对外使用。\n\nOrkas 是开源、本地优先的桌面应用，提供 macOS 和 Windows 安装包。核心应用免费，可选择官方托管模型或连接受支持的模型服务，模型调用可能额外收费。由 Orkas 项目团队提交。",
+    "websiteUrl": "https://orkas.ai/?lang=zh&source=dir_solhubwork",
+    "category": "ai-tools",
+    "tags": [
+      "AI Agent",
+      "桌面效率",
+      "开源"
+    ],
+    "developerName": "Orkas",
+    "developerLogin": "coluntina",
+    "submittedBy": "coluntina",
+    "publishedAt": "2026-12-05",
+    "launchBatch": "Community",
+    "verificationStatus": "verified",
+    "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
+    "verifiedAt": "2026-12-05",
     "isDemo": false
   },
   {
@@ -2904,7 +2929,7 @@
       "本地优先",
       "免费"
     ],
-    "developerName": "",
+    "developerName": "SolHub",
     "developerLogin": "solhub_editor",
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-06",
@@ -2989,6 +3014,31 @@
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "2026-12-06 实测访问 https://swarkentin.github.io/synth-patch-hero/（HTTP 200），核对 <title>Synth Patch Hero</title>；页面正文为纯前端互动游戏，无付费墙、无账号、无购买入口，GitHub Pages 静态站免费开放；署名 swarkentin 来自站点 GitHub Pages 用户名与 Show HN 提交者 kaidon 在 HN item 50623232（score 151）评论中对作者的指认，页面内未给出真名，故用可核实的 handle；图标取 apple-touch-icon.png（HTTP 200）放大至 256×256。 本条由 SolHub 编辑部收录，非作者本人提交。",
+    "verifiedAt": "2026-12-06",
+    "isDemo": false
+  },
+  {
+    "id": "solhub-mxbh9cwm",
+    "slug": "solhub-mxbh9cwm",
+    "name": "SolHub",
+    "icon": "https://solhub-auth.solyoung.top/icon/9b1101fb078e490e",
+    "shortDescription": "发现独立开发者产品，使用免费在线工具的发现平台",
+    "description": "SolHub 是独立产品发现平台与在线工具箱。你可以浏览近期值得关注的独立开发者产品，按核验优先与点击量排序；也能使用简单实用的免费在线工具。提交网站链接可自动收录，自包含 HTML 工具可直接上传并在沙箱内运行。",
+    "websiteUrl": "https://solhub.work",
+    "category": "web-utilities",
+    "tags": [
+      "产品发现",
+      "在线工具",
+      "独立开发",
+      "工具导航"
+    ],
+    "developerName": "SolYoung",
+    "developerLogin": "solyoung",
+    "submittedBy": "solyoung",
+    "publishedAt": "2026-12-06",
+    "launchBatch": "Community",
+    "verificationStatus": "verified",
+    "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-06",
     "isDemo": false
   }
