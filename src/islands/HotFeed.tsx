@@ -153,13 +153,16 @@ export default function HotFeed({
     /* 搜索时先跨全部分类找，再在结果里看 —— 读者搜「英伟达」不关心自己停在哪个
        分类标签上。分类过滤留在后端，前端不做第二套规则。 */
     const params = new URLSearchParams({ cat: targetQuery ? "all" : targetCat, limit: String(FEED_LIMIT) });
+    /* 英文站读英文索引：中文源在抓取侧已提前生成英文字段，
+       没翻出来的条目后端自己过滤，前端不做第二套语言规则。 */
+    if (locale === "en") params.set("lang", "en");
     if (targetQuery) params.set("q", targetQuery);
     const res = await fetch(`${hotBase()}/hot?${params.toString()}`, {
       headers: { accept: "application/json" },
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return (await res.json()) as HotResponse;
-  }, []);
+  }, [locale]);
 
   /* 打字不立刻打接口：停在 250ms 才算一个完整的词 */
   useEffect(() => {
