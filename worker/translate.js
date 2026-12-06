@@ -50,6 +50,16 @@ const SUMMARY_PROMPT =
   "3. 每条不超过 60 个汉字，句子要完整；\n" +
   "4. 公司名与产品名保留英文。";
 
+/* 反向：中文源翻成英文，供英文站热点页用。 */
+const EN_TITLE_PROMPT =
+  "Translate these Chinese tech news headlines into natural, concise English. " +
+  "Output one line per headline, in the same order. No numbering, no quotes, no explanations. " +
+  "Keep company and product names in their official English spelling. Keep all numbers exact.";
+const EN_SUMMARY_PROMPT =
+  "Translate these Chinese news summaries into natural English. " +
+  "Output one line per summary, in the same order. No numbering, no quotes, no explanations. " +
+  "Each line should be one complete sentence under 30 words. Keep proper nouns in English.";
+
 /* ---------------------------------------------------------------- 工具 */
 
 /** 去掉模型偶尔加回来的序号、项目符号、包裹引号 */
@@ -71,19 +81,25 @@ function looksChinese(text) {
   return han >= Math.max(2, Math.floor((han + letters) * 0.25));
 }
 
+/** 英译结果校验：不能残留汉字，且得有实质英文内容 */
+function looksEnglish(text) {
+  if (!text) return false;
+  return !/[\u4e00-\u9fff]/.test(text) && (text.match(/[A-Za-z]/g) || []).length >= 3;
+}
+
 /* ---------------------------------------------------------------- Pollinations */
 
-async function translateWithLLM(lines, prompt, timeout) {
+async function translateWithLLM(lines, prompt, timeout, toEn = false) {
   if (!lines.length) return [];
-  const first = await translateOnceLLM(lines, prompt, timeout);
+  const first = await translateOnceLLM(lines, prompt, timeout, toEn);
   if (first) return first;
   /* 重试一次。免费端点的失败多是偶发（连接被掐、返回半截），
      隔两秒重发通常就过了；不重试的话一批 12 条会整批作废。 */
   await new Promise((r) => setTimeout(r, 2000));
-  return translateOnceLLM(lines, prompt, timeout);
+  return translateOnceLLM(lines, prompt, timeout, toEn);
 }
 
-async function translateOnceLLM(lines, prompt, timeout) {
+async function translateOnceLLM(lines, prompt, timeout, toEn = false) {
 
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeout);
@@ -112,7 +128,7 @@ async function translateOnceLLM(lines, prompt, timeout) {
     /* 行数不一致就不敢用：错位会把 A 的译文贴到 B 头上。
        多出来的是模型自言自语，少了的是漏行，两种都判失败。 */
     if (out.length !== lines.length) return null;
-    if (!out.every(looksChinese)) return null;
+    if (!out.every(toEn ? looksEnglish : looksChinese)) return null;
     return out;
   } catch {
     return null;
@@ -123,8 +139,8 @@ async function translateOnceLLM(lines, prompt, timeout) {
 
 /* ---------------------------------------------------------------- MyMemory */
 
-async function translateOneMyMemory(text) {
-  const url = `${MYMEMORY_ENDPOINT}?q=${encodeURIComponent(text)}&langpair=en|zh-CN`;
+async function translateOneMyMemory(text, toEn = false) {
+  const url = `${MYMEMORY_ENDPOINT}?q=${encodeURIComponent(text)}&langpair=${toEn ? "zh-CN|en" : "en|zh-CN"}`;
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), MYMEMORY_TIMEOUT);
   try {
@@ -135,7 +151,7 @@ async function translateOneMyMemory(text) {
       data && data.responseData && typeof data.responseData.translatedText === "string"
         ? data.responseData.translatedText
         : "";
-    return looksChinese(t) ? t : "";
+    return (toEn ? looksEnglish(t) : looksChinese(t)) ? t : "";
   } catch {
     return "";
   } finally {
@@ -158,7 +174,10 @@ async function translateBatch(lines, kind, opts = {}) {
   const out = new Array(list.length).fill("");
   if (!list.length) return { out, provider: "none" };
 
-  const prompt = kind === "title" ? TITLE_PROMPT : SUMMARY_PROMPT;
+  const toEn = !!opts.toEn;
+  const prompt = toEn
+    ? (kind === "title" ? EN_TITLE_PROMPT : EN_SUMMARY_PROMPT)
+    : (kind === "title" ? TITLE_PROMPT : SUMMARY_PROMPT);
   /* 默认 90 秒：每轮只翻一小批，避免翻译链路把定时函数拖到分钟级。 */
   const deadline = Date.now() + (opts.budgetMs || 90000);
 
@@ -167,7 +186,7 @@ async function translateBatch(lines, kind, opts = {}) {
     const chunk = list.slice(start, start + BATCH_SIZE);
     const remain = Math.max(8000, Math.min(LLM_TIMEOUT, deadline - Date.now()));
 
-    const llm = await translateWithLLM(chunk, prompt, remain);
+    const llm = await translateWithLLM(chunk, prompt, remain, toEn);
     if (llm) {
       llm.forEach((t, i) => {
         out[start + i] = t;
@@ -179,7 +198,7 @@ async function translateBatch(lines, kind, opts = {}) {
        长文本一条要好几秒，且 mymemory 配额按字符算，不能无节制地用。 */
     for (let i = 0; i < chunk.length; i += 1) {
       if (Date.now() > deadline) break;
-      const t = await translateOneMyMemory(chunk[i].slice(0, 180));
+      const t = await translateOneMyMemory(chunk[i].slice(0, 180), toEn);
       if (t) out[start + i] = t;
     }
   }

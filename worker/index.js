@@ -2144,6 +2144,31 @@ const EMPTY_HOT = { fetchedAt: null, items: [] };
 
 let hotCache = null; // { at: number, data: { fetchedAt, items } }
 
+/* 英文站的新闻来源名：中文源翻成通用英文名，外媒本来就是英文（走兜底原样返回）。
+   这条表与 worker/hot.js 的 FEEDS 对应，新增中文源时顺手补一行。 */
+const HOT_SOURCE_EN = {
+  ithome: "IT Home",
+  "ithome-tw": "iThome Taiwan",
+  qbitai: "QbitAI",
+  geekpark: "Geek Park",
+  ifanr: "ifanr",
+  leiphone: "Leiphone",
+  tmtpost: "TMTPost",
+  oschina: "OSChina",
+  solidot: "Solidot",
+  sspai: "sspai",
+  jiemian: "Jiemian News",
+  "sina-tech": "Sina Tech",
+  wallstreetcn: "WallstreetCN",
+  pansci: "PanSci",
+  managertoday: "Manager Today",
+  "zaobao-world": "Zaobao",
+};
+
+function hotSourceEn(it) {
+  return HOT_SOURCE_EN[it.source] || it.sourceName || it.source;
+}
+
 /* ---------------- 产品更新流（世界 · 更新） ----------------
    只有产品作者能发，一条 200 字以内，必须挂在某个产品上；没有自由发帖、没有评论、
    没有外链。这是「有边界的 UGC」：审核面压到最小，也不会变成垃圾广告墙。
@@ -2208,12 +2233,11 @@ async function readHotFeed(env) {
     try {
       const parsed = JSON.parse(raw);
       if (parsed && Array.isArray(parsed.items)) {
-        /* 库里可能躺着还没翻完的英文条目（云函数每轮限时限量翻译），
-           它们在页面上不该出现 —— 一个中文站的热点流里混英文标题很出戏。
-           旧数据没有 lang 字段，一律当中文。 */
+        /* 全量返回：中文页只收 lang=zh，英文页收带 titleEn 的条目，
+           过滤放在路由层做，缓存只负责挡住重复 KV 读。 */
         data = {
           fetchedAt: parsed.fetchedAt || null,
-          items: parsed.items.filter((it) => it && (!it.lang || it.lang === "zh")),
+          items: parsed.items.filter((it) => it && it.id && it.url),
         };
       }
     } catch {
@@ -4604,10 +4628,27 @@ async function handleApiInner(request, env, ctx) {
       const q = String(url.searchParams.get("q") || "").trim();
 
       const feed = await readHotFeed(env);
-      const counts = { all: feed.items.length, ai: 0, product: 0, tech: 0, finance: 0, world: 0 };
-      for (const it of feed.items) if (counts[it.category] !== undefined) counts[it.category] += 1;
+      /* lang=en 只给有英文字段的条目：中文源的译文由抓取侧提前生成，
+         没翻出来的宁可不显示，也不把中文标题塞进英文页。 */
+      const en = url.searchParams.get("lang") === "en";
+      const pool = en
+        ? feed.items
+            .filter((it) => it.titleEn)
+            .map((it) => ({
+              id: it.id,
+              title: it.titleEn,
+              summary: it.summaryEn || "",
+              url: it.url,
+              source: it.source,
+              sourceName: hotSourceEn(it),
+              category: it.category,
+              publishedAt: it.publishedAt,
+            }))
+        : feed.items.filter((it) => !it.lang || it.lang === "zh");
+      const counts = { all: pool.length, ai: 0, product: 0, tech: 0, finance: 0, world: 0 };
+      for (const it of pool) if (counts[it.category] !== undefined) counts[it.category] += 1;
 
-      let items = cat === "all" ? feed.items : feed.items.filter((it) => it.category === cat);
+      let items = cat === "all" ? pool : pool.filter((it) => it.category === cat);
       if (since) {
         const t = Date.parse(since);
         if (Number.isFinite(t)) items = items.filter((it) => Date.parse(it.publishedAt) > t);

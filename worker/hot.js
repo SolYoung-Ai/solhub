@@ -643,6 +643,9 @@ function mergeItems(fresh, old, now) {
     const prev = map.get(item.id);
     if (prev && prev.translated && prev.title && !item.translated) {
       const kept = { ...item, title: prev.title, summary: prev.summary || item.summary, translated: true, lang: "zh" };
+      /* 英文字段跟着译文一起留：新抓的条目没有 titleEn，不补回来英文页就空了 */
+      if (prev.titleEn) kept.titleEn = prev.titleEn;
+      if (prev.summaryEn) kept.summaryEn = prev.summaryEn;
       delete kept.titleRaw;
       delete kept.summaryRaw;
       map.set(item.id, kept);
@@ -943,8 +946,10 @@ async function translatePending(items, opts = {}) {
     item.title = t.slice(0, 160);
     const s = summaryOf.get(i);
     if (s) item.summary = s.slice(0, 200);
-    /* 翻完就扔掉英文原文：库里 600 条 × 每条两段原文，白占几十 KB，
-       而且原文留在库里等于把「未翻译」和「已翻译」混在一起分不清。 */
+    /* 原文转成英文字段留给英文页：中文站看译文，英文站看原文，
+       两份都在库里，不用请求时再翻。Raw 字段清掉，避免「未翻译」状态混淆。 */
+    if (item.titleRaw) item.titleEn = item.titleRaw;
+    if (item.summaryRaw) item.summaryEn = item.summaryRaw;
     delete item.titleRaw;
     delete item.summaryRaw;
     item.lang = "zh";
@@ -958,6 +963,49 @@ async function translatePending(items, opts = {}) {
     done,
     providers: [titleRes.provider, summaryRes.provider],
   };
+}
+
+/**
+ * 给中文条目补英文字段，供英文站的热点页用。
+ * 中文源没有原文，只能翻一次存进库（和英文源翻成中文是对称的）；
+ * 每轮限量，翻不完的下轮继续，绝不放在请求链路上现翻。
+ * 复用 translate.js 的 provider 链（pollinations → mymemory），失败位置留空重试。
+ */
+async function translateToEnglish(items, opts = {}) {
+  const budget = Math.max(1, Math.min(24, opts.budget || 12));
+  /* 英文源的原文直接拿来用，不用再翻 */
+  for (const x of items) {
+    if (!x.titleEn && x.titleRaw) {
+      x.titleEn = x.titleRaw;
+      if (x.summaryRaw) x.summaryEn = x.summaryRaw;
+    }
+  }
+  const pending = items
+    .filter((x) => !x.titleEn && x.title && /[\u4e00-\u9fff]/.test(x.title))
+    .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
+    .slice(0, budget);
+  if (!pending.length) return { tried: 0, done: 0, provider: "none" };
+
+  const titles = pending.map((x) => x.title);
+  const summaryIdx = [];
+  pending.forEach((x, i) => {
+    if (x.summary) summaryIdx.push(i);
+  });
+  const summaryList = summaryIdx.map((i) => pending[i].summary);
+  const [titleRes, summaryRes] = await Promise.all([
+    translateBatch(titles, "title", { toEn: true, budgetMs: opts.budgetMs || 20000 }),
+    translateBatch(summaryList, "summary", { toEn: true, budgetMs: opts.budgetMs || 20000 }),
+  ]);
+  let done = 0;
+  pending.forEach((item, i) => {
+    const t = titleRes.out[i];
+    if (!t) return;
+    item.titleEn = t.slice(0, 200);
+    const s = summaryRes.out[summaryIdx.indexOf(i)];
+    if (s) item.summaryEn = s.slice(0, 400);
+    done += 1;
+  });
+  return { tried: pending.length, done, provider: titleRes.provider };
 }
 
 /* ------------------------------------------------------------------ 对外 */
@@ -983,6 +1031,15 @@ async function collectHot(opts = {}) {
     console.error("[hot] 翻译失败:", (err && err.message) || err);
   }
 
+  /* 给英文站补英文字段：和英译中一样每轮限量，翻不动就下轮再来。
+     这一步失败不影响中文站，两个方向的译文互不依赖。 */
+  let enTranslation = { tried: 0, done: 0, provider: "none" };
+  try {
+    enTranslation = await translateToEnglish(merged, { budgetMs: opts.budgetMs });
+  } catch (err) {
+    console.error("[hot] 英译失败:", (err && err.message) || err);
+  }
+
   /* 前端只收中文条目。英文没翻完的留在库里等下一轮 —— 一个中文站的热点流里
      混进英文标题，比晚几分钟出现更难看。 */
   const visible = merged.filter((x) => x.lang === "zh" && x.title);
@@ -997,6 +1054,7 @@ async function collectHot(opts = {}) {
     stored: merged.length,
     pending: merged.filter((x) => x.lang === "en" && !x.translated).length,
     translation,
+    enTranslation,
     feeds: results.map((r) => ({
       id: r.feed,
       ok: r.ok,
@@ -1019,4 +1077,5 @@ export {
   cleanText,
   spread,
   translatePending,
+  translateToEnglish,
 };
