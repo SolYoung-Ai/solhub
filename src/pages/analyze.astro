@@ -10,11 +10,11 @@ const locale = Astro.props.locale ?? "zh";
 ---
 
 <BaseLayout
-  title={locale === "en" ? "AI site brief · SolHub" : "AI 站点速读 · SolHub"}
+  title={locale === "en" ? "AI analysis · SolHub" : "AI 分析 · SolHub"}
   description={
     locale === "en"
-      ? "Paste your website and get a clean one-line intro, long description, category, tags and three ready-to-post social posts. Everything can be dropped straight into the SolHub submission form."
-      : "填入你的网站，AI 读一遍首页，写出简介、详细描述、分类、标签，再给 3 条中文和 3 条英文推广文案；一键带进提交产品表单，所有字段都能自己改。"
+      ? "Analyze your site and get a marketing plan: intro, category, tags, then a playbook per platform with ready-to-post copy. 3 free runs a day, 50 points after."
+      : "分析你的网站，直接给营销方案：介绍、分类、标签，再按平台给打法步骤和现成文案。每天免费 3 次，之后 50 积分一次，结果自动保存。"
   }
   route="/analyze/"
   locale={locale}
@@ -22,12 +22,12 @@ const locale = Astro.props.locale ?? "zh";
   <div class="container-page py-10">
     <div class="mb-6">
       <h1 class="font-display text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
-        {locale === "en" ? "AI site brief" : "AI 站点速读"}
+        {locale === "en" ? "AI analysis" : "AI 分析"}
       </h1>
       <p class="mt-1 max-w-2xl text-[13px] leading-6 text-muted-foreground">
         {locale === "en"
-          ? "Paste your link — get an intro, the right category, and three posts you can send to X. Send the result to the submit form when you're happy with it."
-          : "贴一个网址，把它写成能用的介绍、对的分类，和三条能直接发出去的文案。满意了就一键带去提交产品。"}
+          ? "Paste your link. Tell us where you'll post, and you get a marketing plan: who it's for, what to say first, and copy you can publish today."
+          : "贴一个网址，告诉我们你打算发在哪，剩下的交给它：这个产品该讲给谁听、第一步做什么、今天就能发出去的文案。"}
       </p>
     </div>
     <SiteAnalyze client:load locale={locale} />

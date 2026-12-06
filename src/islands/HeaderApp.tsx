@@ -150,7 +150,7 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
        更新流 / 热点 / 创作者在 /world/ 里用 tab 切；/hot/ 走 301 到 /world/?tab=hot。 */
     { label: translate(dict, "nav.world"), path: "/world/", icon: Globe, match: (r) => r.startsWith("/world/") || r.startsWith("/hot/") },
     { label: translate(dict, "nav.events"), path: "/events/", icon: CalendarDays, match: (r) => r.startsWith("/events/") },
-    /* AI 站点速读：给创作者用的填表助手，放在「创作者」下面 */
+    /* AI 分析：给创作者用的分析/填表助手，放在「创作者」下面 */
     { label: translate(dict, "nav.analyze"), path: "/analyze/", icon: WandSparkles, match: (r) => r.startsWith("/analyze/") },
     { label: translate(dict, "nav.mcp"), path: "/mcp/", icon: PlugZap, match: (r) => r.startsWith("/mcp/") },
     /* 「我」已从主导航移除（2026-11-26）：和侧栏底部的头像/账号菜单重复，

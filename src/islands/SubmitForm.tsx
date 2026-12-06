@@ -218,7 +218,7 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
     } catch {
       /* 地址栏解析失败时保持默认选项卡 */
     }
-    /* 从「AI 站点速读」页带过来的结果：预填空白字段，读完即删 */
+    /* 从「AI 分析」页带过来的结果：预填空白字段，读完即删 */
     const carried = takeBrief();
     if (carried) applyBrief(carried);
   }, []);

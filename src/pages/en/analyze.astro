@@ -7,17 +7,17 @@ const locale: Locale = "en";
 ---
 
 <BaseLayout
-  title="AI site brief · SolHub"
-  description="Paste your website and get a clean one-line intro, long description, category, tags and three ready-to-post social posts. Everything can be dropped straight into the SolHub submission form."
+  title="AI analysis · SolHub"
+  description="Analyze your site and get a marketing plan: intro, category, tags, then a playbook per platform with ready-to-post copy. 3 free runs a day, 50 points after."
   route="/analyze/"
   locale={locale}
 >
   <div class="container-page py-10">
     <div class="mb-6">
-      <h1 class="font-display text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">AI site brief</h1>
+      <h1 class="font-display text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">AI analysis</h1>
       <p class="mt-1 max-w-2xl text-[13px] leading-6 text-muted-foreground">
-        Paste your link — get an intro, the right category, and three posts you can send to X. Send the result to the
-        submit form when you're happy with it.
+        Paste your link. Tell us where you'll post, and you get a marketing plan: who it's for, what to say first, and
+        copy you can publish today.
       </p>
     </div>
     <SiteAnalyze client:load locale={locale} />

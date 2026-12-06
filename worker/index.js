@@ -742,7 +742,7 @@ const CATEGORY_NAMES = {
   "web-archives": "网页档案",
 };
 
-/* ---------------- AI 站点速读（/ai/site-brief） ----------------
+/* ---------------- AI 分析（/ai/site-brief） ----------------
    用户填自己的网址 → 抓首页 → 模型写成「一句话介绍 / 详细描述 / 分类标签 / 推文」，
    目的是帮他填出提交产品表单里那些必需的字段。
 
@@ -836,8 +836,88 @@ function readSite(html, finalUrl) {
   return { title: title || ogTitle, desc, siteName, headings, text, icon, finalUrl };
 }
 
+/** 投放平台。key 会落到结果里，改动必须同步 src/data/platforms.ts。 */
+const AI_PLATFORMS = {
+  x: {
+    zh: "X / Twitter",
+    en: "X / Twitter",
+    max: 300,
+    spec: "3 条英文推文，每条 ≤280 字符；第一条第一句就是钩子；每条最多 2 个 # 标签；不 @ 任何账号。",
+  },
+  xiaohongshu: {
+    zh: "小红书",
+    en: "Xiaohongshu",
+    max: 700,
+    spec:
+      "2 篇笔记：标题 ≤20 字（可带 1 个 emoji），正文 300-500 字，短句、段与段之间空行，" +
+      "结尾 5-8 个 # 话题；第一人称分享口吻，不要「赋能」「一站式」这类词。",
+  },
+  jike: {
+    zh: "即刻",
+    en: "Jike",
+    max: 260,
+    spec: "2 条，每条 ≤200 字，像发朋友圈的口语，可带 1 个圈子话题 #，不要堆 emoji。",
+  },
+  weibo: {
+    zh: "微博",
+    en: "Weibo",
+    max: 220,
+    spec: "2 条，每条 ≤140 字：一句钩子 + 一句价值 + 一句号召，带 2 个 # 话题 #。",
+  },
+  bilibili: {
+    zh: "B 站",
+    en: "Bilibili",
+    max: 500,
+    spec: "2 组：视频标题（≤40 字，带情绪或反差）+ 简介（100-200 字，分 3 点列亮点）。",
+  },
+  douyin: {
+    zh: "抖音",
+    en: "Douyin",
+    max: 700,
+    spec: "2 段 30 秒口播脚本：前 3 秒钩子 / 中间 3 个卖点 / 结尾行动号召，用「镜头：」标注画面。",
+  },
+  linkedin: {
+    zh: "LinkedIn",
+    en: "LinkedIn",
+    max: 1400,
+    spec:
+      "2 条英文帖子，每条 ≤1300 字符；第一行是钩子，3 段短句，最多 3 个 # 标签；" +
+      "讲清解决了什么问题，不要形容词堆砌。",
+  },
+  producthunt: {
+    zh: "Product Hunt",
+    en: "Product Hunt",
+    max: 1600,
+    spec: "英文：1 条 tagline（≤60 字符）+ 2 版 first comment（150-220 词，maker 第一人称讲为什么做）。",
+  },
+  instagram: {
+    zh: "Instagram",
+    en: "Instagram",
+    max: 1200,
+    spec: "2 条英文 caption：钩子一句 + 3 行短句 + 一句行动号召，结尾 8-12 个 # 标签。",
+  },
+};
+const AI_PLATFORM_MAX = 3;
+
+/** 免费额度按北京时间零点重置：UTC 零点等于早上 8 点，用户会以为是 bug */
+function aiDayKey() {
+  return new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
+}
+
+/** 只收白名单里的平台，去重、限量；顺序按用户选的顺序保留 */
+function cleanPlatforms(raw) {
+  const arr = Array.isArray(raw) ? raw : [];
+  const out = [];
+  for (const x of arr) {
+    const k = String(x || "").trim().toLowerCase();
+    if (AI_PLATFORMS[k] && !out.includes(k)) out.push(k);
+    if (out.length >= AI_PLATFORM_MAX) break;
+  }
+  return out;
+}
+
 /** 交给模型的任务说明。分类 slug 必须闭集，否则前端下拉框选不中。 */
-function aiPrompt(site, urlStr) {
+function aiPrompt(site, urlStr, platforms, extra) {
   const cats = Object.entries(CATEGORY_NAMES)
     .map(([slug, name]) => `${slug}（${name}）`)
     .join("、");
@@ -848,40 +928,85 @@ function aiPrompt(site, urlStr) {
     `meta 描述：${site.desc || "（无）"}`,
     `页面小标题：${site.headings.join(" / ") || "（无）"}`,
     `正文片段：${site.text || "（无）"}`,
-  ].join("\n");
+    extra ? `用户补充：${extra}` : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+  const platformBrief = platforms
+    .map((k) => `- ${k}（${AI_PLATFORMS[k].zh}）：${AI_PLATFORMS[k].spec}`)
+    .join("\n");
+
+  const wantPlans = platforms.length > 0;
+
+  const schema = wantPlans
+    ? `{\n` +
+      `  "name": "产品名，去掉「首页」「- xxx」这类后缀，≤24字",\n` +
+      `  "tagline": "一句话介绍，≤40字，说清是什么+给谁用，不要形容词堆砌",\n` +
+      `  "description": "详细描述，80-140字，2-3句，写具体能力和使用场景",\n` +
+      `  "category": "从这些 slug 里选一个最贴的：${cats}",\n` +
+      `  "tags": ["3-5个中文短标签，每个≤6字"],\n` +
+      `  "audience": "目标用户，≤20字",\n` +
+      `  "pricing": "free / freemium / paid / unknown 之一（页面没写就 unknown）",\n` +
+      `  "highlights": ["3条具体能力，每条≤18字，动词开头"],\n` +
+      `  "plans": [\n` +
+      `    {\n` +
+      `      "platform": "下面列出的平台 key，必须逐一对应，不要多也不要少",\n` +
+      `      "why": "为什么这个产品适合这个平台，≤50字",\n` +
+      `      "steps": ["第1步怎么做（≤30字，动词开头）", "第2步", "第3步"],\n` +
+      `      "copies": ["可直接发布的第1条文案，严格按该平台格式和长度", "第2条"],\n` +
+      `      "tip": "发布节奏或一个容易踩的坑，≤40字"\n` +
+      `    }\n` +
+      `  ],\n` +
+      `  "icon": "页面里的 og:image 绝对地址，没有就空字符串"\n` +
+      `}\n`
+    : `{\n` +
+      `  "name": "产品名，去掉「首页」「- xxx」这类后缀，≤24字",\n` +
+      `  "tagline": "一句话介绍，≤40字，说清是什么+给谁用，不要形容词堆砌",\n` +
+      `  "description": "详细描述，80-140字，2-3句，写具体能力和使用场景",\n` +
+      `  "category": "从这些 slug 里选一个最贴的：${cats}",\n` +
+      `  "tags": ["3-5个中文短标签，每个≤6字"],\n` +
+      `  "audience": "目标用户，≤20字",\n` +
+      `  "pricing": "free / freemium / paid / unknown 之一（页面没写就 unknown）",\n` +
+      `  "highlights": ["3条具体能力，每条≤18字，动词开头"],\n` +
+      `  "tweets_zh": ["3条中文推文，每条≤110字，风格分别为：直给价值 / 开发故事或痛点 / 亮点清单"],\n` +
+      `  "tweets_en": ["3条英文推文，每条≤200字符，角度同上"],\n` +
+      `  "icon": "页面里的 og:image 绝对地址，没有就空字符串"\n` +
+      `}\n`;
+
+  const rules = wantPlans
+    ? `要推广的平台（只写这几个，顺序一致）：\n${platformBrief}\n\n` +
+      `plan 的要求：why 说人话、讲清这个平台的人群和这个产品哪里对得上；` +
+      `steps 是「今天能照着做的动作」，不要写「持续输出优质内容」这种空话；` +
+      `copies 必须能直接复制发布，严格贴合该平台的字数和排版习惯，不要出现「[链接]」占位符。`
+    : `推文要求：像真人说话，别用「赋能」「一站式」这类词；每条最多 2 个 # 标签；不 @ 任何账号；不加链接（前端会附）。`;
 
   return [
     {
       role: "system",
       content:
-        "你是独立开发者产品目录的编辑，负责把一个陌生网站写成收录卡片和推特推广文案。" +
+        "你是独立开发者的增长顾问，负责把一个陌生网站写成收录卡片，并给出可直接执行的推广方案。" +
         "只依据用户给出的事实，不要编造功能、价格、用户量。信息不足时写「未说明」，不要猜。" +
         "输出必须是单个 JSON 对象，不要 markdown 代码块，不要任何解释。",
     },
     {
       role: "user",
-      content:
-        `${facts}\n\n请输出这个 JSON（字段齐全，不要多也不要少）：\n` +
-        `{\n` +
-        `  "name": "产品名，去掉「首页」「- xxx」这类后缀，≤24字",\n` +
-        `  "tagline": "一句话介绍，≤40字，说清是什么+给谁用，不要形容词堆砌",\n` +
-        `  "description": "详细描述，80-140字，2-3句，写具体能力和使用场景",\n` +
-        `  "category": "从这些 slug 里选一个最贴的：${cats}",\n` +
-        `  "tags": ["3-5个中文短标签，每个≤6字"],\n` +
-        `  "audience": "目标用户，≤20字",\n` +
-        `  "pricing": "free / freemium / paid / unknown 之一（页面没写就 unknown）",\n` +
-        `  "highlights": ["3条具体能力，每条≤18字，动词开头"],\n` +
-        `  "tweets_zh": ["3条中文推文，每条≤110字，风格分别为：直给价值 / 开发故事或痛点 / 亮点清单"],\n` +
-        `  "tweets_en": ["3条英文推文，每条≤200字符，角度同上"],\n` +
-        `  "icon": "页面里的 og:image 绝对地址，没有就空字符串"\n` +
-        `}\n` +
-        `推文要求：像真人说话，别用「赋能」「一站式」这类词；每条最多 2 个 # 标签；不 @ 任何账号；不加链接（前端会附）。`,
+      content: `${facts}\n\n请输出这个 JSON（字段齐全，不要多也不要少）：\n${schema}\n${rules}`,
     },
   ];
 }
 
 function clampStr(v, max) {
   return String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, max);
+}
+
+/** 文案要保留换行（小红书/口播脚本靠排版），只裁掉首尾空白 */
+function clampText(v, max) {
+  return String(v == null ? "" : v)
+    .replace(/\r\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim()
+    .slice(0, max);
 }
 
 /** 模型返回的 JSON 可能缺字段 / 类型不对，这里统一收口，前端可以无脑渲染 */
@@ -911,7 +1036,63 @@ function normalizeBrief(raw, fallbackName, iconFromPage) {
   };
 }
 
-async function deepseekChat(env, messages) {
+/** 平台方案：只保留用户选过、且模型真给了内容的那几个，顺序按用户选的重排 */
+function normalizePlans(raw, wanted) {
+  const arr = Array.isArray(raw) ? raw : [];
+  const byKey = new Map();
+  for (const p of arr) {
+    const key = String((p && p.platform) || "").trim().toLowerCase();
+    if (!AI_PLATFORMS[key] || byKey.has(key)) continue;
+    const max = AI_PLATFORMS[key].max;
+    byKey.set(key, {
+      platform: key,
+      why: clampStr(p.why, 120),
+      steps: (Array.isArray(p.steps) ? p.steps : []).map((s) => clampStr(s, 80)).filter(Boolean).slice(0, 4),
+      copies: (Array.isArray(p.copies) ? p.copies : [])
+        .map((s) => clampText(s, max))
+        .filter(Boolean)
+        .slice(0, 3),
+      tip: clampStr(p.tip, 100),
+    });
+  }
+  return wanted.map((k) => byKey.get(k)).filter(Boolean);
+}
+
+/* ---------------- 我的分析（保存的分析记录） ----------------
+   一条记录拆两处存：索引 key 只放列表要显示的字段（≤20 条），
+   正文 key 单独放完整结果。这样列表接口永远很小，详情按需取。 */
+const AI_MINE_MAX = 20;
+const AI_MINE_TTL = 60 * 60 * 24 * 180;
+
+function aiMineKey(sid) {
+  return `ai:mine:${sid}`;
+}
+function aiMineItemKey(sid, id) {
+  return `ai:mine:${sid}:${id}`;
+}
+
+async function saveAnalysis(env, sid, entry) {
+  const index = (await kvGetJSON(env, aiMineKey(sid), [])) || [];
+  const existing = Array.isArray(index) ? index.find((x) => x && x.canon === entry.canon) : null;
+  const id = (existing && existing.id) || `an_${newId()}`;
+  const at = new Date().toISOString();
+  const row = {
+    id,
+    canon: entry.canon,
+    url: entry.url,
+    name: entry.data.name || "",
+    tagline: entry.data.tagline || "",
+    icon: entry.data.icon || "",
+    platforms: entry.platforms,
+    at,
+  };
+  const rest = Array.isArray(index) ? index.filter((x) => x && x.canon !== entry.canon) : [];
+  await kvPutJSON(env, aiMineKey(sid), [row, ...rest].slice(0, AI_MINE_MAX));
+  await kvPutJSON(env, aiMineItemKey(sid, id), { ...row, data: entry.data }, { expirationTtl: AI_MINE_TTL });
+  return row;
+}
+
+async function deepseekChat(env, messages, maxTokens) {
   const key = String(env.DEEPSEEK_API_KEY || env.deepseek_api_key || "");
   if (!key) return { error: "AI 尚未配置（缺少 DEEPSEEK_API_KEY）" };
   const base = String(env.DEEPSEEK_BASE || "https://api.deepseek.com").replace(/\/+$/, "");
@@ -923,10 +1104,11 @@ async function deepseekChat(env, messages) {
         model: env.DEEPSEEK_MODEL || "deepseek-chat",
         messages,
         temperature: 0.4,
-        max_tokens: 1600,
+        /* 平台方案要多写几段长文案，1600 会截断成半截 JSON */
+        max_tokens: Math.min(4000, Math.max(800, Number(maxTokens) || 1600)),
         response_format: { type: "json_object" },
       }),
-      signal: AbortSignal.timeout(45000),
+      signal: AbortSignal.timeout(60000),
     });
     const data = await res.json().catch(() => null);
     if (!res.ok) {
@@ -4602,7 +4784,9 @@ async function handleApiInner(request, env, ctx) {
       return json(request, { ok: true, total: list.length, codes: list });
     }
 
-    /* ---------- AI 站点速读：填网址 → 介绍 / 分类 / 推文 ---------- */
+    /* ---------- AI 分析：填网址 → 介绍 / 分类 / 平台营销方案 ----------
+       计费：每人每天 AI_FREE_DAILY 次免费（默认 3），之后每次 AI_RUN_POINTS 积分（默认 50）。
+       命中 7 天缓存不计数也不扣分；force=1 才重跑模型（重新生成文案走这条）。 */
     if (url.pathname === "/ai/site-brief" && request.method === "POST") {
       if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
       const identity = await getIdentity(request, env);
@@ -4616,31 +4800,77 @@ async function handleApiInner(request, env, ctx) {
       const u = target.url;
       /* 归一化：去掉末尾斜杠与 hash，同一页面只算一次 */
       const canon = (u.origin + u.pathname.replace(/\/+$/, "") + (u.search || "")).toLowerCase();
-      const cacheKey = `ai:brief:${await sha1Hex(canon)}`;
+      const platforms = cleanPlatforms(body.platforms);
+      const extra = clampStr(body.extra, 60);
+      const force = body.force === true;
+      /* 缓存键要带上平台与补充说明：同一网址选不同平台，方案本来就不一样 */
+      const cacheKey = `ai:brief:${await sha1Hex(`${canon}|${platforms.join(",")}|${extra}`)}`;
 
-      /* 命中缓存不消耗次数：同一网址反复点不重复花钱 */
-      const hit = await kvGetJSON(env, cacheKey, null, true);
-      if (hit && hit.data) {
-        return json(request, { ok: true, data: hit.data, cached: true, remaining: null });
-      }
-
-      const day = new Date().toISOString().slice(0, 10);
-      const perDay = Math.max(1, Number(env.AI_DAILY_LIMIT) || 5);
-      const siteCap = Math.max(1, Number(env.AI_SITE_DAILY_CAP) || 200);
+      const freeLimit = Math.max(1, Number(env.AI_FREE_DAILY) || Number(env.AI_DAILY_LIMIT) || 3);
+      const price = Math.max(0, Number(env.AI_RUN_POINTS) || 50);
+      const day = aiDayKey();
       const qKey = `ai:quota:${sid}:${day}`;
-      const used = Number((await kvGetJSON(env, qKey, null, true)) || 0);
-      if (used >= perDay) {
-        return json(request, {
-          error: `今天的分析次数用完了（每天 ${perDay} 次），明天再来或先手动填。`,
-          remaining: 0,
-          limited: "user",
-        }, 429);
+      const usedFree = Number((await kvGetJSON(env, qKey, null, true)) || 0);
+      const freeLeft = Math.max(0, freeLimit - usedFree);
+
+      if (!force) {
+        const hit = await kvGetJSON(env, cacheKey, null, true);
+        if (hit && hit.data) {
+          return json(request, {
+            ok: true,
+            data: hit.data,
+            cached: true,
+            id: hit.id || null,
+            freeLeft,
+            price,
+            charged: 0,
+            balance: null,
+            remaining: freeLeft,
+          });
+        }
       }
+
+      const siteCap = Math.max(1, Number(env.AI_SITE_DAILY_CAP) || 200);
       const allKey = `ai:quota:all:${day}`;
       const usedAll = Number((await kvGetJSON(env, allKey, null, true)) || 0);
       if (usedAll >= siteCap) {
-        return json(request, { error: "今天站点整体分析额度已用完，明天再来。", remaining: 0, limited: "site" }, 429);
+        return json(request, { error: "今天站点整体分析额度已用完，明天再来。", freeLeft, price, remaining: freeLeft, limited: "site" }, 429);
       }
+
+      /* 免费次数用完后先扣积分再跑：余额不够的人不该先花掉模型的钱。
+         抓不到页面 / 模型出错时把这次扣的积分原路退回。 */
+      let charged = 0;
+      let balance = null;
+      if (freeLeft <= 0 && price > 0) {
+        const snap = await walletSnapshot(env, sid);
+        balance = snap.balance;
+        if (balance < price) {
+          return json(request, {
+            error: `今天的 ${freeLimit} 次免费分析用完了，继续分析需要 ${price} 积分（当前 ${balance} 积分）。`,
+            code: "insufficient_points",
+            freeLeft: 0,
+            price,
+            balance,
+            remaining: 0,
+          }, 402);
+        }
+        await addPoints(env, sid, -price, {
+          type: "spend",
+          note: `AI 分析 ${u.hostname}`.slice(0, 60),
+          ref: `ai:${canon}`,
+        });
+        charged = price;
+        balance -= price;
+      }
+
+      const refund = async (why) => {
+        if (charged <= 0) return;
+        await addPoints(env, sid, charged, {
+          type: "refund",
+          note: `AI 分析失败退回：${why}`.slice(0, 60),
+          ref: `ai-refund:${canon}`,
+        });
+      };
 
       /* 抓首页。UA 写明是爬虫并给站点地址，被挡（403）时如实回报，不偷偷换 UA 绕过。 */
       let html = "";
@@ -4656,19 +4886,23 @@ async function handleApiInner(request, env, ctx) {
           signal: AbortSignal.timeout(12000),
         });
         if (res.status === 403 || res.status === 429) {
+          await refund("对方站点拒绝抓取");
           return json(request, { error: "对方站点拒绝了抓取（403/429）。可以自己写一句话介绍，或稍后再试。" }, 422);
         }
         if (!res.ok) {
+          await refund("网址打不开");
           return json(request, { error: `打不开这个网址（HTTP ${res.status}），确认一下是否可正常访问。` }, 422);
         }
         const ctype = String(res.headers.get("content-type") || "");
         if (ctype && !/html|xml|text\/plain/i.test(ctype)) {
+          await refund("不是网页");
           return json(request, { error: "这个地址不是网页（不是 HTML），换成官网首页再试。" }, 422);
         }
         finalUrl = res.url || finalUrl;
         html = (await res.text()).slice(0, AI_FETCH_MAX);
       } catch (err) {
         const msg = String((err && err.message) || err);
+        await refund("抓取超时");
         return json(request, {
           error: /timeout|abort/i.test(msg) ? "打开这个网址超时了，站点可能太慢。" : "抓不到这个网址，检查一下是否写对。",
         }, 422);
@@ -4676,25 +4910,88 @@ async function handleApiInner(request, env, ctx) {
 
       const site = readSite(html, finalUrl);
       if (!site.title && !site.desc && site.text.length < 40) {
+        await refund("页面内容不足");
         return json(request, {
           error: "这个页面几乎是空的（可能需要登录或是纯 JS 渲染）。可以自己填一句话介绍，我再帮你写成推文。",
         }, 422);
       }
 
-      const ai = await deepseekChat(env, aiPrompt(site, u.toString()));
-      if (ai.error) return json(request, { error: ai.error }, 502);
+      const ai = await deepseekChat(env, aiPrompt(site, u.toString(), platforms, extra), platforms.length ? 2800 : 1600);
+      if (ai.error) {
+        await refund("模型出错");
+        return json(request, { error: ai.error }, 502);
+      }
 
       const data = normalizeBrief(ai.data, site.siteName || site.title, site.icon);
       data.url = finalUrl;
       data.fetched = { title: site.title, description: site.desc };
+      data.platforms = platforms;
+      data.plans = normalizePlans(ai.data && ai.data.plans, platforms);
+      data.extra = extra;
+
+      /* 存一份到「我的分析」：同一网址重复分析是覆盖，不新增条目 */
+      const saved = await saveAnalysis(env, sid, { canon, url: finalUrl, data, platforms });
 
       /* 先写缓存（7 天），再记次数：模型已经花过钱了，缓存必须落地 */
-      await kvPutJSON(env, cacheKey, { data, at: new Date().toISOString() }, { expirationTtl: AI_CACHE_TTL });
-      const next = used + 1;
-      await kvPutJSON(env, qKey, next, { expirationTtl: 172800 });
+      await kvPutJSON(env, cacheKey, { data, id: saved.id, at: new Date().toISOString() }, { expirationTtl: AI_CACHE_TTL });
+      const nextFree = freeLeft > 0 ? usedFree + 1 : usedFree;
+      if (freeLeft > 0) await kvPutJSON(env, qKey, nextFree, { expirationTtl: 172800 });
       await kvPutJSON(env, allKey, usedAll + 1, { expirationTtl: 172800 });
 
-      return json(request, { ok: true, data, cached: false, remaining: Math.max(0, perDay - next) });
+      return json(request, {
+        ok: true,
+        data,
+        cached: false,
+        id: saved.id,
+        freeLeft: Math.max(0, freeLimit - nextFree),
+        price,
+        charged,
+        balance,
+        remaining: Math.max(0, freeLimit - nextFree),
+      });
+    }
+
+    /* ---------- 我的分析：列表 / 详情 / 删除 ---------- */
+    if (url.pathname === "/ai/analyses" && request.method === "GET") {
+      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
+      const identity = await getIdentity(request, env);
+      if (!identity) return json(request, { error: "请先登录" }, 401);
+      const sid = identity.login;
+      const day = aiDayKey();
+      const freeLimit = Math.max(1, Number(env.AI_FREE_DAILY) || Number(env.AI_DAILY_LIMIT) || 3);
+      const usedFree = Number((await kvGetJSON(env, `ai:quota:${sid}:${day}`, null, true)) || 0);
+      const [items, snap] = await Promise.all([
+        kvGetJSON(env, aiMineKey(sid), []) || [],
+        walletSnapshot(env, sid),
+      ]);
+      return json(request, {
+        ok: true,
+        items: (Array.isArray(items) ? items : []).filter((x) => x && x.id),
+        freeLeft: Math.max(0, freeLimit - usedFree),
+        freeLimit,
+        price: Math.max(0, Number(env.AI_RUN_POINTS) || 50),
+        balance: snap.balance,
+      });
+    }
+
+    if (url.pathname.startsWith("/ai/analyses/") && (request.method === "GET" || request.method === "DELETE")) {
+      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
+      const identity = await getIdentity(request, env);
+      if (!identity) return json(request, { error: "请先登录" }, 401);
+      const sid = identity.login;
+      const id = decodeURIComponent(url.pathname.slice("/ai/analyses/".length)).slice(0, 64);
+      if (!/^[a-z0-9_]+$/i.test(id)) return json(request, { error: "id 不对" }, 400);
+
+      if (request.method === "DELETE") {
+        const index = (await kvGetJSON(env, aiMineKey(sid), []) || []).filter((x) => x && x.id !== id);
+        await kvPutJSON(env, aiMineKey(sid), index);
+        await env.PROFILES.delete(aiMineItemKey(sid, id));
+        return json(request, { ok: true, removed: id });
+      }
+
+      const row = await kvGetJSON(env, aiMineItemKey(sid, id), null, true);
+      if (!row || !row.data) return json(request, { error: "这条分析不存在或已删除" }, 404);
+      return json(request, { ok: true, ...row });
     }
 
     /* ---------- 钱包：管理员手动调整积分 ----------

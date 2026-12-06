@@ -20,7 +20,7 @@ const metaDesc = en
 
 const copy = en
   ? {
-      lede: `SolHub keeps one rule: <strong>collect only what the product needs</strong>. ${adsEnabled ? "Content pages carry Google AdSense slots; we never run behavioural profiling of our own." : "No ads, no profiling."} Tool inputs never leave your browser — the one exception is the AI site brief, which sends only the URL you type and that page's public text to the model. Everything below follows the real data flow — if it isn't written here, we don't collect it.`,
+      lede: `SolHub keeps one rule: <strong>collect only what the product needs</strong>. ${adsEnabled ? "Content pages carry Google AdSense slots; we never run behavioural profiling of our own." : "No ads, no profiling."} Tool inputs never leave your browser — the one exception is AI analysis, which sends only the URL you type, that page's public text and the platforms you pick to the model. Everything below follows the real data flow — if it isn't written here, we don't collect it.`,
       updatedLabel: "Last updated",
       tocLabel: "On this page",
       toc: [
@@ -81,8 +81,8 @@ const copy = en
             pub: true,
           },
           {
-            k: "AI site brief",
-            v: "The URL you ask us to analyse, the public text of that page (title, description, body), and the generated result (summary, category, tags, promo posts). Results are cached per URL for 7 days so the same link isn't re-analysed; we also keep a per-day count of how many analyses an account ran — not their content.",
+            k: "AI analysis",
+            v: "The URL you ask us to analyse, the public text of that page (title, description, body), the platforms you pick plus your optional one-line note, and the generated result (summary, category, tags, per-platform playbook and copy). Results are cached for 7 days per URL-and-platform combination, so re-opening one costs nothing; every successful run is also saved to your account as one entry per site (up to 20) holding the URL, platforms and full result — you can delete any entry from My analyses. We also keep a per-day free-run count and the points charged.",
             pub: false,
           },
           {
@@ -133,8 +133,8 @@ const copy = en
             v: "Static hosting on GitHub Pages. As infrastructure providers, GitHub may keep standard access logs (IP, user agent, timestamp).",
           },
           {
-            k: "AI site brief",
-            v: "DeepSeek (api.deepseek.com). The request carries only the public page text and the URL — never your email, password or account data. The API key lives in server-side secrets and is never shipped to the browser.",
+            k: "AI analysis",
+            v: "DeepSeek (api.deepseek.com). The request carries only the public page text, the URL and the platforms you picked — never your email, password or account data. The API key lives in server-side secrets and is never shipped to the browser.",
           },
           {
             k: "Verification & notification emails",
@@ -238,7 +238,7 @@ const copy = en
             : "No advertising, no user profiling, no selling or sharing data with marketing third parties.",
           "No third-party analytics or tracking scripts — no Google Analytics, no pixel, no attribution SDK.",
           "Event registrations are never reused for recommendations, ads or any secondary distribution — they belong to that one host.",
-          "Online tools (QR, JSON-LD, robots.txt, UTM, Markdown and the rest) compute entirely in your browser; your input is never uploaded. The AI site brief is the one feature that sends anything to a server — only the public text of the URL you give us, never your account data.",
+          "Online tools (QR, JSON-LD, robots.txt, UTM, Markdown and the rest) compute entirely in your browser; your input is never uploaded. AI analysis is the one feature that sends anything to a server — only the public text of the URL you give us and the platforms you pick, never your account data.",
           "This site never handles payments: point top-ups are collected by Alipay directly (via the OPCPay integration), so the money goes straight to the site owner's Alipay account. We don't receive or store card numbers, payment accounts or billing addresses — only the order id, amount and how many points to credit. If an order is refunded on Alipay's side, the matching points are deducted.",
         ],
       },
@@ -269,7 +269,7 @@ const copy = en
       },
     }
   : {
-      lede: `SolHub 只有一条原则：<strong>只收产品真正需要的数据</strong>。${adsEnabled ? "内容页有 Google AdSense 广告位，我们自己不做用户画像。" : "不做广告，不做用户画像。"}工具输入不出你的浏览器——唯一例外是「AI 站点速读」，它只把你填的网址和该页面的公开文字发给模型。下面按真实的数据流向逐条写清楚——没写进这份说明的数据，我们就没有收集。`,
+      lede: `SolHub 只有一条原则：<strong>只收产品真正需要的数据</strong>。${adsEnabled ? "内容页有 Google AdSense 广告位，我们自己不做用户画像。" : "不做广告，不做用户画像。"}工具输入不出你的浏览器——唯一例外是「AI 分析」，它只把你填的网址、该页面的公开文字和你选的平台发给模型。下面按真实的数据流向逐条写清楚——没写进这份说明的数据，我们就没有收集。`,
       updatedLabel: "最后更新",
       tocLabel: "本页内容",
       toc: [
@@ -325,8 +325,8 @@ const copy = en
             pub: true,
           },
           {
-            k: "AI 站点速读",
-            v: "你要求分析的网址、该页面的公开文字（标题、描述、正文），以及模型生成的结果（介绍、分类、标签、推广文案）。结果按网址缓存 7 天，同一链接不重复分析；另外会记一个每日分析次数，不记分析内容。",
+            k: "AI 分析",
+            v: "你要求分析的网址、该页面的公开文字（标题、描述、正文）、你选的投放平台与那句补充说明，以及模型生成的结果（介绍、分类、标签、平台打法与文案）。结果按「网址 + 平台」缓存 7 天，重复查看不再调用模型；每次成功分析都会在你的账号下保存一条记录（同一网址覆盖，最多 20 条），记录含网址、平台和完整结果，可以随时在「我的分析」里删除。另外会记每日免费次数与积分扣费明细。",
             pub: false,
           },
           {
@@ -382,8 +382,8 @@ const copy = en
             v: "GitHub Pages 静态托管。GitHub 作为基础设施服务商，可能保留常规访问日志（IP、浏览器标识、时间）。",
           },
           {
-            k: "AI 站点速读",
-            v: "DeepSeek（api.deepseek.com）。请求里只有网页公开文字和网址，不含你的邮箱、密码或账号资料；密钥只存在服务端，页面里拿不到。",
+            k: "AI 分析",
+            v: "DeepSeek（api.deepseek.com）。请求里只有网页公开文字、网址和你选的平台，不含你的邮箱、密码或账号资料；密钥只存在服务端，页面里拿不到。",
           },
           {
             k: "验证与通知邮件",
@@ -487,7 +487,7 @@ const copy = en
             : "不投放广告、不做用户画像、不出售或共享数据给第三方营销。",
           "不加载第三方统计与跟踪脚本——没有 Google Analytics、没有埋点、没有归因 SDK。",
           "活动报名信息不会被用于推荐、广告或任何二次分发——它只属于那一场活动的主办方。",
-          "其余在线工具（二维码、JSON-LD、robots.txt、UTM、Markdown 等）全部在浏览器本地计算，输入不会上传；唯一会把内容发到服务端的是「AI 站点速读」，而且只发送你所填网址的公开网页文字，不附带账号资料。",
+          "其余在线工具（二维码、JSON-LD、robots.txt、UTM、Markdown 等）全部在浏览器本地计算，输入不会上传；唯一会把内容发到服务端的是「AI 分析」，而且只发送你所填网址的公开网页文字和你选的平台，不附带账号资料。",
           "AI 生成的内容不会自动上架：它只填你留空的字段，发布与否由你确认。",
           "站点本身不处理支付：积分充值由支付宝直接收款（通过一人付接入），钱直接进入站长的支付宝账户。我们不接收也不存储银行卡号、支付账号或账单地址，只记录订单号、金额与应入账的积分；支付宝侧发生退款时，会扣回对应积分。",
         ],
