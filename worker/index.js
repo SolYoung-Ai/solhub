@@ -3958,6 +3958,18 @@ async function handleApiInner(request, env, ctx) {
         if (body.websiteUrl) p.websiteUrl = String(body.websiteUrl);
         if (body.category) p.category = String(body.category);
         if (body.tags) p.tags = body.tags.slice(0, 8);
+        /* 图标：上传的 data URL 转存 /icon/<id>，外链原样存，显式空串表示清掉 */
+        if (typeof body.iconUrl === "string") {
+          const rawIcon = body.iconUrl.trim();
+          if (!rawIcon) {
+            delete p.icon;
+          } else if (/^data:image\//i.test(rawIcon)) {
+            const iconId = await saveProductIcon(env, rawIcon);
+            if (iconId) p.icon = `${apiBaseOf(request, env)}/icon/${iconId}`;
+          } else {
+            p.icon = rawIcon.slice(0, 300);
+          }
+        }
         if (body.developerName) p.developerName = String(body.developerName).slice(0, 80);
         /* 隐藏/取消隐藏：用户主动控制产品是否出现在创作者主页与公开目录。
            只改自己产品的这个标记，不影响审核状态。 */

@@ -11,6 +11,7 @@ import {
   Pencil,
   Rss,
   Trash2,
+  UploadCloud,
   WifiOff,
 } from "lucide-react";
 import { Component } from "react";
@@ -24,6 +25,7 @@ import { publishUpdate } from "@/lib/updates";
 import { base } from "@/lib/api-base";
 import { fetchMeState, type AuthUser } from "@/lib/auth";
 import { ensureHttps } from "@/lib/utils";
+import { shrinkImage } from "@/lib/image";
 import type { Locale } from "@/i18n";
 
 interface CommunityProduct {
@@ -34,6 +36,8 @@ interface CommunityProduct {
   websiteUrl?: string;
   category?: string;
   tags?: string[];
+  /** 图标地址：本站 /icon/<id> 或外部图片链接 */
+  icon?: string;
   verificationStatus?: string;
   /** 隐藏后不在创作者主页 / 公开目录展示，但本人仍可管理 */
   hidden?: boolean;
@@ -80,7 +84,7 @@ function MyProducts({ locale = "zh" }: { locale?: Locale }) {
   const [filter, setFilter] = useState<"all" | "visible" | "hidden">("all");
 
   const [editingSlug, setEditingSlug] = useState<string | null>(null);
-  const [editForm, setEditForm] = useState({ name: "", shortDescription: "", description: "", websiteUrl: "", tags: "" });
+  const [editForm, setEditForm] = useState({ name: "", shortDescription: "", description: "", websiteUrl: "", tags: "", iconUrl: "" });
   const [busySlug, setBusySlug] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -132,6 +136,7 @@ function MyProducts({ locale = "zh" }: { locale?: Locale }) {
       description: prod.description || "",
       websiteUrl: prod.websiteUrl || "",
       tags: (prod.tags || []).join(", "),
+      iconUrl: prod.icon || "",
     });
   };
 
@@ -162,13 +167,33 @@ function MyProducts({ locale = "zh" }: { locale?: Locale }) {
     }
   };
 
+  /** 本地选图先换成本站 /icon/<id> 短链接；上传失败就把 data URL 交给后端兜底转存 */
+  const resolveIconUrl = async (raw: string): Promise<string> => {
+    if (!raw || !raw.startsWith("data:")) return raw;
+    try {
+      const res = await request(`${base()}/icon`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ dataUrl: raw }),
+      }, { retries: 0 });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.url) return String(data.url);
+    } catch {
+      /* 网络失败：走后端兜底 */
+    }
+    return raw;
+  };
+
   const saveProduct = async (slug: string) => {
+    setBusySlug(slug);
+    const iconUrl = await resolveIconUrl(editForm.iconUrl.trim());
     const ok = await mutate(slug, {
       name: editForm.name.trim(),
       shortDescription: editForm.shortDescription.trim(),
       description: editForm.description.trim(),
       websiteUrl: editForm.websiteUrl.trim(),
       tags: editForm.tags.split(/[,，]/).map((t) => t.trim()).filter(Boolean),
+      iconUrl,
     }, en ? "Product updated." : "产品已更新。");
     if (ok) setEditingSlug(null);
   };
@@ -337,6 +362,36 @@ function MyProducts({ locale = "zh" }: { locale?: Locale }) {
                     <input value={editForm.websiteUrl} onChange={(e) => setEditForm({ ...editForm, websiteUrl: e.target.value })} className="input w-full font-mono !text-[13px]" placeholder="https://example.com" />
                     <input value={editForm.shortDescription} onChange={(e) => setEditForm({ ...editForm, shortDescription: e.target.value })} className="input w-full" placeholder={en ? "One-line description" : "一句话介绍"} maxLength={120} />
                     <textarea value={editForm.description} onChange={(e) => setEditForm({ ...editForm, description: e.target.value })} rows={4} className="input w-full resize-y" placeholder={en ? "Detailed description" : "详细描述"} maxLength={500} />
+                    <div className="flex items-center gap-2.5">
+                      <span className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-[8px] border border-border bg-card">
+                        {editForm.iconUrl ? (
+                          <img src={editForm.iconUrl} alt="" className="h-full w-full object-cover" />
+                        ) : (
+                          <UploadCloud className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+                        )}
+                      </span>
+                      <label className="btn btn-outline shrink-0 cursor-pointer !h-8 px-3 text-xs">
+                        {editForm.iconUrl ? (en ? "Replace logo" : "换图标") : en ? "Upload logo" : "上传图标"}
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            e.target.value = "";
+                            if (!file) return;
+                            if (!/^image\//i.test(file.type)) return;
+                            void shrinkImage(file).then((url) => setEditForm({ ...editForm, iconUrl: url }));
+                          }}
+                        />
+                      </label>
+                      <input
+                        value={editForm.iconUrl.startsWith("data:") ? "" : editForm.iconUrl}
+                        onChange={(e) => setEditForm({ ...editForm, iconUrl: e.target.value })}
+                        className="input h-8 w-full font-mono !text-[12px]"
+                        placeholder={en ? "or paste an image URL" : "或粘贴图片链接"}
+                      />
+                    </div>
                     <input value={editForm.tags} onChange={(e) => setEditForm({ ...editForm, tags: e.target.value })} className="input w-full" placeholder={en ? "Tags, comma-separated" : "标签，逗号分隔"} />
                     <p className="text-[11px] text-muted-foreground">
                       {en ? "If the website URL is changed, it must open correctly before saving." : "修改官网链接时，新链接必须可正常打开才能保存。"}

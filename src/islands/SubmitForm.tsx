@@ -21,6 +21,7 @@ import { request } from "@/lib/net";
 import { fetchMe, type AuthUser } from "@/lib/auth";
 import { Message } from "@/components/tool-ui";
 import { analyzeSite, takeBrief, type SiteBrief } from "@/lib/site-brief";
+import { shrinkImage } from "@/lib/image";
 import type { Locale } from "@/i18n";
 
 /**
@@ -61,34 +62,6 @@ const initial: FormState = {
 type Errors = Partial<Record<keyof FormState, string>> & { htmlFile?: string };
 
 const HOSTED_HTML_MAX = 1024 * 1024; /* 与后端 /hosted/submit 的上限一致 */
-
-/** 图标先在本机压到 256px 再上传：几 MB 的手机截图也能直接用。
-    压完超过 ~120KB 就退成 JPEG（照片类 PNG 会很肥）。 */
-async function shrinkImage(file: File, max = 256): Promise<string> {
-  try {
-    const bitmap = await createImageBitmap(file);
-    const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
-    const w = Math.max(1, Math.round(bitmap.width * scale));
-    const h = Math.max(1, Math.round(bitmap.height * scale));
-    const canvas = document.createElement("canvas");
-    canvas.width = w;
-    canvas.height = h;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) throw new Error("no-canvas");
-    ctx.drawImage(bitmap, 0, 0, w, h);
-    bitmap.close?.();
-    const png = canvas.toDataURL("image/png");
-    return png.length > 120 * 1024 ? canvas.toDataURL("image/jpeg", 0.86) : png;
-  } catch {
-    /* 老浏览器 / 特殊格式：退回原图，后端仍会拦体积 */
-    return await new Promise<string>((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(String(reader.result || ""));
-      reader.onerror = () => reject(new Error("read-failed"));
-      reader.readAsDataURL(file);
-    });
-  }
-}
 
 interface SubmitResult {
   kind: SubmitKind;
