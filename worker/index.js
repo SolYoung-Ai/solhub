@@ -2354,8 +2354,9 @@ async function ownedProductCount(env, sid, handle) {
   return { total: communityCount + hostedCount, communityCount, hostedCount };
 }
 
-/* 黄V自动点亮门槛：邮箱已验证 + 名下作品（社区产品 + 托管工具）满 10 个。 */
-const VERIFIED_BADGE_WORKS = 10;
+/* 黄V自动点亮门槛：邮箱已验证 + 名下作品（社区产品 + 托管工具）满 1 个。
+   2026-12-06 从 10 降到 1：新用户传第一个产品 + 验邮箱就能亮，别再等凑十个。 */
+const VERIFIED_BADGE_WORKS = 1;
 
 /**
  * 黄V判定，幂等。两个触发时机都要走这里：
@@ -2885,7 +2886,7 @@ async function handleApiInner(request, env, ctx) {
       const next = JSON.stringify(user);
       await env.PROFILES.put(key, next);
       await cacheWrite(env, key, next);
-      /* 邮箱可能是最后一个条件：已提交满 10 个作品时在这里补点亮黄V */
+      /* 邮箱可能是最后一个条件：名下已有作品时在这里补点亮黄V */
       const verifiedGranted = await maybeGrantVerifiedBadge(
         env, identity.login, user.handle || identity.user.handle || handleFromEmail(identity.login),
       );
@@ -2959,7 +2960,7 @@ async function handleApiInner(request, env, ctx) {
         text: `你的 SolHub 账号登录邮箱已变更为 ${newEmail}。若非本人操作，请立即重置密码。`,
       }).catch(() => ({}));
       if (ctx && ctx.waitUntil) ctx.waitUntil(notice);
-      /* 换邮箱后邮箱已验证；若作品已满 10 个，在这里补点亮黄V */
+      /* 换邮箱后邮箱已验证；若名下已有作品，在这里补点亮黄V */
       const verifiedGranted = await maybeGrantVerifiedBadge(env, newEmail, user.handle || handleFromEmail(newEmail));
       return json(request, { ok: true, email: newEmail, emailVerified: true, verifiedGranted });
     }
@@ -3601,7 +3602,7 @@ async function handleApiInner(request, env, ctx) {
       await hostedIndexAdd(env, rec);
       /* 创作者名录 60 秒实例缓存里存着作品数，新工具上线要立刻反映 */
       dropCreatorsCache();
-      /* 托管工具也算作品：够 10 个且邮箱已验证时同样点亮黄V（管理员发布不算） */
+      /* 托管工具也算作品：有作品且邮箱已验证时同样点亮黄V（管理员发布不算） */
       const verifiedGranted = admin ? false : await maybeGrantVerifiedBadge(env, identity.login, ownerPid);
       const notifyTo = admin ? "" : env.HOSTED_NOTIFY_EMAIL || "";
       if (notifyTo) {
@@ -4072,7 +4073,7 @@ async function handleApiInner(request, env, ctx) {
         await kvPutJSON(env, QUOTA_KEY, counts);
       } catch { /* 统计失败不影响上架结果 */ }
 
-      /* 黄V：邮箱已验证 + 名下作品满 10 个才点亮（幂等，条件后达成也能补判） */
+      /* 黄V：邮箱已验证 + 名下有作品就点亮（幂等，条件后达成也能补判） */
       const verifiedGranted = await maybeGrantVerifiedBadge(env, identity.login, who.login);
 
       /* 旧的「累计满 10 个奖励 500 积分」已移除：新收费口径下第 6~10 个

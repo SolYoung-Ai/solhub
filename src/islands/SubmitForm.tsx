@@ -387,8 +387,8 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
         const charged = typeof data.charged === "number" ? data.charged : 0;
         const baseMessage = data.verifiedGranted
           ? (en
-            ? "Published! Your product is live, and your yellow creator badge has been lit (verified email + 10 works) — check it on your profile."
-            : "发布成功！产品已收录上线，邮箱已验证且名下满 10 个作品，黄V已自动点亮——去个人主页看看吧。")
+            ? "Published! Your product is live, and your yellow creator badge has been lit (verified email + a live product) — check it on your profile."
+            : "发布成功！产品已收录上线，邮箱已验证，黄V已自动点亮——去个人主页看看吧。")
           : (en
             ? "Published! Your product is live on the community list (site rebuilds within ~2 minutes). Manage it anytime in My Account."
             : "发布成功！产品已自动收录上线（网站约 2 分钟内刷新展示）。可以在「个人中心」随时编辑或删除。");
@@ -579,8 +579,8 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
             {quota.verified
               ? (en ? "yellow badge on" : "黄V已点亮")
               : en
-                ? `badge ${quota.works ?? 0}/${quota.badgeWorks ?? 10}${quota.emailVerified ? "" : " · email unverified"}`
-                : `黄V ${quota.works ?? 0}/${quota.badgeWorks ?? 10}${quota.emailVerified ? "" : " · 邮箱未验证"}`}
+                ? `badge ${quota.works ?? 0}/${quota.badgeWorks ?? 1}${quota.emailVerified ? "" : " · email unverified"}`
+                : `黄V ${quota.works ?? 0}/${quota.badgeWorks ?? 1}${quota.emailVerified ? "" : " · 邮箱未验证"}`}
           </span>
           {quota.freeLeft <= 0 && (
             <>
