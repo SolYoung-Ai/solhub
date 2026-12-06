@@ -2139,5 +2139,145 @@
     "developerName": "Aleksandr Ostapenko",
     "developerLogin": "solhub_editor",
     "isDemo": false
+  },
+  {
+    "slug": "archive95",
+    "name": "Archive95",
+    "icon": "/icons/archive95.png",
+    "shortDescription": "独立早期网页档案馆：收录 1995 年前后 CD-ROM、浏览器缓存里逃逸主流存档的 26.8 万个页面，免费搜索、开源可下载数据集。",
+    "websiteUrl": "https://archive95.net",
+    "category": "web-archives",
+    "tags": [
+      "网页档案",
+      "90年代",
+      "开源",
+      "免费",
+      "互联网考古"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-06",
+    "developerName": "WumboSpasm",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "kanly",
+    "name": "Kanly",
+    "icon": "/icons/kanly.png",
+    "shortDescription": "把汉字拆成部件来学：2136 个常用汉字全免费，按你的水平跳过已会的字，配字源助记与间隔重复。",
+    "websiteUrl": "https://p.migdal.pl/kanly",
+    "category": "fun-tools",
+    "tags": [
+      "汉字学习",
+      "日语",
+      "间隔重复",
+      "免费",
+      "开源"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-06",
+    "developerName": "Piotr Migdał",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "archlang",
+    "name": "ArchLang Playground",
+    "icon": "/icons/archlang.png",
+    "shortDescription": "用代码写户型图：一门小语言编译成专业 SVG 平面图，在线编辑器实时预览，可导出 PNG/PDF/DXF/GLB。",
+    "websiteUrl": "https://playground.archlang.uk",
+    "category": "design-tools",
+    "tags": [
+      "平面图",
+      "代码绘图",
+      "SVG",
+      "开源",
+      "免费"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-06",
+    "developerName": "Chan Meng",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "guitarist-tools",
+    "name": "guitarist.tools",
+    "icon": "/icons/guitarist-tools.png",
+    "shortDescription": "免费开源的吉他练习工作台：分轨提取、智能节拍器、写 Tab 谱回放，还能用 NAM 音箱模型，Web 版直接用。",
+    "websiteUrl": "https://guitarist.tools",
+    "category": "fun-tools",
+    "tags": [
+      "吉他",
+      "音乐",
+      "开源",
+      "本地优先",
+      "免费"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-06",
+    "developerName": "",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "excalideo",
+    "name": "Excalideo",
+    "icon": "/icons/excalideo.png",
+    "shortDescription": "浏览器里的免费视频编辑器：无账号无水印导出 1080p，还能让 Claude/ChatGPT 直接操作时间线帮你剪。",
+    "websiteUrl": "https://excalideo.com",
+    "category": "creator-tools",
+    "tags": [
+      "视频剪辑",
+      "AI Agent",
+      "MCP",
+      "无水印",
+      "免费"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-06",
+    "developerName": "Tahirou LM",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "naksa",
+    "name": "Naksa",
+    "icon": "/icons/naksa.png",
+    "shortDescription": "本地优先的一体化创作工作台：笔记、240Hz 白板、知识图谱、PDF 签名四合一，个人版永久免费可自托管。",
+    "websiteUrl": "https://naksa.ink",
+    "category": "productivity",
+    "tags": [
+      "笔记",
+      "白板",
+      "本地优先",
+      "PDF签名",
+      "自托管"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-06",
+    "developerName": "Shreyas Krishnan",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "synth-patch-hero",
+    "name": "Synth Patch Hero",
+    "icon": "/icons/synth-patch-hero.png",
+    "shortDescription": "用游戏学会模拟合成器：按客户的声音需求拼模块、拧旋钮，靠耳朵或示波器匹配，达 90% 就算接单成功。",
+    "websiteUrl": "https://swarkentin.github.io/synth-patch-hero",
+    "category": "fun-tools",
+    "tags": [
+      "合成器",
+      "音乐",
+      "教学游戏",
+      "免费",
+      "浏览器"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-06",
+    "developerName": "swarkentin",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
   }
 ]
