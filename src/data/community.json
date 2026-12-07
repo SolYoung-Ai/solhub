@@ -2833,7 +2833,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-05",
-    "isDemo": false
+    "isDemo": false,
+    "icon": "/icons/orkas.png"
   },
   {
     "id": "archive95",
@@ -3088,13 +3089,14 @@
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-06",
-    "isDemo": false
+    "isDemo": false,
+    "icon": "/icons/ai-game-makers.png"
   },
   {
     "id": "noises-sampler",
     "slug": "noises-sampler",
     "name": "NOISES Sampler",
-    "icon": "",
+    "icon": "/icons/noises-sampler.png",
     "shortDescription": "录一段 2 秒声音，变成可弹奏、可分享的在线采样键盘。",
     "description": "NOISES Sampler 是一个浏览器里的采样乐器：打开麦克风录下最多两秒的声音（人声、吉他弦、敲玻璃杯），就能用一个八度的屏幕琴键或电脑键盘演奏。内置玻璃风铃声，不开麦克风也能先试玩。生成的分享链接让朋友用同一个声音演奏，还能进入 NOISES 直播房间一起即兴。由 NOISES 团队开发，SolHub 编辑部收录。",
     "shortDescriptionEn": "Turn any two-second sound into a playable, shareable keyboard.",
@@ -3121,7 +3123,7 @@
     "id": "sidehustle-check",
     "slug": "sidehustle-check",
     "name": "精选副业 | 五问方向测评",
-    "icon": "",
+    "icon": "/icons/sidehustle-check.png",
     "shortDescription": "用五个问题找到值得先验证的副业方向。",
     "description": "免费简体中文网页工具，依据时间、预算、技能、获客条件和目标，按固定规则给出可先研究的方向和公开案例。无需注册、不预测收入，可选的第三方会员引荐不影响测评。由 SolHub 编辑部收录，非作者本人提交；作者注明联系邮箱仅供审核，不公开展示。",
     "shortDescriptionEn": "A five-question check to find a side-hustle direction worth testing.",

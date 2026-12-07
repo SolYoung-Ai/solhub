@@ -2143,7 +2143,7 @@
   {
     "slug": "orkas-mxb19aoh",
     "name": "Orkas",
-    "icon": "",
+    "icon": "/icons/orkas.png",
     "shortDescription": "让桌面上的 AI 团队把发布需求、反馈和进度材料整理成可复核的团队交付。",
     "websiteUrl": "https://orkas.ai/?lang=zh&source=dir_solhubwork",
     "category": "ai-tools",
@@ -2339,7 +2339,7 @@
   {
     "slug": "ai-game-makers-mxbpzpd4",
     "name": "AI Game Makers",
-    "icon": "",
+    "icon": "/icons/ai-game-makers.png",
     "shortDescription": "一句话生成可玩的 Roblox 游戏的 AI 工具，不用写代码，约 35 分钟导出 .rbxlx 文件，可以免费试。",
     "websiteUrl": "https://aigamemakers.com/",
     "category": "ai-tools",
