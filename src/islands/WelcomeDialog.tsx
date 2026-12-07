@@ -4,12 +4,13 @@ import {
   ArrowRight,
   CalendarDays,
   Compass,
+  Languages,
   Package,
   PlugZap,
   Sparkles,
   X,
 } from "lucide-react";
-import { p } from "@/lib/paths";
+import { p, stripBase } from "@/lib/paths";
 import type { Locale } from "@/i18n";
 
 /**
@@ -114,15 +115,15 @@ const STEPS: Step[] = [
   {
     icon: PlugZap,
     zh: {
-      title: "更多玩法：MCP 与积分",
-      body: "官方 MCP 让 Claude、Cursor 等 AI 客户端直接搜产品库、热点和开发者，登录后还能代提交。邀请开发者双方各得 100 积分，可用来买赞助卡。",
-      chips: ["AI 客户端直连", "邀请双方各 100 分", "积分换曝光"],
+      title: "更多玩法：接入 MCP",
+      body: "官方 MCP 让 Claude、Cursor 等 AI 客户端直接搜产品库、热点和开发者，登录后还能代你提交产品，不用打开网页。",
+      chips: ["AI 客户端直连", "搜产品与开发者", "登录后代提交"],
       cta: "了解 MCP",
     },
     en: {
-      title: "More: MCP and points",
-      body: "Our official MCP lets Claude, Cursor and other AI clients search products, headlines and developers — and submit once signed in. Invite a developer and you both get 100 points to spend on exposure.",
-      chips: ["AI client access", "100 pts for each invite", "Points buy exposure"],
+      title: "More: connect your AI tools",
+      body: "Our official MCP lets Claude, Cursor and other AI clients search products, headlines and developers — and submit on your behalf once you're signed in. No browser needed.",
+      chips: ["AI client access", "Search products & developers", "Submit from your client"],
       cta: "Learn about MCP",
     },
     path: "/mcp/",
@@ -171,26 +172,55 @@ export default function WelcomeDialog({ locale = "zh" }: { locale?: Locale }) {
   const copy = en ? s.en : s.zh;
   const last = step === STEPS.length - 1;
 
+  /**
+   * 弹窗里的语言开关：首次打开站的可能是英语用户，不能让人先被中文劝退。
+   * 跳到「另一种语言」的同一页（保留 query 与 hash），并记下 solhub:lang，
+   * 与侧栏那个语言按钮行为一致。切换后新页面仍会再弹一次对应语言的引导。
+   */
+  const switchLang = () => {
+    const other: Locale = en ? "zh" : "en";
+    try { localStorage.setItem("solhub:lang", other); } catch { /* 隐私模式忽略 */ }
+    let href = p("/", other);
+    try {
+      const route = stripBase(window.location.pathname) || "/";
+      href = p(route + (window.location.search || ""), other) + (window.location.hash || "");
+    } catch { /* 取不到路径就回首页 */ }
+    window.location.href = href;
+  };
+
   return (
     <div className="fixed inset-0 z-[60] animate-fade-in" role="dialog" aria-modal="true" aria-label={en ? "Welcome guide" : "新手引导"}>
       <div className="glass-scrim absolute inset-0" onClick={() => finish(false)} aria-hidden="true" />
       <div className="absolute inset-0 overflow-y-auto overscroll-contain">
         <div className="flex min-h-full items-center justify-center px-4 py-6">
-          <div className="animate-dialog-in glass-sheet relative w-full max-w-[420px] rounded-[24px] p-5 sm:p-6">
-            <button
-              type="button"
-              onClick={() => finish(false)}
-              className="absolute right-3 top-3 inline-flex h-7 w-7 items-center justify-center rounded-[6px] text-muted-foreground hover:bg-secondary hover:text-foreground"
-              aria-label={en ? "Close" : "关闭"}
-            >
-              <X className="h-4 w-4" />
-            </button>
-
-            <div className="mb-3 flex items-center justify-between">
-              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-accent">
+          <div className="animate-dialog-in glass-sheet relative w-full max-w-[540px] rounded-[26px] p-5 sm:p-7">
+            {/* 右上角：语言切换 + 页码 + 关闭。三者排成一行，
+                不再用 absolute 定位关闭按钮（会压住页码）。 */}
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <span className="min-w-0 truncate font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-accent">
                 SolHub · {en ? "Quick guide" : "新手引导"}
               </span>
-              <span className="text-[11px] tabular-nums text-muted-foreground">{step + 1} / {STEPS.length}</span>
+              <div className="flex shrink-0 items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={switchLang}
+                  aria-label={en ? "切换到中文" : "Switch to English"}
+                  title={en ? "切换到中文" : "Switch to English"}
+                  className="inline-flex h-6 items-center gap-1 rounded-full border border-border bg-card px-2 text-[11px] font-medium text-foreground/70 transition-colors hover:border-foreground/30 hover:text-foreground"
+                >
+                  <Languages className="h-3 w-3" aria-hidden="true" />
+                  {en ? "中文" : "EN"}
+                </button>
+                <span className="text-[11px] tabular-nums text-muted-foreground">{step + 1} / {STEPS.length}</span>
+                <button
+                  type="button"
+                  onClick={() => finish(false)}
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-[6px] text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                  aria-label={en ? "Close" : "关闭"}
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
             </div>
 
             <div className="mb-5 flex gap-1" aria-hidden="true">
@@ -205,19 +235,19 @@ export default function WelcomeDialog({ locale = "zh" }: { locale?: Locale }) {
               ))}
             </div>
 
-            <div className="mb-5 flex items-start gap-3">
-              <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-accent/10 text-accent">
-                <Icon className="h-5 w-5" />
+            <div className="mb-5 flex items-start gap-3.5">
+              <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] bg-accent/10 text-accent">
+                <Icon className="h-[22px] w-[22px]" />
               </span>
               <div className="min-w-0">
-                <h2 className="font-display text-[17px] font-bold leading-6 text-foreground">{copy.title}</h2>
-                <p className="mt-1.5 text-[13px] leading-6 text-foreground/75">{copy.body}</p>
+                <h2 className="font-display text-[19px] font-bold leading-7 text-foreground">{copy.title}</h2>
+                <p className="mt-1.5 text-[14px] leading-[1.65] text-foreground/75">{copy.body}</p>
               </div>
             </div>
 
             <div className="mb-5 flex flex-wrap gap-1.5">
               {copy.chips.map((chip) => (
-                <span key={chip} className="rounded-full border border-border bg-secondary/50 px-2.5 py-1 text-[11px] text-muted-foreground">
+                <span key={chip} className="rounded-full border border-border bg-secondary/50 px-3 py-1.5 text-[12px] text-muted-foreground">
                   {chip}
                 </span>
               ))}
@@ -226,17 +256,17 @@ export default function WelcomeDialog({ locale = "zh" }: { locale?: Locale }) {
             <a
               href={p(s.path, locale)}
               onClick={() => finish(true)}
-              className="btn btn-accent flex h-10 w-full items-center justify-center gap-2 text-[13px]"
+              className="btn btn-accent flex h-11 w-full items-center justify-center gap-2 text-[14px]"
             >
               {copy.cta}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </a>
 
-            <div className="mt-3 flex items-center justify-between">
+            <div className="mt-3.5 flex items-center justify-between">
               <button
                 type="button"
                 onClick={() => finish(true)}
-                className="text-[12px] text-muted-foreground hover:text-foreground"
+                className="text-[13px] text-muted-foreground hover:text-foreground"
               >
                 {en ? "Skip for now" : "跳过"}
               </button>
@@ -245,7 +275,7 @@ export default function WelcomeDialog({ locale = "zh" }: { locale?: Locale }) {
                   <button
                     type="button"
                     onClick={() => setStep((v) => Math.max(0, v - 1))}
-                    className="inline-flex h-8 items-center gap-1 rounded-[8px] px-2.5 text-[12px] text-muted-foreground hover:bg-secondary hover:text-foreground"
+                    className="inline-flex h-9 items-center gap-1 rounded-[8px] px-2.5 text-[13px] text-muted-foreground hover:bg-secondary hover:text-foreground"
                   >
                     <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                     {en ? "Back" : "上一步"}
@@ -255,7 +285,7 @@ export default function WelcomeDialog({ locale = "zh" }: { locale?: Locale }) {
                   <button
                     type="button"
                     onClick={() => setStep((v) => Math.min(STEPS.length - 1, v + 1))}
-                    className="inline-flex h-8 items-center gap-1 rounded-[8px] border border-border bg-card px-3 text-[12px] font-medium text-foreground transition-colors hover:border-foreground/25"
+                    className="inline-flex h-9 items-center gap-1 rounded-[8px] border border-border bg-card px-3.5 text-[13px] font-medium text-foreground transition-colors hover:border-foreground/25"
                   >
                     {en ? "Next" : "下一步"}
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
