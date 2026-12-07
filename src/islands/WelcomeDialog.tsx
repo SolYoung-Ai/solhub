@@ -1,0 +1,273 @@
+import { useEffect, useState } from "react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  CalendarDays,
+  Compass,
+  Package,
+  PlugZap,
+  Sparkles,
+  X,
+} from "lucide-react";
+import { p } from "@/lib/paths";
+import type { Locale } from "@/i18n";
+
+/**
+ * 首次访问引导：六步轮播，每步只讲一件事 + 一个直达按钮。
+ *
+ * 频控写在 localStorage["solhub:onboard:v1"]（值 "done"）：
+ * 首次访问延迟 800ms 弹出，避免抢首屏搜索框焦点；跳过或走完即不再弹。
+ * 侧栏「新手引导」按钮通过 window 事件 solhub:open-onboarding 打开回看，
+ * 回看关掉不写频控键（已经写过了）。
+ */
+const STORE_KEY = "solhub:onboard:v1";
+const OPEN_EVENT = "solhub:open-onboarding";
+
+type Step = {
+  icon: typeof Compass;
+  zh: { title: string; body: string; chips: string[]; cta: string };
+  en: { title: string; body: string; chips: string[]; cta: string };
+  path: string;
+};
+
+const STEPS: Step[] = [
+  {
+    icon: Compass,
+    zh: {
+      title: "发现好产品与在线工具",
+      body: "聚合独立开发者做的网站和工具，分类浏览、搜索、收藏，不用到处找。热点资讯与世界社区也在这里。",
+      chips: ["100+ 产品", "在线工具箱", "实时热点"],
+      cta: "浏览产品",
+    },
+    en: {
+      title: "Discover products and online tools",
+      body: "Websites and tools built by independent developers, all in one place — browse by category, search and save. Live headlines and the community hub are here too.",
+      chips: ["100+ products", "Online toolbox", "Live headlines"],
+      cta: "Explore products",
+    },
+    path: "/launches/",
+  },
+  {
+    icon: Package,
+    zh: {
+      title: "收录你的产品",
+      body: "提交网站或在线工具，链接能打开就自动上线。验证邮箱并上架 1 个产品，开发者黄V自动点亮。",
+      chips: ["提交即上线", "黄V认证", "可后台编辑"],
+      cta: "提交产品",
+    },
+    en: {
+      title: "List your product",
+      body: "Submit a website or an online tool — if the link opens, it goes live. Verify your email and publish one product to light up your developer badge.",
+      chips: ["Instant listing", "Developer badge", "Editable anytime"],
+      cta: "Submit a product",
+    },
+    path: "/submit/",
+  },
+  {
+    icon: Sparkles,
+    zh: {
+      title: "让更多人看到你",
+      body: "SolHub 本身就是聚合站，访客会长期收藏回来逛。想提升曝光，可以用积分买赞助卡，全站右栏展示，每周 300 积分。",
+      chips: ["自带流量", "赞助卡全站展示", "300 积分/周"],
+      cta: "了解赞助卡",
+    },
+    en: {
+      title: "Get seen by more people",
+      body: "SolHub is a discovery hub people bookmark and come back to. For extra exposure, use points to put a sponsor card in the site-wide rail — 300 points per week.",
+      chips: ["Built-in audience", "Site-wide rail", "300 pts / week"],
+      cta: "See sponsor cards",
+    },
+    path: "/ads/",
+  },
+  {
+    icon: Sparkles,
+    zh: {
+      title: "一键生成营销文案",
+      body: "AI 分析贴一个网址，选好要发的平台，直接给出打法步骤和现成文案。每天 3 次免费，之后 50 积分一次，结果自动保存回看。",
+      chips: ["多平台文案", "每天 3 次免费", "结果自动保存"],
+      cta: "试试 AI 分析",
+    },
+    en: {
+      title: "Generate marketing copy in one click",
+      body: "Paste a URL, pick where you'll post, and AI analysis gives you a platform-by-platform playbook with ready-to-publish copy. 3 free runs a day, then 50 points.",
+      chips: ["Multi-platform copy", "3 free runs daily", "Results saved"],
+      cta: "Try AI analysis",
+    },
+    path: "/analyze/",
+  },
+  {
+    icon: CalendarDays,
+    zh: {
+      title: "连接开发者社区",
+      body: "活动页有官方招募、比赛和线下聚会，你也可以自己发起一场，审核通过后公开报名。",
+      chips: ["官方招募", "比赛与聚会", "自己发起活动"],
+      cta: "看看活动",
+    },
+    en: {
+      title: "Meet the developer community",
+      body: "Official recruiting, contests and meetups — or start your own event and open sign-ups once it's approved.",
+      chips: ["Recruiting", "Contests & meetups", "Host your own"],
+      cta: "See events",
+    },
+    path: "/events/",
+  },
+  {
+    icon: PlugZap,
+    zh: {
+      title: "更多玩法：MCP 与积分",
+      body: "官方 MCP 让 Claude、Cursor 等 AI 客户端直接搜产品库、热点和开发者，登录后还能代提交。邀请开发者双方各得 100 积分，可用来买赞助卡。",
+      chips: ["AI 客户端直连", "邀请双方各 100 分", "积分换曝光"],
+      cta: "了解 MCP",
+    },
+    en: {
+      title: "More: MCP and points",
+      body: "Our official MCP lets Claude, Cursor and other AI clients search products, headlines and developers — and submit once signed in. Invite a developer and you both get 100 points to spend on exposure.",
+      chips: ["AI client access", "100 pts for each invite", "Points buy exposure"],
+      cta: "Learn about MCP",
+    },
+    path: "/mcp/",
+  },
+];
+
+export default function WelcomeDialog({ locale = "zh" }: { locale?: Locale }) {
+  const en = locale === "en";
+  const [open, setOpen] = useState(false);
+  const [step, setStep] = useState(0);
+
+  const finish = (markSeen = true) => {
+    setOpen(false);
+    if (markSeen) {
+      try { localStorage.setItem(STORE_KEY, "done"); } catch { /* 隐私模式下不落盘也可 */ }
+    }
+  };
+
+  useEffect(() => {
+    /* 首次访问：延迟 800ms 再弹，先让首屏搜索与打字动画进场 */
+    let seen = false;
+    try { seen = localStorage.getItem(STORE_KEY) === "done"; } catch {}
+    if (seen) return;
+    const t = window.setTimeout(() => { setStep(0); setOpen(true); }, 800);
+    return () => window.clearTimeout(t);
+  }, []);
+
+  useEffect(() => {
+    /* 侧栏「新手引导」回看入口：不写频控键 */
+    const onOpen = () => { setStep(0); setOpen(true); };
+    window.addEventListener(OPEN_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_EVENT, onOpen);
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") finish(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  if (!open) return null;
+
+  const s = STEPS[step];
+  const Icon = s.icon;
+  const copy = en ? s.en : s.zh;
+  const last = step === STEPS.length - 1;
+
+  return (
+    <div className="fixed inset-0 z-[60] animate-fade-in" role="dialog" aria-modal="true" aria-label={en ? "Welcome guide" : "新手引导"}>
+      <div className="glass-scrim absolute inset-0" onClick={() => finish(false)} aria-hidden="true" />
+      <div className="absolute inset-0 overflow-y-auto overscroll-contain">
+        <div className="flex min-h-full items-center justify-center px-4 py-6">
+          <div className="animate-dialog-in glass-sheet relative w-full max-w-[420px] rounded-[24px] p-5 sm:p-6">
+            <button
+              type="button"
+              onClick={() => finish(false)}
+              className="absolute right-3 top-3 inline-flex h-7 w-7 items-center justify-center rounded-[6px] text-muted-foreground hover:bg-secondary hover:text-foreground"
+              aria-label={en ? "Close" : "关闭"}
+            >
+              <X className="h-4 w-4" />
+            </button>
+
+            <div className="mb-3 flex items-center justify-between">
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-accent">
+                SolHub · {en ? "Quick guide" : "新手引导"}
+              </span>
+              <span className="text-[11px] tabular-nums text-muted-foreground">{step + 1} / {STEPS.length}</span>
+            </div>
+
+            <div className="mb-5 flex gap-1" aria-hidden="true">
+              {STEPS.map((_, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => setStep(i)}
+                  className={`h-[3px] flex-1 rounded-full transition-colors ${i <= step ? "bg-accent" : "bg-border"}`}
+                  tabIndex={-1}
+                />
+              ))}
+            </div>
+
+            <div className="mb-5 flex items-start gap-3">
+              <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-accent/10 text-accent">
+                <Icon className="h-5 w-5" />
+              </span>
+              <div className="min-w-0">
+                <h2 className="font-display text-[17px] font-bold leading-6 text-foreground">{copy.title}</h2>
+                <p className="mt-1.5 text-[13px] leading-6 text-foreground/75">{copy.body}</p>
+              </div>
+            </div>
+
+            <div className="mb-5 flex flex-wrap gap-1.5">
+              {copy.chips.map((chip) => (
+                <span key={chip} className="rounded-full border border-border bg-secondary/50 px-2.5 py-1 text-[11px] text-muted-foreground">
+                  {chip}
+                </span>
+              ))}
+            </div>
+
+            <a
+              href={p(s.path, locale)}
+              onClick={() => finish(true)}
+              className="btn btn-accent flex h-10 w-full items-center justify-center gap-2 text-[13px]"
+            >
+              {copy.cta}
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </a>
+
+            <div className="mt-3 flex items-center justify-between">
+              <button
+                type="button"
+                onClick={() => finish(true)}
+                className="text-[12px] text-muted-foreground hover:text-foreground"
+              >
+                {en ? "Skip for now" : "跳过"}
+              </button>
+              <div className="flex items-center gap-1.5">
+                {step > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setStep((v) => Math.max(0, v - 1))}
+                    className="inline-flex h-8 items-center gap-1 rounded-[8px] px-2.5 text-[12px] text-muted-foreground hover:bg-secondary hover:text-foreground"
+                  >
+                    <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                    {en ? "Back" : "上一步"}
+                  </button>
+                )}
+                {!last && (
+                  <button
+                    type="button"
+                    onClick={() => setStep((v) => Math.min(STEPS.length - 1, v + 1))}
+                    className="inline-flex h-8 items-center gap-1 rounded-[8px] border border-border bg-card px-3 text-[12px] font-medium text-foreground transition-colors hover:border-foreground/25"
+                  >
+                    {en ? "Next" : "下一步"}
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export { OPEN_EVENT };

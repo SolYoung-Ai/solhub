@@ -4,6 +4,7 @@ import {
   ChevronsLeft,
   ChevronsRight,
   Compass,
+  CircleHelp,
   Globe,
   Languages,
   LogOut,
@@ -342,6 +343,7 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
           {/* 底部：辅助控件 → 账号 */}
           <div className="mt-auto flex flex-col gap-3 pt-6">
             <div className="side-tools flex flex-col items-center gap-1 xl:flex-row xl:gap-1">
+              <GuideButton en={en} />
               {!noEn && <LangButton locale={locale} currentRoute={currentRoute} />}
               <ThemeButton en={en} />
               {/* 装到桌面：与主题 / 语言同一排 32px 方块 */}
@@ -408,6 +410,7 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
           {/* 手机顶栏只放三个常驻控件：搜索 / 主题 / 语言（+ 头像或登录）。
               安装引导不在顶栏 —— 页面上不再给它位置，用户用浏览器自带的
               「安装应用」也能装。 */}
+          <GuideButton en={en} />
           <ThemeButton en={en} />
           {!noEn && <LangButton locale={locale} currentRoute={currentRoute} />}
 
@@ -575,6 +578,22 @@ function IconButton({
       className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] border border-border bg-card text-foreground/70 transition-colors hover:border-foreground/30 hover:text-foreground"
     >
       {children}
+    </button>
+  );
+}
+
+/** 新手引导回看入口：发事件让全站的 WelcomeDialog 打开，不改 localStorage */
+function GuideButton({ en = false, className = "" }: { en?: boolean; className?: string }) {
+  const label = en ? "Quick guide" : "新手引导";
+  return (
+    <button
+      type="button"
+      onClick={() => window.dispatchEvent(new Event("solhub:open-onboarding"))}
+      aria-label={label}
+      title={label}
+      className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] border border-border bg-card text-foreground/70 transition-colors hover:border-foreground/30 hover:text-foreground ${className}`}
+    >
+      <CircleHelp className="h-3.5 w-3.5" aria-hidden="true" />
     </button>
   );
 }
