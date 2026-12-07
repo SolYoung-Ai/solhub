@@ -390,6 +390,10 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
         </div>
       </aside>
 
+      {/* 桌面：视口右上角浮动的新手引导入口。手机端顶栏已有一个，
+          这里用 lg 断点二选一，避免同屏出现两个问号。 */}
+      <GuideButton en={en} floating />
+
       {/* ==================== 手机：顶栏 ==================== */}
       <header className="app-topbar sticky top-0 z-40 flex h-[52px] items-center gap-2 px-3 lg:hidden">
         <a href={p("/", locale)} className="flex items-center gap-2" aria-label="SolHub">
@@ -582,8 +586,9 @@ function IconButton({
   );
 }
 
-/** 新手引导回看入口：发事件让全站的 WelcomeDialog 打开，不改 localStorage */
-function GuideButton({ en = false, className = "" }: { en?: boolean; className?: string }) {
+/** 新手引导回看入口：发事件让全站的 WelcomeDialog 打开，不改 localStorage。
+ *  floating=true 时是桌面视口右上角的悬浮圆钮（手机顶栏已有一个，lg 断点二选一）。 */
+function GuideButton({ en = false, floating = false }: { en?: boolean; floating?: boolean }) {
   const label = en ? "Quick guide" : "新手引导";
   return (
     <button
@@ -591,9 +596,13 @@ function GuideButton({ en = false, className = "" }: { en?: boolean; className?:
       onClick={() => window.dispatchEvent(new Event("solhub:open-onboarding"))}
       aria-label={label}
       title={label}
-      className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] border border-border bg-card text-foreground/70 transition-colors hover:border-foreground/30 hover:text-foreground ${className}`}
+      className={
+        floating
+          ? "fixed right-5 top-5 z-40 hidden h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-foreground/70 shadow-[0_2px_12px_rgb(0_0_0/0.10)] transition-colors hover:border-foreground/30 hover:text-foreground lg:flex"
+          : "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] border border-border bg-card text-foreground/70 transition-colors hover:border-foreground/30 hover:text-foreground"
+      }
     >
-      <CircleHelp className="h-3.5 w-3.5" aria-hidden="true" />
+      <CircleHelp className={floating ? "h-4 w-4" : "h-3.5 w-3.5"} aria-hidden="true" />
     </button>
   );
 }
