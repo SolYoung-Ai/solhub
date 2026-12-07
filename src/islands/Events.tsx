@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { CalendarDays, Loader2, MapPin, Plus, Search, Users } from "lucide-react";
+import { CalendarDays, Loader2, MapPin, Search, Users } from "lucide-react";
 import { p } from "@/lib/paths";
 import type { Locale } from "@/i18n";
 import { SegmentedControl } from "glisse";

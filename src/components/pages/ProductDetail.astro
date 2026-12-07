@@ -10,7 +10,6 @@ import Badge from "@/components/Badge.astro";
 import ProductCard from "@/components/ProductCard.astro";
 import AdSlot from "@/components/AdSlot.astro";
 import { ExternalLink, ShieldCheck, AlertCircle, ArrowUpRight, Bookmark } from "lucide-react";
-import { getDict, translate } from "@/i18n";
 import type { Locale } from "@/i18n";
 import {
   productShortDescription,
@@ -26,7 +25,6 @@ interface Props {
 const { product } = Astro.props;
 const locale = Astro.props.locale ?? "zh";
 const en = locale === "en";
-const dict = getDict(locale);
 
 const statusMeta: Record<string, { title: string; text: string }> = {
   verified: {

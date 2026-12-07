@@ -2354,5 +2354,43 @@
     "developerName": "AI Game Makers",
     "developerLogin": "aigamemakers",
     "isDemo": false
+  },
+  {
+    "slug": "noises-sampler",
+    "name": "NOISES Sampler",
+    "icon": "/icons/noises-sampler.png",
+    "shortDescription": "录一段 2 秒声音，变成可弹奏、可分享的在线采样键盘。",
+    "websiteUrl": "https://noises.stream/sampler",
+    "category": "creator-tools",
+    "tags": [
+      "sampler",
+      "music",
+      "web-audio",
+      "instrument"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-07",
+    "developerName": "NOISES",
+    "developerLogin": "",
+    "isDemo": false
+  },
+  {
+    "slug": "sidehustle-check",
+    "name": "精选副业 | 五问方向测评",
+    "icon": "/icons/sidehustle-check.png",
+    "shortDescription": "用五个问题找到值得先验证的副业方向。",
+    "websiteUrl": "https://jingxuan-fuye.pages.dev/tools/sidehustle-check/",
+    "category": "productivity",
+    "tags": [
+      "副业",
+      "测评",
+      "中文",
+      "免费"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-07",
+    "developerName": "精选副业",
+    "developerLogin": "",
+    "isDemo": false
   }
 ]

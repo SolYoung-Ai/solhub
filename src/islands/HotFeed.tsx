@@ -9,7 +9,7 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { base, hotBase } from "@/lib/api-base";
+import { hotBase } from "@/lib/api-base";
 
 interface HotItem {
   id: string;

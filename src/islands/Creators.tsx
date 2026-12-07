@@ -35,7 +35,6 @@ import {
   fetchProfileResult,
   hostOf,
   toggleFollow,
-  type Creator,
   type CreatorFilter,
   type CreatorList,
   type PublicProfile,

@@ -4,7 +4,6 @@ import { productCategoryName } from "@/data/product-categories";
 import { formatDateIso } from "@/lib/utils";
 import { p } from "@/lib/paths";
 import type { Locale } from "@/i18n";
-import { getDict, translate } from "@/i18n";
 import { productShortDescription, productCategoryNameLocalized } from "@/i18n/data";
 import Badge from "./Badge.astro";
 
@@ -16,7 +15,6 @@ interface Props {
 }
 
 const { product, rank, highlight = false, locale = "zh" } = Astro.props;
-const dict = getDict(locale);
 
 function initials(name: string): string {
   return name.trim().slice(0, 2).toUpperCase();

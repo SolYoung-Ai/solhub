@@ -6,14 +6,13 @@ import { productCategories, productCategoryName } from "@/data/product-categorie
 import { formatDateIso } from "@/lib/utils";
 import { p } from "@/lib/paths";
 import { buildSearchIndex, searchIndex } from "@/lib/search";
-import { cx, getLocale } from "@/lib/utils";
+import { cx } from "@/lib/utils";
 import { fetchHostedTools, type HostedTool } from "@/lib/hosted";
 import { fetchLiveCommunity } from "@/lib/community";
 import { fetchClicks, type ClickMap } from "@/lib/clicks";
 import { isFavorite, toggleFavorite, subscribeFavorites, type FavItem, type FavKind } from "@/lib/favorites";
 import { fetchFavs, bumpLocal, reportFav, type FavCountMap } from "@/lib/favs";
 import type { Locale } from "@/i18n";
-import { getDict, translate } from "@/i18n";
 import { productCategoryNameLocalized, productShortDescription } from "@/i18n/data";
 /* Liquid Glass 本体：glisse（MIT）。样式表静态引入，保证首帧就是玻璃，
    不依赖 hydration 后的 JS 注入，避免筛选条先裸奔一下再变成玻璃。 */
@@ -112,7 +111,6 @@ function FavButton({
 }
 
 export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
-  const dict = getDict(locale);
 
   /* 社区那部分产品以云端实时数据为准：静态构建里的 community.json 可能是旧的
      （用户删了但仓库没同步成功 → 列表还挂着已删除的产品）。接口失败就退回构建期数据。 */

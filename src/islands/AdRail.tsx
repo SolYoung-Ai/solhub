@@ -28,7 +28,7 @@ export default function AdRail({ locale = "zh" }: { locale?: Locale }) {
   const [ads, setAds] = useState<Ad[]>([]);
   const [price, setPrice] = useState(300);
   const [days, setDays] = useState(7);
-  const [slots, setSlots] = useState(3);
+  const [, setSlots] = useState(3);
 
   useEffect(() => {
     let alive = true;
