@@ -343,7 +343,8 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
           {/* 底部：辅助控件 → 账号 */}
           <div className="mt-auto flex flex-col gap-3 pt-6">
             <div className="side-tools flex flex-col items-center gap-1 xl:flex-row xl:gap-1">
-              <GuideButton en={en} />
+              {/* 新手引导不放这里：桌面改为视口右上角浮动入口（见 aside 之后），
+                  同一功能不在同屏出现两次 */}
               {!noEn && <LangButton locale={locale} currentRoute={currentRoute} />}
               <ThemeButton en={en} />
               {/* 装到桌面：与主题 / 语言同一排 32px 方块 */}
