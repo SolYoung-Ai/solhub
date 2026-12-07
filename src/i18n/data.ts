@@ -101,6 +101,8 @@ export const productShortEn: Record<string, string> = {
   verity: "Personality, psychological and behavior tests in one place — pick one and start.",
   camsim: "Camera simulator: reverse-engineer aperture, shutter and ISO from the look you want.",
   lunasol: "AI packaging design studio — from a rough idea to print-ready files in one place.",
+  "noises-sampler": "Turn any two-second sound into a playable, shareable keyboard.",
+  "sidehustle-check": "A five-question check to find a side-hustle direction worth testing.",
 };
 
 export const productDescEn: Record<string, string> = {
@@ -114,6 +116,10 @@ export const productDescEn: Record<string, string> = {
     "CamSim is an interactive tool for photography beginners: tell it the look you want, get a reference set of aperture / shutter / ISO values. Free to use.",
   lunasol:
     "LunaSol is an end-to-end AI packaging design studio: no design experience needed. Tell Luna, your AI designer, what you have in mind and she will shape the brief, suggest palettes and structures, then take you through layout, dielines for common box styles (tuck-end, rigid, mailer, stand-up pouch) and pre-press checks such as bleed and barcode validation, all the way to print-ready files. Style presets and AI-generated mockups are included.",
+  "noises-sampler":
+    "NOISES Sampler is a browser-based sampler: record up to two seconds of a voice, a guitar string or a spoon hitting a glass, then play it across one octave with on-screen keys or your computer keyboard. A built-in glass chime lets you try it before opening a microphone. Share a link so a friend can play the same sound, or perform together in the NOISES live room. Built by NOISES and curated by SolHub editors.",
+  "sidehustle-check":
+    "A free Chinese-language web tool that maps your time, budget, skills, customer access and goals to three side-hustle directions worth researching, with a concrete first validation step for each. No sign-up, no income projections. Optional third-party membership referrals do not affect the result. Curated by SolHub editors; the submitter asked that their contact email not be published.",
 };
 
 /* ---------------- 本地化取数函数 ---------------- */

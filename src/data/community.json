@@ -3089,5 +3089,59 @@
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-06",
     "isDemo": false
+  },
+  {
+    "id": "noises-sampler",
+    "slug": "noises-sampler",
+    "name": "NOISES Sampler",
+    "icon": "",
+    "shortDescription": "录一段 2 秒声音，变成可弹奏、可分享的在线采样键盘。",
+    "description": "NOISES Sampler 是一个浏览器里的采样乐器：打开麦克风录下最多两秒的声音（人声、吉他弦、敲玻璃杯），就能用一个八度的屏幕琴键或电脑键盘演奏。内置玻璃风铃声，不开麦克风也能先试玩。生成的分享链接让朋友用同一个声音演奏，还能进入 NOISES 直播房间一起即兴。由 NOISES 团队开发，SolHub 编辑部收录。",
+    "shortDescriptionEn": "Turn any two-second sound into a playable, shareable keyboard.",
+    "descriptionEn": "NOISES Sampler is a browser-based sampler: record up to two seconds of a voice, a guitar string or a spoon hitting a glass, then play it across one octave with on-screen keys or your computer keyboard. A built-in glass chime lets you try it before opening a microphone. Share a link so a friend can play the same sound, or perform together in the NOISES live room. Built by NOISES and curated by SolHub editors.",
+    "websiteUrl": "https://noises.stream/sampler",
+    "category": "creator-tools",
+    "tags": [
+      "sampler",
+      "music",
+      "web-audio",
+      "instrument"
+    ],
+    "developerName": "NOISES",
+    "developerLogin": "",
+    "publishedAt": "2026-12-07",
+    "launchBatch": "Community",
+    "verificationStatus": "verified",
+    "verificationMethod": "编辑部人工核验：官网页面可读取完整功能说明（CF 对自动化直连返回挑战页，属站点防护而非失效），录音、键盘演奏、分享链接与 live jam 描述一致；noises.stream 另有 soundcheck、metronome 与 open jam。开发者无 SolHub 账号，故不挂开发者主页链接。本条由 SolHub 编辑部收录，非作者本人提交。",
+    "verifiedAt": "2026-12-07",
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
+  },
+  {
+    "id": "sidehustle-check",
+    "slug": "sidehustle-check",
+    "name": "精选副业 | 五问方向测评",
+    "icon": "",
+    "shortDescription": "用五个问题找到值得先验证的副业方向。",
+    "description": "免费简体中文网页工具，依据时间、预算、技能、获客条件和目标，按固定规则给出可先研究的方向和公开案例。无需注册、不预测收入，可选的第三方会员引荐不影响测评。由 SolHub 编辑部收录，非作者本人提交；作者注明联系邮箱仅供审核，不公开展示。",
+    "shortDescriptionEn": "A five-question check to find a side-hustle direction worth testing.",
+    "descriptionEn": "A free Chinese-language web tool that maps your time, budget, skills, customer access and goals to three side-hustle directions worth researching, with a concrete first validation step for each. No sign-up, no income projections. Optional third-party membership referrals do not affect the result. Curated by SolHub editors; the submitter asked that their contact email not be published.",
+    "websiteUrl": "https://jingxuan-fuye.pages.dev/tools/sidehustle-check/",
+    "category": "productivity",
+    "tags": [
+      "副业",
+      "测评",
+      "中文",
+      "免费"
+    ],
+    "developerName": "精选副业",
+    "developerLogin": "",
+    "publishedAt": "2026-12-07",
+    "launchBatch": "Community",
+    "verificationStatus": "verified",
+    "verificationMethod": "编辑部人工核验：页面返回 HTTP 200，五题表单、固定规则推荐与结果页均可实际使用；测评不预测收入。作者注明邮箱仅供审核联络、不公开展示，故开发者字段使用团队名、不挂主页链接。本条由 SolHub 编辑部收录，非作者本人提交。",
+    "verifiedAt": "2026-12-07",
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   }
 ]
