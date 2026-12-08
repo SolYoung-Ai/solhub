@@ -30,7 +30,7 @@ export interface Product {
   developerName: string;
   /**
    * 开发者账号（登录名 / 邮箱）。有值时产品详情页的「开发者」会链接到
-   * 该账号的创作者主页（/world/?u=<login>）；为空则只显示纯文本。
+   * 该账号的创作者主页（/developers/?u=<login>）；为空则只显示纯文本。
    */
   developerLogin?: string;
   /** 社区产品的提交者账号（由 Worker 写入 community.json，作为 developerLogin 的兜底） */

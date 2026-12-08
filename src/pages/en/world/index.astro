@@ -1,7 +1,8 @@
 ---
 /**
- * World (/en/world/) — product updates + hot feed + creator directory.
+ * World (/en/world/) — product updates + hot feed.
  * Hot was merged in here in 2026-12; /en/hot/ now redirects.
+ * The developer directory moved to /en/developers/ on 2026-12-08.
  */
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import WorldHub from "@/islands/WorldHub.tsx";
@@ -10,7 +11,7 @@ import AdRail from "@/islands/AdRail.tsx";
 
 <BaseLayout
   title="World · SolHub"
-  description="What indie product authors shipped, top stories from 42 sources, and the developer directory. Updates are posted by the authors themselves and attached to a product."
+  description="What indie product authors shipped, and the top stories from 42 sources. Updates are posted by the authors themselves and attached to a product."
   route="/world/"
   locale="en"
 >
@@ -21,7 +22,7 @@ import AdRail from "@/islands/AdRail.tsx";
           World
         </h1>
         <p class="mt-1 text-[13px] text-muted-foreground">
-          See what indie developers are shipping, what the web is talking about, and who is building it.
+          See what indie developers are shipping, and what the web is talking about.
         </p>
       </div>
       <div class="lg:flex lg:items-stretch lg:gap-6">

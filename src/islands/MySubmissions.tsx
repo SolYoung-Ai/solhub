@@ -544,12 +544,12 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
             <div className="mt-3">
               <h1 className="flex flex-wrap items-center gap-1.5 font-display text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
                 {user.displayName || (en ? "Anonymous developer" : "匿名开发者")}
-                {/* 黄V：与公开主页（/world/?u=）口径一致，读公开资料里的 verified */}
+                {/* 黄V：与公开主页（/developers/?u=）口径一致，读公开资料里的 verified */}
                 {world?.user.verified && <GoldBadge className="h-[18px] w-[18px] shrink-0" />}
               </h1>
               <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted-foreground">
                 <a
-                  href={p(`/world/?tab=creators&u=${encodeURIComponent(user.handle || user.login)}`, locale)}
+                  href={p(`/developers/?u=${encodeURIComponent(user.handle || user.login)}`, locale)}
                   className="font-medium text-accent hover:underline"
                 >
                   @{user.handle || user.login}
@@ -780,7 +780,7 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
             <span className="ml-1 text-[11px] text-muted-foreground">{t.count}</span>
           </button>
         ))}
-        <a href={p("/world/", locale)} className="ml-auto shrink-0 px-2 text-[12px] text-accent hover:underline">
+        <a href={p("/developers/", locale)} className="ml-auto shrink-0 px-2 text-[12px] text-accent hover:underline">
           {en ? "Developers →" : "进入开发者 →"}
         </a>
       </div>
@@ -1129,7 +1129,7 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
                   ? (en ? "Find developers in the directory and follow them." : "去「开发者」里找到感兴趣的人，点关注即可。")
                   : (en ? "Submit a product to get discovered." : "提交产品，会有人找到你。")}
               </p>
-              <a href={p("/world/", locale)} className="btn btn-outline mt-4 !h-9 px-5 text-xs">
+              <a href={p("/developers/", locale)} className="btn btn-outline mt-4 !h-9 px-5 text-xs">
                 {en ? "Explore developers" : "逛逛开发者"}
               </a>
             </div>
@@ -1146,7 +1146,7 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
                     <p className="truncate text-[13px] font-bold text-foreground">{u.name}</p>
                     <p className="truncate text-[11px] text-muted-foreground">@{u.login}</p>
                   </div>
-                  <a href={p(`/world/?tab=creators&u=${encodeURIComponent(u.login)}`, locale)} className="btn btn-outline !h-7 shrink-0 px-3 text-[11px]">
+                  <a href={p(`/developers/?u=${encodeURIComponent(u.login)}`, locale)} className="btn btn-outline !h-7 shrink-0 px-3 text-[11px]">
                     {en ? "View" : "查看"}
                   </a>
                 </li>

@@ -1,0 +1,39 @@
+---
+/**
+ * Developer directory (/en/developers/)
+ *
+ * Split out of World in 2026-12-08: World now holds updates + hot only,
+ * the directory has its own nav entry right below World.
+ * Old links /world/?tab=creators and /world/?u=<handle> are redirected
+ * client-side by WorldHub.
+ */
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Creators from "@/islands/Creators.tsx";
+import AdRail from "@/islands/AdRail.tsx";
+---
+
+<BaseLayout
+  title="Developers · SolHub"
+  description="The indie developer directory: who is building what. Ranked by product count, and you can follow the ones you like."
+  route="/developers/"
+  locale="en"
+>
+  <section class="py-5 sm:py-7">
+    <div class="container-page">
+      <div class="mb-4">
+        <h1 class="font-display text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
+          Developers
+        </h1>
+        <p class="mt-1 text-[13px] text-muted-foreground">
+          Who is shipping what — the indie developer directory, ranked by product count.
+        </p>
+      </div>
+      <div class="lg:flex lg:items-stretch lg:gap-6">
+        <div class="min-w-0 flex-1">
+          <Creators client:load locale="en" />
+        </div>
+        <AdRail client:idle locale="en" />
+      </div>
+    </div>
+  </section>
+</BaseLayout>

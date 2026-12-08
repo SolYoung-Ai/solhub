@@ -1,0 +1,39 @@
+---
+/**
+ * 开发者名录（/developers/）
+ *
+ * 2026-12-08 从「世界」里独立出来：世界只剩更新流与热点两栏，
+ * 名录单独成一个导航栏目（侧栏排在「世界」下面）。
+ * 旧地址 /world/?tab=creators 与 /world/?u=<handle> 由 WorldHub 就地跳到
+ * 这里，站内所有「开发者主页」链接已改为 /developers/?u=<handle>。
+ */
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Creators from "@/islands/Creators.tsx";
+import AdRail from "@/islands/AdRail.tsx";
+---
+
+<BaseLayout
+  title="开发者 · SolHub"
+  description="独立开发者名录：谁在做产品、做出了什么。按收录数量排序，可以关注感兴趣的人。"
+  route="/developers/"
+  locale="zh"
+>
+  <section class="py-5 sm:py-7">
+    <div class="container-page">
+      <div class="mb-4">
+        <h1 class="font-display text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
+          开发者
+        </h1>
+        <p class="mt-1 text-[13px] text-muted-foreground">
+          谁在做产品、做出了什么：按收录数量排序的独立开发者名录。
+        </p>
+      </div>
+      <div class="lg:flex lg:items-stretch lg:gap-6">
+        <div class="min-w-0 flex-1">
+          <Creators client:load locale="zh" />
+        </div>
+        <AdRail client:idle locale="zh" />
+      </div>
+    </div>
+  </section>
+</BaseLayout>

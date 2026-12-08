@@ -459,7 +459,7 @@ const copy = {
       if (t.ownerHandle) {
         var dev = el("tool-dev");
         var a = document.createElement("a");
-        a.href = "/world/?tab=creators&u=" + encodeURIComponent(t.ownerHandle);
+        a.href = "/developers/?u=" + encodeURIComponent(t.ownerHandle);
         a.className = "hover:text-accent";
         a.textContent = "@" + t.ownerHandle;
         dev.textContent = "";

@@ -19,9 +19,12 @@ import {
   ShieldCheck,
   UserPlus,
   UserRound,
+  Users,
   WifiOff,
   X,
 } from "lucide-react";
+import { SegmentedControl } from "glisse";
+import "glisse/styles.css";
 import { p, baseUrl } from "@/lib/paths";
 import { coverVars, normalizeCover } from "@/lib/covers";
 import GoldBadge from "@/components/GoldBadge";
@@ -40,6 +43,7 @@ import {
   type PublicProfile,
 } from "@/lib/world";
 import { fetchUpdates, type ProductUpdate } from "@/lib/updates";
+import { localizeIdentity } from "@/lib/official-accounts";
 import type { Locale } from "@/i18n";
 
 /* 公开标识就是 handle；历史数据里若仍是邮箱形态，只展示 @ 前缀，避免泄露邮箱 */
@@ -222,7 +226,8 @@ export default function Creators({
         setProfile(res.profile);
         /* 独立展示页：标签页显示创作者名字，而不是通用的「创作者主页」 */
         if (standalone) {
-          document.title = `${res.profile.user.name || cleanHandle(viewUser)} · SolHub`;
+          const shown = localizeIdentity(res.profile.user.login, { name: res.profile.user.name }, en);
+          document.title = `${shown.name || cleanHandle(viewUser)} · SolHub`;
         }
       } else if (res.status === "missing") {
         setProfileMissing(true);
@@ -233,7 +238,7 @@ export default function Creators({
     return () => {
       alive = false;
     };
-  }, [viewUser, standalone, profileReload]);
+  }, [viewUser, standalone, profileReload, en]);
 
   /* 作者更新：和资料并行拉，失败静默（主页本来就不该因为更新流挂掉而报错） */
   useEffect(() => {
@@ -284,7 +289,7 @@ export default function Creators({
 
   const shareProfile = async (handle: string) => {
     /* 对外分享统一走短链接 /@<handle>（由 404 页重定向到独立展示页 /u/?h=），
-       不再暴露 /world/?u= 这种带侧栏的站内地址 */
+       不再暴露 /developers/?u= 这种带侧栏的站内地址 */
     const url = `${window.location.origin}${baseUrl()}@${encodeURIComponent(handle)}`;
     const ok = await copyText(url);
     flash(ok ? (en ? "Profile link copied" : "主页链接已复制") : url);
@@ -292,7 +297,9 @@ export default function Creators({
 
   const follow = async (login: string) => {
     if (!me) {
-      window.location.href = p(`/login/?next=${encodeURIComponent(`/world/?tab=creators&u=${login}`)}`, locale);
+      /* 登录后回到这位开发者的主页（名录已独立成 /developers/） */
+      const back = p(`/developers/?u=${encodeURIComponent(login)}`, locale);
+      window.location.href = p(`/login/?next=${encodeURIComponent(back)}`, locale);
       return;
     }
     const res = await toggleFollow(login);
@@ -301,6 +308,11 @@ export default function Creators({
       u ? { ...u, isFollowing: Boolean(res.following), followerCount: res.followerCount ?? u.followerCount } : u,
     );
   };
+
+  /* 站方账号（编辑部 / 官方）的名字与简介按当前语言显示，其余账号用本人资料 */
+  const shownProfile = profile
+    ? localizeIdentity(profile.user.login, { name: profile.user.name || "", bio: profile.user.bio || "" }, en)
+    : null;
 
   /* ==================== 独立展示页 ==================== */
   if (standalone && !viewUser) {
@@ -354,7 +366,7 @@ export default function Creators({
             </button>
           )}
           <span className="truncate text-[13px] font-semibold text-foreground">
-            {profile?.user.name || viewUser}
+            {shownProfile?.name || viewUser}
           </span>
           <div className="ml-auto flex items-center gap-3">
             {profile?.isSelf && (
@@ -372,7 +384,7 @@ export default function Creators({
           </div>
         </div>
 
-        {profile ? (
+        {profile && shownProfile ? (
           <div className="grid items-start gap-4 lg:grid-cols-[336px_minmax(0,1fr)] lg:gap-5">
             {/* ---------- 左：身份 ---------- */}
             <aside className="overflow-hidden rounded-[18px] border border-border bg-card lg:sticky lg:top-5">
@@ -380,7 +392,7 @@ export default function Creators({
               <div className="px-5 pb-5">
                 <div className="-mt-9 flex items-end justify-between gap-3">
                   <Avatar
-                    name={profile.user.name || profile.user.login}
+                    name={shownProfile.name || profile.user.login}
                     src={profile.user.avatar}
                     className="h-[76px] w-[76px] border-4 border-card text-2xl"
                   />
@@ -399,7 +411,7 @@ export default function Creators({
                 </div>
 
                 <h1 className="mt-3 flex flex-wrap items-center gap-1.5 font-display text-xl font-extrabold tracking-tight text-foreground">
-                  {profile.user.name}
+                  {shownProfile.name}
                   {profile.user.verified &&
                     (profile.user.official ? (
                       <BlueBadge className="h-[17px] w-[17px]" />
@@ -413,8 +425,8 @@ export default function Creators({
                     {en ? "Banned" : "该账号已被封禁"}
                   </span>
                 )}
-                {profile.user.bio && (
-                  <p className="mt-2.5 whitespace-pre-wrap text-[13.5px] leading-6 text-foreground/85">{profile.user.bio}</p>
+                {shownProfile.bio && (
+                  <p className="mt-2.5 whitespace-pre-wrap text-[13.5px] leading-6 text-foreground/85">{shownProfile.bio}</p>
                 )}
 
                 {/* 资料竖排：336px 宽的栏里横排会折成一串参差的短行 */}
@@ -627,24 +639,26 @@ export default function Creators({
   const searching = query.trim().length > 0;
 
   return (
-    <div className="mx-auto flex w-full max-w-[1180px] items-start gap-6 pb-10">
+    <div className="flex w-full items-start gap-6 pb-10">
       <div className="min-w-0 flex-1">
         <section className="overflow-hidden rounded-[18px] border border-border bg-card">
-          {/* 标题栏 */}
-          <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-4 sm:px-5">
-            <div className="min-w-0">
-              <h1 className="font-display text-[21px] font-extrabold tracking-tight text-foreground sm:text-[23px]">
-                {en ? "Developers" : "开发者"}
-              </h1>
-              <p className="mt-0.5 text-[12.5px] text-muted-foreground">
+          {/* 工具条：页面的 h1「开发者」在 astro 页头里（/developers/），
+              卡片里只留一行统计 + 提交按钮，避免同一个标题在屏幕上出现两次 */}
+          <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3.5 sm:px-5">
+            <div className="flex min-w-0 items-center gap-2">
+              <Users className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+              <span className="truncate text-[13.5px] font-semibold text-foreground">
                 {loading
                   ? en
                     ? "Loading…"
                     : "加载中…"
                   : en
-                    ? `${data.counts.all} developers · ranked by product count`
-                    : `${data.counts.all} 位开发者 · 按收录数量排序`}
-              </p>
+                    ? `${data.counts.all} developers`
+                    : `${data.counts.all} 位开发者`}
+              </span>
+              <span className="hidden shrink-0 text-[12px] text-muted-foreground sm:inline">
+                {en ? "ranked by product count" : "按收录数量排序"}
+              </span>
             </div>
             <a
               href={p("/submit/", locale)}
@@ -655,27 +669,24 @@ export default function Creators({
             </a>
           </div>
 
-          {/* 筛选 + 搜索 */}
-          <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-3 sm:px-5">
-            {chips.map((c) => {
-              const on = filter === c.key;
-              return (
-                <button
-                  key={c.key}
-                  type="button"
-                  onClick={() => setFilter(c.key)}
-                  aria-pressed={on}
-                  className={`inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[12.5px] font-medium transition-colors ${
-                    on
-                      ? "border-accent/40 bg-accent/10 text-accent"
-                      : "border-border bg-card text-foreground/70 hover:border-foreground/25 hover:text-foreground"
-                  }`}
-                >
-                  {c.label}
-                  <span className={`tabular-nums ${on ? "text-accent/70" : "text-muted-foreground"}`}>{c.count}</span>
-                </button>
-              );
-            })}
+          {/* 筛选 + 搜索：筛选改成与世界同一套分段控件（白胶囊在灰槽里滑动），
+              计数跟着标签一起进胶囊，不再是一排描边胶囊 */}
+          <div className="flex flex-wrap items-center gap-3 border-b border-border px-4 py-3 sm:px-5">
+            <SegmentedControl
+              size="md"
+              aria-label={en ? "Filter developers" : "筛选开发者"}
+              items={chips.map((c) => ({
+                value: c.key,
+                label: (
+                  <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                    {c.label}
+                    <span className="tabular-nums opacity-55">{c.count}</span>
+                  </span>
+                ),
+              }))}
+              value={filter}
+              onValueChange={(v) => setFilter(v as CreatorFilter)}
+            />
 
             <div className="relative ml-auto w-full sm:w-[220px]">
               <Search
@@ -734,7 +745,10 @@ export default function Creators({
           ) : (
             <>
             <ul className={`divide-y divide-border ${busy ? "opacity-60 transition-opacity" : "transition-opacity"}`}>
-              {data.creators.map((c, i) => (
+              {data.creators.map((c, i) => {
+                /* 站方账号（编辑部 / 官方）按当前语言换名与简介 */
+                const shown = localizeIdentity(c.login, c, en);
+                return (
                 <li key={c.login}>
                   <button
                     type="button"
@@ -744,13 +758,13 @@ export default function Creators({
                     <span className="w-6 shrink-0 text-right text-[12px] font-medium tabular-nums text-muted-foreground">
                       {i + 1}
                     </span>
-                    <Avatar name={c.name} src={c.avatar} className="h-10 w-10 border border-border text-[15px]" />
+                    <Avatar name={shown.name} src={c.avatar} className="h-10 w-10 border border-border text-[15px]" />
                     <div className="min-w-0 flex-1">
                       {/* 手机端把 @handle 换到下一行：名字 + 认证 + 官方标
                           已经占满一行，再塞 handle 会把名字截成 "SolHub …" */}
                       <div className="flex min-w-0 items-center gap-1.5">
                         <span className="truncate text-[14.5px] font-semibold text-foreground group-hover:text-accent">
-                          {c.name}
+                          {shown.name}
                         </span>
                         {c.verified &&
                           (c.official ? (
@@ -765,8 +779,8 @@ export default function Creators({
                       <p className="mt-0.5 truncate text-[12px] text-muted-foreground sm:hidden">
                         @{cleanHandle(c.login)}
                       </p>
-                      {c.bio && (
-                        <p className="mt-0.5 line-clamp-1 text-[12.5px] leading-5 text-muted-foreground">{c.bio}</p>
+                      {shown.bio && (
+                        <p className="mt-0.5 line-clamp-1 text-[12.5px] leading-5 text-muted-foreground">{shown.bio}</p>
                       )}
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
@@ -786,7 +800,8 @@ export default function Creators({
                     </div>
                   </button>
                 </li>
-              ))}
+                );
+              })}
             </ul>
             {/* 名录分页：还剩人就给一个按钮，不自动无限加载，避免一屏几百条把人拖卡 */}
             {data.hasMore && (

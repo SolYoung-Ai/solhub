@@ -60,7 +60,7 @@ const fullDesc = productDescription(product.slug, product.description, locale);
     社区收录（尤其编辑部收录别人的网站）不能拿 submittedBy 顶替 ——
     那会把原作者的链接指向收录方主页，等于冒名。 */
 const developerHref = product.developerLogin
-  ? p(`/world/?tab=creators&u=${encodeURIComponent(product.developerLogin)}`, locale)
+  ? p(`/developers/?u=${encodeURIComponent(product.developerLogin)}`, locale)
   : "";
 /** 收录方：由别人代为收录时（提交账号 ≠ 开发者账号）单独标一行，说明「谁收的」 */
 const curatorLogin =
@@ -249,7 +249,7 @@ const schemaJsonLd = {
                 <dt class="text-muted-foreground">{en ? "Curated by" : "收录方"}</dt>
                 <dd class="font-medium text-foreground">
                   <a
-                    href={p(`/world/?tab=creators&u=${encodeURIComponent(curatorLogin)}`, locale)}
+                    href={p(`/developers/?u=${encodeURIComponent(curatorLogin)}`, locale)}
                     class="inline-flex items-center gap-1 hover:text-accent hover:underline"
                   >
                     @{curatorLogin}
