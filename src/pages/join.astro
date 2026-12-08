@@ -2,7 +2,8 @@
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import JoinSignup from "@/islands/JoinSignup.tsx";
 import { p } from "@/lib/paths";
-import { AppWindow, BadgeCheck, PackagePlus, ShieldCheck } from "lucide-react";
+import { products } from "@/data/products";
+import { Activity, BadgeCheck, Code2, Gift, Megaphone, Sparkles, UserRound } from "lucide-react";
 import type { Locale } from "@/i18n";
 
 interface Props {
@@ -11,94 +12,223 @@ interface Props {
 const locale = Astro.props.locale ?? "zh";
 const en = locale === "en";
 
-const features = [
+const productCount = products.length;
+const verifiedCount = products.filter((x) => x.verificationStatus === "verified").length;
+
+/* 三个数字：注册能拿到什么，一眼看完 */
+const numbers = [
   {
-    icon: PackagePlus,
-    title: en ? "Submit and go live" : "提交即上线",
-    desc: en
-      ? "If your link opens, it's listed — no queue, no review email."
-      : "官网链接能正常打开就自动收录，不用排队等审核。",
+    value: "+100",
+    unit: en ? "points" : "积分",
+    desc: en ? "credited the moment you sign up" : "注册成功立刻到账",
   },
   {
-    icon: ShieldCheck,
-    title: en ? "Verification you can trust" : "核验有据可查",
-    desc: en
-      ? "A green badge means the link was actually opened and checked."
-      : "绿色核验标代表链接被真的打开检查过，不是自动盖章。",
+    value: "5",
+    unit: en ? "products" : "个产品",
+    desc: en ? "free to list, 100 points each after 5" : "免费上架，第 6 个起收费",
   },
+  {
+    value: "0",
+    unit: en ? "queue" : "排队",
+    desc: en ? "if the link opens, it goes live" : "链接能打开就收录",
+  },
+];
+
+const steps = [
+  {
+    n: "1",
+    title: en ? "Create the account" : "注册账号",
+    desc: en ? "Email and a password. Name and username can stay empty." : "一个邮箱加一个密码，昵称和用户名可以先不填。",
+  },
+  {
+    n: "2",
+    title: en ? "Verify your email" : "验证邮箱",
+    desc: en ? "One click on the email we send. Unverified accounts can't publish." : "点一下我们发来的验证信。没验证的账号暂时不能提交产品。",
+  },
+  {
+    n: "3",
+    title: en ? "Publish a product" : "提交产品",
+    desc: en ? "Paste your site and a one-line pitch — it gets its own page." : "贴上官网页和一句话介绍，通过后有独立的产品页。",
+  },
+];
+
+/* 对齐近期上线的功能，避免写「即将上线」这类空头承诺 */
+const perks = [
   {
     icon: BadgeCheck,
-    title: en ? "Verified developer badge" : "认证开发者徽章",
+    title: en ? "Verified developer badge" : "黄V认证",
     desc: en
-      ? "Verify your email and publish 1 product — your developer badge lights up automatically."
-      : "完成邮箱验证且名下有 1 个产品，主页上的黄V自动点亮。",
+      ? "Verify your email and own 1 product — the badge on your profile lights up automatically."
+      : "邮箱验证 + 名下 1 个产品，开发者主页的徽章自动点亮，不用申请。",
   },
   {
-    icon: AppWindow,
-    title: en ? "Tools that actually run" : "工具直接在站内跑",
+    icon: Activity,
+    title: en ? "Post updates to the World feed" : "在「世界」发产品更新",
     desc: en
-      ? "Upload a self-contained HTML tool and it runs in a sandbox here."
-      : "自带 HTML 的小工具上传后直接在站内沙箱里运行，不用另找托管。",
+      ? "Ship a new version and post it (200 characters). Everyone browsing the feed sees it."
+      : "产品上了新版本，在「世界」的更新流发一条（200 字），逛站的人都能看到。",
+  },
+  {
+    icon: Sparkles,
+    title: en ? "AI copywriting" : "AI 分析",
+    desc: en
+      ? "3 free runs a day. Turns your product page into posts for X, LinkedIn, Product Hunt."
+      : "每天 3 次免费。把产品页变成 X、LinkedIn、Product Hunt 的发布文案。",
+  },
+  {
+    icon: Megaphone,
+    title: en ? "Sponsor slot" : "赞助位",
+    desc: en
+      ? "300 points a week, pinned in the right rail. Up to 3 slots at a time."
+      : "一周 300 积分，产品固定出现在右栏，最多同时投 3 个。",
+  },
+  {
+    icon: UserRound,
+    title: en ? "Your own developer page" : "开发者主页",
+    desc: en
+      ? "One page listing everything you made, plus your site and contact email."
+      : "一个页面汇总你做的所有产品，还能放官网和联系邮箱，并进入开发者名录。",
+  },
+  {
+    icon: Code2,
+    title: en ? "Tools and MCP" : "工具与 MCP",
+    desc: en
+      ? "Self-contained HTML tools run right here. The whole catalog is also exposed over MCP."
+      : "自带 HTML 的小工具托管在站内直接跑；整站也开放 MCP，AI 能直接检索。",
   },
 ];
 ---
 
 <BaseLayout
-  title={en ? "Join SolHub" : "加入 SolHub"}
+  title={en ? "Join SolHub" : "加入 SolHub · 注册得 100 积分"}
   description={
     en
-      ? "SolHub is a product catalog and toolbox for independent makers: submit and go live, real verification, click-based ranking, and tools that run in the sandbox."
-      : "SolHub 是面向独立开发者的产品目录与在线工具箱：提交即上线、核验有据可查、按真实点击排名，工具上传后直接在站内沙箱运行。"
+      ? "Sign up and get 100 points right away. Publish your product for free, verify your email to earn the developer badge, post updates, and use the AI writing tools."
+      : "注册即得 100 积分：前 5 个产品免费上架、提交即上线、验证邮箱点亮认证徽章，还能在「世界」发产品更新、用 AI 写发布文案。"
   }
   route="/join/"
   locale={locale}
 >
-  <section class="py-10 sm:py-14">
+  <section class="py-8 sm:py-12">
     <div class="container-page">
-      <div class="mx-auto grid max-w-5xl items-start gap-8 lg:grid-cols-[minmax(0,1fr)_372px] lg:gap-12">
-        <!-- 左：介绍 -->
-        <div>
+      <div class="mx-auto grid max-w-5xl gap-7 lg:grid-cols-[minmax(0,1fr)_368px] lg:items-start lg:gap-10">
+        <!-- 左：说明 -->
+        <div class="order-1 lg:col-start-1 lg:row-start-1">
           <p class="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-accent">
-            {en ? "For independent developers" : "开发者计划"}
+            {en ? "Invitation · Developer account" : "邀请注册 · 开发者账号"}
           </p>
-          <h1 class="mt-2 font-display text-[28px] font-extrabold leading-[1.2] tracking-tight text-foreground sm:text-[36px]">
+          <h1 class="mt-2 font-display text-[27px] font-extrabold leading-[1.22] tracking-tight text-foreground sm:text-[34px]">
             {en ? "Good work deserves" : "让认真做的产品，"}
             <span class="block text-accent">{en ? "to be found." : "被真正看见。"}</span>
           </h1>
-          <p class="mt-3 max-w-lg text-[14px] leading-7 text-muted-foreground">
+          <p class="mt-3 max-w-lg text-[13.5px] leading-7 text-muted-foreground">
             {en
-              ? "SolHub is a product catalog and online toolbox for independent makers worldwide — transparent rankings, verification you can check, and tools that run right in the page."
-              : "SolHub 是一个面向全球独立开发者的产品目录与在线工具箱：排名规则公开、核验能追溯到证据、工具直接在页面里运行。没有广告位竞价，也没有排队等审核。"}
+              ? "SolHub is a product catalog and online toolbox for independent makers. Anything you publish goes live immediately, every link is opened and checked by hand, and tools run right in the page — no ad auctions, no review queue."
+              : "SolHub 是面向独立开发者的产品目录与在线工具箱。提交即上线、每个链接都人工打开核验过、工具直接在页面里运行——没有广告位竞价，也不排队等审核。"}
           </p>
 
-          <div class="mt-6 grid gap-3 sm:grid-cols-2">
-            {features.map((f) => (
-              <div class="rounded-[16px] border border-border bg-card p-4">
-                <span class="flex h-8 w-8 items-center justify-center rounded-[9px] bg-accent/10 text-accent">
-                  <f.icon className="h-4 w-4" aria-hidden="true" />
-                </span>
-                <p class="mt-2.5 text-[13.5px] font-semibold text-foreground">{f.title}</p>
-                <p class="mt-1 text-[12px] leading-5 text-muted-foreground">{f.desc}</p>
+          <!-- 现有规模（构建时真实统计，不写死） -->
+          <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-muted-foreground">
+            <span class="font-medium text-foreground/80">
+              {en ? `${productCount} products` : `${productCount} 个产品`}
+            </span>
+            <span class="opacity-40">·</span>
+            <span>{en ? `${verifiedCount} links checked by hand` : `${verifiedCount} 个链接已人工核验`}</span>
+            <span class="opacity-40">·</span>
+            <a href={p("/launches/", locale)} class="text-accent hover:underline">
+              {en ? "see all →" : "全部看看 →"}
+            </a>
+          </div>
+
+          <!-- 三个数字 -->
+          <div class="mt-5 grid gap-2 sm:grid-cols-3">
+            {numbers.map((n) => (
+              <div class="flex items-center gap-3 rounded-[14px] border border-border bg-card px-3.5 py-3 sm:block sm:px-3.5 sm:py-3.5">
+                <div class="flex items-baseline gap-1 sm:block">
+                  <span class="font-display text-[21px] font-extrabold leading-none text-accent">{n.value}</span>
+                  <span class="text-[11.5px] font-medium text-accent/80 sm:ml-1">{n.unit}</span>
+                </div>
+                <p class="text-[11.5px] leading-[1.6] text-muted-foreground sm:mt-1.5">{n.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <!-- 右：注册卡（手机上排在标题之后） -->
+        <div id="signup" class="order-2 lg:sticky lg:top-6 lg:col-start-2 lg:row-span-2 lg:self-start">
+          <JoinSignup client:load locale={locale} />
+        </div>
+
+        <!-- 左：流程 + 权益 -->
+        <div class="order-3 lg:col-start-1 lg:row-start-2">
+          <div class="rounded-[18px] border border-border bg-card p-4 sm:p-5">
+            <div class="flex items-baseline justify-between gap-3">
+              <h2 class="font-display text-[15px] font-bold text-foreground">
+                {en ? "Three steps to live" : "三步，把产品挂上去"}
+              </h2>
+              <span class="text-[11.5px] text-muted-foreground">{en ? "~10 minutes" : "大约 10 分钟"}</span>
+            </div>
+            <ol class="mt-3.5 grid gap-3.5 sm:grid-cols-3 sm:gap-3">
+              {steps.map((s) => (
+                <li class="flex gap-2.5 sm:block">
+                  <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent/12 font-mono text-[11px] font-bold text-accent sm:mb-2">
+                    {s.n}
+                  </span>
+                  <div>
+                    <p class="text-[13px] font-semibold text-foreground">{s.title}</p>
+                    <p class="mt-0.5 text-[11.5px] leading-[1.7] text-muted-foreground">{s.desc}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          <h2 class="mt-7 font-display text-[15px] font-bold text-foreground">
+            {en ? "What you get once you're in" : "注册之后，你会用到这些"}
+          </h2>
+          <div class="mt-3 grid gap-2.5 sm:grid-cols-2">
+            {perks.map((f) => (
+              <div class="rounded-[14px] border border-border bg-card p-3.5">
+                <div class="flex items-center gap-2">
+                  <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] bg-accent/10 text-accent">
+                    <f.icon className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
+                  <p class="text-[12.5px] font-semibold text-foreground">{f.title}</p>
+                </div>
+                <p class="mt-2 text-[11.5px] leading-[1.7] text-muted-foreground">{f.desc}</p>
               </div>
             ))}
           </div>
 
-          <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-[12.5px]">
+          <!-- 100 积分能换什么 -->
+          <div class="mt-6 rounded-[14px] border border-accent/20 bg-accent/[0.06] px-3.5 py-3">
+            <div class="flex items-center gap-2">
+              <Gift className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
+              <p class="text-[12.5px] font-semibold text-foreground">
+                {en ? "What 100 points buys" : "100 积分能换什么"}
+              </p>
+            </div>
+            <p class="mt-1.5 text-[11.5px] leading-[1.75] text-muted-foreground">
+              {en
+                ? "One paid listing after your first five, two AI writing runs, or a third of a week in the sponsor rail. Points never expire."
+                : "第 6 个产品的一次上架名额、两次 AI 分析，或者赞助位 1 周的三分之一。积分不会过期。"}
+            </p>
+          </div>
+
+          <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[12.5px]">
             <a href={p("/launches/", locale)} class="text-accent hover:underline">
               {en ? "Browse the catalog →" : "先逛逛产品目录 →"}
             </a>
-            <a href={p("/tools/", locale)} class="text-muted-foreground hover:text-foreground">
-              {en ? "Try the free toolbox" : "试用免费工具箱"}
+            <a href={p("/developers/", locale)} class="text-muted-foreground hover:text-foreground">
+              {en ? "Developer directory" : "开发者名录"}
             </a>
             <a href={p("/wallet/", locale)} class="text-muted-foreground hover:text-foreground">
-              {en ? "What points are for" : "积分能干什么"}
+              {en ? "What points are for" : "积分规则"}
+            </a>
+            <a href={p("/events/", locale)} class="text-muted-foreground hover:text-foreground">
+              {en ? "Events" : "站内活动"}
             </a>
           </div>
-        </div>
-
-        <!-- 右：注册卡 -->
-        <div id="signup" class="lg:sticky lg:top-6">
-          <JoinSignup client:load locale={locale} />
         </div>
       </div>
     </div>

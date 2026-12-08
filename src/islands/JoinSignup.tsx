@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowRight, Gift, Loader2, Lock, Mail, User } from "lucide-react";
+import { ArrowRight, Check, Gift, Loader2, Lock, Mail, User } from "lucide-react";
 import { loginEmail, registerEmail } from "@/lib/auth";
 import { REF_STORE_KEY, resolveInviter } from "@/lib/wallet";
 import { NET_ERROR } from "@/lib/net";
@@ -8,8 +8,9 @@ import type { Locale } from "@/i18n";
 /**
  * 邀请落地页的注册卡
  * ------------------
- * 被邀请人从 ?ref= 进来，这里只做一件事：让他注册，并明确「你和 TA 各得 100 积分」。
- * 注册成功后带着这 100 分直接落到 /wallet/，不用再解释钱在哪。
+ * 被邀请人从 ?ref= 进来，这里只做两件事：
+ * 1. 用一块显眼的奖励区讲清「谁邀请你 + 你得到什么」（注册即 100 积分）；
+ * 2. 让注册路径尽量短，成功后直接落到 /wallet/，积分余额就摆在眼前。
  */
 
 interface Props {
@@ -27,7 +28,7 @@ export default function JoinSignup({ locale = "zh" }: Props) {
   const [displayName, setDisplayName] = useState("");
   const [handle, setHandle] = useState("");
   const [inviteRef, setInviteRef] = useState("");
-  const [inviter, setInviter] = useState<{ login: string; name: string } | null>(null);
+  const [inviter, setInviter] = useState<{ login: string; name: string; avatar?: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -43,7 +44,7 @@ export default function JoinSignup({ locale = "zh" }: Props) {
     if (!code) return;
     setInviteRef(code);
     void resolveInviter(code).then((who) => {
-      if (who) setInviter({ login: who.login, name: who.name });
+      if (who) setInviter({ login: who.login, name: who.name, avatar: who.avatar });
     });
   }, []);
 
@@ -58,7 +59,11 @@ export default function JoinSignup({ locale = "zh" }: Props) {
       return;
     }
     if (mode === "register" && handle.trim() && !HANDLE_RE.test(handle.trim())) {
-      setError(en ? "Username: 3–20 chars, starts with a letter, lowercase/numbers/underscore." : "用户名 3–20 位，字母开头，只能小写字母、数字或下划线。");
+      setError(
+        en
+          ? "Username: 3–20 chars, starts with a letter, lowercase/numbers/underscore."
+          : "用户名 3–20 位，字母开头，只能小写字母、数字或下划线。",
+      );
       return;
     }
     setBusy(true);
@@ -80,22 +85,71 @@ export default function JoinSignup({ locale = "zh" }: Props) {
     window.location.href = "/wallet/";
   };
 
-  return (
-    <div className="rounded-[22px] border border-border bg-card p-5 shadow-[0_18px_40px_-30px_rgba(60,30,10,.5)] sm:p-6">
-      <div className="flex items-center gap-2 rounded-[12px] bg-accent/8 px-3 py-2.5">
-        <Gift className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
-        <p className="text-[12.5px] font-medium leading-5 text-foreground/85">
-          {inviter
-            ? en
-              ? `${inviter.name} invited you. Signing up credits you 100 points.`
-              : `${inviter.name} 邀请你加入，注册成功你获得 100 积分。`
-            : en
-              ? "Signing up credits you 100 points — the account is enough."
-              : "注册成功你获得 100 积分，账号建好就自动到账。"}
-        </p>
-      </div>
+  /* 邀请人称呼：标题只放一个名字（避免一行塞两种标识被截断），@handle 放小字 */
+  const inviterName = inviter ? inviter.name || `@${inviter.login}` : "";
+  const inviterHandle = inviter && inviter.name && inviter.name !== inviter.login ? `@${inviter.login}` : "";
 
-      <div className="mt-4 grid grid-cols-2 gap-1 rounded-[10px] bg-secondary/70 p-1">
+  return (
+    <div className="rounded-[20px] border border-border bg-card p-4 shadow-[0_18px_40px_-32px_rgba(60,30,10,.55)] sm:p-5">
+      {/* 奖励区：这块要一眼看完「谁邀请我 + 我能拿多少」 */}
+      {mode === "register" ? (
+        <div className="rounded-[14px] border border-accent/25 bg-accent/[0.07] p-3">
+          <div className="flex items-start gap-3">
+            {inviter ? (
+              inviter.avatar ? (
+                <img
+                  src={inviter.avatar}
+                  alt=""
+                  width={34}
+                  height={34}
+                  className="h-[34px] w-[34px] shrink-0 rounded-full border border-border object-cover"
+                />
+              ) : (
+                <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full bg-accent/15 font-display text-[13px] font-bold text-accent">
+                  {(inviter.name || inviter.login).slice(0, 1).toUpperCase()}
+                </span>
+              )
+            ) : (
+              <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full bg-accent/15 text-accent">
+                <Gift className="h-4 w-4" aria-hidden="true" />
+              </span>
+            )}
+            <div className="min-w-0 flex-1">
+              <p className="text-[12.5px] font-semibold leading-snug text-foreground">
+                {inviter
+                  ? en
+                    ? `${inviterName} invited you to SolHub`
+                    : `${inviterName} 邀请你加入 SolHub`
+                  : en
+                    ? "New here? Start with 100 points"
+                    : "新用户注册，先拿 100 积分"}
+              </p>
+              <p className="mt-1 text-[11px] leading-[1.6] text-muted-foreground">
+                {inviter
+                  ? en
+                    ? `${inviterHandle ? inviterHandle + " · " : ""}Sign up and you both get 100 points.`
+                    : `${inviterHandle ? inviterHandle + " · " : ""}注册成功，你俩各得 100 积分。`
+                  : en
+                    ? "Credited to your balance the moment the account is created."
+                    : "账号建好自动到账，可直接用来上架产品。"}
+              </p>
+            </div>
+            <div className="shrink-0 text-right">
+              <span className="font-display text-[19px] font-extrabold leading-none text-accent">+100</span>
+              <span className="mt-0.5 block text-[10px] font-medium text-accent/75">{en ? "points" : "积分"}</span>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="rounded-[14px] border border-border bg-secondary/40 px-3 py-2.5">
+          <p className="text-[12.5px] font-semibold text-foreground">{en ? "Welcome back" : "欢迎回来"}</p>
+          <p className="mt-0.5 text-[11px] leading-[1.6] text-muted-foreground">
+            {en ? "Your points, products and invite link are all inside." : "积分余额、邀请链接、产品管理都在里面。"}
+          </p>
+        </div>
+      )}
+
+      <div className="mt-3 grid grid-cols-2 gap-1 rounded-[10px] bg-secondary/70 p-1">
         {(["register", "login"] as const).map((m) => (
           <button
             key={m}
@@ -114,7 +168,7 @@ export default function JoinSignup({ locale = "zh" }: Props) {
       </div>
 
       <form
-        className="mt-4 space-y-3"
+        className="mt-3.5 space-y-3"
         onSubmit={(e) => {
           e.preventDefault();
           void submit();
@@ -124,7 +178,10 @@ export default function JoinSignup({ locale = "zh" }: Props) {
         <label className="block">
           <span className="label mb-1 block">{en ? "Email" : "邮箱"}</span>
           <span className="relative block">
-            <Mail className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+            <Mail
+              className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
             <input
               type="email"
               value={email}
@@ -139,7 +196,10 @@ export default function JoinSignup({ locale = "zh" }: Props) {
         <label className="block">
           <span className="label mb-1 block">{en ? "Password" : "密码"}</span>
           <span className="relative block">
-            <Lock className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+            <Lock
+              className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
             <input
               type="password"
               value={password}
@@ -156,7 +216,10 @@ export default function JoinSignup({ locale = "zh" }: Props) {
             <label className="block">
               <span className="label mb-1 block">{en ? "Name (optional)" : "昵称（可选）"}</span>
               <span className="relative block">
-                <User className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+                <User
+                  className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"
+                  aria-hidden="true"
+                />
                 <input
                   type="text"
                   value={displayName}
@@ -169,7 +232,9 @@ export default function JoinSignup({ locale = "zh" }: Props) {
             <label className="block">
               <span className="label mb-1 block">{en ? "Username (optional)" : "用户名（可选）"}</span>
               <span className="relative block">
-                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[12px] text-muted-foreground">@</span>
+                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[12px] text-muted-foreground">
+                  @
+                </span>
                 <input
                   type="text"
                   value={handle}
@@ -187,13 +252,38 @@ export default function JoinSignup({ locale = "zh" }: Props) {
 
         <button type="submit" disabled={busy} className="btn btn-accent !h-11 w-full gap-1.5 text-sm disabled:opacity-60">
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-          {mode === "register" ? (en ? "Create developer account" : "注册成为开发者") : en ? "Sign in" : "登录"}
+          {mode === "register"
+            ? en
+              ? "Sign up and claim 100 points"
+              : "注册并领取 100 积分"
+            : en
+              ? "Sign in"
+              : "登录"}
           {!busy && <ArrowRight className="h-4 w-4" aria-hidden="true" />}
         </button>
       </form>
 
-      <p className="mt-3 text-center text-[11px] leading-5 text-muted-foreground">
-        {en ? "No credit card, one email is enough. By signing up you agree to the terms." : "不需要信用卡，一个邮箱即可。注册即表示同意站点条款。"}
+      {mode === "register" && (
+        <ul className="mt-3 space-y-1">
+          {[en ? "Points land before you post anything" : "不用先发布，积分直接到账", en ? "First 5 products are free" : "前 5 个产品免费上架"].map(
+            (t) => (
+              <li key={t} className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                <Check className="h-3 w-3 shrink-0 text-success" aria-hidden="true" />
+                {t}
+              </li>
+            ),
+          )}
+          <li className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+            <Check className="h-3 w-3 shrink-0 text-success" aria-hidden="true" />
+            {en ? "Verify your email to publish — takes one click" : "验证邮箱后才能提交产品，邮件里点一下即可"}
+          </li>
+        </ul>
+      )}
+
+      <p className="mt-3 border-t border-border pt-2.5 text-center text-[11px] leading-[1.7] text-muted-foreground">
+        {en
+          ? "No credit card, one email is enough. Signing up means you agree to the site terms."
+          : "不需要信用卡，一个邮箱即可。注册即表示同意站点条款。"}
       </p>
     </div>
   );
