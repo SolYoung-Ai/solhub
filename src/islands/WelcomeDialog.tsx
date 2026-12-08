@@ -190,13 +190,13 @@ export default function WelcomeDialog({ locale = "zh" }: { locale?: Locale }) {
 
   return (
     <div className="fixed inset-0 z-[60] animate-fade-in" role="dialog" aria-modal="true" aria-label={en ? "Welcome guide" : "新手引导"}>
-      <div className="glass-scrim absolute inset-0" onClick={() => finish(false)} aria-hidden="true" />
+      <div className="glass-scrim absolute inset-0 backdrop-blur-[3px]" onClick={() => finish(false)} aria-hidden="true" />
       <div className="absolute inset-0 overflow-y-auto overscroll-contain">
         <div className="flex min-h-full items-center justify-center px-4 py-6">
-          <div className="animate-dialog-in glass-sheet relative w-full max-w-[540px] rounded-[26px] p-5 sm:p-7">
+          <div className="animate-dialog-in relative w-full max-w-[600px] rounded-[24px] border border-border bg-card p-6 shadow-2xl sm:p-8">
             {/* 右上角：语言切换 + 页码 + 关闭。三者排成一行，
                 不再用 absolute 定位关闭按钮（会压住页码）。 */}
-            <div className="mb-4 flex items-center justify-between gap-3">
+            <div className="mb-5 flex items-center justify-between gap-3">
               <span className="min-w-0 truncate font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-accent">
                 SolHub · {en ? "Quick guide" : "新手引导"}
               </span>
@@ -223,29 +223,29 @@ export default function WelcomeDialog({ locale = "zh" }: { locale?: Locale }) {
               </div>
             </div>
 
-            <div className="mb-5 flex gap-1" aria-hidden="true">
+            <div className="mb-6 flex gap-1.5" aria-hidden="true">
               {STEPS.map((_, i) => (
                 <button
                   key={i}
                   type="button"
                   onClick={() => setStep(i)}
-                  className={`h-[3px] flex-1 rounded-full transition-colors ${i <= step ? "bg-accent" : "bg-border"}`}
+                  className={`h-[4px] flex-1 rounded-full transition-colors ${i <= step ? "bg-accent" : "bg-border"}`}
                   tabIndex={-1}
                 />
               ))}
             </div>
 
-            <div className="mb-5 flex items-start gap-3.5">
-              <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] bg-accent/10 text-accent">
-                <Icon className="h-[22px] w-[22px]" />
+            <div className="mb-6 flex items-start gap-4">
+              <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] bg-accent/10 text-accent">
+                <Icon className="h-6 w-6" />
               </span>
               <div className="min-w-0">
-                <h2 className="font-display text-[19px] font-bold leading-7 text-foreground">{copy.title}</h2>
-                <p className="mt-1.5 text-[14px] leading-[1.65] text-foreground/75">{copy.body}</p>
+                <h2 className="font-display text-[21px] font-bold leading-7 text-foreground">{copy.title}</h2>
+                <p className="mt-2 text-[14.5px] leading-[1.75] text-foreground/75">{copy.body}</p>
               </div>
             </div>
 
-            <div className="mb-5 flex flex-wrap gap-1.5">
+            <div className="mb-6 flex flex-wrap gap-2">
               {copy.chips.map((chip) => (
                 <span key={chip} className="rounded-full border border-border bg-secondary/50 px-3 py-1.5 text-[12px] text-muted-foreground">
                   {chip}
@@ -256,13 +256,13 @@ export default function WelcomeDialog({ locale = "zh" }: { locale?: Locale }) {
             <a
               href={p(s.path, locale)}
               onClick={() => finish(true)}
-              className="btn btn-accent flex h-11 w-full items-center justify-center gap-2 text-[14px]"
+              className="btn btn-accent flex h-12 w-full items-center justify-center gap-2 text-[14.5px]"
             >
               {copy.cta}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </a>
 
-            <div className="mt-3.5 flex items-center justify-between">
+            <div className="mt-4 flex items-center justify-between border-t border-border pt-4">
               <button
                 type="button"
                 onClick={() => finish(true)}

@@ -9,9 +9,11 @@ import {
   Pencil,
   PowerOff,
   ShieldOff,
+  Trash2,
   X,
 } from "lucide-react";
 import {
+  deleteAd,
   fetchMyAds,
   offlineAd,
   renewAd,
@@ -49,7 +51,7 @@ export default function MySponsors({ locale = "zh" }: Props) {
   const [flash, setFlash] = useState<{ tone: "ok" | "warn"; text: string } | null>(null);
   const [busyId, setBusyId] = useState("");
   /** 待确认的操作：{ id, kind } */
-  const [confirm, setConfirm] = useState<{ id: string; kind: "renew" | "offline" } | null>(null);
+  const [confirm, setConfirm] = useState<{ id: string; kind: "renew" | "offline" | "delete" } | null>(null);
   /** 正在编辑介绍的位置 */
   const [editing, setEditing] = useState<{ id: string; text: string } | null>(null);
 
@@ -100,6 +102,19 @@ export default function MySponsors({ locale = "zh" }: Props) {
       return;
     }
     note("ok", en ? "Taken down — it no longer shows in the rail." : "已下架，右栏不再显示");
+    await load();
+  };
+
+  const doDelete = async (id: string) => {
+    setConfirm(null);
+    setBusyId(id);
+    const res = await deleteAd(id);
+    setBusyId("");
+    if (!res.ok) {
+      note("warn", res.error || (en ? "Could not delete the record" : "删除失败"));
+      return;
+    }
+    note("ok", en ? "Record deleted." : "记录已删除");
     await load();
   };
 
@@ -303,14 +318,24 @@ export default function MySponsors({ locale = "zh" }: Props) {
                         ? en
                           ? `Renew for ${data.days} days and spend ${data.price} points?`
                           : `确认续费 ${data.days} 天、扣 ${data.price} 积分？`
-                        : en
-                          ? "Take this slot down now? Remaining time is not refunded."
-                          : "确认立即下架？剩余时间不退积分。"}
+                        : confirm.kind === "delete"
+                          ? en
+                            ? "Delete this record? It disappears from this list and cannot be restored."
+                            : "确认删除这条记录？从列表移除，无法恢复。"
+                          : en
+                            ? "Take this slot down now? Remaining time is not refunded."
+                            : "确认立即下架？剩余时间不退积分。"}
                     </span>
                     <div className="ml-auto flex gap-2">
                       <button
                         type="button"
-                        onClick={() => (confirm.kind === "renew" ? void doRenew(slot.id) : void doOffline(slot.id))}
+                        onClick={() =>
+                          confirm.kind === "renew"
+                            ? void doRenew(slot.id)
+                            : confirm.kind === "delete"
+                              ? void doDelete(slot.id)
+                              : void doOffline(slot.id)
+                        }
                         className="btn btn-accent !h-7 px-3 text-[11.5px]"
                       >
                         {en ? "Confirm" : "确认"}
@@ -346,6 +371,16 @@ export default function MySponsors({ locale = "zh" }: Props) {
                     >
                       <PowerOff className="h-3 w-3" /> {en ? "Take down" : "下架"}
                     </button>
+                    {/* 删除只清记录：投放中的位置要先把「下架」再删，避免右栏还在展示却被删掉 */}
+                    <button
+                      type="button"
+                      onClick={() => setConfirm({ id: slot.id, kind: "delete" })}
+                      disabled={isBusy || liveNow}
+                      title={liveNow ? (en ? "Take it down first" : "先下架才能删除") : undefined}
+                      className="btn btn-outline !h-7 gap-1 px-2.5 text-[11.5px] text-muted-foreground hover:border-destructive/40 hover:text-destructive disabled:opacity-40"
+                    >
+                      <Trash2 className="h-3 w-3" /> {en ? "Delete" : "删除"}
+                    </button>
                     {isBusy && <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />}
                   </div>
                 )}
@@ -355,11 +390,6 @@ export default function MySponsors({ locale = "zh" }: Props) {
         </ul>
       )}
 
-      <p className="mt-4 text-center text-[11.5px] leading-5 text-muted-foreground">
-        {en
-          ? "Slots are tied to your account — nobody else can renew or take down what you bought."
-          : "赞助位跟账号绑定：别人看不到、也改不了你买的位置。"}
-      </p>
     </div>
   );
 }

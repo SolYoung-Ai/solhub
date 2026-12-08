@@ -6103,6 +6103,31 @@ async function handleApiInner(request, env, ctx) {
       return json(request, { ok: true, slot: next, message: "已下架，右栏不再显示" });
     }
 
+    /* ---------- 赞助位管理：删除自己的历史记录 ----------
+       只删列表里的记录，不动钱包（积分本来就不退）。
+       投放中的不许直接删：人还在右栏展示着，删掉会让审核与管理对不上账，
+       要先「下架」再删。 */
+    if (url.pathname === "/ads/delete" && request.method === "POST") {
+      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
+      const identity = await getIdentity(request, env);
+      if (!identity) return json(request, { error: "请先登录" }, 401);
+      const sid = identity.login;
+      let body = {};
+      try { body = await request.json(); } catch { return json(request, { error: "invalid json" }, 400); }
+      const id = String(body.id || "").trim();
+      if (!id) return json(request, { error: "缺少赞助位 id" }, 400);
+
+      const all = (await kvGetJSON(env, ADS_KEY, [])) || [];
+      const slot = all.find((a) => a && a.id === id);
+      if (!slot) return json(request, { error: "这条记录不存在或已被删除" }, 404);
+      if (slot.owner !== sid) return json(request, { error: "只能删除自己投放的赞助位" }, 403);
+      const live = new Date(slot.endAt).getTime() > Date.now() && !slot.offlineAt;
+      if (live) return json(request, { error: "投放中的赞助位需要先下架，再删除记录" }, 400);
+
+      await kvPutJSON(env, ADS_KEY, all.filter((a) => !(a && a.id === id)));
+      return json(request, { ok: true, message: "记录已删除" });
+    }
+
     /* 购买广告位：一周 AD_PRICE 积分 */
     if (url.pathname === "/ads/buy" && request.method === "POST") {
       if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);

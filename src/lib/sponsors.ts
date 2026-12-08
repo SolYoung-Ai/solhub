@@ -74,3 +74,6 @@ export const updateAdDesc = (id: string, desc: string) =>
   post<{ slot: AdSlot; message: string }>("/ads/update", { id, desc });
 
 export const offlineAd = (id: string) => post<{ slot: AdSlot; message: string }>("/ads/offline", { id });
+
+/** 删除自己投放过的记录：只删列表项，积分不退；投放中的要先下架 */
+export const deleteAd = (id: string) => post<{ message: string }>("/ads/delete", { id });
