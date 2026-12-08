@@ -28,7 +28,14 @@ export interface ChatQuota {
   signedIn: boolean;
   freeLimit: number;
   freeLeft: number;
-  price: number;
+  /** 免费额度用完后开通「今日畅聊」的积分（默认 100） */
+  dayPoints: number;
+  /** 今天是否已开通畅聊（当天不再按条计费） */
+  pass: boolean;
+  /** 畅聊当天已发条数 */
+  passUsed: number;
+  /** 畅聊当天条数上限（防滥用） */
+  passMax: number;
   balance: number;
   products: ChatProduct[];
 }
@@ -36,12 +43,24 @@ export interface ChatQuota {
 export interface StreamResult {
   ok: boolean;
   error?: string;
-  /** 后端给的业务码：login_required / insufficient_points / site_limit */
+  /** 后端给的业务码：login_required / need_pass / insufficient_points / pass_limit / site_limit */
   code?: string;
   freeLeft?: number;
-  price?: number;
-  charged?: number;
+  dayPoints?: number;
+  pass?: boolean;
+  passUsed?: number;
+  passMax?: number;
   balance?: number | null;
+}
+
+export interface PassResult {
+  ok: boolean;
+  error?: string;
+  code?: string;
+  already?: boolean;
+  passUsed?: number;
+  passMax?: number;
+  balance?: number;
 }
 
 /** 额度 + 我的产品清单（产品清单给「选一条产品来聊」用，省一次 /my-products） */
@@ -56,12 +75,44 @@ export async function fetchChatQuota(): Promise<ChatQuota | null> {
       signedIn: !!data.signedIn,
       freeLimit: Number(data.freeLimit) || 0,
       freeLeft: Number(data.freeLeft) || 0,
-      price: Number(data.price) || 0,
+      dayPoints: Number(data.dayPoints) || 0,
+      pass: !!data.pass,
+      passUsed: Number(data.passUsed) || 0,
+      passMax: Number(data.passMax) || 0,
       balance: Number(data.balance) || 0,
       products: Array.isArray(data.products) ? data.products : [],
     };
   } catch {
     return null;
+  }
+}
+
+/**
+ * 开通「今日畅聊」：100 积分，当天不再按条计费。
+ *
+ * 不自动扣——100 积分必须用户自己点。后端按天存键，次日零点自然失效；
+ * 重复调用是幂等的（已开通会返回 already，不再扣分）。
+ */
+export async function buyChatPass(): Promise<PassResult> {
+  try {
+    const res = await request(`${base()}/ai/chat/pass`, { method: "POST" }, { retries: 0, timeoutMs: 15000 });
+    const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+    if (!res.ok || data.ok !== true) {
+      return {
+        ok: false,
+        error: typeof data.error === "string" ? data.error : `开通失败（${res.status}）`,
+        code: typeof data.code === "string" ? data.code : undefined,
+      };
+    }
+    return {
+      ok: true,
+      already: data.already === true,
+      passUsed: typeof data.passUsed === "number" ? data.passUsed : undefined,
+      passMax: typeof data.passMax === "number" ? data.passMax : undefined,
+      balance: typeof data.balance === "number" ? data.balance : undefined,
+    };
+  } catch {
+    return { ok: false, error: NET_ERROR };
   }
 }
 
@@ -107,7 +158,10 @@ export async function streamChat(opts: {
       error: typeof data.error === "string" ? data.error : `请求失败（${res.status}）`,
       code: typeof data.code === "string" ? data.code : undefined,
       freeLeft: typeof data.freeLeft === "number" ? data.freeLeft : undefined,
-      price: typeof data.price === "number" ? data.price : undefined,
+      dayPoints: typeof data.dayPoints === "number" ? data.dayPoints : undefined,
+      pass: typeof data.pass === "boolean" ? data.pass : undefined,
+      passUsed: typeof data.passUsed === "number" ? data.passUsed : undefined,
+      passMax: typeof data.passMax === "number" ? data.passMax : undefined,
       balance: typeof data.balance === "number" ? data.balance : null,
     };
   }
@@ -152,8 +206,10 @@ export async function streamChat(opts: {
             ok: !streamError || sawContent,
             error: streamError || undefined,
             freeLeft: typeof evt.freeLeft === "number" ? evt.freeLeft : undefined,
-            price: typeof evt.price === "number" ? evt.price : undefined,
-            charged: typeof evt.charged === "number" ? evt.charged : undefined,
+            dayPoints: typeof evt.dayPoints === "number" ? evt.dayPoints : undefined,
+            pass: typeof evt.pass === "boolean" ? evt.pass : undefined,
+            passUsed: typeof evt.passUsed === "number" ? evt.passUsed : undefined,
+            passMax: typeof evt.passMax === "number" ? evt.passMax : undefined,
             balance: typeof evt.balance === "number" ? evt.balance : null,
           };
         }

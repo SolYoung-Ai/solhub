@@ -8,13 +8,12 @@ import {
   Loader2,
   LogIn,
   Plus,
-  Sparkles,
   Square,
 } from "lucide-react";
 import { fetchMe, type AuthUser } from "@/lib/auth";
 import { p } from "@/lib/paths";
 import { copyText } from "@/lib/utils";
-import { fetchChatQuota, streamChat, type ChatProduct, type ChatTurn } from "@/lib/chat";
+import { buyChatPass, fetchChatQuota, streamChat, type ChatProduct, type ChatTurn } from "@/lib/chat";
 import type { Locale } from "@/i18n";
 
 /**
@@ -189,7 +188,16 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
   const [copied, setCopied] = useState("");
   const [focus, setFocus] = useState("");
   const [products, setProducts] = useState<ChatProduct[]>([]);
-  const [quota, setQuota] = useState({ freeLeft: 0, freeLimit: 10, price: 10, balance: 0 });
+  const [quota, setQuota] = useState({
+    freeLeft: 0,
+    freeLimit: 10,
+    dayPoints: 100,
+    pass: false,
+    passUsed: 0,
+    passMax: 300,
+    balance: 0,
+  });
+  const [buying, setBuying] = useState(false);
 
   const listRef = useRef<HTMLDivElement | null>(null);
   const taRef = useRef<HTMLTextAreaElement | null>(null);
@@ -228,7 +236,15 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
         if (!u) return;
         const q = await fetchChatQuota();
         if (!q || !q.signedIn) return;
-        setQuota({ freeLeft: q.freeLeft, freeLimit: q.freeLimit, price: q.price, balance: q.balance });
+        setQuota({
+          freeLeft: q.freeLeft,
+          freeLimit: q.freeLimit,
+          dayPoints: q.dayPoints,
+          pass: q.pass,
+          passUsed: q.passUsed,
+          passMax: q.passMax,
+          balance: q.balance,
+        });
         setProducts(q.products);
       })
       .catch(() => setMe(null))
@@ -263,8 +279,31 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
   }, [draft]);
 
   const loginHref = p("/login/?next=" + encodeURIComponent("/chat/"), locale);
-  const outOfFree = quota.freeLeft <= 0;
-  const focusName = products.find((x) => x.slug === focus)?.name || "";
+  const passLeft = Math.max(0, quota.passMax - quota.passUsed);
+  const outOfFree = !quota.pass && quota.freeLeft <= 0;
+
+  /* 开通今日畅聊：显式点击，不自动扣 100 积分 */
+  const buyPass = async () => {
+    if (buying) return;
+    setBuying(true);
+    setErr(null);
+    setErrCode(undefined);
+    const r = await buyChatPass();
+    setBuying(false);
+    if (!r.ok) {
+      setErr(r.error || (en ? "Could not unlock. Try again." : "开通失败，再试一次。"));
+      setErrCode(r.code);
+      return;
+    }
+    setQuota((q) => ({
+      ...q,
+      pass: true,
+      passUsed: typeof r.passUsed === "number" ? r.passUsed : q.passUsed,
+      passMax: typeof r.passMax === "number" ? r.passMax : q.passMax,
+      balance: typeof r.balance === "number" ? r.balance : q.balance,
+    }));
+    taRef.current?.focus();
+  };
 
   const send = async (raw?: string) => {
     const text = (raw ?? draft).trim();
@@ -320,13 +359,21 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
     setQuota((q) => ({
       ...q,
       freeLeft: typeof res.freeLeft === "number" ? res.freeLeft : q.freeLeft,
-      price: typeof res.price === "number" ? res.price : q.price,
+      dayPoints: typeof res.dayPoints === "number" ? res.dayPoints : q.dayPoints,
+      pass: typeof res.pass === "boolean" ? res.pass : q.pass,
+      passUsed: typeof res.passUsed === "number" ? res.passUsed : q.passUsed,
+      passMax: typeof res.passMax === "number" ? res.passMax : q.passMax,
       balance: typeof res.balance === "number" ? res.balance : q.balance,
     }));
 
     if (!res.ok) {
       /* 一个字都没出来的失败：删掉空气泡，把用户那条留着方便重发 */
       setTurns((cur) => cur.filter((m) => !(m.id === aid && !m.content)));
+      /* 免费额度用完：这条也收回输入框，开通畅聊后再发，免得出现两条一样的气泡 */
+      if (res.code === "need_pass") {
+        setTurns((cur) => cur.filter((m) => m.id !== userMsg.id));
+        setDraft(text);
+      }
       setErr(res.error || (en ? "Something went wrong. Try again." : "没成功，再试一次。"));
       setErrCode(res.code);
     }
@@ -380,9 +427,7 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
   if (!me) {
     return (
       <section className="rounded-[18px] border border-border bg-card p-6 sm:p-8">
-        <span className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-accent/10 text-accent">
-          <Sparkles className="h-5 w-5" aria-hidden="true" />
-        </span>
+        <img src={p("/solhub-mark.png", locale)} alt="" width={40} height={40} className="h-10 w-10" />
         <h2 className="mt-3 font-display text-[17px] font-bold text-foreground">
           {en ? "Sign in to start a conversation" : "登录后就能开始对话"}
         </h2>
@@ -393,8 +438,8 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
         </p>
         <p className="mt-2 max-w-xl text-[12px] leading-6 text-muted-foreground">
           {en
-            ? `First ${quota.freeLimit} messages each day are free, then ${quota.price} points each.`
-            : `每天前 ${quota.freeLimit} 条免费，之后每条 ${quota.price} 积分。`}
+            ? `First ${quota.freeLimit} messages each day are free; after that ${quota.dayPoints} points unlocks unlimited chatting for the rest of the day.`
+            : `每天前 ${quota.freeLimit} 条免费；之后 ${quota.dayPoints} 积分可开通「今日畅聊」，当天不再按条计费。`}
         </p>
         <a href={loginHref} className="btn btn-accent mt-4 !h-9 gap-1.5 px-4 text-[13px]">
           <LogIn className="h-4 w-4" aria-hidden="true" />
@@ -427,16 +472,6 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
           <ChevronDown className="pointer-events-none absolute right-2 h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
         </div>
 
-        <span className="hidden text-[11.5px] text-muted-foreground sm:inline">
-          {focus
-            ? en
-              ? `Answers will reference “${focusName}”.`
-              : `回答会参考《${focusName}》的资料。`
-            : en
-              ? "It only answers questions about this site."
-              : "只回答和本站相关的问题。"}
-        </span>
-
         <button
           type="button"
           onClick={reset}
@@ -460,9 +495,7 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
       >
         {!turns.length ? (
           <div className="flex h-full flex-col items-center justify-center px-2 text-center">
-            <span className="flex h-11 w-11 items-center justify-center rounded-[13px] bg-accent/10 text-accent">
-              <Sparkles className="h-5 w-5" aria-hidden="true" />
-            </span>
+            <img src={p("/solhub-mark.png", locale)} alt="" width={44} height={44} className="h-11 w-11" />
             <p className="mt-3 font-display text-[15px] font-bold text-foreground">
               {en ? "What do you want to work on?" : "想聊点什么？"}
             </p>
@@ -498,9 +531,13 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
                 </div>
               ) : (
                 <div key={m.id} className="flex gap-2.5">
-                  <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-[8px] bg-accent/10 text-accent">
-                    <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                  </span>
+                  <img
+                    src={p("/solhub-mark.png", locale)}
+                    alt=""
+                    width={24}
+                    height={24}
+                    className="mt-0.5 h-6 w-6 shrink-0"
+                  />
                   <div className="min-w-0 flex-1">
                     {m.content ? (
                       <RichText text={m.content} />
@@ -537,6 +574,22 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
               <a href={loginHref} className="ml-2 font-medium underline">
                 {en ? "Sign in" : "去登录"}
               </a>
+            )}
+            {errCode === "need_pass" && (
+              <button
+                type="button"
+                onClick={() => void buyPass()}
+                disabled={buying}
+                className="ml-2 font-medium underline disabled:opacity-60"
+              >
+                {buying
+                  ? en
+                    ? "Unlocking…"
+                    : "开通中…"
+                  : en
+                    ? `Unlock today · ${quota.dayPoints} points`
+                    : `开通今日畅聊 · ${quota.dayPoints} 积分`}
+              </button>
             )}
             {errCode === "insufficient_points" && (
               <a href={p("/wallet/", locale)} className="ml-2 font-medium underline">
@@ -582,10 +635,10 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
               type="button"
               onClick={() => void send()}
               disabled={!draft.trim()}
-              className="btn btn-accent !h-10 !w-10 shrink-0 disabled:opacity-40"
+              className="btn btn-accent !h-11 !w-11 shrink-0 disabled:opacity-40"
               aria-label={en ? "Send" : "发送"}
             >
-              <ArrowUp className="h-4 w-4" aria-hidden="true" />
+              <ArrowUp className="h-5 w-5" strokeWidth={2.4} aria-hidden="true" />
             </button>
           )}
         </div>
@@ -593,14 +646,29 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
         <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] leading-5 text-muted-foreground">
           <span className="inline-flex items-center gap-1">
             <Coins className="h-3 w-3" aria-hidden="true" />
-            {outOfFree
+            {quota.pass
               ? en
-                ? `Free quota used up · ${quota.price} points per message`
-                : `免费额度已用完 · 每条 ${quota.price} 积分`
-              : en
-                ? `${quota.freeLeft} free left today, then ${quota.price} points`
-                : `今天还剩 ${quota.freeLeft} 条免费，之后 ${quota.price} 积分/条`}
+                ? `Unlimited today · ${passLeft} messages left`
+                : `今日畅聊已开通 · 今天还可发 ${passLeft} 条`
+              : quota.freeLeft > 0
+                ? en
+                  ? `${quota.freeLeft} free left today · then ${quota.dayPoints} points for unlimited today`
+                  : `今天还剩 ${quota.freeLeft} 条免费 · 之后 ${quota.dayPoints} 积分全天不限次`
+                : en
+                  ? "Free messages used up for today"
+                  : "今天的免费条数用完了"}
           </span>
+          {outOfFree && (
+            <button
+              type="button"
+              onClick={() => void buyPass()}
+              disabled={buying}
+              className="btn btn-accent !h-7 gap-1 px-2.5 text-[11px] disabled:opacity-50"
+            >
+              {buying ? <Loader2 className="h-3 w-3 animate-spin" /> : <Coins className="h-3 w-3" />}
+              {en ? `Unlock today · ${quota.dayPoints} pts` : `开通今日畅聊 · ${quota.dayPoints} 积分`}
+            </button>
+          )}
           <span className="text-muted-foreground/70">
             {en ? "It cannot publish or edit anything for you." : "它不能替你发布或修改任何内容。"}
           </span>

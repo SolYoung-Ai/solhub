@@ -9,22 +9,17 @@ const locale: Locale = "en";
 
 <BaseLayout
   title="Chat · SolHub"
-  description="Ask about anything on SolHub: how listing works, what points pay for, how to word your product, where to post it. It reads the site manual and your own listings. 10 free messages a day."
+  description="Ask about anything on SolHub: how listing works, what points pay for, how to word your product, where to post it. It reads the site manual and your own listings. 10 free messages a day, then 100 points for unlimited chat the rest of the day."
   route="/chat/"
   locale={locale}
 >
   <div class="container-page py-8 sm:py-10">
-    <div class="mb-4">
+    <div class="mb-3">
       <AiTabs locale={locale} active="chat" />
     </div>
 
-    <header class="mb-5">
-      <h1 class="font-display text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">Chat</h1>
-      <p class="mt-1 max-w-2xl text-[13px] leading-6 text-muted-foreground">
-        An assistant that has read this site's manual and your own listings. Ask how things work, paste your copy for a
-        rewrite, or pick a product and ask what to fix first.
-      </p>
-    </header>
+    {/* 标题只留语义，不占版面：对话卡片自己的空态已经有引导文案 */}
+    <h1 class="sr-only">Chat</h1>
 
     <ChatBot client:load locale={locale} />
   </div>

@@ -16,26 +16,18 @@ const en = locale === "en";
   description={
     en
       ? "Ask about anything on SolHub: how listing works, what points pay for, how to word your product, where to post it. It reads the site manual and your own listings. 10 free messages a day."
-      : "站内助手：上架规则、积分怎么花、产品介绍怎么写、发到哪，直接问。它读过站内手册和你的产品，回答能具体到你的数据。每天前 10 条免费。"
+      : "站内助手：上架规则、积分怎么花、产品介绍怎么写、发到哪，直接问。它读过站内手册和你的产品，回答能具体到你的数据。每天前 10 条免费，之后 100 积分开通「今日畅聊」。"
   }
   route="/chat/"
   locale={locale}
 >
   <div class="container-page py-8 sm:py-10">
-    <div class="mb-4">
+    <div class="mb-3">
       <AiTabs locale={locale} active="chat" />
     </div>
 
-    <header class="mb-5">
-      <h1 class="font-display text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
-        {en ? "Chat" : "对话"}
-      </h1>
-      <p class="mt-1 max-w-2xl text-[13px] leading-6 text-muted-foreground">
-        {en
-          ? "An assistant that has read this site's manual and your own listings. Ask how things work, paste your copy for a rewrite, or pick a product and ask what to fix first."
-          : "一个读过站内手册、也看得到你自己产品的助手。问规则、贴文案让它改，或者选一个产品问「先改哪里」。"}
-      </p>
-    </header>
+    {/* 标题只留语义，不占版面：对话卡片自己的空态已经有引导文案 */}
+    <h1 class="sr-only">{en ? "Chat" : "对话"}</h1>
 
     <ChatBot client:load locale={locale} />
   </div>
