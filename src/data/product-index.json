@@ -2392,5 +2392,23 @@
     "developerName": "精选副业",
     "developerLogin": "",
     "isDemo": false
+  },
+  {
+    "slug": "dogesms-freesms",
+    "name": "DogeSMS 免费公开短信收件箱",
+    "icon": "/icons/dogesms.png",
+    "shortDescription": "免注册，按国家浏览免费公开短信收件箱。",
+    "websiteUrl": "https://www.dogesms.com/zh-CN/freesms",
+    "category": "web-utilities",
+    "tags": [
+      "短信",
+      "公开收件箱",
+      "免费工具"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-08",
+    "developerName": "DogeSMS",
+    "developerLogin": "",
+    "isDemo": false
   }
 ]

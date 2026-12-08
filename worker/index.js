@@ -4150,7 +4150,18 @@ async function handleApiInner(request, env, ctx) {
         }
       }
 
-      const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) + "-" + Date.now().toString(36);
+      /* 中文名清洗后会变成空串，旧逻辑直接拼时间戳，产出 "-mxeegd7i" 这种以横杠开头的
+         slug（即答侠就这样上线的）。空名时退到官网域名，再不行用 product，
+         保证 slug 一定以字母数字开头。 */
+      const slugBase = (s) =>
+        String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
+      const siteHost = (() => {
+        try {
+          const host = new URL(websiteUrl).hostname.replace(/^www\./, "");
+          return host.split(".").slice(0, -1).join("-");
+        } catch { return ""; }
+      })();
+      const slug = `${slugBase(name) || slugBase(siteHost) || "product"}-${Date.now().toString(36)}`;
       const who = await displayOf(env, identity);
 
       /* 上架配额：校验和扣费都放在去重之后，失败/重复的提交不收费。

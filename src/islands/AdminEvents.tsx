@@ -8,7 +8,7 @@ import { getAdminKey, setAdminKey, unlockAdmin } from "@/lib/admin";
 import { rangeText, stateLabel, type EventCard } from "@/lib/events";
 
 /** 活动审核队列（/guanli/events/）：沿用后台口令，待审核排在最前。 */
-export default function AdminEvents({ locale = "zh" }: { locale?: Locale }) {
+export default function AdminEvents(_props: { locale?: Locale }) {
   const [key, setKey] = useState("");
   const [unlocked, setUnlocked] = useState(false);
   const [checking, setChecking] = useState(true);

@@ -26,7 +26,6 @@ export default function Events({ locale = "zh" }: { locale?: Locale }) {
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [type, setType] = useState("all");
   const [state, setState] = useState("all");
   const [category, setCategory] = useState("all");
   const [q, setQ] = useState("");
@@ -41,7 +40,7 @@ export default function Events({ locale = "zh" }: { locale?: Locale }) {
     let alive = true;
     setLoading(true);
     setError("");
-    void listEvents({ type, state, category, q: debounced, limit: 50 }).then((res) => {
+    void listEvents({ state, category, q: debounced, limit: 50 }).then((res) => {
       if (!alive) return;
       if (!res.ok || !res.data) {
         setError(res.error || "加载失败");
@@ -55,7 +54,7 @@ export default function Events({ locale = "zh" }: { locale?: Locale }) {
     return () => {
       alive = false;
     };
-  }, [type, state, category, debounced]);
+  }, [state, category, debounced]);
 
   const states = useMemo(
     () => [
