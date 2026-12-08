@@ -14,16 +14,14 @@ import {
   Package,
   Plus,
   Rss,
-  Search,
   Share,
   ShieldCheck,
   UserPlus,
   UserRound,
   Users,
   WifiOff,
-  X,
 } from "lucide-react";
-import { SegmentedControl } from "glisse";
+import { Button, SearchField } from "glisse";
 import "glisse/styles.css";
 import { p, baseUrl } from "@/lib/paths";
 import { coverVars, normalizeCover } from "@/lib/covers";
@@ -669,48 +667,36 @@ export default function Creators({
             </a>
           </div>
 
-          {/* 筛选 + 搜索：筛选改成与世界同一套分段控件（白胶囊在灰槽里滑动），
-              计数跟着标签一起进胶囊，不再是一排描边胶囊 */}
-          <div className="flex flex-wrap items-center gap-3 border-b border-border px-4 py-3 sm:px-5">
-            <SegmentedControl
-              size="md"
-              aria-label={en ? "Filter developers" : "筛选开发者"}
-              items={chips.map((c) => ({
-                value: c.key,
-                label: (
+          {/* 筛选 + 搜索：结构与产品页（/launches/）对齐 ——
+              第一行是贴边的分类胶囊（选中品牌橙填充、未选玻璃底），第二行单独放搜索框，
+              分类不再套在灰槽分段控件里 */}
+          <div className="flex flex-col gap-3 border-b border-border px-4 py-3.5 sm:px-5">
+            <div className="chips-scroll -mx-4 flex flex-nowrap items-center gap-1.5 overflow-x-auto px-4 pb-0.5 [&>*]:shrink-0 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
+              {chips.map((c) => (
+                <Button
+                  key={c.key}
+                  size="sm"
+                  variant={filter === c.key ? "filled" : "glass"}
+                  tint={filter === c.key ? "var(--color-accent)" : undefined}
+                  onClick={() => setFilter(c.key)}
+                  aria-pressed={filter === c.key}
+                >
                   <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
                     {c.label}
                     <span className="tabular-nums opacity-55">{c.count}</span>
                   </span>
-                ),
-              }))}
-              value={filter}
-              onValueChange={(v) => setFilter(v as CreatorFilter)}
-            />
-
-            <div className="relative ml-auto w-full sm:w-[220px]">
-              <Search
-                className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"
-                aria-hidden="true"
-              />
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder={en ? "Search developers" : "搜索开发者"}
-                aria-label={en ? "Search developers" : "搜索开发者"}
-                className="h-8 w-full rounded-full border border-border bg-secondary/30 pl-8 pr-8 text-[12.5px] text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-accent"
-              />
-              {query && (
-                <button
-                  type="button"
-                  onClick={() => setQuery("")}
-                  aria-label={en ? "Clear" : "清空"}
-                  className="absolute right-2 top-1/2 inline-flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground"
-                >
-                  <X className="h-3 w-3" />
-                </button>
-              )}
+                </Button>
+              ))}
             </div>
+
+            <SearchField
+              size="md"
+              className="w-full sm:max-w-xs"
+              value={query}
+              onValueChange={setQuery}
+              placeholder={en ? "Search developers" : "搜索开发者"}
+              aria-label={en ? "Search developers" : "搜索开发者"}
+            />
           </div>
 
           {/* 列表 */}
