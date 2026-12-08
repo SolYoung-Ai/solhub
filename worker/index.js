@@ -1264,17 +1264,14 @@ async function sha1Hex(s) {
        不落库、不回写；
      - 只读：没有任何写接口，模型只能给建议和站内路径。
 
-   计费按「日卡」而不是按条：免费额度（默认每天 10 条）用完后，花
-   CHAT_DAY_POINTS（默认 100 积分）开通「今日畅聊」，当天不再按条计费。
-   为什么不全按条：聊到一半被扣分打断最伤体验，日卡让人敢连续追问；
-   代价是不限条数，所以再加一层单日条数硬顶 CHAT_PASS_MAX（防滥用）。
+   计费按「条」：免费额度（默认每天 10 条）用完后，每条 CHAT_MSG_POINTS
+   （默认 10 积分）。不设日卡——单条 10 分，聊多少花多少，用户自己控成本。
 */
-const CHAT_MAX_TURNS = 20;             // 送给模型的最大消息数（含历史）
-const CHAT_MSG_CHARS = 2400;           // 单条消息字符上限
-const CHAT_FREE_DEFAULT = 10;          // 每天免费条数
-const CHAT_DAY_POINTS_DEFAULT = 100;   // 免费额度用完后开通「今日畅聊」的积分
-const CHAT_PASS_MAX_DEFAULT = 300;     // 畅聊当天单用户条数上限（不按条计费，只防滥用）
-const CHAT_SITE_CAP_DEFAULT = 800;     // 全站每天条数上限（费用地板）
+const CHAT_MAX_TURNS = 20;          // 送给模型的最大消息数（含历史）
+const CHAT_MSG_CHARS = 2400;        // 单条消息字符上限
+const CHAT_FREE_DEFAULT = 10;       // 每天免费条数
+const CHAT_POINTS_DEFAULT = 10;     // 超出后每条积分
+const CHAT_SITE_CAP_DEFAULT = 800;  // 全站每天条数上限（费用地板）
 
 function chatLimits(env) {
   const num = (v, d) => {
@@ -1283,8 +1280,7 @@ function chatLimits(env) {
   };
   return {
     free: Math.max(1, num(env.CHAT_FREE_DAILY, CHAT_FREE_DEFAULT)),
-    dayPoints: num(env.CHAT_DAY_POINTS, CHAT_DAY_POINTS_DEFAULT),
-    passMax: Math.max(1, num(env.CHAT_PASS_MAX, CHAT_PASS_MAX_DEFAULT)),
+    price: num(env.CHAT_MSG_POINTS, CHAT_POINTS_DEFAULT),
     siteCap: Math.max(1, num(env.CHAT_SITE_DAILY_CAP, CHAT_SITE_CAP_DEFAULT)),
   };
 }
@@ -5290,20 +5286,16 @@ async function handleApiInner(request, env, ctx) {
        命中 7 天缓存不计数也不扣分；force=1 才重跑模型（重新生成文案走这条）。 */
     /* ---------- 对话：额度查询 ---------- */
     if (url.pathname === "/ai/chat/quota" && request.method === "GET") {
-      const { free, dayPoints, passMax } = chatLimits(env);
+      const { free, price } = chatLimits(env);
       if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
       const identity = await getIdentity(request, env);
       if (!identity) {
-        return json(request, {
-          ok: true, signedIn: false, freeLimit: free, freeLeft: 0,
-          dayPoints, pass: false, passUsed: 0, passMax,
-        });
+        return json(request, { ok: true, signedIn: false, freeLimit: free, freeLeft: 0, price });
       }
       const sid = identity.login;
       const day = aiDayKey();
-      const [usedFree, passRec, snap, community, index, mine] = await Promise.all([
+      const [usedFree, snap, community, index, mine] = await Promise.all([
         kvGetJSON(env, `chat:quota:${sid}:${day}`, null, true),
-        kvGetJSON(env, `chat:pass:${sid}:${day}`, null, true),
         walletSnapshot(env, sid),
         readCommunity(env),
         readProductIndex(env),
@@ -5316,58 +5308,13 @@ async function handleApiInner(request, env, ctx) {
         signedIn: true,
         freeLimit: free,
         freeLeft: Math.max(0, free - Number(usedFree || 0)),
-        dayPoints,
-        pass: !!passRec,
-        passUsed: Number(passRec && passRec.used) || 0,
-        passMax,
+        price,
         balance: snap.balance,
         /* 产品选择器要用的清单：只给名字，足够判断「拿哪一条去聊」 */
         products: claimed
           .filter((p) => p && p.slug)
           .slice(0, 30)
           .map((p) => ({ slug: p.slug, name: p.name, hidden: !!p.hidden })),
-      });
-    }
-
-    /* ---------- 对话：开通「今日畅聊」（当天不限条数） ----------
-       显式购买，不自动扣：100 积分不是小数，必须用户自己点。
-       键按天分开（chat:pass:<sid>:<day>），次日零点自然失效，不用清理。 */
-    if (url.pathname === "/ai/chat/pass" && request.method === "POST") {
-      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
-      const identity = await getIdentity(request, env);
-      if (!identity) return json(request, { error: "登录后才能开通", code: "login_required" }, 401);
-      const sid = identity.login;
-      const { dayPoints, passMax } = chatLimits(env);
-      const day = aiDayKey();
-      const passKey = `chat:pass:${sid}:${day}`;
-      const snap = await walletSnapshot(env, sid);
-      const existing = await kvGetJSON(env, passKey, null, true);
-      if (existing) {
-        return json(request, {
-          ok: true, pass: true, already: true, dayPoints, passMax,
-          passUsed: Number(existing.used) || 0,
-          balance: snap.balance,
-        });
-      }
-      if (dayPoints > 0 && snap.balance < dayPoints) {
-        return json(request, {
-          error: `开通需要 ${dayPoints} 积分，当前 ${snap.balance} 积分，还差 ${dayPoints - snap.balance} 分。`,
-          code: "insufficient_points",
-          dayPoints,
-          balance: snap.balance,
-        }, 402);
-      }
-      if (dayPoints > 0) {
-        await addPoints(env, sid, -dayPoints, {
-          type: "spend",
-          note: "对话今日畅聊".slice(0, 60),
-          ref: `chat-pass:${day}`,
-        });
-      }
-      await kvPutJSON(env, passKey, { at: Date.now(), pts: dayPoints, used: 0 });
-      return json(request, {
-        ok: true, pass: true, dayPoints, passMax, passUsed: 0,
-        balance: Math.max(0, snap.balance - dayPoints),
       });
     }
 
@@ -5385,18 +5332,15 @@ async function handleApiInner(request, env, ctx) {
       const locale = body.locale === "en" ? "en" : "zh";
       const focus = clampStr(body.focus, 64);
 
-      const { free, dayPoints, passMax, siteCap } = chatLimits(env);
+      const { free, price, siteCap } = chatLimits(env);
       const day = aiDayKey();
       const qKey = `chat:quota:${sid}:${day}`;
       const allKey = `chat:quota:all:${day}`;
-      const passKey = `chat:pass:${sid}:${day}`;
-      const [usedFree, usedAll, passRec] = await Promise.all([
+      const [usedFree, usedAll] = await Promise.all([
         kvGetJSON(env, qKey, null, true).then((v) => Number(v || 0)),
         kvGetJSON(env, allKey, null, true).then((v) => Number(v || 0)),
-        kvGetJSON(env, passKey, null, true),
       ]);
       const freeLeft = Math.max(0, free - usedFree);
-      const passUsed = Number(passRec && passRec.used) || 0;
 
       /* 全站闸门是费用的硬防线：免费额度再多也不能让模型费用无限涨 */
       if (usedAll >= siteCap) {
@@ -5404,55 +5348,48 @@ async function handleApiInner(request, env, ctx) {
           error: "今天全站对话额度用完了，明天再来。",
           code: "site_limit",
           freeLeft,
-          dayPoints,
-          pass: !!passRec,
-          passUsed,
-          passMax,
+          price,
         }, 429);
       }
 
-      /* 三种计费状态：已开通今日畅聊 → 走日卡；还有免费次数 → 免费；都没有 → 让用户买日卡。
-         日卡不按条扣分，但要记条数：一是防滥用，二是界面上要显示今天还剩多少。
-         先记账再跑流式（流式一开始就补不了），模型一个字都没吐出来就原路退回。 */
-      let mode = "free";
-      if (passRec) {
-        if (passUsed >= passMax) {
-          return json(request, {
-            error: `今日畅聊已发满 ${passMax} 条，明天零点恢复。`,
-            code: "pass_limit",
-            freeLeft,
-            dayPoints,
-            pass: true,
-            passUsed,
-            passMax,
-          }, 429);
+      /* 免费次数用完之后先扣分再跑；余额不够的人不该先花掉模型的钱。
+         模型报错或一个字都没吐出来时退回（写 KV 用 put 覆盖，幂等）。 */
+      let charged = 0;
+      let balance = null;
+      if (freeLeft <= 0) {
+        if (price > 0) {
+          const snap = await walletSnapshot(env, sid);
+          balance = snap.balance;
+          if (balance < price) {
+            return json(request, {
+              error: `今天的 ${free} 条免费对话用完了，继续聊每条 ${price} 积分（当前 ${balance} 积分）。`,
+              code: "insufficient_points",
+              freeLeft: 0,
+              price,
+              balance,
+            }, 402);
+          }
+          await addPoints(env, sid, -price, {
+            type: "spend",
+            note: "对话咨询".slice(0, 60),
+            ref: `chat:${day}`,
+          });
+          charged = price;
+          balance -= price;
         }
-        mode = "pass";
-      } else if (freeLeft <= 0) {
-        const snap = await walletSnapshot(env, sid);
-        return json(request, {
-          error: `今天的 ${free} 条免费对话用完了。${dayPoints} 积分可以开通「今日畅聊」，当天不再按条计费。`,
-          code: "need_pass",
-          freeLeft: 0,
-          dayPoints,
-          pass: false,
-          passUsed: 0,
-          passMax,
-          balance: snap.balance,
-        }, 402);
-      }
-
-      if (mode === "pass") {
-        await kvPutJSON(env, passKey, { ...passRec, used: passUsed + 1 });
       } else {
+        /* 先记账：流式接口一旦开始就没法在客户端中断时补扣，只能先扣后还 */
         await kvPutJSON(env, qKey, usedFree + 1);
       }
 
       const rollback = async () => {
-        if (mode === "pass") {
-          await kvPutJSON(env, passKey, { ...passRec, used: passUsed }).catch(() => {});
-        } else {
-          await kvPutJSON(env, qKey, usedFree).catch(() => {});
+        if (freeLeft > 0) await kvPutJSON(env, qKey, usedFree).catch(() => {});
+        if (charged > 0) {
+          await addPoints(env, sid, charged, {
+            type: "refund",
+            note: "对话失败退回".slice(0, 60),
+            ref: `chat-refund:${day}`,
+          }).catch(() => {});
         }
       };
 
@@ -5471,18 +5408,10 @@ async function handleApiInner(request, env, ctx) {
       const ai = await deepseekChatStream(env, payload, 1600);
       if (ai.error) {
         await rollback();
-        return json(request, { error: ai.error, freeLeft, dayPoints, pass: mode === "pass", passUsed, passMax }, 502);
+        return json(request, { error: ai.error, freeLeft, price, balance }, 502);
       }
 
-      const nextFreeLeft = mode === "free" ? Math.max(0, freeLeft - 1) : freeLeft;
-      const nextPassUsed = mode === "pass" ? passUsed + 1 : passUsed;
-      const meta = {
-        freeLeft: nextFreeLeft,
-        dayPoints,
-        pass: mode === "pass",
-        passUsed: nextPassUsed,
-        passMax,
-      };
+      const nextFreeLeft = freeLeft > 0 ? freeLeft - 1 : 0;
       const enc = new TextEncoder();
       const dec = new TextDecoder();
       let leftover = "";
@@ -5515,16 +5444,16 @@ async function handleApiInner(request, env, ctx) {
                 }
               }
             }
-            send({ done: true, ...meta });
+            send({ done: true, freeLeft: nextFreeLeft, price, charged, balance });
           } catch (err) {
             /* 中途断开：已经吐出来的字留着，别再假装成功 */
             if (!gotContent) {
               await rollback();
               send({ error: "AI 请求失败，稍后重试" });
-              send({ done: true, ...meta, freeLeft, passUsed, pass: mode === "pass" });
+              send({ done: true, freeLeft, price, charged: 0, balance });
             } else {
               send({ error: "回答被打断了，可以再说一次" });
-              send({ done: true, ...meta });
+              send({ done: true, freeLeft: nextFreeLeft, price, charged, balance });
             }
           } finally {
             try { controller.close(); } catch {}
