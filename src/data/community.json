@@ -3145,5 +3145,31 @@
     "verifiedAt": "2026-12-07",
     "isDemo": false,
     "submittedBy": "solhub_editor"
+  },
+  {
+    "id": "dogesms-freesms",
+    "slug": "dogesms-freesms",
+    "name": "DogeSMS 免费公开短信收件箱",
+    "icon": "/icons/dogesms.png",
+    "shortDescription": "免注册，按国家浏览免费公开短信收件箱。",
+    "description": "DogeSMS 免费公开短信收件箱让用户按国家查看可用号码和近期收件情况，打开网页即可浏览，无需注册。公开收件箱内的短信和验证码人人可见，重要账户请使用自己控制的号码；实际送达情况因发送方和号码而异。由 DogeSMS 团队开发，SolHub 编辑部收录。",
+    "shortDescriptionEn": "Browse free public SMS inboxes by country — no signup required.",
+    "descriptionEn": "DogeSMS Free Public SMS Inbox lets you browse available numbers and recent messages by country, right in the browser with no sign-up. Public inboxes — including verification codes — are visible to everyone, so use a number you control for important accounts. Delivery varies by sender and number. Built by DogeSMS and curated by SolHub editors.",
+    "websiteUrl": "https://www.dogesms.com/zh-CN/freesms",
+    "category": "web-utilities",
+    "tags": [
+      "短信",
+      "公开收件箱",
+      "免费工具"
+    ],
+    "developerName": "DogeSMS",
+    "developerLogin": "",
+    "publishedAt": "2026-12-08",
+    "launchBatch": "Community",
+    "verificationStatus": "verified",
+    "verificationMethod": "编辑部人工核验：官网 /zh-CN/freesms 可读取完整功能说明，14 个公共号码、按国家浏览、收件箱预览与邮件描述一致；页面明确提示「短信公开、敏感事务请勿使用」；图标取自官网 android-chrome-192x192.png。开发者无 SolHub 账号，故不挂开发者主页链接。本条由 SolHub 编辑部收录，非作者本人提交；投稿中的 Telegram 频道链接未收录。",
+    "verifiedAt": "2026-12-08",
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   }
 ]

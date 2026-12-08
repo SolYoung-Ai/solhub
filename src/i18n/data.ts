@@ -103,6 +103,7 @@ export const productShortEn: Record<string, string> = {
   lunasol: "AI packaging design studio — from a rough idea to print-ready files in one place.",
   "noises-sampler": "Turn any two-second sound into a playable, shareable keyboard.",
   "sidehustle-check": "A five-question check to find a side-hustle direction worth testing.",
+  "dogesms-freesms": "Browse free public SMS inboxes by country — no signup required.",
 };
 
 export const productDescEn: Record<string, string> = {
@@ -120,6 +121,8 @@ export const productDescEn: Record<string, string> = {
     "NOISES Sampler is a browser-based sampler: record up to two seconds of a voice, a guitar string or a spoon hitting a glass, then play it across one octave with on-screen keys or your computer keyboard. A built-in glass chime lets you try it before opening a microphone. Share a link so a friend can play the same sound, or perform together in the NOISES live room. Built by NOISES and curated by SolHub editors.",
   "sidehustle-check":
     "A free Chinese-language web tool that maps your time, budget, skills, customer access and goals to three side-hustle directions worth researching, with a concrete first validation step for each. No sign-up, no income projections. Optional third-party membership referrals do not affect the result. Curated by SolHub editors; the submitter asked that their contact email not be published.",
+  "dogesms-freesms":
+    "DogeSMS Free Public SMS Inbox lets you browse available numbers and recent messages by country, right in the browser with no sign-up. Public inboxes — including verification codes — are visible to everyone, so use a number you control for important accounts. Delivery varies by sender and number. Built by DogeSMS and curated by SolHub editors.",
 };
 
 /* ---------------- 本地化取数函数 ---------------- */
