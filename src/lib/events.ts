@@ -262,6 +262,84 @@ export function editEvent(id: string, payload: Partial<EventPayload>) {
   });
 }
 
+/* ---------------- 活动 AI 起草 ----------------
+ * 后端 POST /ai/event-brief：几句口语 → 标题 / 一句话简介 / 活动介绍 / 分类 / 标签 / 适合人群。
+ * 与 /ai/site-brief 共用每日免费次数（默认 3 次）与积分价格（默认 50），
+ * 同一段说明 24 小时内重复点不计数；结果只填表单，提交与否由用户决定。 */
+
+export interface EventAiDraft {
+  title: string;
+  summary: string;
+  description: string;
+  /** 分类 key，闭集见 EVENT_CATEGORIES */
+  category: string;
+  tags: string[];
+  audience: string;
+}
+
+export type EventAiResult =
+  | {
+      ok: true;
+      data: EventAiDraft;
+      cached: boolean;
+      freeLeft: number;
+      price: number;
+      charged: number;
+      balance: number | null;
+    }
+  | { ok: false; error: string; code?: string; freeLeft?: number; price?: number; balance?: number };
+
+export async function aiDraftEvent(
+  brief: string,
+  locale: "zh" | "en" = "zh",
+): Promise<EventAiResult> {
+  try {
+    const res = await request(
+      `${base()}/ai/event-brief`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ brief, locale }),
+      },
+      /* 模型写 400 字介绍，给足 60 秒 */
+      { retries: 0, timeoutMs: 60000 },
+    );
+    const data = (await res.json().catch(() => ({}))) as {
+      ok?: boolean;
+      data?: EventAiDraft;
+      cached?: boolean;
+      freeLeft?: number;
+      price?: number;
+      charged?: number;
+      balance?: number | null;
+      remaining?: number | null;
+      error?: string;
+      code?: string;
+    };
+    if (!res.ok || !data.ok || !data.data) {
+      return {
+        ok: false,
+        error: data.error || (locale === "en" ? "Generation failed" : "生成失败"),
+        code: data.code,
+        freeLeft: data.freeLeft,
+        price: data.price,
+        balance: data.balance ?? undefined,
+      };
+    }
+    return {
+      ok: true,
+      data: data.data,
+      cached: !!data.cached,
+      freeLeft: data.freeLeft ?? data.remaining ?? 0,
+      price: data.price ?? 50,
+      charged: data.charged ?? 0,
+      balance: data.balance ?? null,
+    };
+  } catch {
+    return { ok: false, error: locale === "en" ? "Network error, try again" : "网络错误，稍后重试" };
+  }
+}
+
 export function eventAction(id: string, action: "submit" | "offline" | "restore") {
   return call<{ message: string }>(`/events/${encodeURIComponent(id)}/${action}`, {
     method: "POST",

@@ -1,15 +1,17 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { ArrowLeft, GripVertical, Loader2, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, GripVertical, Loader2, Plus, Sparkles, Trash2 } from "lucide-react";
 import { p } from "@/lib/paths";
 import type { Locale } from "@/i18n";
 import { fetchMe, type AuthUser } from "@/lib/auth";
 import { fetchWallet } from "@/lib/wallet";
 import {
+  aiDraftEvent,
   createEvent,
   editEvent,
   EVENT_CATEGORIES,
   EVENT_PLANS,
   getEvent,
+  type EventAiDraft,
   type EventField,
   type EventPayload,
 } from "@/lib/events";
@@ -64,6 +66,14 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
   const [customText, setCustomText] = useState("");
   const [requireProduct, setRequireProduct] = useState(false);
   const [fields, setFields] = useState<EventField[]>(DEFAULT_FIELDS);
+
+  /* AI 起草：用户几句口语 → 填进空字段，已有内容不覆盖（除非他点「覆盖」） */
+  const [brief, setBrief] = useState("");
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiErr, setAiErr] = useState("");
+  const [aiDraft, setAiDraft] = useState<EventAiDraft | null>(null);
+  const [aiMeta, setAiMeta] = useState("");
+  const [aiSkipped, setAiSkipped] = useState<string[]>([]);
 
   useEffect(() => {
     const qs = new URLSearchParams(window.location.search);
@@ -155,6 +165,73 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
     window.location.href = p(`/events/detail/?slug=${encodeURIComponent(slug || eventId)}`, locale);
   }
 
+  /** 把 AI 草稿写进表单：默认只填空字段，overwrite=true 才整段覆盖用户已写的内容 */
+  function applyDraft(d: EventAiDraft, overwrite: boolean) {
+    const skipped: string[] = [];
+    const put = (label: string, current: string, value: string, set: (v: string) => void) => {
+      if (!value) return;
+      if (overwrite || !current.trim()) set(value);
+      else if (current.trim() !== value.trim()) skipped.push(label);
+    };
+    put(en ? "title" : "标题", title, d.title, setTitle);
+    put(en ? "summary" : "一句话简介", summary, d.summary, setSummary);
+    put(en ? "details" : "活动介绍", description, d.description, setDescription);
+    put(en ? "audience" : "适合人群", audience, d.audience, setAudience);
+
+    /* 分类还停在默认「其他」时跟着 AI 走，用户自己选过的就不动 */
+    if (d.category && d.category !== category) {
+      if (overwrite || category === "other") setCategory(d.category);
+      else skipped.push(en ? "category" : "分类");
+    }
+
+    /* 标签是自由文本：用户已有时不覆盖，只补到 6 个为止 */
+    if (d.tags.length) {
+      const cur = tags.trim();
+      if (overwrite || !cur) setTags(d.tags.join(", "));
+      else {
+        const have = cur.split(/[,，\s]+/).filter(Boolean);
+        const extra = d.tags.filter((t) => !have.includes(t)).slice(0, Math.max(0, 6 - have.length));
+        if (extra.length) setTags([...have, ...extra].join(", "));
+        else skipped.push(en ? "tags" : "标签");
+      }
+    }
+    setAiSkipped(skipped);
+  }
+
+  async function draftWithAi(overwrite = false) {
+    setAiErr("");
+    if (brief.replace(/\s/g, "").length < 8) {
+      setAiErr(
+        en
+          ? "Add a bit more: what this event is, who it is for, and what you want out of it."
+          : "再多写两句：这场活动是什么、给谁办、想达到什么目的。",
+      );
+      return;
+    }
+    setAiBusy(true);
+    const res = await aiDraftEvent(brief.trim(), en ? "en" : "zh");
+    setAiBusy(false);
+    if (!res.ok) {
+      setAiErr(res.error);
+      return;
+    }
+    setAiDraft(res.data);
+    applyDraft(res.data, overwrite);
+    setAiMeta(
+      res.charged > 0
+        ? en
+          ? `Used ${res.charged} points.`
+          : `已扣 ${res.charged} 积分。`
+        : res.cached
+          ? en
+            ? "Cached result — not counted."
+            : "命中缓存，未计数。"
+          : en
+            ? `${res.freeLeft} free runs left today.`
+            : `今天还剩 ${res.freeLeft} 次免费。`,
+    );
+  }
+
   if (checking) {
     return (
       <div className="flex items-center justify-center gap-2 py-24 text-[13px] text-muted-foreground">
@@ -223,6 +300,80 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
             : "活动已发布：时长、名额和报名方式已锁定，其余内容可以继续修改。"}
         </p>
       )}
+
+      {/* AI 起草：整页最上面，先帮他起个稿，下面的表单再去改 */}
+      <div className="mt-6 rounded-[16px] border border-accent/25 bg-accent/[0.055] p-5 sm:p-6">
+        <div className="flex items-start gap-2.5">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] bg-accent/15 text-accent">
+            <Sparkles className="h-4 w-4" />
+          </span>
+          <div className="min-w-0">
+            <p className="text-[13px] font-semibold text-foreground">{en ? "Draft it with AI" : "AI 帮你写"}</p>
+            <p className="mt-0.5 text-[11.5px] leading-5 text-muted-foreground">
+              {en
+                ? "Describe the event in a couple of sentences — what it is, who it is for, what you want out of it. AI writes the title, summary and details into the fields below; you edit from there."
+                : "用几句口语说清这场活动：是什么、给谁办、想达到什么目的。AI 会写出标题、简介和活动介绍填进下面的表单，你再改。"}
+            </p>
+          </div>
+        </div>
+
+        <textarea
+          value={brief}
+          onChange={(e) => setBrief(e.target.value)}
+          rows={3}
+          maxLength={600}
+          className="mt-3 w-full resize-y rounded-[8px] border border-border bg-background px-2.5 py-2 text-[13px] leading-6 text-foreground outline-none placeholder:text-muted-foreground focus:border-accent/60"
+          placeholder={
+            en
+              ? "e.g. A small online session for indie devs about shipping solo — how to scope, build and launch without a team."
+              : "例如：想办一场线上分享，面向独立开发者，聊怎么一个人把产品做上线，希望来的人能带走一份能照着做的清单。"
+          }
+        />
+
+        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+          <span className="text-[11px] leading-5 text-muted-foreground">
+            {en
+              ? "Shares the daily free quota with AI analysis; 50 points per run after that."
+              : "与「AI 分析」共用每日免费次数，超出后 50 积分/次。"}
+          </span>
+          <button
+            type="button"
+            onClick={() => draftWithAi(false)}
+            disabled={aiBusy}
+            className="inline-flex h-8 items-center gap-1.5 rounded-[8px] bg-accent px-3 text-[12px] font-semibold text-accent-foreground disabled:opacity-60"
+          >
+            {aiBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+            {aiBusy ? (en ? "Writing…" : "生成中…") : aiDraft ? (en ? "Regenerate" : "重新生成") : en ? "Generate draft" : "生成草稿"}
+          </button>
+        </div>
+
+        {aiErr && <p className="mt-2 rounded-[8px] bg-destructive/10 px-2.5 py-1.5 text-[11.5px] leading-5 text-destructive">{aiErr}</p>}
+
+        {!aiErr && (aiMeta || aiSkipped.length > 0) && (
+          <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11.5px] leading-5 text-muted-foreground">
+            <span>
+              {aiSkipped.length > 0
+                ? en
+                  ? `Filled the empty fields. ${aiSkipped.join(", ")} already had text and was left alone.`
+                  : `已填入空字段；${aiSkipped.join("、")}原本就有内容，没有覆盖。`
+                : en
+                  ? "Filled in below — edit anything you like."
+                  : "已填进下面的表单，哪里不对直接改。"}
+            </span>
+            {aiMeta && <span className="opacity-70">{aiMeta}</span>}
+            {aiSkipped.length > 0 && aiDraft && (
+              <button
+                type="button"
+                onClick={() => draftWithAi(true)}
+                disabled={aiBusy}
+                className="rounded-[6px] border border-border bg-card px-2 py-0.5 text-[11px] text-foreground/80 hover:border-foreground/25 disabled:opacity-50"
+              >
+                {en ? "Overwrite anyway" : "覆盖已有内容"}
+              </button>
+            )}
+          </p>
+        )}
+      </div>
 
       <div className="mt-6 space-y-5 rounded-[16px] border border-border bg-card p-5 sm:p-6">
         <Field label={en ? "Title" : "活动标题"} required>

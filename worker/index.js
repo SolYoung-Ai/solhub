@@ -1077,6 +1077,110 @@ function normalizePlans(raw, wanted) {
   return wanted.map((k) => byKey.get(k)).filter(Boolean);
 }
 
+/* ---------------- 活动 AI 起草（/ai/event-brief） ----------------
+   用户在「发起活动」页用几句口语说清要办什么，模型整理成表单字段：
+   标题 / 一句话简介 / 活动介绍 / 分类 / 标签 / 适合人群。
+
+   与 /ai/site-brief 的两点不同：
+   1. 没有抓取，事实来源只有用户自己那段话 —— 所以提示词明确禁止补时间、地点、
+      嘉宾、奖品、名额这些他压根没提的东西，写不出来就写通用表述；
+   2. 结果只填进表单，提交与否由用户决定，不落「我的分析」（那是产品分析的位置）。 */
+
+/** 活动分类闭集，必须与 src/lib/events.ts 的 EVENT_CATEGORIES 一致 */
+const EVENT_AI_CATEGORIES = {
+  recruit: "招募",
+  meetup: "线下聚会",
+  workshop: "工作坊",
+  contest: "比赛",
+  other: "其他",
+};
+const EVENT_AI_CATEGORIES_EN = {
+  recruit: "Recruiting",
+  meetup: "Meetup",
+  workshop: "Workshop",
+  contest: "Contest",
+  other: "Other",
+};
+
+function eventAiPrompt(brief, lang) {
+  const catsZh = Object.entries(EVENT_AI_CATEGORIES)
+    .map(([slug, name]) => `${slug}（${name}）`)
+    .join("、");
+  const catsEn = Object.entries(EVENT_AI_CATEGORIES)
+    .map(([slug, name]) => `${slug} (${EVENT_AI_CATEGORIES_EN[slug] || name})`)
+    .join(", ");
+
+  /* 语言必须整段切：之前只在中文提示词末尾加一句「用英文写」，
+     DeepSeek 照样输出中文（字段说明全是中文时它会跟着走）。 */
+  if (lang === "en") {
+    const schema = `{
+  "title": "Event title, 6-16 words, says what the event is",
+  "summary": "One-line summary, <=120 characters, shown on event cards",
+  "description": "Event details, 250-450 words, split into 3-5 paragraphs with blank lines: what it is / who it is for / how it runs / what attendees take away / signup notes. Use lines starting with \"- \" for lists",
+  "category": "one of: ${catsEn}",
+  "tags": ["3-6 short tags, each <=2 words, no #"],
+  "audience": "Who should join, <=12 words"
+}`;
+    return [
+      {
+        role: "system",
+        content:
+          "You are an event copy editor. Turn the organiser's rough notes into a publishable event listing, written entirely in English. " +
+          "Never invent facts: no dates, venues, speakers, prizes, seat counts, prices or sponsors that they did not mention. " +
+          "Where something is genuinely unknown, write \"TBC\" or leave it out. " +
+          "Plain, concrete language. No hype words. " +
+          "Output one JSON object only, no markdown fences, no commentary, and no Chinese characters anywhere.",
+      },
+      {
+        role: "user",
+        content: `Organiser's notes: ${brief}\n\nOutput this JSON (all fields, nothing extra):\n${schema}`,
+      },
+    ];
+  }
+
+  const schema = `{
+  "title": "活动标题，10-24字，说清是什么活动，不要感叹号堆砌",
+  "summary": "一句话简介，≤40字，出现在活动列表卡片上",
+  "description": "活动介绍，250-450字，用换行分成 3-5 段：这是什么活动 / 适合谁来 / 大概怎么进行 / 参加能得到什么 / 报名注意。需要列举的地方每条以「· 」开头",
+  "category": "从这些 slug 里选一个最贴的：${catsZh}",
+  "tags": ["3-6个短标签，每个≤6字，不要带 #"],
+  "audience": "适合人群，≤20字"
+}`;
+  return [
+    {
+      role: "system",
+      content:
+        "你是活动文案编辑，把发起人几句口语化的说明整理成一份能直接发布的活动文案。" +
+        "只使用他给出的信息，绝对不要编造具体时间、地点、嘉宾、奖品、名额、价格、主办方 —— 他没提的就不要写，" +
+        "需要占位时用「待定」或直接略过。语气平实、具体，不要「赋能」「一站式」「重磅」这类词。" +
+        "全部字段用简体中文写。输出必须是单个 JSON 对象，不要 markdown 代码块，不要任何解释。",
+    },
+    {
+      role: "user",
+      content: `发起人的说明：${brief}\n\n请输出这个 JSON（字段齐全，不要多也不要少）：\n${schema}`,
+    },
+  ];
+}
+
+function normalizeEventBrief(raw) {
+  const o = raw && typeof raw === "object" ? raw : {};
+  const cat = String(o.category || "").trim();
+  return {
+    /* 上限对齐表单的 maxLength（标题 80 / 简介 120 / 人群 120），
+       之前标题掐在 60，英文标题会被截成半个单词 */
+    title: clampStr(o.title, 80),
+    summary: clampStr(o.summary, 120),
+    /* 介绍保留换行：分段和「· 」列表靠排版 */
+    description: clampText(o.description, 4000),
+    category: EVENT_AI_CATEGORIES[cat] ? cat : "other",
+    tags: (Array.isArray(o.tags) ? o.tags : [])
+      .map((t) => clampStr(t, 12).replace(/^#/, ""))
+      .filter(Boolean)
+      .slice(0, 6),
+    audience: clampStr(o.audience, 60),
+  };
+}
+
 /* ---------------- 我的分析（保存的分析记录） ----------------
    一条记录拆两处存：索引 key 只放列表要显示的字段（≤20 条），
    正文 key 单独放完整结果。这样列表接口永远很小，详情按需取。 */
@@ -4869,6 +4973,118 @@ async function handleApiInner(request, env, ctx) {
       if (gate.error) return gate.error;
       const list = (await kvGetJSON(env, REDEEM_INDEX, [])) || [];
       return json(request, { ok: true, total: list.length, codes: list });
+    }
+
+    /* ---------- 活动 AI 起草：几句口语 → 表单字段 ----------
+       计费口径与 /ai/site-brief 完全一致（共用同一个每日免费计数与积分价格），
+       同一段说明 24 小时内命中缓存不计数也不扣分。 */
+    if (url.pathname === "/ai/event-brief" && request.method === "POST") {
+      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
+      const identity = await getIdentity(request, env);
+      if (!identity) return json(request, { error: "请先登录后再用 AI 起草" }, 401);
+      const sid = identity.login;
+
+      let body = {};
+      try { body = await request.json(); } catch { return json(request, { error: "invalid json" }, 400); }
+      const brief = clampText(body.brief, 600);
+      const lang = body.locale === "en" ? "en" : "zh";
+      if (brief.replace(/\s/g, "").length < 8) {
+        return json(request, { error: "再写两句吧：这场活动是什么、给谁办、想达到什么目的。" }, 400);
+      }
+
+      const freeLimit = Math.max(1, Number(env.AI_FREE_DAILY) || Number(env.AI_DAILY_LIMIT) || 3);
+      const price = Math.max(0, Number(env.AI_RUN_POINTS) || 50);
+      const day = aiDayKey();
+      const qKey = `ai:quota:${sid}:${day}`;
+      const usedFree = Number((await kvGetJSON(env, qKey, null, true)) || 0);
+      const freeLeft = Math.max(0, freeLimit - usedFree);
+
+      /* 同一段话重复点不再花钱：用户改一个词再生成，才会真的重跑 */
+      const cacheKey = `ai:evt:${await sha1Hex(`${brief}|${lang}`)}`;
+      const hit = await kvGetJSON(env, cacheKey, null, true);
+      if (hit && hit.data) {
+        return json(request, {
+          ok: true,
+          data: hit.data,
+          cached: true,
+          freeLeft,
+          price,
+          charged: 0,
+          balance: null,
+          remaining: freeLeft,
+        });
+      }
+
+      const siteCap = Math.max(1, Number(env.AI_SITE_DAILY_CAP) || 200);
+      const allKey = `ai:quota:all:${day}`;
+      const usedAll = Number((await kvGetJSON(env, allKey, null, true)) || 0);
+      if (usedAll >= siteCap) {
+        return json(request, { error: "今天站点整体 AI 额度已用完，明天再来。", freeLeft, price, remaining: freeLeft, limited: "site" }, 429);
+      }
+
+      let charged = 0;
+      let balance = null;
+      if (freeLeft <= 0 && price > 0) {
+        const snap = await walletSnapshot(env, sid);
+        balance = snap.balance;
+        if (balance < price) {
+          return json(request, {
+            error: `今天的 ${freeLimit} 次免费额度用完了，继续用需要 ${price} 积分（当前 ${balance} 积分）。`,
+            code: "insufficient_points",
+            freeLeft: 0,
+            price,
+            balance,
+            remaining: 0,
+          }, 402);
+        }
+        await addPoints(env, sid, -price, {
+          type: "spend",
+          note: "AI 起草活动".slice(0, 60),
+          ref: `ai-evt:${cacheKey.slice(-12)}`,
+        });
+        charged = price;
+        balance -= price;
+      }
+
+      const ai = await deepseekChat(env, eventAiPrompt(brief, lang), 1400);
+      if (ai.error) {
+        if (charged > 0) {
+          await addPoints(env, sid, charged, {
+            type: "refund",
+            note: "AI 起草失败退回".slice(0, 60),
+            ref: `ai-evt-refund:${cacheKey.slice(-12)}`,
+          });
+        }
+        return json(request, { error: ai.error }, 502);
+      }
+
+      const data = normalizeEventBrief(ai.data);
+      if (!data.title && !data.description) {
+        if (charged > 0) {
+          await addPoints(env, sid, charged, {
+            type: "refund",
+            note: "AI 起草失败退回".slice(0, 60),
+            ref: `ai-evt-refund:${cacheKey.slice(-12)}`,
+          });
+        }
+        return json(request, { error: "AI 这次没写出东西，把活动说明再讲具体一点试试。" }, 502);
+      }
+
+      await kvPutJSON(env, cacheKey, { data, at: new Date().toISOString() }, { expirationTtl: 86400 });
+      const nextFree = freeLeft > 0 ? usedFree + 1 : usedFree;
+      if (freeLeft > 0) await kvPutJSON(env, qKey, nextFree, { expirationTtl: 172800 });
+      await kvPutJSON(env, allKey, usedAll + 1, { expirationTtl: 172800 });
+
+      return json(request, {
+        ok: true,
+        data,
+        cached: false,
+        freeLeft: Math.max(0, freeLimit - nextFree),
+        price,
+        charged,
+        balance,
+        remaining: Math.max(0, freeLimit - nextFree),
+      });
     }
 
     /* ---------- AI 分析：填网址 → 介绍 / 分类 / 平台营销方案 ----------

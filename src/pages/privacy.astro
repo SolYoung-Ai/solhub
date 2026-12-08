@@ -86,6 +86,11 @@ const copy = en
             pub: false,
           },
           {
+            k: "AI event draft",
+            v: "The plain-language description you type on the event form, and the generated title, one-line summary, details, category, tags and audience. The result is cached for 24 hours against that description so re-clicking costs nothing, and it is only filled into your form — nothing is published until you submit the event.",
+            pub: false,
+          },
+          {
             k: "Events you host",
             v: "Title, description, cover URL, contact email, the registration form fields you define, the duration tier you bought (7 / 15 / 30 / 60 days) and the points paid. Everything except the points is public once the event is approved.",
             pub: true,
@@ -242,7 +247,7 @@ const copy = en
             : "No advertising, no user profiling, no selling or sharing data with marketing third parties.",
           "No third-party analytics or tracking scripts — no Google Analytics, no pixel, no attribution SDK.",
           "Event registrations are never reused for recommendations, ads or any secondary distribution — they belong to that one host.",
-          "Online tools (QR, JSON-LD, robots.txt, UTM, Markdown and the rest) compute entirely in your browser; your input is never uploaded. AI analysis is the one feature that sends anything to a server — only the public text of the URL you give us and the platforms you pick, never your account data.",
+          "Online tools (QR, JSON-LD, robots.txt, UTM, Markdown and the rest) compute entirely in your browser; your input is never uploaded. AI analysis is the one feature that sends anything to a server — only the public text of the URL you give us and the platforms you pick, never your account data. The same applies to \"Draft it with AI\" on the event form: only the description you type there is sent to the model.",
           "This site never handles payments: point top-ups are collected by Alipay directly (via the OPCPay integration), so the money goes straight to the site owner's Alipay account. We don't receive or store card numbers, payment accounts or billing addresses — only the order id, amount and how many points to credit. If an order is refunded on Alipay's side, the matching points are deducted.",
         ],
       },
@@ -331,6 +336,11 @@ const copy = en
           {
             k: "AI 分析",
             v: "你要求分析的网址、该页面的公开文字（标题、描述、正文）、你选的投放平台与那句补充说明，以及模型生成的结果（介绍、分类、标签、平台打法与文案）。结果按「网址 + 平台」缓存 7 天，重复查看不再调用模型；每次成功分析都会在你的账号下保存一条记录（同一网址覆盖，最多 20 条），记录含网址、平台和完整结果，可以随时在「我的分析」里删除。另外会记每日免费次数与积分扣费明细。",
+            pub: false,
+          },
+          {
+            k: "AI 活动起草",
+            v: "你在活动表单里写的那段口语说明，以及模型生成的标题、一句话简介、活动介绍、分类、标签、适合人群。结果按这段说明缓存 24 小时，重复点击不再调用模型；它只填进你的表单，活动在你提交并通过审核后才公开。",
             pub: false,
           },
           {
@@ -495,7 +505,7 @@ const copy = en
             : "不投放广告、不做用户画像、不出售或共享数据给第三方营销。",
           "不加载第三方统计与跟踪脚本——没有 Google Analytics、没有埋点、没有归因 SDK。",
           "活动报名信息不会被用于推荐、广告或任何二次分发——它只属于那一场活动的主办方。",
-          "其余在线工具（二维码、JSON-LD、robots.txt、UTM、Markdown 等）全部在浏览器本地计算，输入不会上传；唯一会把内容发到服务端的是「AI 分析」，而且只发送你所填网址的公开网页文字和你选的平台，不附带账号资料。",
+          "其余在线工具（二维码、JSON-LD、robots.txt、UTM、Markdown 等）全部在浏览器本地计算，输入不会上传；唯一会把内容发到服务端的是「AI 分析」和发起活动时的「AI 帮你写」——前者只发送你所填网址的公开网页文字和你选的平台，后者只发送你在输入框里写的活动说明，都不附带账号资料。",
           "AI 生成的内容不会自动上架：它只填你留空的字段，发布与否由你确认。",
           "站点本身不处理支付：积分充值由支付宝直接收款（通过一人付接入），钱直接进入站长的支付宝账户。我们不接收也不存储银行卡号、支付账号或账单地址，只记录订单号、金额与应入账的积分；支付宝侧发生退款时，会扣回对应积分。",
         ],
