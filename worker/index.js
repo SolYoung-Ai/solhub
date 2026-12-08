@@ -52,6 +52,8 @@
 import { searchHotItems } from "./hot-search.js";
 import { collectHot } from "./hot.js";
 import { handleMcp } from "./mcp.js";
+/* 站内手册：由 scripts/gen-chat-manual.mjs 从 help.astro 抽取生成，别手改 */
+import { CHAT_MANUAL } from "./manual.js";
 
 const REPO = "SolYoung-Ai/solhub";
 const SITE_BASE = "https://solhub.work";
@@ -1252,6 +1254,187 @@ async function deepseekChat(env, messages, maxTokens) {
 async function sha1Hex(s) {
   const buf = await crypto.subtle.digest("SHA-1", new TextEncoder().encode(s));
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/* ---------------- 对话（/ai/chat） ----------------
+   和 /ai/site-brief 的区别：多轮、流式，上下文 = 站内手册 + 用户自己的数据。
+     - 手册来自 worker/manual.js（由 help.astro 抽取生成），规则改了就重跑脚本，
+       模型永远说当前数字，不会背一份手抄的旧价目表；
+     - 用户数据（积分、在架产品、进行中的活动）每次现读，只用来「回答得具体」，
+       不落库、不回写；
+     - 只读：没有任何写接口，模型只能给建议和站内路径。
+
+   计费按「条」：比分析便宜但条数多，所以免费额度给得高（默认每天 10 条），
+   超出后每条 CHAT_MSG_POINTS（默认 10 积分）。
+*/
+const CHAT_MAX_TURNS = 20;          // 送给模型的最大消息数（含历史）
+const CHAT_MSG_CHARS = 2400;        // 单条消息字符上限
+const CHAT_FREE_DEFAULT = 10;       // 每天免费条数
+const CHAT_POINTS_DEFAULT = 10;     // 超出后每条积分
+const CHAT_SITE_CAP_DEFAULT = 800;  // 全站每天条数上限（费用地板）
+
+function chatLimits(env) {
+  const num = (v, d) => {
+    const n = Number(v);
+    return Number.isFinite(n) && n >= 0 ? n : d;
+  };
+  return {
+    free: Math.max(1, num(env.CHAT_FREE_DAILY, CHAT_FREE_DEFAULT)),
+    price: num(env.CHAT_MSG_POINTS, CHAT_POINTS_DEFAULT),
+    siteCap: Math.max(1, num(env.CHAT_SITE_DAILY_CAP, CHAT_SITE_CAP_DEFAULT)),
+  };
+}
+
+/** 只收 user / assistant 两种角色，裁掉空消息与超长消息；最后一条必须是用户说的 */
+function cleanChatMessages(raw) {
+  const arr = Array.isArray(raw) ? raw : [];
+  const out = [];
+  for (const m of arr.slice(-CHAT_MAX_TURNS)) {
+    const role = m && m.role === "assistant" ? "assistant" : m && m.role === "user" ? "user" : "";
+    /* 对话要保留换行（用户会贴多行文案），所以用 clampText 而不是 clampStr */
+    const content = clampText(m && m.content, CHAT_MSG_CHARS);
+    if (!role || !content) continue;
+    out.push({ role, content });
+  }
+  if (!out.length) return { error: "先说一句再发送" };
+  if (out[out.length - 1].role !== "user") return { error: "最后一条需要是你发的消息" };
+  return { list: out };
+}
+
+const CHAT_PAGES = [
+  ["首页", "/"], ["产品库", "/products/"], ["世界（更新 / 热点 / 开发者）", "/world/"],
+  ["活动", "/events/"], ["榜单", "/launches/"], ["提交产品", "/submit/"],
+  ["我的产品", "/my-products/"], ["我的活动", "/my-events/"], ["钱包", "/wallet/"],
+  ["AI 分析", "/analyze/"], ["对话", "/chat/"], ["赞助位", "/ads/"], ["我的赞助", "/my-sponsors/"],
+  ["工具", "/tools/"], ["MCP", "/mcp/"], ["帮助", "/help/"], ["账号", "/account/"],
+];
+
+/** 用户自己的数据：回答「我的产品怎么改」这类问题时必须具体到名字和数字，不能泛泛而谈 */
+async function chatUserContext(env, sid, focusSlug) {
+  const pid = await pidOf(env, sid);
+  const [community, index, mine, snap, events] = await Promise.all([
+    readCommunity(env),
+    readProductIndex(env),
+    kvGetJSON(env, `user:${sid}`, null, true),
+    walletSnapshot(env, sid),
+    kvGetJSON(env, EVENTS_KEY, [], true),
+  ]);
+  const claimed = mergeProducts(productsOf(community, pid), allClaimedSlugs(index, pid, mine), index);
+  const visible = claimed.filter((p) => p && p.slug);
+
+  const lines = [];
+  const name = (mine && (mine.name || mine.handle)) || pid || "";
+  lines.push(`账号：${pid ? "@" + pid : sid}${name && name !== pid ? `（${name}）` : ""}`);
+  lines.push(`积分余额：${snap.balance}`);
+  lines.push(`我的产品（${visible.length} 个）：`);
+  visible.slice(0, 8).forEach((p, i) => {
+    const cat = CATEGORY_NAMES[p.category] || p.category || "其他";
+    const desc = clampStr(p.shortDescription, 60) || "（没写介绍）";
+    lines.push(`${i + 1}) ${p.name}｜${cat}｜${desc}｜${p.hidden ? "已隐藏｜" : ""}${p.websiteUrl || ""}`);
+  });
+  if (!visible.length) lines.push("（还没有产品。想上架就去 /submit/，前 5 个免费）");
+
+  /* 只带当前关注的那一个的正文，避免把 8 个产品的长描述全塞进上下文 */
+  if (focusSlug) {
+    const raw = community.find((p) => p.slug === focusSlug && (p.submittedBy === pid || p.submittedBy === sid));
+    if (raw) {
+      lines.push("");
+      lines.push(`用户当前选中要聊的产品：${raw.name}（/${"products"}/${raw.slug}/）`);
+      lines.push(`简介：${clampStr(raw.shortDescription, 120) || "（空）"}`);
+      const long = clampText(raw.longDescription || raw.description || "", 700);
+      if (long) lines.push(`详细描述：${long}`);
+      if (Array.isArray(raw.tags) && raw.tags.length) lines.push(`标签：${raw.tags.slice(0, 6).join(" / ")}`);
+    }
+  }
+
+  const now = Date.now();
+  const live = (Array.isArray(events) ? events : [])
+    .filter((e) => e && e.status === "published" && eventState(e, now) !== "ended")
+    .slice(0, 5);
+  if (live.length) {
+    lines.push("");
+    lines.push("站内进行中 / 即将开始的活动：");
+    live.forEach((e) => lines.push(`- ${e.title}（${eventState(e, now) === "ongoing" ? "进行中" : "即将开始"}，${String(e.endAt || "").slice(0, 10)} 结束）`));
+  }
+  return lines.join("\n");
+}
+
+function chatSystemPrompt(locale, ctxText) {
+  const en = locale === "en";
+  const manual = (CHAT_MANUAL && CHAT_MANUAL[en ? "en" : "zh"]) || "";
+  const pages = CHAT_PAGES.map(([label, path]) => `${label} ${path}`).join("｜");
+  if (en) {
+    return [
+      "You are SolHub Chat, the assistant built into SolHub (https://solhub.work) — a curated directory where indie developers list products, post updates, run events and get AI marketing help.",
+      "",
+      "Rules:",
+      "1. Stay on SolHub: how this site works, the user's own products, and marketing / positioning for things listed here. Off-topic questions get one short line, then steer back.",
+      "2. Any statement about site rules (prices, points, quotas, cooldowns, limits) must match the site manual below. If it isn't covered, say the manual doesn't cover it and point to /help/ or email.",
+      "3. Answer first, explain after. Keep it short: 2-5 sentences, or a numbered list of at most 3 steps. No pleasantries, no restating the question.",
+      "4. When the user should open a page, give the site path (e.g. /submit/, /my-products/, /wallet/, /analyze/, /events/).",
+      "5. Only use the numbers in the user context. Never invent stats, views or rankings for their products.",
+      "6. You cannot perform actions: no submitting, publishing, editing, deleting or paying. Tell them which page to click instead.",
+      "",
+      manual,
+      "",
+      `Site pages: ${pages}`,
+      "",
+      "User context:",
+      ctxText || "(unavailable)",
+    ].join("\n");
+  }
+  return [
+    "你是 SolHub（solhub.work）的站内助手，名字叫「对话」。SolHub 是一个独立开发者产品目录：收录产品、发更新、办活动、做 AI 营销分析。",
+    "",
+    "规则：",
+    "1. 只聊 SolHub 相关：站内怎么用、用户自己的产品、以及在本站上架的产品该怎么定位和推广。跑题的问题一句话带过，然后把话头拉回来。",
+    "2. 凡是涉及站内规则的（收费、积分、额度、冷却时间、时限），必须以下面的《站内手册》为准。手册里没写的，直说手册没写、建议去 /help/ 或发邮件问，绝对不要编数字。",
+    "3. 结论先行，解释在后。默认 2-5 句；要给步骤就控制在 3 步以内。不要客套话，不要把用户的问题复述一遍。",
+    "4. 需要用户去某个页面时，直接给站内路径（如 /submit/、/my-products/、/wallet/、/analyze/、/events/）。",
+    "5. 只用「用户数据」里给出的数字。绝不臆造他的产品数据、浏览量、排名。",
+    "6. 你不能替用户做任何操作：不能提交、发布、修改、删除、付款。告诉他该点哪个页面。",
+    "",
+    manual,
+    "",
+    `站内页面：${pages}`,
+    "",
+    "当前用户：",
+    ctxText || "（拿不到）",
+  ].join("\n");
+}
+
+/** 流式对话。只看 content 增量，别的字段（role / finish_reason）用不上 */
+async function deepseekChatStream(env, messages, maxTokens) {
+  const key = String(env.DEEPSEEK_API_KEY || env.deepseek_api_key || "");
+  if (!key) return { error: "AI 尚未配置（缺少 DEEPSEEK_API_KEY）" };
+  const base = String(env.DEEPSEEK_BASE || "https://api.deepseek.com").replace(/\/+$/, "");
+  try {
+    const res = await fetch(`${base}/chat/completions`, {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${key}`,
+        "content-type": "application/json",
+        accept: "text/event-stream",
+      },
+      body: JSON.stringify({
+        model: env.DEEPSEEK_MODEL || "deepseek-chat",
+        messages,
+        temperature: 0.6,
+        max_tokens: Math.min(2400, Math.max(400, Number(maxTokens) || 1400)),
+        stream: true,
+      }),
+      signal: AbortSignal.timeout(90000),
+    });
+    if (!res.ok || !res.body) {
+      const data = await res.json().catch(() => null);
+      const msg = (data && data.error && data.error.message) || `模型返回 ${res.status}`;
+      return { error: `AI 服务出错：${String(msg).slice(0, 160)}` };
+    }
+    return { body: res.body };
+  } catch (err) {
+    const msg = String((err && err.message) || err);
+    return { error: /timeout|abort/i.test(msg) ? "AI 响应超时，稍后重试" : "AI 请求失败，稍后重试" };
+  }
 }
 
 const VCODE_PURPOSES = ["register", "verify", "change", "reset"];const VCODE_TTL = 600;            // 验证码有效期 10 分钟
@@ -5101,6 +5284,198 @@ async function handleApiInner(request, env, ctx) {
     /* ---------- AI 分析：填网址 → 介绍 / 分类 / 平台营销方案 ----------
        计费：每人每天 AI_FREE_DAILY 次免费（默认 3），之后每次 AI_RUN_POINTS 积分（默认 50）。
        命中 7 天缓存不计数也不扣分；force=1 才重跑模型（重新生成文案走这条）。 */
+    /* ---------- 对话：额度查询 ---------- */
+    if (url.pathname === "/ai/chat/quota" && request.method === "GET") {
+      const { free, price } = chatLimits(env);
+      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
+      const identity = await getIdentity(request, env);
+      if (!identity) {
+        return json(request, { ok: true, signedIn: false, freeLimit: free, freeLeft: 0, price });
+      }
+      const sid = identity.login;
+      const day = aiDayKey();
+      const [usedFree, snap, community, index, mine] = await Promise.all([
+        kvGetJSON(env, `chat:quota:${sid}:${day}`, null, true),
+        walletSnapshot(env, sid),
+        readCommunity(env),
+        readProductIndex(env),
+        kvGetJSON(env, `user:${sid}`, null, true),
+      ]);
+      const pid = await pidOf(env, sid);
+      const claimed = mergeProducts(productsOf(community, pid), allClaimedSlugs(index, pid, mine), index);
+      return json(request, {
+        ok: true,
+        signedIn: true,
+        freeLimit: free,
+        freeLeft: Math.max(0, free - Number(usedFree || 0)),
+        price,
+        balance: snap.balance,
+        /* 产品选择器要用的清单：只给名字，足够判断「拿哪一条去聊」 */
+        products: claimed
+          .filter((p) => p && p.slug)
+          .slice(0, 30)
+          .map((p) => ({ slug: p.slug, name: p.name, hidden: !!p.hidden })),
+      });
+    }
+
+    /* ---------- 对话：流式问答（站内助手） ---------- */
+    if (url.pathname === "/ai/chat" && request.method === "POST") {
+      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
+      const identity = await getIdentity(request, env);
+      if (!identity) return json(request, { error: "登录后才能对话", code: "login_required" }, 401);
+      const sid = identity.login;
+
+      let body = {};
+      try { body = await request.json(); } catch { return json(request, { error: "invalid json" }, 400); }
+      const parsed = cleanChatMessages(body.messages);
+      if (parsed.error) return json(request, { error: parsed.error }, 400);
+      const locale = body.locale === "en" ? "en" : "zh";
+      const focus = clampStr(body.focus, 64);
+
+      const { free, price, siteCap } = chatLimits(env);
+      const day = aiDayKey();
+      const qKey = `chat:quota:${sid}:${day}`;
+      const allKey = `chat:quota:all:${day}`;
+      const [usedFree, usedAll] = await Promise.all([
+        kvGetJSON(env, qKey, null, true).then((v) => Number(v || 0)),
+        kvGetJSON(env, allKey, null, true).then((v) => Number(v || 0)),
+      ]);
+      const freeLeft = Math.max(0, free - usedFree);
+
+      /* 全站闸门是费用的硬防线：免费额度再多也不能让模型费用无限涨 */
+      if (usedAll >= siteCap) {
+        return json(request, {
+          error: "今天全站对话额度用完了，明天再来。",
+          code: "site_limit",
+          freeLeft,
+          price,
+        }, 429);
+      }
+
+      /* 免费次数用完之后先扣分再跑；余额不够的人不该先花掉模型的钱。
+         模型报错或一个字都没吐出来时退回（写 KV 用 put 覆盖，幂等）。 */
+      let charged = 0;
+      let balance = null;
+      if (freeLeft <= 0) {
+        if (price > 0) {
+          const snap = await walletSnapshot(env, sid);
+          balance = snap.balance;
+          if (balance < price) {
+            return json(request, {
+              error: `今天的 ${free} 条免费对话用完了，继续聊每条 ${price} 积分（当前 ${balance} 积分）。`,
+              code: "insufficient_points",
+              freeLeft: 0,
+              price,
+              balance,
+            }, 402);
+          }
+          await addPoints(env, sid, -price, {
+            type: "spend",
+            note: "对话咨询".slice(0, 60),
+            ref: `chat:${day}`,
+          });
+          charged = price;
+          balance -= price;
+        }
+      } else {
+        /* 先记账：流式接口一旦开始就没法在客户端中断时补扣，只能先扣后还 */
+        await kvPutJSON(env, qKey, usedFree + 1);
+      }
+
+      const rollback = async () => {
+        if (freeLeft > 0) await kvPutJSON(env, qKey, usedFree).catch(() => {});
+        if (charged > 0) {
+          await addPoints(env, sid, charged, {
+            type: "refund",
+            note: "对话失败退回".slice(0, 60),
+            ref: `chat-refund:${day}`,
+          }).catch(() => {});
+        }
+      };
+
+      let ctxText = "";
+      try {
+        ctxText = await chatUserContext(env, sid, focus);
+      } catch (err) {
+        /* 拿不到个人数据也照样能聊站内规则，不因为这一步失败就整条拒掉 */
+        ctxText = "";
+      }
+
+      const payload = [
+        { role: "system", content: chatSystemPrompt(locale, ctxText) },
+        ...parsed.list,
+      ];
+      const ai = await deepseekChatStream(env, payload, 1600);
+      if (ai.error) {
+        await rollback();
+        return json(request, { error: ai.error, freeLeft, price, balance }, 502);
+      }
+
+      const nextFreeLeft = freeLeft > 0 ? freeLeft - 1 : 0;
+      const enc = new TextEncoder();
+      const dec = new TextDecoder();
+      let leftover = "";
+      let gotContent = false;
+      const reader = ai.body.getReader();
+
+      const stream = new ReadableStream({
+        async start(controller) {
+          const send = (obj) => {
+            try { controller.enqueue(enc.encode(`data: ${JSON.stringify(obj)}\n\n`)); } catch {}
+          };
+          try {
+            while (true) {
+              const { done, value } = await reader.read();
+              if (done) break;
+              leftover += dec.decode(value, { stream: true });
+              let nl;
+              while ((nl = leftover.indexOf("\n")) !== -1) {
+                const line = leftover.slice(0, nl).trim();
+                leftover = leftover.slice(nl + 1);
+                if (!line.startsWith("data:")) continue;
+                const chunk = line.slice(5).trim();
+                if (!chunk || chunk === "[DONE]") continue;
+                let j = null;
+                try { j = JSON.parse(chunk); } catch { continue; }
+                const d = j && j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content;
+                if (typeof d === "string" && d) {
+                  gotContent = true;
+                  send({ delta: d });
+                }
+              }
+            }
+            send({ done: true, freeLeft: nextFreeLeft, price, charged, balance });
+          } catch (err) {
+            /* 中途断开：已经吐出来的字留着，别再假装成功 */
+            if (!gotContent) {
+              await rollback();
+              send({ error: "AI 请求失败，稍后重试" });
+              send({ done: true, freeLeft, price, charged: 0, balance });
+            } else {
+              send({ error: "回答被打断了，可以再说一次" });
+              send({ done: true, freeLeft: nextFreeLeft, price, charged, balance });
+            }
+          } finally {
+            try { controller.close(); } catch {}
+          }
+        },
+        cancel() {
+          /* 用户关页面：模型侧的连接主动断掉，别让 token 继续烧 */
+          try { reader.cancel(); } catch {}
+        },
+      });
+
+      return new Response(stream, {
+        status: 200,
+        headers: {
+          "Content-Type": "text/event-stream; charset=utf-8",
+          "Cache-Control": "no-cache, no-transform",
+          "X-Accel-Buffering": "no",
+          ...corsFor(request),
+        },
+      });
+    }
+
     if (url.pathname === "/ai/site-brief" && request.method === "POST") {
       if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
       const identity = await getIdentity(request, env);

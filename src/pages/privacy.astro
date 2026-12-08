@@ -91,6 +91,11 @@ const copy = en
             pub: false,
           },
           {
+            k: "Chat",
+            v: "The messages you send, the product you selected, and the model's replies. Messages are not stored on our servers — they stay in your browser's localStorage (up to 16 turns) and disappear when you switch devices or clear storage; we only keep the daily message count and the points charged. While answering, it reads your own account data (points balance, list of your listings) to be specific; nothing is written back.",
+            pub: false,
+          },
+          {
             k: "Events you host",
             v: "Title, description, cover URL, contact email, the registration form fields you define, the duration tier you bought (7 / 15 / 30 / 60 days) and the points paid. Everything except the points is public once the event is approved.",
             pub: true,
@@ -140,6 +145,10 @@ const copy = en
           {
             k: "AI analysis",
             v: "DeepSeek (api.deepseek.com). The request carries only the public page text, the URL and the platforms you picked — never your email, password or account data. The API key lives in server-side secrets and is never shipped to the browser.",
+          },
+          {
+            k: "AI chat",
+            v: "DeepSeek (api.deepseek.com). Each message you send goes to the model together with this site's manual, your points balance and a short list of your own listings, so the answer can be specific. Your email, password and other account details are never sent.",
           },
           {
             k: "Verification & notification emails",
@@ -260,6 +269,7 @@ const copy = en
           `Delete account: email ${contactLink} with the subject "delete account". We remove the account, its profile, submissions, event registrations, wallet and points within 7 days, except where the law requires retention.`,
           "Export: ask us for a copy of your account data and we'll send it.",
           "AI analysis cache: each result is kept for 7 days under its URL. Want one cleared sooner? Email us the URL.",
+          "Chat messages: kept only in your browser, never on our servers. Tap “New” in the chat header to wipe the thread, or clear site data.",
         ],
       },
       security: {
@@ -344,6 +354,11 @@ const copy = en
             pub: false,
           },
           {
+            k: "对话（站内助手）",
+            v: "你发的消息、当前选中的那个产品，以及模型生成的回答。消息本身不存服务端——只留在你浏览器的 localStorage 里（最多 16 轮），换设备或清缓存就没了；服务端只记「今天用了几条」这个计数与积分扣费明细。回答时会读取你自己的资料（积分余额、在架产品清单）让答案更具体，这些不会被写回。",
+            pub: false,
+          },
+          {
             k: "你发起的活动",
             v: "标题、正文、封面地址、联系邮箱、你配置的报名表单字段、购买的时长档位（7 / 15 / 30 / 60 天）以及支付的积分。除积分外，活动审核通过后这些内容都公开。",
             pub: true,
@@ -398,6 +413,10 @@ const copy = en
           {
             k: "AI 分析",
             v: "DeepSeek（api.deepseek.com）。请求里只有网页公开文字、网址和你选的平台，不含你的邮箱、密码或账号资料；密钥只存在服务端，页面里拿不到。",
+          },
+          {
+            k: "对话",
+            v: "DeepSeek（api.deepseek.com）。你发的每条消息会和站内手册、你的积分余额、你自己产品的简短清单一起发给模型，回答才能具体；邮箱、密码等账号资料不会发出。",
           },
           {
             k: "验证与通知邮件",
@@ -519,6 +538,7 @@ const copy = en
           `注销账号：发邮件到 ${contactLink}，标题写「注销账号」，我们会在 7 天内删除账号、资料、提交内容、活动报名、钱包与积分（法律要求保留的除外）。`,
           "导出：可以发邮件索取你的账号数据副本。",
           "AI 分析缓存：结果按网址保存 7 天；想提前清掉，发邮件说明网址即可。",
+          "对话消息：只存在你自己的浏览器里，服务端不留。在对话页点「新对话」即可清空，或直接清除站点数据。",
         ],
       },
       security: {

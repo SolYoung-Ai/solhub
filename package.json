@@ -11,7 +11,8 @@
     "check": "astro check",
     "test": "vitest run",
     "test:watch": "vitest",
-    "ads:init": "node scripts/setup-adsense.mjs"
+    "ads:init": "node scripts/setup-adsense.mjs",
+    "manual": "node scripts/gen-chat-manual.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.0",
