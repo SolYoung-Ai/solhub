@@ -15,7 +15,6 @@ import {
   Search,
   ShieldCheck,
   Sun,
-  Users,
   WandSparkles,
   Megaphone,
   UserCog,
@@ -151,11 +150,9 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
        页脚与账号菜单入口一并移除），恢复时把 src/pages/sponsors/ 一起还原。 */
     /* 世界（2026-12-06）：原「热点」并入世界，这里占热点的位置。
        更新流 / 热点在 /world/ 里用 tab 切；/hot/ 走 301 到 /world/?tab=hot。 */
-    { label: translate(dict, "nav.world"), path: "/world/", icon: Globe, match: (r) => r.startsWith("/world/") || r.startsWith("/hot/") },
-    /* 开发者（2026-12-08）：名录从「世界」里独立出来，紧挨着世界放 ——
-       两者是一回事的两面（在发生什么 / 谁在做），分开放会让人以为名录消失了。
-       旧地址 /world/?tab=creators 由 WorldHub 就地跳到 /developers/。 */
-    { label: translate(dict, "nav.developers"), path: "/developers/", icon: Users, match: (r) => r.startsWith("/developers/") },
+    { label: translate(dict, "nav.world"), path: "/world/", icon: Globe, match: (r) => r.startsWith("/world/") || r.startsWith("/hot/") || r.startsWith("/developers/") },
+    /* 开发者（2026-12-08 晚）：名录并回「世界」第三栏 —— 十来人撑不起一级入口，
+       导航收回 6 格，手机底栏不用横滑。/developers/ 仍作为独立落地页存在。 */
     { label: translate(dict, "nav.events"), path: "/events/", icon: CalendarDays, match: (r) => r.startsWith("/events/") },
     /* AI 分析：给创作者用的分析/填表助手，放在「创作者」下面 */
     { label: translate(dict, "nav.analyze"), path: "/analyze/", icon: WandSparkles, match: (r) => r.startsWith("/analyze/") },
@@ -456,9 +453,8 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
       </header>
 
       {/* ==================== 手机：底部标签栏 ==================== */}
-      {/* 与桌面侧栏同一份 NAV、同一个顺序（发现 → 产品 → 世界 → 开发者 → 活动 → 分析 → MCP）。
-          2026-12-08 名录独立成「开发者」后是 7 格，390px 放不下整排（7×54=378 > 352），
-          按既有约定整条横向滑动 —— 不藏栏目，也不另开「更多」面板；
+      {/* 与桌面侧栏同一份 NAV、同一个顺序（发现 → 产品 → 世界 → 活动 → 分析 → MCP）。
+          2026-12 热点并入世界后是 6 格，390px 下刚好放得下；更窄的屏仍可横滑，
           当前栏目由上面的 effect 自动滚进可视区。 */}
       <nav
         ref={tabbarRef}
