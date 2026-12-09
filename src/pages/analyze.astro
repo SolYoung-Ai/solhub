@@ -30,8 +30,8 @@ const locale = Astro.props.locale ?? "zh";
       </h1>
       <p class="mt-1 max-w-2xl text-[13px] leading-6 text-muted-foreground">
         {locale === "en"
-          ? "Paste your link. Tell us where you'll post, and you get a marketing plan: who it's for, what to say first, and copy you can publish today."
-          : "贴一个网址，告诉我们你打算发在哪，剩下的交给它：这个产品该讲给谁听、第一步做什么、今天就能发出去的文案。"}
+          ? "Paste a link. Tell us where you'll post. We'll do the rest."
+          : "贴一个网址，告诉我们你打算发在哪，剩下的交给它。"}
       </p>
     </div>
     <SiteAnalyze client:load locale={locale} />
