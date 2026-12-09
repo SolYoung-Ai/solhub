@@ -8,8 +8,11 @@
  * 只在这里写一次：站内所有需要收信的入口（投稿、赞助、联系）都引用这个常量，
  * 改地址只需要改这一行。地址写错会导致邮件静默退回、投稿等于丢失，
  * 所以不要在任何组件里手写邮箱字符串。
+ *
+ * 2026-12-09 起改用 Agent Mail 邮箱：收录申请类邮件由每天中午的自动化读取、
+ * 核验、收录并回信，人不必守着收件箱。
  */
-export const ADMIN_EMAIL = "solyoungwork@qq.com";
+export const ADMIN_EMAIL = "solhub@agent.qq.com";
 
 export const siteConfig = {
   name: "SolHub",
