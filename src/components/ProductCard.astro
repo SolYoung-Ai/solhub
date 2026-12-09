@@ -35,7 +35,10 @@ function initials(name: string): string {
     rank !== undefined && (
       <span
         class:list={[
-          "font-display absolute -top-2 -left-2 flex h-7 w-7 items-center justify-center rounded-[6px] text-sm font-bold",
+          /* 原来挂在 -top-2 -left-2（悬在卡片外），和卡片 18px 圆角、1px 边框交叉，
+             看起来像破形。改到卡片内侧右上角：左上角是图标、右下角是日期，
+             只有右上角是空的，塞在这里既不压内容也不切边框。 */
+          "font-display absolute right-3 top-3 flex h-6 w-6 items-center justify-center rounded-[6px] text-[11px] font-bold",
           rank === 1 && "bg-accent text-accent-foreground",
           rank === 2 && "bg-foreground text-background",
           rank === 3 && "bg-secondary text-foreground border border-border",

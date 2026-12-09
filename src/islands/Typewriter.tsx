@@ -89,7 +89,10 @@ export default function Typewriter({
     return lines.length - 1;
   }, [count, lines, offsets]);
 
-  const showCaret = !done || keepCaret;
+  /* 零字符时不显示光标：首帧到 startDelay 之间文字还没开始打，
+     此时只留一根光标会很突兀（截图里就是「半空一根竖线」）。
+     等第一个字出来再显示，视觉上是从无到有的正常打字过程。 */
+  const showCaret = count > 0 && (!done || keepCaret);
 
   return (
     <span className={className}>
