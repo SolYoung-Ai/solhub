@@ -12,7 +12,7 @@ const en = locale === "en";
 ---
 
 <BaseLayout
-  title={en ? "Chat · SolHub" : "对话 · SolHub"}
+  title={en ? "Assistant · Chat · SolHub" : "助手 · 对话 · SolHub"}
   description={
     en
       ? "Ask about anything on SolHub: how listing works, what points pay for, how to word your product, where to post it. It reads the site manual and your own listings. 10 free messages a day."
@@ -29,7 +29,7 @@ const en = locale === "en";
     </div>
 
     {/* 标题只留语义，不占版面：对话卡片自己的空态已经有引导文案 */}
-    <h1 class="sr-only">{en ? "Chat" : "对话"}</h1>
+    <h1 class="sr-only">{en ? "Assistant chat" : "助手对话"}</h1>
 
     <ChatBot client:load locale={locale} />
   </div>

@@ -11,7 +11,7 @@ const locale = Astro.props.locale ?? "zh";
 ---
 
 <BaseLayout
-  title={locale === "en" ? "AI analysis · SolHub" : "AI 分析 · SolHub"}
+  title={locale === "en" ? "Assistant · Analyze · SolHub" : "助手 · 分析 · SolHub"}
   description={
     locale === "en"
       ? "Analyze your site and get a marketing plan: intro, category, tags, then a playbook per platform with ready-to-post copy. 3 free runs a day, 50 points after."
@@ -26,7 +26,7 @@ const locale = Astro.props.locale ?? "zh";
     </div>
     <div class="mb-6">
       <h1 class="font-display text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
-        {locale === "en" ? "AI analysis" : "AI 分析"}
+        {locale === "en" ? "Analyze your product" : "产品分析与推广文案"}
       </h1>
       <p class="mt-1 max-w-2xl text-[13px] leading-6 text-muted-foreground">
         {locale === "en"
