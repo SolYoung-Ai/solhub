@@ -14,15 +14,17 @@ import { p, stripBase } from "@/lib/paths";
 import type { Locale } from "@/i18n";
 
 /**
- * 首次访问引导：六步轮播，每步只讲一件事 + 一个直达按钮。
+ * 新手引导：六步轮播，每步只讲一件事 + 一个直达按钮。
  *
- * 频控写在 localStorage["solhub:onboard:v1"]（值 "done"）：
- * 首次访问延迟 800ms 弹出，避免抢首屏搜索框焦点；跳过或走完即不再弹。
- * 侧栏「新手引导」按钮通过 window 事件 solhub:open-onboarding 打开回看，
- * 回看关掉不写频控键（已经写过了）。
+ * 2026-12-09 起**不再首次访问自动弹出**：弹窗会盖住首屏，老用户也觉得打扰，
+ * 现在只从右上角问号（手机在顶栏）主动打开，事件 solhub:open-onboarding。
+ * 频控键 localStorage["solhub:onboard:v1"] 仍保留（点开一次就记 done），
+ * 但不再用于决定是否自动弹。
  */
 const STORE_KEY = "solhub:onboard:v1";
 const OPEN_EVENT = "solhub:open-onboarding";
+/** 技术负责人邮箱：任何与站内相关的问题都可以直接发到这里（引导最后一步展示） */
+const CONTACT_EMAIL = "solyoungwork@qq.com";
 
 type Step = {
   icon: typeof Compass;
@@ -130,6 +132,18 @@ const STEPS: Step[] = [
   },
 ];
 
+function ContactLine({ en }: { en: boolean }) {
+  return (
+    <p className="mb-4 rounded-[12px] border border-border bg-secondary/40 px-3.5 py-3 text-[12.5px] leading-6 text-muted-foreground">
+      {en ? "Anything else on your mind? Email the maintainer — " : "还有什么想问的？直接发邮件给技术负责人 —— "}
+      <a href={`mailto:${CONTACT_EMAIL}`} className="font-medium text-foreground underline decoration-accent/50 underline-offset-2">
+        {CONTACT_EMAIL}
+      </a>
+      {en ? ". Product questions, listing issues, bugs or ideas are all welcome." : "。产品使用、收录问题、bug 或建议都可以问。"}
+    </p>
+  );
+}
+
 export default function WelcomeDialog({ locale = "zh" }: { locale?: Locale }) {
   const en = locale === "en";
   const [open, setOpen] = useState(false);
@@ -143,16 +157,7 @@ export default function WelcomeDialog({ locale = "zh" }: { locale?: Locale }) {
   };
 
   useEffect(() => {
-    /* 首次访问：延迟 800ms 再弹，先让首屏搜索与打字动画进场 */
-    let seen = false;
-    try { seen = localStorage.getItem(STORE_KEY) === "done"; } catch {}
-    if (seen) return;
-    const t = window.setTimeout(() => { setStep(0); setOpen(true); }, 800);
-    return () => window.clearTimeout(t);
-  }, []);
-
-  useEffect(() => {
-    /* 侧栏「新手引导」回看入口：不写频控键 */
+    /* 侧栏/顶栏的问号按钮通过事件打开；不再做首次访问自动弹出 */
     const onOpen = () => { setStep(0); setOpen(true); };
     window.addEventListener(OPEN_EVENT, onOpen);
     return () => window.removeEventListener(OPEN_EVENT, onOpen);
@@ -245,13 +250,18 @@ export default function WelcomeDialog({ locale = "zh" }: { locale?: Locale }) {
               </div>
             </div>
 
-            <div className="mb-6 flex flex-wrap gap-2">
-              {copy.chips.map((chip) => (
-                <span key={chip} className="rounded-full border border-border bg-secondary/50 px-3 py-1.5 text-[12px] text-muted-foreground">
-                  {chip}
-                </span>
-              ))}
-            </div>
+            {/* 最后一步换成联系方式：问号点开的人多半是带着问题来的 */}
+            {last ? (
+              <ContactLine en={en} />
+            ) : (
+              <div className="mb-6 flex flex-wrap gap-2">
+                {copy.chips.map((chip) => (
+                  <span key={chip} className="rounded-full border border-border bg-secondary/50 px-3 py-1.5 text-[12px] text-muted-foreground">
+                    {chip}
+                  </span>
+                ))}
+              </div>
+            )}
 
             <a
               href={p(s.path, locale)}
