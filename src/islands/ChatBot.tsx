@@ -378,7 +378,7 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
   if (!me) {
     return (
       <section className="rounded-[18px] border border-border bg-card p-6 sm:p-8">
-        <img src={p("/solhub-mark.png", locale)} alt="" width={40} height={40} className="h-10 w-10" />
+        <img src={p("/solhub-mark.png")} alt="" width={40} height={40} className="h-10 w-10" />
         <h2 className="mt-3 font-display text-[17px] font-bold text-foreground">
           {en ? "Sign in to start a conversation" : "登录后就能开始对话"}
         </h2>
@@ -446,7 +446,7 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
       >
         {!turns.length ? (
           <div className="flex h-full flex-col items-center justify-center px-2 text-center">
-            <img src={p("/solhub-mark.png", locale)} alt="" width={44} height={44} className="h-11 w-11" />
+            <img src={p("/solhub-mark.png")} alt="" width={44} height={44} className="h-11 w-11" />
             <p className="mt-3 font-display text-[15px] font-bold text-foreground">
               {en ? "What do you want to work on?" : "想聊点什么？"}
             </p>
@@ -483,7 +483,7 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
               ) : (
                 <div key={m.id} className="flex gap-2.5">
                   <img
-                    src={p("/solhub-mark.png", locale)}
+                    src={p("/solhub-mark.png")}
                     alt=""
                     width={24}
                     height={24}
