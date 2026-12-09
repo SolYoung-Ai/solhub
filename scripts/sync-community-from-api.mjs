@@ -32,10 +32,14 @@ const ENDPOINTS = [
   "https://solhub-auth.solyoung.top",
 ];
 
-/** 仓库里 community.json 的字段白名单：丢掉接口带出的空串与前端专用字段。 */
+/** 仓库里 community.json 的字段白名单：丢掉接口带出的空串与前端专用字段。
+ *  新增字段记得两边都加：worker 的 /community 白名单 + 这里，
+ *  少一处就会被「同步」清掉（2026-12-09 shortDescriptionZh 就是这么丢的）。 */
 const FIELDS = [
   "id", "slug", "name", "icon", "shortDescription", "description",
-  "shortDescriptionEn", "descriptionEn", "websiteUrl", "category", "tags",
+  "shortDescriptionEn", "descriptionEn",
+  "shortDescriptionZh", "descriptionZh",
+  "websiteUrl", "category", "tags",
   "developerName", "developerLogin", "submittedBy", "publishedAt", "launchBatch",
   "verificationStatus", "verificationMethod", "verifiedAt", "isDemo", "kind", "rankPosition",
 ];
