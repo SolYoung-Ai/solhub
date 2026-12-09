@@ -38,3 +38,8 @@ scripts/mock-cloudbase-nosql.cjs
 scripts/check-kv-driver.mjs
 
 worker/kv-bulk.json
+
+# 工作区助手日志与本地 KV 状态：含内部运维细节、真实用户邮箱，绝不进版本库
+.workbuddy/
+.wrangler/
+.last-watch-hash

@@ -24,7 +24,7 @@ const KEY_STORAGE = "solhub.admin.key";
  *  - 去除所有空白与不可见字符（零宽空格 U+200B/C/D、不换行空格、BOM 等）
  *  - 全角 ASCII（含全角数字 ０-９）转半角，避免中文输入法敲出的全角串比对失败
  *  后端 adminKeyOk 按字符逐一比对 ASCII 码，全角与半角长度相同却字符不同，
- *  会静默判错；这里在发送前归一化，从根本上解决「输入 [redacted] 却进不去」。 */
+ *  会静默判错；这里在发送前归一化，从根本上解决「输入正确的口令却进不去」。 */
 function normalizeKey(input: string): string {
   return String(input || "")
     // 不可见字符：NBSP(U+00A0)、U+2000-U+200D 各类窄空格与零宽字符、U+2060、BOM(U+FEFF)

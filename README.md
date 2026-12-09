@@ -126,10 +126,20 @@ UTM 构建、宽高比计算、颜色转换、robots.txt、llms.txt、JSON-LD、
 - **投票 / 收藏 / 评论 / 账号系统**需要真实用户体系，当前未接入；本地收藏只保存在当前浏览器。
 - **OG 分享图**目前使用 SVG（部分平台可能不渲染），后续可替换为静态 PNG。
 
-## 线上部署（solyoung.top/solhub/）
+## 线上部署
 
-当前线上部署链路：源码仓库 `SolYoung-Ai/solhub` 构建 → `BASE_PATH=/solhub/ npm run build`
-→ 复制 `dist/` 到个人站仓库 `SolYoung-Ai/SolYoung` 的 `solhub/` 目录 → 追加 `now.json` 动态 → push 上线。
+前端：源码仓库 `SolYoung-Ai/solhub` 推 `main` → GitHub Actions 构建 → GitHub Pages，自定义域 `https://solhub.work`。
+后端：`worker/` 里的 Cloudflare Worker，改动后需 `cd worker && npx wrangler deploy`（push 只更新静态站）。
+
+## 关于本仓库
+
+这是 SolHub 的公开源码仓库。工作区助手日志、本地 KV 状态、`.env` 与各类密钥**一律不进版本库**
+（见 `.gitignore`）；密钥只存在 wrangler secret / GitHub Actions Secrets / 本机环境变量里。
+欢迎提 Issue，但不接受把内部运维细节写进提交的 PR。
+
+## 安全
+
+发现安全问题请发邮件到 `solyoungwork@qq.com`，不要开公开 Issue，也不要对线上数据做破坏性测试。
 
 ## 许可
 
