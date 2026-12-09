@@ -26,6 +26,8 @@ interface Props {
   noEn?: boolean;
   /** 满屏工具容器（/tools/play/）：不要页脚、不留底部空白，内容区自己撑满视口 */
   bare?: boolean;
+  /** 内容区按列撑满视口高度（/chat/）：保留页脚，但让主体自己决定高度，不留上下空白 */
+  fill?: boolean;
   /** 手机端真全屏（工具运行页）：隐掉站点顶栏与底栏，靠页面内的浮层返回键退出 */
   immersive?: boolean;
 }
@@ -39,6 +41,7 @@ const {
   locale = "zh",
   noEn = false,
   bare = false,
+  fill = false,
   immersive = false,
 } = Astro.props;
 
@@ -191,7 +194,7 @@ const orgJsonLd = {
     <div class="app-shell">
       <HeaderApp client:load currentRoute={currentRoute} searchIndex={searchIndex} locale={locale} noEn={noEn} />
       <div class={bare ? "app-content app-content-bare" : "app-content"}>
-        <main class={bare ? "flex min-h-0 flex-1 flex-col" : "flex-1"}>
+        <main class={bare || fill ? "flex min-h-0 flex-1 flex-col" : "flex-1"}>
           <slot />
         </main>
         {/* Footer 收进内容列：否则会横跨到侧栏下方，和内容列错位 */}

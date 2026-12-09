@@ -5,10 +5,12 @@ import {
   ChevronDown,
   Coins,
   Copy,
+  History,
   Loader2,
   LogIn,
   Plus,
   Square,
+  Trash2,
 } from "lucide-react";
 import { fetchMe, type AuthUser } from "@/lib/auth";
 import { p } from "@/lib/paths";
@@ -33,9 +35,58 @@ interface Msg {
   content: string;
 }
 
-const STORE_KEY = "solhub:chat:v1";
+/** 落盘的形态（不带 id，恢复时重新生成，避免 key 冲突） */
+type StoredTurn = { role: "user" | "assistant"; content: string };
+
+/** 一条对话。多条并存，靠「历史」切换——「新对话」不再清空旧的那条 */
+interface Conv {
+  id: string;
+  title: string;
+  focus: string;
+  turns: StoredTurn[];
+  at: number;
+}
+
+const STORE_KEY = "solhub:chat:v2";
+/** 旧的单会话键：第一次打开新版本时迁移成一条记录，然后删掉 */
+const LEGACY_KEY = "solhub:chat:v1";
+const MAX_CONVS = 20;      // 本地最多留 20 条对话
+const MAX_TURNS = 20;      // 单条对话最多留 20 轮消息（10 问 10 答）
 
 const uid = () => Math.random().toString(36).slice(2, 10);
+
+/** 过滤脏数据：只收 user/assistant、有正文的，超长截断到最近 MAX_TURNS 条 */
+function cleanTurns(raw: unknown): StoredTurn[] {
+  if (!Array.isArray(raw)) return [];
+  const out: StoredTurn[] = [];
+  for (const m of raw) {
+    if (!m || (m.role !== "user" && m.role !== "assistant")) continue;
+    const content = typeof m.content === "string" ? m.content : "";
+    if (!content.trim()) continue;
+    out.push({ role: m.role, content });
+  }
+  return out.slice(-MAX_TURNS);
+}
+
+const toMsgs = (raw: StoredTurn[]): Msg[] => raw.map((m) => ({ id: uid(), role: m.role, content: m.content }));
+
+/** 标题取第一条用户消息，够认出来就行；没有用户消息时留空，界面用「新对话」兜底 */
+function titleOf(raw: StoredTurn[]): string {
+  const first = raw.find((m) => m.role === "user");
+  if (!first) return "";
+  const t = first.content.replace(/\s+/g, " ").trim();
+  if (!t) return "";
+  return t.length > 22 ? `${t.slice(0, 22)}…` : t;
+}
+
+/** 今天显示时分，更早显示月/日——列表里够用，不引日期库 */
+function stamp(ts: number): string {
+  const d = new Date(ts);
+  const now = new Date();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  if (d.toDateString() === now.toDateString()) return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  return `${d.getMonth() + 1}/${d.getDate()}`;
+}
 
 /** 粗体 / 行内代码：模型爱用 **xx**，不处理会原样显示星号 */
 function emphasis(text: string, key: string) {
@@ -189,6 +240,10 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
   const [focus, setFocus] = useState("");
   const [products, setProducts] = useState<ChatProduct[]>([]);
   const [quota, setQuota] = useState({ freeLeft: 0, freeLimit: 10, price: 10, balance: 0 });
+  /* 多条对话：convs 是全部（含当前），convId 是当前这条 */
+  const [convs, setConvs] = useState<Conv[]>([]);
+  const [convId, setConvId] = useState("");
+  const [historyOpen, setHistoryOpen] = useState(false);
 
   const listRef = useRef<HTMLDivElement | null>(null);
   const taRef = useRef<HTMLTextAreaElement | null>(null);
@@ -198,26 +253,57 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
      先攒 60ms 再刷一次，肉眼还是逐字出现，但渲染次数降到十几分之一。 */
   const pendingRef = useRef("");
   const flushTimerRef = useRef(0);
+  /* convs 的镜像：切换/新建/删除要同步读最新列表，不能等 setState 生效 */
+  const convsRef = useRef<Conv[]>([]);
+  const hydratedRef = useRef(false);
 
-  /* 本地恢复上次的对话：刷新页面不该把聊到一半的内容扔掉 */
+  /* 首次挂载：读回全部对话 + 当前那条；老版本的单会话顺手迁移成一条记录 */
   useEffect(() => {
+    let list: Conv[] = [];
+    let curId = "";
     try {
-      const raw = localStorage.getItem(STORE_KEY);
-      if (raw) {
-        const saved = JSON.parse(raw) as { turns?: Msg[]; focus?: string };
-        if (Array.isArray(saved.turns)) {
-          setTurns(
-            saved.turns
-              .filter((m) => m && (m.role === "user" || m.role === "assistant") && m.content)
-              .slice(-16)
-              .map((m) => ({ id: uid(), role: m.role, content: m.content })),
-          );
+      const rawV2 = localStorage.getItem(STORE_KEY);
+      if (rawV2) {
+        const saved = JSON.parse(rawV2) as { currentId?: string; convs?: Conv[] };
+        list = (Array.isArray(saved.convs) ? saved.convs : [])
+          .filter((c) => c && typeof c.id === "string")
+          .map((c) => ({
+            id: c.id,
+            title: typeof c.title === "string" ? c.title : "",
+            focus: typeof c.focus === "string" ? c.focus : "",
+            turns: cleanTurns(c.turns),
+            at: Number(c.at) || Date.now(),
+          }))
+          .slice(0, MAX_CONVS);
+        curId = typeof saved.currentId === "string" ? saved.currentId : "";
+      } else {
+        const rawV1 = localStorage.getItem(LEGACY_KEY);
+        if (rawV1) {
+          const saved = JSON.parse(rawV1) as { turns?: StoredTurn[]; focus?: string };
+          const turns0 = cleanTurns(saved.turns);
+          if (turns0.length) {
+            list = [{ id: uid(), title: "", focus: typeof saved.focus === "string" ? saved.focus : "", turns: turns0, at: Date.now() }];
+            curId = list[0].id;
+          }
+          localStorage.removeItem(LEGACY_KEY);
         }
-        if (saved.focus) setFocus(saved.focus);
       }
     } catch {
       /* 隐私模式下读不到，忽略 */
     }
+    if (!list.length) {
+      list = [{ id: uid(), title: "", focus: "", turns: [], at: Date.now() }];
+      curId = list[0].id;
+    }
+    if (!list.some((c) => c.id === curId)) curId = list[0].id;
+
+    const cur = list.find((c) => c.id === curId)!;
+    convsRef.current = list;
+    hydratedRef.current = true;
+    setConvs(list);
+    setConvId(curId);
+    if (cur.turns.length) setTurns(toMsgs(cur.turns));
+    if (cur.focus) setFocus(cur.focus);
   }, []);
 
   useEffect(() => {
@@ -234,18 +320,39 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
       .finally(() => setLoaded(true));
   }, []);
 
-  /* 只存内容，不存 id —— 每次恢复重新生成，避免 key 冲突 */
-  useEffect(() => {
-    if (!loaded) return;
+  /**
+   * 把某条对话的最新内容写回列表并落盘。
+   * 用函数而不是纯 effect：切换对话时得先把旧的存住，否则流式期间切走会丢。
+   */
+  const commit = (id: string, rawTurns: Msg[], rawFocus: string) => {
+    const turns0 = cleanTurns(rawTurns.map(({ role, content }) => ({ role, content })));
+    const prev = convsRef.current.find((c) => c.id === id);
+    const conv: Conv = {
+      id,
+      title: titleOf(turns0) || prev?.title || "",
+      focus: rawFocus,
+      turns: turns0,
+      at: Date.now(),
+    };
+    const next = [conv, ...convsRef.current.filter((c) => c.id !== id)].slice(0, MAX_CONVS);
+    convsRef.current = next;
+    setConvs(next);
     try {
-      localStorage.setItem(
-        STORE_KEY,
-        JSON.stringify({ turns: turns.map(({ role, content }) => ({ role, content })).slice(-16), focus }),
-      );
+      localStorage.setItem(STORE_KEY, JSON.stringify({ currentId: id, convs: next }));
     } catch {
       /* 存不下就算了，不影响当前会话 */
     }
-  }, [turns, focus, loaded]);
+    return next;
+  };
+
+  /* 消息变了就存，但攒 450ms 再写：流式时每个 delta 都写会把主线程拖住 */
+  useEffect(() => {
+    if (!hydratedRef.current || !convId) return;
+    const t = window.setTimeout(() => commit(convId, turns, focus), 450);
+    return () => window.clearTimeout(t);
+    // commit 依赖 ref，不需要进依赖数组
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [turns, focus, convId, en]);
 
   useEffect(() => {
     if (!stickRef.current) return;
@@ -337,16 +444,78 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
     window.setTimeout(() => setCopied(""), 1600);
   };
 
-  const reset = () => {
+  /* 「新对话」不再清空旧的：当前这条先落盘，再开一条空的挂到最前面 */
+  const newConv = () => {
     if (busy) return;
-    setTurns([]);
+    setHistoryOpen(false);
     setErr(null);
+    setErrCode(undefined);
+
+    const hasContent = turns.some((m) => m.content);
+    if (hasContent) commit(convId, turns, focus);
+
+    /* 当前这条本来就是空的：直接复用，免得点两下攒出一堆空记录 */
+    const cur = convsRef.current.find((c) => c.id === convId);
+    if (!hasContent && cur && !cur.turns.length) {
+      taRef.current?.focus();
+      return;
+    }
+
+    const id = uid();
+    const conv: Conv = { id, title: "", focus: "", turns: [], at: Date.now() };
+    const next = [conv, ...convsRef.current].slice(0, MAX_CONVS);
+    convsRef.current = next;
+    setConvs(next);
+    setConvId(id);
+    setTurns([]);
+    setFocus("");
     try {
-      localStorage.removeItem(STORE_KEY);
+      localStorage.setItem(STORE_KEY, JSON.stringify({ currentId: id, convs: next }));
     } catch {
       /* 忽略 */
     }
     taRef.current?.focus();
+  };
+
+  const openConv = (id: string) => {
+    setHistoryOpen(false);
+    if (busy || id === convId) return;
+    const target = convsRef.current.find((c) => c.id === id);
+    if (!target) return;
+    commit(convId, turns, focus); // 先把当前这条存住
+    setConvId(id);
+    setTurns(toMsgs(target.turns));
+    setFocus(target.focus);
+    setErr(null);
+    setErrCode(undefined);
+    stickRef.current = true;
+  };
+
+  const removeConv = (id: string) => {
+    if (busy) return;
+    let next = convsRef.current.filter((c) => c.id !== id);
+    /* 全删光时留一条空的，界面才不会是「没有对话」的状态 */
+    if (!next.length) next = [{ id: uid(), title: "", focus: "", turns: [], at: Date.now() }];
+
+    const wasCurrent = id === convId;
+    convsRef.current = next;
+    setConvs(next);
+    if (wasCurrent) {
+      const target = next[0];
+      setConvId(target.id);
+      setTurns(toMsgs(target.turns));
+      setFocus(target.focus);
+      setErr(null);
+      setErrCode(undefined);
+    }
+    try {
+      localStorage.setItem(
+        STORE_KEY,
+        JSON.stringify({ currentId: wasCurrent ? next[0].id : convId, convs: next }),
+      );
+    } catch {
+      /* 忽略 */
+    }
   };
 
   /* 预设问题：第一次进来对着空框不知道问什么，给四条最常见的 */
@@ -369,7 +538,7 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
 
   if (!loaded) {
     return (
-      <div className="flex h-[420px] items-center justify-center rounded-[18px] border border-border bg-card">
+      <div className="flex min-h-[420px] flex-1 items-center justify-center rounded-[18px] border border-border bg-card">
         <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
       </div>
     );
@@ -401,7 +570,7 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
   }
 
   return (
-    <div className="flex h-[min(76dvh,720px)] min-h-[440px] flex-col overflow-hidden rounded-[18px] border border-border bg-card">
+    <div className="chat-card flex min-h-[420px] flex-1 flex-col overflow-hidden rounded-[18px] border border-border bg-card">
       {/* 顶部：产品上下文 + 新对话。手机上换行但都在一屏内 */}
       <div className="flex flex-wrap items-center gap-2 border-b border-border px-3 py-2.5 sm:px-4">
         <div className="relative inline-flex min-w-0 items-center">
@@ -423,18 +592,80 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
           <ChevronDown className="pointer-events-none absolute right-2 h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
         </div>
 
-        <button
-          type="button"
-          onClick={reset}
-          disabled={busy || !turns.length}
-          className="btn btn-outline ml-auto !h-8 gap-1 px-2.5 text-[11.5px] disabled:opacity-40"
-        >
-          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-          {en ? "New" : "新对话"}
-        </button>
+        <div className="relative ml-auto flex shrink-0 items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setHistoryOpen((v) => !v)}
+            aria-expanded={historyOpen}
+            aria-haspopup="menu"
+            className="btn btn-outline relative z-30 !h-8 gap-1 px-2.5 text-[11.5px]"
+          >
+            <History className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="hidden sm:inline">{en ? "History" : "历史"}</span>
+            <span className="tabular-nums text-muted-foreground">{convs.length}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={newConv}
+            disabled={busy || !turns.some((m) => m.content)}
+            className="btn btn-outline relative z-30 !h-8 gap-1 px-2.5 text-[11.5px] disabled:opacity-40"
+          >
+            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+            {en ? "New" : "新对话"}
+          </button>
+
+          {historyOpen && (
+            <>
+              {/* 点面板外面任意处收起；面板本身 z 更高，不会误触 */}
+              <div className="fixed inset-0 z-20" onClick={() => setHistoryOpen(false)} aria-hidden="true" />
+              <div className="absolute right-0 top-full z-30 mt-1.5 w-[min(84vw,272px)] overflow-hidden rounded-[12px] border border-border bg-card shadow-[0_18px_40px_-16px_rgb(0_0_0/0.35)]">
+                <p className="border-b border-border px-3 py-1.5 text-[10.5px] font-medium text-muted-foreground">
+                  {en ? "Recent chats · saved in this browser" : "最近的对话 · 只存在这台设备"}
+                </p>
+                <div className="max-h-[min(46vh,320px)] overflow-y-auto overscroll-contain p-1">
+                  {convs.map((c) => {
+                    const active = c.id === convId;
+                    const count = c.turns.filter((m) => m.role === "user").length;
+                    return (
+                      <div
+                        key={c.id}
+                        className={`group flex items-center gap-1 rounded-[9px] pl-2 pr-1 ${
+                          active ? "bg-secondary/70" : "hover:bg-secondary/50"
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => openConv(c.id)}
+                          className="min-w-0 flex-1 py-1.5 text-left"
+                        >
+                          <span className="block truncate text-[12.5px] leading-5 text-foreground">
+                            {c.title || (en ? "New chat" : "新对话")}
+                          </span>
+                          <span className="block text-[10.5px] leading-4 text-muted-foreground">
+                            {stamp(c.at)}
+                            {count ? ` · ${count} ${en ? "asked" : "条提问"}` : ""}
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => removeConv(c.id)}
+                          aria-label={en ? "Delete chat" : "删除这条对话"}
+                          className="shrink-0 rounded p-1 text-muted-foreground opacity-60 transition-opacity hover:text-destructive focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </>
+          )}
+        </div>
       </div>
 
-      {/* 消息区 */}
+      {/* 消息区。min-h-0：flex 子项默认 min-height:auto，长对话会把整张卡片顶高、把输入框推到屏幕外 */}
       <div
         ref={listRef}
         onScroll={() => {
@@ -442,7 +673,7 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
           if (!el) return;
           stickRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
         }}
-        className="flex-1 overflow-y-auto overscroll-contain px-3 py-4 sm:px-5"
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-4 sm:px-5"
       >
         {!turns.length ? (
           <div className="flex h-full flex-col items-center justify-center px-2 text-center">
