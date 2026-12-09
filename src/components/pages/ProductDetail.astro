@@ -3,6 +3,7 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 import type { Product } from "@/data/types";
 import { products } from "@/data/products";
 import { productCategoryName } from "@/data/product-categories";
+import { tagLocalized } from "@/data/tags-en";
 import { rankProducts } from "@/lib/ranking";
 import { formatDateIso, formatDateZh } from "@/lib/utils";
 import { p, absoluteUrl } from "@/lib/paths";
@@ -138,7 +139,7 @@ const schemaJsonLd = {
         </div>
 
         <div class="mt-8 flex flex-wrap gap-2">
-          {product.tags.map((tag) => (
+          {product.tags.map((tag) => tagLocalized(tag, locale)).filter(Boolean).map((tag) => (
             <span class="badge border-border bg-secondary/50 text-muted-foreground">#{tag}</span>
           ))}
         </div>

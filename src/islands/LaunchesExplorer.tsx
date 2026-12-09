@@ -14,6 +14,7 @@ import { isFavorite, toggleFavorite, subscribeFavorites, type FavItem, type FavK
 import { fetchFavs, bumpLocal, reportFav, type FavCountMap } from "@/lib/favs";
 import type { Locale } from "@/i18n";
 import { productCategoryNameLocalized, productShortDescription } from "@/i18n/data";
+import { tagLocalized } from "@/data/tags-en";
 /* Liquid Glass 本体：glisse（MIT）。样式表静态引入，保证首帧就是玻璃，
    不依赖 hydration 后的 JS 注入，避免筛选条先裸奔一下再变成玻璃。 */
 import { Button, SearchField, SegmentedControl } from "glisse";
@@ -509,9 +510,13 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
                         <span className="font-medium text-foreground/60">
                           {productCategoryNameLocalized(t.category, productCategoryName(t.category), locale)}
                         </span>
-                        {t.tags.slice(0, 3).map((tag, i) => (
-                          <span key={tag} className={i >= 2 ? "hidden sm:inline" : undefined}>#{tag}</span>
-                        ))}
+                        {t.tags
+                          .map((tag) => tagLocalized(tag, locale))
+                          .filter(Boolean)
+                          .slice(0, 3)
+                          .map((tag, i) => (
+                            <span key={tag} className={i >= 2 ? "hidden sm:inline" : undefined}>#{tag}</span>
+                          ))}
                         <span>{locale === "en" ? `Added ${formatDateIso(t.createdAt)}` : `收录于 ${formatDateIso(t.createdAt)}`}</span>
                       </span>
                     </span>
@@ -587,9 +592,13 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
                       {/* 手机上形态 badge 下移成一个小图标，避免和长标题挤成三行 */}
                       <Globe className="h-3 w-3 shrink-0 sm:hidden" aria-hidden="true" />
                       <span className="font-medium text-foreground/60">{productCategoryNameLocalized(product.category, productCategoryName(product.category), locale)}</span>
-                      {product.tags.slice(0, 3).map((t, i) => (
-                        <span key={t} className={i >= 2 ? "hidden sm:inline" : undefined}>#{t}</span>
-                      ))}
+                      {product.tags
+                        .map((tag) => tagLocalized(tag, locale))
+                        .filter(Boolean)
+                        .slice(0, 3)
+                        .map((tag, i) => (
+                          <span key={tag} className={i >= 2 ? "hidden sm:inline" : undefined}>#{tag}</span>
+                        ))}
                       <span>{locale === "en" ? `Added ${formatDateIso(product.publishedAt)}` : `收录于 ${formatDateIso(product.publishedAt)}`}</span>
                     </span>
                   </span>
