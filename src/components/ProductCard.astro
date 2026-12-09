@@ -50,7 +50,7 @@ function initials(name: string): string {
     )
   }
 
-  <div class="flex items-start gap-3">
+  <div class:list={["flex items-start gap-3", rank !== undefined && "pr-8"]}>
     {
       product.icon ? (
         <img
