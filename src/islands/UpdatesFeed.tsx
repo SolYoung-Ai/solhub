@@ -87,7 +87,8 @@ export default function UpdatesFeed({ locale = "zh" }: { locale?: Locale }) {
     /* 只在已登录时问一次「我是谁」，用来给自己的更新显示删除按钮 */
     void fetchMeState()
       .then(({ user }) => {
-        if (alive.current) setMe(user?.login || null);
+        /* 只拿公开标识做比对：接口返的 loginId 是 handle，我的也得用同一口径 */
+        if (alive.current) setMe(user?.handle || (user?.login || "").split("@")[0] || null);
       })
       .catch(() => {});
     return () => {
@@ -212,7 +213,7 @@ export default function UpdatesFeed({ locale = "zh" }: { locale?: Locale }) {
                       {item.name}
                     </a>
                     <span className="text-[11px] text-muted-foreground">{timeAgo(item.createdAt, en)}</span>
-                    {me && me === item.login && (
+                    {me && me === item.loginId && (
                       <button
                         type="button"
                         onClick={() => void remove(item.id)}
@@ -230,7 +231,7 @@ export default function UpdatesFeed({ locale = "zh" }: { locale?: Locale }) {
                   </div>
                   <p className="mt-1.5 break-words text-[13.5px] leading-6 text-foreground/90">{item.text}</p>
                   <p className="mt-2 text-[11px] text-muted-foreground">
-                    {item.developerName || item.login}
+                    {item.developerName || item.loginId}
                   </p>
                 </div>
               </div>

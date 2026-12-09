@@ -14,8 +14,8 @@ export interface ProductUpdate {
   name: string;
   icon?: string;
   websiteUrl?: string;
-  /** 发布者登录名（邮箱即邮箱地址；列表接口会返回，用于显示「谁发的」） */
-  login: string;
+  /** 发布者的公开标识（handle，取不到时是邮箱 @ 前缀）。后端绝不返回完整邮箱。 */
+  loginId: string;
   developerName?: string;
   text: string;
   createdAt: string;

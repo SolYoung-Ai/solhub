@@ -4895,7 +4895,23 @@ async function handleApiInner(request, env, ctx) {
         const sid = await sidOf(env, who);
         filtered = filtered.filter((u) => u.login === sid || u.login === who);
       }
-      const items = filtered.slice(offset, offset + limit);
+      /* 出库前把作者身份换成公开 handle：entry.login 存的是 SID（邮箱账号就是邮箱地址），
+         原样返回等于把作者邮箱公开给任何人 —— 2026-12-09 被外部扫描邮件点出来过。
+         handleOf 查 user:<sid>.handle，没有就退回 email 的本地部分（不是完整邮箱）。 */
+      const items = await Promise.all(
+        filtered.slice(offset, offset + limit).map(async (u) => {
+          let pub = u.login || "";
+          try {
+            const user = await kvGetJSON(env, `user:${u.login}`, null, true);
+            pub = (user && user.handle) || String(u.login || "").split("@")[0];
+          } catch {
+            pub = String(u.login || "").split("@")[0];
+          }
+          /* login 一律不回；loginId 只给前端判断「这条是不是我发的」 */
+          const { login: _drop, ...rest } = u;
+          return { ...rest, loginId: pub };
+        }),
+      );
 
       return json(request, {
         total: filtered.length,
