@@ -3956,6 +3956,9 @@ async function handleApiInner(request, env, ctx) {
           description: p.description || "",
           shortDescriptionEn: p.shortDescriptionEn || "",
           descriptionEn: p.descriptionEn || "",
+          /* 英文作者提交的产品，中文站靠这两个字段显示中文（构建期同步也要带上） */
+          shortDescriptionZh: p.shortDescriptionZh || "",
+          descriptionZh: p.descriptionZh || "",
           websiteUrl: p.websiteUrl || "",
           category: p.category || "other",
           tags: Array.isArray(p.tags) ? p.tags : [],
