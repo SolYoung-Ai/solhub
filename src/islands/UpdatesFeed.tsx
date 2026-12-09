@@ -42,12 +42,12 @@ function ProductIcon({ icon, name }: { icon?: string; name: string }) {
         height={36}
         loading="lazy"
         onError={() => setBroken(true)}
-        className="h-9 w-9 shrink-0 rounded-[9px] border border-border bg-secondary object-cover"
+        className="h-9 w-9 shrink-0 rounded-[10px] border border-border bg-secondary object-cover"
       />
     );
   }
   return (
-    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] border border-border bg-secondary text-[13px] font-bold text-muted-foreground">
+    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-border bg-secondary text-[13px] font-bold text-muted-foreground">
       {name.slice(0, 1).toUpperCase()}
     </span>
   );
@@ -129,7 +129,7 @@ export default function UpdatesFeed({ locale = "zh" }: { locale?: Locale }) {
         {[0, 1, 2].map((i) => (
           <div key={i} className="card animate-pulse p-4">
             <div className="flex gap-3">
-              <div className="h-9 w-9 shrink-0 rounded-[9px] bg-secondary" />
+              <div className="h-9 w-9 shrink-0 rounded-[10px] bg-secondary" />
               <div className="flex-1 space-y-2">
                 <div className="h-3 w-28 rounded bg-secondary" />
                 <div className="h-3 w-3/4 rounded bg-secondary" />
@@ -143,7 +143,7 @@ export default function UpdatesFeed({ locale = "zh" }: { locale?: Locale }) {
 
   if (failed) {
     return (
-      <div className="rounded-[16px] border border-dashed border-border bg-secondary/30 py-14 text-center">
+      <div className="rounded-[14px] border border-dashed border-border bg-secondary/30 py-14 text-center">
         <p className="text-sm text-muted-foreground">
           {en ? "Couldn't load updates — the network looks unstable." : "更新没读出来，当前网络不太稳定。"}
         </p>
@@ -184,7 +184,7 @@ export default function UpdatesFeed({ locale = "zh" }: { locale?: Locale }) {
       </div>
 
       {items.length === 0 ? (
-        <div className="mt-5 rounded-[16px] border border-dashed border-border bg-secondary/30 px-6 py-14 text-center">
+        <div className="mt-5 rounded-[14px] border border-dashed border-border bg-secondary/30 px-6 py-14 text-center">
           <Rss className="mx-auto h-8 w-8 text-muted-foreground/60" aria-hidden="true" />
           <p className="mt-3 text-sm font-medium text-foreground/80">
             {en ? "Nothing here yet" : "这里还是空的"}
@@ -229,7 +229,7 @@ export default function UpdatesFeed({ locale = "zh" }: { locale?: Locale }) {
                       </button>
                     )}
                   </div>
-                  <p className="mt-1.5 break-words text-[13.5px] leading-6 text-foreground/90">{item.text}</p>
+                  <p className="mt-1.5 break-words text-[13px] leading-6 text-foreground/90">{item.text}</p>
                   <p className="mt-2 text-[11px] text-muted-foreground">
                     {item.developerName || item.loginId}
                   </p>

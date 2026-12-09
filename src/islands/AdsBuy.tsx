@@ -152,25 +152,25 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
     <div className="mx-auto max-w-3xl">
       {/* 价格 / 余额 */}
       <div className="grid gap-3 sm:grid-cols-3">
-        <div className="rounded-[16px] border border-border bg-card p-4">
+        <div className="rounded-[14px] border border-border bg-card p-4">
           <p className="text-[11px] text-muted-foreground">{en ? "Price" : "价格"}</p>
           <p className="mt-1 font-display text-xl font-extrabold text-foreground">
             {data.price}
             <span className="ml-1 text-[11px] font-medium text-muted-foreground">{en ? `pts / ${data.days}d` : `积分 / ${data.days} 天`}</span>
           </p>
         </div>
-        <div className="rounded-[16px] border border-border bg-card p-4">
+        <div className="rounded-[14px] border border-border bg-card p-4">
           <p className="text-[11px] text-muted-foreground">{en ? "My points" : "我的积分"}</p>
           <p className="mt-1 font-display text-xl font-extrabold text-foreground">{data.balance.toLocaleString("en-US")}</p>
         </div>
-        <div className="rounded-[16px] border border-border bg-card p-4">
+        <div className="rounded-[14px] border border-border bg-card p-4">
           <p className="text-[11px] text-muted-foreground">{en ? "Active slots" : "在投位置"}</p>
           <p className="mt-1 font-display text-xl font-extrabold text-foreground">{active.length}</p>
         </div>
       </div>
 
       {!enough && (
-        <p className="mt-3 rounded-[12px] border border-warning/30 bg-warning/10 px-3.5 py-2.5 text-[12.5px] leading-5 text-warning">
+        <p className="mt-3 rounded-[10px] border border-warning/30 bg-warning/10 px-3.5 py-2.5 text-[12px] leading-5 text-warning">
           {en
             ? `You need ${data.price - data.balance} more points. Invite developers — you both get 100 points.`
             : `还差 ${data.price - data.balance} 积分。去邀请开发者：你和被邀请的人都各得 100 积分。`}
@@ -181,7 +181,7 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
       )}
 
       {/* 选产品 */}
-      <section className="mt-4 overflow-hidden rounded-[20px] border border-border bg-card">
+      <section className="mt-4 overflow-hidden rounded-[18px] border border-border bg-card">
         <div className="border-b border-border bg-secondary/30 px-5 py-3.5">
           <h2 className="font-display text-[15px] font-bold text-foreground">{en ? "Pick a product" : "选择要投放的产品"}</h2>
           <p className="mt-0.5 text-[12px] text-muted-foreground">
@@ -218,7 +218,7 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
                     )}
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[13px] font-semibold text-foreground">{o.name}</span>
-                      <span className="mt-0.5 line-clamp-1 block text-[11.5px] text-muted-foreground">{o.desc}</span>
+                      <span className="mt-0.5 line-clamp-1 block text-[12px] text-muted-foreground">{o.desc}</span>
                     </span>
                     <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${on ? "border-accent bg-accent text-white" : "border-border"}`}>
                       {on && <Check className="h-3 w-3" aria-hidden="true" />}
@@ -232,7 +232,7 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
       </section>
 
       {msg && (
-        <p className={`mt-3 rounded-[12px] px-3.5 py-2.5 text-[12.5px] ${msg.tone === "ok" ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive"}`}>
+        <p className={`mt-3 rounded-[10px] px-3.5 py-2.5 text-[12px] ${msg.tone === "ok" ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive"}`}>
           {msg.text}
         </p>
       )}
@@ -248,20 +248,20 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
       </button>
 
       {/* 我的投放 */}
-      <section className="mt-6 overflow-hidden rounded-[20px] border border-border bg-card">
+      <section className="mt-6 overflow-hidden rounded-[18px] border border-border bg-card">
         <div className="flex items-center justify-between border-b border-border px-5 py-3.5">
           <h2 className="font-display text-[15px] font-bold text-foreground">{en ? "My slots" : "我的投放"}</h2>
           <span className="inline-flex items-center gap-3">
-            <a href={p("/ads/mine/", locale)} className="inline-flex items-center gap-0.5 text-[11.5px] text-accent">
+            <a href={p("/ads/mine/", locale)} className="inline-flex items-center gap-0.5 text-[12px] text-accent">
               {en ? "Manage slots" : "管理我的赞助"} <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
             </a>
-            <a href={p("/wallet/", locale)} className="inline-flex items-center gap-0.5 text-[11.5px] text-muted-foreground hover:text-accent">
+            <a href={p("/wallet/", locale)} className="inline-flex items-center gap-0.5 text-[12px] text-muted-foreground hover:text-accent">
               {en ? "Points" : "积分明细"}
             </a>
           </span>
         </div>
         {data.ads.length === 0 ? (
-          <p className="px-5 py-10 text-center text-[12.5px] text-muted-foreground">
+          <p className="px-5 py-10 text-center text-[12px] text-muted-foreground">
             {en ? "Nothing running yet." : "还没有投放记录。"}
           </p>
         ) : (
@@ -272,7 +272,7 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
                 <li key={a.id} className="flex items-center gap-3 px-5 py-3">
                   <Sparkles className={`h-4 w-4 shrink-0 ${live ? "text-accent" : "text-muted-foreground"}`} aria-hidden="true" />
                   <span className="min-w-0 flex-1 truncate text-[13px] text-foreground">{a.name}</span>
-                  <span className={`shrink-0 text-[11.5px] ${live ? "text-success" : "text-muted-foreground"}`}>
+                  <span className={`shrink-0 text-[12px] ${live ? "text-success" : "text-muted-foreground"}`}>
                     {live ? (en ? `until ${dayText(a.endAt, en)}` : `至 ${dayText(a.endAt, en)}`) : en ? "ended" : "已结束"}
                   </span>
                 </li>

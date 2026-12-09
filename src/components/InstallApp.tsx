@@ -194,7 +194,7 @@ export default function InstallApp({
           >
             <div className="absolute inset-0 glass-scrim" onClick={close} aria-hidden="true" />
 
-            <div className="animate-dialog-in glass-sheet relative flex max-h-full w-full max-w-[440px] flex-col overflow-hidden rounded-[26px]">
+            <div className="animate-dialog-in glass-sheet relative flex max-h-full w-full max-w-[440px] flex-col overflow-hidden rounded-[18px]">
               {/* 头部 */}
               <div className="flex shrink-0 items-start justify-between gap-3 px-5 pt-5">
                 <div className="min-w-0">
@@ -208,7 +208,7 @@ export default function InstallApp({
                   >
                     {en ? "Put SolHub on your desktop" : "把 SolHub 装到桌面"}
                   </h2>
-                  <p className="mt-1.5 text-[12.5px] leading-5 text-muted-foreground">
+                  <p className="mt-1.5 text-[12px] leading-5 text-muted-foreground">
                     {en
                       ? "It opens in its own window with a real icon in the Dock or on the desktop — no browser tabs, and pages you've read still open when you're offline."
                       : "装好后是一个独立窗口的应用：桌面或程序坞里有自己的图标，不占浏览器标签，断网也能打开看过的页面。"}
@@ -231,12 +231,12 @@ export default function InstallApp({
                     <button
                       type="button"
                       onClick={() => void runInstall()}
-                      className="flex h-11 w-full items-center justify-center gap-2 rounded-[14px] bg-accent text-[14px] font-semibold text-accent-foreground shadow-xs transition-colors hover:brightness-95 active:translate-y-px"
+                      className="flex h-11 w-full items-center justify-center gap-2 rounded-[14px] bg-accent text-[15px] font-semibold text-accent-foreground shadow-xs transition-colors hover:brightness-95 active:translate-y-px"
                     >
                       <MonitorDown className="h-4 w-4" aria-hidden="true" />
                       {en ? "Install now" : "立即安装"}
                     </button>
-                    <p className="mt-2 text-center text-[11.5px] text-muted-foreground">
+                    <p className="mt-2 text-center text-[12px] text-muted-foreground">
                       {en
                         ? "One tap — the browser does the rest. Nothing to download."
                         : "点一下就装好，浏览器直接完成，不用下载任何文件。"}
@@ -246,13 +246,13 @@ export default function InstallApp({
 
                 {/* 状态二：已经装过 */}
                 {installed && (
-                  <div className="flex items-start gap-2.5 rounded-[16px] border border-success/30 bg-success/10 px-3.5 py-3">
+                  <div className="flex items-start gap-2.5 rounded-[14px] border border-success/30 bg-success/10 px-3.5 py-3">
                     <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden="true" />
                     <div className="min-w-0">
                       <p className="text-[13px] font-semibold text-foreground">
                         {en ? "Already installed here" : "这台设备上已经装好了"}
                       </p>
-                      <p className="mt-0.5 text-[11.5px] leading-5 text-muted-foreground">
+                      <p className="mt-0.5 text-[12px] leading-5 text-muted-foreground">
                         {en
                           ? "Open it from your desktop, Dock or home screen — it runs in its own window."
                           : "从桌面、程序坞或手机主屏点图标打开，就是独立窗口。"}
@@ -292,13 +292,13 @@ export default function InstallApp({
                           <span className="mt-px flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent/12 text-[11px] font-bold text-accent">
                             {i + 1}
                           </span>
-                          <p className="min-w-0 text-[12.5px] leading-5 text-foreground/85">{text}</p>
+                          <p className="min-w-0 text-[12px] leading-5 text-foreground/85">{text}</p>
                         </li>
                       ))}
                     </ol>
 
                     {tab === "ios" && (
-                      <p className="mt-3 flex items-center gap-1.5 rounded-[14px] border border-border bg-secondary/40 px-3 py-2 text-[11.5px] text-muted-foreground">
+                      <p className="mt-3 flex items-center gap-1.5 rounded-[14px] border border-border bg-secondary/40 px-3 py-2 text-[12px] text-muted-foreground">
                         <Share className="h-3 w-3 shrink-0" aria-hidden="true" />
                         {en
                           ? "The Share button is the square with an arrow pointing up, at the bottom (or top) of Safari."

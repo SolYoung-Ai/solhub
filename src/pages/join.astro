@@ -121,7 +121,7 @@ const perks = [
             {en ? "Good work deserves" : "让认真做的产品，"}
             <span class="block text-accent">{en ? "to be found." : "被真正看见。"}</span>
           </h1>
-          <p class="mt-3 max-w-lg text-[13.5px] leading-7 text-muted-foreground">
+          <p class="mt-3 max-w-lg text-[13px] leading-7 text-muted-foreground">
             {en
               ? "SolHub is a product catalog and online toolbox for independent makers. Anything you publish goes live immediately, every link is opened and checked by hand, and tools run right in the page — no ad auctions, no review queue."
               : "SolHub 是面向独立开发者的产品目录与在线工具箱。提交即上线、每个链接都人工打开核验过、工具直接在页面里运行——没有广告位竞价，也不排队等审核。"}
@@ -146,9 +146,9 @@ const perks = [
               <div class="flex items-center gap-3 rounded-[14px] border border-border bg-card px-3.5 py-3 sm:block sm:px-3.5 sm:py-3.5">
                 <div class="flex items-baseline gap-1 sm:block">
                   <span class="font-display text-[21px] font-extrabold leading-none text-accent">{n.value}</span>
-                  <span class="text-[11.5px] font-medium text-accent/80 sm:ml-1">{n.unit}</span>
+                  <span class="text-[12px] font-medium text-accent/80 sm:ml-1">{n.unit}</span>
                 </div>
-                <p class="text-[11.5px] leading-[1.6] text-muted-foreground sm:mt-1.5">{n.desc}</p>
+                <p class="text-[12px] leading-[1.6] text-muted-foreground sm:mt-1.5">{n.desc}</p>
               </div>
             ))}
           </div>
@@ -166,7 +166,7 @@ const perks = [
               <h2 class="font-display text-[15px] font-bold text-foreground">
                 {en ? "Three steps to live" : "三步，把产品挂上去"}
               </h2>
-              <span class="text-[11.5px] text-muted-foreground">{en ? "~10 minutes" : "大约 10 分钟"}</span>
+              <span class="text-[12px] text-muted-foreground">{en ? "~10 minutes" : "大约 10 分钟"}</span>
             </div>
             <ol class="mt-3.5 grid gap-3.5 sm:grid-cols-3 sm:gap-3">
               {steps.map((s) => (
@@ -176,7 +176,7 @@ const perks = [
                   </span>
                   <div>
                     <p class="text-[13px] font-semibold text-foreground">{s.title}</p>
-                    <p class="mt-0.5 text-[11.5px] leading-[1.7] text-muted-foreground">{s.desc}</p>
+                    <p class="mt-0.5 text-[12px] leading-[1.7] text-muted-foreground">{s.desc}</p>
                   </div>
                 </li>
               ))}
@@ -190,12 +190,12 @@ const perks = [
             {perks.map((f) => (
               <div class="rounded-[14px] border border-border bg-card p-3.5">
                 <div class="flex items-center gap-2">
-                  <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] bg-accent/10 text-accent">
+                  <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-[10px] bg-accent/10 text-accent">
                     <f.icon className="h-3.5 w-3.5" aria-hidden="true" />
                   </span>
-                  <p class="text-[12.5px] font-semibold text-foreground">{f.title}</p>
+                  <p class="text-[12px] font-semibold text-foreground">{f.title}</p>
                 </div>
-                <p class="mt-2 text-[11.5px] leading-[1.7] text-muted-foreground">{f.desc}</p>
+                <p class="mt-2 text-[12px] leading-[1.7] text-muted-foreground">{f.desc}</p>
               </div>
             ))}
           </div>
@@ -204,18 +204,18 @@ const perks = [
           <div class="mt-6 rounded-[14px] border border-accent/20 bg-accent/[0.06] px-3.5 py-3">
             <div class="flex items-center gap-2">
               <Gift className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
-              <p class="text-[12.5px] font-semibold text-foreground">
+              <p class="text-[12px] font-semibold text-foreground">
                 {en ? "What 100 points buys" : "100 积分能换什么"}
               </p>
             </div>
-            <p class="mt-1.5 text-[11.5px] leading-[1.75] text-muted-foreground">
+            <p class="mt-1.5 text-[12px] leading-[1.75] text-muted-foreground">
               {en
                 ? "One paid listing after your first five, two AI writing runs, or a third of a week in the sponsor rail. Points never expire."
                 : "第 6 个产品的一次上架名额、两次 AI 分析，或者赞助位 1 周的三分之一。积分不会过期。"}
             </p>
           </div>
 
-          <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[12.5px]">
+          <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[12px]">
             <a href={p("/launches/", locale)} class="text-accent hover:underline">
               {en ? "Browse the catalog →" : "先逛逛产品目录 →"}
             </a>

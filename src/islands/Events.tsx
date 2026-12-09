@@ -83,7 +83,7 @@ export default function Events({ locale = "zh" }: { locale?: Locale }) {
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder={en ? "Search events" : "搜索活动"}
-              className="h-9 w-full rounded-[8px] border border-border bg-card pl-8 pr-3 text-[13px] text-foreground outline-none placeholder:text-muted-foreground focus:border-accent/60"
+              className="h-9 w-full rounded-[10px] border border-border bg-card pl-8 pr-3 text-[13px] text-foreground outline-none placeholder:text-muted-foreground focus:border-accent/60"
             />
           </label>
         </div>
@@ -118,12 +118,12 @@ export default function Events({ locale = "zh" }: { locale?: Locale }) {
           {error}
         </div>
       ) : items.length === 0 ? (
-        <div className="rounded-[16px] border border-border bg-card px-6 py-16 text-center">
+        <div className="rounded-[14px] border border-border bg-card px-6 py-16 text-center">
           <CalendarDays className="mx-auto h-8 w-8 text-muted-foreground/60" />
-          <p className="mt-3 text-[14px] font-medium text-foreground">
+          <p className="mt-3 text-[15px] font-medium text-foreground">
             {en ? "No events here yet" : "这里还没有活动"}
           </p>
-          <p className="mt-1 text-[12.5px] text-muted-foreground">
+          <p className="mt-1 text-[12px] text-muted-foreground">
             {en ? "Be the first to start one." : "不如你来发起第一场。"}
           </p>
           <a href={p("/events/create/", locale)} className="btn btn-outline mt-4 !h-8 px-3 text-xs">
@@ -137,7 +137,7 @@ export default function Events({ locale = "zh" }: { locale?: Locale }) {
               <EventCardView key={e.id} event={e} locale={locale} />
             ))}
           </div>
-          <p className="mt-5 text-center text-[11.5px] text-muted-foreground">
+          <p className="mt-5 text-center text-[12px] text-muted-foreground">
             {en ? `${total} event${total === 1 ? "" : "s"}` : `共 ${total} 场活动`}
           </p>
         </>
@@ -151,15 +151,15 @@ function EventCardView({ event: e, locale }: { event: EventCard; locale: Locale 
   const closed = e.state === "ended" || (e.state === "upcoming" && e.signupOpen === false);
   const badge =
     e.state === "ongoing"
-      ? "absolute right-3 top-3 rounded-full bg-emerald-500/90 px-2 py-0.5 text-[10.5px] font-semibold text-white"
+      ? "absolute right-3 top-3 rounded-full bg-emerald-500/90 px-2 py-0.5 text-[11px] font-semibold text-white"
       : closed
-        ? "absolute right-3 top-3 rounded-full bg-foreground/55 px-2 py-0.5 text-[10.5px] font-medium text-background"
-        : "absolute right-3 top-3 rounded-full bg-accent/90 px-2 py-0.5 text-[10.5px] font-semibold text-accent-foreground";
+        ? "absolute right-3 top-3 rounded-full bg-foreground/55 px-2 py-0.5 text-[11px] font-medium text-background"
+        : "absolute right-3 top-3 rounded-full bg-accent/90 px-2 py-0.5 text-[11px] font-semibold text-accent-foreground";
   const badgeText = closed && e.state !== "ended" ? (en ? "Signup closed" : "报名截止") : stateLabel(e.state, en);
   return (
     <a
       href={p(`/events/detail/?slug=${encodeURIComponent(e.slug)}`, locale)}
-      className="group flex flex-col overflow-hidden rounded-[16px] border border-border bg-card transition-colors hover:border-foreground/20"
+      className="group flex flex-col overflow-hidden rounded-[14px] border border-border bg-card transition-colors hover:border-foreground/20"
     >
       <div className="relative aspect-[16/8] overflow-hidden bg-secondary">
         {e.cover ? (
@@ -174,7 +174,7 @@ function EventCardView({ event: e, locale }: { event: EventCard; locale: Locale 
             <CalendarDays className="h-7 w-7 text-foreground/25" />
           </div>
         )}
-        <span className="absolute left-3 top-3 rounded-full bg-background/85 px-2 py-0.5 text-[10.5px] font-medium text-foreground backdrop-blur">
+        <span className="absolute left-3 top-3 rounded-full bg-background/85 px-2 py-0.5 text-[11px] font-medium text-foreground backdrop-blur">
           {categoryLabel(e.category, en)}
         </span>
         <span className={badge}>
@@ -204,15 +204,15 @@ function EventCardView({ event: e, locale }: { event: EventCard; locale: Locale 
           {e.title}
         </h2>
         {e.summary && (
-          <p className="mt-1 line-clamp-2 text-[12.5px] leading-5 text-muted-foreground">{e.summary}</p>
+          <p className="mt-1 line-clamp-2 text-[12px] leading-5 text-muted-foreground">{e.summary}</p>
         )}
 
-        <div className="mt-auto flex items-center gap-1.5 pt-3 text-[11.5px] text-muted-foreground">
+        <div className="mt-auto flex items-center gap-1.5 pt-3 text-[12px] text-muted-foreground">
           <CalendarDays className="h-3.5 w-3.5 shrink-0" />
           <span className="truncate">{rangeText(e.startAt, e.endAt, en)}</span>
         </div>
         {e.location && (
-          <div className="mt-1 flex items-center gap-1.5 text-[11.5px] text-muted-foreground">
+          <div className="mt-1 flex items-center gap-1.5 text-[12px] text-muted-foreground">
             <MapPin className="h-3.5 w-3.5 shrink-0" />
             <span className="truncate">{e.location}</span>
           </div>

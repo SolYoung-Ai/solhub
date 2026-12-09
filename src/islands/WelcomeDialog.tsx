@@ -134,7 +134,7 @@ const STEPS: Step[] = [
 
 function ContactLine({ en }: { en: boolean }) {
   return (
-    <p className="mb-4 rounded-[12px] border border-border bg-secondary/40 px-3.5 py-3 text-[12.5px] leading-6 text-muted-foreground">
+    <p className="mb-4 rounded-[10px] border border-border bg-secondary/40 px-3.5 py-3 text-[12px] leading-6 text-muted-foreground">
       {en ? "Anything else on your mind? Email the maintainer — " : "还有什么想问的？直接发邮件给技术负责人 —— "}
       <a href={`mailto:${CONTACT_EMAIL}`} className="font-medium text-foreground underline decoration-accent/50 underline-offset-2">
         {CONTACT_EMAIL}
@@ -198,11 +198,11 @@ export default function WelcomeDialog({ locale = "zh" }: { locale?: Locale }) {
       <div className="glass-scrim absolute inset-0 backdrop-blur-[3px]" onClick={() => finish(false)} aria-hidden="true" />
       <div className="absolute inset-0 overflow-y-auto overscroll-contain">
         <div className="flex min-h-full items-center justify-center px-4 py-6">
-          <div className="animate-dialog-in relative w-full max-w-[600px] rounded-[24px] border border-border bg-card p-6 shadow-2xl sm:p-8">
+          <div className="animate-dialog-in relative w-full max-w-[600px] rounded-[18px] border border-border bg-card p-6 shadow-2xl sm:p-8">
             {/* 右上角：语言切换 + 页码 + 关闭。三者排成一行，
                 不再用 absolute 定位关闭按钮（会压住页码）。 */}
             <div className="mb-5 flex items-center justify-between gap-3">
-              <span className="min-w-0 truncate font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-accent">
+              <span className="min-w-0 truncate font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
                 SolHub · {en ? "Quick guide" : "新手引导"}
               </span>
               <div className="flex shrink-0 items-center gap-1.5">
@@ -246,7 +246,7 @@ export default function WelcomeDialog({ locale = "zh" }: { locale?: Locale }) {
               </span>
               <div className="min-w-0">
                 <h2 className="font-display text-[21px] font-bold leading-7 text-foreground">{copy.title}</h2>
-                <p className="mt-2 text-[14.5px] leading-[1.75] text-foreground/75">{copy.body}</p>
+                <p className="mt-2 text-[15px] leading-[1.75] text-foreground/75">{copy.body}</p>
               </div>
             </div>
 
@@ -266,7 +266,7 @@ export default function WelcomeDialog({ locale = "zh" }: { locale?: Locale }) {
             <a
               href={p(s.path, locale)}
               onClick={() => finish(true)}
-              className="btn btn-accent flex h-12 w-full items-center justify-center gap-2 text-[14.5px]"
+              className="btn btn-accent flex h-12 w-full items-center justify-center gap-2 text-[15px]"
             >
               {copy.cta}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -285,7 +285,7 @@ export default function WelcomeDialog({ locale = "zh" }: { locale?: Locale }) {
                   <button
                     type="button"
                     onClick={() => setStep((v) => Math.max(0, v - 1))}
-                    className="inline-flex h-9 items-center gap-1 rounded-[8px] px-2.5 text-[13px] text-muted-foreground hover:bg-secondary hover:text-foreground"
+                    className="inline-flex h-9 items-center gap-1 rounded-[10px] px-2.5 text-[13px] text-muted-foreground hover:bg-secondary hover:text-foreground"
                   >
                     <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                     {en ? "Back" : "上一步"}
@@ -295,7 +295,7 @@ export default function WelcomeDialog({ locale = "zh" }: { locale?: Locale }) {
                   <button
                     type="button"
                     onClick={() => setStep((v) => Math.min(STEPS.length - 1, v + 1))}
-                    className="inline-flex h-9 items-center gap-1 rounded-[8px] border border-border bg-card px-3.5 text-[13px] font-medium text-foreground transition-colors hover:border-foreground/25"
+                    className="inline-flex h-9 items-center gap-1 rounded-[10px] border border-border bg-card px-3.5 text-[13px] font-medium text-foreground transition-colors hover:border-foreground/25"
                   >
                     {en ? "Next" : "下一步"}
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

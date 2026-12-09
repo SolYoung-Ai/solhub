@@ -84,7 +84,7 @@ export default function AnalysisReport({
   return (
     <div>
       {/* ==================== 概览 ==================== */}
-      <section className="overflow-hidden rounded-[20px] border border-border bg-card">
+      <section className="overflow-hidden rounded-[18px] border border-border bg-card">
         <div className="flex items-start gap-3 border-b border-border px-5 py-3.5">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-[10px] border border-border bg-secondary text-[13px] font-bold text-muted-foreground">
             {brief.icon ? (
@@ -100,7 +100,7 @@ export default function AnalysisReport({
                 href={brief.url}
                 target="_blank"
                 rel="noreferrer noopener"
-                className="inline-flex items-center gap-0.5 text-[11.5px] text-muted-foreground hover:text-accent"
+                className="inline-flex items-center gap-0.5 text-[12px] text-muted-foreground hover:text-accent"
               >
                 {en ? "Open" : "打开"} <ExternalLink className="h-3 w-3" />
               </a>
@@ -127,7 +127,7 @@ export default function AnalysisReport({
                 disabled={busy}
                 aria-label={en ? "Collapse" : "收起"}
                 title={en ? "Collapse" : "收起"}
-                className="inline-flex items-center gap-1 rounded-[8px] border border-border px-2 py-1 text-[11.5px] text-muted-foreground transition-colors hover:border-accent/50 hover:text-accent disabled:opacity-50"
+                className="inline-flex items-center gap-1 rounded-[10px] border border-border px-2 py-1 text-[12px] text-muted-foreground transition-colors hover:border-accent/50 hover:text-accent disabled:opacity-50"
               >
                 <ChevronUp className="h-3 w-3" />
                 <span className="hidden sm:inline">{en ? "Collapse" : "收起"}</span>
@@ -137,7 +137,7 @@ export default function AnalysisReport({
               type="button"
               onClick={onRegenerate}
               disabled={busy}
-              className="inline-flex items-center gap-1 rounded-[8px] border border-border px-2 py-1 text-[11.5px] text-muted-foreground transition-colors hover:border-accent/50 hover:text-accent disabled:opacity-50"
+              className="inline-flex items-center gap-1 rounded-[10px] border border-border px-2 py-1 text-[12px] text-muted-foreground transition-colors hover:border-accent/50 hover:text-accent disabled:opacity-50"
               title={en ? `${price} points per run` : `每次 ${price} 积分`}
             >
               <RefreshCw className={`h-3 w-3 ${busy ? "animate-spin" : ""}`} />
@@ -147,7 +147,7 @@ export default function AnalysisReport({
         </div>
 
         <div className="px-5 py-4">
-          <p className="text-[13.5px] leading-6 text-foreground/85">{brief.tagline}</p>
+          <p className="text-[13px] leading-6 text-foreground/85">{brief.tagline}</p>
 
           <div className="mt-3 flex flex-wrap gap-1.5">
             <span className="rounded-full border border-border px-2 py-0.5 text-[11px] text-muted-foreground">{catName}</span>
@@ -165,7 +165,7 @@ export default function AnalysisReport({
           {brief.highlights.length > 0 && (
             <ul className="mt-3 space-y-1.5">
               {brief.highlights.map((h, i) => (
-                <li key={`${h}-${i}`} className="flex items-start gap-1.5 text-[12.5px] leading-5 text-foreground/80">
+                <li key={`${h}-${i}`} className="flex items-start gap-1.5 text-[12px] leading-5 text-foreground/80">
                   <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
                   <span>{h}</span>
                 </li>
@@ -214,10 +214,10 @@ export default function AnalysisReport({
             const meta = platformMap[plan.platform];
             const zhList = plan.copiesZh ?? [];
             return (
-              <section key={plan.platform} className="overflow-hidden rounded-[20px] border border-border bg-card">
+              <section key={plan.platform} className="overflow-hidden rounded-[18px] border border-border bg-card">
                 <div className="flex items-center gap-2 border-b border-border px-5 py-3">
                   <span className={`h-2 w-2 shrink-0 rounded-full ${meta ? meta.dot : "bg-muted-foreground"}`} aria-hidden="true" />
-                  <h3 className="text-[13.5px] font-bold text-foreground">{platformName(plan.platform, en)}</h3>
+                  <h3 className="text-[13px] font-bold text-foreground">{platformName(plan.platform, en)}</h3>
                   <span className="text-[11px] text-muted-foreground">
                     {en ? `Playbook ${pi + 1}/${plans.length}` : `方案 ${pi + 1}/${plans.length}`}
                   </span>
@@ -233,10 +233,10 @@ export default function AnalysisReport({
                   <ol className="space-y-2 px-5 py-3.5">
                     {plan.steps.map((s, i) => (
                       <li key={`${s}-${i}`} className="flex items-start gap-2">
-                        <span className="mt-[1px] flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-accent/10 text-[10.5px] font-bold text-accent">
+                        <span className="mt-[1px] flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-accent/10 text-[11px] font-bold text-accent">
                           {i + 1}
                         </span>
-                        <span className="text-[12.5px] leading-5 text-foreground/85">{s}</span>
+                        <span className="text-[12px] leading-5 text-foreground/85">{s}</span>
                       </li>
                     ))}
                   </ol>
@@ -253,7 +253,7 @@ export default function AnalysisReport({
                           type="button"
                           onClick={() => setShowZh((v) => !v)}
                           aria-pressed={showZh}
-                          className="ml-auto inline-flex items-center gap-1 rounded-full border border-border px-2 py-0.5 text-[10.5px] text-muted-foreground transition-colors hover:border-accent/40 hover:text-accent"
+                          className="ml-auto inline-flex items-center gap-1 rounded-full border border-border px-2 py-0.5 text-[11px] text-muted-foreground transition-colors hover:border-accent/40 hover:text-accent"
                         >
                           <Languages className="h-3 w-3" />
                           {showZh ? (en ? "Hide Chinese" : "隐藏中文") : en ? "Show Chinese" : "显示中文"}
@@ -264,15 +264,15 @@ export default function AnalysisReport({
                       {plan.copies.map((c, i) => (
                         <li key={`${plan.platform}-${i}`} className="px-5 py-3">
                           <div className="flex items-start gap-2">
-                            <p className="min-w-0 flex-1 whitespace-pre-wrap text-[12.5px] leading-6 text-foreground/85">{c}</p>
+                            <p className="min-w-0 flex-1 whitespace-pre-wrap text-[12px] leading-6 text-foreground/85">{c}</p>
                             {copyBtn(c, `${plan.platform}${i}`)}
                           </div>
                           {showZh && zhList[i] && (
-                            <div className="mt-2 flex items-start gap-1.5 rounded-[8px] bg-secondary/60 px-2.5 py-2">
-                              <span className="mt-[1px] shrink-0 rounded-[4px] bg-background px-1 text-[10px] font-semibold leading-4 text-muted-foreground">
+                            <div className="mt-2 flex items-start gap-1.5 rounded-[10px] bg-secondary/60 px-2.5 py-2">
+                              <span className="mt-[1px] shrink-0 rounded-[6px] bg-background px-1 text-[11px] font-semibold leading-4 text-muted-foreground">
                                 中
                               </span>
-                              <p className="min-w-0 flex-1 whitespace-pre-wrap text-[11.5px] leading-5 text-muted-foreground">
+                              <p className="min-w-0 flex-1 whitespace-pre-wrap text-[12px] leading-5 text-muted-foreground">
                                 {zhList[i]}
                               </p>
                               {copyBtn(zhList[i], `${plan.platform}${i}zh`)}
@@ -297,9 +297,9 @@ export default function AnalysisReport({
       )}
 
       {/* ==================== 详细描述 ==================== */}
-      <section className="mt-4 overflow-hidden rounded-[20px] border border-border bg-card">
+      <section className="mt-4 overflow-hidden rounded-[18px] border border-border bg-card">
         <div className="flex items-center gap-2 border-b border-border px-5 py-3">
-          <h2 className="font-display text-[14px] font-bold text-foreground">{en ? "Long description" : "详细描述"}</h2>
+          <h2 className="font-display text-[15px] font-bold text-foreground">{en ? "Long description" : "详细描述"}</h2>
           <div className="ml-auto">{copyBtn(brief.description, "desc")}</div>
         </div>
         <p className="px-5 py-4 text-[13px] leading-7 text-foreground/85">{brief.description}</p>
@@ -307,9 +307,9 @@ export default function AnalysisReport({
 
       {/* ==================== 通用文案（没选平台时） ==================== */}
       {hasTweets && plans.length === 0 && (
-        <section className="mt-4 overflow-hidden rounded-[20px] border border-border bg-card">
+        <section className="mt-4 overflow-hidden rounded-[18px] border border-border bg-card">
           <div className="flex items-center gap-2 border-b border-border px-5 py-3">
-            <h2 className="font-display text-[14px] font-bold text-foreground">{en ? "Ready-to-post copy" : "推广文案"}</h2>
+            <h2 className="font-display text-[15px] font-bold text-foreground">{en ? "Ready-to-post copy" : "推广文案"}</h2>
             <div className="ml-auto flex items-center gap-1">
               {(["zh", "en"] as const).map((k) => {
                 const usable = k === "zh" ? tweets.zh.length > 0 : tweets.en.length > 0;
@@ -319,7 +319,7 @@ export default function AnalysisReport({
                     key={k}
                     type="button"
                     onClick={() => setTwLang(k)}
-                    className={`rounded-full px-2.5 py-1 text-[11.5px] font-medium transition-colors ${
+                    className={`rounded-full px-2.5 py-1 text-[12px] font-medium transition-colors ${
                       twLang === k ? "bg-accent/10 text-accent" : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
@@ -332,10 +332,10 @@ export default function AnalysisReport({
           <ul className="divide-y divide-border">
             {(twLang === "en" && tweets.en.length > 0 ? tweets.en : tweets.zh).map((t, i) => (
               <li key={`${t}-${i}`} className="flex items-start gap-2 px-5 py-3">
-                <span className="mt-0.5 shrink-0 rounded-full bg-secondary px-1.5 py-0.5 text-[10.5px] font-semibold text-muted-foreground">
+                <span className="mt-0.5 shrink-0 rounded-full bg-secondary px-1.5 py-0.5 text-[11px] font-semibold text-muted-foreground">
                   {i + 1}
                 </span>
-                <p className="min-w-0 flex-1 whitespace-pre-wrap text-[12.5px] leading-6 text-foreground/85">{t}</p>
+                <p className="min-w-0 flex-1 whitespace-pre-wrap text-[12px] leading-6 text-foreground/85">{t}</p>
                 {copyBtn(t, `tw${i}`)}
               </li>
             ))}
@@ -344,13 +344,13 @@ export default function AnalysisReport({
       )}
 
       {/* ==================== 下一步 ==================== */}
-      <div className="mt-4 flex flex-col items-start gap-3 rounded-[20px] border border-border bg-secondary/40 px-5 py-4 sm:flex-row sm:items-center">
+      <div className="mt-4 flex flex-col items-start gap-3 rounded-[18px] border border-border bg-secondary/40 px-5 py-4 sm:flex-row sm:items-center">
         <div className="min-w-0 flex-1">
-          <p className="flex items-center gap-1.5 text-[12.5px] font-semibold text-foreground">
+          <p className="flex items-center gap-1.5 text-[12px] font-semibold text-foreground">
             <Clock className="h-3.5 w-3.5 text-muted-foreground" />
             {en ? "Saved to My analyses" : "已存进「我的分析」"}
           </p>
-          <p className="mt-0.5 text-[11.5px] leading-5 text-muted-foreground">
+          <p className="mt-0.5 text-[12px] leading-5 text-muted-foreground">
             {en
               ? "Come back anytime to re-read it or regenerate the copy. Publishing still needs your own confirm."
               : "随时可以回来重看、重新生成文案。上线前每一步都由你自己确认。"}

@@ -248,13 +248,13 @@ export default function SiteAnalyze({ locale = "zh" }: { locale?: Locale }) {
         <div className="min-w-0">
           {/* ==================== Tab ==================== */}
           <div className="mb-4 flex items-center gap-3">
-            <div role="tablist" className="seg grid grid-cols-2 gap-1 rounded-[12px] p-1">
+            <div role="tablist" className="seg grid grid-cols-2 gap-1 rounded-[10px] p-1">
               <button
                 type="button"
                 role="tab"
                 aria-selected={tab === "new"}
                 onClick={() => setTab("new")}
-                className={`rounded-[9px] px-3 py-1.5 text-[12.5px] font-medium transition-all duration-200 ${
+                className={`rounded-[10px] px-3 py-1.5 text-[12px] font-medium transition-all duration-200 ${
                   tab === "new" ? "seg-thumb text-foreground" : "text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -268,7 +268,7 @@ export default function SiteAnalyze({ locale = "zh" }: { locale?: Locale }) {
                   setTab("mine");
                   if (me) void refreshMine();
                 }}
-                className={`rounded-[9px] px-3 py-1.5 text-[12.5px] font-medium transition-all duration-200 ${
+                className={`rounded-[10px] px-3 py-1.5 text-[12px] font-medium transition-all duration-200 ${
                   tab === "mine" ? "seg-thumb text-foreground" : "text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -276,7 +276,7 @@ export default function SiteAnalyze({ locale = "zh" }: { locale?: Locale }) {
                 {items.length > 0 && <span className="ml-1 text-[11px] text-muted-foreground">{items.length}</span>}
               </button>
             </div>
-            <p className="hidden text-[11.5px] text-muted-foreground sm:block">
+            <p className="hidden text-[12px] text-muted-foreground sm:block">
               {outOfFree
                 ? en
                   ? `Free quota used up · ${quota.price} points per run`
@@ -288,8 +288,8 @@ export default function SiteAnalyze({ locale = "zh" }: { locale?: Locale }) {
           </div>
 
           {tab === "new" ? (
-            <section className="rounded-[20px] border border-border bg-card p-4 sm:p-5">
-              <label htmlFor="site-url" className="text-[12.5px] font-semibold text-foreground">
+            <section className="rounded-[18px] border border-border bg-card p-4 sm:p-5">
+              <label htmlFor="site-url" className="text-[12px] font-semibold text-foreground">
                 {en ? "Your website" : "你的网站"}
               </label>
               <div className="mt-2 flex flex-col gap-2 sm:flex-row">
@@ -310,7 +310,7 @@ export default function SiteAnalyze({ locale = "zh" }: { locale?: Locale }) {
                     inputMode="url"
                     autoComplete="off"
                     aria-invalid={!!urlHint}
-                    className={`w-full rounded-[10px] border bg-secondary/40 py-2.5 pl-9 pr-3 text-[13.5px] outline-none transition-colors placeholder:text-muted-foreground focus:border-accent ${
+                    className={`w-full rounded-[10px] border bg-secondary/40 py-2.5 pl-9 pr-3 text-[13px] outline-none transition-colors placeholder:text-muted-foreground focus:border-accent ${
                       urlHint ? "border-destructive/50" : "border-border"
                     }`}
                   />
@@ -337,12 +337,12 @@ export default function SiteAnalyze({ locale = "zh" }: { locale?: Locale }) {
               </div>
 
               {urlHint && (
-                <p className="mt-2 text-[11.5px] text-destructive" role="alert">
+                <p className="mt-2 text-[12px] text-destructive" role="alert">
                   {urlHint}
                 </p>
               )}
 
-              <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11.5px] leading-5 text-muted-foreground">
+              <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] leading-5 text-muted-foreground">
                 <span>{en ? "Reads the page once, then writes your intro, category and a playbook per platform." : "读一次首页，写出介绍、分类，再按平台给打法步骤和现成文案。"}</span>
                 <span className="inline-flex items-center gap-1 text-[11px]">
                   <Coins className="h-3 w-3" />
@@ -378,9 +378,9 @@ export default function SiteAnalyze({ locale = "zh" }: { locale?: Locale }) {
               onAskDelete={setConfirmId}
             />
           ) : (
-            <section className="rounded-[20px] border border-border bg-card p-5">
+            <section className="rounded-[18px] border border-border bg-card p-5">
               <p className="text-[13px] font-semibold text-foreground">{en ? "Sign in to see your analyses" : "登录后才能看到「我的分析」"}</p>
-              <p className="mt-1 text-[11.5px] leading-5 text-muted-foreground">
+              <p className="mt-1 text-[12px] leading-5 text-muted-foreground">
                 {en ? "Results are stored on your account — one entry per site." : "分析结果存在你的账号下，同一个网址只保留一条。"}
               </p>
               <a href={loginHref} className="btn btn-outline mt-3 !h-8 gap-1.5 px-3 text-xs">
@@ -391,7 +391,7 @@ export default function SiteAnalyze({ locale = "zh" }: { locale?: Locale }) {
           )}
 
           {err && (
-            <div className="mt-3 rounded-[12px] border border-destructive/30 bg-destructive/5 px-3.5 py-2.5 text-[12px] leading-5 text-destructive">
+            <div className="mt-3 rounded-[10px] border border-destructive/30 bg-destructive/5 px-3.5 py-2.5 text-[12px] leading-5 text-destructive">
               {err}
               {errCode === "login" && (
                 <a href={loginHref} className="ml-2 font-medium underline">
@@ -433,14 +433,14 @@ export default function SiteAnalyze({ locale = "zh" }: { locale?: Locale }) {
 
         {/* ==================== 右栏 ==================== */}
         <aside className="lg:sticky lg:top-6">
-          <section className="rounded-[16px] border border-border bg-card p-4">
-            <p className="text-[12.5px] font-semibold text-foreground">{en ? "Quota" : "额度"}</p>
+          <section className="rounded-[14px] border border-border bg-card p-4">
+            <p className="text-[12px] font-semibold text-foreground">{en ? "Quota" : "额度"}</p>
             <div className="mt-2 flex items-baseline gap-1.5">
               <span className="font-display text-[22px] font-extrabold text-foreground">{quota.freeLeft}</span>
               <span className="text-[12px] text-muted-foreground">{en ? `/ ${quota.freeLimit} runs` : `/ ${quota.freeLimit} 次`}</span>
             </div>
             <p className="text-[11px] text-muted-foreground">{en ? "free runs left today (resets 00:00 GMT+8)" : "今日剩余免费次数（北京时间 0 点重置）"}</p>
-            <p className="mt-1 text-[11.5px] text-muted-foreground">
+            <p className="mt-1 text-[12px] text-muted-foreground">
               {me
                 ? en
                   ? `${quota.balance} points · ${quota.price} per extra run`
@@ -468,9 +468,9 @@ export default function SiteAnalyze({ locale = "zh" }: { locale?: Locale }) {
             )}
           </section>
 
-          <section className="mt-3 rounded-[16px] border border-border bg-card p-4">
-            <p className="text-[12.5px] font-semibold text-foreground">{en ? "What you get" : "会给你什么"}</p>
-            <ul className="mt-2 space-y-1.5 text-[11.5px] leading-5 text-muted-foreground">
+          <section className="mt-3 rounded-[14px] border border-border bg-card p-4">
+            <p className="text-[12px] font-semibold text-foreground">{en ? "What you get" : "会给你什么"}</p>
+            <ul className="mt-2 space-y-1.5 text-[12px] leading-5 text-muted-foreground">
               <li>{en ? "· One-line intro and long description" : "· 一句话介绍 + 详细描述"}</li>
               <li>{en ? "· Best-fit category, tags, audience, pricing read" : "· 分类、标签、目标用户、定价判断"}</li>
               <li>{en ? "· Per platform: 3 steps + 2 ready-to-post copies" : "· 每个平台：3 步打法 + 2 条现成文案"}</li>
@@ -484,9 +484,9 @@ export default function SiteAnalyze({ locale = "zh" }: { locale?: Locale }) {
           </section>
 
           {loaded && !me && (
-            <section className="mt-3 rounded-[16px] border border-border bg-card p-4">
-              <p className="text-[12.5px] font-semibold text-foreground">{en ? "Sign in first" : "需要登录"}</p>
-              <p className="mt-1 text-[11.5px] leading-5 text-muted-foreground">
+            <section className="mt-3 rounded-[14px] border border-border bg-card p-4">
+              <p className="text-[12px] font-semibold text-foreground">{en ? "Sign in first" : "需要登录"}</p>
+              <p className="mt-1 text-[12px] leading-5 text-muted-foreground">
                 {en ? "Analysis requires an account so we can cap daily free runs." : "分析需要登录，主要用来记每天的免费次数和保存结果。"}
               </p>
               <a href={loginHref} className="btn btn-outline mt-2.5 !h-8 w-full gap-1.5 text-xs">

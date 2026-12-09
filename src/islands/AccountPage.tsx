@@ -107,7 +107,7 @@ function AccountPage({ locale = "zh" }: { locale?: Locale }) {
   return (
     <div className="pb-10">
       {/* 身份卡：这是谁的账号（只读概览，编辑公开资料请去个人主页） */}
-      <div className="overflow-hidden rounded-[16px] border border-border bg-card">
+      <div className="overflow-hidden rounded-[14px] border border-border bg-card">
         <div className="flex items-center gap-4 px-5 py-5 sm:px-7">
           <Avatar
             name={displayName}
@@ -120,7 +120,7 @@ function AccountPage({ locale = "zh" }: { locale?: Locale }) {
                 {displayName}
               </h1>
               {user.isAdmin && (
-                <span className="inline-flex items-center gap-0.5 rounded-full bg-accent/10 px-1.5 py-0.5 text-[10px] font-medium leading-none text-accent">
+                <span className="inline-flex items-center gap-0.5 rounded-full bg-accent/10 px-1.5 py-0.5 text-[11px] font-medium leading-none text-accent">
                   <ShieldCheck className="h-2.5 w-2.5" aria-hidden="true" /> {en ? "Admin" : "管理员"}
                 </span>
               )}
@@ -129,7 +129,7 @@ function AccountPage({ locale = "zh" }: { locale?: Locale }) {
               <span className="font-medium text-accent">@{handle}</span>
               {user.email && <span className="truncate">{user.email}</span>}
               {user.emailVerified && (
-                <span className="inline-flex items-center gap-0.5 rounded-full bg-accent/10 px-1.5 py-0.5 text-[10px] font-medium leading-none text-accent">
+                <span className="inline-flex items-center gap-0.5 rounded-full bg-accent/10 px-1.5 py-0.5 text-[11px] font-medium leading-none text-accent">
                   <ShieldCheck className="h-2.5 w-2.5" aria-hidden="true" />
                   {en ? "Verified" : "已验证"}
                 </span>

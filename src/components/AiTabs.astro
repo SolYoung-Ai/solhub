@@ -29,7 +29,7 @@ const tabs = [
       <a
         href={t.href}
         aria-current={Astro.props.active === t.key ? "page" : undefined}
-        class={`inline-flex h-8 items-center rounded-full px-3.5 text-[12.5px] font-medium transition-colors ${
+        class={`inline-flex h-8 items-center rounded-full px-3.5 text-[12px] font-medium transition-colors ${
           Astro.props.active === t.key
             ? "bg-accent text-white"
             : "border border-border bg-card text-muted-foreground hover:border-accent/40 hover:text-foreground"

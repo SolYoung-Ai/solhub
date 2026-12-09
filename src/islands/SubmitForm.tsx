@@ -502,8 +502,8 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
     <div className="space-y-4">
       {/* 未登录：一行提示，不占版面 */}
       {!me && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-border bg-secondary/40 px-4 py-3">
-          <p className="text-[12.5px] leading-5 text-foreground/80">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-border bg-secondary/40 px-4 py-3">
+          <p className="text-[12px] leading-5 text-foreground/80">
             {isHosted
               ? (en ? "Log in to upload — the tool is tied to your account." : "登录后才能上传托管工具，工具会归到你账号名下。")
               : (en ? "Log in to publish in one click, no email needed." : "登录后提交不用发邮件，直接收录到你账号。")}
@@ -524,7 +524,7 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
             <WandSparkles className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
             <div className="min-w-0">
               <p className="text-[13px] font-bold text-foreground">{en ? "Let AI fill the form" : "让 AI 替你填表"}</p>
-              <p className="mt-0.5 text-[12.5px] leading-5 text-muted-foreground">
+              <p className="mt-0.5 text-[12px] leading-5 text-muted-foreground">
                 {en
                   ? "Paste your URL — AI reads the site and fills name, intro, category, tags and logo. Anything you typed yourself stays untouched."
                   : "粘贴官网链接，自动读出名称、介绍、分类、标签和图标；你手写过的内容不会被覆盖。"}
@@ -573,7 +573,7 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
               )}
             </p>
           ) : (
-            <p className="mt-2 text-[11.5px] leading-5 text-muted-foreground/80">
+            <p className="mt-2 text-[12px] leading-5 text-muted-foreground/80">
               {en ? "Only the URL is required — everything below stays editable." : "只填网址就够了，下面的内容都能改。"}
             </p>
           )}
@@ -610,7 +610,7 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
 
       {/* 邮箱没验证：直接拦住提交，别让人填完一整页才被服务端退回来 */}
       {me && quota && quota.emailVerified === false && (
-        <div className="flex items-start gap-2 rounded-[12px] border border-amber-400/35 bg-amber-400/10 px-3 py-2.5 text-[12px] leading-5 text-amber-900 dark:text-amber-200">
+        <div className="flex items-start gap-2 rounded-[10px] border border-amber-400/35 bg-amber-400/10 px-3 py-2.5 text-[12px] leading-5 text-amber-900 dark:text-amber-200">
           <MailWarning className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>
             {en ? "Verify your email before publishing. Open " : "提交前需要先验证邮箱：打开 "}
@@ -689,7 +689,7 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
               error={errors.htmlFile}
               hint={en ? "≤1MB, self-contained" : "≤1MB，样式与脚本内联"}
             >
-              <div className="flex flex-wrap items-center gap-3 rounded-[8px] border border-dashed border-border-strong bg-secondary/40 p-3.5">
+              <div className="flex flex-wrap items-center gap-3 rounded-[10px] border border-dashed border-border-strong bg-secondary/40 p-3.5">
                 <label className="btn btn-outline shrink-0 cursor-pointer !h-9">
                   <UploadCloud className="h-4 w-4" aria-hidden="true" />
                   {htmlMeta ? (en ? "Replace file" : "重新选择") : en ? "Choose .html" : "选择 .html"}
@@ -777,7 +777,7 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label={en ? "Logo" : "图标"} error={errors.iconUrl || iconErr || undefined} hint={en ? "auto-resized" : "自动压缩"}>
               <div className="flex items-center gap-2.5">
-                <span className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-[8px] border border-border bg-card">
+                <span className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-[10px] border border-border bg-card">
                   {form.iconUrl ? (
                     <img src={form.iconUrl} alt="" className="h-full w-full object-cover" />
                   ) : (
@@ -853,10 +853,10 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
                 <>{en ? "Submit via email" : "发送邮件提交"}</>
               )}
             </button>
-            <button type="button" onClick={handlePreview} className="text-[12.5px] font-medium text-muted-foreground hover:text-foreground">
+            <button type="button" onClick={handlePreview} className="text-[12px] font-medium text-muted-foreground hover:text-foreground">
               {en ? "Preview first" : "先预览一下"}
             </button>
-            <span className="ml-auto text-[11.5px] leading-4 text-muted-foreground/80">
+            <span className="ml-auto text-[12px] leading-4 text-muted-foreground/80">
               {en ? "Live once the link opens · illegal content removed" : "链接能打开就上线 · 违规内容会下架"}
             </span>
           </div>
@@ -870,7 +870,7 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
             <CheckCircle2 className="h-4 w-4 text-success" aria-hidden="true" />
             {en ? "Preview" : "预览"}
           </p>
-          <dl className="grid gap-x-6 gap-y-2 text-[12.5px] sm:grid-cols-2">
+          <dl className="grid gap-x-6 gap-y-2 text-[12px] sm:grid-cols-2">
             <PreviewRow label={en ? "Name" : "名称"} value={form.name} />
             <PreviewRow label="URL" value={form.websiteUrl || (isHosted ? (en ? "(hosted here)" : "（本站托管）") : "")} />
             <PreviewRow label={en ? "Category" : "分类"} value={categoryLabel} />
@@ -895,9 +895,9 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
             <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
             {en ? "Done" : "提交完成"}
           </p>
-          <p className="mt-1.5 text-[12.5px] leading-6 text-foreground/75">{result.message}</p>
+          <p className="mt-1.5 text-[12px] leading-6 text-foreground/75">{result.message}</p>
           {typeof result.charged === "number" && result.charged > 0 && (
-            <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-accent/10 px-2.5 py-1 text-[11.5px] font-medium text-accent">
+            <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-accent/10 px-2.5 py-1 text-[12px] font-medium text-accent">
               <Coins className="h-3 w-3" aria-hidden="true" />
               {en ? `-${result.charged} pts` : `已扣 ${result.charged} 积分`}
             </p>
@@ -959,7 +959,7 @@ function TypeTab({
       role="tab"
       aria-selected={active}
       onClick={onClick}
-      className={`flex flex-col items-start gap-1 rounded-[8px] border p-3.5 text-left transition-colors ${
+      className={`flex flex-col items-start gap-1 rounded-[10px] border p-3.5 text-left transition-colors ${
         active
           ? "border-accent/50 bg-accent/5"
           : "border-border bg-card hover:border-border-strong"

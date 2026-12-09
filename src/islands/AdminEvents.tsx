@@ -113,10 +113,10 @@ export default function AdminEvents(_props: { locale?: Locale }) {
   if (!unlocked) {
     return (
       <div className="container-page max-w-sm py-16">
-        <div className="rounded-[16px] border border-border bg-card p-6">
+        <div className="rounded-[14px] border border-border bg-card p-6">
           <ShieldCheck className="h-6 w-6 text-accent" />
           <h1 className="mt-3 font-display text-lg font-bold text-foreground">活动审核</h1>
-          <p className="mt-1 text-[12.5px] leading-5 text-muted-foreground">
+          <p className="mt-1 text-[12px] leading-5 text-muted-foreground">
             需要管理员账号与后台口令。
           </p>
           <div className="mt-4 flex gap-2">
@@ -126,7 +126,7 @@ export default function AdminEvents(_props: { locale?: Locale }) {
               onChange={(e) => setKey(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && onUnlock()}
               placeholder="管理口令"
-              className="h-9 min-w-0 flex-1 rounded-[8px] border border-border bg-background px-2.5 text-[13px] outline-none focus:border-accent/60"
+              className="h-9 min-w-0 flex-1 rounded-[10px] border border-border bg-background px-2.5 text-[13px] outline-none focus:border-accent/60"
             />
             <button type="button" onClick={onUnlock} className="btn !h-9 px-3 text-xs">
               <Lock className="mr-1 h-3.5 w-3.5" />
@@ -144,7 +144,7 @@ export default function AdminEvents(_props: { locale?: Locale }) {
       <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-display text-xl font-extrabold tracking-tight text-foreground">活动审核</h1>
-          <p className="mt-1 text-[12.5px] text-muted-foreground">
+          <p className="mt-1 text-[12px] text-muted-foreground">
             共 {items.length} 场，{pending} 场待审核。用户活动通过后才会公开。
           </p>
         </div>
@@ -170,11 +170,11 @@ export default function AdminEvents(_props: { locale?: Locale }) {
         </div>
       </header>
 
-      {error && <p className="mb-3 rounded-[8px] bg-destructive/10 px-3 py-2 text-[12.5px] text-destructive">{error}</p>}
-      {message && <p className="mb-3 rounded-[8px] bg-secondary px-3 py-2 text-[12.5px] text-foreground/75">{message}</p>}
+      {error && <p className="mb-3 rounded-[10px] bg-destructive/10 px-3 py-2 text-[12px] text-destructive">{error}</p>}
+      {message && <p className="mb-3 rounded-[10px] bg-secondary px-3 py-2 text-[12px] text-foreground/75">{message}</p>}
 
       {items.length === 0 ? (
-        <p className="rounded-[14px] border border-border bg-card px-4 py-12 text-center text-[12.5px] text-muted-foreground">
+        <p className="rounded-[14px] border border-border bg-card px-4 py-12 text-center text-[12px] text-muted-foreground">
           还没有活动。
         </p>
       ) : (
@@ -185,31 +185,31 @@ export default function AdminEvents(_props: { locale?: Locale }) {
                 <span
                   className={
                     e.status === "pending"
-                      ? "rounded-full bg-amber-400/15 px-2 py-0.5 text-[10.5px] font-medium text-amber-700"
+                      ? "rounded-full bg-amber-400/15 px-2 py-0.5 text-[11px] font-medium text-amber-700"
                       : e.status === "published"
-                        ? "rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10.5px] font-medium text-emerald-700"
+                        ? "rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-700"
                         : e.status === "rejected"
-                          ? "rounded-full bg-destructive/10 px-2 py-0.5 text-[10.5px] font-medium text-destructive"
-                          : "rounded-full bg-secondary px-2 py-0.5 text-[10.5px] text-muted-foreground"
+                          ? "rounded-full bg-destructive/10 px-2 py-0.5 text-[11px] font-medium text-destructive"
+                          : "rounded-full bg-secondary px-2 py-0.5 text-[11px] text-muted-foreground"
                   }
                 >
                   {stateLabel(e.state || e.status, false)}
                 </span>
                 <span className="text-[13px] font-semibold text-foreground">{e.title}</span>
-                <span className="text-[11.5px] text-muted-foreground">
+                <span className="text-[12px] text-muted-foreground">
                   {e.ownerType === "official" ? "官方" : `@${e.ownerHandle}`}
                 </span>
                 <a
                   href={p(`/events/detail/?slug=${encodeURIComponent(e.slug)}`, "zh")}
                   target="_blank"
                   rel="noreferrer"
-                  className="ml-auto inline-flex items-center gap-1 text-[11.5px] text-accent hover:underline"
+                  className="ml-auto inline-flex items-center gap-1 text-[12px] text-accent hover:underline"
                 >
                   预览
                   <ExternalLink className="h-3 w-3" />
                 </a>
               </div>
-              <p className="mt-1 text-[11.5px] text-muted-foreground">{rangeText(e.startAt, e.endAt, false)}</p>
+              <p className="mt-1 text-[12px] text-muted-foreground">{rangeText(e.startAt, e.endAt, false)}</p>
 
               {e.status === "pending" && (
                 <div className="mt-2.5">
@@ -219,7 +219,7 @@ export default function AdminEvents(_props: { locale?: Locale }) {
                         value={reason}
                         onChange={(ev) => setReason(ev.target.value)}
                         placeholder="驳回理由（会展示给作者）"
-                        className="h-8 min-w-0 flex-1 rounded-[7px] border border-border bg-background px-2.5 text-[12px] outline-none focus:border-accent/60"
+                        className="h-8 min-w-0 flex-1 rounded-[10px] border border-border bg-background px-2.5 text-[12px] outline-none focus:border-accent/60"
                       />
                       <button
                         type="button"
@@ -246,7 +246,7 @@ export default function AdminEvents(_props: { locale?: Locale }) {
                         type="button"
                         onClick={() => review(e.id, "approve")}
                         disabled={busyId === e.id}
-                        className="inline-flex h-8 items-center gap-1 rounded-[7px] bg-emerald-500/12 px-3 text-[11.5px] font-medium text-emerald-700 disabled:opacity-50"
+                        className="inline-flex h-8 items-center gap-1 rounded-[10px] bg-emerald-500/12 px-3 text-[12px] font-medium text-emerald-700 disabled:opacity-50"
                       >
                         <Check className="h-3.5 w-3.5" />
                         通过并发布
@@ -257,7 +257,7 @@ export default function AdminEvents(_props: { locale?: Locale }) {
                           setReasonFor(e.id);
                           setReason("");
                         }}
-                        className="inline-flex h-8 items-center gap-1 rounded-[7px] bg-secondary px-3 text-[11.5px] text-muted-foreground"
+                        className="inline-flex h-8 items-center gap-1 rounded-[10px] bg-secondary px-3 text-[12px] text-muted-foreground"
                       >
                         <X className="h-3.5 w-3.5" />
                         驳回
@@ -272,7 +272,7 @@ export default function AdminEvents(_props: { locale?: Locale }) {
                   type="button"
                   onClick={() => review(e.id, "offline")}
                   disabled={busyId === e.id}
-                  className="mt-2 inline-flex h-7 items-center rounded-[7px] bg-secondary px-2.5 text-[11.5px] text-muted-foreground disabled:opacity-50"
+                  className="mt-2 inline-flex h-7 items-center rounded-[10px] bg-secondary px-2.5 text-[12px] text-muted-foreground disabled:opacity-50"
                 >
                   下架
                 </button>

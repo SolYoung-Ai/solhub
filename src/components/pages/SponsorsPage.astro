@@ -142,7 +142,7 @@ const copy = en
           copy.facts.map((f) => (
             <div class="rounded-[14px] border border-border bg-card px-3 py-3 text-center sm:px-4">
               <dt class="font-display text-lg font-extrabold tracking-tight text-foreground sm:text-xl">{f.v}</dt>
-              <dd class="mt-0.5 text-[10px] leading-4 text-muted-foreground sm:text-[11px]">{f.l}</dd>
+              <dd class="mt-0.5 text-[11px] leading-4 text-muted-foreground sm:text-[11px]">{f.l}</dd>
             </div>
           ))
         }
@@ -196,7 +196,7 @@ const copy = en
         <p class="text-[11px] text-muted-foreground">{copy.tplNote}</p>
       </div>
 
-      <div class="mt-4 overflow-hidden rounded-[16px] border border-border bg-card">
+      <div class="mt-4 overflow-hidden rounded-[14px] border border-border bg-card">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-2.5">
           <p class="font-mono text-[11px] text-muted-foreground">
             {en ? "To" : "发到"}：<span class="text-foreground">{mail}</span>
@@ -213,7 +213,7 @@ const copy = en
         </div>
         <pre
           id="mail-template"
-          class="max-h-[340px] overflow-auto px-4 py-3.5 font-mono text-[11.5px] leading-6 whitespace-pre-wrap text-foreground/85"
+          class="max-h-[340px] overflow-auto px-4 py-3.5 font-mono text-[12px] leading-6 whitespace-pre-wrap text-foreground/85"
         >{`${en ? "Subject" : "主题"}：${subject}
 
 ${body}`}</pre>
@@ -230,7 +230,7 @@ ${body}`}</pre>
   <section class="py-8 sm:py-10">
     <div class="container-page max-w-3xl">
       <h2 class="font-display text-lg font-extrabold tracking-tight text-foreground sm:text-xl">{copy.faqTitle}</h2>
-      <div class="mt-4 divide-y divide-border overflow-hidden rounded-[16px] border border-border bg-card">
+      <div class="mt-4 divide-y divide-border overflow-hidden rounded-[14px] border border-border bg-card">
         {
           copy.faq.map((item) => (
             <details class="group px-4 py-3">

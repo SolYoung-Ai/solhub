@@ -223,7 +223,7 @@ function RichText({ text }: { text: string }) {
     );
   }
 
-  return <div className="text-[13.5px] leading-[1.75] text-foreground">{out}</div>;
+  return <div className="text-[13px] leading-[1.75] text-foreground">{out}</div>;
 }
 
 export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
@@ -579,7 +579,7 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
             onChange={(e) => setFocus(e.target.value)}
             disabled={busy || !products.length}
             aria-label={en ? "Talk about a product" : "选一个产品来聊"}
-            className="h-8 max-w-[240px] appearance-none rounded-[9px] border border-border bg-secondary/40 py-0 pl-2.5 pr-7 text-[12px] text-foreground outline-none transition-colors focus:border-accent disabled:opacity-60"
+            className="h-8 max-w-[240px] appearance-none rounded-[10px] border border-border bg-secondary/40 py-0 pl-2.5 pr-7 text-[12px] text-foreground outline-none transition-colors focus:border-accent disabled:opacity-60"
           >
             <option value="">{en ? "No product attached" : "不指定产品"}</option>
             {products.map((x) => (
@@ -598,7 +598,7 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
             onClick={() => setHistoryOpen((v) => !v)}
             aria-expanded={historyOpen}
             aria-haspopup="menu"
-            className="btn btn-outline relative z-30 !h-8 gap-1 px-2.5 text-[11.5px]"
+            className="btn btn-outline relative z-30 !h-8 gap-1 px-2.5 text-[12px]"
           >
             <History className="h-3.5 w-3.5" aria-hidden="true" />
             <span className="hidden sm:inline">{en ? "History" : "历史"}</span>
@@ -609,7 +609,7 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
             type="button"
             onClick={newConv}
             disabled={busy || !turns.some((m) => m.content)}
-            className="btn btn-outline relative z-30 !h-8 gap-1 px-2.5 text-[11.5px] disabled:opacity-40"
+            className="btn btn-outline relative z-30 !h-8 gap-1 px-2.5 text-[12px] disabled:opacity-40"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             {en ? "New" : "新对话"}
@@ -619,8 +619,8 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
             <>
               {/* 点面板外面任意处收起；面板本身 z 更高，不会误触 */}
               <div className="fixed inset-0 z-20" onClick={() => setHistoryOpen(false)} aria-hidden="true" />
-              <div className="absolute right-0 top-full z-30 mt-1.5 w-[min(84vw,272px)] overflow-hidden rounded-[12px] border border-border bg-card shadow-[0_18px_40px_-16px_rgb(0_0_0/0.35)]">
-                <p className="border-b border-border px-3 py-1.5 text-[10.5px] font-medium text-muted-foreground">
+              <div className="absolute right-0 top-full z-30 mt-1.5 w-[min(84vw,272px)] overflow-hidden rounded-[10px] border border-border bg-card shadow-[0_18px_40px_-16px_rgb(0_0_0/0.35)]">
+                <p className="border-b border-border px-3 py-1.5 text-[11px] font-medium text-muted-foreground">
                   {en ? "Recent chats · saved in this browser" : "最近的对话 · 只存在这台设备"}
                 </p>
                 <div className="max-h-[min(46vh,320px)] overflow-y-auto overscroll-contain p-1">
@@ -630,7 +630,7 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
                     return (
                       <div
                         key={c.id}
-                        className={`group flex items-center gap-1 rounded-[9px] pl-2 pr-1 ${
+                        className={`group flex items-center gap-1 rounded-[10px] pl-2 pr-1 ${
                           active ? "bg-secondary/70" : "hover:bg-secondary/50"
                         }`}
                       >
@@ -639,10 +639,10 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
                           onClick={() => openConv(c.id)}
                           className="min-w-0 flex-1 py-1.5 text-left"
                         >
-                          <span className="block truncate text-[12.5px] leading-5 text-foreground">
+                          <span className="block truncate text-[12px] leading-5 text-foreground">
                             {c.title || (en ? "New chat" : "新对话")}
                           </span>
-                          <span className="block text-[10.5px] leading-4 text-muted-foreground">
+                          <span className="block text-[11px] leading-4 text-muted-foreground">
                             {stamp(c.at)}
                             {count ? ` · ${count} ${en ? "asked" : "条提问"}` : ""}
                           </span>
@@ -695,7 +695,7 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
                     if (s.slug) setFocus(s.slug);
                     void send(s.t);
                   }}
-                  className="rounded-[11px] border border-border bg-secondary/30 px-3 py-2.5 text-left text-[12px] leading-5 text-foreground/90 transition-colors hover:border-accent/40 hover:bg-secondary/60"
+                  className="rounded-[10px] border border-border bg-secondary/30 px-3 py-2.5 text-left text-[12px] leading-5 text-foreground/90 transition-colors hover:border-accent/40 hover:bg-secondary/60"
                 >
                   {s.t}
                 </button>
@@ -707,7 +707,7 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
             {turns.map((m) =>
               m.role === "user" ? (
                 <div key={m.id} className="flex justify-end">
-                  <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-[14px] rounded-br-[6px] bg-accent px-3.5 py-2.5 text-[13.5px] leading-[1.7] text-white">
+                  <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-[14px] rounded-br-[6px] bg-accent px-3.5 py-2.5 text-[13px] leading-[1.7] text-white">
                     {m.content}
                   </div>
                 </div>
@@ -724,7 +724,7 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
                     {m.content ? (
                       <RichText text={m.content} />
                     ) : (
-                      <span className="inline-flex items-center gap-1.5 text-[12.5px] text-muted-foreground">
+                      <span className="inline-flex items-center gap-1.5 text-[12px] text-muted-foreground">
                         <Loader2 className="h-3 w-3 animate-spin" />
                         {en ? "Thinking…" : "思考中…"}
                       </span>
@@ -733,7 +733,7 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
                       <button
                         type="button"
                         onClick={() => void copy(m.content, m.id)}
-                        className="mt-1 inline-flex items-center gap-1 rounded-[7px] px-1.5 py-1 text-[11px] text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                        className="mt-1 inline-flex items-center gap-1 rounded-[10px] px-1.5 py-1 text-[11px] text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
                       >
                         {copied === m.id ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
                         {copied === m.id ? (en ? "Copied" : "已复制") : en ? "Copy" : "复制"}
@@ -782,7 +782,7 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
                 ? "Ask about the site, or paste your copy…"
                 : "问站内问题，或把文案贴进来…"
             }
-            className="max-h-[150px] min-h-[46px] w-full resize-none rounded-[11px] border border-border bg-secondary/40 px-3 py-2.5 text-[13.5px] leading-6 outline-none transition-colors placeholder:text-muted-foreground focus:border-accent"
+            className="max-h-[150px] min-h-[46px] w-full resize-none rounded-[10px] border border-border bg-secondary/40 px-3 py-2.5 text-[13px] leading-6 outline-none transition-colors placeholder:text-muted-foreground focus:border-accent"
           />
           {busy ? (
             <button
@@ -791,7 +791,7 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
                 stopRef.current = true;
                 setBusy(false);
               }}
-              className="btn btn-outline !h-10 shrink-0 gap-1 px-3 text-[12.5px]"
+              className="btn btn-outline !h-10 shrink-0 gap-1 px-3 text-[12px]"
             >
               <Square className="h-3.5 w-3.5" aria-hidden="true" />
               {en ? "Stop" : "停止"}

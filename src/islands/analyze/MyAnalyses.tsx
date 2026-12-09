@@ -46,16 +46,16 @@ export default function MyAnalyses({
   onAskDelete: (id: string | null) => void;
 }) {
   return (
-    <section className="rounded-[20px] border border-border bg-card">
+    <section className="rounded-[18px] border border-border bg-card">
       <div className="flex items-center gap-2 border-b border-border px-5 py-3.5">
         <h2 className="font-display text-[15px] font-bold text-foreground">{en ? "My analyses" : "我的分析"}</h2>
-        <span className="rounded-full bg-secondary px-1.5 py-0.5 text-[10.5px] font-semibold text-muted-foreground">
+        <span className="rounded-full bg-secondary px-1.5 py-0.5 text-[11px] font-semibold text-muted-foreground">
           {items.length}
         </span>
         <button
           type="button"
           onClick={onNew}
-          className="ml-auto inline-flex items-center gap-1 rounded-[8px] border border-border px-2 py-1 text-[11.5px] text-muted-foreground transition-colors hover:border-accent/50 hover:text-accent"
+          className="ml-auto inline-flex items-center gap-1 rounded-[10px] border border-border px-2 py-1 text-[12px] text-muted-foreground transition-colors hover:border-accent/50 hover:text-accent"
         >
           <Plus className="h-3 w-3" />
           {en ? "Analyze another site" : "分析新网站"}
@@ -72,7 +72,7 @@ export default function MyAnalyses({
       ) : items.length === 0 ? (
         <div className="px-5 py-8 text-center">
           <p className="text-[13px] font-semibold text-foreground">{en ? "No analyses yet" : "还没有分析记录"}</p>
-          <p className="mx-auto mt-1 max-w-xs text-[11.5px] leading-5 text-muted-foreground">
+          <p className="mx-auto mt-1 max-w-xs text-[12px] leading-5 text-muted-foreground">
             {en
               ? "Analyze a site once and it lands here — each site is kept as one entry, so regenerating won't pile up duplicates."
               : "分析过的网站会自动存在这里。同一个网址只保留一条，重新生成会覆盖旧结果，不会越堆越多。"}
@@ -88,19 +88,19 @@ export default function MyAnalyses({
                 aria-expanded={activeId === it.id}
                 className="flex min-w-0 flex-1 items-start gap-3 text-left"
               >
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-[8px] border border-border bg-secondary text-[12px] font-bold text-muted-foreground">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-[10px] border border-border bg-secondary text-[12px] font-bold text-muted-foreground">
                   {it.icon ? <img src={it.icon} alt="" className="h-full w-full object-cover" loading="lazy" /> : (it.name || "?").slice(0, 1)}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="flex flex-wrap items-baseline gap-x-2">
                     <span className="truncate text-[13px] font-semibold text-foreground">{it.name || it.url}</span>
-                    <span className="whitespace-nowrap text-[10.5px] text-muted-foreground">{relativeTime(it.at, en)}</span>
+                    <span className="whitespace-nowrap text-[11px] text-muted-foreground">{relativeTime(it.at, en)}</span>
                   </span>
-                  <span className="mt-0.5 block truncate text-[11.5px] text-muted-foreground">{it.tagline || it.url}</span>
+                  <span className="mt-0.5 block truncate text-[12px] text-muted-foreground">{it.tagline || it.url}</span>
                   {it.platforms.length > 0 && (
                     <span className="mt-1 flex flex-wrap gap-1">
                       {it.platforms.map((p) => (
-                        <span key={p} className="rounded-[5px] bg-secondary px-1.5 py-0.5 text-[10px] text-foreground/70">
+                        <span key={p} className="rounded-[6px] bg-secondary px-1.5 py-0.5 text-[11px] text-foreground/70">
                           {platformName(p, en)}
                         </span>
                       ))}
@@ -114,14 +114,14 @@ export default function MyAnalyses({
                   <button
                     type="button"
                     onClick={() => onDelete(it.id)}
-                    className="rounded-[6px] bg-destructive/10 px-1.5 py-1 text-[10.5px] font-semibold text-destructive"
+                    className="rounded-[6px] bg-destructive/10 px-1.5 py-1 text-[11px] font-semibold text-destructive"
                   >
                     {en ? "Delete" : "删除"}
                   </button>
                   <button
                     type="button"
                     onClick={() => onAskDelete(null)}
-                    className="rounded-[6px] px-1.5 py-1 text-[10.5px] text-muted-foreground hover:text-foreground"
+                    className="rounded-[6px] px-1.5 py-1 text-[11px] text-muted-foreground hover:text-foreground"
                   >
                     {en ? "Cancel" : "取消"}
                   </button>

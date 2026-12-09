@@ -334,7 +334,7 @@ export default function Wallet({ locale = "zh" }: Props) {
   /* 核对结果提示：付款面板和充值卡各显示一次，共用同一段 */
   const checkMsgNode = checkMsg ? (
     <p
-      className={`mt-2 rounded-[10px] px-3 py-2 text-[11.5px] leading-5 ${
+      className={`mt-2 rounded-[10px] px-3 py-2 text-[12px] leading-5 ${
         checkMsg.tone === "ok"
           ? "bg-success/10 text-success"
           : checkMsg.tone === "info"
@@ -353,7 +353,7 @@ export default function Wallet({ locale = "zh" }: Props) {
       <div className="min-w-0">
       {/* ---------------- 卡面 ---------------- */}
       <div
-        className="relative flex min-h-[210px] flex-col overflow-hidden rounded-[26px] px-6 pb-6 pt-5 text-white shadow-[0_24px_60px_-28px_rgba(70,35,10,.6)] sm:min-h-[236px] sm:px-8 sm:pb-7 sm:pt-6"
+        className="relative flex min-h-[210px] flex-col overflow-hidden rounded-[18px] px-6 pb-6 pt-5 text-white shadow-[0_24px_60px_-28px_rgba(70,35,10,.6)] sm:min-h-[236px] sm:px-8 sm:pb-7 sm:pt-6"
         style={{ background: "linear-gradient(132deg,#241f1d 0%,#3d2b21 46%,#7c4016 100%)" }}
       >
         <div className="pointer-events-none absolute -right-20 -top-24 h-60 w-60 rounded-full bg-[#ff9a4d]/25 blur-3xl" aria-hidden="true" />
@@ -372,7 +372,7 @@ export default function Wallet({ locale = "zh" }: Props) {
           <div className="flex items-center gap-2.5">
             {/* 芯片 */}
             <span
-              className="relative block h-7 w-10 overflow-hidden rounded-[5px]"
+              className="relative block h-7 w-10 overflow-hidden rounded-[6px]"
               style={{ background: "linear-gradient(135deg,#f7ddb0,#c99b4d)" }}
               aria-hidden="true"
             >
@@ -399,22 +399,22 @@ export default function Wallet({ locale = "zh" }: Props) {
 
         <div className="relative mt-auto flex items-end justify-between gap-4 pt-7">
           <div className="min-w-0">
-            <p className="text-[10px] uppercase tracking-[0.16em] text-white/45">{en ? "Holder" : "持卡人"}</p>
-            <p className="mt-0.5 flex items-center gap-1.5 truncate text-[13.5px] font-semibold">
+            <p className="text-[11px] uppercase tracking-[0.16em] text-white/45">{en ? "Holder" : "持卡人"}</p>
+            <p className="mt-0.5 flex items-center gap-1.5 truncate text-[13px] font-semibold">
               {holder}
               {/* 用户都是黄V；官方账号（编辑部 / 官方号）才是蓝V */}
               {data.verified && (data.official ? <BlueBadge className="h-3.5 w-3.5" /> : <GoldBadge className="h-3.5 w-3.5" />)}
             </p>
           </div>
           <div className="shrink-0 text-right">
-            <p className="text-[10px] uppercase tracking-[0.16em] text-white/45">{en ? "Invite code" : "邀请码"}</p>
-            <p className="mt-0.5 font-mono text-[13.5px] font-semibold tracking-[0.12em]">{data.code || "—"}</p>
+            <p className="text-[11px] uppercase tracking-[0.16em] text-white/45">{en ? "Invite code" : "邀请码"}</p>
+            <p className="mt-0.5 font-mono text-[13px] font-semibold tracking-[0.12em]">{data.code || "—"}</p>
           </div>
         </div>
       </div>
 
       {/* ---------------- 充值积分（左栏，支付宝付款自动到账） ---------------- */}
-      <section className="mt-4 overflow-hidden rounded-[20px] border border-border bg-card">
+      <section className="mt-4 overflow-hidden rounded-[18px] border border-border bg-card">
         <div className="flex items-center justify-between gap-2 border-b border-border px-5 py-3.5">
           <div className="flex items-center gap-2">
             <Sparkles className="h-4 w-4 text-accent" aria-hidden="true" />
@@ -426,7 +426,7 @@ export default function Wallet({ locale = "zh" }: Props) {
         </div>
         <div className="px-5 py-4">
           {plans.length === 0 ? (
-            <p className="text-[11.5px] leading-5 text-muted-foreground">
+            <p className="text-[12px] leading-5 text-muted-foreground">
               {en
                 ? "Top-up isn't live yet — existing redeem codes below still work."
                 : "充值通道正在开通中，暂时先用下面的兑换码。"}
@@ -444,14 +444,14 @@ export default function Wallet({ locale = "zh" }: Props) {
                       type="button"
                       onClick={() => void startPay(t.points)}
                       disabled={disabled}
-                      className={`relative flex flex-col items-start rounded-[12px] border px-3.5 py-3 text-left transition-colors ${
+                      className={`relative flex flex-col items-start rounded-[10px] border px-3.5 py-3 text-left transition-colors ${
                         disabled
                           ? "cursor-not-allowed border-border bg-secondary/20 opacity-60"
                           : "border-border bg-secondary/40 hover:border-accent/50 hover:bg-accent/5"
                       }`}
                     >
                       {isBest && plans.length > 1 && (
-                        <span className="absolute right-2 top-2 rounded-full bg-accent/12 px-1.5 py-0.5 text-[10px] font-semibold text-accent">
+                        <span className="absolute right-2 top-2 rounded-full bg-accent/12 px-1.5 py-0.5 text-[11px] font-semibold text-accent">
                           {en ? "Best value" : "最划算"}
                         </span>
                       )}
@@ -467,7 +467,7 @@ export default function Wallet({ locale = "zh" }: Props) {
                   );
                 })}
               </div>
-              <p className="mt-2.5 text-[11.5px] leading-5 text-muted-foreground">
+              <p className="mt-2.5 text-[12px] leading-5 text-muted-foreground">
                 {en
                   ? "Pick a tier and scan the Alipay code — points land automatically, no redeem code needed. Points never expire and can't be withdrawn or refunded."
                   : "选档位用支付宝扫码付款，积分自动到账，不需要兑换码。积分不会过期，也不可提现或退款。"}
@@ -477,7 +477,7 @@ export default function Wallet({ locale = "zh" }: Props) {
                   type="button"
                   onClick={() => void doCheck()}
                   disabled={checkBusy}
-                  className="mt-1.5 inline-flex items-center gap-1 text-[11.5px] font-medium text-accent hover:underline disabled:opacity-60"
+                  className="mt-1.5 inline-flex items-center gap-1 text-[12px] font-medium text-accent hover:underline disabled:opacity-60"
                 >
                   {checkBusy ? <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" /> : null}
                   {en ? "Already paid? Check the credit" : "已付款没到账？点这里检查"}
@@ -485,7 +485,7 @@ export default function Wallet({ locale = "zh" }: Props) {
               )}
               {checkMsgNode}
               {payMsg && (
-                <p className={`mt-1.5 text-[11.5px] leading-5 ${payMsg.tone === "ok" ? "text-success" : "text-destructive"}`}>
+                <p className={`mt-1.5 text-[12px] leading-5 ${payMsg.tone === "ok" ? "text-success" : "text-destructive"}`}>
                   {payMsg.text}
                 </p>
               )}
@@ -495,7 +495,7 @@ export default function Wallet({ locale = "zh" }: Props) {
       </section>
 
       {/* ---------------- 兑换码（左栏） ---------------- */}
-      <section className="mt-4 overflow-hidden rounded-[20px] border border-border bg-card">
+      <section className="mt-4 overflow-hidden rounded-[18px] border border-border bg-card">
         <div className="flex items-center gap-2 border-b border-border px-5 py-3.5">
           <Ticket className="h-4 w-4 text-accent" aria-hidden="true" />
           <h2 className="font-display text-[15px] font-bold text-foreground">{en ? "Redeem a code" : "兑换码"}</h2>
@@ -530,7 +530,7 @@ export default function Wallet({ locale = "zh" }: Props) {
           </div>
           {redeemMsg && (
             <p
-              className={`mt-2.5 rounded-[10px] px-3 py-2 text-[12.5px] ${
+              className={`mt-2.5 rounded-[10px] px-3 py-2 text-[12px] ${
                 redeemMsg.tone === "ok" ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive"
               }`}
               role="status"
@@ -538,7 +538,7 @@ export default function Wallet({ locale = "zh" }: Props) {
               {redeemMsg.text}
             </p>
           )}
-          <p className="mt-2.5 text-[11.5px] leading-5 text-muted-foreground">
+          <p className="mt-2.5 text-[12px] leading-5 text-muted-foreground">
             {en
               ? "Codes are issued by the team (rewards, compensation, offline sales) — each works once. Top up with Alipay above."
               : "兑换码由官方发放（活动奖励、补偿、线下购买），每张只能用一次；自己充值用上面的支付宝扫码。"}
@@ -550,16 +550,16 @@ export default function Wallet({ locale = "zh" }: Props) {
       {/* ==================== 右栏：全球创作者计划 + 积分明细（可独立滚动） ==================== */}
       <div className="wallet-rail min-w-0">
       {/* ---------------- 全球创作者计划 ---------------- */}
-      <section className="overflow-hidden rounded-[16px] border border-border bg-card">
+      <section className="overflow-hidden rounded-[14px] border border-border bg-card">
         <div className="flex items-start gap-2.5 border-b border-border bg-secondary/30 px-4 py-3.5">
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-accent/12 text-accent">
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <h2 className="font-display text-[13.5px] font-bold text-foreground">
+            <h2 className="font-display text-[13px] font-bold text-foreground">
               {en ? "Developer Program" : "开发者计划"}
             </h2>
-            <p className="mt-0.5 text-[11.5px] leading-[18px] text-muted-foreground">
+            <p className="mt-0.5 text-[12px] leading-[18px] text-muted-foreground">
               {en
                 ? `Invite a developer — you both get ${data.invitePoints} points.`
                 : `邀请 1 位开发者，你和 TA 各得 ${data.invitePoints} 积分。`}
@@ -593,7 +593,7 @@ export default function Wallet({ locale = "zh" }: Props) {
         )}
 
         <div className="border-t border-border px-4 py-2.5">
-          <a href={p("/join/", locale)} className="inline-flex items-center gap-1 text-[11.5px] text-accent hover:underline">
+          <a href={p("/join/", locale)} className="inline-flex items-center gap-1 text-[12px] text-accent hover:underline">
             {en ? "Join the developer program" : "了解开发者计划"}
             <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
           </a>
@@ -601,7 +601,7 @@ export default function Wallet({ locale = "zh" }: Props) {
       </section>
 
       {/* ---------------- 积分明细（可展开看最近 10 次） ---------------- */}
-      <section className="mt-3 overflow-hidden rounded-[16px] border border-border bg-card">
+      <section className="mt-3 overflow-hidden rounded-[14px] border border-border bg-card">
         <button
           type="button"
           onClick={() => setLedgerOpen((v) => !v)}
@@ -609,14 +609,14 @@ export default function Wallet({ locale = "zh" }: Props) {
           className="flex w-full items-center justify-between gap-2 px-4 py-3 text-left"
         >
           <span className="min-w-0">
-            <span className="font-display text-[13.5px] font-bold text-foreground">{en ? "Points activity" : "积分明细"}</span>
+            <span className="font-display text-[13px] font-bold text-foreground">{en ? "Points activity" : "积分明细"}</span>
             {ledgerRows.length > 0 && !ledgerOpen && (
-              <span className="ml-1.5 text-[10.5px] text-muted-foreground">
+              <span className="ml-1.5 text-[11px] text-muted-foreground">
                 {en ? `${Math.min(ledgerRows.length, 10)} recent` : `最近 ${Math.min(ledgerRows.length, 10)} 次`}
               </span>
             )}
           </span>
-          <span className="flex shrink-0 items-center gap-0.5 text-[10.5px] text-muted-foreground">
+          <span className="flex shrink-0 items-center gap-0.5 text-[11px] text-muted-foreground">
             {ledgerOpen ? (en ? "Collapse" : "收起") : en ? "Expand" : "展开"}
             {ledgerOpen ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
           </span>
@@ -626,8 +626,8 @@ export default function Wallet({ locale = "zh" }: Props) {
             {ledgerRows.length === 0 ? (
               <div className="px-4 py-10 text-center">
                 <ShieldCheck className="mx-auto h-6 w-6 text-muted-foreground/50" aria-hidden="true" />
-                <p className="mt-2 text-[12.5px] font-medium text-foreground/70">{en ? "No activity yet" : "还没有积分记录"}</p>
-                <p className="mt-1 text-[11.5px] text-muted-foreground">
+                <p className="mt-2 text-[12px] font-medium text-foreground/70">{en ? "No activity yet" : "还没有积分记录"}</p>
+                <p className="mt-1 text-[12px] text-muted-foreground">
                   {en ? "Invite your first developer — points will show up here." : "邀请第一位开发者，积分就会出现在这里。"}
                 </p>
               </div>
@@ -640,11 +640,11 @@ export default function Wallet({ locale = "zh" }: Props) {
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-[12px] font-medium text-foreground">{it.note || ledgerLabel(it.type, en)}</p>
-                      <p className="mt-0.5 text-[10.5px] text-muted-foreground">
+                      <p className="mt-0.5 text-[11px] text-muted-foreground">
                         {ledgerLabel(it.type, en)} · {dayText(it.at, en)}
                       </p>
                     </div>
-                    <span className={`shrink-0 font-display text-[12.5px] font-extrabold ${it.amount >= 0 ? "text-success" : "text-destructive"}`}>
+                    <span className={`shrink-0 font-display text-[12px] font-extrabold ${it.amount >= 0 ? "text-success" : "text-destructive"}`}>
                       {it.amount >= 0 ? "+" : ""}
                       {fmt(it.amount)}
                     </span>
@@ -668,12 +668,12 @@ export default function Wallet({ locale = "zh" }: Props) {
         onClick={() => setPayOrder(null)}
       >
         <div
-          className="w-full max-w-[326px] overflow-hidden rounded-[20px] border border-border bg-card shadow-2xl"
+          className="w-full max-w-[326px] overflow-hidden rounded-[18px] border border-border bg-card shadow-2xl"
           onClick={(e) => e.stopPropagation()}
         >
           <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
             <div className="min-w-0">
-              <p className="font-display text-[13.5px] font-bold text-foreground">
+              <p className="font-display text-[13px] font-bold text-foreground">
                 {en ? `${fmt(payOrder.points)} points` : `${fmt(payOrder.points)} 积分`}
                 <span className="ml-1.5 text-accent">¥{payOrder.price}</span>
               </p>
@@ -691,7 +691,7 @@ export default function Wallet({ locale = "zh" }: Props) {
 
           <div className="px-4 py-4">
             {payOrder.qr ? (
-              <div className="mx-auto w-fit rounded-[12px] border border-border bg-white p-2">
+              <div className="mx-auto w-fit rounded-[10px] border border-border bg-white p-2">
                 <img
                   src={payOrder.qr}
                   alt={en ? "Alipay QR code" : "支付宝付款二维码"}
@@ -701,14 +701,14 @@ export default function Wallet({ locale = "zh" }: Props) {
                 />
               </div>
             ) : (
-              <p className="text-[11.5px] leading-5 text-muted-foreground">
+              <p className="text-[12px] leading-5 text-muted-foreground">
                 {en ? "Open the link below in Alipay to pay." : "请在支付宝里打开下面的链接完成付款。"}
               </p>
             )}
 
             <a
               href={payOrder.url}
-              className="btn btn-accent mt-3 !h-10 w-full gap-1.5 px-3 text-[12.5px]"
+              className="btn btn-accent mt-3 !h-10 w-full gap-1.5 px-3 text-[12px]"
             >
               <Smartphone className="h-3.5 w-3.5" aria-hidden="true" />
               {en ? "Open in Alipay" : "在支付宝中打开"}
@@ -720,7 +720,7 @@ export default function Wallet({ locale = "zh" }: Props) {
                 : "手机支付宝扫上方二维码即可。付款后积分自动到账，不用回来点确认。"}
             </p>
             {payOrder.expire && (
-              <p className="mt-1 text-center text-[10.5px] text-muted-foreground/80">
+              <p className="mt-1 text-center text-[11px] text-muted-foreground/80">
                 {en ? `Valid until ${payOrder.expire}` : `二维码有效期至 ${payOrder.expire}`}
               </p>
             )}

@@ -33,10 +33,10 @@ export default function AdCard({
       aria-label={`${en ? "Ad" : "广告"}：${ad.name}（${ad.displayUrl}）`}
     >
       <div className="flex flex-wrap items-center gap-2">
-        <span className="rounded-full bg-[#d99a2b] px-2 py-0.5 text-[10px] font-bold tracking-wide text-white">
+        <span className="rounded-full bg-[#d99a2b] px-2 py-0.5 text-[11px] font-bold tracking-wide text-white">
           {en ? "Sponsor" : "赞助商"}
         </span>
-        <span className="rounded-full border border-border px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
+        <span className="rounded-full border border-border px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
           {en ? "Ad" : "广告"}
         </span>
       </div>
@@ -45,7 +45,7 @@ export default function AdCard({
         {/* 统一的方形底板：横版 logo 与圆形 logo 放进同一尺寸的框里才协调，
             白底 + 内边距让「扁图形」和「圆图形」的视觉重量接近 */}
         <span
-          className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-[16px] border border-border text-xl font-bold text-white sm:h-[72px] sm:w-[72px]"
+          className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-[14px] border border-border text-xl font-bold text-white sm:h-[72px] sm:w-[72px]"
           style={{
             backgroundColor: ad.icon ? "#ffffff" : ad.accent,
             padding: ad.icon ? "10px" : 0,

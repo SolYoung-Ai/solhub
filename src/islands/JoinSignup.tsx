@@ -90,7 +90,7 @@ export default function JoinSignup({ locale = "zh" }: Props) {
   const inviterHandle = inviter && inviter.name && inviter.name !== inviter.login ? `@${inviter.login}` : "";
 
   return (
-    <div className="rounded-[20px] border border-border bg-card p-4 shadow-[0_18px_40px_-32px_rgba(60,30,10,.55)] sm:p-5">
+    <div className="rounded-[18px] border border-border bg-card p-4 shadow-[0_18px_40px_-32px_rgba(60,30,10,.55)] sm:p-5">
       {/* 奖励区：这块要一眼看完「谁邀请我 + 我能拿多少」 */}
       {mode === "register" ? (
         <div className="rounded-[14px] border border-accent/25 bg-accent/[0.07] p-3">
@@ -115,7 +115,7 @@ export default function JoinSignup({ locale = "zh" }: Props) {
               </span>
             )}
             <div className="min-w-0 flex-1">
-              <p className="text-[12.5px] font-semibold leading-snug text-foreground">
+              <p className="text-[12px] font-semibold leading-snug text-foreground">
                 {inviter
                   ? en
                     ? `${inviterName} invited you to SolHub`
@@ -136,13 +136,13 @@ export default function JoinSignup({ locale = "zh" }: Props) {
             </div>
             <div className="shrink-0 text-right">
               <span className="font-display text-[19px] font-extrabold leading-none text-accent">+100</span>
-              <span className="mt-0.5 block text-[10px] font-medium text-accent/75">{en ? "points" : "积分"}</span>
+              <span className="mt-0.5 block text-[11px] font-medium text-accent/75">{en ? "points" : "积分"}</span>
             </div>
           </div>
         </div>
       ) : (
         <div className="rounded-[14px] border border-border bg-secondary/40 px-3 py-2.5">
-          <p className="text-[12.5px] font-semibold text-foreground">{en ? "Welcome back" : "欢迎回来"}</p>
+          <p className="text-[12px] font-semibold text-foreground">{en ? "Welcome back" : "欢迎回来"}</p>
           <p className="mt-0.5 text-[11px] leading-[1.6] text-muted-foreground">
             {en ? "Your points, products and invite link are all inside." : "积分余额、邀请链接、产品管理都在里面。"}
           </p>
@@ -158,7 +158,7 @@ export default function JoinSignup({ locale = "zh" }: Props) {
               setMode(m);
               setError(null);
             }}
-            className={`rounded-[8px] py-1.5 text-[12.5px] font-medium transition-colors ${
+            className={`rounded-[10px] py-1.5 text-[12px] font-medium transition-colors ${
               mode === m ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
             }`}
           >
@@ -248,7 +248,7 @@ export default function JoinSignup({ locale = "zh" }: Props) {
           </div>
         )}
 
-        {error && <p className="rounded-[8px] bg-destructive/10 px-3 py-2 text-[12px] text-destructive">{error}</p>}
+        {error && <p className="rounded-[10px] bg-destructive/10 px-3 py-2 text-[12px] text-destructive">{error}</p>}
 
         <button type="submit" disabled={busy} className="btn btn-accent !h-11 w-full gap-1.5 text-sm disabled:opacity-60">
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}

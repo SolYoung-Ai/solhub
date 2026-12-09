@@ -273,7 +273,7 @@ export default function McpConnect({ locale, endpoint }: Props) {
   }
 
   const ClientLogo = ({ c, large }: { c: Client; large?: boolean }) => {
-    const box = large ? "h-8 w-8 rounded-lg" : "h-9 w-9 rounded-xl";
+    const box = large ? "h-8 w-8 rounded-lg" : "h-9 w-9 rounded-[14px]";
     if (!c.logo) {
       return (
         <span
@@ -316,7 +316,7 @@ export default function McpConnect({ locale, endpoint }: Props) {
         </p>
         <div className="mt-7 grid gap-5 md:grid-cols-3">
           {examples.map((group) => (
-            <div key={group.title} className="glass-panel rounded-2xl p-5">
+            <div key={group.title} className="glass-panel rounded-[18px] p-5">
               <h3 className="text-sm font-bold text-foreground">{group.title}</h3>
               <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{group.desc}</p>
               <div className="mt-4 space-y-2">
@@ -328,7 +328,7 @@ export default function McpConnect({ locale, endpoint }: Props) {
                       type="button"
                       onClick={() => copy(prompt, key)}
                       title={zh ? "点击复制" : "Click to copy"}
-                      className="flex w-full items-start justify-between gap-2 rounded-xl border border-border bg-card px-3 py-2.5 text-left text-xs leading-relaxed text-foreground/80 transition hover:border-accent/50"
+                      className="flex w-full items-start justify-between gap-2 rounded-[14px] border border-border bg-card px-3 py-2.5 text-left text-xs leading-relaxed text-foreground/80 transition hover:border-accent/50"
                     >
                       <span>“{prompt}”</span>
                       {copied === key ? (
@@ -371,7 +371,7 @@ export default function McpConnect({ locale, endpoint }: Props) {
               key={c.id}
               type="button"
               onClick={() => setSelected(c.id)}
-              className={`flex flex-col items-center gap-2 rounded-2xl border px-2 py-4 text-center transition ${
+              className={`flex flex-col items-center gap-2 rounded-[18px] border px-2 py-4 text-center transition ${
                 selected === c.id ? "border-accent bg-card shadow-sm" : "border-border bg-card/60 hover:border-accent/40"
               }`}
             >
@@ -381,7 +381,7 @@ export default function McpConnect({ locale, endpoint }: Props) {
           ))}
         </div>
 
-        <div className="glass-panel mt-5 rounded-2xl p-5 sm:p-6">
+        <div className="glass-panel mt-5 rounded-[18px] p-5 sm:p-6">
           <div className="flex items-center gap-2.5">
             <ClientLogo c={client} large />
             <h3 className="text-base font-bold text-foreground">{client.name}</h3>
@@ -397,7 +397,7 @@ export default function McpConnect({ locale, endpoint }: Props) {
                     <span className="font-mono text-[11px] text-muted-foreground">{block.label}</span>
                     <CopyBtn text={text} id={key} />
                   </div>
-                  <pre className="max-h-56 overflow-auto rounded-xl border border-border bg-secondary/40 p-3.5 font-mono text-[11px] leading-relaxed text-foreground">
+                  <pre className="max-h-56 overflow-auto rounded-[14px] border border-border bg-secondary/40 p-3.5 font-mono text-[11px] leading-relaxed text-foreground">
                     {text}
                   </pre>
                 </div>
@@ -415,7 +415,7 @@ export default function McpConnect({ locale, endpoint }: Props) {
           </ol>
 
           {client.note && (
-            <p className="mt-4 flex items-start gap-2 rounded-xl border border-border bg-secondary/30 px-3 py-2.5 text-[11px] leading-relaxed text-muted-foreground">
+            <p className="mt-4 flex items-start gap-2 rounded-[14px] border border-border bg-secondary/30 px-3 py-2.5 text-[11px] leading-relaxed text-muted-foreground">
               <KeyRound size={13} className="mt-0.5 shrink-0 text-accent" />
               {client.note}
             </p>
@@ -424,7 +424,7 @@ export default function McpConnect({ locale, endpoint }: Props) {
       </section>
 
       {/* ---------- 令牌说明 ---------- */}
-      <section id="auth" className="glass-panel rounded-2xl p-5 sm:p-6">
+      <section id="auth" className="glass-panel rounded-[18px] p-5 sm:p-6">
         <div className="flex items-center gap-2">
           <KeyRound size={18} className="text-accent" />
           <h2 className="text-base font-bold text-foreground">{zh ? "关于登录令牌" : "About the session token"}</h2>

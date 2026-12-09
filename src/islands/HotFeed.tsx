@@ -300,7 +300,7 @@ export default function HotFeed({
           /* min-w-0 是关键：flex 子项的 min-width 默认是内容宽度，六个标签
              会把容器顶到 445px、整行溢出页面，overflow-x 反而永远没有可滚的距离。
              样式与活动页 / 产品页统一：灰底分段 + 白胶囊选中。 */
-          className="seg inline-flex max-w-full min-w-0 items-center gap-1 overflow-x-auto rounded-[12px] p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="seg inline-flex max-w-full min-w-0 items-center gap-1 overflow-x-auto rounded-[10px] p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {TABS.map((t) => {
             /* 搜索时不高亮任何分类：结果是跨分类搜出来的，标一个「全部」会让人以为
@@ -316,12 +316,12 @@ export default function HotFeed({
                   setCat(t.id);
                 }}
                 aria-pressed={active}
-                className={`shrink-0 rounded-[9px] px-2.5 py-1.5 text-[11.5px] font-medium transition-colors sm:px-3 sm:text-[12px] ${
+                className={`shrink-0 rounded-[10px] px-2.5 py-1.5 text-[12px] font-medium transition-colors sm:px-3 sm:text-[12px] ${
                   active ? "seg-thumb text-foreground" : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {en ? t.en : t.zh}
-                <span className={`ml-1.5 text-[10px] font-normal ${active ? "text-foreground/55" : "text-muted-foreground/70"}`}>
+                <span className={`ml-1.5 text-[11px] font-normal ${active ? "text-foreground/55" : "text-muted-foreground/70"}`}>
                   {n}
                 </span>
               </button>
@@ -423,7 +423,7 @@ export default function HotFeed({
                 <span aria-hidden="true">·</span>
                 <time dateTime={it.publishedAt}>{timeAgo(it.publishedAt, en)}</time>
               </div>
-              <TitleTag className="mt-1.5 break-words text-[14px] font-bold leading-6 text-foreground group-hover:text-accent sm:text-[15px]">
+              <TitleTag className="mt-1.5 break-words text-[15px] font-bold leading-6 text-foreground group-hover:text-accent sm:text-[15px]">
                 <Highlight text={it.title} words={words} />
               </TitleTag>
               {it.summary ? (
@@ -447,7 +447,7 @@ export default function HotFeed({
       ) : null}
 
       {items.length && !limit ? (
-        <p className="mt-6 rounded-[16px] border border-border bg-secondary/30 p-4 text-[11px] leading-5 text-muted-foreground">
+        <p className="mt-6 rounded-[14px] border border-border bg-secondary/30 p-4 text-[11px] leading-5 text-muted-foreground">
           {en
             ? "Headlines and links come from the public RSS feeds of 42 outlets — 15 Chinese and 27 global (TechCrunch, The Verge, Ars Technica, WIRED, MIT Technology Review, WSJ, CNBC, Nature, France 24, Sky News and Lianhe Zaobao for world affairs, plus Hacker News queries for free APIs, open-source alternatives and Show HN). Non-Chinese headlines are machine-translated into Chinese, so details may be imprecise — always check the original. SolHub hosts and republishes none of it."
             : "标题与链接来自 42 家媒体的公开 RSS —— 中文 15 家，全球 27 家（TechCrunch、The Verge、Ars Technica、WIRED、MIT Technology Review、WSJ、CNBC、Nature，时政来自 France 24、Sky News 与联合早报，以及 Hacker News 的免费 API / 开源替代 / 自托管 / Show HN 查询）。外媒的标题与导语由机器翻译成中文，细节可能不够准确，请以原文为准。每条都跳回原站，SolHub 不转载、不镜像正文。"}

@@ -61,7 +61,7 @@ export default function AdRail({ locale = "zh" }: { locale?: Locale }) {
       {/* 与主页面互不影响的独立滚动区：滚这一栏不会带动页面，滚页面也不会带动它 */}
       <div className="sticky top-4 flex h-fit max-h-[calc(100dvh-2rem)] flex-col gap-3 overflow-y-auto overscroll-contain pb-2 pr-0.5 [scrollbar-width:thin]">
         {ads.map((ad) => (
-          <div key={ad.id} className="overflow-hidden rounded-[16px] border border-border bg-card">
+          <div key={ad.id} className="overflow-hidden rounded-[14px] border border-border bg-card">
             <div className="px-3.5 pt-3.5">
               <div className="flex items-start gap-2.5">
                 {ad.icon ? (
@@ -78,19 +78,19 @@ export default function AdRail({ locale = "zh" }: { locale?: Locale }) {
                 )}
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[13px] font-bold text-foreground">{ad.name}</p>
-                  <p className="mt-0.5 line-clamp-2 text-[11.5px] leading-[1.45] text-muted-foreground">{ad.desc}</p>
+                  <p className="mt-0.5 line-clamp-2 text-[12px] leading-[1.45] text-muted-foreground">{ad.desc}</p>
                 </div>
               </div>
               <a
                 href={ad.url}
-                className="mt-2.5 flex h-7 w-full items-center justify-center gap-1 rounded-[8px] bg-foreground text-[11.5px] font-medium text-background transition-opacity hover:opacity-85"
+                className="mt-2.5 flex h-7 w-full items-center justify-center gap-1 rounded-[10px] bg-foreground text-[12px] font-medium text-background transition-opacity hover:opacity-85"
               >
                 {en ? "Visit" : "访问"}
                 <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
               </a>
             </div>
-            <div className="mt-2.5 flex items-center justify-between border-t border-border px-3.5 py-2 text-[10.5px] text-muted-foreground">
-              <span className="rounded-[4px] border border-border px-1 py-px">{en ? "Ad" : "广告"}</span>
+            <div className="mt-2.5 flex items-center justify-between border-t border-border px-3.5 py-2 text-[11px] text-muted-foreground">
+              <span className="rounded-[6px] border border-border px-1 py-px">{en ? "Ad" : "广告"}</span>
               {ad.ownerHandle && <span className="truncate">@{ad.ownerHandle}</span>}
             </div>
           </div>
@@ -99,12 +99,12 @@ export default function AdRail({ locale = "zh" }: { locale?: Locale }) {
         {/* 招商卡：虚线框，一眼看出是空位而不是广告 */}
         <a
           href={p("/ads/", locale)}
-          className="block rounded-[16px] border border-dashed border-border bg-card/60 px-3.5 py-3.5 transition-colors hover:border-accent/50"
+          className="block rounded-[14px] border border-dashed border-border bg-card/60 px-3.5 py-3.5 transition-colors hover:border-accent/50"
         >
-          <span className="flex h-7 w-7 items-center justify-center rounded-[8px] border border-dashed border-border text-muted-foreground">
+          <span className="flex h-7 w-7 items-center justify-center rounded-[10px] border border-dashed border-border text-muted-foreground">
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
           </span>
-          <p className="mt-2 flex items-center gap-1 text-[12.5px] font-semibold text-foreground">
+          <p className="mt-2 flex items-center gap-1 text-[12px] font-semibold text-foreground">
             {en ? "Your product here" : "你的产品在这里"}
             <Sparkles className="h-3 w-3 text-accent" aria-hidden="true" />
           </p>

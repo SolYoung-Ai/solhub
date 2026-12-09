@@ -429,7 +429,7 @@ const respError = `{
         <!-- 快速开始 -->
         <section id="start" class="scroll-mt-24">
           <h2 class="font-display text-xl font-bold text-foreground">{t.start.title}</h2>
-          <p class="mt-2 text-[13.5px] leading-7 text-muted-foreground">{t.start.body}</p>
+          <p class="mt-2 text-[13px] leading-7 text-muted-foreground">{t.start.body}</p>
           <div class="mt-4 divide-y divide-border overflow-hidden rounded-[14px] border border-border bg-card">
             {
               t.start.items.map(([k, v]) => (
@@ -440,17 +440,17 @@ const respError = `{
               ))
             }
           </div>
-          <p class="mt-3 text-[12.5px] leading-6 text-muted-foreground">{t.start.note}</p>
+          <p class="mt-3 text-[12px] leading-6 text-muted-foreground">{t.start.note}</p>
         </section>
 
         <!-- 鉴权 -->
         <section id="auth" class="scroll-mt-24">
           <h2 class="font-display text-xl font-bold text-foreground">{t.auth.title}</h2>
-          <p class="mt-2 text-[13.5px] leading-7 text-muted-foreground">{t.auth.body}</p>
+          <p class="mt-2 text-[13px] leading-7 text-muted-foreground">{t.auth.body}</p>
           <ol class="mt-3 list-decimal space-y-1 pl-5 text-[13px] leading-7 text-muted-foreground">
             {t.auth.steps.map((s) => <li>{s}</li>)}
           </ol>
-          <p class="mt-3 rounded-[8px] border border-border border-l-2 border-l-accent bg-secondary/40 px-4 py-3 text-[13px] leading-6 text-muted-foreground">
+          <p class="mt-3 rounded-[10px] border border-border border-l-2 border-l-accent bg-secondary/40 px-4 py-3 text-[13px] leading-6 text-muted-foreground">
             {t.auth.note}
           </p>
         </section>
@@ -458,32 +458,32 @@ const respError = `{
         <!-- 原始调用 -->
         <section id="calls" class="scroll-mt-24">
           <h2 class="font-display text-xl font-bold text-foreground">{t.calls.title}</h2>
-          <p class="mt-2 text-[13.5px] leading-7 text-muted-foreground">{t.calls.body}</p>
+          <p class="mt-2 text-[13px] leading-7 text-muted-foreground">{t.calls.body}</p>
 
           <p class="mt-4 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">initialize</p>
-          <pre class="mt-1.5 overflow-x-auto rounded-[12px] border border-border bg-secondary/60 p-4 font-mono text-[11.5px] leading-6 text-foreground">{curlInit}</pre>
-          <pre class="mt-1.5 overflow-x-auto rounded-[12px] border border-border bg-secondary/60 p-4 font-mono text-[11.5px] leading-6 text-foreground">{respInit}</pre>
+          <pre class="mt-1.5 overflow-x-auto rounded-[10px] border border-border bg-secondary/60 p-4 font-mono text-[12px] leading-6 text-foreground">{curlInit}</pre>
+          <pre class="mt-1.5 overflow-x-auto rounded-[10px] border border-border bg-secondary/60 p-4 font-mono text-[12px] leading-6 text-foreground">{respInit}</pre>
 
           <p class="mt-5 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">tools/list</p>
-          <pre class="mt-1.5 overflow-x-auto rounded-[12px] border border-border bg-secondary/60 p-4 font-mono text-[11.5px] leading-6 text-foreground">{curlList}</pre>
+          <pre class="mt-1.5 overflow-x-auto rounded-[10px] border border-border bg-secondary/60 p-4 font-mono text-[12px] leading-6 text-foreground">{curlList}</pre>
 
           <p class="mt-5 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">tools/call · read</p>
-          <pre class="mt-1.5 overflow-x-auto rounded-[12px] border border-border bg-secondary/60 p-4 font-mono text-[11.5px] leading-6 text-foreground">{curlCall}</pre>
-          <pre class="mt-1.5 overflow-x-auto rounded-[12px] border border-border bg-secondary/60 p-4 font-mono text-[11.5px] leading-6 text-foreground">{respCall}</pre>
+          <pre class="mt-1.5 overflow-x-auto rounded-[10px] border border-border bg-secondary/60 p-4 font-mono text-[12px] leading-6 text-foreground">{curlCall}</pre>
+          <pre class="mt-1.5 overflow-x-auto rounded-[10px] border border-border bg-secondary/60 p-4 font-mono text-[12px] leading-6 text-foreground">{respCall}</pre>
 
           <p class="mt-5 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">tools/call · write</p>
-          <pre class="mt-1.5 overflow-x-auto rounded-[12px] border border-border bg-secondary/60 p-4 font-mono text-[11.5px] leading-6 text-foreground">{curlWrite}</pre>
-          <pre class="mt-1.5 overflow-x-auto rounded-[12px] border border-border bg-secondary/60 p-4 font-mono text-[11.5px] leading-6 text-foreground">{respError}</pre>
+          <pre class="mt-1.5 overflow-x-auto rounded-[10px] border border-border bg-secondary/60 p-4 font-mono text-[12px] leading-6 text-foreground">{curlWrite}</pre>
+          <pre class="mt-1.5 overflow-x-auto rounded-[10px] border border-border bg-secondary/60 p-4 font-mono text-[12px] leading-6 text-foreground">{respError}</pre>
         </section>
 
         <!-- 客户端配置 -->
         <section id="clients" class="scroll-mt-24">
           <h2 class="font-display text-xl font-bold text-foreground">{t.clients.title}</h2>
-          <p class="mt-2 text-[13.5px] leading-7 text-muted-foreground">{t.clients.body}</p>
-          <pre class="mt-3 overflow-x-auto rounded-[12px] border border-border bg-secondary/60 p-4 font-mono text-[11.5px] leading-6 text-foreground">{configHttp}</pre>
-          <pre class="mt-2 overflow-x-auto rounded-[12px] border border-border bg-secondary/60 p-4 font-mono text-[11.5px] leading-6 text-foreground">{configStdio}</pre>
-          <p class="mt-3 text-[12.5px] leading-6 text-muted-foreground">{t.clients.note}</p>
-          <p class="mt-3 text-[12.5px] leading-6 text-muted-foreground">
+          <p class="mt-2 text-[13px] leading-7 text-muted-foreground">{t.clients.body}</p>
+          <pre class="mt-3 overflow-x-auto rounded-[10px] border border-border bg-secondary/60 p-4 font-mono text-[12px] leading-6 text-foreground">{configHttp}</pre>
+          <pre class="mt-2 overflow-x-auto rounded-[10px] border border-border bg-secondary/60 p-4 font-mono text-[12px] leading-6 text-foreground">{configStdio}</pre>
+          <p class="mt-3 text-[12px] leading-6 text-muted-foreground">{t.clients.note}</p>
+          <p class="mt-3 text-[12px] leading-6 text-muted-foreground">
             {t.seeAlso}
             <a href={t.mcpPage} class="ml-1 text-accent hover:underline">{t.seeAlsoLink} →</a>
           </p>
@@ -492,17 +492,17 @@ const respError = `{
         <!-- 工具参考 -->
         <section id="tools" class="scroll-mt-24">
           <h2 class="font-display text-xl font-bold text-foreground">{t.tools.title}</h2>
-          <p class="mt-2 text-[13.5px] leading-7 text-muted-foreground">{t.tools.body}</p>
+          <p class="mt-2 text-[13px] leading-7 text-muted-foreground">{t.tools.body}</p>
 
           <div class="mt-5 space-y-4">
             {
               tools.map((tool) => (
                 <div class="overflow-hidden rounded-[14px] border border-border bg-card">
                   <div class="flex flex-wrap items-center gap-2 border-b border-border bg-secondary/40 px-4 py-2.5">
-                    <code class="font-mono text-[12.5px] font-semibold text-accent">{tool.name}</code>
+                    <code class="font-mono text-[12px] font-semibold text-accent">{tool.name}</code>
                     <span
                       class:list={[
-                        "badge !py-0 text-[10px]",
+                        "badge !py-0 text-[11px]",
                         tool.auth === "login"
                           ? "border-warning/40 bg-warning/10 text-warning"
                           : "border-border bg-secondary text-foreground/65",
@@ -524,7 +524,7 @@ const respError = `{
                       <tbody class="divide-y divide-border">
                         {tool.params.map((pm) => (
                           <tr class="align-top">
-                            <td class="whitespace-nowrap px-4 py-2 font-mono text-[11.5px] text-foreground">
+                            <td class="whitespace-nowrap px-4 py-2 font-mono text-[12px] text-foreground">
                               {pm.k}
                               {pm.req && <span class="ml-1 text-warning">*</span>}
                             </td>
@@ -535,7 +535,7 @@ const respError = `{
                       </tbody>
                     </table>
                   </div>
-                  <p class="border-t border-border px-4 py-2.5 text-[11.5px] leading-5 text-muted-foreground">
+                  <p class="border-t border-border px-4 py-2.5 text-[12px] leading-5 text-muted-foreground">
                     <span class="font-semibold text-foreground">{t.tools.returnHead}：</span>
                     <span class="font-mono">{tool.returns}</span>
                   </p>
@@ -548,9 +548,9 @@ const respError = `{
         <!-- 错误 -->
         <section id="errors" class="scroll-mt-24">
           <h2 class="font-display text-xl font-bold text-foreground">{t.errors.title}</h2>
-          <p class="mt-2 text-[13.5px] leading-7 text-muted-foreground">{t.errors.body}</p>
+          <p class="mt-2 text-[13px] leading-7 text-muted-foreground">{t.errors.body}</p>
           <div class="mt-4 overflow-x-auto rounded-[14px] border border-border bg-card">
-            <table class="w-full min-w-max text-left text-[12.5px]">
+            <table class="w-full min-w-max text-left text-[12px]">
               <thead class="border-b border-border bg-secondary/40 text-[11px] text-muted-foreground">
                 <tr>
                   {t.errors.tableHead.map((h) => <th class="px-4 py-2 font-semibold">{h}</th>)}
@@ -559,7 +559,7 @@ const respError = `{
               <tbody class="divide-y divide-border">
                 {t.errors.rows.map((row) => (
                   <tr class="align-top">
-                    <td class="whitespace-nowrap px-4 py-2 font-mono text-[11.5px] text-accent">{row[0]}</td>
+                    <td class="whitespace-nowrap px-4 py-2 font-mono text-[12px] text-accent">{row[0]}</td>
                     <td class="px-4 py-2 leading-5 text-muted-foreground">{row[1]}</td>
                     <td class="whitespace-nowrap px-4 py-2 font-mono text-[11px] text-muted-foreground">{row[2]}</td>
                   </tr>
@@ -572,13 +572,13 @@ const respError = `{
         <!-- 限流 -->
         <section id="limits" class="scroll-mt-24">
           <h2 class="font-display text-xl font-bold text-foreground">{t.limits.title}</h2>
-          <p class="mt-2 text-[13.5px] leading-7 text-muted-foreground">{t.limits.body}</p>
+          <p class="mt-2 text-[13px] leading-7 text-muted-foreground">{t.limits.body}</p>
           <div class="mt-4 divide-y divide-border overflow-hidden rounded-[14px] border border-border bg-card">
             {
               t.limits.rows.map(([k, v]) => (
                 <div class="px-4 py-2.5">
                   <code class="font-mono text-[12px] text-foreground">{k}</code>
-                  <p class="mt-0.5 text-[12.5px] leading-6 text-muted-foreground">{v}</p>
+                  <p class="mt-0.5 text-[12px] leading-6 text-muted-foreground">{v}</p>
                 </div>
               ))
             }
@@ -588,8 +588,8 @@ const respError = `{
         <!-- 数据边界 -->
         <section id="data" class="scroll-mt-24">
           <h2 class="font-display text-xl font-bold text-foreground">{t.data.title}</h2>
-          <p class="mt-2 text-[13.5px] leading-7 text-muted-foreground">{t.data.body}</p>
-          <p class="mt-3 rounded-[8px] border border-border border-l-2 border-l-accent bg-secondary/40 px-4 py-3 text-[13px] leading-6 text-muted-foreground">
+          <p class="mt-2 text-[13px] leading-7 text-muted-foreground">{t.data.body}</p>
+          <p class="mt-3 rounded-[10px] border border-border border-l-2 border-l-accent bg-secondary/40 px-4 py-3 text-[13px] leading-6 text-muted-foreground">
             {t.data.note}
           </p>
         </section>

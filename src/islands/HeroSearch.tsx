@@ -63,7 +63,7 @@ export default function HeroSearch({ locale = "zh" }: { locale?: Locale }) {
 
   return (
     <div ref={boxRef} className="relative mx-auto w-full max-w-xl">
-      <div className="flex items-center gap-3 rounded-[16px] border border-border-strong bg-card px-4 py-3.5 shadow-md transition-all duration-200 focus-within:border-foreground/40 focus-within:shadow-lg">
+      <div className="flex items-center gap-3 rounded-[14px] border border-border-strong bg-card px-4 py-3.5 shadow-md transition-all duration-200 focus-within:border-foreground/40 focus-within:shadow-lg">
         <Search className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         <input
           ref={inputRef}
@@ -103,7 +103,7 @@ export default function HeroSearch({ locale = "zh" }: { locale?: Locale }) {
         <button
           type="button"
           onClick={submit}
-          className="shrink-0 rounded-[7px] bg-accent px-3 py-1.5 text-xs font-medium text-accent-foreground transition-colors hover:bg-accent/90"
+          className="shrink-0 rounded-[10px] bg-accent px-3 py-1.5 text-xs font-medium text-accent-foreground transition-colors hover:bg-accent/90"
           aria-label={locale === "en" ? "Search all products" : "在产品中搜索"}
         >
           <span className="hidden sm:inline">{locale === "en" ? "Search" : "搜索"}</span>
@@ -111,7 +111,7 @@ export default function HeroSearch({ locale = "zh" }: { locale?: Locale }) {
         </button>
       </div>
       {open && query.trim() && results.length > 0 && (
-        <div className="absolute left-0 right-0 top-full z-50 mt-2 glass-sheet overflow-hidden rounded-[20px]">
+        <div className="absolute left-0 right-0 top-full z-50 mt-2 glass-sheet overflow-hidden rounded-[18px]">
           <ul className="max-h-80 overflow-y-auto py-1">
             {results.map((r, i) => (
               <li key={r.slug}>
@@ -120,13 +120,13 @@ export default function HeroSearch({ locale = "zh" }: { locale?: Locale }) {
                   onClick={() => go(r)}
                   onMouseEnter={() => setActive(i)}
                   className={
-                    "flex w-full items-center gap-2 px-4 py-2.5 text-left text-[14px] " +
+                    "flex w-full items-center gap-2 px-4 py-2.5 text-left text-[15px] " +
                     (i === active ? "bg-secondary" : "")
                   }
                 >
                   <span className="h-2 w-2 shrink-0 rounded-full bg-foreground/40" />
                   <span className="min-w-0 flex-1 truncate text-foreground">{r.name}</span>
-                  <span className="shrink-0 rounded-full bg-secondary px-1.5 py-0.5 text-[10px] text-muted-foreground">
+                  <span className="shrink-0 rounded-full bg-secondary px-1.5 py-0.5 text-[11px] text-muted-foreground">
                     {locale === "en" ? "Product" : "产品"}
                   </span>
                 </button>
@@ -147,7 +147,7 @@ export default function HeroSearch({ locale = "zh" }: { locale?: Locale }) {
         </div>
       )}
       {open && query.trim() && results.length === 0 && (
-        <div className="absolute left-0 right-0 top-full z-50 mt-2 glass-sheet rounded-[20px] px-4 py-3 text-[13px] text-muted-foreground">
+        <div className="absolute left-0 right-0 top-full z-50 mt-2 glass-sheet rounded-[18px] px-4 py-3 text-[13px] text-muted-foreground">
           <p>{translate(dict, "search.emptyTitle", { q: query.trim() })}</p>
           <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1">
             <button type="button" onClick={submit} className="text-[12px] text-accent hover:underline">

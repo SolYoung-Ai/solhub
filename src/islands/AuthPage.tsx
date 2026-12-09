@@ -179,7 +179,7 @@ export default function AuthPage({ locale = "zh", next = "" }: { locale?: Locale
           <ul className="mt-6 space-y-5">
             {benefits.map((b) => (
               <li key={b.title} className="flex gap-3">
-                <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[12px] border border-border bg-card text-accent shadow-sm">
+                <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] border border-border bg-card text-accent shadow-sm">
                   {b.icon}
                 </span>
                 <div>
@@ -198,7 +198,7 @@ export default function AuthPage({ locale = "zh", next = "" }: { locale?: Locale
 
         {/* 右侧：表单卡片 —— 厚玻璃面板，边缘高光 + 大范围落影，浮在页面色场之上 */}
         <div className="order-1 lg:order-2">
-          <div className="glass-panel rounded-[26px] p-6 sm:p-8">
+          <div className="glass-panel rounded-[18px] p-6 sm:p-8">
             {/* Tab 切换：iOS 分段控件（凹槽 + 浮起的玻璃滑块） */}
             <SegmentedControl
               size="md"
@@ -233,7 +233,7 @@ export default function AuthPage({ locale = "zh", next = "" }: { locale?: Locale
 
             {/* 带着邀请码来的：注册即给邀请人 +100，说清楚不要让人以为要给钱 */}
             {mode === "register" && inviteRef && (
-              <div id="invite-banner" className="flex items-start gap-2 rounded-[12px] border border-accent/25 bg-accent/5 px-3 py-2.5 text-[12.5px] leading-5 text-foreground/80">
+              <div id="invite-banner" className="flex items-start gap-2 rounded-[10px] border border-accent/25 bg-accent/5 px-3 py-2.5 text-[12px] leading-5 text-foreground/80">
                 <span className="mt-0.5 text-accent" aria-hidden="true">✦</span>
                 <span>
                   {inviter
@@ -372,7 +372,7 @@ export default function AuthPage({ locale = "zh", next = "" }: { locale?: Locale
               </label>
 
               {error && (
-                <p className="rounded-[8px] bg-destructive/10 px-3 py-2.5 text-[13px] text-destructive" role="alert">{error}</p>
+                <p className="rounded-[10px] bg-destructive/10 px-3 py-2.5 text-[13px] text-destructive" role="alert">{error}</p>
               )}
 
               <button type="submit" disabled={busy} className="btn btn-accent !h-11 w-full justify-center !text-sm">

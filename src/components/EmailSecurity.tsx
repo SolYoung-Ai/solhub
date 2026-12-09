@@ -185,8 +185,8 @@ export default function EmailSecurity({
         </div>
       )}
 
-      {err && <p className="mt-3 rounded-[8px] bg-destructive/10 px-3 py-2 text-xs text-destructive" role="alert">{err}</p>}
-      {ok && <p className="mt-3 rounded-[8px] bg-accent/10 px-3 py-2 text-xs text-accent" role="status">{ok}</p>}
+      {err && <p className="mt-3 rounded-[10px] bg-destructive/10 px-3 py-2 text-xs text-destructive" role="alert">{err}</p>}
+      {ok && <p className="mt-3 rounded-[10px] bg-accent/10 px-3 py-2 text-xs text-accent" role="status">{ok}</p>}
     </div>
   );
 }

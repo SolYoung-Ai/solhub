@@ -12,7 +12,7 @@ export default function VerifiedBadge({
 }) {
   return (
     <span
-      className={`inline-flex shrink-0 items-center gap-1 rounded-full bg-success/10 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-success ${className}`}
+      className={`inline-flex shrink-0 items-center gap-1 rounded-full bg-success/10 px-1.5 py-0.5 text-[11px] font-semibold leading-none text-success ${className}`}
       aria-label={label}
     >
       <ShieldCheck className="h-3 w-3" aria-hidden="true" />

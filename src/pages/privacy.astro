@@ -588,7 +588,7 @@ const toc = adsEnabled
     <div class="container-page grid max-w-5xl gap-10 lg:grid-cols-[200px_1fr]">
       <!-- 目录 -->
       <nav class="lg:sticky lg:top-24 lg:self-start" aria-label={copy.tocLabel}>
-        <p class="mb-2 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+        <p class="mb-2 font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
           {copy.tocLabel}
         </p>
         <ul class="flex flex-wrap gap-1.5 text-[13px] leading-6 lg:block lg:space-y-1.5">
@@ -621,17 +621,17 @@ const toc = adsEnabled
         <!-- 2 收集 -->
         <h2 id="collect" class="scroll-mt-24">{copy.collect.title}</h2>
         <p>{copy.collect.intro}</p>
-        <div class="my-5 divide-y divide-border overflow-hidden rounded-[16px] border border-border bg-card">
+        <div class="my-5 divide-y divide-border overflow-hidden rounded-[14px] border border-border bg-card">
           {
             copy.collect.items.map((item) => (
               <div class="flex items-start gap-3 px-4 py-3">
                 <span class="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
                 <div class="min-w-0 flex-1">
                   <div class="flex flex-wrap items-center gap-2">
-                    <span class="text-[14px] font-semibold text-foreground">{item.k}</span>
+                    <span class="text-[15px] font-semibold text-foreground">{item.k}</span>
                     <span
                       class:list={[
-                        "badge !py-0 text-[10px]",
+                        "badge !py-0 text-[11px]",
                         item.pub
                           ? "border-warning/40 bg-warning/10 text-warning"
                           : "border-border bg-secondary text-foreground/65",
@@ -651,7 +651,7 @@ const toc = adsEnabled
         <!-- 3 存放 -->
         <h2 id="where" class="scroll-mt-24">{copy.where.title}</h2>
         <p>{copy.where.intro}</p>
-        <div class="my-5 divide-y divide-border overflow-hidden rounded-[16px] border border-border bg-card">
+        <div class="my-5 divide-y divide-border overflow-hidden rounded-[14px] border border-border bg-card">
           {
             copy.where.items.map((item) => (
               <div class="px-4 py-3">
@@ -665,7 +665,7 @@ const toc = adsEnabled
         <!-- 4 本地存储 -->
         <h2 id="local" class="scroll-mt-24">{copy.local.title}</h2>
         <p>{copy.local.intro}</p>
-        <div class="my-5 divide-y divide-border overflow-hidden rounded-[16px] border border-border bg-card">
+        <div class="my-5 divide-y divide-border overflow-hidden rounded-[14px] border border-border bg-card">
           {
             copy.local.items.map((item) => (
               <div class="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-baseline sm:gap-4">
@@ -684,7 +684,7 @@ const toc = adsEnabled
                 {copy.ads.title}
               </h2>
               <p>{copy.ads.intro}</p>
-              <div class="my-5 divide-y divide-border overflow-hidden rounded-[16px] border border-border bg-card">
+              <div class="my-5 divide-y divide-border overflow-hidden rounded-[14px] border border-border bg-card">
                 {copy.ads.items.map((item) => (
                   <div class="px-4 py-3">
                     <div class="text-[13px] font-semibold text-foreground">{item.k}</div>
@@ -704,7 +704,7 @@ const toc = adsEnabled
           {copy.public.items.map((t) => <li>{t}</li>)}
         </ul>
         <p
-          class="rounded-[8px] border border-border border-l-2 border-l-accent bg-secondary/40 px-4 py-3 text-[13px] leading-6 text-muted-foreground"
+          class="rounded-[10px] border border-border border-l-2 border-l-accent bg-secondary/40 px-4 py-3 text-[13px] leading-6 text-muted-foreground"
           set:html={copy.public.footnote}
         />
 

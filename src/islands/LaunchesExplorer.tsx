@@ -99,7 +99,7 @@ function FavButton({
       title={label}
       className={cx(
         /* 手机上收紧内边距（窄屏每像素都宝贵），桌面才固定宽度保证右边缘齐整 */
-        "inline-flex shrink-0 items-center justify-center gap-1 rounded-full border px-1.5 py-1 text-[11.5px] font-medium tabular-nums transition-colors sm:min-w-[3rem] sm:gap-1.5 sm:px-2",
+        "inline-flex shrink-0 items-center justify-center gap-1 rounded-full border px-1.5 py-1 text-[12px] font-medium tabular-nums transition-colors sm:min-w-[3rem] sm:gap-1.5 sm:px-2",
         on
           ? "border-accent/40 bg-accent/10 text-accent"
           : "border-border-strong/50 bg-secondary/50 text-muted-foreground hover:border-accent/40 hover:bg-accent/10 hover:text-accent",
@@ -311,7 +311,7 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
     <div>
       {/* 从首页搜索跳过来时的关键词提示条：让人一眼确认「搜的就是这个词」 */}
       {query.trim() && (
-        <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-[8px] border border-accent/25 bg-accent/[0.06] px-3 py-2 text-[12px] text-muted-foreground">
+        <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-[10px] border border-accent/25 bg-accent/[0.06] px-3 py-2 text-[12px] text-muted-foreground">
           <span>
             {locale === "en" ? "Results for " : "搜索结果："}
             <strong className="font-medium text-foreground">“{query.trim()}”</strong>
@@ -450,7 +450,7 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
           </div>
         )}
 
-        <ul className="divide-y divide-border rounded-[8px] border border-border bg-card">
+        <ul className="divide-y divide-border rounded-[10px] border border-border bg-card">
           {shown.map((row) => {
             /* ---------- 在线工具（站内托管，沙箱运行） ---------- */
             if (row.type === "hosted") {
@@ -482,10 +482,10 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
                         src={t.logoUrl}
                         alt=""
                         loading="lazy"
-                        className="h-10 w-10 shrink-0 rounded-[8px] border border-border object-cover"
+                        className="h-10 w-10 shrink-0 rounded-[10px] border border-border object-cover"
                       />
                     ) : (
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[8px] border border-border bg-secondary text-foreground/60" aria-hidden="true">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-border bg-secondary text-foreground/60" aria-hidden="true">
                         <AppWindow className="h-4 w-4" />
                       </span>
                     )}
@@ -569,9 +569,9 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
                     <span className="w-7 shrink-0" aria-hidden="true" />
                   )}
                   {product.icon ? (
-                    <img src={product.icon} alt="" loading="lazy" className="h-10 w-10 shrink-0 rounded-[8px] border border-border bg-card object-cover" />
+                    <img src={product.icon} alt="" loading="lazy" className="h-10 w-10 shrink-0 rounded-[10px] border border-border bg-card object-cover" />
                   ) : (
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[8px] border border-border bg-secondary font-display text-sm font-bold text-foreground/70" aria-hidden="true">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-border bg-secondary font-display text-sm font-bold text-foreground/70" aria-hidden="true">
                       {product.name.slice(0, 2).toUpperCase()}
                     </span>
                   )}

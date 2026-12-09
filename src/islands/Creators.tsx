@@ -62,7 +62,7 @@ function cleanHandle(login: string): string {
 function ProductIcon({ name, src }: { name: string; src?: string }) {
   const [broken, setBroken] = useState(false);
   useEffect(() => setBroken(false), [src]);
-  const box = "h-10 w-10 shrink-0 rounded-[8px] border border-border";
+  const box = "h-10 w-10 shrink-0 rounded-[10px] border border-border";
   if (src && !broken) {
     return (
       <img
@@ -424,7 +424,7 @@ export default function Creators({
                   </span>
                 )}
                 {shownProfile.bio && (
-                  <p className="mt-2.5 whitespace-pre-wrap text-[13.5px] leading-6 text-foreground/85">{shownProfile.bio}</p>
+                  <p className="mt-2.5 whitespace-pre-wrap text-[13px] leading-6 text-foreground/85">{shownProfile.bio}</p>
                 )}
 
                 {/* 资料竖排：336px 宽的栏里横排会折成一串参差的短行 */}
@@ -457,7 +457,7 @@ export default function Creators({
                       <Mail className="h-3.5 w-3.5 shrink-0" />
                       <span className="truncate">{profile.user.email}</span>
                       {profile.user.emailVerified && (
-                        <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-accent/10 px-1.5 py-0.5 text-[10px] font-medium leading-none text-accent">
+                        <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-accent/10 px-1.5 py-0.5 text-[11px] font-medium leading-none text-accent">
                           <ShieldCheck className="h-2.5 w-2.5" aria-hidden="true" />
                           {en ? "Verified" : "已验证"}
                         </span>
@@ -476,15 +476,15 @@ export default function Creators({
                 <div className="mt-4 grid grid-cols-3 gap-1 border-t border-border pt-3.5 text-center">
                   <div>
                     <b className="block text-[15px] font-bold tabular-nums text-foreground">{profile.followingCount}</b>
-                    <span className="text-[11.5px] text-muted-foreground">{en ? "Following" : "关注"}</span>
+                    <span className="text-[12px] text-muted-foreground">{en ? "Following" : "关注"}</span>
                   </div>
                   <div>
                     <b className="block text-[15px] font-bold tabular-nums text-foreground">{profile.followerCount}</b>
-                    <span className="text-[11.5px] text-muted-foreground">{en ? "Followers" : "粉丝"}</span>
+                    <span className="text-[12px] text-muted-foreground">{en ? "Followers" : "粉丝"}</span>
                   </div>
                   <div>
                     <b className="block text-[15px] font-bold tabular-nums text-foreground">{profile.productCount}</b>
-                    <span className="text-[11.5px] text-muted-foreground">{en ? "Listed" : "收录"}</span>
+                    <span className="text-[12px] text-muted-foreground">{en ? "Listed" : "收录"}</span>
                   </div>
                 </div>
 
@@ -493,18 +493,18 @@ export default function Creators({
                   <div className="mt-4 border-t border-border pt-3.5">
                     <div className="flex items-center gap-1.5">
                       <Rss className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-                      <span className="text-[12.5px] font-semibold text-foreground">{en ? "Updates" : "更新"}</span>
+                      <span className="text-[12px] font-semibold text-foreground">{en ? "Updates" : "更新"}</span>
                       <span className="text-[11px] text-muted-foreground">{creatorUpdates.length}</span>
                     </div>
                     <ul className="mt-2.5 space-y-2">
                       {creatorUpdates.map((u) => (
-                        <li key={u.id} className="rounded-[12px] border border-border bg-secondary/25 px-3 py-2.5">
+                        <li key={u.id} className="rounded-[10px] border border-border bg-secondary/25 px-3 py-2.5">
                           <div className="flex items-center gap-1.5 text-[11px] leading-none text-muted-foreground">
                             <span className="truncate font-medium text-foreground/75">{u.name}</span>
                             <span aria-hidden="true">·</span>
                             <span className="shrink-0">{shortAgo(u.createdAt, en)}</span>
                           </div>
-                          <p className="mt-1.5 whitespace-pre-wrap break-words text-[12.5px] leading-5 text-foreground/85">
+                          <p className="mt-1.5 whitespace-pre-wrap break-words text-[12px] leading-5 text-foreground/85">
                             {u.text}
                           </p>
                         </li>
@@ -519,7 +519,7 @@ export default function Creators({
             <section className="@container overflow-hidden rounded-[18px] border border-border bg-card">
               <div className="flex items-center gap-2 border-b border-border px-4 py-3.5 sm:px-5">
                 <Package className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-                <h2 className="text-[13.5px] font-semibold text-foreground">{en ? "Listed" : "收录"}</h2>
+                <h2 className="text-[13px] font-semibold text-foreground">{en ? "Listed" : "收录"}</h2>
                 <span className="text-[12px] text-muted-foreground">{profile.products.length}</span>
               </div>
               {profile.products.length === 0 ? (
@@ -551,10 +551,10 @@ export default function Creators({
                         >
                           <ProductIcon name={prod.name} src={prod.icon} />
                           <div className="min-w-0 flex-1">
-                            <p className="flex items-center gap-1.5 text-[14px] font-bold text-foreground">
+                            <p className="flex items-center gap-1.5 text-[15px] font-bold text-foreground">
                               <span className="truncate">{prod.name}</span>
                               {prod.kind === "tool" && (
-                                <span className="shrink-0 rounded-md bg-secondary px-1.5 py-0.5 text-[10px] font-medium leading-none text-muted-foreground">
+                                <span className="shrink-0 rounded-md bg-secondary px-1.5 py-0.5 text-[11px] font-medium leading-none text-muted-foreground">
                                   {en ? "Tool" : "工具"}
                                 </span>
                               )}
@@ -562,7 +562,7 @@ export default function Creators({
                                 <VerifiedBadge label={en ? "Verified" : "已核验"} className="mt-0.5 shrink-0" />
                               )}
                             </p>
-                            <p className="mt-0.5 line-clamp-2 text-[12.5px] leading-5 text-muted-foreground">
+                            <p className="mt-0.5 line-clamp-2 text-[12px] leading-5 text-muted-foreground">
                               {prod.shortDescription}
                             </p>
                             {prod.tags.length > 0 && (
@@ -645,7 +645,7 @@ export default function Creators({
           <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3.5 sm:px-5">
             <div className="flex min-w-0 items-center gap-2">
               <Users className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-              <span className="truncate text-[13.5px] font-semibold text-foreground">
+              <span className="truncate text-[13px] font-semibold text-foreground">
                 {loading
                   ? en
                     ? "Loading…"
@@ -749,7 +749,7 @@ export default function Creators({
                       {/* 手机端把 @handle 换到下一行：名字 + 认证 + 官方标
                           已经占满一行，再塞 handle 会把名字截成 "SolHub …" */}
                       <div className="flex min-w-0 items-center gap-1.5">
-                        <span className="truncate text-[14.5px] font-semibold text-foreground group-hover:text-accent">
+                        <span className="truncate text-[15px] font-semibold text-foreground group-hover:text-accent">
                           {shown.name}
                         </span>
                         {c.verified &&
@@ -758,7 +758,7 @@ export default function Creators({
                           ) : (
                             <GoldBadge className="h-[15px] w-[15px] shrink-0" />
                           ))}
-                        <span className="hidden truncate text-[12.5px] text-muted-foreground sm:inline">
+                        <span className="hidden truncate text-[12px] text-muted-foreground sm:inline">
                           @{cleanHandle(c.login)}
                         </span>
                       </div>
@@ -766,12 +766,12 @@ export default function Creators({
                         @{cleanHandle(c.login)}
                       </p>
                       {shown.bio && (
-                        <p className="mt-0.5 line-clamp-1 text-[12.5px] leading-5 text-muted-foreground">{shown.bio}</p>
+                        <p className="mt-0.5 line-clamp-1 text-[12px] leading-5 text-muted-foreground">{shown.bio}</p>
                       )}
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
                       {c.website && (
-                        <span className="hidden max-w-[170px] items-center gap-1 rounded-full border border-border bg-card px-2.5 py-1 text-[11.5px] text-muted-foreground sm:inline-flex">
+                        <span className="hidden max-w-[170px] items-center gap-1 rounded-full border border-border bg-card px-2.5 py-1 text-[12px] text-muted-foreground sm:inline-flex">
                           <Globe2 className="h-3 w-3 shrink-0" aria-hidden="true" />
                           <span className="truncate">{hostOf(c.website)}</span>
                         </span>
@@ -819,7 +819,7 @@ export default function Creators({
       </div>
 
       {toast && (
-        <div className="fixed bottom-6 left-1/2 z-[70] -translate-x-1/2 rounded-[8px] bg-foreground px-4 py-2 text-xs text-background shadow-lg">
+        <div className="fixed bottom-6 left-1/2 z-[70] -translate-x-1/2 rounded-[10px] bg-foreground px-4 py-2 text-xs text-background shadow-lg">
           <span className="inline-flex items-center gap-1.5">
             <Check className="h-3.5 w-3.5" />
             {toast}

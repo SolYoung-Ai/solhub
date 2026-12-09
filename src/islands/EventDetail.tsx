@@ -58,7 +58,7 @@ function RichText({ text }: { text: string }) {
         if (!lines.length) return null;
         if (lines.length === 1 && lines[0].startsWith("## ")) {
           return (
-            <h3 key={i} className="mt-6 font-display text-[14.5px] font-bold text-foreground">
+            <h3 key={i} className="mt-6 font-display text-[15px] font-bold text-foreground">
               {lines[0].slice(3)}
             </h3>
           );
@@ -185,7 +185,7 @@ export default function EventDetail({ locale = "zh" }: { locale?: Locale }) {
   if (error || !event) {
     return (
       <div className="container-page py-20 text-center">
-        <p className="text-[14px] font-medium text-foreground">{error || (en ? "Event not found" : "活动不存在")}</p>
+        <p className="text-[15px] font-medium text-foreground">{error || (en ? "Event not found" : "活动不存在")}</p>
         <a href={p("/events/", locale)} className="btn btn-outline mt-4 !h-8 px-3 text-xs">
           {en ? "Back to events" : "返回活动列表"}
         </a>
@@ -204,13 +204,13 @@ export default function EventDetail({ locale = "zh" }: { locale?: Locale }) {
     <div className="container-page py-6 sm:py-8">
       <a
         href={p("/events/", locale)}
-        className="mb-4 inline-flex items-center gap-1.5 text-[12.5px] text-muted-foreground transition-colors hover:text-foreground"
+        className="mb-4 inline-flex items-center gap-1.5 text-[12px] text-muted-foreground transition-colors hover:text-foreground"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
         {en ? "All events" : "全部活动"}
       </a>
 
-      <div className="overflow-hidden rounded-[20px] border border-border bg-card">
+      <div className="overflow-hidden rounded-[18px] border border-border bg-card">
         <div className="relative h-[180px] w-full bg-secondary sm:h-[230px]">
           {event.cover ? (
             <img src={event.cover} alt="" className="h-full w-full object-cover" />
@@ -222,7 +222,7 @@ export default function EventDetail({ locale = "zh" }: { locale?: Locale }) {
         </div>
 
         <div className="p-5 sm:p-6">
-          <div className="flex flex-wrap items-center gap-2 text-[11.5px]">
+          <div className="flex flex-wrap items-center gap-2 text-[12px]">
             <span className="rounded-full bg-secondary px-2 py-0.5 font-medium text-foreground/70">
               {categoryLabel(event.category, en)}
             </span>
@@ -251,9 +251,9 @@ export default function EventDetail({ locale = "zh" }: { locale?: Locale }) {
           <h1 className="mt-3 font-display text-[24px] font-extrabold leading-9 tracking-tight text-foreground sm:text-[28px]">
             {event.title}
           </h1>
-          {event.summary && <p className="mt-2 text-[13.5px] leading-6 text-muted-foreground">{event.summary}</p>}
+          {event.summary && <p className="mt-2 text-[13px] leading-6 text-muted-foreground">{event.summary}</p>}
 
-          <div className="mt-4 grid gap-2 text-[12.5px] text-foreground/75 sm:grid-cols-2">
+          <div className="mt-4 grid gap-2 text-[12px] text-foreground/75 sm:grid-cols-2">
             <span className="inline-flex items-center gap-2">
               <CalendarDays className="h-4 w-4 text-muted-foreground" />
               {rangeText(event.startAt, event.endAt, en)}
@@ -286,10 +286,10 @@ export default function EventDetail({ locale = "zh" }: { locale?: Locale }) {
       </div>
 
       <div className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <article className="min-w-0 rounded-[16px] border border-border bg-card p-5 sm:p-6">
+        <article className="min-w-0 rounded-[14px] border border-border bg-card p-5 sm:p-6">
           <h2 className="font-display text-[15px] font-bold text-foreground">{en ? "About" : "活动介绍"}</h2>
           {event.description ? (
-            <div className="mt-3 break-words text-[13.5px] leading-7 text-foreground/80">
+            <div className="mt-3 break-words text-[13px] leading-7 text-foreground/80">
               <RichText text={event.description} />
             </div>
           ) : (
@@ -297,11 +297,11 @@ export default function EventDetail({ locale = "zh" }: { locale?: Locale }) {
           )}
 
           {(event.audience || event.eligibility?.customText) && (
-            <div className="mt-6 rounded-[12px] border border-border bg-secondary/40 p-4">
-              <h3 className="text-[12.5px] font-semibold text-foreground">{en ? "Who it is for" : "适合谁 / 参加条件"}</h3>
-              {event.audience && <p className="mt-1.5 text-[12.5px] leading-6 text-foreground/70">{event.audience}</p>}
+            <div className="mt-6 rounded-[10px] border border-border bg-secondary/40 p-4">
+              <h3 className="text-[12px] font-semibold text-foreground">{en ? "Who it is for" : "适合谁 / 参加条件"}</h3>
+              {event.audience && <p className="mt-1.5 text-[12px] leading-6 text-foreground/70">{event.audience}</p>}
               {event.eligibility?.customText && (
-                <p className="mt-1.5 text-[12.5px] leading-6 text-foreground/70">{event.eligibility.customText}</p>
+                <p className="mt-1.5 text-[12px] leading-6 text-foreground/70">{event.eligibility.customText}</p>
               )}
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {event.eligibility?.requireEmailVerified && (
@@ -319,12 +319,12 @@ export default function EventDetail({ locale = "zh" }: { locale?: Locale }) {
           )}
 
           {event.result?.summary && (
-            <div className="mt-6 rounded-[12px] border border-emerald-500/25 bg-emerald-500/6 p-4">
-              <h3 className="flex items-center gap-1.5 text-[12.5px] font-semibold text-emerald-700">
+            <div className="mt-6 rounded-[10px] border border-emerald-500/25 bg-emerald-500/6 p-4">
+              <h3 className="flex items-center gap-1.5 text-[12px] font-semibold text-emerald-700">
                 <CheckCircle2 className="h-4 w-4" />
                 {en ? "Results" : "活动结果"}
               </h3>
-              <p className="mt-2 whitespace-pre-wrap text-[12.5px] leading-6 text-foreground/80">{event.result.summary}</p>
+              <p className="mt-2 whitespace-pre-wrap text-[12px] leading-6 text-foreground/80">{event.result.summary}</p>
               {event.result.winners.length > 0 && (
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {event.result.winners.map((w) => (
@@ -339,15 +339,15 @@ export default function EventDetail({ locale = "zh" }: { locale?: Locale }) {
         </article>
 
         <aside className="lg:sticky lg:top-4">
-          <div className="rounded-[16px] border border-border bg-card p-4">
+          <div className="rounded-[14px] border border-border bg-card p-4">
             <h2 className="text-[13px] font-semibold text-foreground">{en ? "Sign up" : "报名"}</h2>
 
             {message && (
               <div
                 className={
                   reg
-                    ? "mt-2 rounded-[8px] bg-emerald-500/10 px-2.5 py-1.5 text-[11.5px] leading-5 text-emerald-700"
-                    : "mt-2 rounded-[8px] bg-destructive/10 px-2.5 py-1.5 text-[11.5px] leading-5 text-destructive"
+                    ? "mt-2 rounded-[10px] bg-emerald-500/10 px-2.5 py-1.5 text-[12px] leading-5 text-emerald-700"
+                    : "mt-2 rounded-[10px] bg-destructive/10 px-2.5 py-1.5 text-[12px] leading-5 text-destructive"
                 }
               >
                 <p>{message}</p>
@@ -361,12 +361,12 @@ export default function EventDetail({ locale = "zh" }: { locale?: Locale }) {
 
             {reg ? (
               <div className="mt-3">
-                <p className="text-[12.5px] text-foreground/75">
+                <p className="text-[12px] text-foreground/75">
                   {en ? "Your status: " : "你的状态："}
                   <span className="font-semibold text-foreground">{regStatusLabel(reg.status, en)}</span>
                 </p>
                 {reg.status === "pending" && (
-                  <p className="mt-1 text-[11.5px] leading-5 text-muted-foreground">
+                  <p className="mt-1 text-[12px] leading-5 text-muted-foreground">
                     {en ? "The host will review your request." : "主办方确认后会更新状态。"}
                   </p>
                 )}
@@ -375,7 +375,7 @@ export default function EventDetail({ locale = "zh" }: { locale?: Locale }) {
                     type="button"
                     onClick={onCancel}
                     disabled={busy}
-                    className="mt-3 h-9 w-full rounded-[8px] border border-border text-[12.5px] text-muted-foreground transition-colors hover:border-destructive/40 hover:text-destructive disabled:opacity-50"
+                    className="mt-3 h-9 w-full rounded-[10px] border border-border text-[12px] text-muted-foreground transition-colors hover:border-destructive/40 hover:text-destructive disabled:opacity-50"
                   >
                     {en ? "Cancel registration" : "取消报名"}
                   </button>
@@ -385,7 +385,7 @@ export default function EventDetail({ locale = "zh" }: { locale?: Locale }) {
               <div className="mt-3 space-y-2.5">
                 {(event.formFields || []).map((f) => (
                   <label key={f.key} className="block">
-                    <span className="mb-1 flex items-baseline gap-1 text-[11.5px] font-medium text-foreground/75">
+                    <span className="mb-1 flex items-baseline gap-1 text-[12px] font-medium text-foreground/75">
                       {f.label}
                       {f.required && <span className="text-accent">*</span>}
                     </span>
@@ -396,11 +396,11 @@ export default function EventDetail({ locale = "zh" }: { locale?: Locale }) {
                         rows={3}
                         maxLength={2000}
                         placeholder={f.placeholder || ""}
-                        className="w-full resize-y rounded-[8px] border border-border bg-background px-2.5 py-2 text-[12.5px] leading-5 text-foreground outline-none placeholder:text-muted-foreground focus:border-accent/60"
+                        className="w-full resize-y rounded-[10px] border border-border bg-background px-2.5 py-2 text-[12px] leading-5 text-foreground outline-none placeholder:text-muted-foreground focus:border-accent/60"
                       />
                     ) : f.type === "product" ? (
                       !authed ? (
-                        <p className="rounded-[8px] bg-secondary px-2.5 py-2 text-[11.5px] leading-5 text-muted-foreground">
+                        <p className="rounded-[10px] bg-secondary px-2.5 py-2 text-[12px] leading-5 text-muted-foreground">
                           {en ? "Log in to pick one of your submitted products." : "登录后可以从你已提交的产品里选择。"}
                         </p>
                       ) : (
@@ -409,7 +409,7 @@ export default function EventDetail({ locale = "zh" }: { locale?: Locale }) {
                             value={answers[f.key] || ""}
                             onChange={(e) => setAnswers((prev) => ({ ...prev, [f.key]: e.target.value }))}
                             disabled={products.length === 0}
-                            className="h-9 w-full rounded-[8px] border border-border bg-background px-2.5 text-[12.5px] text-foreground outline-none focus:border-accent/60 disabled:opacity-60"
+                            className="h-9 w-full rounded-[10px] border border-border bg-background px-2.5 text-[12px] text-foreground outline-none focus:border-accent/60 disabled:opacity-60"
                           >
                             <option value="">{en ? "Select one of your products" : "选择你已提交的产品"}</option>
                             {products.map((pr) => (
@@ -439,7 +439,7 @@ export default function EventDetail({ locale = "zh" }: { locale?: Locale }) {
                         onChange={(e) => setAnswers((prev) => ({ ...prev, [f.key]: e.target.value }))}
                         maxLength={2000}
                         placeholder={f.placeholder || ""}
-                        className="h-9 w-full rounded-[8px] border border-border bg-background px-2.5 text-[12.5px] text-foreground outline-none placeholder:text-muted-foreground focus:border-accent/60"
+                        className="h-9 w-full rounded-[10px] border border-border bg-background px-2.5 text-[12px] text-foreground outline-none placeholder:text-muted-foreground focus:border-accent/60"
                       />
                     )}
                   </label>
@@ -449,7 +449,7 @@ export default function EventDetail({ locale = "zh" }: { locale?: Locale }) {
                   type="button"
                   onClick={onRegister}
                   disabled={busy}
-                  className="flex h-10 w-full items-center justify-center gap-1.5 rounded-[8px] bg-accent text-[13px] font-semibold text-accent-foreground transition-opacity hover:opacity-95 disabled:opacity-60"
+                  className="flex h-10 w-full items-center justify-center gap-1.5 rounded-[10px] bg-accent text-[13px] font-semibold text-accent-foreground transition-opacity hover:opacity-95 disabled:opacity-60"
                 >
                   {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   {event.registrationMode === "approval"
@@ -471,7 +471,7 @@ export default function EventDetail({ locale = "zh" }: { locale?: Locale }) {
                 </p>
               </div>
             ) : (
-              <p className="mt-3 rounded-[8px] bg-secondary px-2.5 py-2 text-[12px] text-muted-foreground">
+              <p className="mt-3 rounded-[10px] bg-secondary px-2.5 py-2 text-[12px] text-muted-foreground">
                 {ended
                   ? en
                     ? "This event has ended."
@@ -486,7 +486,7 @@ export default function EventDetail({ locale = "zh" }: { locale?: Locale }) {
               </p>
             )}
 
-            <div className="mt-4 border-t border-border pt-3 text-[11.5px] text-muted-foreground">
+            <div className="mt-4 border-t border-border pt-3 text-[12px] text-muted-foreground">
               <p>
                 {en ? "Hosted by " : "主办方："}
                 <span className="text-foreground/75">{event.ownerName || `@${event.ownerHandle}`}</span>
@@ -502,14 +502,14 @@ export default function EventDetail({ locale = "zh" }: { locale?: Locale }) {
               {canManage && (
                 <a
                   href={p(`/events/manage/?id=${encodeURIComponent(event.id)}`, locale)}
-                  className="mt-3 inline-flex items-center gap-1.5 rounded-[8px] border border-border px-2.5 py-1.5 text-[12px] text-foreground/80 transition-colors hover:border-foreground/25"
+                  className="mt-3 inline-flex items-center gap-1.5 rounded-[10px] border border-border px-2.5 py-1.5 text-[12px] text-foreground/80 transition-colors hover:border-foreground/25"
                 >
                   <Settings2 className="h-3.5 w-3.5" />
                   {en ? "Manage event" : "管理这场活动"}
                 </a>
               )}
               {canManage && event.pendingCount ? (
-                <p className="mt-2 inline-flex items-center gap-1 text-[11.5px] text-accent">
+                <p className="mt-2 inline-flex items-center gap-1 text-[12px] text-accent">
                   <ClipboardList className="h-3.5 w-3.5" />
                   {en ? `${event.pendingCount} pending` : `${event.pendingCount} 条报名待确认`}
                 </p>

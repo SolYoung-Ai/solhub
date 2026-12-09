@@ -489,7 +489,7 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
   return (
     <div className="pb-10">
       {stale && (
-        <p className="mb-3 flex items-center gap-1.5 rounded-[8px] bg-secondary px-3 py-2 text-xs text-muted-foreground">
+        <p className="mb-3 flex items-center gap-1.5 rounded-[10px] bg-secondary px-3 py-2 text-xs text-muted-foreground">
           <WifiOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           {en
             ? "Network is unstable right now — showing your last known data."
@@ -497,7 +497,7 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
         </p>
       )}
       {/* ---------- X 风格个人主页头部 ---------- */}
-      <div className="overflow-hidden rounded-[16px] border border-border bg-card">
+      <div className="overflow-hidden rounded-[14px] border border-border bg-card">
         {/* 封面条：用户从预设里选，深浅色各一套渐变；非编辑态也可直接点开切换 */}
         <div
           className="profile-cover h-28 sm:h-36"
@@ -571,7 +571,7 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
                               ? (en ? "Make this email private" : "把这个邮箱设为不公开")
                               : (en ? "Publish this email on your profile" : "把这个邮箱公开到主页上"))
                       }
-                      className="rounded-[4px] px-1 py-px text-accent transition-colors hover:underline disabled:cursor-not-allowed disabled:text-muted-foreground/60 disabled:no-underline"
+                      className="rounded-[6px] px-1 py-px text-accent transition-colors hover:underline disabled:cursor-not-allowed disabled:text-muted-foreground/60 disabled:no-underline"
                     >
                       {publicBusy
                         ? "…"
@@ -604,7 +604,7 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
                   <span className="inline-flex items-center gap-1">
                     <Mail className="h-3 w-3" />{user.email}
                     {user.emailVerified && (
-                      <span className="inline-flex items-center gap-0.5 rounded-full bg-accent/10 px-1.5 py-0.5 text-[10px] font-medium leading-none text-accent">
+                      <span className="inline-flex items-center gap-0.5 rounded-full bg-accent/10 px-1.5 py-0.5 text-[11px] font-medium leading-none text-accent">
                         <ShieldCheck className="h-2.5 w-2.5" aria-hidden="true" />
                         {en ? "Verified" : "已验证"}
                       </span>
@@ -672,7 +672,7 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
                       className={`h-9 w-20 rounded-[10px] border-2 transition-all ${on ? "border-accent ring-2 ring-accent/25" : "border-border hover:border-foreground/30"}`}
                       style={coverVars(c.key)}
                     >
-                      <span className="profile-cover block h-full w-full rounded-[7px]" />
+                      <span className="profile-cover block h-full w-full rounded-[10px]" />
                     </button>
                   );
                 })}
@@ -719,7 +719,7 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
                   : "会显示在你的公开主页上，方便别人联系你；留空即不展示。"}
               </span>
             </div>
-            <label className={`flex items-start gap-2.5 rounded-[16px] border border-border bg-secondary/40 px-3 py-2.5 ${user.emailVerified ? "cursor-pointer" : "opacity-60"}`}>
+            <label className={`flex items-start gap-2.5 rounded-[14px] border border-border bg-secondary/40 px-3 py-2.5 ${user.emailVerified ? "cursor-pointer" : "opacity-60"}`}>
                 <input
                   type="checkbox"
                   checked={pf.emailPublic}
@@ -741,7 +741,7 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
                 </span>
               </label>
             {profileError && (
-              <p className="rounded-[8px] bg-destructive/10 px-3 py-2 text-xs text-destructive" role="alert">{profileError}</p>
+              <p className="rounded-[10px] bg-destructive/10 px-3 py-2 text-xs text-destructive" role="alert">{profileError}</p>
             )}
             <div className="flex gap-2">
               <button onClick={() => void saveProfileEdit()} disabled={profileSaving} className="btn btn-accent !h-8 gap-1.5 px-4 text-xs">
@@ -786,7 +786,7 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
       </div>
 
       {actionError && (
-        <p className="mt-3 rounded-[8px] bg-destructive/10 px-3 py-2 text-xs text-destructive" role="alert">{actionError}</p>
+        <p className="mt-3 rounded-[10px] bg-destructive/10 px-3 py-2 text-xs text-destructive" role="alert">{actionError}</p>
       )}
 
       {/* 产品 */}
@@ -801,7 +801,7 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
         </a>
       </div>
       {products.length === 0 ? (
-        <div className="mt-4 rounded-[16px] border border-dashed border-border bg-secondary/30 py-14 text-center">
+        <div className="mt-4 rounded-[14px] border border-dashed border-border bg-secondary/30 py-14 text-center">
           <PackagePlus className="mx-auto h-8 w-8 text-muted-foreground/60" aria-hidden="true" />
           <p className="mt-3 text-sm font-medium text-foreground/70">{en ? "No products yet" : "暂无提交的产品"}</p>
           <p className="mt-1 text-xs text-muted-foreground">
@@ -849,7 +849,7 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
                         {prod.name}
                       </a>
                       <span
-                        className={`shrink-0 rounded-sm px-1.5 py-0.5 text-[10px] uppercase ${
+                        className={`shrink-0 rounded-sm px-1.5 py-0.5 text-[11px] uppercase ${
                           prod.verificationStatus === "verified"
                             ? "bg-success/10 text-success"
                             : "bg-warning/10 text-warning"
@@ -916,7 +916,7 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
               <Loader2 className="h-3.5 w-3.5 animate-spin" /> {en ? "Loading…" : "加载中…"}
             </div>
           ) : hostedTools.length === 0 ? (
-            <div className="mt-4 rounded-[16px] border border-dashed border-border bg-secondary/30 py-14 text-center">
+            <div className="mt-4 rounded-[14px] border border-dashed border-border bg-secondary/30 py-14 text-center">
               <AppWindow className="mx-auto h-8 w-8 text-muted-foreground/60" aria-hidden="true" />
               <p className="mt-3 text-sm font-medium text-foreground/70">{en ? "No hosted tools yet" : "暂无托管工具"}</p>
               <p className="mt-1 text-xs text-muted-foreground">
@@ -945,7 +945,7 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
                           >
                             {tool.name || tool.id}
                           </a>
-                          <span className="shrink-0 rounded-sm bg-success/10 px-1.5 py-0.5 text-[10px] uppercase text-success">
+                          <span className="shrink-0 rounded-sm bg-success/10 px-1.5 py-0.5 text-[11px] uppercase text-success">
                             {en ? "Live" : "已上线"}
                           </span>
                           {tool.createdAt && (
@@ -957,7 +957,7 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
                         {tool.description && (
                           <p className="mt-1 line-clamp-2 text-[13px] leading-5 text-muted-foreground">{tool.description}</p>
                         )}
-                        <div className="mt-3 flex min-w-0 items-center gap-2 rounded-[7px] border border-border bg-secondary/40 px-2.5 py-1.5">
+                        <div className="mt-3 flex min-w-0 items-center gap-2 rounded-[10px] border border-border bg-secondary/40 px-2.5 py-1.5">
                           <LinkIcon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
                           <code className="min-w-0 flex-1 truncate font-mono text-[11px] text-foreground/80">{hostedUrl}</code>
                         </div>
@@ -1037,7 +1037,7 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
             </div>
 
             {favs.length === 0 ? (
-              <div className="mt-4 rounded-[16px] border border-dashed border-border bg-secondary/30 py-14 text-center">
+              <div className="mt-4 rounded-[14px] border border-dashed border-border bg-secondary/30 py-14 text-center">
                 <Bookmark className="mx-auto h-8 w-8 text-muted-foreground/60" aria-hidden="true" />
                 <p className="mt-3 text-sm font-medium text-foreground/70">{en ? "Nothing saved yet" : "还没有收藏"}</p>
                 <p className="mt-1 text-xs text-muted-foreground">
@@ -1077,7 +1077,7 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
                         <a href={f.href} className="truncate text-sm font-bold text-foreground hover:text-accent">
                           {f.name}
                         </a>
-                        <span className="shrink-0 rounded-sm border border-border bg-secondary/60 px-1.5 py-0.5 text-[10px] text-muted-foreground">
+                        <span className="shrink-0 rounded-sm border border-border bg-secondary/60 px-1.5 py-0.5 text-[11px] text-muted-foreground">
                           {f.kind === "tool" ? (en ? "Tool" : "工具") : en ? "Website" : "网站"}
                         </span>
                         {f.meta && <span className="shrink-0 text-[11px] text-muted-foreground">{f.meta}</span>}
@@ -1118,7 +1118,7 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
               <Loader2 className="h-3.5 w-3.5 animate-spin" /> {en ? "Loading…" : "加载中…"}
             </div>
           ) : followList.length === 0 ? (
-            <div className="mt-4 rounded-[16px] border border-dashed border-border bg-secondary/30 py-14 text-center">
+            <div className="mt-4 rounded-[14px] border border-dashed border-border bg-secondary/30 py-14 text-center">
               <p className="text-sm font-medium text-foreground/70">
                 {tab === "following"
                   ? (en ? "You're not following anyone yet" : "还没有关注任何人")
@@ -1136,7 +1136,7 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
           ) : (
             <ul className="mt-4 grid gap-3 sm:grid-cols-2">
               {followList.map((u) => (
-                <li key={u.login} className="flex items-center gap-3 rounded-[16px] border border-border bg-card px-4 py-3">
+                <li key={u.login} className="flex items-center gap-3 rounded-[14px] border border-border bg-card px-4 py-3">
                   <Avatar
                     name={u.name || u.login}
                     src={u.avatar}

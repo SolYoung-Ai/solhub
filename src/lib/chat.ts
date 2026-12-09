@@ -168,10 +168,10 @@ export async function streamChat(opts: {
       /* 已经关了，忽略 */
     }
     return sawContent
-      ? { ok: true, error: streamError || undefined, ...result }
+      ? { ...result, ok: true, error: streamError || undefined }
       : { ok: false, error: NET_ERROR };
   }
 
-  if (!sawContent && streamError) return { ok: false, error: streamError, ...result };
+  if (!sawContent && streamError) return { ...result, ok: false, error: streamError };
   return result;
 }

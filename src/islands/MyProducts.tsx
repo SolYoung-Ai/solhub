@@ -299,7 +299,7 @@ function MyProducts({ locale = "zh" }: { locale?: Locale }) {
       </p>
 
       {stale && (
-        <p className="mt-3 flex items-center gap-1.5 rounded-[8px] bg-secondary px-3 py-2 text-xs text-muted-foreground">
+        <p className="mt-3 flex items-center gap-1.5 rounded-[10px] bg-secondary px-3 py-2 text-xs text-muted-foreground">
           <WifiOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           {en ? "Network is unstable — showing your last known data." : "当前网络不稳定，以下为你上次同步的数据。"}
         </p>
@@ -331,16 +331,16 @@ function MyProducts({ locale = "zh" }: { locale?: Locale }) {
       </div>
 
       {actionError && (
-        <p className="mt-4 rounded-[8px] bg-destructive/10 px-3 py-2 text-xs text-destructive" role="alert">{actionError}</p>
+        <p className="mt-4 rounded-[10px] bg-destructive/10 px-3 py-2 text-xs text-destructive" role="alert">{actionError}</p>
       )}
       {notice && (
-        <p className="mt-4 flex items-center gap-1.5 rounded-[8px] bg-success/10 px-3 py-2 text-xs text-success" role="status">
+        <p className="mt-4 flex items-center gap-1.5 rounded-[10px] bg-success/10 px-3 py-2 text-xs text-success" role="status">
           <Check className="h-3.5 w-3.5" aria-hidden="true" />{notice}
         </p>
       )}
 
       {list.length === 0 ? (
-        <div className="mt-6 rounded-[16px] border border-dashed border-border bg-secondary/30 py-14 text-center">
+        <div className="mt-6 rounded-[14px] border border-dashed border-border bg-secondary/30 py-14 text-center">
           <PackagePlus className="mx-auto h-8 w-8 text-muted-foreground/60" aria-hidden="true" />
           <p className="mt-3 text-sm font-medium text-foreground/70">
             {en ? "No products here" : filter === "hidden" ? "没有隐藏的产品" : "暂无产品"}
@@ -363,7 +363,7 @@ function MyProducts({ locale = "zh" }: { locale?: Locale }) {
                     <input value={editForm.shortDescription} onChange={(e) => setEditForm({ ...editForm, shortDescription: e.target.value })} className="input w-full" placeholder={en ? "One-line description" : "一句话介绍"} maxLength={120} />
                     <textarea value={editForm.description} onChange={(e) => setEditForm({ ...editForm, description: e.target.value })} rows={4} className="input w-full resize-y" placeholder={en ? "Detailed description" : "详细描述"} maxLength={500} />
                     <div className="flex items-center gap-2.5">
-                      <span className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-[8px] border border-border bg-card">
+                      <span className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-[10px] border border-border bg-card">
                         {editForm.iconUrl ? (
                           <img src={editForm.iconUrl} alt="" className="h-full w-full object-cover" />
                         ) : (
@@ -413,11 +413,11 @@ function MyProducts({ locale = "zh" }: { locale?: Locale }) {
                         <a href={ensureHttps(prod.websiteUrl || "")} target="_blank" rel="noopener noreferrer" className="truncate text-sm font-bold text-foreground hover:text-accent">
                           {prod.name}
                         </a>
-                        <span className={`shrink-0 rounded-sm px-1.5 py-0.5 text-[10px] uppercase ${prod.verificationStatus === "verified" ? "bg-success/10 text-success" : "bg-warning/10 text-warning"}`}>
+                        <span className={`shrink-0 rounded-sm px-1.5 py-0.5 text-[11px] uppercase ${prod.verificationStatus === "verified" ? "bg-success/10 text-success" : "bg-warning/10 text-warning"}`}>
                           {prod.verificationStatus === "verified" ? (en ? "Live" : "已上线") : (en ? "Pending" : "待核验")}
                         </span>
                         {prod.hidden && (
-                          <span className="shrink-0 rounded-sm bg-secondary px-1.5 py-0.5 text-[10px] text-muted-foreground">
+                          <span className="shrink-0 rounded-sm bg-secondary px-1.5 py-0.5 text-[11px] text-muted-foreground">
                             {en ? "Hidden" : "已隐藏"}
                           </span>
                         )}

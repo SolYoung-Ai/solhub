@@ -63,7 +63,7 @@ export default function AuthDialog({ locale = "zh", onClose }: { locale?: Locale
       {/* 整层可滚动：内容再高也不会把顶部（邮箱框）裁出屏幕 */}
       <div className="absolute inset-0 overflow-y-auto overscroll-contain">
         <div className="flex min-h-full items-center justify-center px-4 py-6">
-          <div className="animate-dialog-in glass-sheet relative w-full max-w-sm rounded-[24px] p-5 sm:p-6">
+          <div className="animate-dialog-in glass-sheet relative w-full max-w-sm rounded-[18px] p-5 sm:p-6">
             <button
               type="button"
               onClick={onClose}
@@ -188,7 +188,7 @@ export default function AuthDialog({ locale = "zh", onClose }: { locale?: Locale
               </label>
 
               {error && (
-                <p className="rounded-[8px] bg-destructive/10 px-3 py-2 text-xs text-destructive" role="alert">{error}</p>
+                <p className="rounded-[10px] bg-destructive/10 px-3 py-2 text-xs text-destructive" role="alert">{error}</p>
               )}
 
               <button type="submit" disabled={busy} className="btn btn-accent !h-10 w-full justify-center">

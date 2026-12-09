@@ -68,7 +68,7 @@ export default function PlatformPicker({
         {/* 内边距 12px 与弹窗的 max-h 24px 必须对得上：两者相加正好等于视口高，
             否则在矮窗口（横屏手机 / 键盘弹起）里顶部会被裁掉一截。 */}
         <div className="flex min-h-full items-center justify-center p-3">
-          <div className="animate-dialog-in glass-sheet relative max-h-[calc(100dvh-1.5rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-[24px] p-5 sm:p-6">
+          <div className="animate-dialog-in glass-sheet relative max-h-[calc(100dvh-1.5rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-[18px] p-5 sm:p-6">
             <button
               type="button"
               onClick={onClose}
@@ -84,7 +84,7 @@ export default function PlatformPicker({
             <h2 className="mt-1.5 font-display text-[17px] font-extrabold text-foreground">
               {en ? "Where will you post it?" : "你打算发在哪些平台？"}
             </h2>
-            <p className="mt-1 text-[12.5px] leading-5 text-muted-foreground">
+            <p className="mt-1 text-[12px] leading-5 text-muted-foreground">
               {en
                 ? `Pick up to ${PLATFORM_LIMIT}. Each one gets its own playbook and ready-to-post copy — skip if you only want the intro and category.`
                 : `最多选 ${PLATFORM_LIMIT} 个。每个平台都会单独给一套打法步骤 + 现成文案；只要简介和分类的话可以直接跳过。`}
@@ -101,7 +101,7 @@ export default function PlatformPicker({
                     onClick={() => toggle(p.id)}
                     aria-pressed={on}
                     disabled={full}
-                    className={`relative flex flex-col gap-0.5 rounded-[12px] border px-2.5 py-2 text-left transition-colors ${
+                    className={`relative flex flex-col gap-0.5 rounded-[10px] border px-2.5 py-2 text-left transition-colors ${
                       on
                         ? "border-accent bg-accent/[0.07]"
                         : full
@@ -111,10 +111,10 @@ export default function PlatformPicker({
                   >
                     <span className="flex items-center gap-1.5">
                       <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${p.dot}`} aria-hidden="true" />
-                      <span className="truncate text-[12.5px] font-semibold text-foreground">{en ? p.en : p.zh}</span>
+                      <span className="truncate text-[12px] font-semibold text-foreground">{en ? p.en : p.zh}</span>
                       {on && <Check className="ml-auto h-3 w-3 shrink-0 text-accent" aria-hidden="true" />}
                     </span>
-                    <span className="truncate text-[10.5px] text-muted-foreground">{en ? p.hintEn : p.hintZh}</span>
+                    <span className="truncate text-[11px] text-muted-foreground">{en ? p.hintEn : p.hintZh}</span>
                   </button>
                 );
               })}

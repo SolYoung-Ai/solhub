@@ -95,7 +95,7 @@ export default function AccountPanel({
   };
 
   return (
-    <div className="scroll-mt-24 overflow-hidden rounded-[16px] border border-border bg-card" id="account">
+    <div className="scroll-mt-24 overflow-hidden rounded-[14px] border border-border bg-card" id="account">
       {/* 区块标题 */}
       <div className="px-5 pb-1 pt-5 sm:px-7 sm:pt-6">
         <p className="text-sm font-bold text-foreground">{en ? "Account info" : "账号信息"}</p>
@@ -189,8 +189,8 @@ export default function AccountPanel({
           </div>
         )}
 
-        {pwErr && <p className="mt-3 rounded-[8px] bg-destructive/10 px-3 py-2 text-xs text-destructive" role="alert">{pwErr}</p>}
-        {pwOk && <p className="mt-3 rounded-[8px] bg-accent/10 px-3 py-2 text-xs text-accent" role="status">{pwOk}</p>}
+        {pwErr && <p className="mt-3 rounded-[10px] bg-destructive/10 px-3 py-2 text-xs text-destructive" role="alert">{pwErr}</p>}
+        {pwOk && <p className="mt-3 rounded-[10px] bg-accent/10 px-3 py-2 text-xs text-accent" role="status">{pwOk}</p>}
       </div>
 
       {/* 3) 注销账号（危险操作） */}
@@ -199,7 +199,7 @@ export default function AccountPanel({
 
         {delOpen ? (
           <div className="mt-3 space-y-3">
-            <p className="rounded-[8px] border border-destructive/30 bg-destructive/5 px-3 py-2.5 text-xs leading-5 text-destructive">
+            <p className="rounded-[10px] border border-destructive/30 bg-destructive/5 px-3 py-2.5 text-xs leading-5 text-destructive">
               {en
                 ? "This permanently deletes your account, profile, posts, follows and submitted products. It cannot be undone."
                 : "这会永久删除你的账号、公开资料、帖子、关注关系与已收录的产品，且无法恢复。"}
@@ -215,7 +215,7 @@ export default function AccountPanel({
                 placeholder="••••••••"
               />
             </label>
-            <label className="flex items-start gap-2.5 rounded-[16px] border border-border bg-secondary/40 px-3 py-2.5 cursor-pointer">
+            <label className="flex items-start gap-2.5 rounded-[14px] border border-border bg-secondary/40 px-3 py-2.5 cursor-pointer">
               <input
                 type="checkbox"
                 checked={delAck}
@@ -256,7 +256,7 @@ export default function AccountPanel({
           </div>
         )}
 
-        {delErr && <p className="mt-3 rounded-[8px] bg-destructive/10 px-3 py-2 text-xs text-destructive" role="alert">{delErr}</p>}
+        {delErr && <p className="mt-3 rounded-[10px] bg-destructive/10 px-3 py-2 text-xs text-destructive" role="alert">{delErr}</p>}
       </div>
     </div>
   );

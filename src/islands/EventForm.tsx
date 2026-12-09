@@ -244,7 +244,7 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
   if (!user) {
     return (
       <div className="container-page py-20 text-center">
-        <p className="text-[14px] font-medium text-foreground">{en ? "Log in to create an event" : "登录后才能发起活动"}</p>
+        <p className="text-[15px] font-medium text-foreground">{en ? "Log in to create an event" : "登录后才能发起活动"}</p>
         <a href={p("/login/", locale)} className="btn mt-4 !h-9 px-4 text-xs">
           {en ? "Log in" : "去登录"}
         </a>
@@ -255,7 +255,7 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
   if (error && eventId && !title) {
     return (
       <div className="container-page py-20 text-center">
-        <p className="text-[14px] font-medium text-foreground">{error}</p>
+        <p className="text-[15px] font-medium text-foreground">{error}</p>
         <a href={p("/events/mine/", locale)} className="btn btn-outline mt-4 !h-8 px-3 text-xs">
           {en ? "My events" : "我的活动"}
         </a>
@@ -264,13 +264,13 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
   }
 
   const input =
-    "h-9 w-full rounded-[8px] border border-border bg-background px-2.5 text-[13px] text-foreground outline-none placeholder:text-muted-foreground focus:border-accent/60 disabled:opacity-60";
+    "h-9 w-full rounded-[10px] border border-border bg-background px-2.5 text-[13px] text-foreground outline-none placeholder:text-muted-foreground focus:border-accent/60 disabled:opacity-60";
 
   return (
     <div className="container-page max-w-3xl py-8">
       <a
         href={p(eventId ? "/events/mine/" : "/events/", locale)}
-        className="mb-4 inline-flex items-center gap-1.5 text-[12.5px] text-muted-foreground transition-colors hover:text-foreground"
+        className="mb-4 inline-flex items-center gap-1.5 text-[12px] text-muted-foreground transition-colors hover:text-foreground"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
         {eventId ? (en ? "My events" : "我的活动") : en ? "All events" : "全部活动"}
@@ -294,7 +294,7 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
       </p>
 
       {locked && (
-        <p className="mt-3 rounded-[8px] bg-amber-400/12 px-3 py-2 text-[12px] leading-5 text-amber-800">
+        <p className="mt-3 rounded-[10px] bg-amber-400/12 px-3 py-2 text-[12px] leading-5 text-amber-800">
           {en
             ? "Duration, capacity and signup mode are locked because the event is already published."
             : "活动已发布：时长、名额和报名方式已锁定，其余内容可以继续修改。"}
@@ -302,14 +302,14 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
       )}
 
       {/* AI 起草：整页最上面，先帮他起个稿，下面的表单再去改 */}
-      <div className="mt-6 rounded-[16px] border border-accent/25 bg-accent/[0.055] p-5 sm:p-6">
+      <div className="mt-6 rounded-[14px] border border-accent/25 bg-accent/[0.055] p-5 sm:p-6">
         <div className="flex items-start gap-2.5">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] bg-accent/15 text-accent">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-accent/15 text-accent">
             <Sparkles className="h-4 w-4" />
           </span>
           <div className="min-w-0">
             <p className="text-[13px] font-semibold text-foreground">{en ? "Draft it with AI" : "AI 帮你写"}</p>
-            <p className="mt-0.5 text-[11.5px] leading-5 text-muted-foreground">
+            <p className="mt-0.5 text-[12px] leading-5 text-muted-foreground">
               {en
                 ? "Describe the event in a couple of sentences — what it is, who it is for, what you want out of it. AI writes the title, summary and details into the fields below; you edit from there."
                 : "用几句口语说清这场活动：是什么、给谁办、想达到什么目的。AI 会写出标题、简介和活动介绍填进下面的表单，你再改。"}
@@ -322,7 +322,7 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
           onChange={(e) => setBrief(e.target.value)}
           rows={3}
           maxLength={600}
-          className="mt-3 w-full resize-y rounded-[8px] border border-border bg-background px-2.5 py-2 text-[13px] leading-6 text-foreground outline-none placeholder:text-muted-foreground focus:border-accent/60"
+          className="mt-3 w-full resize-y rounded-[10px] border border-border bg-background px-2.5 py-2 text-[13px] leading-6 text-foreground outline-none placeholder:text-muted-foreground focus:border-accent/60"
           placeholder={
             en
               ? "e.g. A small online session for indie devs about shipping solo — how to scope, build and launch without a team."
@@ -340,17 +340,17 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
             type="button"
             onClick={() => draftWithAi(false)}
             disabled={aiBusy}
-            className="inline-flex h-8 items-center gap-1.5 rounded-[8px] bg-accent px-3 text-[12px] font-semibold text-accent-foreground disabled:opacity-60"
+            className="inline-flex h-8 items-center gap-1.5 rounded-[10px] bg-accent px-3 text-[12px] font-semibold text-accent-foreground disabled:opacity-60"
           >
             {aiBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
             {aiBusy ? (en ? "Writing…" : "生成中…") : aiDraft ? (en ? "Regenerate" : "重新生成") : en ? "Generate draft" : "生成草稿"}
           </button>
         </div>
 
-        {aiErr && <p className="mt-2 rounded-[8px] bg-destructive/10 px-2.5 py-1.5 text-[11.5px] leading-5 text-destructive">{aiErr}</p>}
+        {aiErr && <p className="mt-2 rounded-[10px] bg-destructive/10 px-2.5 py-1.5 text-[12px] leading-5 text-destructive">{aiErr}</p>}
 
         {!aiErr && (aiMeta || aiSkipped.length > 0) && (
-          <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11.5px] leading-5 text-muted-foreground">
+          <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] leading-5 text-muted-foreground">
             <span>
               {aiSkipped.length > 0
                 ? en
@@ -375,7 +375,7 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
         )}
       </div>
 
-      <div className="mt-6 space-y-5 rounded-[16px] border border-border bg-card p-5 sm:p-6">
+      <div className="mt-6 space-y-5 rounded-[14px] border border-border bg-card p-5 sm:p-6">
         <Field label={en ? "Title" : "活动标题"} required>
           <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={80} className={input} placeholder={en ? "e.g. Community meetup" : "例如：开发者线下聚会"} />
         </Field>
@@ -422,10 +422,10 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
                       : "rounded-[10px] border border-border bg-background px-3 py-2.5 text-left transition-colors hover:border-foreground/25 disabled:opacity-60"
                   }
                 >
-                  <span className="block font-display text-[14px] font-bold text-foreground">
+                  <span className="block font-display text-[15px] font-bold text-foreground">
                     {plan.days} {en ? "days" : "天"}
                   </span>
-                  <span className={active ? "block text-[11.5px] font-medium text-accent" : "block text-[11.5px] text-muted-foreground"}>
+                  <span className={active ? "block text-[12px] font-medium text-accent" : "block text-[12px] text-muted-foreground"}>
                     {user?.isAdmin ? (en ? "Free (admin)" : "官方免费") : `${plan.price} ${en ? "pts" : "积分"}`}
                   </span>
                 </button>
@@ -433,7 +433,7 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
             })}
           </div>
           {!user?.isAdmin && (
-            <p className="mt-2 text-[11.5px] text-muted-foreground">
+            <p className="mt-2 text-[12px] text-muted-foreground">
               {en ? "Balance " : "当前余额 "}
               <span className="font-semibold tabular-nums text-foreground">{balance ?? "—"}</span>
               {en ? " pts" : " 积分"}
@@ -479,11 +479,11 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
         </Field>
 
         {/* 报名表单 */}
-        <div className="rounded-[12px] border border-border bg-secondary/30 p-4">
+        <div className="rounded-[10px] border border-border bg-secondary/30 p-4">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-[12.5px] font-semibold text-foreground">{en ? "Signup form" : "报名表单"}</p>
-              <p className="mt-0.5 text-[11.5px] leading-5 text-muted-foreground">
+              <p className="text-[12px] font-semibold text-foreground">{en ? "Signup form" : "报名表单"}</p>
+              <p className="mt-0.5 text-[12px] leading-5 text-muted-foreground">
                 {en
                   ? "Fields shown to every applicant. Mark the ones you need."
                   : "报名者要填的内容，可增删、可设必填。邮箱验证由系统强制要求。"}
@@ -493,7 +493,7 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
               type="button"
               onClick={() => setFields((prev) => [...prev, { key: newFieldKey(), label: "", type: "text", required: false, placeholder: "" }])}
               disabled={fields.length >= 8}
-              className="inline-flex h-8 shrink-0 items-center gap-1 rounded-[7px] border border-border bg-card px-2.5 text-[11.5px] text-foreground/80 disabled:opacity-50"
+              className="inline-flex h-8 shrink-0 items-center gap-1 rounded-[10px] border border-border bg-card px-2.5 text-[12px] text-foreground/80 disabled:opacity-50"
             >
               <Plus className="h-3.5 w-3.5" />
               {en ? "Add field" : "添加字段"}
@@ -510,12 +510,12 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
                     onChange={(e) => setFields((prev) => prev.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)))}
                     maxLength={40}
                     placeholder={en ? "Field name, e.g. Contact" : "字段名称，如 联系方式"}
-                    className="h-8 min-w-0 flex-1 rounded-[7px] border border-border bg-background px-2 text-[12.5px] outline-none focus:border-accent/60"
+                    className="h-8 min-w-0 flex-1 rounded-[10px] border border-border bg-background px-2 text-[12px] outline-none focus:border-accent/60"
                   />
                   <select
                     value={f.type}
                     onChange={(e) => setFields((prev) => prev.map((x, j) => (j === i ? { ...x, type: e.target.value as EventField["type"] } : x)))}
-                    className="h-8 shrink-0 rounded-[7px] border border-border bg-background px-1.5 text-[11.5px] text-foreground outline-none"
+                    className="h-8 shrink-0 rounded-[10px] border border-border bg-background px-1.5 text-[12px] text-foreground outline-none"
                   >
                     {FIELD_TYPES.map((t) => (
                       <option key={t.value} value={t.value}>
@@ -526,7 +526,7 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
                   <button
                     type="button"
                     onClick={() => setFields((prev) => prev.filter((_, j) => j !== i))}
-                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[7px] text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                     aria-label={en ? "Remove field" : "删除字段"}
                   >
                     <Trash2 className="h-3.5 w-3.5" />
@@ -538,9 +538,9 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
                     onChange={(e) => setFields((prev) => prev.map((x, j) => (j === i ? { ...x, placeholder: e.target.value } : x)))}
                     maxLength={60}
                     placeholder={en ? "Placeholder (optional)" : "输入提示（可选）"}
-                    className="h-7 min-w-0 flex-1 rounded-[6px] border border-border bg-background px-2 text-[11.5px] outline-none focus:border-accent/60"
+                    className="h-7 min-w-0 flex-1 rounded-[6px] border border-border bg-background px-2 text-[12px] outline-none focus:border-accent/60"
                   />
-                  <label className="inline-flex shrink-0 items-center gap-1 text-[11.5px] text-foreground/70">
+                  <label className="inline-flex shrink-0 items-center gap-1 text-[12px] text-foreground/70">
                     <input
                       type="checkbox"
                       checked={f.required}
@@ -552,7 +552,7 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
               </div>
             ))}
             {fields.length === 0 && (
-              <p className="rounded-[8px] bg-card px-3 py-4 text-center text-[11.5px] text-muted-foreground">
+              <p className="rounded-[10px] bg-card px-3 py-4 text-center text-[12px] text-muted-foreground">
                 {en ? "No fields — applicants just click sign up." : "没有字段：报名者点一下就算报名。"}
               </p>
             )}
@@ -561,7 +561,7 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
 
         <div>
           <p className="mb-2 text-[12px] font-medium text-foreground/80">{en ? "Requirements" : "参加条件"}</p>
-          <div className="flex flex-wrap gap-4 text-[12.5px] text-foreground/75">
+          <div className="flex flex-wrap gap-4 text-[12px] text-foreground/75">
             <span className="inline-flex items-center gap-1.5 text-muted-foreground">
               <input type="checkbox" checked disabled />
               {en ? "Verified email (always)" : "邮箱验证（固定要求）"}
@@ -586,12 +586,12 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
             onChange={(e) => setDescription(e.target.value)}
             rows={8}
             maxLength={8000}
-            className="w-full resize-y rounded-[8px] border border-border bg-background px-2.5 py-2 text-[13px] leading-6 text-foreground outline-none placeholder:text-muted-foreground focus:border-accent/60"
+            className="w-full resize-y rounded-[10px] border border-border bg-background px-2.5 py-2 text-[13px] leading-6 text-foreground outline-none placeholder:text-muted-foreground focus:border-accent/60"
             placeholder={en ? "What happens, who should join, how it works…" : "活动内容、参与方式、你能得到什么…"}
           />
         </Field>
 
-        {error && <p className="rounded-[8px] bg-destructive/10 px-3 py-2 text-[12.5px] text-destructive">{error}</p>}
+        {error && <p className="rounded-[10px] bg-destructive/10 px-3 py-2 text-[12px] text-destructive">{error}</p>}
 
         <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border pt-4">
           {!eventId && !user.isAdmin && (
@@ -603,7 +603,7 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
             type="button"
             onClick={() => submit(false)}
             disabled={busy}
-            className="flex h-9 items-center gap-1.5 rounded-[8px] bg-accent px-4 text-xs font-semibold text-accent-foreground disabled:opacity-60"
+            className="flex h-9 items-center gap-1.5 rounded-[10px] bg-accent px-4 text-xs font-semibold text-accent-foreground disabled:opacity-60"
           >
             {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
             {eventId

@@ -52,7 +52,7 @@ function Tag({ tone, children }: { tone: "accent" | "gold" | "danger" | "muted" 
             ? "bg-amber-400/15 text-amber-700"
             : "bg-secondary text-muted-foreground";
   return (
-    <span className={`inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5 text-[10.5px] font-semibold leading-none ${cls}`}>
+    <span className={`inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5 text-[11px] font-semibold leading-none ${cls}`}>
       {children}
     </span>
   );
@@ -350,7 +350,7 @@ export default function AdminConsole({ locale = "zh" }: { locale?: "zh" | "en" }
             key={t.key}
             type="button"
             onClick={() => { setTab(t.key); setQ(""); }}
-            className={`flex flex-1 items-center justify-center gap-1.5 py-3 text-[13.5px] font-semibold transition-colors ${
+            className={`flex flex-1 items-center justify-center gap-1.5 py-3 text-[13px] font-semibold transition-colors ${
               tab === t.key
                 ? "border-b-2 border-accent text-foreground"
                 : "border-b-2 border-transparent text-muted-foreground hover:bg-secondary/40 hover:text-foreground"
@@ -370,19 +370,19 @@ export default function AdminConsole({ locale = "zh" }: { locale?: "zh" | "en" }
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="搜索昵称 / 邮箱 / 简介"
-              className="w-full rounded-full border border-border bg-secondary/40 py-2 pl-9 pr-3 text-[14px] outline-none transition-colors placeholder:text-muted-foreground focus:border-accent"
+              className="w-full rounded-full border border-border bg-secondary/40 py-2 pl-9 pr-3 text-[15px] outline-none transition-colors placeholder:text-muted-foreground focus:border-accent"
             />
           </div>
         </div>
       )}
 
       {error && (
-        <div className="my-3 rounded-[8px] border border-destructive/30 bg-destructive/5 px-3 py-2 text-[13px] text-destructive">
+        <div className="my-3 rounded-[10px] border border-destructive/30 bg-destructive/5 px-3 py-2 text-[13px] text-destructive">
           {error}
         </div>
       )}
       {notice && (
-        <div className="my-3 rounded-[8px] border border-success/30 bg-success/5 px-3 py-2 text-[13px] text-success">
+        <div className="my-3 rounded-[10px] border border-success/30 bg-success/5 px-3 py-2 text-[13px] text-success">
           {notice}
         </div>
       )}
@@ -505,7 +505,7 @@ export default function AdminConsole({ locale = "zh" }: { locale?: "zh" | "en" }
                   key={v}
                   type="button"
                   onClick={() => setRedeemPoints(v)}
-                  className={`rounded-full border px-3.5 py-1.5 text-[12.5px] font-medium transition-colors ${
+                  className={`rounded-full border px-3.5 py-1.5 text-[12px] font-medium transition-colors ${
                     redeemPoints === v
                       ? "border-accent bg-accent/10 text-accent"
                       : "border-border text-muted-foreground hover:border-accent/40 hover:text-foreground"
@@ -521,7 +521,7 @@ export default function AdminConsole({ locale = "zh" }: { locale?: "zh" | "en" }
                 max={100}
                 value={redeemCount}
                 onChange={(e) => setRedeemCount(Math.min(100, Math.max(1, Number(e.target.value) || 1)))}
-                className="w-16 rounded-[8px] border border-border bg-secondary/40 px-2 py-1.5 text-center text-[12.5px] outline-none focus:border-accent"
+                className="w-16 rounded-[10px] border border-border bg-secondary/40 px-2 py-1.5 text-center text-[12px] outline-none focus:border-accent"
               />
               <button type="button" onClick={() => void createRedeem()} disabled={redeemBusy} className="btn btn-accent !h-8 gap-1.5 px-4 text-xs">
                 {redeemBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Ticket className="h-3.5 w-3.5" />}
@@ -554,8 +554,8 @@ export default function AdminConsole({ locale = "zh" }: { locale?: "zh" | "en" }
                 </div>
                 <ul className="mt-2 grid gap-1.5 sm:grid-cols-2">
                   {freshCodes.map((c) => (
-                    <li key={c.code} className="flex items-center justify-between gap-2 rounded-[8px] border border-border bg-card px-2.5 py-1.5">
-                      <code className="font-mono text-[12.5px] tracking-wide text-foreground">{c.code}</code>
+                    <li key={c.code} className="flex items-center justify-between gap-2 rounded-[10px] border border-border bg-card px-2.5 py-1.5">
+                      <code className="font-mono text-[12px] tracking-wide text-foreground">{c.code}</code>
                       <button
                         type="button"
                         onClick={() => void copyText(c.code).then((ok) => ok && flash("已复制 " + c.code))}
@@ -582,14 +582,14 @@ export default function AdminConsole({ locale = "zh" }: { locale?: "zh" | "en" }
                 value={adjLogin}
                 onChange={(e) => setAdjLogin(e.target.value)}
                 placeholder="用户邮箱（登录账号）"
-                className="rounded-[8px] border border-border bg-secondary/40 px-2.5 py-2 text-[12.5px] outline-none placeholder:text-muted-foreground focus:border-accent"
+                className="rounded-[10px] border border-border bg-secondary/40 px-2.5 py-2 text-[12px] outline-none placeholder:text-muted-foreground focus:border-accent"
               />
               <input
                 type="number"
                 value={adjAmount}
                 onChange={(e) => setAdjAmount(Math.trunc(Number(e.target.value) || 0))}
                 placeholder="±积分"
-                className="rounded-[8px] border border-border bg-secondary/40 px-2.5 py-2 text-center text-[12.5px] outline-none focus:border-accent"
+                className="rounded-[10px] border border-border bg-secondary/40 px-2.5 py-2 text-center text-[12px] outline-none focus:border-accent"
               />
             </div>
 
@@ -599,7 +599,7 @@ export default function AdminConsole({ locale = "zh" }: { locale?: "zh" | "en" }
                   key={v}
                   type="button"
                   onClick={() => setAdjAmount(v)}
-                  className={`rounded-full border px-2.5 py-1 text-[11.5px] font-medium transition-colors ${
+                  className={`rounded-full border px-2.5 py-1 text-[12px] font-medium transition-colors ${
                     adjAmount === v
                       ? "border-accent bg-accent/10 text-accent"
                       : "border-border text-muted-foreground hover:border-accent/40 hover:text-foreground"
@@ -612,7 +612,7 @@ export default function AdminConsole({ locale = "zh" }: { locale?: "zh" | "en" }
                 value={adjNote}
                 onChange={(e) => setAdjNote(e.target.value)}
                 placeholder="备注（可选，写进用户积分明细）"
-                className="min-w-0 flex-1 rounded-[8px] border border-border bg-secondary/40 px-2.5 py-1.5 text-[12px] outline-none placeholder:text-muted-foreground focus:border-accent"
+                className="min-w-0 flex-1 rounded-[10px] border border-border bg-secondary/40 px-2.5 py-1.5 text-[12px] outline-none placeholder:text-muted-foreground focus:border-accent"
               />
             </div>
 
@@ -626,7 +626,7 @@ export default function AdminConsole({ locale = "zh" }: { locale?: "zh" | "en" }
                 {adjBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Wallet className="h-3.5 w-3.5" />}
                 {adjBusy ? "提交中…" : adjAmount < 0 ? "扣回积分" : "发放积分"}
               </button>
-              <span className="text-[11.5px] text-muted-foreground">操作人记在明细 ref 里（admin:邮箱）</span>
+              <span className="text-[12px] text-muted-foreground">操作人记在明细 ref 里（admin:邮箱）</span>
             </div>
           </div>
 
@@ -637,24 +637,24 @@ export default function AdminConsole({ locale = "zh" }: { locale?: "zh" | "en" }
                 <button
                   type="button"
                   onClick={() => downloadCsv(redeemCodes.filter((c) => !c.used), `solhub-redeem-unused-${new Date().toISOString().slice(0, 10)}.csv`)}
-                  className="text-[11.5px] text-accent hover:underline"
+                  className="text-[12px] text-accent hover:underline"
                 >
                   导出未使用 CSV
                 </button>
-                <button type="button" onClick={() => void loadRedeem()} className="text-[11.5px] text-accent hover:underline">
+                <button type="button" onClick={() => void loadRedeem()} className="text-[12px] text-accent hover:underline">
                   刷新
                 </button>
               </div>
             </div>
             {redeemCodes.length === 0 ? (
-              <p className="py-10 text-center text-[12.5px] text-muted-foreground">还没有生成过兑换码</p>
+              <p className="py-10 text-center text-[12px] text-muted-foreground">还没有生成过兑换码</p>
             ) : (
               <ul className="mt-2 divide-y divide-border border-y border-border">
                 {redeemCodes.map((c) => (
                   <li key={c.code} className="flex items-center gap-3 py-2.5">
-                    <code className="shrink-0 font-mono text-[12.5px] tracking-wide text-foreground">{c.code}</code>
-                    <span className="shrink-0 rounded-full bg-accent/10 px-1.5 py-0.5 text-[10.5px] text-accent">{c.points}</span>
-                    <span className="min-w-0 flex-1 truncate text-[11.5px] text-muted-foreground">
+                    <code className="shrink-0 font-mono text-[12px] tracking-wide text-foreground">{c.code}</code>
+                    <span className="shrink-0 rounded-full bg-accent/10 px-1.5 py-0.5 text-[11px] text-accent">{c.points}</span>
+                    <span className="min-w-0 flex-1 truncate text-[12px] text-muted-foreground">
                       {c.used ? `已使用 · @${c.usedBy.split("@")[0]}` : "未使用"}
                     </span>
                     <button
@@ -683,9 +683,9 @@ export default function AdminConsole({ locale = "zh" }: { locale?: "zh" | "en" }
           {products.map((prod) => (
             <li key={prod.slug} className="flex items-start gap-3 py-4">
               {prod.icon ? (
-                <img src={prod.icon} alt="" className="h-10 w-10 shrink-0 rounded-[8px] border border-border object-cover" />
+                <img src={prod.icon} alt="" className="h-10 w-10 shrink-0 rounded-[10px] border border-border object-cover" />
               ) : (
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[8px] border border-border bg-secondary">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-border bg-secondary">
                   <Package className="h-4 w-4 text-muted-foreground" />
                 </div>
               )}

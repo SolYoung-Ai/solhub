@@ -254,7 +254,7 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
           <div className="side-head flex shrink-0 items-center justify-between gap-1">
             <a
               href={p("/", locale)}
-              className="flex items-center justify-center gap-2.5 rounded-[8px] px-1 py-1 xl:justify-start xl:px-2"
+              className="flex items-center justify-center gap-2.5 rounded-[10px] px-1 py-1 xl:justify-start xl:px-2"
               aria-label="SolHub"
             >
               <img src="/solhub-mark.png" alt="" width={30} height={30} className="shrink-0" />
@@ -268,7 +268,7 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
               onClick={toggleNav}
               title={navToggleLabel}
               aria-label={navToggleLabel}
-              className="nav-toggle hidden h-7 w-7 shrink-0 items-center justify-center rounded-[7px] text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground xl:inline-flex"
+              className="nav-toggle hidden h-7 w-7 shrink-0 items-center justify-center rounded-[10px] text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground xl:inline-flex"
             >
               <ChevronsLeft className="ico-collapse h-4 w-4" strokeWidth={2} />
               <ChevronsRight className="ico-expand h-4 w-4" strokeWidth={2} />
@@ -289,7 +289,7 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
                   aria-current={on ? "page" : undefined}
                   title={item.label}
                   className={cx(
-                    "side-row group flex items-center justify-center gap-2.5 rounded-[8px] border px-2 py-[7px] text-[14px] transition-colors xl:justify-start",
+                    "side-row group flex items-center justify-center gap-2.5 rounded-[10px] border px-2 py-[7px] text-[15px] transition-colors xl:justify-start",
                     on
                       ? "border-transparent text-foreground"
                       : "border-transparent text-foreground/60 hover:text-foreground",
@@ -297,7 +297,7 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
                 >
                   <span
                     className={cx(
-                      "flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-[7px] transition-colors",
+                      "flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-[10px] transition-colors",
                       on
                         ? "bg-accent/12 text-accent"
                         : "text-foreground/45 group-hover:text-foreground/70",
@@ -318,10 +318,10 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
             type="button"
             onClick={() => setSearchOpen(true)}
             title={en ? "Search" : "搜索"}
-            className="side-row group flex items-center justify-center gap-2.5 rounded-[8px] border border-transparent px-2 py-[7px] text-[14px] text-foreground/60 transition-colors hover:bg-secondary/70 hover:text-foreground xl:justify-start"
+            className="side-row group flex items-center justify-center gap-2.5 rounded-[10px] border border-transparent px-2 py-[7px] text-[15px] text-foreground/60 transition-colors hover:bg-secondary/70 hover:text-foreground xl:justify-start"
           >
             <span
-              className="flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-[7px] text-foreground/45 transition-colors group-hover:text-foreground/70"
+              className="flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-[10px] text-foreground/45 transition-colors group-hover:text-foreground/70"
               aria-hidden="true"
             >
               <Search className="h-[16px] w-[16px]" strokeWidth={1.8} />
@@ -363,7 +363,7 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
                   aria-expanded={userMenuOpen}
                   aria-label={displayName}
                   title={displayName}
-                  className="side-row flex w-full items-center justify-center gap-2.5 rounded-[8px] p-1.5 transition-colors hover:bg-secondary xl:justify-start"
+                  className="side-row flex w-full items-center justify-center gap-2.5 rounded-[10px] p-1.5 transition-colors hover:bg-secondary xl:justify-start"
                 >
                   <Avatar name={user.displayName || user.login} src={avatarOf(user)} className="h-[30px] w-[30px] text-[12px]" />
                   <span className="side-label hidden min-w-0 text-left xl:block">
@@ -374,7 +374,7 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
 
                 {userMenuOpen && (
                   <div
-                    className="fixed bottom-[86px] left-3 z-50 w-[228px] glass-sheet overflow-hidden rounded-[20px] py-1 xl:bottom-[92px] xl:left-4 xl:w-[212px]"
+                    className="fixed bottom-[86px] left-3 z-50 w-[228px] glass-sheet overflow-hidden rounded-[18px] py-1 xl:bottom-[92px] xl:left-4 xl:w-[212px]"
                     onClick={(e) => e.stopPropagation()}
                   >
                     <UserMenuItems user={user} locale={locale} en={en} onNavigate={() => setUserMenuOpen(false)} />
@@ -384,7 +384,7 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
             ) : (
               <a
                 href={p("/login/", locale)}
-                className="flex h-9 items-center justify-center gap-2 rounded-[8px] text-[13px] font-medium text-foreground/75 transition-colors hover:bg-secondary hover:text-foreground"
+                className="flex h-9 items-center justify-center gap-2 rounded-[10px] text-[13px] font-medium text-foreground/75 transition-colors hover:bg-secondary hover:text-foreground"
               >
                 <UserRound className="h-4 w-4 shrink-0" />
                 <span className="side-label hidden xl:block">{translate(dict, "nav.login")}</span>
@@ -435,7 +435,7 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
               </button>
               {userMenuOpen && (
                 <div
-                  className="absolute right-0 top-10 z-50 w-[220px] glass-sheet overflow-hidden rounded-[20px] py-1"
+                  className="absolute right-0 top-10 z-50 w-[220px] glass-sheet overflow-hidden rounded-[18px] py-1"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <UserMenuItems user={user} locale={locale} en={en} onNavigate={() => setUserMenuOpen(false)} />
@@ -479,7 +479,7 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
               href={p(item.path, locale)}
               aria-current={on ? "page" : undefined}
               className={cx(
-                "flex w-[54px] shrink-0 flex-col items-center justify-center gap-1 py-2 text-[10px] leading-none transition-colors",
+                "flex w-[54px] shrink-0 flex-col items-center justify-center gap-1 py-2 text-[11px] leading-none transition-colors",
                 on ? "font-semibold text-accent" : "text-muted-foreground",
               )}
             >
@@ -729,7 +729,7 @@ function SearchDialog({
       {/* app-search-layer：桌面端把浮层起点让到侧栏右侧，让搜索框在内容区居中，
           而不是相对整个视口居中（否则会明显偏左，像和侧栏抢位置） */}
       <div className="app-search-layer absolute inset-x-0 top-0 mx-auto w-full max-w-2xl px-4 pt-16 sm:pt-24">
-        <div className="animate-dialog-in glass-sheet overflow-hidden rounded-[24px]">
+        <div className="animate-dialog-in glass-sheet overflow-hidden rounded-[18px]">
           <div className="flex items-center gap-2 border-b border-border px-4">
             <Search className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
             <input

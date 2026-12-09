@@ -133,7 +133,7 @@ export default function EventManage({ locale = "zh" }: { locale?: Locale }) {
   if (error || !event) {
     return (
       <div className="container-page py-20 text-center">
-        <p className="text-[14px] font-medium text-foreground">{error || (en ? "Not found" : "活动不存在")}</p>
+        <p className="text-[15px] font-medium text-foreground">{error || (en ? "Not found" : "活动不存在")}</p>
         <a href={p("/events/mine/", locale)} className="btn btn-outline mt-4 !h-8 px-3 text-xs">
           {en ? "My events" : "我的活动"}
         </a>
@@ -147,7 +147,7 @@ export default function EventManage({ locale = "zh" }: { locale?: Locale }) {
     <div className="container-page max-w-4xl py-8">
       <a
         href={p("/events/mine/", locale)}
-        className="mb-4 inline-flex items-center gap-1.5 text-[12.5px] text-muted-foreground transition-colors hover:text-foreground"
+        className="mb-4 inline-flex items-center gap-1.5 text-[12px] text-muted-foreground transition-colors hover:text-foreground"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
         {en ? "My events" : "我的活动"}
@@ -156,7 +156,7 @@ export default function EventManage({ locale = "zh" }: { locale?: Locale }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="font-display text-xl font-extrabold tracking-tight text-foreground">{event.title}</h1>
-          <p className="mt-1 text-[12.5px] text-muted-foreground">
+          <p className="mt-1 text-[12px] text-muted-foreground">
             {en
               ? `${counts.approved} approved · ${counts.pending} pending${event.capacity ? ` · ${event.capacity} spots` : ""}`
               : `已通过 ${counts.approved} 人 · 待确认 ${counts.pending} 人${event.capacity ? ` · 名额 ${event.capacity}` : ""}`}
@@ -192,9 +192,9 @@ export default function EventManage({ locale = "zh" }: { locale?: Locale }) {
         </div>
       </div>
 
-      {message && <p className="mt-3 rounded-[8px] bg-secondary px-3 py-2 text-[12px] text-foreground/75">{message}</p>}
+      {message && <p className="mt-3 rounded-[10px] bg-secondary px-3 py-2 text-[12px] text-foreground/75">{message}</p>}
 
-      <section className="mt-6 rounded-[16px] border border-border bg-card">
+      <section className="mt-6 rounded-[14px] border border-border bg-card">
         <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-3">
           <h2 className="text-[13px] font-semibold text-foreground">{en ? "Registrations" : "报名名单"}</h2>
           <div className="seg ml-auto flex gap-1 rounded-[10px] p-1">
@@ -205,8 +205,8 @@ export default function EventManage({ locale = "zh" }: { locale?: Locale }) {
                 onClick={() => setFilter(f.key)}
                 className={
                   filter === f.key
-                    ? "seg-thumb rounded-[7px] px-2.5 py-1 text-[11.5px] font-medium text-foreground"
-                    : "rounded-[7px] px-2.5 py-1 text-[11.5px] text-muted-foreground"
+                    ? "seg-thumb rounded-[10px] px-2.5 py-1 text-[12px] font-medium text-foreground"
+                    : "rounded-[10px] px-2.5 py-1 text-[12px] text-muted-foreground"
                 }
               >
                 {en ? f.en : f.zh}
@@ -217,7 +217,7 @@ export default function EventManage({ locale = "zh" }: { locale?: Locale }) {
         </div>
 
         {shown.length === 0 ? (
-          <p className="px-4 py-10 text-center text-[12.5px] text-muted-foreground">
+          <p className="px-4 py-10 text-center text-[12px] text-muted-foreground">
             {en ? "No registrations in this filter." : "这个筛选下还没有报名。"}
           </p>
         ) : (
@@ -232,9 +232,9 @@ export default function EventManage({ locale = "zh" }: { locale?: Locale }) {
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span className="text-[13px] font-semibold text-foreground">{r.name || r.handle}</span>
-                        <span className="text-[11.5px] text-muted-foreground">@{r.handle}</span>
+                        <span className="text-[12px] text-muted-foreground">@{r.handle}</span>
                         {r.emailVerified && (
-                          <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700">
+                          <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-500/10 px-1.5 py-0.5 text-[11px] font-medium text-emerald-700">
                             <MailCheck className="h-2.5 w-2.5" />
                             {en ? "Verified" : "邮箱已验证"}
                           </span>
@@ -242,17 +242,17 @@ export default function EventManage({ locale = "zh" }: { locale?: Locale }) {
                         <span
                           className={
                             r.status === "approved" || r.status === "won"
-                              ? "rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10.5px] font-medium text-emerald-700"
+                              ? "rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-700"
                               : r.status === "pending"
-                                ? "rounded-full bg-amber-400/15 px-2 py-0.5 text-[10.5px] font-medium text-amber-700"
-                                : "rounded-full bg-secondary px-2 py-0.5 text-[10.5px] text-muted-foreground"
+                                ? "rounded-full bg-amber-400/15 px-2 py-0.5 text-[11px] font-medium text-amber-700"
+                                : "rounded-full bg-secondary px-2 py-0.5 text-[11px] text-muted-foreground"
                           }
                         >
                           {regStatusLabel(r.status, en)}
                         </span>
                       </div>
 
-                      <p className="mt-0.5 truncate text-[11.5px] text-muted-foreground">
+                      <p className="mt-0.5 truncate text-[12px] text-muted-foreground">
                         {r.email}
                         <span className="mx-1.5 opacity-40">·</span>
                         {en ? "Applied " : "报名于 "}
@@ -268,7 +268,7 @@ export default function EventManage({ locale = "zh" }: { locale?: Locale }) {
                               href={p(`/products/${pr.slug}/`, locale)}
                               target="_blank"
                               rel="noreferrer"
-                              className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-[10.5px] text-foreground/70 hover:text-accent"
+                              className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-[11px] text-foreground/70 hover:text-accent"
                             >
                               {pr.name}
                               <ExternalLink className="h-2.5 w-2.5" />
@@ -279,7 +279,7 @@ export default function EventManage({ locale = "zh" }: { locale?: Locale }) {
                               href={r.website}
                               target="_blank"
                               rel="noreferrer"
-                              className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-[10.5px] text-foreground/70 hover:text-accent"
+                              className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-[11px] text-foreground/70 hover:text-accent"
                             >
                               {en ? "Profile" : "个人主页"}
                               <ExternalLink className="h-2.5 w-2.5" />
@@ -323,7 +323,7 @@ export default function EventManage({ locale = "zh" }: { locale?: Locale }) {
                               <p className="whitespace-pre-wrap text-[12px] leading-5 text-foreground/80">{r.note}</p>
                             </div>
                           ) : (
-                            <p className="text-[11.5px] text-muted-foreground">{en ? "No extra information." : "没有填写额外信息。"}</p>
+                            <p className="text-[12px] text-muted-foreground">{en ? "No extra information." : "没有填写额外信息。"}</p>
                           )}
                           {r.bio && (
                             <div>
@@ -337,7 +337,7 @@ export default function EventManage({ locale = "zh" }: { locale?: Locale }) {
                       <button
                         type="button"
                         onClick={() => setOpenId(open ? "" : r.id)}
-                        className="mt-1.5 text-[11.5px] text-accent hover:underline"
+                        className="mt-1.5 text-[12px] text-accent hover:underline"
                       >
                         {open ? (en ? "Hide details" : "收起详情") : en ? "View details" : "查看详情"}
                       </button>
@@ -349,7 +349,7 @@ export default function EventManage({ locale = "zh" }: { locale?: Locale }) {
                           type="button"
                           onClick={() => onReview(r.id, "approve")}
                           disabled={busyId === r.id}
-                          className="inline-flex h-7 items-center gap-1 rounded-[7px] bg-emerald-500/12 px-2 text-[11.5px] font-medium text-emerald-700 disabled:opacity-50"
+                          className="inline-flex h-7 items-center gap-1 rounded-[10px] bg-emerald-500/12 px-2 text-[12px] font-medium text-emerald-700 disabled:opacity-50"
                         >
                           <Check className="h-3 w-3" />
                           {en ? "Approve" : "通过"}
@@ -358,7 +358,7 @@ export default function EventManage({ locale = "zh" }: { locale?: Locale }) {
                           type="button"
                           onClick={() => onReview(r.id, "reject")}
                           disabled={busyId === r.id}
-                          className="inline-flex h-7 items-center gap-1 rounded-[7px] bg-secondary px-2 text-[11.5px] text-muted-foreground disabled:opacity-50"
+                          className="inline-flex h-7 items-center gap-1 rounded-[10px] bg-secondary px-2 text-[12px] text-muted-foreground disabled:opacity-50"
                         >
                           <X className="h-3 w-3" />
                           {en ? "Reject" : "拒绝"}
@@ -373,12 +373,12 @@ export default function EventManage({ locale = "zh" }: { locale?: Locale }) {
         )}
       </section>
 
-      <section className="mt-5 rounded-[16px] border border-border bg-card p-4">
+      <section className="mt-5 rounded-[14px] border border-border bg-card p-4">
         <h2 className="flex items-center gap-1.5 text-[13px] font-semibold text-foreground">
           <Trophy className="h-4 w-4 text-amber-500" />
           {en ? "Publish results" : "发布结果"}
         </h2>
-        <p className="mt-1 text-[11.5px] text-muted-foreground">
+        <p className="mt-1 text-[12px] text-muted-foreground">
           {event.state === "ended"
             ? en
               ? "Select winners and write a public summary."
@@ -392,7 +392,7 @@ export default function EventManage({ locale = "zh" }: { locale?: Locale }) {
           onChange={(e) => setSummary(e.target.value)}
           rows={3}
           placeholder={en ? "What happened, what was selected…" : "活动情况、入选名单说明…"}
-          className="mt-2 w-full resize-y rounded-[8px] border border-border bg-background px-2.5 py-2 text-[13px] leading-6 text-foreground outline-none placeholder:text-muted-foreground focus:border-accent/60"
+          className="mt-2 w-full resize-y rounded-[10px] border border-border bg-background px-2.5 py-2 text-[13px] leading-6 text-foreground outline-none placeholder:text-muted-foreground focus:border-accent/60"
         />
         <div className="mt-2 flex flex-wrap gap-2">
           {regs
@@ -400,7 +400,7 @@ export default function EventManage({ locale = "zh" }: { locale?: Locale }) {
             .map((r) => (
               <label
                 key={r.id}
-                className="inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary/50 px-2.5 py-1 text-[11.5px] text-foreground/75"
+                className="inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary/50 px-2.5 py-1 text-[12px] text-foreground/75"
               >
                 <input
                   type="checkbox"

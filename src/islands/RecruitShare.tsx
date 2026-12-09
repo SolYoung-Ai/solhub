@@ -69,7 +69,7 @@ export default function RecruitShare({ locale = "zh" }: Props) {
     <div>
       {inviter && (
         <div
-          className="mb-4 flex items-center gap-2 rounded-[16px] border border-accent/25 bg-accent/5 px-3.5 py-2.5 text-[13px] text-foreground/80"
+          className="mb-4 flex items-center gap-2 rounded-[14px] border border-accent/25 bg-accent/5 px-3.5 py-2.5 text-[13px] text-foreground/80"
           role="status"
         >
           <Gift className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
@@ -86,11 +86,11 @@ export default function RecruitShare({ locale = "zh" }: Props) {
           <Loader2 className="h-3.5 w-3.5 animate-spin" /> {en ? "Loading your invite link…" : "正在取你的邀请链接…"}
         </div>
       ) : !me ? (
-        <div className="rounded-[16px] border border-dashed border-border bg-secondary/30 px-4 py-5">
+        <div className="rounded-[14px] border border-dashed border-border bg-secondary/30 px-4 py-5">
           <p className="text-[13px] font-medium text-foreground/80">
             {en ? "Sign in to get your own invite link" : "登录后才有你的专属邀请链接"}
           </p>
-          <p className="mt-1 text-[12.5px] leading-6 text-muted-foreground">
+          <p className="mt-1 text-[12px] leading-6 text-muted-foreground">
             {en
               ? "Each developer gets one code. Every new account that signs up with it credits you 100 points."
               : "每位开发者一个专属邀请码；对方用它注册成功后，你得 100 积分。"}
@@ -105,7 +105,7 @@ export default function RecruitShare({ locale = "zh" }: Props) {
             <div className="min-w-0">
               <p className="label mb-1.5">{en ? "Invite code" : "你的邀请码"}</p>
               <div className="flex items-center gap-2">
-                <code className="min-w-0 flex-1 truncate rounded-[10px] border border-border bg-secondary/50 px-3 py-2 font-mono text-[14px] font-bold tracking-[0.14em] text-foreground">
+                <code className="min-w-0 flex-1 truncate rounded-[10px] border border-border bg-secondary/50 px-3 py-2 font-mono text-[15px] font-bold tracking-[0.14em] text-foreground">
                   {wallet?.code || "—"}
                 </code>
                 <button type="button" onClick={() => void copy("code")} className="btn btn-outline !h-9 shrink-0 gap-1.5 px-3 text-xs">
@@ -120,7 +120,7 @@ export default function RecruitShare({ locale = "zh" }: Props) {
             </button>
           </div>
 
-          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[12.5px] text-muted-foreground">
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[12px] text-muted-foreground">
             <span>
               {en ? "Invited " : "已邀请 "}
               <strong className="text-foreground">{wallet?.invitedCount ?? 0}</strong>
@@ -136,7 +136,7 @@ export default function RecruitShare({ locale = "zh" }: Props) {
             </a>
           </div>
 
-          <p className="mt-3 text-[12.5px] leading-6 text-muted-foreground">
+          <p className="mt-3 text-[12px] leading-6 text-muted-foreground">
             {en
               ? "Every new developer who signs up with your code adds 100 points to your wallet automatically. One reward per new account — self-invites and duplicate emails are rejected."
               : "对方用你的邀请码注册成功后，100 积分自动进你的钱包；每个新账号只发一次，自邀和重复邮箱都会被拒绝。"}
