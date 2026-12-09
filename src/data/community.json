@@ -3310,7 +3310,9 @@
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-06",
     "isDemo": false,
-    "submittedBy": "aidropagent"
+    "submittedBy": "aidropagent",
+    "shortDescriptionZh": "估算从中国发货的电商包裹单笔与月度履约成本。",
+    "descriptionZh": "面向需要比价的电商卖家，这个计算器可估算仓储、操作、包装和运输费用。输入目的地、包装尺寸、实际重量和订单量即可得出结果。每次比价时请使用相同的包裹参数，对标注为待定的费用应另行索取确认报价。"
   },
   {
     "id": "ai-game-makers-mxbpzpd4",
@@ -3443,7 +3445,9 @@
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-08",
     "isDemo": false,
-    "submittedBy": "lysddp"
+    "submittedBy": "lysddp",
+    "shortDescriptionZh": "下载 Instagram 媒体并分析 Reels 数据的 Chrome 扩展。",
+    "descriptionZh": "SuperIns 是一款 Chrome 扩展，用于下载 Instagram 媒体和研究 Reels。可保存单条帖子，或批量下载选中的视频和图片到本地文件夹。扫描到的帖子能按播放量、点赞或互动率排序。Pro 版支持对比两个已保存账号，并将选定帖子数据导出为 CSV。"
   },
   {
     "id": "keeptik-mxf78l0p",
@@ -3469,7 +3473,9 @@
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-08",
     "isDemo": false,
-    "submittedBy": "lysddp"
+    "submittedBy": "lysddp",
+    "shortDescriptionZh": "无水印下载 TikTok 视频的浏览器扩展。",
+    "descriptionZh": "KeepTik 支持在 Chrome 和 Edge 上无水印下载 TikTok 视频，把图文帖子保存为图片，还能批量下载指定 TikTok 账号下的帖子。"
   },
   {
     "id": "bskydelete-mxf78ws4",
@@ -3495,7 +3501,9 @@
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-08",
     "isDemo": false,
-    "submittedBy": "lysddp"
+    "submittedBy": "lysddp",
+    "shortDescriptionZh": "帮 Bluesky 用户筛选并批量清理历史内容。",
+    "descriptionZh": "BskyDelete 让 Bluesky 用户筛选、查看、导出并批量删除帖子、点赞和转发，也能清理关注列表。整个流程通过官方 OAuth 授权完成。"
   },
   {
     "id": "deletetweets-mxf798ep",
@@ -3521,7 +3529,9 @@
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-08",
     "isDemo": false,
-    "submittedBy": "lysddp"
+    "submittedBy": "lysddp",
+    "shortDescriptionZh": "在浏览器本地批量删除 X 帖子的工具。",
+    "descriptionZh": "DeleteTweets 可批量删除 X 帖子、转推、回复和点赞，支持按关键词、日期和互动数据筛选。还能导入存档、创建备份，所有处理都在本地浏览器中完成。"
   },
   {
     "id": "deletetik-mxf79ji1",
@@ -3547,7 +3557,9 @@
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-08",
     "isDemo": false,
-    "submittedBy": "lysddp"
+    "submittedBy": "lysddp",
+    "shortDescriptionZh": "批量清理 TikTok 转发、点赞、收藏和视频。",
+    "descriptionZh": "DeleteTik 可在 Chrome 或 Edge 中批量删除 TikTok 的转发、点赞、收藏和已发布视频。处理在本地进行，支持筛选，无需提供密码。"
   },
   {
     "id": "parmetertech",

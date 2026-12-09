@@ -905,6 +905,11 @@ html.viewport-mobile .app-tabbar {
     @apply bg-background font-sans text-foreground antialiased;
     text-rendering: optimizeLegibility;
     font-feature-settings: "ss01" on;
+    /* 横向溢出兜底：任何一处写宽了的文字（典型是长英文单词、带大字距的标语、
+       长 URL）都会把整页撑出横向滚动条，表现为「手机右侧内容被切掉」。
+       这里把溢出的部分裁掉，而不是让整页横向滚动 —— 需要横向滚的区域
+       （表格、分类胶囊条）自己带 overflow-x-auto，不受影响。 */
+    overflow-x: hidden;
     /* 配合 viewport-fit=cover：横屏时刘海 / 曲面屏会吃掉左右一条，
        普通流内容（顶栏、页面容器）在这里整体让开。竖屏时 env() 为 0，
        样式与以前完全一致。fixed 定位的底栏 / 浮层单独处理。 */

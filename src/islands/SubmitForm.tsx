@@ -91,7 +91,21 @@ interface QuotaInfo {
 
 export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
   const en = locale === "en";
-  const [form, setForm] = useState<FormState>(initial);
+  const [form, setForm] = useState<FormState>(() => {
+    /* ?kind=hosted 直接落在「托管 HTML 工具」那一栏：
+       工具列表的空态按钮、个人中心的「去上传工具」都指向这里，
+       否则点进去看到的是「提交产品」表单，用户会以为自己走错了。 */
+    try {
+      const params = new URLSearchParams(window.location.search);
+      /* 两个参数名历史上都出现过（?type=hosted 在「我的提交」空态里，
+         ?kind=hosted 给工具列表空态用），都认 */
+      const kind = params.get("kind") || params.get("type");
+      if (kind === "hosted") return { ...initial, kind: "hosted" as SubmitKind };
+    } catch {
+      /* 取不到参数就用默认值 */
+    }
+    return initial;
+  });
   const [errors, setErrors] = useState<Errors>({});
   const [showPreview, setShowPreview] = useState(false);
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");

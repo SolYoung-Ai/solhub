@@ -412,14 +412,34 @@ export function productCategoryDescriptionLocalized(slug: string, zhDesc: string
   return zhDesc;
 }
 
-export function productShortDescription(slug: string, zh: string, locale: Locale): string {
-  /* 手写稿优先（语气统一），其次模型译稿，最后才是中文兜底 */
+/**
+ * 中文站取产品简介。
+ *
+ * 第四参 zhFallback 是给「英文作者提交、原文只有英文」的产品用的：
+ * 后端补过 shortDescriptionZh / descriptionZh 时用那份译文，
+ * 否则中文站会直接把英文原文显示出来（2026-12-09 列表页实测 6 条）。
+ * 传 undefined 时行为与以前完全一致，不影响原有调用点。
+ */
+export function productShortDescription(
+  slug: string,
+  zh: string,
+  locale: Locale,
+  zhFallback?: string,
+): string {
+  /* 手写稿优先（语气统一），其次模型译稿，最后才是兜底 */
   if (locale === "en") return productShortEn[slug] ?? productShortEnAuto[slug] ?? zh;
+  if (zhFallback && !/[\u4e00-\u9fff]/.test(zh)) return zhFallback;
   return zh;
 }
 
-export function productDescription(slug: string, zh: string, locale: Locale): string {
+export function productDescription(
+  slug: string,
+  zh: string,
+  locale: Locale,
+  zhFallback?: string,
+): string {
   if (locale === "en") return productDescEn[slug] ?? productDescEnAuto[slug] ?? zh;
+  if (zhFallback && !/[\u4e00-\u9fff]/.test(zh)) return zhFallback;
   return zh;
 }
 

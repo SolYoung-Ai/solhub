@@ -4130,6 +4130,58 @@ async function handleApiInner(request, env, ctx) {
       }
     }
 
+    /* 补社区产品的中文简介：POST /admin/community/zh
+       英文用户提交的产品 shortDescription 本身就是英文，中文站就显示成英文了
+       （2026-12-09 列表页实测 6 条）。这里反向补中文，写 shortDescriptionZh /
+       descriptionZh —— 不动原标题字段，避免把作者写的英文原文覆盖掉。 */
+    if (url.pathname === "/admin/community/zh" && request.method === "POST") {
+      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
+      if (!adminKeyOk(request, env)) return json(request, { error: "需要管理口令", needKey: true }, 401);
+      const body = await request.json().catch(() => ({}));
+      const chunk = Math.min(12, Math.max(1, Number(body.chunk) || 6));
+      const community = await readCommunity(env);
+      const hasZh = (s) => /[\u4e00-\u9fff]/.test(String(s || ""));
+      const todo = community
+        .filter((p) => p && p.slug && !hasZh(p.shortDescription) && !p.shortDescriptionZh)
+        .slice(0, chunk);
+      if (!todo.length) return json(request, { ok: true, updated: 0, left: 0, done: true });
+
+      const payload = todo.map((p) => ({
+        slug: p.slug,
+        name: p.name,
+        short: clampStr(p.shortDescription, 200),
+        desc: clampText(p.description, 600),
+      }));
+      const prompt =
+        "下面是一批英文产品资料，请为每个产品写中文版，给中文站的读者看。\n" +
+        "要求：\n" +
+        "1. 只输出 JSON：{\"items\":[{\"slug\":\"...\",\"short\":\"...\",\"desc\":\"...\"}]}，条数与顺序与输入一致；\n" +
+        "2. short 是一句话（不超过 40 个汉字），说清这是什么、给谁用，不要口号；\n" +
+        "3. desc 是两到三句通顺中文（不超过 120 字），信息说全，不要逐字直译；\n" +
+        "4. 产品名、公司名、专有名词保留原文；不编造英文里没有的功能或数据；\n" +
+        "5. 语气像中文科技媒体的产品介绍，不要出现「本文」「翻译」这类词。\n\n" +
+        "产品资料：\n" + JSON.stringify(payload, null, 1);
+      const ai = await deepseekChat(env, [{ role: "user", content: prompt }], 2400);
+      if (ai.error) return json(request, { ok: false, error: ai.error }, 502);
+      const items = Array.isArray(ai.data && ai.data.items) ? ai.data.items : [];
+      const byslug = new Map(items.map((x) => [String((x && x.slug) || ""), x]));
+
+      let updated = 0;
+      const next = community.map((p) => {
+        if (!p || !p.slug) return p;
+        const t = byslug.get(p.slug);
+        if (!t) return p;
+        const short = String(t.short || "").trim().slice(0, 200);
+        const desc = String(t.desc || "").trim().slice(0, 900);
+        if (!short && !desc) return p;
+        updated += 1;
+        return { ...p, shortDescriptionZh: short, descriptionZh: desc };
+      });
+      if (updated) await kvPutJSON(env, KV_COMMUNITY, next);
+      const left = next.filter((p) => p && p.slug && !hasZh(p.shortDescription) && !p.shortDescriptionZh).length;
+      return json(request, { ok: true, updated, left, done: left === 0 });
+    }
+
     /* 补社区产品的英文简介：POST /admin/community/en
        英文站的产品卡片/详情页读 productShortDescription()，其中用户提交的产品
        没有英文，英文页就只剩中文正文。这里用模型批量补两段英文，

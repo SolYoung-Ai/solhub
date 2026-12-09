@@ -21,9 +21,11 @@ const locale = "zh" as const;
         <span class="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] text-muted-foreground">官方招募</span>
         <span class="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] text-muted-foreground">用户发起</span>
         <span class="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] text-muted-foreground">报名审核</span>
+        {/* 右上角有悬浮的「新手引导」问号圆钮（fixed right-5 top-5），
+            这个按钮又靠右贴边，lg 以上会正好被它压住一半。留出 44px 给它。 */}
         <a
           href={p("/events/create/", locale)}
-          class="ml-auto inline-flex h-8 items-center gap-1 rounded-full border border-border bg-card px-3 text-[12px] font-medium text-foreground/80 transition-colors hover:border-foreground/25 hover:text-foreground"
+          class="ml-auto inline-flex h-8 items-center gap-1 rounded-full border border-border bg-card px-3 text-[12px] font-medium text-foreground/80 transition-colors hover:border-foreground/25 hover:text-foreground lg:mr-11"
         >
           <span class="text-[15px] leading-none">+</span>
           发起活动

@@ -437,7 +437,7 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
                     ? "You can upload a self-contained HTML tool and it will appear here."
                     : "上传一个自包含的 HTML 工具，就会出现在这里。"}
                 </p>
-                <a href={p("/submit/", locale)} className="btn btn-accent mt-4 !h-9 px-4 text-xs">
+                <a href={p("/submit/?kind=hosted", locale)} className="btn btn-accent mt-4 !h-9 px-4 text-xs">
                   {locale === "en" ? "Upload a tool" : "上传工具"}
                 </a>
               </>
@@ -586,7 +586,7 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
                       <VerificationBadge status={product.verificationStatus} isDemo={product.isDemo} locale={locale} />
                     </span>
                     <span className="mt-0.5 line-clamp-2 text-[13px] leading-5 text-muted-foreground sm:line-clamp-1">
-                      {productShortDescription(product.slug, product.shortDescription, locale)}
+                      {productShortDescription(product.slug, product.shortDescription, locale, product.shortDescriptionZh)}
                     </span>
                     <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
                       {/* 手机上形态 badge 下移成一个小图标，避免和长标题挤成三行 */}
@@ -614,7 +614,7 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
                       kind: "product",
                       id: product.slug,
                       name: product.name,
-                      desc: productShortDescription(product.slug, product.shortDescription, locale),
+                      desc: productShortDescription(product.slug, product.shortDescription, locale, product.shortDescriptionZh),
                       href: p(`/products/${product.slug}/`, locale),
                       icon: product.icon || "",
                       meta: productCategoryNameLocalized(product.category, productCategoryName(product.category), locale),

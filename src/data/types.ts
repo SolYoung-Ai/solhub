@@ -21,6 +21,9 @@ export interface Product {
   /** 英文版一句话介绍 / 描述 */
   shortDescriptionEn?: string;
   descriptionEn?: string;
+  /** 英文作者提交的产品：模型补的中文简介（shortDescription 本身就是英文时用） */
+  shortDescriptionZh?: string;
+  descriptionZh?: string;
   websiteUrl: string;
   /** 图标 URL；为空时使用首字母占位符 */
   icon?: string;

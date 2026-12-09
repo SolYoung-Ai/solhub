@@ -54,8 +54,8 @@ const related = rankProducts(products)
   .filter((p) => p.id !== product.id)
   .slice(0, 2);
 
-const shortDesc = productShortDescription(product.slug, product.shortDescription, locale);
-const fullDesc = productDescription(product.slug, product.description, locale);
+const shortDesc = productShortDescription(product.slug, product.shortDescription, locale, product.shortDescriptionZh);
+const fullDesc = productDescription(product.slug, product.description, locale, product.descriptionZh);
 
 /** 开发者主页：只有真的登记了开发者账号才链接。
     社区收录（尤其编辑部收录别人的网站）不能拿 submittedBy 顶替 ——
