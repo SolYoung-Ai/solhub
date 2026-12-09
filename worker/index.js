@@ -1967,6 +1967,23 @@ async function findEvent(env, idOrSlug) {
   return full || hit;
 }
 
+/**
+ * 活动归属判定：这个活动是不是这个人创办的。
+ *
+ * 2026-12-08 那版创建逻辑只写了 ownerHandle、没写 owner，
+ * 用 owner === sid 判断会让作者本人在「我的活动」里看不到自己发起的活动，
+ * 也改不了、看不了报名名单。所以这里同时认两种写法。
+ */
+async function isEventOwner(env, ev, identity) {
+  if (!ev || !identity) return false;
+  const sid = identity.login;
+  if (ev.owner && ev.owner === sid) return true;
+  if (!ev.ownerHandle) return false;
+  const self = await kvGetJSON(env, `user:${sid}`, null, true);
+  const myHandle = (self && self.handle) || (identity.user && identity.user.handle) || handleFromEmail(sid);
+  return ev.ownerHandle === myHandle;
+}
+
 /** 目录里的图标是 /icons/x.png 这种相对路径，广告卡要绝对地址才能在任意页面显示 */
 function absIcon(icon) {
   const v = String(icon || "").trim();
@@ -6139,8 +6156,17 @@ async function handleApiInner(request, env, ctx) {
       const sid = identity.login;
       const all = ((await kvGetJSON(env, EVENTS_KEY, [])) || []).slice(0, 120);
       const now = Date.now();
+      /* 归属判断要兼容三种历史写法：
+         ① owner = SID（当前写入）；
+         ② 只有 ownerHandle（2026-12-08 那版创建逻辑没写 owner，
+            结果作者本人在「我的活动」里看不到自己的活动）；
+         ③ GitHub 账号的 owner 存的是用户名，需要按 ownerHandle 比。 */
+      const self = await kvGetJSON(env, `user:${sid}`, null, true);
+      const myHandle = (self && self.handle) || identity.user.handle || handleFromEmail(sid);
+      const mineOwner = (e) =>
+        !!e && (e.owner === sid || (e.ownerHandle && e.ownerHandle === myHandle));
       const created = all
-        .filter((e) => e && e.owner === sid)
+        .filter(mineOwner)
         .map((e) => ({ ...eventIndexEntry(e), state: eventState(e, now), signupOpen: eventSignupOpen(e, now) }));
 
       /* 并行读报名表：串行 60 次会逼近体验版 3 秒超时 */
@@ -6268,7 +6294,7 @@ async function handleApiInner(request, env, ctx) {
       const identity = await getIdentity(request, env);
       const sid = identity ? identity.login : "";
       const admin = !!sid && isAdminLogin(env, sid);
-      const canManage = !!sid && (ev.owner === sid || admin);
+      const canManage = !!sid && ((await isEventOwner(env, ev, identity)) || admin);
       if (ev.status !== "published" && !canManage) return json(request, { error: "活动不存在或尚未发布" }, 404);
 
       const now = Date.now();
@@ -6301,7 +6327,7 @@ async function handleApiInner(request, env, ctx) {
       if (!identity) return json(request, { error: "请先登录" }, 401);
       const sid = identity.login;
       const admin = isAdminLogin(env, sid);
-      if (ev.owner !== sid && !admin) return json(request, { error: "只能管理自己创办的活动" }, 403);
+      if (!(await isEventOwner(env, ev, identity)) && !admin) return json(request, { error: "只能管理自己创办的活动" }, 403);
 
       let body = {};
       try { body = await request.json(); } catch { body = {}; }
@@ -6527,7 +6553,7 @@ async function handleApiInner(request, env, ctx) {
       const identity = await getIdentity(request, env);
       if (!identity) return json(request, { error: "请先登录" }, 401);
       const admin = isAdminLogin(env, identity.login);
-      if (ev.owner !== identity.login && !admin) return json(request, { error: "只有主办方可以查看报名名单" }, 403);
+      if (!(await isEventOwner(env, ev, identity)) && !admin) return json(request, { error: "只有主办方可以查看报名名单" }, 403);
       const regs = (await kvGetJSON(env, eventRegsKey(ev.id), [])) || [];
       return json(request, {
         ok: true,
@@ -6546,7 +6572,7 @@ async function handleApiInner(request, env, ctx) {
       const identity = await getIdentity(request, env);
       if (!identity) return json(request, { error: "请先登录" }, 401);
       const admin = isAdminLogin(env, identity.login);
-      if (ev.owner !== identity.login && !admin) return json(request, { error: "只有主办方可以审核报名" }, 403);
+      if (!(await isEventOwner(env, ev, identity)) && !admin) return json(request, { error: "只有主办方可以审核报名" }, 403);
       let body = {};
       try { body = await request.json(); } catch { return json(request, { error: "invalid json" }, 400); }
       const action = String(body.action || "");
@@ -6579,7 +6605,7 @@ async function handleApiInner(request, env, ctx) {
       const identity = await getIdentity(request, env);
       if (!identity) return json(request, { error: "请先登录" }, 401);
       const admin = isAdminLogin(env, identity.login);
-      if (ev.owner !== identity.login && !admin) return json(request, { error: "只有主办方可以发布结果" }, 403);
+      if (!(await isEventOwner(env, ev, identity)) && !admin) return json(request, { error: "只有主办方可以发布结果" }, 403);
       if (eventState(ev) !== "ended") return json(request, { error: "活动结束后才能发布结果" }, 400);
 
       let body = {};
