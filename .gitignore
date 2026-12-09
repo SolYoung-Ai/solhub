@@ -43,3 +43,6 @@ worker/kv-bulk.json
 .workbuddy/
 .wrangler/
 .last-watch-hash
+
+# 内部运维与安全审计文档：含未修复缺口与架构细节，只留本机（备份在 ~/solhub-private-memory-backup/docs）
+docs/OPERATIONS.md
