@@ -6,6 +6,8 @@
     "icon": "/icons/solyoung.jpg",
     "shortDescription": "一个把想法变成作品的人 —— 个人数字空间，持续运营。",
     "description": "SolYoung 是独立创作者宋杨（Sol Young）的个人网站：以数字档案式排版承载作品集、此刻时间线、思考文章与产品入口，是个人品牌的主阵地。内容覆盖影像创作、AI 实践与轻量产品开发，持续更新。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://solyoung.top",
     "category": "creator-space",
     "tags": [
@@ -15,14 +17,14 @@
     ],
     "developerName": "Sol Young",
     "developerLogin": "solyoung",
-    "submittedBy": "solyoung",
     "publishedAt": "2026-10-16",
     "launchBatch": "Curated W42",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://solyoung.top，核对产品名称、定位与页面内容后核验通过。",
     "verifiedAt": "2026-10-16",
+    "rankPosition": 2,
     "isDemo": false,
-    "rankPosition": 2
+    "submittedBy": "solyoung"
   },
   {
     "id": "myos",
@@ -31,6 +33,8 @@
     "icon": "/icons/myos.png",
     "shortDescription": "属于独立创作者的本地工作台：记录 → 思考 → 创作 → 交付 → 归档。",
     "description": "My.OS 是一套在线可用的个人创作系统：把记录、灵感、创作、项目、此刻与档案收拢在同一个入口，减少想法散落的焦虑，免费开放使用。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://myos.solyoung.top",
     "category": "productivity",
     "tags": [
@@ -40,13 +44,13 @@
     ],
     "developerName": "Sol Young",
     "developerLogin": "solyoung",
-    "submittedBy": "solyoung",
     "publishedAt": "2026-10-16",
     "launchBatch": "Curated W42",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://myos.solyoung.top，核对产品功能与可用性后核验通过。",
     "verifiedAt": "2026-10-16",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solyoung"
   },
   {
     "id": "verity",
@@ -55,6 +59,8 @@
     "icon": "/icons/verity.png",
     "shortDescription": "把人格、心理与行为测试收拢在一个站点，选一套就能开始测。",
     "description": "Verity 是在线可用的测试集合站：结构统一的人格、心理与行为测试入口，测试持续上新，结果即时生成，免费开放。适合想快速了解自己的人。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://verity.solyoung.top",
     "category": "fun-tools",
     "tags": [
@@ -64,13 +70,13 @@
     ],
     "developerName": "Sol Young",
     "developerLogin": "solyoung",
-    "submittedBy": "solyoung",
     "publishedAt": "2026-10-16",
     "launchBatch": "Curated W42",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://verity.solyoung.top，核对测试功能与可用性后核验通过。",
     "verifiedAt": "2026-10-16",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solyoung"
   },
   {
     "id": "camsim",
@@ -79,6 +85,8 @@
     "icon": "/icons/camsim.png",
     "shortDescription": "相机参数模拟器：从想拍的效果反推光圈、快门与 ISO。",
     "description": "CamSim 是面向摄影新手的交互工具：告诉它你想拍成什么样，得到一组可参考的光圈 / 快门 / ISO 参数，免费开放使用。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://camera.solyoung.top",
     "category": "creator-tools",
     "tags": [
@@ -88,13 +96,13 @@
     ],
     "developerName": "Sol Young",
     "developerLogin": "solyoung",
-    "submittedBy": "solyoung",
     "publishedAt": "2026-10-16",
     "launchBatch": "Curated W42",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://camera.solyoung.top，核对工具功能与可用性后核验通过。",
     "verifiedAt": "2026-10-16",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solyoung"
   },
   {
     "id": "xinsight",
@@ -103,6 +111,8 @@
     "icon": "/icons/xinsight.jpg",
     "shortDescription": "X 账号运营数据体检：本地导入、透明计算、可解释分析。",
     "description": "X Account Insight 是面向 X（Twitter）运营者的数据体检工具：本地导入账号数据 CSV，透明计算关键运营指标，输出可解释的分析结果。所有数据在浏览器本地处理，不上传服务器，不触碰账号权限。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://x.insight.solyoung.top",
     "category": "growth-marketing",
     "tags": [
@@ -113,13 +123,13 @@
     ],
     "developerName": "Sol Young",
     "developerLogin": "solyoung",
-    "submittedBy": "solyoung",
     "publishedAt": "2026-10-25",
     "launchBatch": "Curated W43",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://x.insight.solyoung.top（HTTP 200），核对产品名称、定位与页面内容后核验通过。",
     "verifiedAt": "2026-10-25",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solyoung"
   },
   {
     "id": "libraries-dev",
@@ -128,6 +138,8 @@
     "icon": "/icons/libraries-dev.png",
     "shortDescription": "给 AI 界面用的 UI 效果库与端侧模型：边框光束、思考光球、液态金属、融合效果，React / SwiftUI / React Native 即插即用。",
     "description": "Libraries.dev 是一套面向下一代界面的开源库加端侧模型合集，由设计师 Jakub Antalik 创建。五个库（Beam 边框光束、Orb 思考光球、Gooey 融合、Metal 液态金属、Image 图像生成）全部 MIT 许可、发布在 npm，官网自述累计安装量超过 2000 万次；另附可在设备上直接运行的 ML 模型，用于思考指示、语音可视化与图像生成。每个库都随附一段 prompt，粘贴给 Claude Code、Cursor、Codex 就能让编码代理装好并接进项目，整套约 83KB gzip，只有图像库额外依赖 three。Pro / Studio 是付费的深度定制与预设层，免费部分已足够上手。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://libraries.dev",
     "category": "design-tools",
     "tags": [
@@ -140,13 +152,13 @@
     ],
     "developerName": "Jakub Antalik",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-25",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://libraries.dev/（HTTP 200），核对页面标题、MIT 许可与 npm 安装命令说明，并从页脚确认站点由 Jakub Antalik 创建。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-25",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "scrolltide",
@@ -155,6 +167,8 @@
     "icon": "/icons/scrolltide.png",
     "shortDescription": "电影感滚动网页的模板库 + AI 提示词：复制一段词，粘进 AI 就能落地成站。",
     "description": "Scrolltide 是一个电影感网页模板库，两条主线：成套的滚动驱动动效页面（区块、着色器、组件），以及可直接粘贴的 AI 提示词——把词粘到 Claude、Cursor 里，让编码 Agent 按模板把网站搭出来。适合要做发布会级落地页、又不想从零手写动效的团队。官网目前是买断制抢先体验（299 美元），另有组件、着色器、MCP 词条等模块。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://www.scrolltide.co/",
     "category": "design-tools",
     "tags": [
@@ -165,13 +179,13 @@
     ],
     "developerName": "Scrolltide",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://www.scrolltide.co/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "stick-it-up",
@@ -180,6 +194,8 @@
     "icon": "/icons/stickitup.png",
     "shortDescription": "开源 UI 贴纸库：65+ 个可交互贴纸，带 3D 乙烯基悬浮撕贴手感，React / Next.js 直接装。",
     "description": "Stick It Up 是面向 React 与 Next.js 的开源贴纸库，提供 65 个以上可交互贴纸，带 3D 乙烯基质感的悬浮与撕贴物理，另有金属等材质样式。适合给产品页、空状态或彩蛋加点玩心，不用自己写物理动画。作者 Samiran De，站点上直接给出 npm 安装方式，代码开源。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://stickitupx.com/",
     "category": "design-tools",
     "tags": [
@@ -190,13 +206,13 @@
     ],
     "developerName": "Samiran De",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://stickitupx.com/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "simular-box",
@@ -205,6 +221,8 @@
     "icon": "/icons/simular-box.png",
     "shortDescription": "给 AI Agent 一台云端 Linux 桌面：一行配置接进 Claude Code / Codex / Cursor，让 Agent 真的动手操作电脑。",
     "description": "box 是 Simular 做的云端 Linux 桌面，专门给编码 Agent 用：通过 MCP 接入后，Claude Code、Codex、Cursor 这类 Agent 可以在隔离的云桌面里打开浏览器、装依赖、跑应用，而不是只改文件。加进项目只要一行配置，适合需要「让 Agent 自己把结果验证一遍」的开发流程。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://box.simular.ai/",
     "category": "ai-tools",
     "tags": [
@@ -215,13 +233,13 @@
     ],
     "developerName": "Simular",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://box.simular.ai/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "awwwards-sites-of-the-month",
@@ -230,6 +248,8 @@
     "icon": "/icons/awwwards.png",
     "shortDescription": "Awwwards 月度最佳网站榜单：全球评委选出的当月网页设计标杆，一页看完。",
     "description": "Awwwards 是全球网页设计奖项，这个页面是它的「月度最佳网站」合集，按月收录评委选出的站点，每条都能直接打开看实现。想找版式、动效与交互的参照时，比零散收藏更集中，也能当作品集参考——看别人的首屏怎么讲故事。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://www.awwwards.com/websites/sites_of_the_month/",
     "category": "design-tools",
     "tags": [
@@ -240,13 +260,13 @@
     ],
     "developerName": "Awwwards",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://www.awwwards.com/websites/sites_of_the_month/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "ihateimg",
@@ -255,6 +275,8 @@
     "icon": "/icons/ihateimg.png",
     "shortDescription": "浏览器里就能用的图片 / PDF / 视频 / 音频工具箱：压缩、转换、签名，文件不上传。",
     "description": "ihateimg.cv 把常见的文件处理工具堆在一个站里：照片格式互转（HEIC、WebP、JPG、PNG、AVIF 等）、PDF 合并压缩与签名、视频音频转换，全部在浏览器本地跑，文件不经过服务器，所以既不用担心隐私也没有上传大小限制。适合临时处理一两个文件、又不想装软件的场景。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://www.ihateimg.cv/",
     "category": "productivity",
     "tags": [
@@ -265,13 +287,13 @@
     ],
     "developerName": "ihateimg.cv",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://www.ihateimg.cv/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "designbookmark-motion",
@@ -280,6 +302,8 @@
     "icon": "/icons/designbookmark.png",
     "shortDescription": "会自己动的 UI 组件书签页：每个组件配一段提示词，粘给 Claude / Codex 就能装进项目。",
     "description": "DesignBookmark 是一个设计资源书签站，Motion 这个分类收的是「自己会动」的界面组件——自动播放的动效、加载与转场片段，每个都附一段提示词，复制给 Claude 或 Codex 就能让编码 Agent 接进项目。同一个站里还有设计、AI、开发、无代码、营销等其它分类。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://designbookmark.com/motion",
     "category": "design-tools",
     "tags": [
@@ -290,13 +314,13 @@
     ],
     "developerName": "DesignBookmark",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://designbookmark.com/motion（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "slidshift",
@@ -305,6 +329,8 @@
     "icon": "/icons/slidshift.png",
     "shortDescription": "商业 deck 画廊：Figma、Shopify、Lyft 等公司的投资人日与财报 deck，每天更新一份。",
     "description": "Slidshift 收集真实公司的对外演示文稿：投资人日、财报、趋势报告，来源包括 Figma、Shopify、Lyft、TikTok、monday.com 等，每天更新一份，每份都给原始链接。做 BP、融资材料或年度汇报时，比凭空排版更能看清别人怎么组织论证与数据页。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://slidshift.com/",
     "category": "growth-marketing",
     "tags": [
@@ -315,13 +341,13 @@
     ],
     "developerName": "Slidshift",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://slidshift.com/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "neat-icons",
@@ -330,6 +356,8 @@
     "icon": "/icons/neaticons.png",
     "shortDescription": "1,400 个图标，四种风格（线性 / 实心 × 圆角 / 直角），同一套 24px 网格，Figma 与 React 都能用。",
     "description": "Neat Icons 是一套自己画的图标库：1400 个图标，线性和实心两大类，再各分圆角与直角，全部落在同一个 24px 网格上，混用也不会大小不一。提供 Figma 文件、SVG 与 React 组件，还补了里亚尔、迪拉姆符号和回历等少见需求。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://neaticons.com/",
     "category": "design-tools",
     "tags": [
@@ -340,13 +368,13 @@
     ],
     "developerName": "Neat Icons",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://neaticons.com/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "shotreel",
@@ -355,6 +383,8 @@
     "icon": "/icons/shotreel.png",
     "shortDescription": "把截图变成无缝循环的展示视频：146 个动效模板，浏览器里直接渲染出 MP4 / WebM。",
     "description": "Shotreel 解决的是「App 截图怎么变成会动的宣传片」：贴几张截图或片段，选一个动效模板（共 146 个），在浏览器里渲染成无缝循环的 MP4 / WebM，不用开剪辑软件。免费档可导出 720p，适合 App Store 预览、作品集与社交媒体短片。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://shotreel.app/",
     "category": "creator-tools",
     "tags": [
@@ -365,13 +395,13 @@
     ],
     "developerName": "Shotreel",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://shotreel.app/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "djectstudio",
@@ -380,6 +410,8 @@
     "icon": "/icons/djectstudio.png",
     "shortDescription": "人做的设计资产商店：Framer / Figma 模板、UI kit、代码组件、pitch deck、品牌规范与样机。",
     "description": "DjectStudio 是一个设计资产商店，强调素材由人设计而非 AI 生成：网站模板（Framer / Figma）、UI kit、代码组件、融资 deck、品牌规范、图标与样机，可以单买也可以全站订阅。适合独立开发者快速搭出不像模板的官网。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://djectstudio.com/",
     "category": "design-tools",
     "tags": [
@@ -390,13 +422,13 @@
     ],
     "developerName": "DjectStudio",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://djectstudio.com/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "cosmos",
@@ -405,6 +437,8 @@
     "icon": "/icons/cosmos.png",
     "shortDescription": "视觉灵感的收藏与协作空间：网页随手存、按颜色找图、分板整理、可邀请协作。",
     "description": "Cosmos 是给设计师与创意团队的灵感收藏工具：浏览时一键保存图片与网页，按项目或主题分板整理，支持按颜色搜索、相似图查找、AI 生成图的显示/模糊/隐藏，也能邀请别人共同维护收藏板。现在的版本还接了品牌商品的灵感流，可以从收藏直接跳去购物。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://www.cosmos.so/",
     "category": "design-tools",
     "tags": [
@@ -415,13 +449,13 @@
     ],
     "developerName": "Cosmos",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://www.cosmos.so/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "logosystem",
@@ -430,6 +464,8 @@
     "icon": "/icons/logosystem.png",
     "shortDescription": "1,600+ 个 logo 与动态 logo 的灵感库，可按字标、符号、动效等维度筛选。",
     "description": "Logosystem 把 1600 多个 logo 案例收成一个可筛的库：字标、符号、组合标、动态 logo，按行业与形式过滤，点进去能看原始出处。做品牌识别提案时，比在图片流里翻更集中，也能顺手看同一品类的图形语言怎么分化。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://logosystem.co/",
     "category": "design-tools",
     "tags": [
@@ -440,13 +476,13 @@
     ],
     "developerName": "Logosystem",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://logosystem.co/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "fonts-in-use",
@@ -455,6 +491,8 @@
     "icon": "/icons/fontsinuse.png",
     "shortDescription": "字体实际使用档案：按字体、形式与主题索引真实排版案例的独立老站。",
     "description": "Fonts In Use 是一个「字体到底被用在哪」的档案库：收录真实的印刷品、招牌、包装、网页等排版案例，按使用的字体、载体形式与主题分类索引，是选字体时看落地效果最直接的地方。站点由编辑与投稿者共同维护，独立运营。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://fontsinuse.com/",
     "category": "design-tools",
     "tags": [
@@ -465,13 +503,13 @@
     ],
     "developerName": "Fonts In Use",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://fontsinuse.com/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "savee",
@@ -480,6 +518,8 @@
     "icon": "/icons/savee.png",
     "shortDescription": "设计师的灵感收藏站：一键保存、分板整理、团队共享，带编辑精选的灵感流。",
     "description": "Savee 是设计师常用的视觉灵感收藏工具：浏览时一键保存图片与链接，按板子归档，可以关注他人、看编辑精选的灵感流，也能把收藏共享给团队。适合把散落各处的参考集中成可复用的素材库，付费档提供团队协作与更大容量。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://savee.com/",
     "category": "design-tools",
     "tags": [
@@ -490,13 +530,13 @@
     ],
     "developerName": "Savee",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://savee.com/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "little-alchemy-2",
@@ -505,6 +545,8 @@
     "icon": "/icons/littlealchemy.png",
     "shortDescription": "从水、火、土、风四种基础元素开始两两合成，一路合出生命与宇宙的经典合成游戏，网页免费玩。",
     "description": "Little Alchemy 2 是 Recloak 做的元素合成解谜游戏：开局只有水、火、土、风，把两个元素拖到一起就能合成新东西，从「泥」「金属」一路合到「生命」「时间」「宇宙」，共几百种元素，每个都配一句逗趣的说明。网页版免费直接玩，进度存在本地，也有 iOS / Android 版本。适合开一局就停不下来的摸鱼型解谜。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://littlealchemy2.com/",
     "category": "fun-tools",
     "tags": [
@@ -515,13 +557,13 @@
     ],
     "developerName": "Recloak",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://littlealchemy2.com/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "bongo-cat",
@@ -530,6 +572,8 @@
     "icon": "/icons/bongocat.png",
     "shortDescription": "敲键盘就有猫替你打鼓的经典摸鱼页：手鼓、钢琴、沙锤、牛铃都能弹，点屏幕也行。",
     "description": "Bongo Cat 是那个著名的「猫打鼓」梗的网页版：你敲键盘它就跟着敲，字母键是手鼓，数字键换成钢琴、马林巴、沙锤、牛铃等乐器，空格是猫叫，手机上直接点屏幕也能让它表演。没有任何目标，纯粹解压。美术由 @StrayRogue 绘制，梗来自 @DitzyFlama，网站由 Eric Huber 制作。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://bongo.cat/",
     "category": "fun-tools",
     "tags": [
@@ -540,13 +584,13 @@
     ],
     "developerName": "Eric Huber",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://bongo.cat/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "my-90s-tv",
@@ -555,6 +599,8 @@
     "icon": "/icons/retrotv.png",
     "shortDescription": "浏览器里的一台 90 年代复古电视：雪花屏、旋钮换台和循环老节目，点一下就回到童年。",
     "description": "MY 90s TV 把一台复古 CRT 电视机搬进浏览器：雪花点、旋钮换台和几档循环播放的 90 年代节目片段一起还原，点屏幕就能切换频道。没有任务也没有目标，适合怀旧或拿来做直播背景。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://90s.myretrotvs.com/",
     "category": "fun-tools",
     "tags": [
@@ -565,13 +611,13 @@
     ],
     "developerName": "MY 90s TV",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://90s.myretrotvs.com/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "skribbl",
@@ -580,6 +626,8 @@
     "icon": "/icons/skribbl.png",
     "shortDescription": "免注册的在线你画我猜：轮流画词、别人抢答，公开房间或私密链接都能开玩。",
     "description": "Skribbl.io 是免注册的在线你画我猜：房主设置词数与每轮时长，大家轮流画词让别人猜，猜对按速度加分。支持公开房间和私密链接，手机上也能画。适合朋友聚会或远程破冰。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://skribbl.io/",
     "category": "fun-tools",
     "tags": [
@@ -590,13 +638,13 @@
     ],
     "developerName": "未标明",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://skribbl.io/（HTTP 200），核对页面标题与玩法说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "window-swap",
@@ -605,6 +653,8 @@
     "icon": "/icons/windowswap.png",
     "shortDescription": "来自世界各地人家的窗景录像：随机推开一扇窗，看看别人窗外的城市与海。",
     "description": "WindowSwap 收集全世界用户从自家窗口录下的十分钟片段：巴黎的街角、东京的雨夜、海边的阳台，随机打开一扇窗或按城市挑选。适合工作间隙换个风景放空，也适合出发前先看看目的地。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://www.window-swap.com/",
     "category": "fun-tools",
     "tags": [
@@ -615,13 +665,13 @@
     ],
     "developerName": "WindowSwap",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://window-swap.com/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "radio-garden",
@@ -630,6 +680,8 @@
     "icon": "/icons/radiogarden.png",
     "shortDescription": "转动 3D 地球收听全球四万多台在线电台，点哪座城市就听哪里的声音。",
     "description": "Radio Garden 把四万多台在线电台标在 3D 地球上：转动地球、点亮起的城市就能收听当地直播电台，从纽约街头到偏远小镇都像在现场。项目始于 2016 年，现由 Jonathan Puckey 团队独立运营，适合用耳朵环游世界。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://radio.garden/",
     "category": "fun-tools",
     "tags": [
@@ -640,13 +692,13 @@
     ],
     "developerName": "Radio Garden B.V.（Jonathan Puckey 团队）",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://radio.garden/ 官网 About 页面（HTTP 200），核对站点介绍与团队信息后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "human-md",
@@ -655,6 +707,8 @@
     "icon": "/icons/humanmd.png",
     "shortDescription": "设计师 Briana May 写的一份「活人宣言」：AI 时代，人该保留的十件事。",
     "description": "HUMAN.md 是设计师 Briana (Mazzio) May 写的一份活人宣言：用十条简短笔记讨论在 AI 能生成一切的时代，人还应该做什么——故意破规则、去奇怪的地方找灵感、为情感共鸣设计、与模型来回迭代而不是旁观。纯文本写成，适合花几分钟读完再回去干活。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://www.human-md.ai/",
     "category": "creator-space",
     "tags": [
@@ -665,13 +719,13 @@
     ],
     "developerName": "Briana (Mazzio) May",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://www.human-md.ai/（HTTP 200），核对页面标题、正文与署名后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "neal-fun",
@@ -680,6 +734,8 @@
     "icon": "/icons/neal.png",
     "shortDescription": "Neal Agarwal 的互动实验合集：宇宙尺寸、密码游戏、太空电梯，每个页面都能玩。",
     "description": "Neal.fun 是 Neal Agarwal 的互动实验合集：从地球评测、宇宙尺寸、密码游戏到太空电梯和互联网公路旅行，每个页面都是能点能玩的脑洞小项目。适合想找新奇网页的人，随手点开一个就能消磨半小时。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://neal.fun/",
     "category": "fun-tools",
     "tags": [
@@ -690,13 +746,13 @@
     ],
     "developerName": "Neal Agarwal",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://neal.fun/ 与 /about（HTTP 200），核对实验列表与作者署名后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "ancient-earth",
@@ -705,6 +761,8 @@
     "icon": "/icons/ancientearth.png",
     "shortDescription": "拖动时间轴回到 7.5 亿年前，看大陆漂移拼合，还能查某地当时住着什么生物。",
     "description": "Ancient Earth 是 Dinosaur Pictures 的交互式地球仪：拖动时间轴回到 7.5 亿年前，看大陆如何漂移拼合，点地图上任意位置还能查那个年代有什么生物。适合对地质与古生物感兴趣的读者。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://dinosaurpictures.org/ancient-earth",
     "category": "fun-tools",
     "tags": [
@@ -715,13 +773,13 @@
     ],
     "developerName": "Dinosaur Pictures",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://dinosaurpictures.org/ancient-earth（HTTP 200），核对页面标题与交互说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "access-mars",
@@ -730,6 +788,8 @@
     "icon": "/icons/accessmars.png",
     "shortDescription": "基于好奇号真实扫描数据的火星 360° 漫游，还能听环境声与科学家讲解。",
     "description": "Access Mars 是 Google Arts & Culture Lab 与 NASA 合作的沉浸体验：基于好奇号火星车的真实扫描数据，用户可以在盖尔陨石坑里 360° 漫游、听模拟环境声并查看科学家讲解。适合想身临其境了解火星探索的人。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://experiments.withgoogle.com/access-mars",
     "category": "fun-tools",
     "tags": [
@@ -740,13 +800,13 @@
     ],
     "developerName": "Google Arts & Culture Lab × NASA",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://experiments.withgoogle.com/access-mars（HTTP 200），核对实验标题与项目说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "the-true-size",
@@ -755,6 +815,8 @@
     "icon": "/icons/truesize.png",
     "shortDescription": "把国家拖到另一块土地上对比真实面积，一眼看破地图投影的面积错觉。",
     "description": "The True Size 把地图上的国家拖到另一块土地上，直观对比真实面积：把格陵兰放到中国、把法国叠到非洲，投影造成的面积错觉一眼就能看破。适合地理爱好者与课堂演示。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://thetruesize.com/",
     "category": "fun-tools",
     "tags": [
@@ -765,13 +827,13 @@
     ],
     "developerName": "未标明",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://thetruesize.com/（HTTP 200），核对页面标题与交互说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "zoom-earth",
@@ -780,6 +842,8 @@
     "icon": "/icons/zoomearth.png",
     "shortDescription": "可缩放的卫星地图：实时云图、台风路径、野火与沙尘都能叠加查看。",
     "description": "Zoom Earth 是可缩放的卫星地图：实时云图、热带气旋路径、野火与沙尘都能叠加查看，还能回看历史影像。想看台风走向或某地当前天气，比普通地图更直观。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://zoom.earth/",
     "category": "fun-tools",
     "tags": [
@@ -790,13 +854,13 @@
     ],
     "developerName": "未标明",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://zoom.earth/（HTTP 200），核对页面标题与图层说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "the-useless-web",
@@ -805,6 +869,8 @@
     "icon": "/icons/uselessweb.png",
     "shortDescription": "一个按钮随机跳到奇怪又没用的网站，无聊时抽一次盲盒。",
     "description": "The Useless Web 只有一个按钮：点下去就随机跳到一个奇怪、好笑或完全没用的网站，从老派恶搞页到莫名治愈的小动画都有。适合摸鱼时抽一次盲盒，看看互联网的另一面。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://theuselessweb.com/",
     "category": "fun-tools",
     "tags": [
@@ -815,13 +881,13 @@
     ],
     "developerName": "未标明",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://theuselessweb.com/（HTTP 200），核对页面标题与功能后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "sketchdaily",
@@ -830,6 +896,8 @@
     "icon": "/icons/sketchdaily.png",
     "shortDescription": "按人体、手部、动物等主题随机抽参考图，还能设定时器做速写练习。",
     "description": "SketchDaily 是给画手的参考图生成器：按人体、手部、动物、风景、服装等主题随机抽图，还能设定计时器做速写练习。适合每天定点练手，告别「不知道画什么」。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://reference.sketchdaily.net/",
     "category": "creator-tools",
     "tags": [
@@ -840,13 +908,13 @@
     ],
     "developerName": "SketchDaily",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://reference.sketchdaily.net/（HTTP 200），核对页面标题与主题分类后收录；用户所给 sketchdaily.net 无法访问，改用其官方可访问域名。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "active-theory",
@@ -855,6 +923,8 @@
     "icon": "/icons/activetheory.png",
     "shortDescription": "洛杉矶互动创意工作室官网：用 WebGL、着色器与声音把案例做成可玩的沉浸页面。",
     "description": "Active Theory 是洛杉矶的互动创意工作室官网：用 WebGL、着色器和声音把案例本身做成可玩的沉浸式页面，滚动和鼠标移动都有反馈。适合找交互灵感、想看看网页动效上限的设计与开发者。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://activetheory.net/",
     "category": "design-tools",
     "tags": [
@@ -865,13 +935,13 @@
     ],
     "developerName": "Active Theory",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://activetheory.net/（HTTP 200），核对工作室名称与案例页面后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "pet-the-cat",
@@ -880,6 +950,8 @@
     "icon": "/icons/pet-the-cat.png",
     "shortDescription": "在浏览器里撸一只猫：真实的手部动作与布料质感，底部可换毛色，还能切换成马。",
     "description": "打开就是一只猫趴在米色垫子上，鼠标移动时一只手会跟着抚摸，毛发与垫子的纹理做得非常细，像在看一段 ASMR 视频。底部一排色块可以换花色，右下角能开声音、全屏，还有 Cat / Horse 切换。无登录、无教程，纯前端运行。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://pet-the-cat.pages.dev",
     "category": "fun-tools",
     "tags": [
@@ -890,13 +962,13 @@
     ],
     "developerName": "Pet the Cat",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://pet-the-cat.pages.dev（HTTP 200），核对页面标题、介绍与可交互内容后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "agentsready",
@@ -905,6 +977,8 @@
     "icon": "/icons/agentsready.png",
     "shortDescription": "免费检测你的网站对 AI 代理（ChatGPT、Claude、Perplexity）是否友好，并给出具体改法。",
     "description": "输入网址后会检查页面结构、robots 策略与可机读信息，给出 0–100 的分数，说明 AI 爬虫能不能读到关键内容、哪里挡了路。官方称已扫描 1846 个站点，平均分 41。适合做 AEO / GEO、希望产品被 AI 搜索推荐的人。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://agentsready.dev",
     "category": "ai-tools",
     "tags": [
@@ -915,13 +989,13 @@
     ],
     "developerName": "AgentsReady",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://agentsready.dev（HTTP 200），核对页面标题、介绍与可交互内容后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "ourworldcanvas",
@@ -930,6 +1004,8 @@
     "icon": "/icons/ourworldcanvas.png",
     "shortDescription": "一张互动世界地图，收集各地普通人的日常故事与手绘，也可以留下你所在城市的一刻。",
     "description": "在地图上点开不同地区，会看到当地人提交的生活片段与插画——不是旅游攻略，而是「今天这里发生了什么」。注册后可以上传自己的故事和画，内容按地理位置归档，适合随便逛逛或带孩子看世界。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://ourworldcanvas.com",
     "category": "fun-tools",
     "tags": [
@@ -940,13 +1016,13 @@
     ],
     "developerName": "Our World Canvas",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://ourworldcanvas.com（HTTP 200），核对页面标题、介绍与可交互内容后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "perlerbeadmaker",
@@ -955,6 +1031,8 @@
     "icon": "/icons/perlerbeadmaker.png",
     "shortDescription": "把照片或图片链接转成拼豆图纸，可调网格与色数，预览用豆数量并下载 PNG。",
     "description": "上传图片（或贴一个 HTTPS 链接）后自动像素化成拼豆网格，能改网格大小、限制调色板颜色数，实时显示每种颜色需要多少颗豆，最后导出带水印的预览 PNG。不用注册，图片全程在浏览器里处理。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://perlerbeadmaker.com",
     "category": "design-tools",
     "tags": [
@@ -965,13 +1043,13 @@
     ],
     "developerName": "Perler Bead Maker",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://perlerbeadmaker.com（HTTP 200），核对页面标题、介绍与可交互内容后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "nosignups",
@@ -980,6 +1058,8 @@
     "icon": "/icons/nosignups.png",
     "shortDescription": "一份「不用注册」的开源工具目录：打开即用，数据留在浏览器里。",
     "description": "收录各类无需注册、在浏览器本地运行的开源小工具，按用途分类，点进去直接用。适合厌倦了「先登录再看」的人，也可以当作寻找自托管替代品的起点。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://nosignups.net",
     "category": "productivity",
     "tags": [
@@ -990,13 +1070,13 @@
     ],
     "developerName": "NoSignups",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://nosignups.net（HTTP 200），核对页面标题、介绍与可交互内容后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "and2ble-songs",
@@ -1005,6 +1085,8 @@
     "icon": "/icons/and2ble-songs.png",
     "shortDescription": "两首歌二选一，投着投着就把 AND2BLE 的歌曲排出顺序。",
     "description": "页面只做一件事：并排给出两首歌，点更喜欢的那首，系统按胜负关系逐步排出整体顺位，顶部显示第几轮对决和完成度。没有注册和说明，适合边听边把偏好排出来。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://and2ble-songs.netlify.app",
     "category": "fun-tools",
     "tags": [
@@ -1015,13 +1097,13 @@
     ],
     "developerName": "AND2BLE Songs",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://and2ble-songs.netlify.app（HTTP 200），核对页面标题、介绍与可交互内容后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "squat-best",
@@ -1030,6 +1112,8 @@
     "icon": "/icons/squat-best.png",
     "shortDescription": "做几个深蹲，把你的创业公司往榜上顶一顶——官方说法是今天的健身和营销都算完成了。",
     "description": "把「健身」和「创业营销」凑在一起的玩笑产品：按自己的节奏做深蹲，然后把公司送上排行榜，和别的项目比谁蹲得多。适合在社交平台上自嘲式推广，认真你就输了。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://squat.best",
     "category": "fun-tools",
     "tags": [
@@ -1040,13 +1124,13 @@
     ],
     "developerName": "squat.best",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://squat.best（HTTP 200），核对页面标题、介绍与可交互内容后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "aileak-free",
@@ -1055,6 +1139,8 @@
     "icon": "/icons/aileak-free.png",
     "shortDescription": "收罗全网免费 AI 替代：66 个条目按「能干什么活」排列，不是跑分排行。",
     "description": "把付费 AI 产品对应的「活」拆出来，逐条给出能顶上的免费额度或开源工具，覆盖对话、写代码、出图、配音、音乐、视频、写作、搜索与笔记九类。可按分类筛选，也能按显存或「本地能跑」过滤，适合预算为零、又想把活干完的人。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://aileak.zip/free",
     "category": "ai-tools",
     "tags": [
@@ -1065,13 +1151,13 @@
     ],
     "developerName": "aileak.zip /free",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-28",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://aileak.zip/free（HTTP 200），核对页面标题「Every free AI alternative on the internet (66)」与九类分类后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-28",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "stringers-appdb",
@@ -1080,6 +1166,8 @@
     "icon": "/icons/stringers-appdb.png",
     "shortDescription": "App Store / Google Play 的市场情报库：估算月收入、增长、评分，还能让 AI 帮你挑赛道。",
     "description": "按品类列出在架的 App，给出估算月收入、增长趋势与评分，点开能看到同一开发者的其它产品、同品类体量接近的对手。配了一个对话助手：说一句需求，它就从库里筛出值得做的赛道并给切入角度，适合找选题的独立开发者。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://stringers.io/appdb",
     "category": "growth-marketing",
     "tags": [
@@ -1090,13 +1178,13 @@
     ],
     "developerName": "App 库 · 什么值得做",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-28",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://stringers.io/appdb（HTTP 200），核对标题「App 库 · 什么值得做」与收入/增长字段后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-28",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "uizze",
@@ -1105,6 +1193,8 @@
     "icon": "/icons/uizze.png",
     "shortDescription": "给 AI 编程代理喂真实 App 的界面参考、字体和图标，让它做出来的 UI 不再像模板。",
     "description": "面向 Claude Code、Codex、Cursor 这类的 UI 品味库：从真实产品里挑出可用的界面截屏、字体搭配与图标资源，直接给 AI 当作参考，生成的界面更像被设计过，而不是一页通用后台。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://uizze.com",
     "category": "ai-design",
     "tags": [
@@ -1115,13 +1205,13 @@
     ],
     "developerName": "Uizze",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-28",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://uizze.com（HTTP 200），核对页面标题「Uizze: UI taste for AI agents」与介绍后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-28",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "scrollshaders",
@@ -1130,6 +1220,8 @@
     "icon": "/icons/scrollshaders.png",
     "shortDescription": "无缝循环的 WebGL 着色器背景：复制 React / HTML 代码，或者直接下 MP4。",
     "description": "一批可以循环播放的着色器背景与组件——网格、颗粒、抖动、液态金属、玻璃等风格，每种都给出可复制的 React 组件、原生 HTML 代码和 MP4 视频。适合需要动态背景又不会写着色器的人。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://scrollshaders.com",
     "category": "motion-effects",
     "tags": [
@@ -1140,13 +1232,13 @@
     ],
     "developerName": "Scroll Shaders",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-28",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://scrollshaders.com（HTTP 200），核对页面标题「Scroll Shaders — WebGL shader backgrounds & components」与介绍后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-28",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "footer-design",
@@ -1155,6 +1247,8 @@
     "icon": "/icons/footer-design.png",
     "shortDescription": "只收集网站页脚的灵感画廊，按排版、插画、网格、动效等风格分类。",
     "description": "自称「地球上唯一的页脚画廊」，把各类优秀网站的页脚单独截出来收进库里，可以按 typographic、small type、illustrative、grid、animated、flat、cards 等风格筛选。做落地页最后一块又不想草草了事的时候很好用。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://footer.design",
     "category": "ui-galleries",
     "tags": [
@@ -1164,13 +1258,13 @@
     ],
     "developerName": "Footer",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-28",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://footer.design（HTTP 200），核对页面标题与分类筛选后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-28",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "cta-gallery",
@@ -1179,6 +1273,8 @@
     "icon": "/icons/cta-gallery.png",
     "shortDescription": "把全网的「行动号召」按钮拆出来看：按类型、行业、模式筛选优秀 CTA。",
     "description": "专门收集 CTA（行动号召）设计的画廊，涵盖按钮、立即购买、下载、表单、弹窗、导航、订阅、定价等类型，可按行业和呈现方式筛选。想提高转化率又不想自己瞎猜文案和样式时，可以在这里对着看。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://cta.gallery",
     "category": "ui-galleries",
     "tags": [
@@ -1189,13 +1285,13 @@
     ],
     "developerName": "CTA.gallery",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-28",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://cta.gallery（HTTP 200），核对页面标题「CTA.gallery | The Best Call-to-Action Inspiration for Designers」与分类后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-28",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "refero-styles",
@@ -1204,6 +1300,8 @@
     "icon": "/icons/refero-styles.png",
     "shortDescription": "真实网站的样式库，每个都配一份 AI 能读的 DESIGN.md，用来定视觉方向。",
     "description": "收集真实产品的网站风格，逐条给出截图、配色、字体与间距，并额外提供一份结构化的 DESIGN.md，可以直接交给 AI 作为设计规范。适合在开工前比较几种方向，或让 AI 按某种风格产出页面。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://styles.refero.design",
     "category": "ui-galleries",
     "tags": [
@@ -1214,13 +1312,13 @@
     ],
     "developerName": "Refero Styles",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-28",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://styles.refero.design（HTTP 200），核对页面标题「Website Styles & DESIGN.md Library | Refero Styles」与介绍后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-28",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "oversight-supply-templates",
@@ -1229,6 +1327,8 @@
     "icon": "/icons/oversight-supply-templates.png",
     "shortDescription": "196 套网站模板，Webflow / Framer / HTML 或直接复制给 Claude，另有 70 个交互区块。",
     "description": "Oversight Supply 是 Oversight Studio 做的网站模板库：196 套模板覆盖 Webflow、Framer、HTML/CSS，以及可直接粘给 Claude、Cursor、v0 的提示词；页面同时收录 70 个可实时预览的交互区块，41 个可免费复制。模板按行业与用途分类，付费方案解锁源码与每月 3 套模板。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://supply.madebyoversight.com",
     "category": "ui-kits",
     "tags": [
@@ -1240,13 +1340,13 @@
     ],
     "developerName": "Oversight Studio",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://supply.madebyoversight.com（HTTP 200），页面写明「196 templates · 70 interactive sections · 41 free to copy」，核对模板格式与定价后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "shipframe",
@@ -1255,6 +1355,8 @@
     "icon": "/icons/shipframe.png",
     "shortDescription": "在浏览器里把原始截图做成 App Store / Google Play 上架图，22 套主题一次导出全尺寸 ZIP。",
     "description": "Shipframe 把 App 截图美化做成一条流水线：22 套手工调过的主题、每套 3 种配色、16 种字体，支持 iPhone / iPhone Duo / iPad / Android 的 8 种商店尺寸；3D 或平面机身、评分徽章、渐变与颗粒背景都可编辑，一次导出 RGB PNG 的 ZIP，App Store Connect 直接能传。渲染全在浏览器本地完成，未发布的截图不会上传，Pro 版一次性 19 美元。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://getshipframe.com",
     "category": "creator-tools",
     "tags": [
@@ -1265,13 +1367,13 @@
     ],
     "developerName": "Oversight Studio",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://getshipframe.com（HTTP 200），核对标题「App Store Screenshot Generator for iOS & Android」、22 套主题、全尺寸导出与 $19 一次性付费说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "oversight-supply-components",
@@ -1280,6 +1382,8 @@
     "icon": "/icons/oversight-supply-components.png",
     "shortDescription": "300 个 React + TypeScript 组件，SaaS 仪表盘与 AI 产品可直接预览、复制 .tsx。",
     "description": "这个页面收录 300 个交互式 React + TypeScript 组件，面向 SaaS 仪表盘、AI 产品与开发者工具。每个组件都能在线预览，30 个可免费复制 .tsx 文件；其余随 Sections + Templates 或 Lifetime 打包，适合直接拆进现有项目改样式。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://supply.madebyoversight.com/components",
     "category": "ui-kits",
     "tags": [
@@ -1291,13 +1395,13 @@
     ],
     "developerName": "Oversight Studio",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://supply.madebyoversight.com/components（HTTP 200），页面描述写明「300 interactive React + TypeScript components…30 are free to copy」，核对预览与复制流程后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "oversight-supply-sections",
@@ -1306,6 +1410,8 @@
     "icon": "/icons/oversight-supply-sections.png",
     "shortDescription": "70 个可交互网页区块：Hero、作品集开场、滚动叙事、定价、404 等，41 个免费复制。",
     "description": "把整页拆成一个个能直接用的区块：70 个交互式 section，覆盖 portfolio hero、scroll story、pricing、FAQ、404 等类型，每个都有实时预览和提示词／源码；41 个可免费复制，Pro 解锁全部源码。想给 Claude Code、Cursor、v0 一个具体视觉方向时很好用。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://supply.madebyoversight.com/sections",
     "category": "ui-kits",
     "tags": [
@@ -1316,13 +1422,13 @@
     ],
     "developerName": "Oversight Studio",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://supply.madebyoversight.com/sections（HTTP 200），页面写明「70 sections · 41 free to copy」，核对区块分类与源码说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "60fps-design",
@@ -1331,6 +1437,8 @@
     "icon": "/icons/60fps-design.png",
     "shortDescription": "从 Airbnb、Duolingo、Revolut 等 App 里逐帧收集 2000+ 个流畅交互与动画。",
     "description": "60fps 是一个持续更新的 App 动效参考库，首页已列到 2150 条片段：转场、加载、卡片变形、通知引导、滚轮选择、Hero 动画等，按 App 与交互名逐条浏览。做 iOS 或 Web 动效时，用它找节奏、时长和细节比翻整段案例视频快得多。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://60fps.design",
     "category": "motion-effects",
     "tags": [
@@ -1341,13 +1449,13 @@
     ],
     "developerName": "60fps.design",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://60fps.design（HTTP 200），页面标题为「60fps: UI animations from the best iOS apps」，示例编号到 2150，核对交互条目后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "godly-website",
@@ -1356,6 +1464,8 @@
     "icon": "/icons/godly-website.png",
     "shortDescription": "原 Godly.website 现跳转到 Recent.design：按天更新的设计、插画、品牌与网页灵感流。",
     "description": "Godly.website 现已跳转到 Recent.design（带 ?ref=godly）。新站是一条按天滚动的灵感流，收录设计、网站、Logo、插画、3D、字体与动效作品，每条都带创作者和来源链接；另有设计岗位板块，适合每天刷十分钟保持审美手感。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://godly.website",
     "category": "ui-galleries",
     "tags": [
@@ -1366,13 +1476,13 @@
     ],
     "developerName": "Recent",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://godly.website，最终跳转到 https://recent.design/?ref=godly（HTTP 200），核对标题「Recent — Design Inspiration」与分类导航后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "devault-design",
@@ -1381,6 +1491,8 @@
     "icon": "/icons/devault-design.png",
     "shortDescription": "精选真实产品界面、独占 UI 概念、流程与视觉系统的灵感库，附 Figma 插件。",
     "description": "Devault 把真实产品界面、独家设计概念、UI 演化时间线、渐变与 Hero 视觉放在一起，可按页面类型（Landing、Dashboard、Detail、Docs 等）和行业浏览；还提供 Figma 插件，能把网页、邮件和 HTML 文件转成可编辑的 Figma 设计。免费可逛，完整库需会员。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://devault.design",
     "category": "ui-galleries",
     "tags": [
@@ -1391,13 +1503,13 @@
     ],
     "developerName": "Devault, Inc.",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://devault.design（HTTP 200），核对标题「Devault — Premium UI inspirations, flows and visual systems」、分类与 Figma 插件说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "inspora-design",
@@ -1406,6 +1518,8 @@
     "icon": "/icons/inspora-design.png",
     "shortDescription": "按 Web、品牌、产品、插画等分类浏览创意作品，并追踪创作者的设计灵感站。",
     "description": "Inspora 收录网站、Logo、App 图标、插画、动效、3D 与印刷作品，支持按分类和新近／精选浏览，每条都附创作者链接，方便顺着作者主页找更多参考。页面强调「发现创意作品、认识创作者、保存参考」，免费浏览。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://www.inspora.design",
     "category": "ui-galleries",
     "tags": [
@@ -1416,13 +1530,13 @@
     ],
     "developerName": "Inspora",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://inspora.design（HTTP 200，最终到 www.inspora.design），页面标题「Design, Website & Logo Inspiration | Inspora」，核对分类导航与作品卡片后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "on-design",
@@ -1431,6 +1545,8 @@
     "icon": "/icons/on-design.png",
     "shortDescription": "社区投票排名的设计作品画廊：品牌、插画、UI、3D 与字体实验都能翻。",
     "description": "on.design 是一个由社区自己排名的设计作品社区，作品按热度排序，覆盖品牌实验、iPad 手绘、仪表盘、加密钱包、Framer 模板、3D 与字体等；每条可直达创作者主页，适合想看「现在大家都在做什么」的时候刷。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://on.design",
     "category": "ui-galleries",
     "tags": [
@@ -1441,13 +1557,13 @@
     ],
     "developerName": "On Design",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://on.design（HTTP 200），页面标题「Gallery | on.design」，简介为「The best design work on the internet, ranked by the community itself.」，核对作品卡片后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "backgrounds-supply",
@@ -1456,6 +1572,8 @@
     "icon": "/icons/backgrounds-supply.png",
     "shortDescription": "53 组、1983 张手工／AI 背景与动态壁纸，附免费渐变生成器 Gradient Lab。",
     "description": "Backgrounds Supply 是可浏览筛选的背景库，53 个合辑共 1983 张图片与视频，涵盖渐变、极光、烟雾、网格、ASCII、动态背景等，支持收藏与全分辨率 PNG／MP4 下载；另有免费的 Gradient Lab，可在线生成动态渐变并导出图片或视频，1080p 以内免费无水印。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://backgrounds.supply",
     "category": "design-assets",
     "tags": [
@@ -1466,13 +1584,13 @@
     ],
     "developerName": "Kailash / Kail Designs",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://backgrounds.supply（HTTP 200），页面写明「53 collections · 1,983 backgrounds」及免费 Gradient Lab，页脚标注由 Kail Designs 制作后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "grainient-supply",
@@ -1481,6 +1599,8 @@
     "icon": "/icons/grainient-supply.png",
     "shortDescription": "1000+ 渐变与 AI 背景：颗粒质感、平滑混合、动态渐变与实时 Shader 工具。",
     "description": "Grainient 把颗粒渐变（387）、平滑渐变（511）、动态渐变（90）和 AI 生成背景（556）放在一起，提供 4K–12K 素材与实时 shader 工具，可自定义颜色、角度和噪点；商用授权，全部素材需付费解锁（终身或年费）。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://grainient.supply",
     "category": "design-assets",
     "tags": [
@@ -1491,13 +1611,13 @@
     ],
     "developerName": "Basit A. Khan",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://grainient.supply（HTTP 200），核对四组素材数量、Shader 工具与「Created by Basit A. Khan」署名后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "3dicons",
@@ -1506,6 +1626,8 @@
     "icon": "/icons/3dicons.png",
     "shortDescription": "1500+ 手工 3D 图标，开源免费部分可直接商用且无需署名，在线改色改角度。",
     "description": "3Dicons 由 Overlayz Studio 制作，提供 1500+ 个手工 3D 图标渲染，开源免费部分可个人／商用且无需署名；站内可在线换色、调整角度并下载，另有付费的高级图标包。做落地页、演示稿或 App 空状态时很省时间。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://3dicons.co",
     "category": "design-assets",
     "tags": [
@@ -1516,13 +1638,13 @@
     ],
     "developerName": "Overlayz Studio",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://3dicons.co（HTTP 200），页面写明「More than 1500+ hand made Open Source, Free & Premium 3d icons」，页脚为 Overlayz Studio；meta 补充开源部分 1440+ 可免费商用免署名。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "archive-org",
@@ -1531,6 +1653,8 @@
     "icon": "/icons/archive-org.png",
     "shortDescription": "互联网档案馆：回看已经消失或改版的旧网页、软件与影音。",
     "description": "Internet Archive 是非营利数字图书馆，保存网页快照（Wayback Machine）、图书、音视频、软件和游戏。想找某个已经下线或改版的页面，把网址丢进 Wayback Machine 就能按时间轴回看历史版本。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://archive.org",
     "category": "web-archives",
     "tags": [
@@ -1541,13 +1665,13 @@
     ],
     "developerName": "Internet Archive",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "本轮网络未能直接抓取 https://archive.org；依据官方公开定位与其 Wayback Machine 的公开用途收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "wolfram-alpha",
@@ -1556,6 +1680,8 @@
     "icon": "/icons/wolfram-alpha.png",
     "shortDescription": "用自然语言提问，返回数学、科学、地理等结构化计算结果。",
     "description": "Wolfram|Alpha 是计算知识引擎，不是普通搜索框。输入方程、单位换算、统计数据或「某国人口」这类问题，它会直接给出计算结果、图表和来源化的知识条目；学生和专业人士都常用来验算与查数据。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://www.wolframalpha.com",
     "category": "ai-tools",
     "tags": [
@@ -1566,13 +1692,13 @@
     ],
     "developerName": "Wolfram Research",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://www.wolframalpha.com（HTTP 200），核对标题「Wolfram|Alpha: Computational Intelligence」与计算问答定位后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "remove-bg",
@@ -1581,6 +1707,8 @@
     "icon": "/icons/remove-bg.png",
     "shortDescription": "一键自动去掉图片背景，5 秒出透明底 PNG。",
     "description": "Remove.bg 用 AI 自动识别主体并抠掉背景，支持人像、商品、动物和物体照片；上传后几秒即可下载透明 PNG，也能换纯色背景。少量免费额度，批量和高分辨率需付费。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://www.remove.bg",
     "category": "design-tools",
     "tags": [
@@ -1591,13 +1719,13 @@
     ],
     "developerName": "remove.bg",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://www.remove.bg（HTTP 200），核对标题「Remove Background from Image for Free」与一键去背景说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "tinypng",
@@ -1606,6 +1734,8 @@
     "icon": "/icons/tinypng.png",
     "shortDescription": "有损压缩 PNG、JPEG、WebP 等图片，明显减小体积。",
     "description": "TinyPNG 用智能有损压缩减少图片文件体积，支持 PNG、JPEG、WebP、AVIF 和 JPEG XL；网页上可直接拖拽批量处理，也提供 API 和 Photoshop / Sketch 插件。压缩后画质肉眼几乎无差，适合优化网站加载速度。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://tinypng.com",
     "category": "productivity",
     "tags": [
@@ -1616,13 +1746,13 @@
     ],
     "developerName": "TinyPNG",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://tinypng.com（HTTP 200），核对标题「TinyPNG – Image Compressor」与支持的格式说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "smallpdf",
@@ -1631,6 +1761,8 @@
     "icon": "/icons/smallpdf.png",
     "shortDescription": "在浏览器里完成 PDF 转换、编辑、压缩、签名等常见操作。",
     "description": "Smallpdf 把 PDF 常见操作集中到一个网页：PDF 与 Word / Excel / PPT / JPG 互转、合并拆分、压缩、旋转、加水印和电子签名。免费版有次数限制，适合偶尔处理文档的人。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://smallpdf.com",
     "category": "productivity",
     "tags": [
@@ -1641,13 +1773,13 @@
     ],
     "developerName": "Smallpdf",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://smallpdf.com（HTTP 200），核对标题「Smallpdf - A Free Solution to all your PDF Problems」与功能列表后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "ilovepdf",
@@ -1656,6 +1788,8 @@
     "icon": "/icons/ilovepdf.png",
     "shortDescription": "免费合并、拆分、压缩 PDF，也能 Office 与 PDF 互转。",
     "description": "iLovePDF 是 PDF 工具集合，主打合并、拆分、压缩、旋转、页码、Office 转 PDF 和 PDF 转 JPG 等高频操作；界面直接拖拽上传，免费可用，高级功能需订阅。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://www.ilovepdf.com",
     "category": "productivity",
     "tags": [
@@ -1666,13 +1800,13 @@
     ],
     "developerName": "iLovePDF",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://www.ilovepdf.com（HTTP 200），核对标题「iLovePDF | Online PDF tools for PDF lovers」与合并／拆分说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "deepl",
@@ -1681,6 +1815,8 @@
     "icon": "/icons/deepl.png",
     "shortDescription": "公认翻译质量较高的在线翻译工具，支持文本与文档。",
     "description": "DeepL 用神经网络翻译，支持多语种互译，长句和上下文的处理通常比通用机器翻译自然；网页版可贴文本，也能直接上传 Word / PDF / PowerPoint 文档保留排版，另有 API 和桌面端。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://www.deepl.com",
     "category": "productivity",
     "tags": [
@@ -1691,13 +1827,13 @@
     ],
     "developerName": "DeepL",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://www.deepl.com（HTTP 200），核对标题「DeepL AI Platform: Translation, Voice & API」与翻译／API 定位后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "grammarly",
@@ -1706,6 +1842,8 @@
     "icon": "/icons/grammarly.png",
     "shortDescription": "边写边检查语法、拼写和语气，也能直接生成与改写文字。",
     "description": "Grammarly 是 AI 写作助手，能在浏览器、编辑器里实时提示语法、拼写、清晰度和语气问题；付费版提供风格指南、改写和生成式写作功能。写英文邮件或报告时很常用。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://www.grammarly.com",
     "category": "productivity",
     "tags": [
@@ -1716,13 +1854,13 @@
     ],
     "developerName": "Grammarly",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://www.grammarly.com（HTTP 200），核对标题「Grammarly: Free AI Writing Assistance」与实时写作建议说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "hemingway-editor",
@@ -1731,6 +1869,8 @@
     "icon": "/icons/hemingway-editor.png",
     "shortDescription": "把冗长复杂的句子标出来，帮你把文章写得更简洁。",
     "description": "Hemingway Editor 用颜色标记长句、难句、副词、被动语态和复杂词汇：黄色建议缩短，红色代表读起来太累，蓝色是可替换的弱化词。把草稿粘进去就能立刻看到哪里该改，适合做英文写作的精炼。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://hemingwayapp.com",
     "category": "productivity",
     "tags": [
@@ -1741,13 +1881,13 @@
     ],
     "developerName": "Hemingway Editor",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://hemingwayapp.com（HTTP 200），页面写明「makes your writing concise and correct」并解释各颜色标记规则后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "chatgpt",
@@ -1756,6 +1896,8 @@
     "icon": "/icons/chatgpt.png",
     "shortDescription": "通用 AI 对话助手：回答问题、写作、改代码、整理思路。",
     "description": "ChatGPT 是 OpenAI 的通用对话式 AI，覆盖问答、写作、翻译、代码、头脑风暴和文件分析等场景。浏览器和手机都能用，也有面向开发者的 API。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://chatgpt.com",
     "category": "ai-tools",
     "tags": [
@@ -1766,13 +1908,13 @@
     ],
     "developerName": "OpenAI",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "本轮网络未能直接抓取 https://chatgpt.com；依据官方公开定位与OpenAI 官方对 ChatGPT 的产品说明收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "perplexity",
@@ -1781,6 +1923,8 @@
     "icon": "/icons/perplexity.png",
     "shortDescription": "带来源引用的 AI 搜索引擎，适合查资料并追到原始出处。",
     "description": "Perplexity 把搜索引擎和大模型对话结合起来：提问后直接给汇总答案，每段都附来源链接，可以继续追问。查事实、做调研或找资料时，比逐条点开搜索结果省时间。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://www.perplexity.ai",
     "category": "ai-tools",
     "tags": [
@@ -1791,13 +1935,13 @@
     ],
     "developerName": "Perplexity AI",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "本轮网络未能直接抓取 https://perplexity.ai；依据官方公开定位与其官方定位为 AI 搜索引擎收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "notion",
@@ -1806,6 +1950,8 @@
     "icon": "/icons/notion.png",
     "shortDescription": "笔记、知识库、数据库和团队协作放在同一个工作区。",
     "description": "Notion 用「块」拼出页面，可自由组合笔记、待办、表格、看板和数据库；个人用来管理知识与生活，团队用来做文档和项目协作。模板生态很大，几乎什么都能搭。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://www.notion.com",
     "category": "productivity",
     "tags": [
@@ -1816,13 +1962,13 @@
     ],
     "developerName": "Notion Labs",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://www.notion.com（HTTP 200），核对标题「A shared brain for your team and agents」与知识协作定位后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "trello",
@@ -1831,6 +1977,8 @@
     "icon": "/icons/trello.png",
     "shortDescription": "用看板管理待办和项目，卡片拖来拖去就很直观。",
     "description": "Trello 是 Atlassian 的看板工具：列表代表阶段，卡片代表任务，拖拽即可更新状态；支持标签、截止日、附件、自动化规则和日历／时间线视图。轻量项目管理上手很快。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://trello.com",
     "category": "productivity",
     "tags": [
@@ -1841,13 +1989,13 @@
     ],
     "developerName": "Atlassian",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://trello.com（HTTP 200），核对标题与「Capture, organize, and tackle your to-dos」说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "canva",
@@ -1856,6 +2004,8 @@
     "icon": "/icons/canva.png",
     "shortDescription": "模板化的在线设计工具，不会 PS 也能做海报和封面。",
     "description": "Canva 提供海量模板和拖拽式编辑，能做社媒图、海报、幻灯片、封面、视频和文档；内置字体、图标、照片与品牌套件。免费额度足够日常使用，高级素材需 Pro。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://www.canva.com",
     "category": "design-tools",
     "tags": [
@@ -1866,13 +2016,13 @@
     ],
     "developerName": "Canva",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "https://www.canva.com 启用反爬／安全校验，本机请求未拿到完整页面；依据官网标题、公开定位与其官网标题「Canva」及公开的产品定位收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "unsplash",
@@ -1881,6 +2031,8 @@
     "icon": "/icons/unsplash.png",
     "shortDescription": "高质量摄影图片库，多数图片可免费用于个人或商业项目。",
     "description": "Unsplash 收录全球摄影师分享的高分辨率照片，支持按主题、颜色和尺寸搜索，可直接下载使用；做封面、背景或演示配图时很常用。使用建议看每张图的授权说明。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://unsplash.com",
     "category": "design-assets",
     "tags": [
@@ -1891,13 +2043,13 @@
     ],
     "developerName": "Unsplash",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "https://unsplash.com 启用反爬／安全校验，本机请求未拿到完整页面；依据官网标题、公开定位与其官网标题「Unsplash」与公开的图片库定位收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "pexels",
@@ -1906,6 +2058,8 @@
     "icon": "/icons/pexels.png",
     "shortDescription": "免费图片与视频素材库，可直接下载使用。",
     "description": "Pexels 提供可免费使用的照片和视频素材，支持中文搜索、按颜色与尺寸筛选；视频多为短视频片段，适合做社媒封面、背景和演示动效。具体授权以站内说明为准。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://www.pexels.com",
     "category": "design-assets",
     "tags": [
@@ -1916,13 +2070,13 @@
     ],
     "developerName": "Pexels",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "https://www.pexels.com 启用反爬／安全校验，本机请求未拿到完整页面；依据官网标题、公开定位与其官网标题「Pexels」与公开的图片／视频素材定位收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "flaticon",
@@ -1931,6 +2085,8 @@
     "icon": "/icons/flaticon.png",
     "shortDescription": "海量图标与贴纸素材，支持 SVG / PNG 下载和在线改色。",
     "description": "Flaticon 是按主题、风格和格式组织的图标库，每个图标包通常提供 SVG、PNG、EPS 等格式，也能在线换色和导出。免费使用需按作者要求署名，或购买授权去掉署名。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://www.flaticon.com",
     "category": "design-assets",
     "tags": [
@@ -1941,13 +2097,13 @@
     ],
     "developerName": "Flaticon",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "https://www.flaticon.com 启用反爬／安全校验，本机请求未拿到完整页面；依据官网标题、公开定位与其官网标题「Flaticon」与公开的图标素材定位收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "coolors",
@@ -1956,6 +2112,8 @@
     "icon": "/icons/coolors.png",
     "shortDescription": "快速生成配色方案，锁定喜欢的颜色继续微调。",
     "description": "Coolors 是配色生成器：按空格键就换一套五色方案，可锁定单个颜色、调整明度饱和度、检查对比度，并把方案导出为 PNG、PDF、SVG 或链接。也能从图片里提取配色。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://coolors.co",
     "category": "design-tools",
     "tags": [
@@ -1966,13 +2124,13 @@
     ],
     "developerName": "Coolors",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "https://coolors.co 启用反爬／安全校验，本机请求未拿到完整页面；依据官网标题、公开定位与其官网标题「Coolors」与公开的配色生成定位收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "google-fonts",
@@ -1981,6 +2139,8 @@
     "icon": "/icons/google-fonts.png",
     "shortDescription": "开源字体库，可在线预览、下载或直接嵌入网页。",
     "description": "Google Fonts 收录大量开源字体，可按语言、风格、粗细和变量字体筛选；选中后复制一段 CSS 就能在网页里用，也能下载字体文件做设计。中文、日文等字体覆盖也不错。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://fonts.google.com",
     "category": "design-tools",
     "tags": [
@@ -1991,13 +2151,13 @@
     ],
     "developerName": "Google",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "本轮网络未能直接抓取 https://fonts.google.com；依据官方公开定位与Google Fonts 官方对开源字体库的说明收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "namecheap",
@@ -2006,6 +2166,8 @@
     "icon": "/icons/namecheap.png",
     "shortDescription": "域名注册与主机服务，价格通常比较实惠。",
     "description": "Namecheap 主要提供域名注册、DNS 管理、虚拟主机、SSL 证书和邮箱服务，经常有低价首年域名活动；买域名和做基础建站都够用。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://www.namecheap.com",
     "category": "services",
     "tags": [
@@ -2016,13 +2178,13 @@
     ],
     "developerName": "Namecheap",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "https://www.namecheap.com 启用反爬／安全校验，本机请求未拿到完整页面；依据官网标题、公开定位与其官网标题「Namecheap」与公开的域名／主机服务定位收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "github",
@@ -2031,6 +2193,8 @@
     "icon": "/icons/github.png",
     "shortDescription": "全球最大的代码托管平台，也是开源项目与开发者社区的家。",
     "description": "GitHub 用 Git 管代码，提供仓库、Issue、Pull Request、Actions 自动化和 Pages 静态托管；除了写代码，很多人也用它做文档、笔记和开源协作。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://github.com",
     "category": "dev-tools",
     "tags": [
@@ -2041,13 +2205,13 @@
     ],
     "developerName": "GitHub",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://github.com（HTTP 200），核对标题「GitHub · Change is constant」与开发者平台定位后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "replit",
@@ -2056,6 +2220,8 @@
     "icon": "/icons/replit.png",
     "shortDescription": "在浏览器里直接写代码、运行和部署，不用配本地环境。",
     "description": "Replit 是在线 IDE，支持 Python、JavaScript、C++ 等常见语言，创建项目后点运行就能看到结果；还带 AI 助手和简单托管，适合练习、原型验证或临时跑一段脚本。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://replit.com",
     "category": "dev-tools",
     "tags": [
@@ -2066,13 +2232,13 @@
     ],
     "developerName": "Replit",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "https://replit.com 启用反爬／安全校验，本机请求未拿到完整页面；依据官网标题、公开定位与其官网标题「Replit」与公开的在线编程定位收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "regex101",
@@ -2081,6 +2247,8 @@
     "icon": "/icons/regex101.png",
     "shortDescription": "在线测试和调试正则表达式，实时解释每一段匹配。",
     "description": "regex101 支持 PCRE2、JavaScript、Python、Java、Go 等多种正则方言；输入表达式和测试文本后即时高亮匹配结果，右侧逐段解释语法，还能生成代码和分享链接。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://regex101.com",
     "category": "dev-tools",
     "tags": [
@@ -2091,13 +2259,13 @@
     ],
     "developerName": "regex101",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://regex101.com（HTTP 200），核对标题「Online Regex Tester, Builder, Converter & Debugger」与支持语言说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "explainshell",
@@ -2106,6 +2274,8 @@
     "icon": "/icons/explainshell.png",
     "shortDescription": "把命令行参数逐段拆开，对照 help 文档解释含义。",
     "description": "explainshell 把一条 shell 命令按参数拆开，自动抓取对应的 man page 并逐段解释。看到别人给的复杂命令不知道每个 flag 干什么时，贴进去就清楚了。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://explainshell.com",
     "category": "dev-tools",
     "tags": [
@@ -2116,13 +2286,13 @@
     ],
     "developerName": "explainshell",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://explainshell.com（HTTP 200），核对标题「match command-line arguments to their help text」与功能说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "fast",
@@ -2131,6 +2301,8 @@
     "icon": "/icons/fast.png",
     "shortDescription": "Netflix 出品的极简网速测试，几秒看下载速度。",
     "description": "FAST.com 是 Netflix 提供的测速页，打开点一下就测下载速度，界面几乎没有多余内容；想快速确认带宽是否被限速时很方便。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://fast.com",
     "category": "web-utilities",
     "tags": [
@@ -2141,13 +2313,13 @@
     ],
     "developerName": "FAST.com",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://fast.com（HTTP 200），核对标题「Internet Speed Test | Fast.com」与测速说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "haveibeenpwned",
@@ -2156,6 +2328,8 @@
     "icon": "/icons/haveibeenpwned.png",
     "shortDescription": "输入邮箱，查它是否出现在已知数据泄露里。",
     "description": "Have I Been Pwned（HIBP）由安全研究员 Troy Hunt 维护，收录数十亿条泄露记录；输入邮箱或电话就能查是否涉及已知数据泄露，还可以订阅新泄露提醒。发现被泄露后第一时间改密码很有用。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://haveibeenpwned.com",
     "category": "web-utilities",
     "tags": [
@@ -2166,13 +2340,13 @@
     ],
     "developerName": "Troy Hunt",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://haveibeenpwned.com（HTTP 200），核对标题与「data breach search and notification service」说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "virustotal",
@@ -2181,6 +2355,8 @@
     "icon": "/icons/virustotal.png",
     "shortDescription": "上传文件或网址，用多家杀毒引擎一起扫一遍。",
     "description": "VirusTotal 会把文件、URL 或域名交给数十家安全引擎检测，汇总各家结果和社区评论；下载了可疑安装包、收到可疑链接时先扫一下，能多一层判断。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://www.virustotal.com",
     "category": "web-utilities",
     "tags": [
@@ -2191,13 +2367,13 @@
     ],
     "developerName": "VirusTotal",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://www.virustotal.com（HTTP 200），核对官网标题「VirusTotal」与多引擎检测定位后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "downdetector",
@@ -2206,6 +2382,8 @@
     "icon": "/icons/downdetector.png",
     "shortDescription": "看网站或服务现在是不是挂了，以及别人报障的情况。",
     "description": "Downdetector 汇总用户提交的故障报告，显示某网站或服务最近是否大量报错、问题集中在哪个功能；当你怀疑是自己网络还是对方服务器出问题时，先看这里最快。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://downdetector.com",
     "category": "web-utilities",
     "tags": [
@@ -2216,13 +2394,13 @@
     ],
     "developerName": "Downdetector",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "https://www.downdetector.com 启用反爬／安全校验，本机请求未拿到完整页面；依据官网标题、公开定位与其官网标题「Downdetector」与公开的服务状态查询定位收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "10minutemail",
@@ -2231,6 +2409,8 @@
     "icon": "/icons/10minutemail.png",
     "shortDescription": "一次性临时邮箱，10 分钟自动失效，用来注册试用。",
     "description": "10MinuteMail 提供一个只能用 10 分钟的临时邮箱地址，收到验证邮件后可直接阅读，过期后邮箱消失；适合注册一次性服务或避开营销邮件，不适合重要账号。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://10minutemail.com",
     "category": "web-utilities",
     "tags": [
@@ -2241,13 +2421,13 @@
     ],
     "developerName": "10MinuteMail",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "https://10minutemail.com 启用反爬／安全校验，本机请求未拿到完整页面；依据官网标题、公开定位与其官网标题与公开的临时邮箱定位收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "justpaste",
@@ -2256,6 +2436,8 @@
     "icon": "/icons/justpaste.png",
     "shortDescription": "不登录也能贴文本和图片，立刻生成分享链接。",
     "description": "JustPaste.it 是轻量文本分享页：把文字或图片粘进去就得到一个短链接，可设置过期时间和密码，也能上传文件导入；临时给别人发一段日志或配置很方便。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://justpaste.it",
     "category": "web-utilities",
     "tags": [
@@ -2266,13 +2448,13 @@
     ],
     "developerName": "JustPaste.it",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://justpaste.it（HTTP 200），页面标题「JustPaste.it - paste text and share with your friends」及贴文本入口后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "carbon",
@@ -2281,6 +2463,8 @@
     "icon": "/icons/carbon.png",
     "shortDescription": "把代码片段生成带语法高亮的漂亮图片，方便分享。",
     "description": "Carbon 把代码变成一张适合发社媒的图片：可选主题、字体、背景、窗口样式和导出尺寸，还能把编辑器里选中的代码一键粘贴进来。做教程封面或技术推文时很常用。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://carbon.now.sh",
     "category": "creator-tools",
     "tags": [
@@ -2291,13 +2475,13 @@
     ],
     "developerName": "Carbon",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://carbon.now.sh（HTTP 200），核对标题「Carbon | Create and share beautiful images of your source code」与功能选项后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "squoosh",
@@ -2306,6 +2490,8 @@
     "icon": "/icons/squoosh.png",
     "shortDescription": "在浏览器里压缩图片并实时对比不同编码格式。",
     "description": "Squoosh 是 Google 出的图片优化工具，本地就能把图片转成 WebP、AVIF、JPEG XL 等格式，并实时对比压缩前后的画质和体积；不上传图片，适合处理隐私图片。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://squoosh.app",
     "category": "productivity",
     "tags": [
@@ -2316,13 +2502,13 @@
     ],
     "developerName": "Google",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://squoosh.app（HTTP 200），核对标题「Squoosh」与「compress and compare images with different codecs」说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "similarsites",
@@ -2331,6 +2517,8 @@
     "icon": "/icons/similarsites.png",
     "shortDescription": "输入一个网站，找功能和定位相近的替代站点。",
     "description": "SimilarSites 提供同类网站发现：输入网址后列出定位相近的替代站点，也有浏览器扩展。想找某个工具的平替或竞品时可以先来这里扫一圈，结果再自行判断。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://www.similarsites.com",
     "category": "web-utilities",
     "tags": [
@@ -2341,13 +2529,13 @@
     ],
     "developerName": "SimilarSites",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://similarsites.com（HTTP 200），核对标题「Easily Explore alternative websites」与同类站点发现定位后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "shortcuts-design",
@@ -2356,6 +2544,8 @@
     "icon": "/icons/shortcuts-design.png",
     "shortDescription": "把常用设计软件的快捷键集中到一页速查。",
     "description": "Shortcuts.design 汇总 Figma、Sketch、Adobe 系列、Windows、macOS 等工具的快捷键，可按软件筛选和搜索；忘记 Cmd+Shift+? 的时候打开查一下就行。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://shortcuts.design",
     "category": "design-tools",
     "tags": [
@@ -2366,13 +2556,13 @@
     ],
     "developerName": "Shortcuts.design",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://shortcuts.design（HTTP 200），核对标题「Every shortcut for designers in one place」与设计软件列表后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "fontshare",
@@ -2381,6 +2571,8 @@
     "icon": "/icons/fontshare.png",
     "shortDescription": "印度字体铸造厂 ITF 出品的专业字体库，100 款字体，个人与商用全部免费。",
     "description": "Fontshare 是印度字体铸造厂 Indian Type Foundry（ITF）运营的免费字体服务，官网当前收录 100 款专业字体（含 Satoshi 等热门字族），可按热门、新上架、字母序与字体搭配筛选。所有字体 100% 免费用于个人和商业项目，覆盖印刷、网页、移动、广播等媒介，无地域与规模限制；字体由 SIL Open Font License 或官方 EULA 授权，官网提供 CSS 嵌入、离线包下载与桌面安装三种用法。适合需要正版授权、又不想付授权费的独立开发者和设计师。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://www.fontshare.com/",
     "category": "design-tools",
     "tags": [
@@ -2391,13 +2583,13 @@
     ],
     "developerName": "Indian Type Foundry",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-03",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://www.fontshare.com/（HTTP 200），核对页面标题「Fontshare: Quality Fonts. Free.」、100 款字体列表，以及 FAQ 中「100% free for both personal and commercial use」的授权说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-03",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "scrolltide-components",
@@ -2406,6 +2598,8 @@
     "icon": "/icons/scrolltide-components.png",
     "shortDescription": "可直接粘贴给 AI 的 UI 组件提示词：动效按钮、3D 地球、交互按键等。",
     "description": "Scrolltide Components 是 Scrolltide 的组件提示词专区，收录可直接复制粘贴的 prompt，用来生成单个 UI 部件——动效按钮、3D 地球、交互式按键等，让编码 Agent 按提示把组件接进项目，不用从零手写。官网标注该模块包含在 Scrolltide Yearly / Lifetime 付费方案中，不是免费公开资源；适合已经订阅、想快速补齐界面细节的团队。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://www.scrolltide.co/components",
     "category": "ui-kits",
     "tags": [
@@ -2416,13 +2610,13 @@
     ],
     "developerName": "Scrolltide",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-03",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://www.scrolltide.co/components（HTTP 200），核对页面标题「Animated React component prompts · Scrolltide」与描述中「included with Scrolltide Yearly and Lifetime」的付费说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-03",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "scrolltide-shaders",
@@ -2431,6 +2625,8 @@
     "icon": "/icons/scrolltide-shaders.png",
     "shortDescription": "循环播放的 WebGL 着色器背景：渐变、极光、液态金属、半调、火焰，可取视频或代码。",
     "description": "Scrolltide Shaders 是 Scrolltide 的着色器背景专区，收录可无缝循环的 WebGL 背景效果——渐变、极光、液态金属、半调网点与火焰等，每种都提供 MP4 视频、静帧图片或 React 组件代码三种形式，方便按项目需要取舍。官网标注该模块包含在 Scrolltide Yearly / Lifetime 付费方案中，不是免费公开资源（与本站已收录的 scrollshaders.com 是两个不同站点）。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://www.scrolltide.co/shaders",
     "category": "motion-effects",
     "tags": [
@@ -2441,13 +2637,13 @@
     ],
     "developerName": "Scrolltide",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-03",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://www.scrolltide.co/shaders（HTTP 200），核对页面标题「Animated shader backgrounds · Scrolltide」、着色器风格列表与「included with Scrolltide Yearly」的付费说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-03",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "drawdy",
@@ -2456,6 +2652,8 @@
     "icon": "/icons/drawdy.png",
     "shortDescription": "免费在线白板：人类和 Claude、ChatGPT 等 MCP 应用在同一块板上协作画图，无需注册。",
     "description": "Drawdy 是泰国曼谷小团队用从零自研引擎打造的浏览器白板，主打性能与可扩展性，大画布也不卡顿。打开链接即可建板，无需账号；核心亮点是「人和 AI 同板协作」——把自己的 Claude、ChatGPT 或任意 MCP 应用接进来，让 AI 直接在画布上作图和修改。定位类似 Excalidraw / tldraw 的免费替代，免费部分为完整白板功能（无内置 AI，接自己的模型）。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://drawdy.io",
     "category": "productivity",
     "tags": [
@@ -2467,13 +2665,13 @@
     ],
     "developerName": "Drawdy Team",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-05",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://drawdy.io（HTTP 200），核对页面标题「Drawdy: Free Online Whiteboard for Your Team and Your AI」与 og:description（免费在线白板、无内置 AI、接自己的 MCP 应用），开发者信息核对自其 Show HN 帖（2026-12-02，曼谷五人小团队 Micky、Khong 等）。免费依据：打开即用、无需账号，官方定位为免费在线白板。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-05",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "visualci",
@@ -2482,6 +2680,8 @@
     "icon": "/icons/visualci.png",
     "shortDescription": "面向 PDF、截图与快照的视觉回归测试服务，开源可自托管，免费层每月 25,000 credits。",
     "description": "VisualCI 是 DocSpring 创始人开发的视觉回归与快照测试服务，支持 PDF（逐页渲染图文并显示差异）、浏览器与移动端截图、以及 JSON/文本/React 组件快照，并通过 MCP Server 和 CLI 为 AI 编程代理服务。开源（Apache-2.0）可自托管；托管版免费层每月 25,000 credits，开源项目每月免费 1M credits，超出后 Team 方案 $29/月。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://visualci.com",
     "category": "dev-tools",
     "tags": [
@@ -2494,13 +2694,13 @@
     ],
     "developerName": "DocSpring",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-05",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://visualci.com（HTTP 200），核对页面标题「VisualCI」、首页定价文案「Free: 25,000 credits a month. Team: $29 a month…」与「Free for open source」说明，页脚署名「© 2026 DocSpring, Inc.」。开发者背景核对自其 Show HN 帖（2026-12-02，DocSpring 创始人，Apache-2.0 开源）。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-05",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "coderot",
@@ -2509,6 +2709,8 @@
     "icon": "/icons/coderot.png",
     "shortDescription": "可视化 AI 对代码库的影响：追踪复杂度与重复度随每次 push 的变化，Beta 期免费。",
     "description": "Coderot 可视化「AI 正在把你的代码库写成什么样」：对任意公开 GitHub 仓库（最大 1GB）分析复杂度与重复度随时间的变化，定位引入变化的 PR，支持 C#、TypeScript/JavaScript、Python、Go、Rust。从落地页即可免登录测试公开仓库；私有仓库通过 GitHub Action 跑分析，源代码不出本地 CI，只上报数字、文件路径与函数名。Beta 期间完全免费，有付费方向但尚未收费。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://coderot.ai",
     "category": "dev-tools",
     "tags": [
@@ -2520,13 +2722,13 @@
     ],
     "developerName": "SolHub",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-05",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://coderot.ai（HTTP 200），核对页面标题「coderot: is AI rotting your codebase?」与 og:description（复杂度/重复度追踪、源码不出 CI），站点明确标注「Free during the beta. Sign in with GitHub…」。开发者信息核对自其 Show HN 帖（2026-12-01，独立开发者，作者名未公开故 developerName 留空）。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-05",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "refine-tools",
@@ -2535,6 +2737,8 @@
     "icon": "/icons/refine-tools.png",
     "shortDescription": "10 个免注册的免费求职 AI 工具：简历优化、求职信、薪资谈判脚本、语音面试教练等。",
     "description": "Refine.tools 是一套完全在浏览器里运行的免费求职工具集：简历优化、求职信生成、职位描述分析、薪资谈判脚本、语音面试教练等 10 个工具，无需注册、不存数据，AI 请求只为生成当次输出。开发者原本为自己的找工作流程做的个人工具，后逐步开放，隐私优先（简历不入库）。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://refine.tools",
     "category": "productivity",
     "tags": [
@@ -2546,13 +2750,13 @@
     ],
     "developerName": "SolHub",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-05",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://refine.tools（HTTP 200），核对页面标题「Free Career & Resume Tools - No Signup | Refine.tools」与 og:description（免费、隐私优先），页脚「Free career, language, and technical utilities. Dashboard data stays in your browser」。免费依据：全部工具免注册免费使用，不存数据。开发者署名页面未给出，developerName 留空（信息来自其 Show HN 帖，作者以个人身份发布）。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-05",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "reckon",
@@ -2561,6 +2765,8 @@
     "icon": "/icons/reckon.png",
     "shortDescription": "自然语言计算器：像说话一样算「20% of $75」「70B 参数 bf16 多少 GB」，免费开源、无需账号。",
     "description": "Reckon 让你按直觉写算式：单位换算、货币汇率、日期时区、统计图表、AI/GPU 参数与显存换算，答案实时显示在每行旁边。Rust 实现的计算引擎零第三方依赖，macOS/Windows/Linux/iOS/Android 全平台原生应用加终端 CLI，MIT 开源、免费、无账号。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://github.com/appliedsyntax/reckon",
     "category": "productivity",
     "tags": [
@@ -2572,13 +2778,13 @@
     ],
     "developerName": "appliedsyntax",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-05",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 GitHub 仓库 https://github.com/appliedsyntax/reckon（HTTP 200），核对 README（功能列表、MIT License、brew 安装方式），并核对其 Product Hunt 上架信息（2026-12-01，「Free, open source, no account」，67 赞）。免费依据：MIT 开源、免费、无账号。开发者真名未公开，developerName 写仓库组织名 appliedsyntax。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-05",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "reckoner",
@@ -2587,6 +2793,8 @@
     "icon": "/icons/reckoner.png",
     "shortDescription": "算式和笔记混排的记事本：能算的行自动出答案，纯本地运行、离线可用、AGPL 开源。",
     "description": "Reckoner 是一个「数学自己出答案」的纯文本记事本：文字随便写，能解析成算式的行在右侧答案栏实时出结果——餐费+小费、单位换算、时间加减、费率计算、sum/avg 汇总，点答案即复制。无后端、无账号、无任何网络请求，数据只存本地（localStorage 自动保存），支持 PWA 离线和把整张表压缩进 URL 分享，AGPL-3.0 完全免费开源。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://mathnotepad.net",
     "category": "productivity",
     "tags": [
@@ -2598,13 +2806,13 @@
     ],
     "developerName": "bell-kevin",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-05",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://mathnotepad.net（HTTP 200，Netlify），核对页面标题「reckoner — a notepad where math answers itself」与 og:description（Free-software calculator notepad… Offline, local-only, AGPL-3.0），并核对其 GitHub 仓库 bell-kevin/reckoner（AGPL-3.0）。免费依据：免费软件、无后端无账号、纯本地运行。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-05",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "lifex",
@@ -2613,6 +2821,8 @@
     "icon": "/icons/lifex.png",
     "shortDescription": "把人生当成游戏来经营：任务、目标、技能、收支与健康，都在一个本地单机应用里推进。",
     "description": "LifeX 是把人生当成一场游戏来经营的本地单机人生操作系统。日常作息与任务、长期目标拆解、学习/创造/健康三类技能、现实收支与游戏金币、成就和限时活动放在同一套节奏里：完成小事得经验升级，目标能拆成可推进的阶段任务，还提供今日任务建议、目标停滞提醒与周复盘/月度成长报告（AI 建议需自行配置 API Key）。数据只保存在本机，不需要注册账号，打开就能用，免费。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://lifex.ink",
     "category": "productivity",
     "tags": [
@@ -2624,13 +2834,13 @@
     ],
     "developerName": "Sol Young",
     "developerLogin": "solyoung",
-    "submittedBy": "solyoung",
     "publishedAt": "2026-12-05",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "2026-12-05 20:33 人工访问 https://lifex.ink（http 301 → https，HTTP 200，静态 SPA），核对 <title>LifeX</title> 与 meta description「把人生当成一场游戏来经营的本地单机人生操作系统」；从主 bundle 核对功能文案（任务/目标/技能/收支/健康/成就/周复盘），确认「数据仅保存在本机」、无登录与付费墙，AI 功能为自带 API Key；图标取自站点 mark.svg 栅格化 256×256。本条由 Sol Young 本人收录。",
     "verifiedAt": "2026-12-05",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solyoung"
   },
   {
     "id": "text-match-cuts",
@@ -2639,6 +2849,8 @@
     "icon": "/icons/text-match-cuts.png",
     "shortDescription": "把一个关键词做成报纸剪报的文字匹配剪辑：网页里打字、实时预览，直接下载 HD/2K/4K 视频，免费无水印。",
     "description": "Text Match Cuts 是浏览器内的「文字匹配剪辑」生成器，专门做那种一个高亮词死死定在画面中央、四周报纸页面不停闪过的视频效果。输入一个词，选报纸/纸张样式、字体、颜色和速度，预览确认后直接录成 HD、2K 或 4K 视频下载：无账号、无水印、不限次数，全部渲染在本机完成，文字和视频从不上传。适合片头、转场和标题卡快速出片。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://textmatchcuts.com",
     "category": "creator-tools",
     "tags": [
@@ -2650,13 +2862,13 @@
     ],
     "developerName": "SolHub",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-06",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "2026-12-06 00:02 人工访问 https://textmatchcuts.com（HTTP 200），核对 <title>Text Match Cuts: Free Online Text Match Cut Video Maker</title> 与 meta description（Free, no account, no watermark / HD、2K、4K 下载）；About 页自述「an independent project made by a solo web developer」，并说明站点由广告支持、无账号无水印不限次数、渲染全在浏览器内完成；Contact 页仅留 contact@textmatchcuts.com，未见作者署名，故 developerName 留空。图标取自站点内联 SVG favicon 栅格化 256×256。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-06",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "superintendent",
@@ -2665,6 +2877,8 @@
     "icon": "/icons/superintendent.png",
     "shortDescription": "本地优先的 SQL 工作台：40GB 级 CSV 自动清洗后直接查，和 Postgres、ClickHouse 等数据库混着 join，MIT 免费开源。",
     "description": "Superintendent 是一款完全本地运行的桌面 SQL 工作台（macOS / Windows，Linux 规划中）。直接导入最大 40GB 的 CSV，列名与类型自动清理，再和 Postgres、MySQL、SQLite、ClickHouse、Snowflake 里的表用纯 SQL 一起 join；百万行网格流畅滚动、可就地编辑单元格，工作区可保存、迁移后一键复跑检查。应用无账号、数据不出本机；还可在应用内接入你已装好的 Claude Code / Codex CLI 或任意 MCP agent，让 agent 在同一个工作区里干活、动作全程可见可纠正。MIT 免费开源。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://superintendent.app",
     "category": "dev-tools",
     "tags": [
@@ -2676,13 +2890,13 @@
     ],
     "developerName": "Tanin",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-06",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "2026-12-06 03:05 实际访问 https://superintendent.app（HTTP 200），核对 <title>Superintendent: Your SQL workspace for CSVs and databases</title> 与 og:description（含「Free and open source」）；页内多处标注 Free，源码 GitHub 开源（MIT），作者署名 Tanin（tanin47，Stripe 前工程师，2021 年曾发布旧版）；免费依据：官网明示 free & open source、本地运行无账号。 本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-06",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "wafflenote",
@@ -2691,6 +2905,8 @@
     "icon": "/icons/wafflenote.png",
     "shortDescription": "免费 AI 会议笔记：在电脑本地监听任意通话，自动写出笔记、决定和待办，没有机器人加入会议。",
     "description": "Wafflenote 是 Windows / Mac 上的免费 AI 笔记应用：它在你电脑上监听任意会议或通话，自动生成笔记、决议和待办清单——没有机器人加入会议，通话对方完全无感知。官网明确标注 Free for Windows and Mac（结构化数据中 price=0），适合远程办公和频繁开会的人做会后纪要与行动项跟踪。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://www.wafflenote.com",
     "category": "productivity",
     "tags": [
@@ -2701,13 +2917,13 @@
     ],
     "developerName": "Vlad",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-06",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "2026-12-06 03:05 实际访问 https://www.wafflenote.com（HTTP 308 → 200），核对 <title>Wafflenote: the AI notetaker for every meeting</title> 与 og:description；页内多处「free AI notetaker」，JSON-LD 中 Offer price=0 / priceCurrency=USD，免费依据明确；页脚署名「Made by Vlad」。Product Hunt 2026-12 月上新。 本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-06",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "snuggly",
@@ -2716,6 +2932,8 @@
     "icon": "/icons/snuggly.png",
     "shortDescription": "免费 macOS 剪贴板管理器：复制历史加密存本机，常用片段 ⇧⌘V 一键粘贴。",
     "description": "Snuggly 是一款免费的 macOS 剪贴板管理器：复制历史全部加密保存在本机、不上云，可把常用文本存成片段，用 ⇧⌘V 随时粘贴。轻量、主打隐私，由小团队 UIKraft（uikraft.com，独立 web 开发工作室）出品并免费提供。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://snuggly.uikraft.com",
     "category": "productivity",
     "tags": [
@@ -2726,13 +2944,13 @@
     ],
     "developerName": "UIKraft",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-06",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "2026-12-06 03:05 实际访问 https://snuggly.uikraft.com（HTTP 200），核对 <title>Snuggly: a private clipboard manager for Mac</title> 与 og:description；页内多处「free clipboard manager for macOS」，核心功能免费、无付费墙迹象；出品方 UIKraft 为小型 web 开发工作室（uikraft.com），属小团队作品。Product Hunt 2026-12 月上新。 本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-06",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "offlaneai",
@@ -2741,6 +2959,8 @@
     "icon": "/icons/offlaneai.png",
     "shortDescription": "50 个跑在浏览器里的免费 AI 工具：WebGPU 本地推理，文件不上传，模型下载一次即可离线使用。",
     "description": "OfflaneAI 提供 50 个覆盖图片、视频、音频和 PDF 的免费 AI 工具（背景移除、字幕生成、语音转文字、视频压缩、格式转换、OCR、文字转语音、图片超分等），全部通过 WebGPU 在本机 GPU/CPU 上推理：文件从不上传、无需账号，每个模型只需下载一次，之后完全离线可用（部分工具受手机硬件限制）。作者是常年在远洋货轮上工作、被船上的慢网速逼出来的独立开发者，为解决自己的问题顺手做成了产品。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://offlaneai.com",
     "category": "ai-tools",
     "tags": [
@@ -2752,13 +2972,13 @@
     ],
     "developerName": "SolHub",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-06",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "2026-12-06 03:05 实际访问 https://offlaneai.com（HTTP 200），核对 <title>OfflaneAI — Free AI tools that run in your browser. Nothing is uploaded.</title> 与 og:description；页内多处「free AI tools that run on your device」，免费依据明确（无账号、无上传、无付费墙）；来源为 2026-12-04 Show HN（提交人 MykhailoSailor，自述船员独立开发），站点内未确认真实姓名，developerName 留空。 本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-06",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "arrumo",
@@ -2767,6 +2987,8 @@
     "icon": "/icons/arrumo.png",
     "shortDescription": "免费开源的 AI 视频编辑器：agent 写脚本、配音、剪片，六步流程每步等你审批，支持 MCP / A2A / 插件 SDK。",
     "description": "Arrumo 是免费开源（AGPL-3.0）的桌面 AI 视频编辑器（Windows / macOS / Linux），由葡萄牙小团队 DEVS AI 开发。你给一个 brief，AI agent 分六步（脚本、素材与动画、视频预览、标题与缩略图、成片渲染、分发）逐步产出，每一步都等你批准才继续；可接入你自己的 Claude Code / Codex，以及 ElevenLabs、OpenAI、Gemini 等自有服务，文件全部留在本机，还提供 MCP、A2A、CLI 与插件 SDK，供开发者和 agent 驱动。应用本体免费，自带服务按各自计费。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://arrumo.app",
     "category": "creator-tools",
     "tags": [
@@ -2778,13 +3000,13 @@
     ],
     "developerName": "DEVS AI",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-06",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "2026-12-06 03:05 实际访问 https://arrumo.app（HTTP 200），核对 <title>Arrumo AI Video Editor: free, open-source AI video editing for your desktop</title> 与 og:description；官网明示 AGPL-3.0 免费开源、GitHub 仓库 aidevs-pt/arrumo-video-editor 可访问（public 目录含官方图标），署名 DEVS AI（aidevs.pt，Porto 小团队）；免费依据：应用本体 AGPL 免费下载，AI 能力走用户自备的 agent/服务。 本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-06",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "spherex-space",
@@ -2793,6 +3015,8 @@
     "icon": "/icons/spherex-space.png",
     "shortDescription": "在 NASA SPHEREx 红外巡天的真实图像里找第九行星：任选一块天区叠加成片，看近距天体移动，免费开源。",
     "description": "SPHEREx Space 把 NASA SPHEREx 望远镜的全天红外巡天数据做成了人人可探索的网站：在天空球上任选一块区域，它会从 NASA 档案读取该天区的每次过境曝光，清洗、对齐并叠加成一段小电影——背景恒星静止，任何近距离天体（棕矮星、矮行星、可能的行星）缓缓移动，正是 1930 年发现冥王星的「闪视法」的现代版。可看巴纳德星一年 11.3 角秒的移动，点开任意天体查看「护照」和实时测量的光谱，还能参与人工核查搜寻出的 100+ 个 Planet X 候选（目前尚未发现第九行星，网站如实标注）。免费、开源（Apache-2.0），浏览无需账号，两位独立开发者作品。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://www.spherex.space",
     "category": "fun-tools",
     "tags": [
@@ -2804,20 +3028,23 @@
     ],
     "developerName": "Aleksandr Ostapenko",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-06",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "2026-12-06 03:05 实际访问 https://www.spherex.space（HTTP 200），核对 <title>SPHEREx Space</title> 与 og:description（含「Free, open source, no account needed to look」）；免费依据：官网明示免费开源 Apache-2.0、浏览无需账号；署名来自 Product Hunt 2026-12-03 上新页（hunter/maker Aleksandr Ostapenko，两人团队）。 本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-06",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "orkas-mxb19aoh",
     "slug": "orkas-mxb19aoh",
     "name": "Orkas",
+    "icon": "/icons/orkas.png",
     "shortDescription": "让桌面上的 AI 团队把发布需求、反馈和进度材料整理成可复核的团队交付。",
     "description": "准备一次产品发布时，可以把已有的更新说明、反馈表和发布计划交给 Orkas。Commander 协调研究、文档和表格助手，把重要改动、待核对信息和负责人汇成一份可编辑的发布简报。团队仍可回看原始材料，确认关键内容再对外使用。\n\nOrkas 是开源、本地优先的桌面应用，提供 macOS 和 Windows 安装包。核心应用免费，可选择官方托管模型或连接受支持的模型服务，模型调用可能额外收费。由 Orkas 项目团队提交。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://orkas.ai/?lang=zh&source=dir_solhubwork",
     "category": "ai-tools",
     "tags": [
@@ -2827,14 +3054,13 @@
     ],
     "developerName": "Orkas",
     "developerLogin": "coluntina",
-    "submittedBy": "coluntina",
     "publishedAt": "2026-12-05",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-05",
     "isDemo": false,
-    "icon": "/icons/orkas.png"
+    "submittedBy": "coluntina"
   },
   {
     "id": "archive95",
@@ -2843,6 +3069,8 @@
     "icon": "/icons/archive95.png",
     "shortDescription": "独立早期网页档案馆：收录 1995 年前后 CD-ROM、浏览器缓存里逃逸主流存档的 26.8 万个页面，免费搜索、开源可下载数据集。",
     "description": "Archive95 是一个专注「1995 年前后早期互联网」的独立网页档案馆，由独立开发者 WumboSpasm 维护。它从 CD-ROM、浏览器缓存和各处被主流档案忽略的角落抢救出 26.8 万个网页与媒体，覆盖 37 个数据源（exonet、lynx、HotWired、GeoCities、W3 早期站点等）。可按标题、正文、URL、媒体类型检索，支持随机漫游；全站免费、无需账号，源代码在 GitHub 开源，数据集可通过 Internet Archive 下载。HN 上被赞为「 refreshing landing page」，是早期网络文化的活化石。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://archive95.net",
     "category": "web-archives",
     "tags": [
@@ -2854,13 +3082,13 @@
     ],
     "developerName": "WumboSpasm",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-06",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "2026-12-06 实测访问 https://archive95.net（HTTP 200），核对 <title>Archive95</title> 与 og:description「An independent web archive focused on material that predates or has otherwise evaded more mainstream archives」；页面正文明示 268,205 个页面、37 个数据源、GitHub 开源与 Internet Archive 数据集下载，全程无付费墙/账号；署名来自页面 <meta name=author content=WumboSpasm> 与 Show HN 提交者 WumboSpasm（HN item 50682132，score 161）；站点无 favicon，图标取首页 /images/logo.gif（HTTP 200）居中留白后统一 256×256。 本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-06",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "kanly",
@@ -2869,6 +3097,8 @@
     "icon": "/icons/kanly.png",
     "shortDescription": "把汉字拆成部件来学：2136 个常用汉字全免费，按你的水平跳过已会的字，配字源助记与间隔重复。",
     "description": "Kanly 是独立开发者 Piotr Migdał（p.migdal.pl）做的汉字学习工具，核心思路是「理解部件」而非死记：把汉字拆成 radical、component，配上字源助记，再用间隔重复巩固。覆盖全部 2136 个 jōyō 常用汉字，会先测你的水平并跳过已经掌握的字，避免重复劳动。页面结构化数据明确标注 isAccessibleForFree=true、price=0，所有汉字免费开放，无需账号。Show HN 获 214 分，评论里被拿来与 Heisig《Remembering the Kanji》对照。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://p.migdal.pl/kanly",
     "category": "fun-tools",
     "tags": [
@@ -2880,13 +3110,13 @@
     ],
     "developerName": "Piotr Migdał",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-06",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "2026-12-06 实测访问 https://p.migdal.pl/kanly/（HTTP 200），核对 <title>Kanly: learn kanji from their parts</title> 与 og:description「Free, all 2136 jōyō kanji」；页面 JSON-LD 标注 isAccessibleForFree=true、Offer price=0 USD，免费依据明确；署名 Piotr Migdał 来自 p.migdal.pl 站主本人首页自述与 Show HN 提交者 stared（即 Piotr Migdał，HN item 50690132，score 214）；图标取 /kanly/apple-touch-icon.png（HTTP 200）放大至 256×256。 本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-06",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "archlang",
@@ -2895,6 +3125,8 @@
     "icon": "/icons/archlang.png",
     "shortDescription": "用代码写户型图：一门小语言编译成专业 SVG 平面图，在线编辑器实时预览，可导出 PNG/PDF/DXF/GLB。",
     "description": "ArchLang 是一门把文字代码编译成专业建筑平面图的小型语言，Playground 是它的在线编辑器：CodeMirror 6 语法高亮、行内 lint 提示，写几行代码就能生成带尺寸标注、图框、比例尺、家具和材料填充的 SVG 户型图。内置 40+ 示例（小屋、庭院、咖啡馆、博物馆、无障碍住宅等），支持参数化与脚本循环，导出 SVG/PNG/PDF/DXF/TXT/GLB。MIT 开源（GitHub: ChanMeng666/archlang），页面 JSON-LD 标注 price=0，在线版免费使用。Show HN 获 270 分，被称为「这几天看到最酷的东西」。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://playground.archlang.uk",
     "category": "design-tools",
     "tags": [
@@ -2906,13 +3138,13 @@
     ],
     "developerName": "Chan Meng",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-06",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "2026-12-06 实测访问 https://playground.archlang.uk（HTTP 200），核对 <title>ArchLang Playground — code to floor plans</title> 与 og:description；页面 JSON-LD 标注 license=MIT、Offer price=0 USD，在线 playground 无付费墙；署名来自页面 author @id（archlang.uk）与 GitHub github.com/ChanMeng666/archlang，Show HN 提交者 chanmeng（HN item 50706368，score 270）；图标取 /brand/archlang-apple-touch.png（HTTP 200）放大至 256×256。 本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-06",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "guitarist-tools",
@@ -2921,6 +3153,8 @@
     "icon": "/icons/guitarist-tools.png",
     "shortDescription": "免费开源的吉他练习工作台：分轨提取、智能节拍器、写 Tab 谱回放，还能用 NAM 音箱模型，Web 版直接用。",
     "description": "guitarist.tools 是作者日常练琴自用顺手做成的工作台，明确「Not a startup. Just a fun hobby project」。Web 版打开即用（Tab 编辑、Neural Amp 箱体模拟、练习与工具），桌面版可解锁本地歌曲分轨提取与低延迟音频。功能包括：本地 AI 把歌曲拆成人声/鼓/贝斯/吉他分轨、跟随动态速度变化的智能节拍器、变速与循环、多轨 Tab 谱编写与回放、NAM 音箱模型。完全免费开源（GitHub: Guitarist-Tools/guitarist.tools），Local-First & Free Forever：无账号、无云、无订阅，支持 11 种语言。Show HN 获 187 分。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://guitarist.tools",
     "category": "fun-tools",
     "tags": [
@@ -2932,13 +3166,13 @@
     ],
     "developerName": "SolHub",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-06",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "2026-12-06 实测访问 https://guitarist.tools（HTTP 200），核对 <title>guitarist.tools — Free Open-Source Guitar Practice Studio</title> 与 og:description；页面明示「Local-First & Free Forever / No accounts, no cloud lock-in, no subscriptions」「Not a startup. Just a fun hobby project」，Web 版可直接在浏览器用，免费依据明确；开源仓库 github.com/Guitarist-Tools/guitarist.tools；Show HN 提交者 mgechev（HN item 50735795，score 187），站点页脚/About 未给出作者真名，developerName 留空不编造；图标取 /icon-180.png（HTTP 200）放大至 256×256。 本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-06",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "excalideo",
@@ -2947,6 +3181,8 @@
     "icon": "/icons/excalideo.png",
     "shortDescription": "浏览器里的免费视频编辑器：无账号无水印导出 1080p，还能让 Claude/ChatGPT 直接操作时间线帮你剪。",
     "description": "Excalideo 是独立开发者 Tahirou LM 做的浏览器视频编辑器，核心理念是「给人用，也给 AI agent 用」。打开网页即可在真实时间线上剪辑：切分、加文字、转场、音乐、素材库、自动生成字幕，导出 1080p MP4 无水印、无需账号，文件全部留在你自己的设备上。内置 AI 助手，也可以通过 MCP connector 让 Claude、ChatGPT、Grok 直接在你的浏览器标签页里操作编辑器——实时计划、独立光标、可随时接管和撤销。定价页明确 Free=€0 forever，「No card, no trial, no watermark」，Pro 只是未来的增强选项，现有免费功能永久保留。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://excalideo.com",
     "category": "creator-tools",
     "tags": [
@@ -2958,13 +3194,13 @@
     ],
     "developerName": "Tahirou LM",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-06",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "2026-12-06 实测访问 https://excalideo.com（HTTP 200）及 /pricing（HTTP 200），核对 <title>Excalideo — Free video editor for you and your AI agents</title> 与 og:description；定价页明确 Free「€0 forever / Available now / No card, no trial, no watermark」，并列出免费包含 1080p 导出、AI 助手、MCP connector 等，JSON-LD Offer price=0 EUR；署名 Tahirou LM 来自 Product Hunt 上新页 maker @tahirou_lm 的自我介绍「I'm Tahirou, and I built Excalideo」；图标取 /icons/apple-touch-icon.png（HTTP 200）放大至 256×256。 本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-06",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "naksa",
@@ -2973,6 +3209,8 @@
     "icon": "/icons/naksa.png",
     "shortDescription": "本地优先的一体化创作工作台：笔记、240Hz 白板、知识图谱、PDF 签名四合一，个人版永久免费可自托管。",
     "description": "Naksa 是四个独立开发者做的一体化本地优先工作台，把过去散落在多个标签页里的工作合到一起：Notes & Books（层级笔记、slash 清单、内嵌 C4 图）、240Hz 协作白板（矢量墨迹、避障连线、Mermaid/draw.io 双向导入）、语义知识图谱、以及 AES-256/PAdES-B 的 PDF 签名与加密。底层是本地 SQLite + CRDT，离线可用、亚 4ms 响应，支持 Web/macOS/Windows/iPadOS/Android 与 Docker 自托管。定价页明确 Personal Studio「$0 / forever」，包含无限笔记、白板、流程图与无水印导出；Teams 版才收费。Product Hunt 2026-12-05 上新。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://naksa.ink",
     "category": "productivity",
     "tags": [
@@ -2984,13 +3222,13 @@
     ],
     "developerName": "Shreyas Krishnan",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-06",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "2026-12-06 实测访问 https://naksa.ink（HTTP 200），核对 <title>Naksa — Structured thought, 240Hz ink, and signed documents in one workspace</title> 与 og:description；定价区明示「Personal Studio $0 / forever / Full creative & document studio for individuals」，JSON-LD 含 Offer「Personal Free Forever price=0 USD」与「Teams & Business price=8 USD」，个人免费层明确可用；Product Hunt 页面有零登录白板 app.naksa.ink/whiteboard 与 PDF studio 可直接试用；署名 Shreyas Krishnan 来自 Product Hunt maker @shreyas_krishnan 的发布说明「We built Naksa...」；图标取 /apple-touch-icon.png（HTTP 200）放大至 256×256。 本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-06",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "synth-patch-hero",
@@ -2999,6 +3237,8 @@
     "icon": "/icons/synth-patch-hero.png",
     "shortDescription": "用游戏学会模拟合成器：按客户的声音需求拼模块、拧旋钮，靠耳朵或示波器匹配，达 90% 就算接单成功。",
     "description": "Synth Patch Hero 是独立开发者 swarkentin 做的浏览器合成器教学游戏。你扮演一个刚被乐队踢出去、靠「会做声音」接活的人：每份工作给一段参考音色，你在模块机架上拼模块、拧旋钮，靠耳朵或示波器/频谱去匹配，达到 90% 相似度才算收到钱，再拿钱升级自己的设备。每一关教会一个合成知识点，所有关卡一开始就开放——可以从基础玩起，也可以直接跳到感兴趣的部分。纯前端、免费、无需账号，桌面和手机都能玩，HN 上被评价为「本质是模拟合成器的互动教程」。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://swarkentin.github.io/synth-patch-hero",
     "category": "fun-tools",
     "tags": [
@@ -3010,13 +3250,13 @@
     ],
     "developerName": "swarkentin",
     "developerLogin": "solhub_editor",
-    "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-06",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "2026-12-06 实测访问 https://swarkentin.github.io/synth-patch-hero/（HTTP 200），核对 <title>Synth Patch Hero</title>；页面正文为纯前端互动游戏，无付费墙、无账号、无购买入口，GitHub Pages 静态站免费开放；署名 swarkentin 来自站点 GitHub Pages 用户名与 Show HN 提交者 kaidon 在 HN item 50623232（score 151）评论中对作者的指认，页面内未给出真名，故用可核实的 handle；图标取 apple-touch-icon.png（HTTP 200）放大至 256×256。 本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-06",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solhub_editor"
   },
   {
     "id": "solhub-mxbh9cwm",
@@ -3025,6 +3265,8 @@
     "icon": "https://solhub-auth.solyoung.top/icon/9b1101fb078e490e",
     "shortDescription": "发现独立开发者产品，使用免费在线工具的发现平台",
     "description": "SolHub 是独立产品发现平台与在线工具箱。你可以浏览近期值得关注的独立开发者产品，按核验优先与点击量排序；也能使用简单实用的免费在线工具。提交网站链接可自动收录，自包含 HTML 工具可直接上传并在沙箱内运行。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://solhub.work",
     "category": "web-utilities",
     "tags": [
@@ -3035,20 +3277,23 @@
     ],
     "developerName": "SolYoung",
     "developerLogin": "solyoung",
-    "submittedBy": "solyoung",
     "publishedAt": "2026-12-06",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-06",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "solyoung"
   },
   {
     "id": "aidropagent-shipping-cost-calculator-mxbo3hub",
     "slug": "aidropagent-shipping-cost-calculator-mxbo3hub",
     "name": "AIDropAgent Shipping Cost Calculator",
+    "icon": "",
     "shortDescription": "Estimate per-order and monthly fulfillment costs for ecommerce parcels shipping from China.",
     "description": "For ecommerce sellers comparing quotes, the calculator estimates storage, handling, packing and transportation. Enter destination, packed dimensions, actual weight and order volume. Use the same parcel profile for each comparison, and request a confirmed quote for any charge marked pending.",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://aidropagent.com/shipping-cost-calculator/",
     "category": "web-utilities",
     "tags": [
@@ -3059,20 +3304,23 @@
     ],
     "developerName": "AIDropAgent Team",
     "developerLogin": "aidropagent",
-    "submittedBy": "aidropagent",
     "publishedAt": "2026-12-06",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-06",
-    "isDemo": false
+    "isDemo": false,
+    "submittedBy": "aidropagent"
   },
   {
     "id": "ai-game-makers-mxbpzpd4",
     "slug": "ai-game-makers-mxbpzpd4",
     "name": "AI Game Makers",
+    "icon": "/icons/ai-game-makers.png",
     "shortDescription": "一句话生成可玩的 Roblox 游戏的 AI 工具，不用写代码，约 35 分钟导出 .rbxlx 文件，可以免费试。",
     "description": "AI Game Makers 是一个 Roblox AI 游戏生成器：用一句话描述你想做的游戏，AI 会自动写好地图、脚本和界面，不需要会写代码。生成后可以在 3D 里直接试玩，约 35 分钟就能导出 .rbxlx 文件，放进 Roblox Studio 继续编辑和发布。适合想做 Roblox 游戏的创作者、学生和老师，用来快速做出能玩的原型。可以先免费试用。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
     "websiteUrl": "https://aigamemakers.com/",
     "category": "ai-tools",
     "tags": [
@@ -3083,14 +3331,13 @@
     ],
     "developerName": "AI Game Makers",
     "developerLogin": "aigamemakers",
-    "submittedBy": "aigamemakers",
     "publishedAt": "2026-12-06",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-06",
     "isDemo": false,
-    "icon": "/icons/ai-game-makers.png"
+    "submittedBy": "aigamemakers"
   },
   {
     "id": "noises-sampler",
@@ -3110,7 +3357,7 @@
       "instrument"
     ],
     "developerName": "NOISES",
-    "developerLogin": "",
+    "developerLogin": "solhub_editor",
     "publishedAt": "2026-12-07",
     "launchBatch": "Community",
     "verificationStatus": "verified",
@@ -3137,7 +3384,7 @@
       "免费"
     ],
     "developerName": "精选副业",
-    "developerLogin": "",
+    "developerLogin": "solhub_editor",
     "publishedAt": "2026-12-07",
     "launchBatch": "Community",
     "verificationStatus": "verified",
@@ -3163,7 +3410,7 @@
       "免费工具"
     ],
     "developerName": "DogeSMS",
-    "developerLogin": "",
+    "developerLogin": "solhub_editor",
     "publishedAt": "2026-12-08",
     "launchBatch": "Community",
     "verificationStatus": "verified",
@@ -3171,5 +3418,162 @@
     "verifiedAt": "2026-12-08",
     "isDemo": false,
     "submittedBy": "solhub_editor"
+  },
+  {
+    "id": "superins-mxf7867u",
+    "slug": "superins-mxf7867u",
+    "name": "SuperIns",
+    "icon": "https://solhub-auth.solyoung.top/icon/b488aeff274241a6",
+    "shortDescription": "Download Instagram media and analyze Reels",
+    "description": "SuperIns is a Chrome extension for downloading Instagram media and researching Reels. Save individual posts or batch-download selected videos and photos to a folder on your computer. Sort scanned posts by views, likes, or engagement. With Pro, compare two saved accounts and export selected post data to CSV.",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
+    "websiteUrl": "https://superins.net/",
+    "category": "creator-tools",
+    "tags": [
+      "Instagram",
+      "Reels",
+      "Chrome extension"
+    ],
+    "developerName": "Robin",
+    "developerLogin": "lysddp",
+    "publishedAt": "2026-12-08",
+    "launchBatch": "Community",
+    "verificationStatus": "verified",
+    "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
+    "verifiedAt": "2026-12-08",
+    "isDemo": false,
+    "submittedBy": "lysddp"
+  },
+  {
+    "id": "keeptik-mxf78l0p",
+    "slug": "keeptik-mxf78l0p",
+    "name": "KeepTik",
+    "icon": "https://solhub-auth.solyoung.top/icon/bc4fe0e8974f476b",
+    "shortDescription": "TikTok Video Downloader Without Watermark",
+    "description": "Download TikTok videos without a watermark, save photo posts as images, and bulk download selected TikTok profile posts with KeepTik for Chrome and Edge.",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
+    "websiteUrl": "https://keeptik.com/",
+    "category": "creator-tools",
+    "tags": [
+      "TikTok",
+      "Downloader",
+      "Chrome extension"
+    ],
+    "developerName": "Robin",
+    "developerLogin": "lysddp",
+    "publishedAt": "2026-12-08",
+    "launchBatch": "Community",
+    "verificationStatus": "verified",
+    "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
+    "verifiedAt": "2026-12-08",
+    "isDemo": false,
+    "submittedBy": "lysddp"
+  },
+  {
+    "id": "bskydelete-mxf78ws4",
+    "slug": "bskydelete-mxf78ws4",
+    "name": "BskyDelete",
+    "icon": "https://solhub-auth.solyoung.top/icon/694233f397884445",
+    "shortDescription": "Clean your Bluesky history with control and privacy.",
+    "description": "BskyDelete lets Bluesky users filter, review, export, and bulk-delete posts, likes, and reposts, plus clean following lists through official OAuth.",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
+    "websiteUrl": "https://bskydelete.com/",
+    "category": "creator-tools",
+    "tags": [
+      "Bluesky",
+      "Delete posts",
+      "Privacy"
+    ],
+    "developerName": "Robin",
+    "developerLogin": "lysddp",
+    "publishedAt": "2026-12-08",
+    "launchBatch": "Community",
+    "verificationStatus": "verified",
+    "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
+    "verifiedAt": "2026-12-08",
+    "isDemo": false,
+    "submittedBy": "lysddp"
+  },
+  {
+    "id": "deletetweets-mxf798ep",
+    "slug": "deletetweets-mxf798ep",
+    "name": "DeleteTweets",
+    "icon": "https://solhub-auth.solyoung.top/icon/0239b16006954c04",
+    "shortDescription": "Bulk delete X posts privately from your browser.",
+    "description": "DeleteTweets bulk-removes X posts, retweets, replies, and likes with keyword, date, and engagement filters, archive import, backups, and local browser processing.",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
+    "websiteUrl": "https://deletetweets.net/",
+    "category": "creator-tools",
+    "tags": [
+      "X",
+      "Delete posts",
+      "Privacy"
+    ],
+    "developerName": "Robin",
+    "developerLogin": "lysddp",
+    "publishedAt": "2026-12-08",
+    "launchBatch": "Community",
+    "verificationStatus": "verified",
+    "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
+    "verifiedAt": "2026-12-08",
+    "isDemo": false,
+    "submittedBy": "lysddp"
+  },
+  {
+    "id": "deletetik-mxf79ji1",
+    "slug": "deletetik-mxf79ji1",
+    "name": "DeleteTik",
+    "icon": "https://solhub-auth.solyoung.top/icon/0b3f271793684b19",
+    "shortDescription": "Clean TikTok reposts, likes, favorites, and videos privately.",
+    "description": "DeleteTik removes TikTok reposts, likes, favorites, and posted videos in bulk from Chrome or Edge, with local processing, filters, and no password sharing.",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
+    "websiteUrl": "https://deletetik.com/",
+    "category": "creator-tools",
+    "tags": [
+      "TikTok",
+      "Delete videos",
+      "Privacy"
+    ],
+    "developerName": "Robin",
+    "developerLogin": "lysddp",
+    "publishedAt": "2026-12-08",
+    "launchBatch": "Community",
+    "verificationStatus": "verified",
+    "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
+    "verifiedAt": "2026-12-08",
+    "isDemo": false,
+    "submittedBy": "lysddp"
+  },
+  {
+    "id": "parmetertech",
+    "slug": "parmetertech",
+    "name": "Par Meter Tech DLI Calculator",
+    "icon": "/icons/par-meter-tech.png",
+    "shortDescription": "用 PPFD 和每天的照明时长算出植物的日光积分 DLI，并对照 60 种植物的目标区间。",
+    "description": "Par Meter Tech DLI Calculator 是一个免费在线换算工具：填入冠层 PPFD（µmol/m²/s）与每天照明时长，立刻得到日光积分 DLI（mol/m²/day），并对照所选植物的目标区间给出「偏低 / 达标 / 偏高」判断。内置 60 种植物的目标值，而不是笼统的三档光照等级；同一页还能看到保持 PPFD 不变、延长或缩短光照时长的对比结果，方便温室、室内园艺与园艺课程评估补光方案。无需账号，无需安装，打开即用。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
+    "websiteUrl": "https://parmetertech.com/blog/dli-calculator",
+    "category": "web-utilities",
+    "tags": [
+      "DLI",
+      "植物照明",
+      "园艺",
+      "计算器"
+    ],
+    "developerName": "Par Meter Tech",
+    "developerLogin": "parmetertech",
+    "publishedAt": "2026-12-09",
+    "launchBatch": "Community",
+    "verificationStatus": "verified",
+    "verificationMethod": "人工访问 https://parmetertech.com/blog/dli-calculator，核对页面可访问、工具可正常计算、名称与介绍一致后核验通过。",
+    "verifiedAt": "2026-12-09",
+    "isDemo": false,
+    "submittedBy": "parmetertech"
   }
 ]

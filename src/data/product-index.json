@@ -2371,7 +2371,7 @@
     "verificationStatus": "verified",
     "publishedAt": "2026-12-07",
     "developerName": "NOISES",
-    "developerLogin": "",
+    "developerLogin": "solhub_editor",
     "isDemo": false
   },
   {
@@ -2390,7 +2390,7 @@
     "verificationStatus": "verified",
     "publishedAt": "2026-12-07",
     "developerName": "精选副业",
-    "developerLogin": "",
+    "developerLogin": "solhub_editor",
     "isDemo": false
   },
   {
@@ -2408,7 +2408,116 @@
     "verificationStatus": "verified",
     "publishedAt": "2026-12-08",
     "developerName": "DogeSMS",
-    "developerLogin": "",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "superins-mxf7867u",
+    "name": "SuperIns",
+    "icon": "https://solhub-auth.solyoung.top/icon/b488aeff274241a6",
+    "shortDescription": "Download Instagram media and analyze Reels",
+    "websiteUrl": "https://superins.net/",
+    "category": "creator-tools",
+    "tags": [
+      "Instagram",
+      "Reels",
+      "Chrome extension"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-08",
+    "developerName": "Robin",
+    "developerLogin": "lysddp",
+    "isDemo": false
+  },
+  {
+    "slug": "keeptik-mxf78l0p",
+    "name": "KeepTik",
+    "icon": "https://solhub-auth.solyoung.top/icon/bc4fe0e8974f476b",
+    "shortDescription": "TikTok Video Downloader Without Watermark",
+    "websiteUrl": "https://keeptik.com/",
+    "category": "creator-tools",
+    "tags": [
+      "TikTok",
+      "Downloader",
+      "Chrome extension"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-08",
+    "developerName": "Robin",
+    "developerLogin": "lysddp",
+    "isDemo": false
+  },
+  {
+    "slug": "bskydelete-mxf78ws4",
+    "name": "BskyDelete",
+    "icon": "https://solhub-auth.solyoung.top/icon/694233f397884445",
+    "shortDescription": "Clean your Bluesky history with control and privacy.",
+    "websiteUrl": "https://bskydelete.com/",
+    "category": "creator-tools",
+    "tags": [
+      "Bluesky",
+      "Delete posts",
+      "Privacy"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-08",
+    "developerName": "Robin",
+    "developerLogin": "lysddp",
+    "isDemo": false
+  },
+  {
+    "slug": "deletetweets-mxf798ep",
+    "name": "DeleteTweets",
+    "icon": "https://solhub-auth.solyoung.top/icon/0239b16006954c04",
+    "shortDescription": "Bulk delete X posts privately from your browser.",
+    "websiteUrl": "https://deletetweets.net/",
+    "category": "creator-tools",
+    "tags": [
+      "X",
+      "Delete posts",
+      "Privacy"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-08",
+    "developerName": "Robin",
+    "developerLogin": "lysddp",
+    "isDemo": false
+  },
+  {
+    "slug": "deletetik-mxf79ji1",
+    "name": "DeleteTik",
+    "icon": "https://solhub-auth.solyoung.top/icon/0b3f271793684b19",
+    "shortDescription": "Clean TikTok reposts, likes, favorites, and videos privately.",
+    "websiteUrl": "https://deletetik.com/",
+    "category": "creator-tools",
+    "tags": [
+      "TikTok",
+      "Delete videos",
+      "Privacy"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-08",
+    "developerName": "Robin",
+    "developerLogin": "lysddp",
+    "isDemo": false
+  },
+  {
+    "slug": "parmetertech",
+    "name": "Par Meter Tech DLI Calculator",
+    "icon": "/icons/par-meter-tech.png",
+    "shortDescription": "用 PPFD 和每天的照明时长算出植物的日光积分 DLI，并对照 60 种植物的目标区间。",
+    "websiteUrl": "https://parmetertech.com/blog/dli-calculator",
+    "category": "web-utilities",
+    "tags": [
+      "DLI",
+      "植物照明",
+      "园艺",
+      "计算器"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-09",
+    "developerName": "Par Meter Tech",
+    "developerLogin": "parmetertech",
     "isDemo": false
   }
 ]
