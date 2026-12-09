@@ -20,7 +20,16 @@ import { execFileSync } from "node:child_process";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const COMMUNITY = path.join(ROOT, "src/data/community.json");
-const NS = "bad8c625ab4846eb97b71b7166a3fab0";
+/** KV 命名空间从 wrangler.toml 读，不在这里写死：换环境时只改一处 */
+const NS = (() => {
+  try {
+    const toml = readFileSync(path.join(ROOT, "worker/wrangler.toml"), "utf8");
+    const m = toml.match(/binding\s*=\s*"PROFILES"\s*\n\s*id\s*=\s*"([a-f0-9]+)"/);
+    return m ? m[1] : "";
+  } catch {
+    return "";
+  }
+})();
 const WORKERS_DEV = "https://solhub-auth.solyoungwork.workers.dev";
 const WRANGLER = ["/tmp/wbin/node_modules/.bin/wrangler", path.join(ROOT, "worker/node_modules/.bin/wrangler")].find(
   (p) => existsSync(p),
