@@ -2,9 +2,9 @@
 
 **SolHub** 是一个独立产品发现平台与在线工具箱：探索独立开发者正在创造的产品，使用简单、实用、免费的在线工具。
 
-- 品牌体系继承 [SolYoung Studio](https://solyoung.top/studio/)（同一设计令牌：米色背景、墨色文字、橙色强调、Archivo/Noto 字体）
-- 信息架构参考 RankCert 的产品榜单思路，但拥有独立的品牌、规则与实现
-- 静态生成，优先适配 GitHub Pages，无服务器依赖
+- 静态生成，优先适配 GitHub Pages
+- 设计语言统一（米色背景、墨色文字、橙色强调、Archivo/Noto 字体）
+- 不包含随机分数，也不允许购买排名
 
 ## 技术栈
 
@@ -30,112 +30,50 @@ npm test             # vitest 单元测试（工具纯逻辑）
 ```
 ├── src/
 │   ├── data/            # 统一数据源：products / tools / categories / site
-│   ├── lib/             # 纯逻辑：ranking 排序、search 搜索、submission 提交适配层、tools/* 工具逻辑
-│   ├── components/      # Astro 组件（Logo / Header 骨架 / Footer / 卡片 / tool-ui）
-│   ├── islands/         # React 交互组件（HeaderApp 搜索、LaunchesExplorer、ToolsExplorer、SubmitForm、tools/*）
+│   ├── lib/             # 纯逻辑：ranking 排序、search 搜索、submission 提交适配层
+│   ├── components/      # Astro 组件（Logo / Header 骨架 / Footer / 卡片）
+│   ├── islands/         # React 交互组件
 │   ├── layouts/         # BaseLayout（SEO head + 导航 + 页脚）
-│   ├── pages/           # 路由：/ /launches/ /tools/ /tools/[slug]/ /products/[slug]/ /submit/ /about/ /privacy/ 404 robots.txt
+│   ├── pages/           # 路由
 │   └── styles/global.css
 ├── tests/               # vitest 单元测试
-├── public/favicon.svg
-└── .github/workflows/deploy.yml   # GitHub Pages 自动部署
+└── public/              # 静态资源
 ```
 
 ## 页面
 
 | 路由 | 说明 |
 | --- | --- |
-| `/` | 首页：Hero + 本周榜单 + 热门工具 + 分类入口 + 新收录 + 提交引导 |
-| `/launches/` | 产品发布榜单：分类筛选 / 关键词搜索 / 榜单顺序与最新收录排序 / 加载更多 |
-| `/products/[slug]/` | 产品详情：介绍、官网、核验状态与核验方法、相关产品、结构化数据 |
-| `/tools/` | 全部在线工具（16 个，全部真实可用） |
-| `/tools/[slug]/` | 工具详情：统一工作区 + 说明 + FAQ + 相关工具 |
-| `/submit/` | 提交产品：完整表单校验 + 预览 + Provider 适配层 |
-| `/about/` | 关于、核验机制、排序规则、路线图 |
-| `/privacy/` | 隐私说明（与真实实现一致） |
-| `/404/` | 友好错误页 |
+| `/` | 首页：本期精选 + 分类入口 + 新收录 |
+| `/launches/` | 产品列表：分类筛选 / 关键词搜索 / 排序 / 加载更多 |
+| `/products/[slug]/` | 产品详情：介绍、官网、核验状态与核验方法、相关产品 |
+| `/submit/` | 提交产品 |
+| `/about/` | 关于、核验机制、排序规则 |
+| `/privacy/` | 隐私说明 |
+| `/help/` | 常见问题 |
 
-## 部署到 GitHub Pages
-
-### 1. 推送到 GitHub 并启用 Pages
-
-1. 新建仓库并推送代码（默认分支 `main`）。
-2. 仓库 Settings → Pages → Source 选择 **GitHub Actions**。
-3. 推送后 `.github/workflows/deploy.yml` 会自动构建并部署。
-
-### 2. 路径适配（自动）
-
-工作流会按仓库名自动计算 `BASE_PATH`：
-
-- 仓库名 `SolYoung-work.github.io` → 部署到根路径 `base=/`
-- 其他仓库名（如 `solhub`）→ 部署到 `/solhub/` 子路径
-
-### 3. 自定义域名（可选）
-
-在仓库 **Settings → Secrets and variables → Actions → Variables** 中添加：
-
-| 变量 | 说明 |
-| --- | --- |
-| `ASTRO_SITE` | 生产站点地址，例如 `https://solyoung.top`（用于 canonical / sitemap / OG） |
-
-若部署到自定义域名根路径，把工作流中 `Compute base path` 一节的输出改为 `base=/`，
-并在仓库根目录添加 `CNAME` 文件（内容为你的域名）。
-
-### 4. 后端与数据存储
-
-2026-12-01 起全站后端统一在 **Cloudflare Worker**（`https://solhub-auth.solyoung.top`），
-路由挂在根路径，不带 `/api` 前缀；登录、提交、热点、创作者等接口同域。
-数据存在 Cloudflare Workers KV（绑定 `PROFILES`）。**不再依赖 CloudBase**。
-
-自定义基址用 `PUBLIC_SOLHUB_API` 覆盖（构建期注入），热点可用 `PUBLIC_SOLHUB_HOT_API` 单独指定。
-社区目录的运行时真源是云端 KV，构建期由 `scripts/sync-community-from-api.mjs` 同步到仓库。
-
-### 5. 备用提交通道（可选）
-
-| 环境变量 | 说明 |
-| --- | --- |
-| `PUBLIC_SOLHUB_ISSUE_REPO` | 例如 `SolYoung-Ai/solhub`。配置后提交页生成 GitHub Issue 预填链接，由用户自行点击提交 |
-| `PUBLIC_SOLHUB_SUBMIT_ENDPOINT` | 远程提交接口 URL（需服务端实现并允许 CORS） |
-
-接口不可用时，提交内容保存为**本地草稿**（仅当前浏览器）并提供 JSON 导出——页面会明确说明，
-不会伪装成全站公开数据。**严禁把任何密钥写入前端代码或公开仓库。**
+内容为静态数据源。新收录的产品会先出现在列表，详情页在下一次构建后生成。
 
 ## 数据维护
 
-所有内容数据都在 `src/data/` 下的 TypeScript 文件中，便于人工维护：
+内容数据在 `src/data/` 下的 TypeScript 文件中：
 
 - `products.ts`：产品列表。`isDemo=true` 的条目是演示数据（不会获得核验状态）；
   `verificationStatus="verified"` 仅授予已实际核验的产品（人工访问官网核对）。
-- `tools.ts`：工具注册表（id / slug / name / category / icon / component / keywords / relatedToolIds）。
-  新增工具 = 添加注册表条目 + 在 `src/islands/tools/` 实现组件 + 在 `src/pages/tools/[slug].astro`
-  的工具映射中加入组件。
+- `tools.ts`：工具注册表。
 - `categories.ts` / `product-categories.ts`：分类。
 
 **排序规则**（`src/lib/ranking.ts`）与数据分离：核验优先 → 演示数据垫底 → 人工精选顺序 → 收录时间倒序。
-不包含任何随机分数，也不允许购买排名。
 
 ## 测试
 
 `npm test` 覆盖：JSON 格式化/校验、文本统计、URL/Base64 编解码、UUID、密码生成、时间戳转换、
 UTM 构建、宽高比计算、颜色转换、robots.txt、llms.txt、JSON-LD、搜索与排序。
 
-## 已知限制与待完成事项
+## 已知限制
 
-- **自动域名核验**（Meta Tag / DNS TXT / 文件验证）尚未启用，当前为人工核验。
-- **社区提交治理**：自动公开模式下隐藏违规内容需管理端操作（CloudBase 控制台 / API）。
-- **投票 / 收藏 / 评论 / 账号系统**需要真实用户体系，当前未接入；本地收藏只保存在当前浏览器。
-- **OG 分享图**目前使用 SVG（部分平台可能不渲染），后续可替换为静态 PNG。
-
-## 线上部署
-
-前端：源码仓库 `SolYoung-Ai/solhub` 推 `main` → GitHub Actions 构建 → GitHub Pages，自定义域 `https://solhub.work`。
-后端：`worker/` 里的 Cloudflare Worker，改动后需 `cd worker && npx wrangler deploy`（push 只更新静态站）。
-
-## 关于本仓库
-
-这是 SolHub 的公开源码仓库。工作区助手日志、本地 KV 状态、`.env` 与各类密钥**一律不进版本库**
-（见 `.gitignore`）；密钥只存在 wrangler secret / GitHub Actions Secrets / 本机环境变量里。
-欢迎提 Issue，但不接受把内部运维细节写进提交的 PR。
+- 自动域名核验（Meta Tag / DNS TXT / 文件验证）尚未启用，当前为人工核验。
+- OG 分享图目前使用 SVG，部分平台可能不渲染。
 
 ## 安全
 
