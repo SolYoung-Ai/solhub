@@ -4130,6 +4130,73 @@ async function handleApiInner(request, env, ctx) {
       }
     }
 
+    /* 补社区产品的英文简介：POST /admin/community/en
+       英文站的产品卡片/详情页读 productShortDescription()，其中用户提交的产品
+       没有英文，英文页就只剩中文正文。这里用模型批量补两段英文，
+       写回 catalog:community:v1 的 shortDescriptionEn / descriptionEn。
+       幂等：已经有英文的跳过；一次最多翻 limit 条（默认 20，上限 40）。 */
+    if (url.pathname === "/admin/community/en" && request.method === "POST") {
+      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
+      if (!adminKeyOk(request, env)) return json(request, { error: "需要管理口令", needKey: true }, 401);
+      const body = await request.json().catch(() => ({}));
+      const limit = Math.min(40, Math.max(1, Number(body.limit) || 20));
+      /* 一批几条：模型输出 JSON 一旦超过 max_tokens 就会被截断成非法 JSON，
+         所以按条数小批跑。默认 6 条，单条最多 12 条。 */
+      const chunk = Math.min(12, Math.max(1, Number(body.chunk) || 6));
+      const community = await readCommunity(env);
+      const hasZh = (s) => /[\u4e00-\u9fff]/.test(String(s || ""));
+      const missingAll = community.filter(
+        (p) => p && p.slug && (hasZh(p.shortDescription) || hasZh(p.description)) && (!p.shortDescriptionEn || !p.descriptionEn),
+      );
+      const todo = missingAll.slice(0, Math.min(limit, chunk));
+      if (!todo.length) return json(request, { ok: true, updated: 0, left: 0, done: true });
+
+      const payload = todo.map((p) => ({
+        slug: p.slug,
+        name: p.name,
+        short: clampStr(p.shortDescription, 200),
+        desc: clampText(p.description, 600),
+      }));
+      const prompt =
+        "你是英文官网的编辑。下面是一批产品的中文资料，请为每个产品写英文版。\n" +
+        "要求：\n" +
+        "1. 只输出 JSON：{\"items\":[{\"slug\":\"...\",\"short\":\"...\",\"desc\":\"...\"}]}，条数与顺序与输入一致；\n" +
+        "2. short 是一句话（不超过 100 个字符），说明这个产品是什么、给谁用，不要口号；\n" +
+        "3. desc 是两到三句完整英文（不超过 70 个词），把中文信息说全，不要逐字直译，按英文官网的语气写；\n" +
+        "4. 产品名、公司名、专有名词保留原文；不编造中文里没有的功能、数据、价格或承诺；\n" +
+        "5. 不要用「我们」开头，不要出现「Chinese」「translated」这类词。\n\n" +
+        "产品资料：\n" + JSON.stringify(payload, null, 1);
+      const ai = await deepseekChat(env, [{ role: "user", content: prompt }], 2400);
+      if (ai.error) return json(request, { ok: false, error: ai.error }, 502);
+      const items = Array.isArray(ai.data && ai.data.items) ? ai.data.items : [];
+      const byslug = new Map(items.map((x) => [String(x && x.slug || ""), x]));
+
+      let updated = 0;
+      const next = community.map((p) => {
+        if (!p || !p.slug) return p;
+        const t = byslug.get(p.slug);
+        if (!t) return p;
+        const short = String(t.short || "").trim().slice(0, 200);
+        const desc = String(t.desc || "").trim().slice(0, 900);
+        if (!short && !desc) return p;
+        updated += 1;
+        return {
+          ...p,
+          shortDescriptionEn: short || p.shortDescriptionEn || "",
+          descriptionEn: desc || p.descriptionEn || "",
+        };
+      });
+      if (updated) await kvPutJSON(env, KV_COMMUNITY, next);
+      /* 静态详情页与 sitemap 由构建期读仓库文件生成，这里顺手把结果推回仓库，
+         省得每次补完还要本地跑一遍同步脚本（失败不影响已写的 KV）。 */
+      let pushed = null;
+      if (updated) {
+        pushed = await pushCommunityToRepo(env, next, "chore: 补产品英文简介").catch(() => null);
+      }
+      const left = next.filter((p) => p && p.slug && (hasZh(p.shortDescription) || hasZh(p.description)) && (!p.shortDescriptionEn || !p.descriptionEn)).length;
+      return json(request, { ok: true, updated, left, done: left === 0, pushed: pushed && pushed.ok === true });
+    }
+
     /* 社区数据 ↔ 仓库 同步自检：GET /admin/sync-status
        返回 PAT 是否配置、能否读到仓库文件、KV 与仓库的条目差异。 */
     if (url.pathname === "/admin/sync-status" && request.method === "GET") {
