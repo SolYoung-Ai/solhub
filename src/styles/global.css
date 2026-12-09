@@ -220,9 +220,11 @@ html.theme-wipe body {
     max-height: calc(100dvh - 165px);
   }
 }
-/* 手机上对话就该是一整屏：页脚会把页面顶出 60 多像素，出现无意义的整页滚动 */
+/* 手机上对话就该是一整屏：页脚会把页面顶出 60 多像素，出现无意义的整页滚动。
+   用 html:has(.chat-card) 而不是 .app-content:has(...)：页脚是 .app-content 的子元素，
+   :has() 只看后代，写在 .app-content 上永远匹配不到自己。 */
 @media (max-width: 1023px) {
-  .app-content:has(.chat-card) footer {
+  html:has(.chat-card) footer {
     display: none;
   }
 }
