@@ -2,7 +2,7 @@
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import AdsBuy from "@/islands/AdsBuy.tsx";
 import type { Locale } from "@/i18n";
-import { usesEnglishCopy } from "@/i18n";
+import { usesEnglishCopy, tr } from "@/i18n";
 
 interface Props {
   locale?: Locale;
@@ -22,15 +22,12 @@ const en = usesEnglishCopy(locale);
   locale={locale}
 >
   <div class="container-page py-8 sm:py-10">
+    {/* 只留标题：下面那行小字把「怎么买、多少钱、怎么赚积分」全塞进一句，
+        和下方 AdsBuy 里的套餐说明重复，删掉后标题更醒目。 */}
     <header class="mx-auto mb-5 max-w-3xl">
       <h1 class="font-display text-2xl font-extrabold tracking-tight text-foreground">
-        {en ? "Put your product in the rail" : "把你的产品放进右栏"}
+        {tr(locale, "赞助卡投放", "Sponsored placements", "スポンサーカード掲載", "스폰서 카드 게재", "贊助卡投放")}
       </h1>
-      <p class="mt-1.5 text-[13px] leading-6 text-muted-foreground">
-        {en
-          ? "One compact card in the rail, shown across the whole site — paid with points, nothing else. Invite creators to earn more."
-          : "全站各页面的右栏各一张卡，用积分买，只认积分不认钱；不够就去邀请开发者，双方各得 100。"}
-      </p>
     </header>
     <AdsBuy client:load locale={locale} />
   </div>
