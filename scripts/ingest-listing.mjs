@@ -30,7 +30,8 @@ const NS = (() => {
     return "";
   }
 })();
-const WORKERS_DEV = "https://solhub-auth.solyoungwork.workers.dev";
+/* 后端运行时真源（2026-12-01 起迁到 solyoung.top，workers.dev 旧域已不可达） */
+const WORKERS_DEV = process.env.SOLHUB_API_BASE || "https://solhub-auth.solyoung.top";
 const WRANGLER = ["/tmp/wbin/node_modules/.bin/wrangler", path.join(ROOT, "worker/node_modules/.bin/wrangler")].find(
   (p) => existsSync(p),
 );
