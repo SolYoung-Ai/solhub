@@ -49,23 +49,6 @@ const TOOLS = [
     },
   },
   {
-    name: "get_hot_news",
-    description:
-      "读取 SolHub 热点（每 30 分钟从 39 家中外媒体抓取，中文）。按分类取最新条目，支持关键词搜索。分类：ai / product / tech / finance / world / free（羊毛）/ all。返回标题、来源、时间、链接。",
-    inputSchema: {
-      type: "object",
-      properties: {
-        cat: {
-          type: "string",
-          enum: ["all", "ai", "product", "tech", "finance", "world", "free"],
-          description: "分类，默认 all",
-        },
-        q: { type: "string", description: "关键词搜索标题与摘要" },
-        limit: { type: "number", minimum: 1, maximum: 100, description: "最多返回条数，默认 20" },
-      },
-    },
-  },
-  {
     name: "list_creators",
     description:
       "查看 SolHub 开发者名录（带产品数与黄V认证状态）。可搜索姓名/用户名/简介，或只看已认证、有产品的人。不返回邮箱等隐私字段。",
@@ -226,37 +209,6 @@ async function runTool(handleApi, env, ctx, request, name, args) {
     return toolText({ total, returned: items.length, products: items });
   }
 
-  if (name === "get_hot_news") {
-    const params = new URLSearchParams();
-    params.set("cat", String(a.cat || "all"));
-    params.set("limit", String(limit));
-    if (a.q) params.set("q", String(a.q).trim());
-    const r = await internalCall(
-      handleApi,
-      env,
-      ctx,
-      request,
-      `/hot?${params.toString()}`,
-      "GET",
-      undefined,
-      token,
-    );
-    if (!r.ok) return toolText(r, true);
-    const items = (r.data.items || []).map((it) => ({
-      title: it.title,
-      source: it.sourceName || it.source,
-      category: it.category,
-      publishedAt: it.publishedAt,
-      url: it.url,
-      summary: it.summary || "",
-    }));
-    return toolText({
-      fetchedAt: r.data.fetchedAt,
-      total: r.data.total,
-      returned: items.length,
-      items,
-    });
-  }
 
   if (name === "list_creators") {
     const params = new URLSearchParams();

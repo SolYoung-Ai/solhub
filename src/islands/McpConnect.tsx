@@ -200,11 +200,11 @@ const EXAMPLES = (locale: Locale) => {
           ],
         },
         {
-          title: "追踪热点",
-          desc: "按分类读当天热点，或按关键词搜某个话题的最新消息。",
+          title: "看开发者",
+          desc: "浏览独立开发者名录，看看谁在做什么产品。",
           prompts: [
             "今天 AI 类有什么值得看的新闻？给我 5 条。",
-            "搜一下最近关于「开源」的热点。",
+            "列一下做效率工具的开发者。",
             "这周的羊毛/免费资源有哪些？",
           ],
         },
@@ -230,10 +230,10 @@ const EXAMPLES = (locale: Locale) => {
         },
         {
           title: "Discover what's new",
-          desc: "Read today's headlines by category or search a topic across the hot feed.",
+          desc: "Browse the developer directory and see who builds what.",
           prompts: [
             "Show me the top 5 AI stories today.",
-            "Search the hot feed for “open source”.",
+            "List developers building productivity tools.",
             "What freebies are trending this week?",
           ],
         },

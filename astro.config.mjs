@@ -23,8 +23,6 @@ const SITEMAP_EXCLUDE = [
   "/my-submissions/",
   "/submit/",
   "/u/",
-  /* /hot/ 已并入 /world/?tab=hot，现在只是一个 noindex 的跳转页 */
-  "/hot/",
 ];
 
 const sitemapFilter = (page) => {

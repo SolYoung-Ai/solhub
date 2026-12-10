@@ -8,7 +8,6 @@ import ProductCard from "@/components/ProductCard.astro";
 import SectionHeading from "@/components/SectionHeading.astro";
 import HeroSearch from "@/islands/HeroSearch.tsx";
 import Typewriter from "@/islands/Typewriter.tsx";
-import HotFeed from "@/islands/HotFeed.tsx";
 import type { Locale } from "@/i18n";
 
 interface Props {
@@ -19,8 +18,6 @@ const locale = Astro.props.locale ?? "zh";
 const en = locale === "en";
 
 const featured = rankProducts(products).slice(0, 3);
-/* 首页的热点只做摘录：8 条，更多回 /hot/ */
-const HOT_PREVIEW = 8;
 
 const metaTitle = en ? `${siteConfig.name} — Discover. Build. Share.` : siteConfig.name;
 const metaDesc = en
@@ -106,18 +103,6 @@ const metaDesc = en
           ))
         }
       </div>
-        {/* 热点接在产品区下面，同一个浅底区块，中间用细线分隔 */}
-        <div class="mt-14 border-t border-border pt-10 sm:mt-16 sm:pt-12">
-          <SectionHeading
-            title={en ? "Hot right now" : "热点"}
-            description={en
-              ? "What's moving in AI, products, tech and finance — refreshed every 15 minutes, each headline opens the original."
-              : "AI、产品、科技、金融的最新动态，每 15 分钟抓一轮，每条都跳回原文。"}
-            actionHref={p("/world/?tab=hot", locale)}
-            actionLabel={en ? "View all" : "查看全部热点"}
-          />
-          <HotFeed client:visible locale={locale} limit={HOT_PREVIEW} />
-        </div>
     </div>
   </section>
 

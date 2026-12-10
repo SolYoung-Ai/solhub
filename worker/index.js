@@ -49,8 +49,6 @@
  *   DM_DRY_RUN=1      干跑模式：只走完全部校验但不真正发信（用于无密钥时联调）
  */
 
-import { searchHotItems } from "./hot-search.js";
-import { collectHot } from "./hot.js";
 import { handleMcp } from "./mcp.js";
 /* 站内手册：由 scripts/gen-chat-manual.mjs 从 help.astro 抽取生成，别手改 */
 import { CHAT_MANUAL } from "./manual.js";
@@ -2437,41 +2435,6 @@ function dropCreatorsCache() {
   creatorsCache = null;
 }
 
-/* ---------------- 热点（实例内缓存） ----------------
-   写入侧是 solhub-hot 云函数（15 分钟一轮），读取侧是本进程。
-   缓存 60 秒意味着最坏情况下读者比抓取结果晚 1 分钟看到，这对「热点」完全够用，
-   而 KV 读次数从「每个访客每次轮询一次」降到「每个实例每分钟一次」。 */
-
-const HOT_KEY = "hot:v1";
-const HOT_TTL_MS = 60 * 1000;
-const EMPTY_HOT = { fetchedAt: null, items: [] };
-
-let hotCache = null; // { at: number, data: { fetchedAt, items } }
-
-/* 英文站的新闻来源名：中文源翻成通用英文名，外媒本来就是英文（走兜底原样返回）。
-   这条表与 worker/hot.js 的 FEEDS 对应，新增中文源时顺手补一行。 */
-const HOT_SOURCE_EN = {
-  ithome: "IT Home",
-  "ithome-tw": "iThome Taiwan",
-  qbitai: "QbitAI",
-  geekpark: "Geek Park",
-  ifanr: "ifanr",
-  leiphone: "Leiphone",
-  tmtpost: "TMTPost",
-  oschina: "OSChina",
-  solidot: "Solidot",
-  sspai: "sspai",
-  jiemian: "Jiemian News",
-  "sina-tech": "Sina Tech",
-  wallstreetcn: "WallstreetCN",
-  pansci: "PanSci",
-  managertoday: "Manager Today",
-  "zaobao-world": "Zaobao",
-};
-
-function hotSourceEn(it) {
-  return HOT_SOURCE_EN[it.source] || it.sourceName || it.source;
-}
 
 /* ---------------- 产品更新流（世界 · 更新） ----------------
    只有产品作者能发，一条 200 字以内，必须挂在某个产品上；没有自由发帖、没有评论、
@@ -2527,30 +2490,6 @@ async function productForUpdate(env, slug, login) {
   };
 }
 
-async function readHotFeed(env) {
-  const now = Date.now();
-  if (hotCache && now - hotCache.at < HOT_TTL_MS) return hotCache.data;
-
-  let data = EMPTY_HOT;
-  const raw = await env.PROFILES.get(HOT_KEY);
-  if (raw) {
-    try {
-      const parsed = JSON.parse(raw);
-      if (parsed && Array.isArray(parsed.items)) {
-        /* 全量返回：中文页只收 lang=zh，英文页收带 titleEn 的条目，
-           过滤放在路由层做，缓存只负责挡住重复 KV 读。 */
-        data = {
-          fetchedAt: parsed.fetchedAt || null,
-          items: parsed.items.filter((it) => it && it.id && it.url),
-        };
-      }
-    } catch {
-      /* 解析失败就按空处理：宁可不显示，也不要在页面上渲染半条坏数据 */
-    }
-  }
-  hotCache = { at: now, data };
-  return data;
-}
 
 /** 全量构建一次名录（含封禁过滤）。只在缓存过期时执行。 */
 async function buildCreatorsList(env, imgBase) {
@@ -3079,46 +3018,6 @@ async function hostedIndexRemove(env, id) {
   await kvPutJSON(env, HOSTED_INDEX_KEY, list);
 }
 
-/* ---------------- 热点抓取（定时任务调用） ----------------
-   聚合 39 家媒体的 RSS，合并进 kv 的 hot:v1。合并而不是覆盖：
-   某个源临时 502 时，已展示的内容不该当场消失。
-   全部源都失败时不写库 —— 写进去就是一次清空。 */
-async function runHotCollect(env) {
-  const KEY = "hot:v1";
-  let old = [];
-  try {
-    const raw = await env.PROFILES.get(KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (parsed && Array.isArray(parsed.items)) old = parsed.items;
-    }
-  } catch (err) {
-    console.error("[hot] 读取旧数据失败:", err && err.message ? err.message : err);
-  }
-
-  const result = await collectHot({ old });
-  const okFeeds = result.feeds.filter((f) => f.ok);
-  if (!okFeeds.length) {
-    console.error("[hot] 所有源都抓取失败，保留旧数据");
-    return { ok: false };
-  }
-
-  /* 写全量：items 只含可展示的中文条目，allItems 还含本轮没翻完的英文条目，
-     不写进去下一轮就没原文可翻，那些内容会永远消失。 */
-  await env.PROFILES.put(
-    KEY,
-    JSON.stringify({
-      fetchedAt: result.fetchedAt,
-      total: result.total,
-      items: result.allItems || result.items,
-    }),
-  );
-  console.log(
-    `[hot] 写入 ${result.stored} 条（可展示 ${result.total}，待翻 ${result.pending}），` +
-      `${okFeeds.length}/${result.feeds.length} 源成功`,
-  );
-  return { ok: true, total: result.total };
-}
 
 /**
  * 业务路由的统一入口。MCP 的 tools/call 也走这里（传内部 Request），
@@ -5066,62 +4965,6 @@ async function handleApiInner(request, env, ctx) {
       return json(request, { ok: true });
     }
 
-    /* ---------- 热点（/hot） ----------
-       数据由 solhub-hot 云函数每 15 分钟抓一轮、写进 kv:hot:v1，这里只读。
-       站内不做「请求时现抓」：一轮抓取要 5~20 秒，放请求链路上就是把读者挂在
-       白屏上，还等于把人家媒体站当自家缓存用。
-
-       60 秒实例缓存：抓取节奏是 15 分钟一次，读者看到 60 秒前的榜单毫无感知，
-       但能把这期间几十上百次请求压成一次 KV 读。分类过滤与分页都在缓存之上做。 */
-    if (url.pathname === "/hot" && request.method === "GET") {
-      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
-      const cat = String(url.searchParams.get("cat") || "all");
-      const limit = Math.min(Math.max(1, Number(url.searchParams.get("limit") || 60) || 60), 200);
-      const since = String(url.searchParams.get("since") || "");
-      const q = String(url.searchParams.get("q") || "").trim();
-
-      const feed = await readHotFeed(env);
-      /* lang=en 只给有英文字段的条目：中文源的译文由抓取侧提前生成，
-         没翻出来的宁可不显示，也不把中文标题塞进英文页。 */
-      const en = url.searchParams.get("lang") === "en";
-      const pool = en
-        ? feed.items
-            .filter((it) => it.titleEn)
-            .map((it) => ({
-              id: it.id,
-              title: it.titleEn,
-              summary: it.summaryEn || "",
-              url: it.url,
-              source: it.source,
-              sourceName: hotSourceEn(it),
-              category: it.category,
-              publishedAt: it.publishedAt,
-            }))
-        : feed.items.filter((it) => !it.lang || it.lang === "zh");
-      const counts = { all: pool.length, ai: 0, product: 0, tech: 0, finance: 0, world: 0 };
-      for (const it of pool) if (counts[it.category] !== undefined) counts[it.category] += 1;
-
-      let items = cat === "all" ? pool : pool.filter((it) => it.category === cat);
-      if (since) {
-        const t = Date.parse(since);
-        if (Number.isFinite(t)) items = items.filter((it) => Date.parse(it.publishedAt) > t);
-      }
-      /* 搜索放在 since 之后、切片之前：先过滤再分页，否则 372 条里只有最新的
-         200 条能被搜到，读者搜一条上周的标题会得到「没有结果」。
-         按关键词匹配的规则在 worker/hot-search.js，前后端只有这一份。 */
-      if (q) items = searchHotItems(items, q);
-      const total = items.length;
-      const page = items.slice(0, limit);
-
-      return json(request, {
-        fetchedAt: feed.fetchedAt,
-        counts,
-        total,
-        /* hasMore 按「筛选后的总数」算，轮询只需要 newest 与客户端已有列表比对，不看它 */
-        hasMore: page.length < items.length,
-        items: page,
-      });
-    }
 
     /* ---------- 创作者名录 ----------
        数据源与 /users/<pid> 完全一致：邮箱账号（user:<email>）+ GitHub 账号（profile:<gh>）。
@@ -7243,16 +7086,4 @@ export default {
     return handleApi(request, env, ctx);
   },
 
-  /** 定时任务（每 30 分钟）：抓一轮热点 + 每日推荐配额内挑一个社区产品 */
-  async scheduled(event, env, ctx) {
-    ctx.waitUntil(
-      (async () => {
-        try {
-          await runHotCollect(env);
-        } catch (err) {
-          console.error("[hot] 抓取失败:", err && err.message ? err.message : err);
-        }
-      })(),
-    );
-  },
 };

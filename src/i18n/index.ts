@@ -36,7 +36,6 @@ export const zh: Dict = {
   // 导航
   "nav.discover": "发现",
   "nav.launches": "产品",
-  "nav.hot": "热点",
   "nav.events": "活动",
   "nav.world": "世界",
   "nav.developers": "开发者",
@@ -304,7 +303,6 @@ export const en: Dict = {
   // Nav
   "nav.discover": "Discover",
   "nav.launches": "Products",
-  "nav.hot": "Hot",
   "nav.events": "Events",
   "nav.world": "World",
   "nav.developers": "Developers",

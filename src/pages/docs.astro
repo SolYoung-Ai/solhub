@@ -2,7 +2,7 @@
 /**
  * 开发者文档（/docs/）
  *
- * 只写真实存在的东西：MCP 端点、鉴权、6 个工具的参数、错误码、限流。
+ * 只写真实存在的东西：MCP 端点、鉴权、5 个工具的参数、错误码、限流。
  * 参数与 worker/mcp.js 的 inputSchema 保持一致 —— 改工具必须回来改这里。
  */
 import BaseLayout from "@/layouts/BaseLayout.astro";
@@ -21,7 +21,7 @@ const fallback = "https://solhub-auth.solyoung.top/mcp";
 
 const metaDesc = en
   ? "SolHub developer docs: MCP endpoint, authentication with a session token, all six tools with their parameters, JSON-RPC errors and rate limits."
-  : "SolHub 开发者文档：MCP 端点、会话令牌鉴权、6 个工具的参数、JSON-RPC 错误码与限流规则。";
+  : "SolHub 开发者文档：MCP 端点、会话令牌鉴权、5 个工具的参数、JSON-RPC 错误码与限流规则。";
 
 type Param = { k: string; type: string; req?: boolean; d: string };
 type Tool = {
@@ -65,7 +65,7 @@ const t = en
       auth: {
         title: "Authentication",
         body:
-          "Read tools — search_products, get_hot_news, list_creators, list_events — work with no credentials. Write tools need the session token of a signed-in SolHub account, sent as a Bearer token.",
+          "Read tools — search_products, list_creators, list_events — work with no credentials. Write tools need the session token of a signed-in SolHub account, sent as a Bearer token.",
         steps: [
           "Sign in at solhub.work and open the MCP page.",
           "Copy the session token shown there.",
@@ -124,7 +124,7 @@ const t = en
       data: {
         title: "Data boundary",
         body:
-          "MCP returns only what the public site already shows: product name, summary, category, tags, URL; creator handle, name, bio, verification and product count; public events; the Chinese-language hot feed. Email addresses and other private profile fields are never returned, and there is no endpoint to list users.",
+          "MCP returns only what the public site already shows: product name, summary, category, tags, URL; creator handle, name, bio, verification and product count; public events. Email addresses and other private profile fields are never returned, and there is no endpoint to list users.",
         note:
           "Tool inputs are handled in memory, not stored — except write operations, which become normal site records (a product entry or an event) under your account.",
       },
@@ -166,7 +166,7 @@ const t = en
       auth: {
         title: "鉴权",
         body:
-          "只读工具——search_products、get_hot_news、list_creators、list_events——不需要任何凭证。写工具需要已登录 SolHub 账号的会话令牌，放在 Bearer 里发送。",
+          "只读工具——search_products、list_creators、list_events——不需要任何凭证。写工具需要已登录 SolHub 账号的会话令牌，放在 Bearer 里发送。",
         steps: [
           "在 solhub.work 登录，打开 MCP 页面。",
           "复制页面上显示的会话令牌。",
@@ -189,7 +189,7 @@ const t = en
       },
       tools: {
         title: "工具参考",
-        body: "共 6 个工具：4 个只读，2 个会以你的身份写入。",
+        body: "共 5 个工具：3 个只读，2 个会以你的身份写入。",
         authPublic: "公开",
         authLogin: "需登录",
         paramHead: "参数",
@@ -225,7 +225,7 @@ const t = en
       data: {
         title: "数据边界",
         body:
-          "MCP 只返回公开站点已经展示的内容：产品名、简介、分类、标签、网址；开发者的用户名、名称、简介、认证状态与产品数；公开活动；中文热点。邮箱与其它隐私字段不会返回，也没有任何「列出用户」的接口。",
+          "MCP 只返回公开站点已经展示的内容：产品名、简介、分类、标签、网址；开发者的用户名、名称、简介、认证状态与产品数；公开活动。邮箱与其它隐私字段不会返回，也没有任何「列出用户」的接口。",
         note:
           "工具输入只在内存里处理、不落库——写操作除外，它会在你账号下生成正常的站点记录（一条产品或一个活动）。",
       },
@@ -253,21 +253,6 @@ const tools: Tool[] = [
     returns: en
       ? "total, returned, products[]: slug, name, description, url, category, kind, tags"
       : "total、returned、products[]：slug、name、description、url、category、kind、tags",
-  },
-  {
-    name: "get_hot_news",
-    auth: "public",
-    what: en
-      ? "Read the hot feed, refreshed every 30 minutes from 39 outlets."
-      : "读取热点，每 30 分钟从 39 家媒体更新一轮。",
-    params: [
-      { k: "cat", type: "all | ai | product | tech | finance | world | free", d: en ? "Category, default all" : "分类，默认 all（free = 羊毛）" },
-      { k: "q", type: "string", d: en ? "Keyword over title and summary" : "关键词，匹配标题与摘要" },
-      { k: "limit", type: "number", d: en ? "Max rows, default 20 (1–100)" : "最多返回条数，默认 20（1–100）" },
-    ],
-    returns: en
-      ? "fetchedAt, total, returned, items[]: title, source, category, publishedAt, url, summary"
-      : "fetchedAt、total、returned、items[]：title、source、category、publishedAt、url、summary",
   },
   {
     name: "list_creators",

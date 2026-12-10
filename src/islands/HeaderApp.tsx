@@ -148,9 +148,9 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
     { label: translate(dict, "nav.launches"), path: "/launches/", icon: Package, match: (r) => r.startsWith("/launches/") },
     /* 热点占的是原来的赞助位。赞助墙 2026-11 已整体下线（页面、首页板块、
        页脚与账号菜单入口一并移除），恢复时把 src/pages/sponsors/ 一起还原。 */
-    /* 世界（2026-12-06）：原「热点」并入世界，这里占热点的位置。
-       更新流 / 热点在 /world/ 里用 tab 切；/hot/ 走 301 到 /world/?tab=hot。 */
-    { label: translate(dict, "nav.world"), path: "/world/", icon: Globe, match: (r) => r.startsWith("/world/") || r.startsWith("/hot/") || r.startsWith("/developers/") },
+    /* 世界：更新流 / 开发者在 /world/ 里用 tab 切。
+       热点栏 2026-12-10 已整体下线，这里不再有热点入口。 */
+    { label: translate(dict, "nav.world"), path: "/world/", icon: Globe, match: (r) => r.startsWith("/world/") || r.startsWith("/developers/") },
     /* 开发者（2026-12-08 晚）：名录并回「世界」第三栏 —— 十来人撑不起一级入口，
        导航收回 6 格，手机底栏不用横滑。/developers/ 仍作为独立落地页存在。 */
     { label: translate(dict, "nav.events"), path: "/events/", icon: CalendarDays, match: (r) => r.startsWith("/events/") },
@@ -163,7 +163,7 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
   ];
 
   /* 手机底栏与桌面侧栏共用同一份 NAV：顺序完全一致、一个都不漏。
-     2026-12 热点并入世界后是 6 格，390px 下刚好放得下；更窄的屏仍可横滑。 */
+     共 6 格，390px 下刚好放得下；更窄的屏仍可横滑。 */
   const tabs = NAV;
   const activeTab = tabs.findIndex((item) => item.match(currentRoute));
 
@@ -455,7 +455,7 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
 
       {/* ==================== 手机：底部标签栏 ==================== */}
       {/* 与桌面侧栏同一份 NAV、同一个顺序（发现 → 产品 → 世界 → 活动 → 分析 → MCP）。
-          2026-12 热点并入世界后是 6 格，390px 下刚好放得下；更窄的屏仍可横滑，
+          共 6 格，390px 下刚好放得下；更窄的屏仍可横滑，
           当前栏目由上面的 effect 自动滚进可视区。 */}
       <nav
         ref={tabbarRef}

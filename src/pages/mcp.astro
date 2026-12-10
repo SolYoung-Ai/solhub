@@ -2,7 +2,7 @@
 /**
  * SolHub 官方 MCP（/mcp/）
  *
- * 让 AI 客户端直接查产品库、热点、创作者、活动，也能在用户登录后代提交产品、
+ * 让 AI 客户端直接查产品库、开发者、活动，也能在用户登录后代提交产品、
  * 发起活动。协议实现在 worker/mcp.js，页面只做说明与连接信息展示。
  */
 import BaseLayout from "@/layouts/BaseLayout.astro";
@@ -19,13 +19,12 @@ const endpoint = "https://mcp.solhub.work/mcp";
 const endpointFallback = "https://mcp.solyoung.top/mcp";
 
 const metaDesc = en
-  ? "SolHub's official MCP server: let Claude, ChatGPT, Cursor and other AI clients search products, read hot news, browse creators and events, and — after signing in — submit products or create events."
-  : "SolHub 官方 MCP：让 Claude、ChatGPT、Cursor 等 AI 客户端直接查产品库、热点、开发者与活动，登录后还能提交产品、发起活动。";
+  ? "SolHub's official MCP server: let Claude, ChatGPT, Cursor and other AI clients search products, browse creators and events, and — after signing in — submit products or create events."
+  : "SolHub 官方 MCP：让 Claude、ChatGPT、Cursor 等 AI 客户端直接查产品库、开发者与活动，登录后还能提交产品、发起活动。";
 
 const tools = en
   ? [
       { name: "search_products", desc: "Search the catalog (99+ products and tools) by keyword, category or source.", auth: "Public" },
-      { name: "get_hot_news", desc: "Latest Chinese-language headlines from 39 media outlets, refreshed every 30 minutes.", auth: "Public" },
       { name: "list_creators", desc: "Browse creators with product counts and verified badges; no private fields.", auth: "Public" },
       { name: "list_events", desc: "List events: recruiting, contests, meetups, with signup status.", auth: "Public" },
       { name: "submit_product", desc: "Submit a product to the community catalog. URL check and dedupe included.", auth: "Login" },
@@ -33,7 +32,6 @@ const tools = en
     ]
   : [
       { name: "search_products", desc: "搜索产品库（99+ 产品与在线工具），支持关键词、分类、来源筛选。", auth: "公开" },
-      { name: "get_hot_news", desc: "读取 39 家媒体的中文热点，每 30 分钟更新，支持分类与关键词。", auth: "公开" },
       { name: "list_creators", desc: "查看开发者名录，含产品数与黄V认证，不返回隐私字段。", auth: "公开" },
       { name: "list_events", desc: "查看活动列表：招募、比赛、Meetup，含报名状态。", auth: "公开" },
       { name: "submit_product", desc: "提交产品到社区目录，自动检测官网可访问性并防重复收录。", auth: "需登录" },
@@ -44,7 +42,7 @@ const faqs = en
   ? [
       {
         q: "What is the SolHub MCP server?",
-        a: "It connects AI tools like Claude, ChatGPT and Cursor to SolHub through the Model Context Protocol. Your assistant can search the product catalog, read the hot feed, browse creators and events, and — once you sign in — submit products or draft events.",
+        a: "It connects AI tools like Claude, ChatGPT and Cursor to SolHub through the Model Context Protocol. Your assistant can search the product catalog, browse creators and events, and — once you sign in — submit products or draft events.",
       },
       {
         q: "Can my assistant submit or change things for me?",
@@ -60,7 +58,7 @@ const faqs = en
       },
       {
         q: "What data can my assistant see?",
-        a: "Public catalog entries (name, summary, category, tags, URL), public creator profiles with product counts and verification status, public events, and the Chinese-language hot feed. Private fields such as email addresses are never returned by the MCP tools.",
+        a: "Public catalog entries (name, summary, category, tags, URL), public creator profiles with product counts and verification status, and public events. Private fields such as email addresses are never returned by the MCP tools.",
       },
       {
         q: "How do I disconnect?",
@@ -70,7 +68,7 @@ const faqs = en
   : [
       {
         q: "SolHub MCP 服务器是什么？",
-        a: "它通过模型上下文协议（MCP）把 Claude、ChatGPT、Cursor 等 AI 工具接到 SolHub。助手可以搜产品库、读热点、看开发者和活动；登录后还能代你提交产品、发起活动。",
+        a: "它通过模型上下文协议（MCP）把 Claude、ChatGPT、Cursor 等 AI 工具接到 SolHub。助手可以搜产品库、看开发者和活动；登录后还能代你提交产品、发起活动。",
       },
       {
         q: "我的助手能替我发布或修改内容吗？",
@@ -86,7 +84,7 @@ const faqs = en
       },
       {
         q: "助手能看到哪些数据？",
-        a: "公开的产品信息（名称、简介、分类、标签、网址）、带产品数与认证状态的开发者名录、公开活动，以及中文热点。邮箱等隐私字段不会通过 MCP 工具返回。",
+        a: "公开的产品信息（名称、简介、分类、标签、网址）、带产品数与认证状态的开发者名录、公开活动。邮箱等隐私字段不会通过 MCP 工具返回。",
       },
       {
         q: "怎么断开连接？",
@@ -115,8 +113,8 @@ const faqs = en
       </p>
       <p class="mx-auto mt-5 max-w-2xl text-sm leading-7 text-muted-foreground">
         {en
-          ? "Connect Claude, ChatGPT, Codex, Cursor, VS Code and other AI tools to SolHub. Research products, track the hot feed, browse developers, and publish your own products — from the assistants you already use."
-          : "把 Claude、ChatGPT、Codex、Cursor、VS Code 等 AI 工具接到 SolHub。用你已经在用的助手查产品、追热点、看开发者，也能提交自己的产品。"}
+          ? "Connect Claude, ChatGPT, Codex, Cursor, VS Code and other AI tools to SolHub. Research products, browse developers, and publish your own products — from the assistants you already use."
+          : "把 Claude、ChatGPT、Codex、Cursor、VS Code 等 AI 工具接到 SolHub。用你已经在用的助手查产品、看开发者，也能提交自己的产品。"}
       </p>
 
       <div class="mx-auto mt-9 flex max-w-2xl flex-col gap-2 sm:flex-row">

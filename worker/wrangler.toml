@@ -26,10 +26,8 @@ SITE_ORIGIN = "https://solhub.work"
 # 留空时由顾客在支付宝页面自选套餐。
 # OPCPAY_SKUS = ""
 
-# 定时任务：每 30 分钟抓一轮热点 + 每日推荐配额内挑社区产品。
-# 2026-12-01 起后端全量在 Worker，热点抓取与备份都跑在这里。
-[triggers]
-crons = ["*/30 * * * *"]
+# 定时任务：已随热点功能于 2026-12-10 一并移除（scheduled handler 同时删除）。
+# 将来若再加定时任务，恢复 [triggers] crons 并重新实现 scheduled。
 
 [[kv_namespaces]]
 binding = "PROFILES"
