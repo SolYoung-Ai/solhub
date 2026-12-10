@@ -155,7 +155,9 @@ export default function UpdatesFeed({ locale = "zh" }: { locale?: Locale }) {
   }
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_272px]">
+    /* 外层已经是「内容 + 广告栏」两栏，这里再分一次栏，1280 以下就会三栏挤成一坨。
+       所以右栏只在 2xl（≥1536）才出现，那时内容区足够宽。 */
+    <div className="grid gap-5 2xl:grid-cols-[minmax(0,1fr)_264px]">
       {/* ---------- 左：更新流 ---------- */}
       <div className="min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
@@ -305,7 +307,7 @@ export default function UpdatesFeed({ locale = "zh" }: { locale?: Locale }) {
 
       {/* ---------- 右：说明与入口 ---------- */}
       {/* 只在 lg 以上出现；窄屏时右侧内容会让首屏变长，反而挡住更新本身 */}
-      <aside className="hidden lg:block">
+      <aside className="hidden 2xl:block">
         <div className="sticky top-4 space-y-3">
           <section className="card p-4">
             <h2 className="text-[13px] font-semibold text-foreground">
