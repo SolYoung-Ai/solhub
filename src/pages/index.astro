@@ -5,6 +5,8 @@ import { products } from "@/data/products";
 import { rankProducts } from "@/lib/ranking";
 import { p } from "@/lib/paths";
 import ProductWall from "@/islands/ProductWall.tsx";
+import AdRail from "@/islands/AdRail.tsx";
+import { productCategories } from "@/data/product-categories";
 import SectionHeading from "@/components/SectionHeading.astro";
 import HeroSearch from "@/islands/HeroSearch.tsx";
 import Typewriter from "@/islands/Typewriter.tsx";
@@ -21,6 +23,18 @@ const en = locale === "en";
    JS 关闭或接口失败时列表也不空 */
 const initialList = rankProducts(products);
 
+/* 首屏那几句「有多少东西」的话必须是真数字，写死会在数据变动后变成假话 */
+const totalProducts = products.length;
+const totalDevelopers = new Set(products.map((x) => x.developerName).filter(Boolean)).size;
+
+/* 分类胶囊：只取有产品的分类，按数量倒序，前 6 个。点进去走 /launches/?q=分类名，
+   搜索索引里带 categoryName，所以这个跳转是真的能筛出来的。 */
+const catChips = productCategories
+  .map((c) => ({ ...c, count: products.filter((x) => x.category === c.slug).length }))
+  .filter((c) => c.count > 0)
+  .sort((a, b) => b.count - a.count)
+  .slice(0, 6);
+
 const metaTitle = en ? `${siteConfig.name} — Discover. Build. Share.` : siteConfig.name;
 const metaDesc = en
   ? "Products worth discovering, tools worth using. SolHub is an indie-product discovery platform and free online toolbox: explore what indie developers are building and use simple, practical, free tools."
@@ -35,7 +49,7 @@ const metaDesc = en
 >
   <!-- ===== Hero ===== -->
   <section class="relative overflow-hidden">
-    <div class="container-page relative py-7 text-center sm:py-20">
+    <div class="container-page relative py-8 text-center sm:pb-10 sm:pt-14">
       {/* 手机上 10px + 0.22em 字间距的整句约 400px 宽，360~390 的视口会被这句话撑出
           横向滚动条（整页右侧被切）。手机上收窄字距并允许折行，sm 以上恢复原样。 */}
       <p class="mb-2 font-mono text-[11px] font-semibold uppercase leading-6 tracking-[0.12em] text-accent sm:mb-4 sm:text-[11px] sm:tracking-[0.22em]">
@@ -71,35 +85,56 @@ const metaDesc = en
         </style>
       </noscript>
 
-      <div class="mx-auto mt-5 max-w-xl sm:mt-8">
+      <div class="mx-auto mt-5 max-w-xl sm:mt-7">
         <HeroSearch client:load locale={locale} />
       </div>
 
-      {/* 手机首屏留白很贵：这个按钮与下方区块的「查看全部产品」是同一个去向，
-          小屏隐藏，桌面保留（大屏首屏本来就放得下） */}
-      <div class="mt-6 hidden flex-wrap items-center justify-center gap-3 sm:flex">
-        <a href={p("/launches/", locale)} class="btn bg-accent/10 text-accent hover:bg-accent/15 border border-accent/20">
-          {en ? "Explore All Products" : "浏览全部产品"}
-        </a>
+      {/* 分类胶囊：首屏原来只有搜索框，下面一大片空白。这里放「点一下就能筛」的入口，
+          既填了空间又真的有用——点进去是 /launches/?q=分类名，搜索索引带分类名，能筛出来。 */}
+      <div class="chips-scroll mt-5 flex snap-x flex-nowrap items-center justify-start gap-2 overflow-x-auto px-1 sm:mt-6 sm:flex-wrap sm:justify-center sm:overflow-visible">
+        {catChips.map((c) => (
+          <a
+            href={`${p("/launches/", locale)}?q=${encodeURIComponent(c.name)}`}
+            class="inline-flex shrink-0 snap-start items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-[12px] text-foreground/80 transition-colors hover:border-accent/40 hover:text-accent"
+          >
+            {c.name}
+            <span class="text-[11px] tabular-nums text-muted-foreground">{c.count}</span>
+          </a>
+        ))}
       </div>
+
+      {/* 真实统计：数字来自数据，不是写死的营销话术 */}
+      <p class="mt-4 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-[12px] text-muted-foreground">
+        <span class="font-medium text-foreground/75">{totalProducts} {en ? "products" : "个产品"}</span>
+        <span aria-hidden="true">·</span>
+        <span>{totalDevelopers} {en ? "developers" : "位开发者"}</span>
+        <span aria-hidden="true">·</span>
+        <span>{en ? "verified first" : "核验优先"}</span>
+        <span aria-hidden="true">·</span>
+        <span>{en ? "ranked by real clicks" : "按真实点击量排名"}</span>
+      </p>
     </div>
   </section>
 
   <!-- ===== 全部产品（三列，按点击量） ===== -->
-  <section class="border-t border-border bg-secondary/30 py-10 sm:py-16">
-    <div class="container-page">
-      <SectionHeading
-        title={en ? "All products, ranked by clicks" : "全部产品 · 按点击量排名"}
-        description={en
-          ? `${initialList.length} products from indie developers, ranked by real clicks. Verified first; no paid placement.`
-          : `${initialList.length} 个独立开发者产品，按真实点击量排名。核验优先，不设付费位。`}
-        actionHref={p("/launches/", locale)}
-        actionLabel={en ? "Filter & search" : "筛选 / 搜索"}
-      />
-      {/* 三列铺满：发现页就是产品目录本身，不再先给 3 个再让人点「查看全部」 */}
-      <div class="mt-5">
-        <ProductWall client:visible initialList={initialList} locale={locale} />
+  <section class="border-t border-border bg-secondary/30 pb-10 pt-6 sm:pb-16 sm:pt-8">
+    <div class="container-page lg:flex lg:items-start lg:gap-6">
+      <div class="min-w-0 flex-1">
+        <SectionHeading
+          title={en ? "All products, ranked by clicks" : "全部产品 · 按点击量排名"}
+          description={en
+            ? `${initialList.length} products from indie developers, ranked by real clicks. Verified first; no paid placement.`
+            : `${initialList.length} 个独立开发者产品，按真实点击量排名。核验优先，不设付费位。`}
+          actionHref={p("/launches/", locale)}
+          actionLabel={en ? "Filter & search" : "筛选 / 搜索"}
+        />
+        {/* 三列铺满：发现页就是产品目录本身，不再先给 3 个再让人点「查看全部」 */}
+        <div class="mt-5">
+          <ProductWall client:visible initialList={initialList} locale={locale} />
+        </div>
       </div>
+      {/* 右侧赞助位：与产品页 / 活动页共用同一个组件，手机端自己隐藏 */}
+      <AdRail client:idle locale={locale} />
     </div>
   </section>
 
