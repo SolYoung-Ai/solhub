@@ -1,28 +1,21 @@
 ---
-import BaseLayout from "@/layouts/BaseLayout.astro";
-import SiteAnalyze from "@/islands/SiteAnalyze.tsx";
-import AiTabs from "@/components/AiTabs.astro";
-import type { Locale } from "@/i18n";
-
-const locale: Locale = "en";
+/** 英文站点的 /en/analyze/ 兜底跳转，见 /analyze/ 的说明 */
+const target = "/en/chat/";
 ---
 
-<BaseLayout
-  title="Assistant · Analyze · SolHub"
-  description="Analyze your site and get a marketing plan: intro, category, tags, then a playbook per platform with ready-to-post copy. 3 free runs a day, 50 points after."
-  route="/analyze/"
-  locale={locale}
->
-  <div class="container-page py-8 sm:py-10">
-    <div class="mb-4">
-      <AiTabs locale={locale} active="analyze" />
-    </div>
-    <div class="mb-6">
-      <h1 class="font-display text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">Analyze your product</h1>
-      <p class="mt-1 max-w-2xl text-[13px] leading-6 text-muted-foreground">
-        Paste a link. Tell us where you'll post. We'll do the rest.
-      </p>
-    </div>
-    <SiteAnalyze client:load locale={locale} />
-  </div>
-</BaseLayout>
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex, follow" />
+    <meta http-equiv="refresh" content={`0; url=${target}`} />
+    <link rel="canonical" href={`https://solhub.work${target}`} />
+    <title>Moved to Assistant · SolHub</title>
+    <script is:inline define:vars={{ target }}>
+      window.location.replace(target);
+    </script>
+  </head>
+  <body style="font-family:-apple-system,'PingFang SC',sans-serif;padding:40px;color:#6b625b">
+    <p>The analyzer now lives inside the Assistant. <a href={target}>Continue</a></p>
+  </body>
+</html>

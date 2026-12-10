@@ -21,7 +21,7 @@ import type { Locale } from "@/i18n";
 /**
  * 站内对话。
  *
- * 定位是「SolHub 站内助手」，不是通用聊天：
+ * 定位是「SolHub 站内助理」，不是通用聊天：
  *   - 系统提示里塞了《站内手册》（由 help 页生成）+ 用户自己的数据（积分、在架产品）；
  *   - 只能回答站内相关的问题，且不能替用户做任何写操作；
  *   - 消息留在浏览器本地（localStorage），服务端只记每天用了几条用于计费。
@@ -519,21 +519,23 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
   };
 
   /* 预设问题：第一次进来对着空框不知道问什么，给四条最常见的 */
+  /* 推荐问题按「助理能做什么」分四类铺开：站内问答 / 网站分析 / 营销文案 / 产品建议。
+     有产品的用户，第一条直接拿他自己的产品开刀，比空泛的示例更有用。 */
   const suggestions = products.length
     ? [
         {
-          t: en ? `Review my listing “${products[0].name}”` : `帮我看看《${products[0].name}》的介绍`,
+          t: en ? `Review “${products[0].name}” — what should I fix first?` : `帮我看看《${products[0].name}》，先改什么？`,
           slug: products[0].slug,
         },
-        { t: en ? "How do sponsored slots work?" : "赞助位怎么买，值不值得？", slug: "" },
-        { t: en ? "Plan a launch event for me" : "帮我策划一个发布活动", slug: "" },
-        { t: en ? "How many free AI runs do I get?" : "AI 分析每天能免费用几次？", slug: "" },
+        { t: en ? "Write 3 one-liners for my product" : "给我想 3 条一句话介绍", slug: products[0].slug },
+        { t: en ? "How many points do I have and what can they pay for?" : "我还有多少积分？能用来做什么？", slug: "" },
+        { t: en ? "How do sponsored slots work?" : "赞助位怎么买？值不值？", slug: "" },
       ]
     : [
+        { t: en ? "Paste a URL and tell me what this product is" : "贴个网址，帮我看看这产品怎么样", slug: "" },
         { t: en ? "What can I do on SolHub?" : "SolHub 都能做什么？", slug: "" },
         { t: en ? "How do I list my product?" : "怎么把我的产品上架？", slug: "" },
-        { t: en ? "How do points work?" : "积分怎么赚、怎么花？", slug: "" },
-        { t: en ? "How do sponsored slots work?" : "赞助位怎么买？", slug: "" },
+        { t: en ? "How do points and quotas work?" : "积分和额度是怎么算的？", slug: "" },
       ];
 
   if (!loaded) {

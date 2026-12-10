@@ -85,18 +85,18 @@ const STEPS: Step[] = [
   {
     icon: Sparkles,
     zh: {
-      title: "一键生成营销文案",
-      body: "AI 分析贴一个网址，选好要发的平台，直接给出打法步骤和现成文案。每天 3 次免费，之后 50 积分一次，结果自动保存回看。",
-      chips: ["多平台文案", "每天 3 次免费", "结果自动保存"],
-      cta: "试试 AI 分析",
+      title: "一个对话框解决运营问题",
+      body: "助理是一个对话框：贴网址帮你看站点怎么定位，也能直接写出各平台文案，还能查站内规则和你的积分。每天 10 条免费。",
+      chips: ["站点诊断", "多平台文案", "每天 10 条免费"],
+      cta: "试试助理",
     },
     en: {
-      title: "Generate marketing copy in one click",
-      body: "Paste a URL, pick where you'll post, and AI analysis gives you a platform-by-platform playbook with ready-to-publish copy. 3 free runs a day, then 50 points.",
-      chips: ["Multi-platform copy", "3 free runs daily", "Results saved"],
-      cta: "Try AI analysis",
+      title: "One chat for everything",
+      body: "The Assistant is a single chat: paste a URL for a site review, get ready-to-post copy for each platform, or ask about site rules and your points. 10 free messages a day.",
+      chips: ["Site review", "Multi-platform copy", "10 free daily"],
+      cta: "Try the Assistant",
     },
-    path: "/analyze/",
+    path: "/chat/",
   },
   {
     icon: CalendarDays,

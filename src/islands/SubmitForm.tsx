@@ -634,8 +634,8 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
               {aiMsg.tone === "warn" && (
                 <>
                   {" "}
-                  <a href={p("/analyze/", locale)} className="font-medium underline">
-                    {en ? "Open analyzer" : "去分析页"}
+                  <a href={p("/chat/", locale)} className="font-medium underline">
+                    {en ? "Ask the Assistant" : "去问助理"}
                   </a>
                 </>
               )}

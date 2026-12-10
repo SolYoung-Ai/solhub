@@ -39,7 +39,7 @@ export const zh: Dict = {
   "nav.events": "活动",
   "nav.world": "世界",
   "nav.developers": "开发者",
-  "nav.analyze": "助手",
+  "nav.analyze": "助理",
   "nav.mcp": "MCP",
   "nav.sponsors": "赞助商",
   "nav.tools": "工具",

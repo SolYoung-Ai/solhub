@@ -1,7 +1,6 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import ChatBot from "@/islands/ChatBot.tsx";
-import AiTabs from "@/components/AiTabs.astro";
 import type { Locale } from "@/i18n";
 
 interface Props {
@@ -12,11 +11,11 @@ const en = locale === "en";
 ---
 
 <BaseLayout
-  title={en ? "Assistant · Chat · SolHub" : "助手 · 对话 · SolHub"}
+  title={en ? "Assistant · SolHub" : "助理 · SolHub"}
   description={
     en
       ? "Ask about anything on SolHub: how listing works, what points pay for, how to word your product, where to post it. It reads the site manual and your own listings. 10 free messages a day."
-      : "站内助手：上架规则、积分怎么花、产品介绍怎么写、发到哪，直接问。它读过站内手册和你的产品，回答能具体到你的数据。每天前 10 条免费，之后每条 10 积分。"
+      : "站内助理：上架规则、积分怎么花、产品介绍怎么写、发到哪，直接问。它读过站内手册和你的产品，回答能具体到你的数据。每天前 10 条免费，之后每条 10 积分。"
   }
   route="/chat/"
   locale={locale}
@@ -24,12 +23,8 @@ const en = locale === "en";
 >
   {/* 对话是一整屏应用：内容列自己撑满视口，卡片 flex-1 吃掉剩余高度，底部不留空白 */}
   <div class="container-page flex min-h-0 flex-1 flex-col pb-4 pt-6 sm:pb-6 sm:pt-8">
-    <div class="mb-3 shrink-0">
-      <AiTabs locale={locale} active="chat" />
-    </div>
-
     {/* 标题只留语义，不占版面：对话卡片自己的空态已经有引导文案 */}
-    <h1 class="sr-only">{en ? "Assistant chat" : "助手对话"}</h1>
+    <h1 class="sr-only">{en ? "Assistant chat" : "助理对话"}</h1>
 
     <ChatBot client:load locale={locale} />
   </div>

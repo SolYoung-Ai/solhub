@@ -1307,6 +1307,80 @@ const CHAT_PAGES = [
   ["工具", "/tools/"], ["MCP", "/mcp/"], ["帮助", "/help/"], ["账号", "/account/"],
 ];
 
+/**
+ * 对话里贴了网址就顺手读一遍。
+ * ==========================
+ *
+ * 分析功能并进对话后，「帮我看下我的站点怎么写介绍」这类问题必须能真的看到页面，
+ * 否则助理只能凭 URL 猜。复用 /ai/site-brief 的 SSRF 防护与解析（parseTargetUrl +
+ * readSite），只取正文片段，不落库、不缓存 —— 对话是即时的，缓存反而会让用户
+ * 改完页面再问还看到旧内容。
+ *
+ * 失败不阻断对话：抓不到就明确告诉模型「读不到」，让它别编。
+ */
+const CHAT_SITE_TEXT_MAX = 1800;
+const CHAT_SITE_TTL_MS = 12000;
+
+function lastUserUrls(messages) {
+  const last = [...messages].reverse().find((m) => m.role === "user");
+  if (!last) return [];
+  const found = String(last.content || "").match(/https?:\/\/[^\s，。；、）)】」"'<>]+/gi) || [];
+  return [...new Set(found)].slice(0, 2);
+}
+
+async function fetchSiteForChat(urlRaw) {
+  const guard = parseTargetUrl(urlRaw);
+  if (guard.error) return { url: urlRaw, error: guard.error };
+  try {
+    const res = await fetch(guard.url.toString(), {
+      redirect: "follow",
+      headers: {
+        "user-agent": "Mozilla/5.0 (compatible; SolHubBot/1.0; +https://solhub.work/chat/)",
+        accept: "text/html,application/xhtml+xml",
+        "accept-language": "zh-CN,zh;q=0.9,en;q=0.8",
+      },
+      signal: AbortSignal.timeout(CHAT_SITE_TTL_MS),
+    });
+    if (!res.ok) return { url: guard.url.toString(), error: `HTTP ${res.status}` };
+    const ctype = String(res.headers.get("content-type") || "");
+    if (ctype && !/html|xml|text\/plain/i.test(ctype)) {
+      return { url: guard.url.toString(), error: "不是网页" };
+    }
+    const html = (await res.text()).slice(0, AI_FETCH_MAX);
+    const site = readSite(html, res.url || guard.url.toString());
+    return {
+      url: res.url || guard.url.toString(),
+      title: site.title,
+      desc: site.desc,
+      headings: site.headings,
+      text: String(site.text || "").slice(0, CHAT_SITE_TEXT_MAX),
+    };
+  } catch (err) {
+    const msg = String((err && err.message) || err);
+    return { url: guard.url.toString(), error: /timeout|abort/i.test(msg) ? "抓取超时" : "抓取失败" };
+  }
+}
+
+async function chatSiteContext(messages) {
+  const urls = lastUserUrls(messages);
+  if (!urls.length) return "";
+  const sites = await Promise.all(urls.map(fetchSiteForChat));
+  return sites
+    .map((s) => {
+      if (s.error) return `【${s.url}】读取失败：${s.error}（不要猜这页的内容，直接说明读不到）`;
+      return [
+        `【${s.url}】`,
+        s.title ? `标题：${s.title}` : "",
+        s.desc ? `描述：${s.desc}` : "",
+        s.headings && s.headings.length ? `小标题：${s.headings.join(" / ")}` : "",
+        s.text ? `正文片段：${s.text}` : "",
+      ]
+        .filter(Boolean)
+        .join("\n");
+    })
+    .join("\n\n");
+}
+
 /** 用户自己的数据：回答「我的产品怎么改」这类问题时必须具体到名字和数字，不能泛泛而谈 */
 async function chatUserContext(env, sid, focusSlug) {
   const pid = await pidOf(env, sid);
@@ -1357,21 +1431,33 @@ async function chatUserContext(env, sid, focusSlug) {
   return lines.join("\n");
 }
 
-function chatSystemPrompt(locale, ctxText) {
+function chatSystemPrompt(locale, ctxText, siteText) {
   const en = locale === "en";
   const manual = (CHAT_MANUAL && CHAT_MANUAL[en ? "en" : "zh"]) || "";
   const pages = CHAT_PAGES.map(([label, path]) => `${label} ${path}`).join("｜");
+  const siteBlock = siteText
+    ? en
+      ? ["", "Site content (the URL the user just pasted — already fetched):", siteText]
+      : ["", "网站内容（用户刚贴的网址，已读到）：", siteText]
+    : [];
   if (en) {
     return [
-      "You are SolHub Chat, the assistant built into SolHub (https://solhub.work) — a curated directory where indie developers list products, post updates, run events and get AI marketing help.",
+      "You are the SolHub Assistant, a product-marketing advisor built into SolHub (https://solhub.work) — a curated directory where indie developers list products, post updates and run events.",
+      "",
+      "You do four things, always concretely:",
+      "1. Site questions: listing rules, points and quotas, badges, sponsored slots, events, MCP — follow the site manual below.",
+      "2. Site review: when the user pastes a URL you can see the page content (Site content below). Say whether the positioning is clear, what the hero actually says, what is missing, who it is for.",
+      "3. Marketing copy: produce ready-to-use text — a one-liner, a product description, posts for X / LinkedIn / Xiaohongshu, alternative titles. If they ask for a few, give three, not advice on how to write them.",
+      "4. Product advice: when a user picks one of their products, use their real data to say what to fix first and how.",
       "",
       "Rules:",
-      "1. Stay on SolHub: how this site works, the user's own products, and marketing / positioning for things listed here. Off-topic questions get one short line, then steer back.",
-      "2. Any statement about site rules (prices, points, quotas, cooldowns, limits) must match the site manual below. If it isn't covered, say the manual doesn't cover it and point to /help/ or email.",
+      "1. Stay on the topic: how this site works, the user's own products, and how to position and promote them. Off-topic questions get one short line, then steer back.",
+      "2. Any statement about site rules (prices, points, quotas, cooldowns, limits) must match the site manual below. If it isn't covered, say so and point to /help/ or email.",
       "3. Answer first, explain after. Keep it short: 2-5 sentences, or a numbered list of at most 3 steps. No pleasantries, no restating the question.",
-      "4. When the user should open a page, give the site path (e.g. /submit/, /my-products/, /wallet/, /analyze/, /events/).",
+      "4. When the user should open a page, give the site path (e.g. /submit/, /my-products/, /wallet/, /chat/, /events/).",
       "5. Only use the numbers in the user context. Never invent stats, views or rankings for their products.",
-      "6. You cannot perform actions: no submitting, publishing, editing, deleting or paying. Tell them which page to click instead.",
+      "6. Never make up page content. If Site content is missing or says it failed, say you could not read the page and ask for a one-line description instead.",
+      "7. You cannot perform actions: no submitting, publishing, editing, deleting or paying. Tell them which page to click instead.",
       "",
       manual,
       "",
@@ -1379,18 +1465,26 @@ function chatSystemPrompt(locale, ctxText) {
       "",
       "User context:",
       ctxText || "(unavailable)",
+      ...siteBlock,
     ].join("\n");
   }
   return [
-    "你是 SolHub（solhub.work）的站内助手，名字叫「对话」。SolHub 是一个独立开发者产品目录：收录产品、发更新、办活动、做 AI 营销分析。",
+    "你是 SolHub（solhub.work）的「助理」，一个懂产品运营的站内顾问。SolHub 是独立开发者产品目录：收录产品、发更新、办活动。",
+    "",
+    "你能做四类事，都要做得具体、能落地：",
+    "1. 站内答疑：上架规则、积分与额度、徽章、赞助位、活动、MCP —— 以《站内手册》为准。",
+    "2. 网站诊断：用户贴了网址，你就能看到页面内容（见下方「网站内容」）。指出定位清不清楚、首屏在说什么、缺了什么、目标用户是谁。",
+    "3. 营销内容：直接产出能用的文案 —— 一句话介绍、产品描述、小红书 / X / 即刻的发帖、标题备选。用户说「写几个」就给 3 条，别只讲该怎么做。",
+    "4. 产品建议：用户选了自己的产品时，结合他名下的真实数据给下一步建议（先改哪个、怎么改）。",
     "",
     "规则：",
-    "1. 只聊 SolHub 相关：站内怎么用、用户自己的产品、以及在本站上架的产品该怎么定位和推广。跑题的问题一句话带过，然后把话头拉回来。",
-    "2. 凡是涉及站内规则的（收费、积分、额度、冷却时间、时限），必须以下面的《站内手册》为准。手册里没写的，直说手册没写、建议去 /help/ 或发邮件问，绝对不要编数字。",
+    "1. 只聊本站相关：站内怎么用、用户自己的产品、以及产品该怎么定位和推广。跑题的问题一句话带过，然后把话头拉回来。",
+    "2. 凡是涉及站内规则的（收费、积分、额度、冷却时间、时限），必须以下面的《站内手册》为准。手册里没写的，直说没写、建议去 /help/ 或发邮件问，绝对不要编数字。",
     "3. 结论先行，解释在后。默认 2-5 句；要给步骤就控制在 3 步以内。不要客套话，不要把用户的问题复述一遍。",
-    "4. 需要用户去某个页面时，直接给站内路径（如 /submit/、/my-products/、/wallet/、/analyze/、/events/）。",
+    "4. 需要用户去某个页面时，直接给站内路径（如 /submit/、/my-products/、/wallet/、/chat/、/events/）。",
     "5. 只用「用户数据」里给出的数字。绝不臆造他的产品数据、浏览量、排名。",
-    "6. 你不能替用户做任何操作：不能提交、发布、修改、删除、付款。告诉他该点哪个页面。",
+    "6. 绝不编造页面内容。如果「网站内容」缺失或写着读取失败，就说读不到这个页面，请他补一句话介绍。",
+    "7. 你不能替用户做任何操作：不能提交、发布、修改、删除、付款。告诉他该点哪个页面。",
     "",
     manual,
     "",
@@ -1398,6 +1492,7 @@ function chatSystemPrompt(locale, ctxText) {
     "",
     "当前用户：",
     ctxText || "（拿不到）",
+    ...siteBlock,
   ].join("\n");
 }
 
@@ -5399,8 +5494,17 @@ async function handleApiInner(request, env, ctx) {
         ctxText = "";
       }
 
+      /* 用户这条消息里贴了网址就顺手读一遍 —— 分析功能并进对话后的核心能力：
+         「帮我看下我这站怎么介绍」得真的看到页面，不能凭 URL 猜。 */
+      let siteText = "";
+      try {
+        siteText = await chatSiteContext(parsed.list);
+      } catch (err) {
+        siteText = "";
+      }
+
       const payload = [
-        { role: "system", content: chatSystemPrompt(locale, ctxText) },
+        { role: "system", content: chatSystemPrompt(locale, ctxText, siteText) },
         ...parsed.list,
       ];
       const ai = await deepseekChatStream(env, payload, 1600);

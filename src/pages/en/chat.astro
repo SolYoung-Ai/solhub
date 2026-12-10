@@ -1,7 +1,6 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import ChatBot from "@/islands/ChatBot.tsx";
-import AiTabs from "@/components/AiTabs.astro";
 import type { Locale } from "@/i18n";
 
 const locale: Locale = "en";
@@ -16,10 +15,6 @@ const locale: Locale = "en";
 >
   {/* Chat is a full-screen app: the column fills the viewport and the card takes the rest */}
   <div class="container-page flex min-h-0 flex-1 flex-col pb-4 pt-6 sm:pb-6 sm:pt-8">
-    <div class="mb-3 shrink-0">
-      <AiTabs locale={locale} active="chat" />
-    </div>
-
     {/* 标题只留语义，不占版面：对话卡片自己的空态已经有引导文案 */}
     <h1 class="sr-only">Chat</h1>
 

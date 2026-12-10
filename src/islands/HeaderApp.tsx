@@ -156,7 +156,7 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
     { label: translate(dict, "nav.events"), path: "/events/", icon: CalendarDays, match: (r) => r.startsWith("/events/") },
     /* AI：分析和对话共用一格（2026-12-09 起加对话）。两栏在页内切换，
        导航仍是 6 格 —— 第 7 格会让手机底栏变成横向滚动条。 */
-    { label: translate(dict, "nav.analyze"), path: "/analyze/", icon: Bot, match: (r) => r.startsWith("/analyze/") || r.startsWith("/chat/") },
+    { label: translate(dict, "nav.analyze"), path: "/chat/", icon: Bot, match: (r) => r.startsWith("/chat/") || r.startsWith("/analyze/") },
     { label: translate(dict, "nav.mcp"), path: "/mcp/", icon: PlugZap, match: (r) => r.startsWith("/mcp/") },
     /* 「我」已从主导航移除（2026-11-26）：和侧栏底部的头像/账号菜单重复，
        个人中心改为只从账号菜单进入，主导航专注内容栏目。 */
@@ -168,7 +168,7 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
   const activeTab = tabs.findIndex((item) => item.match(currentRoute));
 
   /* 滑块位置实测：底栏是横滑容器，每格固定宽，不能用「百分比等分」算。
-     同时把当前栏目滚进可视区 —— 从分享链接直接进 /analyze/ 时，
+     同时把当前栏目滚进可视区 —— 从分享链接直接进 /chat/ 时，
      底栏能自己滑到那一格，而不是停在最左边。 */
   useEffect(() => {
     const bar = tabbarRef.current;

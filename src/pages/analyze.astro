@@ -1,39 +1,39 @@
 ---
-import BaseLayout from "@/layouts/BaseLayout.astro";
-import SiteAnalyze from "@/islands/SiteAnalyze.tsx";
-import AiTabs from "@/components/AiTabs.astro";
+/**
+ * 旧地址兜底：/analyze/ 已并入助理对话（2026-12-10）。
+ *
+ * 「分析」和「对话」原来是 AI 下的两个 tab，实际用下来「分析」只是对话的一个
+ * 前置步骤——用户真正要的是「贴个网址，问它怎么办」。合并成一个助理后，
+ * 旧分享链接和搜索引擎里的收录会打到这里，直接跳过去，别留 404。
+ *
+ * 保留这个页面而不是删掉：外链、书签、公众号里的老链接都会命中它。
+ */
 import type { Locale } from "@/i18n";
 
 interface Props {
   locale?: Locale;
 }
 const locale = Astro.props.locale ?? "zh";
+const en = locale === "en";
+const target = en ? "/en/chat/" : "/chat/";
 ---
 
-<BaseLayout
-  title={locale === "en" ? "Assistant · Analyze · SolHub" : "助手 · 分析 · SolHub"}
-  description={
-    locale === "en"
-      ? "Analyze your site and get a marketing plan: intro, category, tags, then a playbook per platform with ready-to-post copy. 3 free runs a day, 50 points after."
-      : "分析你的网站，直接给营销方案：介绍、分类、标签，再按平台给打法步骤和现成文案。每天免费 3 次，之后 50 积分一次，结果自动保存。"
-  }
-  route="/analyze/"
-  locale={locale}
->
-  <div class="container-page py-8 sm:py-10">
-    <div class="mb-4">
-      <AiTabs locale={locale} active="analyze" />
-    </div>
-    <div class="mb-6">
-      <h1 class="font-display text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
-        {locale === "en" ? "Analyze your product" : "产品分析与推广文案"}
-      </h1>
-      <p class="mt-1 max-w-2xl text-[13px] leading-6 text-muted-foreground">
-        {locale === "en"
-          ? "Paste a link. Tell us where you'll post. We'll do the rest."
-          : "贴一个网址，告诉我们你打算发在哪，剩下的交给它。"}
-      </p>
-    </div>
-    <SiteAnalyze client:load locale={locale} />
-  </div>
-</BaseLayout>
+<!DOCTYPE html>
+<html lang={en ? "en" : "zh-CN"}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex, follow" />
+    <meta http-equiv="refresh" content={`0; url=${target}`} />
+    <link rel="canonical" href={`https://solhub.work${target}`} />
+    <title>{en ? "Moved to Assistant · SolHub" : "已并入助理 · SolHub"}</title>
+    <script is:inline define:vars={{ target }}>
+      window.location.replace(target);
+    </script>
+  </head>
+  <body style="font-family:-apple-system,'PingFang SC',sans-serif;padding:40px;color:#6b625b">
+    <p>
+      {en ? "The analyzer now lives inside the Assistant. " : "分析功能已并入助理。"}
+      <a href={target}>{en ? "Continue" : "继续"}</a>
+    </p>
+  </body>
+</html>

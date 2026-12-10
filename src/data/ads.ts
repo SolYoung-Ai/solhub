@@ -68,7 +68,7 @@ export const ADS: Ad[] = [
     id: "workbuddy",
     name: "WorkBuddy",
     tagline: {
-      zh: "能直接读写文件、跑命令的桌面 AI 助手",
+      zh: "能直接读写文件、跑命令的桌面 AI 助理",
       en: "A desktop AI assistant that reads your files and runs commands",
     },
     body: {
@@ -80,8 +80,8 @@ export const ADS: Ad[] = [
     icon: "/icons/workbuddy.svg",
     initial: "W",
     accent: "#d96a24",
-    kind: { zh: "AI 助手", en: "AI assistant" },
-    keywords: ["workbuddy", "work buddy", "ai", "ai助手", "助手", "智能体", "agent", "桌面", "办公", "效率", "文档", "表格", "ppt", "自动化", "coding", "专家"],
+    kind: { zh: "AI 助理", en: "AI assistant" },
+    keywords: ["workbuddy", "work buddy", "ai", "ai助理", "助理", "智能体", "agent", "桌面", "办公", "效率", "文档", "表格", "ppt", "自动化", "coding", "专家"],
     amount: 10,
     startsAt: "2026-11-10T00:00:00+08:00",
   },

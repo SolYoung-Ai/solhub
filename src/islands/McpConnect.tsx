@@ -162,7 +162,7 @@ function clients(locale: Locale): Client[] {
         },
       ],
       steps: zh
-        ? ["在 WorkBuddy 的自定义连接器里新建 MCP 服务器，粘贴上面的 JSON。", "保存后让助手列一下 SolHub 的产品，确认工具已加载。"]
+        ? ["在 WorkBuddy 的自定义连接器里新建 MCP 服务器，粘贴上面的 JSON。", "保存后让助理列一下 SolHub 的产品，确认工具已加载。"]
         : ["Create a custom MCP connector in WorkBuddy and paste the JSON above.", "Ask the assistant to list SolHub products to confirm."],
       note: tokHint,
     },
@@ -179,7 +179,7 @@ function clients(locale: Locale): Client[] {
         },
       ],
       steps: zh
-        ? ["把配置存到项目根目录的 .trae/mcp.json。", "首次使用在「设置 → MCP」打开项目级开关，之后让助手列一下 SolHub 的产品确认加载。"]
+        ? ["把配置存到项目根目录的 .trae/mcp.json。", "首次使用在「设置 → MCP」打开项目级开关，之后让助理列一下 SolHub 的产品确认加载。"]
         : ["Save the config as .trae/mcp.json in your project root.", "Turn on project-level MCP in Settings → MCP the first time, then ask the assistant to list SolHub products."],
       note: tokHint,
     },
@@ -312,7 +312,7 @@ export default function McpConnect({ locale, endpoint }: Props) {
           {zh ? "你可以做什么" : "What you can do"}
         </h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          {zh ? "用大白话提问，助手会自动选对工具。" : "Ask in plain language. Your assistant picks the right tool."}
+          {zh ? "用大白话提问，助理会自动选对工具。" : "Ask in plain language. Your assistant picks the right tool."}
         </p>
         <div className="mt-7 grid gap-5 md:grid-cols-3">
           {examples.map((group) => (
