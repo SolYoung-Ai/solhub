@@ -571,10 +571,12 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
     );
   }
 
+  /* 不描边、不圆角、不填底色：对话页就该是一整屏界面。画个卡片框再把四周留白一挤，
+     页面显得又小又闷；去掉后内容直接铺在页面上，视觉面积大一圈。 */
   return (
-    <div className="chat-card flex min-h-[420px] flex-1 flex-col overflow-hidden rounded-[18px] border border-border bg-card">
+    <div className="chat-card flex min-h-[420px] flex-1 flex-col overflow-hidden">
       {/* 顶部：产品上下文 + 新对话。手机上换行但都在一屏内 */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-border px-3 py-2.5 sm:px-4">
+      <div className="flex flex-wrap items-center gap-2 border-b border-border pb-2.5">
         <div className="relative inline-flex min-w-0 items-center">
           <select
             value={focus}
@@ -675,18 +677,18 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
           if (!el) return;
           stickRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
         }}
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-4 sm:px-5"
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-4"
       >
         {!turns.length ? (
           <div className="flex h-full flex-col items-center justify-center px-2 text-center">
             <img src={p("/solhub-mark.png")} alt="" width={44} height={44} className="h-11 w-11" />
             <p className="mt-3 font-display text-[15px] font-bold text-foreground">
-              {en ? "What do you want to work on?" : "想聊点什么？"}
+              {en ? "What can I help you with?" : "有什么我能帮你的？"}
             </p>
             <p className="mt-1 max-w-sm text-[12px] leading-6 text-muted-foreground">
               {en
-                ? "Site rules, your listing's copy, where to post it, how to run an event — ask in plain words."
-                : "站内规则、产品介绍怎么写、发到哪、活动怎么办——用大白话问就行。"}
+                ? "I can review your site, write your copy, explain the rules and check your points — just ask."
+                : "看站点、写文案、查规则、算积分——直接说，我来帮你。"}
             </p>
             <div className="mt-4 grid w-full max-w-md gap-2 sm:grid-cols-2">
               {suggestions.map((s) => (
@@ -750,7 +752,7 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
       </div>
 
       {/* 输入区 */}
-      <div className="border-t border-border px-3 py-2.5 sm:px-4 sm:py-3">
+      <div className="border-t border-border pt-3">
         {err && (
           <div className="mb-2 rounded-[10px] border border-destructive/30 bg-destructive/5 px-3 py-2 text-[12px] leading-5 text-destructive">
             {err}
@@ -781,8 +783,8 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
             rows={1}
             placeholder={
               en
-                ? "Ask about the site, or paste your copy…"
-                : "问站内问题，或把文案贴进来…"
+                ? "Ask me anything — site rules, your copy, where to post…"
+                : "让我帮你解决：写文案、看站点、查规则、算积分…"
             }
             className="max-h-[150px] min-h-[46px] w-full resize-none rounded-[10px] border border-border bg-secondary/40 px-3 py-2.5 text-[13px] leading-6 outline-none transition-colors placeholder:text-muted-foreground focus:border-accent"
           />
@@ -806,7 +808,8 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
               className="btn btn-accent !h-11 !w-11 shrink-0 disabled:opacity-40"
               aria-label={en ? "Send" : "发送"}
             >
-              <ArrowUp className="h-5 w-5" strokeWidth={2.4} aria-hidden="true" />
+              {/* 44px 的圆钮里塞 20px 图标显得空，箭头放到 26px 并加粗，视觉重心才落得住 */}
+              <ArrowUp className="h-[26px] w-[26px]" strokeWidth={2.9} aria-hidden="true" />
             </button>
           )}
         </div>
