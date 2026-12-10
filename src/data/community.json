@@ -3574,5 +3574,32 @@
     "verificationMethod": "人工访问 https://parmetertech.com/blog/dli-calculator，核对页面可访问、工具可正常计算、名称与介绍一致后核验通过。",
     "verifiedAt": "2026-12-09",
     "isDemo": false
+  },
+  {
+    "id": "ledger-version-diff",
+    "slug": "ledger-version-diff",
+    "name": "两版台账差异表",
+    "icon": "",
+    "shortDescription": "把两版供应商清单按物料编码对齐，导出每项新增、删除和字段变化。",
+    "description": "两版台账差异表用于核对两版供应商或物料清单：分别粘贴旧版、新版 CSV，指定核对键（如物料编码），即可逐项列出新增记录、移除记录与字段变更，并把旧值和新值并排显示，即使表格重新排过序也能对齐。计算在浏览器内完成，无需注册，结果可导出 CSV。跨设备保存为一次性付费的可选功能。由工务集开发，SolHub 编辑部收录。",
+    "shortDescriptionEn": "Align two versions of a supplier list by material code and export every added, removed and changed field.",
+    "descriptionEn": "Ledger Version Diff compares two versions of a supplier or material list: paste the old and new CSV, pick the matching key (such as the material code), and it lists added rows, removed rows and field changes side by side, so re-sorted sheets still line up. Everything runs in the browser, no sign-up needed, and results export to CSV. Cross-device saving is an optional one-time paid feature. Built by Gongwu Studio and curated by SolHub editors.",
+    "websiteUrl": "https://gongwu-studio.lanettiesso.workers.dev/p/ledger-version-diff/",
+    "category": "productivity",
+    "tags": [
+      "CSV",
+      "台账",
+      "数据核对",
+      "采购"
+    ],
+    "developerName": "工务集",
+    "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
+    "publishedAt": "2026-12-10",
+    "launchBatch": "Community",
+    "verificationStatus": "verified",
+    "verificationMethod": "编辑部人工核验：提交方提交页 gongwu-studio.lanettiesso.workers.dev/p/ledger-version-diff/ 在公网可正常打开，标题「两版台账差异表」、出品方工务集，页面为旧版清单/新版清单/核对键三栏输入，右侧输出「5 条字段差异」（C01 字段变更、C02 移除记录、C03 新增记录）并支持导出 CSV 与打印，与邮件描述一致。开发者无 SolHub 账号，故不挂开发者主页链接。本条由 SolHub 编辑部收录，非作者本人提交。",
+    "verifiedAt": "2026-12-10",
+    "isDemo": false
   }
 ]
