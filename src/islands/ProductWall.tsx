@@ -18,6 +18,8 @@ import { ChevronDown, Loader2 } from "lucide-react";
 import { fetchClicks, recordClick, type ClickMap } from "@/lib/clicks";
 import { rankProducts } from "@/lib/ranking";
 import { p } from "@/lib/paths";
+import { productCategoryName } from "@/data/product-categories";
+import { productCategoryNameLocalized } from "@/i18n/data";
 import type { Product } from "@/data/types";
 import type { Locale } from "@/i18n";
 
@@ -54,8 +56,8 @@ function Card({ product, rank, locale, en }: { product: Product; rank: number; l
             {product.name}
           </h3>
           <p className="mt-0.5 text-[11px] text-muted-foreground">
-            {en ? "Product" : "产品"}
-            {product.websiteUrl ? "" : ""}
+            {/* 原来写死「产品」，每张卡副标题都一样、等于没信息；改成真实分类名 */}
+            {productCategoryNameLocalized(product.category, productCategoryName(product.category), locale)}
           </p>
         </div>
         <span className="font-display absolute right-4 top-4 flex h-6 w-6 items-center justify-center rounded-[6px] bg-secondary text-[11px] font-bold text-muted-foreground">
