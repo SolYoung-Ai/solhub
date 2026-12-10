@@ -1,4 +1,5 @@
 ---
+import { railSidebar } from "@/lib/rail";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { products } from "@/data/products";
 import LaunchesExplorer from "@/islands/LaunchesExplorer.tsx";
@@ -12,11 +13,13 @@ interface Props {
 }
 
 const locale = Astro.props.locale ?? "zh";
+const rail = railSidebar(locale);
 const en = usesEnglishCopy(locale);
 
 const metaDesc = en
   ? "SolHub products: browse what indie developers are building, filter by category, sort by newest, with transparent verification status."
   : "SolHub 产品列表：浏览独立开发者正在创造的产品，按分类筛选、按最新收录排序，核验状态透明可解释。";
+
 ---
 
 <BaseLayout
@@ -51,7 +54,7 @@ const metaDesc = en
         <div class="min-w-0 flex-1">
           <LaunchesExplorer client:load products={products} locale={locale} />
         </div>
-        <AdRail client:idle locale={locale} />
+        <AdRail client:idle locale={locale} picks={rail.picks} cats={rail.cats} />
       </div>
     </div>
   </section>

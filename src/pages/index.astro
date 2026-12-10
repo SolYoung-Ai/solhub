@@ -1,4 +1,5 @@
 ---
+import { railSidebar } from "@/lib/rail";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { siteConfig } from "@/data/site";
 import { products } from "@/data/products";
@@ -19,6 +20,7 @@ interface Props {
 }
 
 const locale = Astro.props.locale ?? "zh";
+const rail = railSidebar(locale);
 const en = usesEnglishCopy(locale);
 
 /* 全量交给客户端按点击量重排；这里先按「核验 + 精选 + 时间」给出一个可用的初始顺序，
@@ -63,6 +65,7 @@ const metaDesc = tr(
   "발견될 가치가 있는 프로덕트, 쓰일 가치가 있는 도구. SolHub 는 인디 프로덕트 발견 플랫폼이자 무료 온라인 도구함입니다.",
   "值得被看見的產品，值得被使用的工具。SolHub 是獨立產品探索平台與線上工具箱：探索獨立開發者正在打造的產品，使用簡單、實用、免費的線上工具，讓獨立創作更有效率。",
 );
+
 ---
 
 <BaseLayout
@@ -164,7 +167,7 @@ const metaDesc = tr(
         </div>
       </div>
       {/* 右侧赞助位：与产品页 / 活动页共用同一个组件，手机端自己隐藏 */}
-      <AdRail client:visible locale={locale} />
+      <AdRail client:visible locale={locale} picks={rail.picks} cats={rail.cats} />
     </div>
   </section>
 
