@@ -199,11 +199,14 @@ export default function AuthPage({ locale = "zh", next = "" }: { locale?: Locale
         {/* 右侧：表单卡片 —— 厚玻璃面板，边缘高光 + 大范围落影，浮在页面色场之上 */}
         <div className="order-1 lg:order-2">
           <div className="glass-panel rounded-[18px] p-6 sm:p-8">
-            {/* Tab 切换：iOS 分段控件（凹槽 + 浮起的玻璃滑块） */}
-            <SegmentedControl
-              size="md"
-              className="mb-6 w-full"
-              aria-label={en ? "Account action" : "账号操作"}
+            {/* Tab 切换：iOS 分段控件（凹槽 + 浮起的玻璃滑块）
+                glisse 的每段是定宽（--lg-tab-width，md 下 84px），滑块和标签层
+                都按这个值算位移。之前传 w-full 让容器撑满，两段仍各占 84px 挤在左边，
+                右边空一截，「注册」看着就像要溢出。这里改成按内容宽度、居中。 */}
+            <div className="mb-6 flex justify-center">
+              <SegmentedControl
+                size="md"
+                aria-label={en ? "Account action" : "账号操作"}
               items={[
                 {
                   value: "login",
@@ -230,6 +233,7 @@ export default function AuthPage({ locale = "zh", next = "" }: { locale?: Locale
                 setError(null);
               }}
             />
+            </div>
 
             {/* 带着邀请码来的：注册即给邀请人 +100，说清楚不要让人以为要给钱 */}
             {mode === "register" && inviteRef && (
