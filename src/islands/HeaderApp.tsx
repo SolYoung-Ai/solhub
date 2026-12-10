@@ -459,7 +459,7 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
           当前栏目由上面的 effect 自动滚进可视区。 */}
       <nav
         ref={tabbarRef}
-        className="app-tabbar chips-scroll fixed z-40 flex lg:hidden"
+        className="app-tabbar fixed z-40 lg:hidden"
         aria-label={en ? "Main navigation" : "主导航"}
       >
         {thumb && (
@@ -479,7 +479,9 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
               href={p(item.path, locale)}
               aria-current={on ? "page" : undefined}
               className={cx(
-                "flex w-[54px] shrink-0 flex-col items-center justify-center gap-1 py-2 text-[11px] leading-none transition-colors",
+                /* 等宽交给底栏的 grid（auto-columns: 1fr），这里不再写死 54px，
+                   否则 6 格 × 54 在小屏会溢出、在大屏又留一条空 */
+                "flex min-w-0 flex-col items-center justify-center gap-1 py-2 text-[11px] leading-none transition-colors",
                 on ? "font-semibold text-accent" : "text-muted-foreground",
               )}
             >
