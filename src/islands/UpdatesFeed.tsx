@@ -283,6 +283,44 @@ export default function UpdatesFeed({ locale = "zh" }: { locale?: Locale }) {
           </div>
         )}
 
+        {/* 「怎么发一条」：2xl 以下没有右栏，这段是唯一说明入口，必须留在正文里 */}
+        <section className="mt-4 rounded-[14px] border border-border bg-card px-4 py-3.5 2xl:hidden">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <h2 className="text-[13px] font-semibold text-foreground">{en ? "Post an update" : "怎么发一条更新"}</h2>
+            <span className="text-[11px] text-muted-foreground">
+              {en
+                ? "Open My products → pick a product → tap Update"
+                : "打开「我的产品」→ 选一个产品 → 点「发更新」"}
+            </span>
+            <a
+              href={p("/my-products/", locale)}
+              className="ml-auto inline-flex shrink-0 items-center gap-1 text-[12px] font-medium text-accent hover:underline"
+            >
+              {en ? "Go" : "去发"}
+              <ArrowRight className="h-3 w-3" />
+            </a>
+          </div>
+        </section>
+
+        {/* 「怎么发一条」：2xl 以下没有右栏，这段是唯一说明入口，必须留在正文里 */}
+        <section className="mt-4 rounded-[14px] border border-border bg-card px-4 py-3.5 2xl:hidden">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <h2 className="text-[13px] font-semibold text-foreground">{en ? "Post an update" : "怎么发一条更新"}</h2>
+            <span className="text-[11px] text-muted-foreground">
+              {en
+                ? "Open My products → pick a product → tap Update"
+                : "打开「我的产品」→ 选一个产品 → 点「发更新」"}
+            </span>
+            <a
+              href={p("/my-products/", locale)}
+              className="ml-auto inline-flex shrink-0 items-center gap-1 text-[12px] font-medium text-accent hover:underline"
+            >
+              {en ? "Go" : "去发"}
+              <ArrowRight className="h-3 w-3" />
+            </a>
+          </div>
+        </section>
+
         {/* 更新少的时候，底部补一段「这里是什么」——否则整页只剩一张卡，看不出这是条流 */}
         {items.length > 0 && items.length < 3 && (
           <div className="mt-4 rounded-[14px] border border-dashed border-border bg-secondary/25 px-5 py-5">
