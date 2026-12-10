@@ -4,7 +4,7 @@ import { siteConfig } from "@/data/site";
 import { products } from "@/data/products";
 import { rankProducts } from "@/lib/ranking";
 import { p } from "@/lib/paths";
-import ProductCard from "@/components/ProductCard.astro";
+import ProductWall from "@/islands/ProductWall.tsx";
 import SectionHeading from "@/components/SectionHeading.astro";
 import HeroSearch from "@/islands/HeroSearch.tsx";
 import Typewriter from "@/islands/Typewriter.tsx";
@@ -17,7 +17,9 @@ interface Props {
 const locale = Astro.props.locale ?? "zh";
 const en = locale === "en";
 
-const featured = rankProducts(products).slice(0, 3);
+/* 全量交给客户端按点击量重排；这里先按「核验 + 精选 + 时间」给出一个可用的初始顺序，
+   JS 关闭或接口失败时列表也不空 */
+const initialList = rankProducts(products);
 
 const metaTitle = en ? `${siteConfig.name} — Discover. Build. Share.` : siteConfig.name;
 const metaDesc = en
@@ -83,25 +85,20 @@ const metaDesc = en
     </div>
   </section>
 
-  <!-- ===== 本周精选产品 ===== -->
+  <!-- ===== 全部产品（三列，按点击量） ===== -->
   <section class="border-t border-border bg-secondary/30 py-10 sm:py-16">
     <div class="container-page">
       <SectionHeading
-        title={en ? "Recent product launches" : "近期全部产品"}
+        title={en ? "All products, ranked by clicks" : "全部产品 · 按点击量排名"}
         description={en
-          ? "Products worth your attention recently. Ranked by curation + verification priority; full rules on the launches page."
-          : "近期值得关注的产品。排序为核验优先 · 按点击量排名，完整规则见产品页。"}
+          ? `${initialList.length} products from indie developers, ranked by real clicks. Verified first; no paid placement.`
+          : `${initialList.length} 个独立开发者产品，按真实点击量排名。核验优先，不设付费位。`}
         actionHref={p("/launches/", locale)}
-        actionLabel={en ? "View all products" : "查看全部产品"}
+        actionLabel={en ? "Filter & search" : "筛选 / 搜索"}
       />
-      <div class="grid gap-5 md:grid-cols-3">
-        {
-          featured.map((product, i) => (
-            <div class="animate-rise" style={`animation-delay:${i * 60}ms`}>
-              <ProductCard product={product} rank={i + 1} highlight={true} locale={locale} />
-            </div>
-          ))
-        }
+      {/* 三列铺满：发现页就是产品目录本身，不再先给 3 个再让人点「查看全部」 */}
+      <div class="mt-5">
+        <ProductWall client:visible initialList={initialList} locale={locale} />
       </div>
     </div>
   </section>
