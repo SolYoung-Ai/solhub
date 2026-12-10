@@ -60,6 +60,33 @@ export const categoryDescEn: Record<string, string> = {
 /* ---------------- 产品分类 ---------------- */
 
 export const productCatEn: Record<string, { name: string; description: string }> = {
+  /* 二级分类（2026-12-10 两级改造后的现行键） */
+  "ai-chat": { name: "AI Chat & Search", description: "Ask, search the web, or compute — open and go." },
+  "ai-agent": { name: "AI Agents", description: "Let AI carry out tasks: a cloud box, a workflow, or a readiness check for your site." },
+  "ai-create": { name: "AI Generation", description: "Generate games, interfaces or assets from one sentence." },
+  "design-inspiration": { name: "Inspiration", description: "Galleries of real sites, interfaces and footers — for finding a direction." },
+  "design-ui": { name: "Components & Templates", description: "Component libraries, site templates and page sections you can ship with." },
+  "design-assets": { name: "Assets & Icons", description: "Photos, icons, backgrounds, gradients and typefaces." },
+  "design-motion": { name: "Motion & Shaders", description: "Scroll effects, WebGL shaders and frame-by-frame interaction references." },
+  "design-tool": { name: "Design Tools", description: "Make graphics, pick palettes, cut backgrounds, check shortcuts." },
+  "create-video": { name: "Video & Image", description: "Editing, motion clips, store screenshots and camera settings." },
+  "create-audio": { name: "Audio & Music", description: "Samplers, tones, practice and synths." },
+  "create-practice": { name: "Practice & Reference", description: "Reference material and simulators for deliberate practice." },
+  "dev-env": { name: "Env & Hosting", description: "Code hosting, browser runtimes, domains and deploys." },
+  "dev-code": { name: "Code & Quality", description: "Regex, shell, code impact analysis and data querying." },
+  "work-docs": { name: "Docs & Files", description: "Compress, convert, sign and diff the files you handle every day." },
+  "work-write": { name: "Writing & Translation", description: "Translation, grammar, tightening and writing help." },
+  "work-flow": { name: "Workflow", description: "Notes, boards, whiteboards and systems for running work or life." },
+  "util-net": { name: "Network & Security", description: "Speed tests, breach checks, malware scans, outage trackers, temp mail." },
+  "util-calc": { name: "Calculators", description: "Conversions and estimates for a specific job." },
+  "util-social": { name: "Social Tools", description: "Export, clean up or bulk-delete your own social content." },
+  "fun-explore": { name: "Explore", description: "Earth, Mars, old web pages and other people's windows." },
+  "fun-play": { name: "Games", description: "Games and toys you can play right away." },
+  "fun-test": { name: "Quizzes", description: "Personality, psychology and self-assessment." },
+  "personal-site": { name: "Personal Sites", description: "Personal digital spaces, portfolios and manifestos." },
+  "personal-growth": { name: "Growth", description: "Account analytics, market intel and investor material." },
+
+  /* 旧键保留：本地数据或历史链接里可能还有旧 slug，别让它们掉成原始英文 */
   "creator-space": { name: "Personal Digital Space", description: "Personal sites, portfolios and digital archives." },
   services: { name: "Design & Services", description: "Web building, branding and business collaboration services." },
   "ai-tools": { name: "AI Tools", description: "Products and tools powered by AI." },
@@ -71,29 +98,11 @@ export const productCatEn: Record<string, { name: string; description: string }>
   "ui-galleries": { name: "UI Galleries", description: "Curated collections of real interfaces, CTAs and footers." },
   "motion-effects": { name: "Motion & Shaders", description: "Scroll effects, WebGL shaders and reusable dynamic assets." },
   "ai-design": { name: "AI Design Assets", description: "References, prompts and spec files made for AI." },
-  "ui-kits": {
-    name: "Templates & Components",
-    description: "Reusable website templates, React components and page sections.",
-  },
-  "design-assets": {
-    name: "Design Assets",
-    description: "Backgrounds, gradients, textures and icons for visual work.",
-  },
-  "dev-tools": {
-    name: "Dev Tools",
-    description: "Code hosting, browser IDEs and debugging tools.",
-  },
-  "web-utilities": {
-    name: "Web Utilities",
-    description: "Speed, security, temporary email and text-sharing utilities.",
-  },
-  "web-archives": {
-    name: "Web Archives",
-    description: "Sites for archiving and revisiting the history of the web.",
-  },
-};
-
-/* ---------------- 产品 ---------------- */
+  "ui-kits": { name: "Templates & Components", description: "Reusable website templates, React components and page sections." },
+  "dev-tools": { name: "Dev Tools", description: "Code hosting, browser IDEs and debugging tools." },
+  "web-utilities": { name: "Web Utilities", description: "Speed, security, temporary email and text-sharing utilities." },
+  "web-archives": { name: "Web Archives", description: "Sites for archiving and revisiting the history of the web." },
+};/* ---------------- 产品 ---------------- */
 
 export const productShortEn: Record<string, string> = {
   solyoung: "A person who turns ideas into work — an ever-updated personal digital space.",

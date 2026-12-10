@@ -2,7 +2,12 @@ import { useMemo, useRef, useState, useEffect, useCallback } from "react";
 import { AppWindow, ArrowRight, Bookmark, Globe, LayoutGrid, ShieldCheck } from "lucide-react";
 import type { Product } from "@/data/types";
 import { rankProducts } from "@/lib/ranking";
-import { productCategories, productCategoryName } from "@/data/product-categories";
+import {
+  productCategories,
+  productCategoryName,
+  productGroups,
+  groupOfCategory,
+} from "@/data/product-categories";
 import { formatDateIso } from "@/lib/utils";
 import { p } from "@/lib/paths";
 import { buildSearchIndex, searchIndex } from "@/lib/search";
@@ -199,6 +204,9 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
 
   const [kind, setKind] = useState<KindFilter>("all");
   const [category, setCategory] = useState<string>("all");
+  /* 一级分组：选中后二级条只显示该组下的分类。
+     「全部」时把八个一组全铺出来，等于回到原来的一层平铺，但分组标签还在。 */
+  const [group, setGroup] = useState<string>("all");
   const [sort, setSort] = useState<"ranked" | "newest">("ranked");
   const [query, setQuery] = useState("");
   const urlSynced = useRef(false);
@@ -229,13 +237,43 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
   }, [query, kind]);
 
   /* 分类 chips：产品分类 + 托管工具实际用到的分类，按 productCategories 顺序排 */
-  const categoryChips = useMemo(() => {
+  /* 有产品的分类集合（含托管工具带来的分类） */
+  const visibleCats = useMemo(() => {
     const set = new Set(categories);
     hosted.forEach((t) => set.add(t.category));
-    const ordered = productCategories.filter((c) => set.has(c.slug)).map((c) => c.slug);
-    const extra = Array.from(set).filter((c) => !ordered.includes(c));
-    return [...ordered, ...extra];
+    return set;
   }, [categories, hosted]);
+
+  /* 一级分组条：只显示「下面还有产品」的组，没有产品的组不占位置 */
+  const groupTabs = useMemo(() => {
+    return productGroups
+      .map((g) => ({
+        ...g,
+        count: Array.from(visibleCats).filter((c) => groupOfCategory(c) === g.slug).length,
+      }))
+      .filter((g) => g.count > 0);
+  }, [visibleCats]);
+
+  /* 二级分类条：选中一级时只列该组；「全部」时按分组顺序平铺全部，
+     这样两层筛选在「全部」状态下退化成一层，不增加点击成本。 */
+  const categoryChips = useMemo(() => {
+    const inGroup = (slug: string) => group === "all" || groupOfCategory(slug) === group;
+    const ordered = productCategories
+      .filter((c) => visibleCats.has(c.slug) && inGroup(c.slug))
+      .map((c) => c.slug);
+    const extra = Array.from(visibleCats).filter(
+      (c) => !ordered.includes(c) && inGroup(c),
+    );
+    return [...ordered, ...extra];
+  }, [visibleCats, group]);
+
+  /* 切换一级时把二级重置回「该组全部」——否则会留在上一组的二级分类上，
+     出现「选着 AI 组、二级却卡在设计组的某个分类」这种自相矛盾的状态。 */
+  const pickGroup = (next: string) => {
+    setGroup(next);
+    if (next === "all") return;
+    if (category !== "all" && groupOfCategory(category) !== next) setCategory("all");
+  };
 
   /* 口径（2026-11-20 用户定）：目录收录的一律算「网站」（外链），
      「工具」只指用户上传、站内沙箱运行的 HTML 工具。 */
@@ -372,8 +410,45 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
 
       {/* 筛选与排序工具条 */}
       <div className="flex flex-col gap-3">
-        {/* 分类：手机上 15 个分类如果按行换行会吃掉大半个首屏（把列表推到第二屏），
-            小屏改成单行横滑，滑到边缘能看出还有内容；≥sm 才回到换行铺开。 */}
+        {/* 一级分组：8 个方向，先定大方向再细挑。视觉上比二级弱一档（无边框、字重更轻），
+            避免两层胶囊长得一样、看不出哪层在上。 */}
+        <div className="chips-scroll -mx-4 flex flex-nowrap items-center gap-1 overflow-x-auto px-4 pb-0.5 [&>*]:shrink-0 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+          <button
+            type="button"
+            onClick={() => pickGroup("all")}
+            aria-pressed={group === "all"}
+            className={cx(
+              "inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[12px] font-medium transition-colors",
+              group === "all" ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            {locale === "en" ? "Everything" : "全部方向"}
+          </button>
+          {groupTabs.map((g) => {
+            const active = group === g.slug;
+            return (
+              <button
+                key={g.slug}
+                type="button"
+                onClick={() => pickGroup(g.slug)}
+                aria-pressed={active}
+                title={g.description}
+                className={cx(
+                  "inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[12px] font-medium transition-colors",
+                  active ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {locale === "en" ? g.nameEn : g.name}
+                <span className={cx("text-[11px] tabular-nums", active ? "text-background/70" : "text-muted-foreground/70")}>
+                  {g.count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* 二级分类：选中一级后只列该组的分类，数量少一半以上，一眼能扫完。
+            手机仍是单行横滑，避免吃掉首屏。 */}
         <div className="chips-scroll -mx-4 flex flex-nowrap items-center gap-1.5 overflow-x-auto px-4 pb-0.5 [&>*]:shrink-0 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
           {/* 分类：glisse 原生玻璃按钮，选中态用品牌橙填充 */}
           <Button

@@ -246,7 +246,7 @@ const tools: Tool[] = [
       : "搜索产品库（官方目录 + 社区收录 + 在线工具）。",
     params: [
       { k: "q", type: "string", d: en ? "Keyword across name, summary, tags, category" : "关键词，匹配名称/简介/标签/分类" },
-      { k: "category", type: "string", d: en ? "Category slug, e.g. ai-tools, design-tools" : "分类 slug，如 ai-tools、design-tools" },
+      { k: "category", type: "string", d: en ? "Category slug, e.g. ai-chat, design-ui" : "分类 slug，如 ai-chat、design-ui" },
       { k: "kind", type: "site | tool", d: en ? "site = product site, tool = online tool" : "site=产品网站，tool=在线工具" },
       { k: "limit", type: "number", d: en ? "Max rows, default 20 (1–200)" : "最多返回条数，默认 20（1–200）" },
     ],

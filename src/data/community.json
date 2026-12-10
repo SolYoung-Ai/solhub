@@ -9,7 +9,7 @@
   "shortDescriptionEn": "Independent creator Sol Young's personal site for portfolio, timeline, writing, and products.",
   "descriptionEn": "SolYoung is the personal website of independent creator Sol Young, built around a digital-archive layout that holds a portfolio, a timeline of current work, essays, and product entries. It serves as the home base for a personal brand spanning video work, AI practice, and lightweight product development, and is updated continuously.",
   "websiteUrl": "https://solyoung.top",
-  "category": "creator-space",
+  "category": "personal-site",
   "tags": [
    "personal-site",
    "portfolio",
@@ -24,7 +24,8 @@
   "verificationMethod": "人工访问 https://solyoung.top，核对产品名称、定位与页面内容后核验通过。",
   "verifiedAt": "2026-10-16",
   "isDemo": false,
-  "rankPosition": 2
+  "rankPosition": 2,
+  "oldCategory": "creator-space"
  },
  {
   "id": "myos",
@@ -36,7 +37,7 @@
   "shortDescriptionEn": "A local workspace for independent creators covering notes, ideas, projects, and archives.",
   "descriptionEn": "My.OS is a personal creation system available online that brings notes, ideas, works, projects, current status, and archives together in one place. It is designed to ease the anxiety of scattered thoughts and is free to use.",
   "websiteUrl": "https://myos.solyoung.top",
-  "category": "productivity",
+  "category": "work-flow",
   "tags": [
    "personal-os",
    "notes",
@@ -50,7 +51,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://myos.solyoung.top，核对产品功能与可用性后核验通过。",
   "verifiedAt": "2026-10-16",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "productivity"
  },
  {
   "id": "verity",
@@ -62,7 +64,7 @@
   "shortDescriptionEn": "A single site collecting personality, psychology, and behavior tests you can start right away.",
   "descriptionEn": "Verity is an online collection of tests with a unified structure for personality, psychology, and behavior assessments. New tests are added over time, results are generated instantly, and access is free. It suits anyone who wants to understand themselves quickly.",
   "websiteUrl": "https://verity.solyoung.top",
-  "category": "fun-tools",
+  "category": "fun-test",
   "tags": [
    "personality",
    "quiz",
@@ -76,7 +78,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://verity.solyoung.top，核对测试功能与可用性后核验通过。",
   "verifiedAt": "2026-10-16",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "fun-tools"
  },
  {
   "id": "camsim",
@@ -88,7 +91,7 @@
   "shortDescriptionEn": "An interactive camera settings tool that suggests aperture, shutter speed, and ISO for the shot you want.",
   "descriptionEn": "CamSim is an interactive tool for photography beginners. Describe the look you want, and it returns a reference set of aperture, shutter, and ISO values. It is free to use.",
   "websiteUrl": "https://camera.solyoung.top",
-  "category": "creator-tools",
+  "category": "create-practice",
   "tags": [
    "photography",
    "simulator",
@@ -102,7 +105,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://camera.solyoung.top，核对工具功能与可用性后核验通过。",
   "verifiedAt": "2026-10-16",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "creator-tools"
  },
  {
   "id": "xinsight",
@@ -114,7 +118,7 @@
   "shortDescriptionEn": "A data health check for X accounts with local CSV import, transparent metrics, and explainable analysis.",
   "descriptionEn": "X Account Insight is a data health check tool for X (Twitter) operators. Import your account data as a CSV and it calculates key operating metrics transparently, returning explainable results. All processing happens locally in the browser, with no server uploads and no account permissions required.",
   "websiteUrl": "https://x.insight.solyoung.top",
-  "category": "growth-marketing",
+  "category": "personal-growth",
   "tags": [
    "x-twitter",
    "analytics",
@@ -129,7 +133,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://x.insight.solyoung.top（HTTP 200），核对产品名称、定位与页面内容后核验通过。",
   "verifiedAt": "2026-10-25",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "growth-marketing"
  },
  {
   "id": "libraries-dev",
@@ -141,7 +146,7 @@
   "shortDescriptionEn": "UI effect libraries and on-device models for AI interfaces, ready for React, SwiftUI, and React Native.",
   "descriptionEn": "Libraries.dev is an open-source collection of libraries and on-device models for next-generation interfaces, created by designer Jakub Antalik. The five libraries cover Beam borders, Orb thinking indicators, Gooey blending, Metal liquid effects, and image generation; all are MIT-licensed and published on npm, with over 20 million installs stated on the site. On-device ML models handle thinking indicators, voice visualization, and image generation. Each library ships with a prompt you can paste into Claude Code, Cursor, or Codex so a coding agent installs and wires it into your project. The whole set is about 83KB gzipped, with only the image library requiring three as an extra dependency. Pro and Studio are paid layers for deeper customization and presets; the free parts are enough to get started.",
   "websiteUrl": "https://libraries.dev",
-  "category": "design-tools",
+  "category": "design-ui",
   "tags": [
    "ui-effects",
    "animation",
@@ -158,7 +163,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://libraries.dev/（HTTP 200），核对页面标题、MIT 许可与 npm 安装命令说明，并从页脚确认站点由 Jakub Antalik 创建。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-25",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "design-tools"
  },
  {
   "id": "scrolltide",
@@ -170,7 +176,7 @@
   "shortDescriptionEn": "A cinematic scroll-website template library with AI prompts you paste into a coding agent to build the site.",
   "descriptionEn": "Scrolltide is a template library for cinematic websites, built around two things: complete scroll-driven animated pages (sections, shaders, components) and paste-ready AI prompts. Drop a prompt into Claude or Cursor and the coding agent builds the site from the template. It suits teams that want launch-grade landing pages without writing motion code from scratch. The site currently offers a one-time-purchase early access at $299, plus modules for components, shaders, and MCP entries.",
   "websiteUrl": "https://www.scrolltide.co/",
-  "category": "design-tools",
+  "category": "design-ui",
   "tags": [
    "网页模板",
    "AI 提示词",
@@ -185,7 +191,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://www.scrolltide.co/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-26",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "design-tools"
  },
  {
   "id": "stick-it-up",
@@ -197,7 +204,7 @@
   "shortDescriptionEn": "An open-source sticker library with 65+ interactive stickers featuring 3D vinyl hover and peel physics for React and Next.js.",
   "descriptionEn": "Stick It Up is an open-source sticker library for React and Next.js, offering more than 65 interactive stickers with 3D vinyl-style hover and peel physics, plus metal and other material styles. It adds playfulness to product pages, empty states, or easter eggs without hand-writing physics animations. Created by Samiran De, the site provides npm install instructions and the code is open source.",
   "websiteUrl": "https://stickitupx.com/",
-  "category": "design-tools",
+  "category": "design-ui",
   "tags": [
    "开源",
    "React",
@@ -212,7 +219,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://stickitupx.com/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-26",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "design-tools"
  },
  {
   "id": "simular-box",
@@ -224,7 +232,7 @@
   "shortDescriptionEn": "A cloud Linux desktop for AI agents, connected to Claude Code, Codex, or Cursor with one line of config.",
   "descriptionEn": "box is a cloud Linux desktop from Simular built for coding agents. Connected via MCP, agents like Claude Code, Codex, and Cursor can open browsers, install dependencies, and run apps inside an isolated cloud desktop instead of only editing files. Adding it to a project takes one line of configuration, which suits workflows where the agent should verify its own results.",
   "websiteUrl": "https://box.simular.ai/",
-  "category": "ai-tools",
+  "category": "ai-agent",
   "tags": [
    "AI Agent",
    "MCP",
@@ -239,7 +247,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://box.simular.ai/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-26",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "ai-tools"
  },
  {
   "id": "awwwards-sites-of-the-month",
@@ -251,7 +260,7 @@
   "shortDescriptionEn": "A monthly collection of the best websites chosen by Awwwards' global jury, all on one page.",
   "descriptionEn": "Awwwards is a global web design award, and this page gathers its Sites of the Month, organized by month with each entry linking straight to the live site. It is a concentrated reference for layout, motion and interaction, and a useful portfolio benchmark for seeing how others tell a story above the fold.",
   "websiteUrl": "https://www.awwwards.com/websites/sites_of_the_month/",
-  "category": "design-tools",
+  "category": "design-inspiration",
   "tags": [
    "网页设计",
    "榜单",
@@ -266,7 +275,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://www.awwwards.com/websites/sites_of_the_month/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-26",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "design-tools"
  },
  {
   "id": "ihateimg",
@@ -278,7 +288,7 @@
   "shortDescriptionEn": "A browser-based toolbox for images, PDFs, video and audio that never uploads your files.",
   "descriptionEn": "ihateimg.cv bundles common file tools in one place: photo format conversion (HEIC, WebP, JPG, PNG, AVIF and more), PDF merging, compression and signing, plus video and audio conversion. Everything runs locally in the browser, so files never touch a server, which means no privacy worries and no upload size limits. Suited to handling a file or two without installing software.",
   "websiteUrl": "https://www.ihateimg.cv/",
-  "category": "productivity",
+  "category": "work-docs",
   "tags": [
    "在线工具",
    "隐私",
@@ -293,7 +303,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://www.ihateimg.cv/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-26",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "productivity"
  },
  {
   "id": "designbookmark-motion",
@@ -305,7 +316,7 @@
   "shortDescriptionEn": "A bookmark page of animated UI components, each with a prompt to paste into Claude or Codex.",
   "descriptionEn": "DesignBookmark is a design resource bookmark site, and its Motion category collects interface components that move on their own: autoplaying animations, loaders and transitions. Each comes with a prompt that can be copied to Claude or Codex so a coding agent can add it to a project. The site also covers design, AI, development, no-code and marketing.",
   "websiteUrl": "https://designbookmark.com/motion",
-  "category": "design-tools",
+  "category": "design-inspiration",
   "tags": [
    "UI 组件",
    "动效",
@@ -320,7 +331,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://designbookmark.com/motion（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-26",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "design-tools"
  },
  {
   "id": "slidshift",
@@ -332,7 +344,7 @@
   "shortDescriptionEn": "A gallery of real business decks from Figma, Shopify, Lyft and others, updated daily.",
   "descriptionEn": "Slidshift collects real companies' public presentations: investor days, earnings decks and trend reports from the likes of Figma, Shopify, Lyft, TikTok and monday.com. One deck is added each day, each with a link to the original. For pitch decks, fundraising materials or annual reviews, it shows how others structure arguments and data slides.",
   "websiteUrl": "https://slidshift.com/",
-  "category": "growth-marketing",
+  "category": "personal-growth",
   "tags": [
    "演示文稿",
    "融资",
@@ -347,7 +359,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://slidshift.com/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-26",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "growth-marketing"
  },
  {
   "id": "neat-icons",
@@ -359,7 +372,7 @@
   "shortDescriptionEn": "1,400 icons in four styles on one 24px grid, available for Figma and React.",
   "descriptionEn": "Neat Icons is a hand-drawn icon library of 1,400 icons, split into line and solid sets, each with rounded and sharp corners. All sit on the same 24px grid, so mixing them keeps sizes consistent. Figma files, SVGs and React components are provided, along with less common needs such as Riyal and Dirham symbols and Hijri dates.",
   "websiteUrl": "https://neaticons.com/",
-  "category": "design-tools",
+  "category": "design-ui",
   "tags": [
    "图标",
    "Figma",
@@ -374,7 +387,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://neaticons.com/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-26",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "design-tools"
  },
  {
   "id": "shotreel",
@@ -386,7 +400,7 @@
   "shortDescriptionEn": "Turns screenshots into seamless looping promo videos with 146 motion templates in the browser.",
   "descriptionEn": "Shotreel answers the question of how to turn app screenshots into a moving promo: drop in a few screenshots or clips, pick one of 146 motion templates, and render a seamless looping MP4 or WebM right in the browser, no editing software needed. The free tier exports at 720p, suited to App Store previews, portfolios and social clips.",
   "websiteUrl": "https://shotreel.app/",
-  "category": "creator-tools",
+  "category": "create-video",
   "tags": [
    "视频",
    "演示",
@@ -401,7 +415,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://shotreel.app/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-26",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "creator-tools"
  },
  {
   "id": "djectstudio",
@@ -413,7 +428,7 @@
   "shortDescriptionEn": "A design asset store with human-made Framer and Figma templates, UI kits, code components, pitch decks, brand guidelines, and mockups.",
   "descriptionEn": "DjectStudio is a design asset store built on human-made rather than AI-generated work. It offers website templates for Framer and Figma, UI kits, code components, fundraising decks, brand guidelines, icons, and mockups, available individually or through a site-wide subscription. It suits independent developers who want a site that doesn't look like a template.",
   "websiteUrl": "https://djectstudio.com/",
-  "category": "design-tools",
+  "category": "design-ui",
   "tags": [
    "模板",
    "UI Kit",
@@ -428,7 +443,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://djectstudio.com/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-26",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "design-tools"
  },
  {
   "id": "cosmos",
@@ -440,7 +456,7 @@
   "shortDescriptionEn": "A visual inspiration space for saving and organizing web finds, searching by color, and collaborating on boards.",
   "descriptionEn": "Cosmos is an inspiration tool for designers and creative teams. Images and web pages can be saved with one click while browsing, organized into boards by project or theme, and searched by color or similar image. AI-generated images can be shown, blurred, or hidden, and others can be invited to maintain shared boards. The current version also includes a feed of brand products, so saves can lead straight to shopping.",
   "websiteUrl": "https://www.cosmos.so/",
-  "category": "design-tools",
+  "category": "design-inspiration",
   "tags": [
    "灵感",
    "收藏",
@@ -455,7 +471,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://www.cosmos.so/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-26",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "design-tools"
  },
  {
   "id": "logosystem",
@@ -467,7 +484,7 @@
   "shortDescriptionEn": "A library of 1,600+ logos and animated logos, filterable by wordmark, symbol, motion, and more.",
   "descriptionEn": "Logosystem collects more than 1,600 logo examples into a filterable library covering wordmarks, symbols, combination marks, and animated logos, filtered by industry and form, with each entry linking to its original source. For brand identity proposals it is more focused than scrolling an image feed, and it shows how graphic language divides within a single category.",
   "websiteUrl": "https://logosystem.co/",
-  "category": "design-tools",
+  "category": "design-inspiration",
   "tags": [
    "Logo",
    "品牌",
@@ -482,7 +499,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://logosystem.co/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-26",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "design-tools"
  },
  {
   "id": "fonts-in-use",
@@ -494,7 +512,7 @@
   "shortDescriptionEn": "An independent archive of real typography in use, indexed by typeface, format, and topic.",
   "descriptionEn": "Fonts In Use is an archive of where typefaces actually appear, gathering real examples from print, signage, packaging, and websites. Entries are indexed by the typeface used, the medium, and the topic, making it the most direct place to see how a font performs in practice when choosing one. The site is maintained by editors and contributors and runs independently.",
   "websiteUrl": "https://fontsinuse.com/",
-  "category": "design-tools",
+  "category": "design-inspiration",
   "tags": [
    "字体",
    "排版",
@@ -509,7 +527,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://fontsinuse.com/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-26",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "design-tools"
  },
  {
   "id": "savee",
@@ -521,7 +540,7 @@
   "shortDescriptionEn": "An inspiration bookmarking site for designers with one-click saving, boards, team sharing, and an editor-curated feed.",
   "descriptionEn": "Savee is a visual inspiration tool widely used by designers. Images and links can be saved with one click while browsing and filed into boards, and users can follow others, browse an editor-curated feed, and share collections with a team. It turns scattered references into a reusable library, with paid tiers adding team collaboration and more storage.",
   "websiteUrl": "https://savee.com/",
-  "category": "design-tools",
+  "category": "design-inspiration",
   "tags": [
    "灵感",
    "收藏",
@@ -536,7 +555,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://savee.com/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-26",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "design-tools"
  },
  {
   "id": "little-alchemy-2",
@@ -548,7 +568,7 @@
   "shortDescriptionEn": "A classic crafting puzzle game that starts with water, fire, earth, and air and combines them into life and the universe, free in the browser.",
   "descriptionEn": "Little Alchemy 2 is an element-combining puzzle game by Recloak. It starts with only water, fire, earth, and air; drag two elements together to create something new, working from mud and metal all the way to life, time, and the universe across hundreds of elements, each with a witty description. It is free to play in the browser with progress saved locally, and also available on iOS and Android.",
   "websiteUrl": "https://littlealchemy2.com/",
-  "category": "fun-tools",
+  "category": "fun-play",
   "tags": [
    "合成游戏",
    "解谜",
@@ -563,7 +583,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://littlealchemy2.com/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-26",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "fun-tools"
  },
  {
   "id": "bongo-cat",
@@ -575,7 +596,7 @@
   "shortDescriptionEn": "A classic time-waster where your keyboard makes a cat play drums, piano, shakers, and cowbell.",
   "descriptionEn": "Bongo Cat is the web version of the famous drumming-cat meme: type on your keyboard and the cat plays along. Letter keys trigger the bongo, number keys switch to piano, marimba, shakers, cowbell and more, spacebar makes it meow, and on mobile you can just tap the screen. No goals, pure stress relief. Art by @StrayRogue, meme by @DitzyFlama, site by Eric Huber.",
   "websiteUrl": "https://bongo.cat/",
-  "category": "fun-tools",
+  "category": "fun-play",
   "tags": [
    "摸鱼",
    "音乐",
@@ -590,7 +611,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://bongo.cat/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-26",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "fun-tools"
  },
  {
   "id": "my-90s-tv",
@@ -602,7 +624,7 @@
   "shortDescriptionEn": "A retro 90s television in your browser with static, channel knobs, and looping old shows.",
   "descriptionEn": "MY 90s TV brings a vintage CRT television into the browser: static, a channel knob, and looping clips of 90s programming are all recreated, and tapping the screen switches channels. There are no tasks or goals, making it good for nostalgia or as a background for streams.",
   "websiteUrl": "https://90s.myretrotvs.com/",
-  "category": "fun-tools",
+  "category": "fun-play",
   "tags": [
    "复古",
    "90年代",
@@ -617,7 +639,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://90s.myretrotvs.com/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-26",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "fun-tools"
  },
  {
   "id": "skribbl",
@@ -629,7 +652,7 @@
   "shortDescriptionEn": "A no-signup online drawing and guessing game with public rooms or private links.",
   "descriptionEn": "Skribbl.io is a no-signup online drawing and guessing game: the host sets the number of words and round length, players take turns drawing a word while others guess, and faster guesses earn more points. Public rooms and private links are supported, and you can draw on mobile. Good for gatherings or remote icebreakers.",
   "websiteUrl": "https://skribbl.io/",
-  "category": "fun-tools",
+  "category": "fun-play",
   "tags": [
    "你画我猜",
    "联机",
@@ -644,7 +667,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://skribbl.io/（HTTP 200），核对页面标题与玩法说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-26",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "fun-tools"
  },
  {
   "id": "window-swap",
@@ -656,7 +680,7 @@
   "shortDescriptionEn": "Window-view videos from homes around the world: open a random window and see someone else's city or sea.",
   "descriptionEn": "WindowSwap collects ten-minute clips recorded by users from their own windows around the world: a Paris street corner, a rainy Tokyo night, a seaside balcony. Open a random window or pick by city. A good way to change the scenery during a work break, or preview a destination before you go.",
   "websiteUrl": "https://www.window-swap.com/",
-  "category": "fun-tools",
+  "category": "fun-explore",
   "tags": [
    "窗景",
    "旅行",
@@ -671,7 +695,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://window-swap.com/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-26",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "fun-tools"
  },
  {
   "id": "radio-garden",
@@ -683,7 +708,7 @@
   "shortDescriptionEn": "Spin a 3D globe to listen to over 40,000 online radio stations from cities worldwide.",
   "descriptionEn": "Radio Garden plots more than 40,000 online radio stations on a 3D globe: spin the globe and tap a lit city to hear its live local station, from New York streets to remote towns, as if you were there. Started in 2016 and now independently run by Jonathan Puckey's team, it's a way to travel the world by ear.",
   "websiteUrl": "https://radio.garden/",
-  "category": "fun-tools",
+  "category": "fun-explore",
   "tags": [
    "广播",
    "地球",
@@ -698,7 +723,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://radio.garden/ 官网 About 页面（HTTP 200），核对站点介绍与团队信息后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-26",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "fun-tools"
  },
  {
   "id": "human-md",
@@ -710,7 +736,7 @@
   "shortDescriptionEn": "A living-human manifesto by designer Briana May on what people should keep doing in the AI era.",
   "descriptionEn": "HUMAN.md is a living-human manifesto by designer Briana (Mazzio) May: ten short notes on what people should still do in an age when AI can generate anything — break rules on purpose, seek inspiration in strange places, design for emotional resonance, iterate with models rather than watch from the sidelines. Written in plain text, it's a few-minute read before getting back to work.",
   "websiteUrl": "https://www.human-md.ai/",
-  "category": "creator-space",
+  "category": "personal-site",
   "tags": [
    "AI",
    "创作",
@@ -725,7 +751,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://www.human-md.ai/（HTTP 200），核对页面标题、正文与署名后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-26",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "creator-space"
  },
  {
   "id": "neal-fun",
@@ -737,7 +764,7 @@
   "shortDescriptionEn": "A collection of interactive experiments by Neal Agarwal, from the size of the universe to password games.",
   "descriptionEn": "Neal.fun is a collection of interactive experiments by Neal Agarwal, spanning Earth reviews, the scale of the universe, password games, a space elevator and an internet road trip. Every page is a playable, clickable idea. For anyone hunting for novel web toys, one click can fill half an hour.",
   "websiteUrl": "https://neal.fun/",
-  "category": "fun-tools",
+  "category": "fun-play",
   "tags": [
    "互动实验",
    "脑洞",
@@ -752,7 +779,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://neal.fun/ 与 /about（HTTP 200），核对实验列表与作者署名后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-26",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "fun-tools"
  },
  {
   "id": "ancient-earth",
@@ -764,7 +792,7 @@
   "shortDescriptionEn": "Drag a timeline back 750 million years to watch continents drift and see what lived where.",
   "descriptionEn": "Ancient Earth is an interactive globe from Dinosaur Pictures: drag the timeline back 750 million years to watch continents drift and reassemble, and click any spot on the map to see what creatures lived there at the time. Aimed at readers interested in geology and paleontology.",
   "websiteUrl": "https://dinosaurpictures.org/ancient-earth",
-  "category": "fun-tools",
+  "category": "fun-explore",
   "tags": [
    "古地理",
    "恐龙",
@@ -779,7 +807,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://dinosaurpictures.org/ancient-earth（HTTP 200），核对页面标题与交互说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-26",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "fun-tools"
  },
  {
   "id": "access-mars",
@@ -791,7 +820,7 @@
   "shortDescriptionEn": "A 360° Mars tour built on real Curiosity rover scans, with ambient sound and scientist commentary.",
   "descriptionEn": "Access Mars is an immersive experience from Google Arts & Culture Lab and NASA: built on real scan data from the Curiosity rover, it lets users roam Gale Crater in 360°, hear simulated ambient sound and view commentary from scientists. For anyone who wants to experience Mars exploration up close.",
   "websiteUrl": "https://experiments.withgoogle.com/access-mars",
-  "category": "fun-tools",
+  "category": "fun-explore",
   "tags": [
    "火星",
    "NASA",
@@ -806,7 +835,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://experiments.withgoogle.com/access-mars（HTTP 200），核对实验标题与项目说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-26",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "fun-tools"
  },
  {
   "id": "the-true-size",
@@ -818,7 +848,7 @@
   "shortDescriptionEn": "Drag countries onto other landmasses to compare true area and see through map projection distortion.",
   "descriptionEn": "The True Size lets you drag countries from the map onto other landmasses to compare their true area: place Greenland over China or France over Africa, and the distortion caused by map projection becomes obvious at a glance. Suited to geography enthusiasts and classroom demonstrations.",
   "websiteUrl": "https://thetruesize.com/",
-  "category": "fun-tools",
+  "category": "fun-explore",
   "tags": [
    "地图",
    "面积",
@@ -833,7 +863,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://thetruesize.com/（HTTP 200），核对页面标题与交互说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-26",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "fun-tools"
  },
  {
   "id": "zoom-earth",
@@ -845,7 +876,7 @@
   "shortDescriptionEn": "A zoomable satellite map with live clouds, storm tracks, wildfires and dust layers.",
   "descriptionEn": "Zoom Earth is a zoomable satellite map: live cloud imagery, tropical cyclone tracks, wildfires and dust can all be layered on, and historical imagery can be reviewed. To follow a typhoon's path or check current weather somewhere, it is more direct than an ordinary map.",
   "websiteUrl": "https://zoom.earth/",
-  "category": "fun-tools",
+  "category": "fun-explore",
   "tags": [
    "卫星地图",
    "天气",
@@ -860,7 +891,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://zoom.earth/（HTTP 200），核对页面标题与图层说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-26",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "fun-tools"
  },
  {
   "id": "the-useless-web",
@@ -872,7 +904,7 @@
   "shortDescriptionEn": "One button that jumps you to a strange, pointless website, a lucky dip for idle moments.",
   "descriptionEn": "The Useless Web has just one button: press it and you land on a random strange, funny or entirely pointless website, from old-school prank pages to oddly soothing little animations. A lucky dip for idle moments, showing another side of the internet.",
   "websiteUrl": "https://theuselessweb.com/",
-  "category": "fun-tools",
+  "category": "fun-play",
   "tags": [
    "随机",
    "恶搞",
@@ -887,7 +919,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://theuselessweb.com/（HTTP 200），核对页面标题与功能后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-26",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "fun-tools"
  },
  {
   "id": "sketchdaily",
@@ -899,7 +932,7 @@
   "shortDescriptionEn": "A reference-image generator that draws random figure, hand, animal and other themed photos for sketching practice.",
   "descriptionEn": "SketchDaily is a reference generator for artists: it pulls random images by theme such as figures, hands, animals, landscapes and clothing, and includes a timer for timed sketching sessions. A practical way to keep a daily drawing habit going when you don't know what to draw.",
   "websiteUrl": "https://reference.sketchdaily.net/",
-  "category": "creator-tools",
+  "category": "create-practice",
   "tags": [
    "速写",
    "参考图",
@@ -914,7 +947,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://reference.sketchdaily.net/（HTTP 200），核对页面标题与主题分类后收录；用户所给 sketchdaily.net 无法访问，改用其官方可访问域名。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-26",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "creator-tools"
  },
  {
   "id": "active-theory",
@@ -926,7 +960,7 @@
   "shortDescriptionEn": "The site of a Los Angeles interactive studio, turning its work into playable WebGL pages.",
   "descriptionEn": "Active Theory is the website of a Los Angeles interactive creative studio that turns its own case studies into playable, immersive pages built with WebGL, shaders and sound, with responses to scrolling and mouse movement. Useful for interaction inspiration and for designers and developers curious about the limits of web motion.",
   "websiteUrl": "https://activetheory.net/",
-  "category": "design-tools",
+  "category": "design-inspiration",
   "tags": [
    "互动设计",
    "WebGL",
@@ -941,7 +975,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://activetheory.net/（HTTP 200），核对工作室名称与案例页面后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-26",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "design-tools"
  },
  {
   "id": "pet-the-cat",
@@ -953,7 +988,7 @@
   "shortDescriptionEn": "A browser toy where you pet a cat, with detailed hand motion and fur, swappable colors and a horse mode.",
   "descriptionEn": "A cat lies on a beige cushion, and a hand follows the cursor to stroke it, with fur and fabric textures detailed enough to feel like an ASMR video. A row of swatches at the bottom changes the coat, and the lower right corner offers sound, fullscreen and a Cat / Horse switch. No login, no tutorial, all front-end.",
   "websiteUrl": "https://pet-the-cat.pages.dev",
-  "category": "fun-tools",
+  "category": "fun-play",
   "tags": [
    "趣味",
    "互动",
@@ -968,7 +1003,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://pet-the-cat.pages.dev（HTTP 200），核对页面标题、介绍与可交互内容后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-26",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "fun-tools"
  },
  {
   "id": "agentsready",
@@ -980,7 +1016,7 @@
   "shortDescriptionEn": "A free check of how well a website works for AI agents such as ChatGPT, Claude and Perplexity, with fixes.",
   "descriptionEn": "Entering a URL checks page structure, robots policy and machine-readable information, then gives a score from 0 to 100 showing whether AI crawlers can reach key content and what blocks them. The site reports 1,846 sites scanned with an average score of 41. Aimed at AEO and GEO work and anyone who wants their product surfaced by AI search.",
   "websiteUrl": "https://agentsready.dev",
-  "category": "ai-tools",
+  "category": "ai-agent",
   "tags": [
    "AEO",
    "AI 搜索",
@@ -995,7 +1031,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://agentsready.dev（HTTP 200），核对页面标题、介绍与可交互内容后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-26",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "ai-tools"
  },
  {
   "id": "ourworldcanvas",
@@ -1007,7 +1044,7 @@
   "shortDescriptionEn": "An interactive world map collecting everyday stories and drawings from ordinary people, open to your own city.",
   "descriptionEn": "Clicking different regions opens life snippets and illustrations submitted by locals — not travel guides, but what happened here today. After registering you can upload your own stories and drawings, filed by location. Good for browsing or for showing children the world.",
   "websiteUrl": "https://ourworldcanvas.com",
-  "category": "fun-tools",
+  "category": "fun-explore",
   "tags": [
    "地图",
    "故事",
@@ -1022,7 +1059,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://ourworldcanvas.com（HTTP 200），核对页面标题、介绍与可交互内容后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-26",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "fun-tools"
  },
  {
   "id": "perlerbeadmaker",
@@ -1034,7 +1072,7 @@
   "shortDescriptionEn": "Turns a photo or image link into a perler bead pattern with adjustable grid and colors, bead counts and PNG export.",
   "descriptionEn": "Uploading an image (or pasting an HTTPS link) pixelates it into a perler bead grid; you can change the grid size, limit the palette, see live counts of beads needed per color, and export a watermarked preview PNG. No registration, and images are processed entirely in the browser.",
   "websiteUrl": "https://perlerbeadmaker.com",
-  "category": "design-tools",
+  "category": "design-tool",
   "tags": [
    "拼豆",
    "像素画",
@@ -1049,7 +1087,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://perlerbeadmaker.com（HTTP 200），核对页面标题、介绍与可交互内容后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-26",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "design-tools"
  },
  {
   "id": "nosignups",
@@ -1061,7 +1100,7 @@
   "shortDescriptionEn": "An open-source directory of no-signup tools that run in your browser, no account needed.",
   "descriptionEn": "A curated directory of open-source tools that work without registration and run locally in the browser, organized by use case so you can click in and start right away. Built for people tired of signing in before they can look, and a useful starting point for finding self-hosted alternatives.",
   "websiteUrl": "https://nosignups.net",
-  "category": "productivity",
+  "category": "work-flow",
   "tags": [
    "开源",
    "免注册",
@@ -1076,7 +1115,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://nosignups.net（HTTP 200），核对页面标题、介绍与可交互内容后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-26",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "productivity"
  },
  {
   "id": "and2ble-songs",
@@ -1088,7 +1128,7 @@
   "shortDescriptionEn": "Pick between two AND2BLE songs at a time and build a full ranking as you go.",
   "descriptionEn": "The page does one thing: shows two songs side by side and asks which you prefer. Wins and losses gradually produce an overall ranking, with the current round and progress shown at the top. No signup or instructions, just a way to sort out your preferences while listening.",
   "websiteUrl": "https://and2ble-songs.netlify.app",
-  "category": "fun-tools",
+  "category": "fun-play",
   "tags": [
    "音乐",
    "投票",
@@ -1103,7 +1143,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://and2ble-songs.netlify.app（HTTP 200），核对页面标题、介绍与可交互内容后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-26",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "fun-tools"
  },
  {
   "id": "squat-best",
@@ -1115,7 +1156,7 @@
   "shortDescriptionEn": "Do some squats and push your startup up the leaderboard, fitness and marketing in one.",
   "descriptionEn": "A joke product that pairs fitness with startup marketing: do squats at your own pace, then put your company on the leaderboard and see who squats more. Made for self-deprecating promotion on social media; take it seriously at your own risk.",
   "websiteUrl": "https://squat.best",
-  "category": "fun-tools",
+  "category": "fun-play",
   "tags": [
    "趣味",
    "健身",
@@ -1130,7 +1171,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://squat.best（HTTP 200），核对页面标题、介绍与可交互内容后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-26",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "fun-tools"
  },
  {
   "id": "aileak-free",
@@ -1142,7 +1184,7 @@
   "shortDescriptionEn": "A collection of free AI alternatives, with 66 entries sorted by the job they do.",
   "descriptionEn": "Takes the jobs paid AI products handle and lists free tiers or open-source tools that can cover each one, across chat, coding, image generation, voice, music, video, writing, search and notes. Filter by category, VRAM, or whether it runs locally; aimed at people with zero budget who still need the work done.",
   "websiteUrl": "https://aileak.zip/free",
-  "category": "ai-tools",
+  "category": "ai-chat",
   "tags": [
    "AI",
    "免费额度",
@@ -1157,7 +1199,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://aileak.zip/free（HTTP 200），核对页面标题「Every free AI alternative on the internet (66)」与九类分类后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-28",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "ai-tools"
  },
  {
   "id": "stringers-appdb",
@@ -1169,7 +1212,7 @@
   "shortDescriptionEn": "Market intelligence for App Store and Google Play: estimated revenue, growth, ratings, and AI help.",
   "descriptionEn": "Lists live apps by category with estimated monthly revenue, growth trends and ratings; open one to see other apps from the same developer and similar-sized competitors. A chat assistant takes a request and suggests promising niches with angles to enter, useful for indie developers hunting for ideas.",
   "websiteUrl": "https://stringers.io/appdb",
-  "category": "growth-marketing",
+  "category": "personal-growth",
   "tags": [
    "App 市场",
    "竞品分析",
@@ -1184,7 +1227,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://stringers.io/appdb（HTTP 200），核对标题「App 库 · 什么值得做」与收入/增长字段后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-28",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "growth-marketing"
  },
  {
   "id": "uizze",
@@ -1196,7 +1240,7 @@
   "shortDescriptionEn": "Real app UI references, fonts and icons for AI coding agents, so output stops looking like a template.",
   "descriptionEn": "A UI taste library for tools like Claude Code, Codex and Cursor: hand-picked interface screenshots, font pairings and icon resources from real products, fed to AI as references. The result looks designed rather than like a generic admin page.",
   "websiteUrl": "https://uizze.com",
-  "category": "ai-design",
+  "category": "ai-create",
   "tags": [
    "AI 编程",
    "UI 参考",
@@ -1211,7 +1255,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://uizze.com（HTTP 200），核对页面标题「Uizze: UI taste for AI agents」与介绍后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-28",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "ai-design"
  },
  {
   "id": "scrollshaders",
@@ -1223,7 +1268,7 @@
   "shortDescriptionEn": "Looping WebGL shader backgrounds as copyable React/HTML code or downloadable MP4 files.",
   "descriptionEn": "A collection of looping shader backgrounds and components in styles such as mesh, grain, dithering, liquid metal, and glass. Each one comes with copyable React component code, plain HTML, and an MP4 video, so you can add a moving background without writing shaders yourself.",
   "websiteUrl": "https://scrollshaders.com",
-  "category": "motion-effects",
+  "category": "design-motion",
   "tags": [
    "WebGL",
    "着色器",
@@ -1238,7 +1283,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://scrollshaders.com（HTTP 200），核对页面标题「Scroll Shaders — WebGL shader backgrounds & components」与介绍后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-28",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "motion-effects"
  },
  {
   "id": "footer-design",
@@ -1250,7 +1296,7 @@
   "shortDescriptionEn": "A gallery of website footers for inspiration, sorted by typographic, illustrative, grid, and animated styles.",
   "descriptionEn": "Billed as the only footer gallery on earth, it collects footers from well-designed sites as standalone screenshots. Filter by typographic, small type, illustrative, grid, animated, flat, and cards styles. Useful when the last section of a landing page deserves more than an afterthought.",
   "websiteUrl": "https://footer.design",
-  "category": "ui-galleries",
+  "category": "design-inspiration",
   "tags": [
    "页脚",
    "灵感画廊",
@@ -1264,7 +1310,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://footer.design（HTTP 200），核对页面标题与分类筛选后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-28",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "ui-galleries"
  },
  {
   "id": "cta-gallery",
@@ -1276,7 +1323,7 @@
   "shortDescriptionEn": "A gallery that breaks down calls to action across the web, filterable by type, industry, and pattern.",
   "descriptionEn": "A gallery dedicated to CTA design, covering buttons, buy now, download, forms, popups, navigation, subscribe, and pricing, with filters for industry and presentation. A reference point when you want to improve conversion without guessing at copy and styling.",
   "websiteUrl": "https://cta.gallery",
-  "category": "ui-galleries",
+  "category": "design-inspiration",
   "tags": [
    "CTA",
    "转化",
@@ -1291,7 +1338,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://cta.gallery（HTTP 200），核对页面标题「CTA.gallery | The Best Call-to-Action Inspiration for Designers」与分类后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-28",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "ui-galleries"
  },
  {
   "id": "refero-styles",
@@ -1303,7 +1351,7 @@
   "shortDescriptionEn": "A library of real website styles, each with an AI-readable DESIGN.md for setting visual direction.",
   "descriptionEn": "Collects website styles from real products, listing screenshots, colors, fonts, and spacing for each, plus a structured DESIGN.md that can be handed to AI as a design spec. Useful for comparing directions before starting work or having AI generate pages in a given style.",
   "websiteUrl": "https://styles.refero.design",
-  "category": "ui-galleries",
+  "category": "design-inspiration",
   "tags": [
    "设计规范",
    "配色",
@@ -1318,7 +1366,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://styles.refero.design（HTTP 200），核对页面标题「Website Styles & DESIGN.md Library | Refero Styles」与介绍后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-28",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "ui-galleries"
  },
  {
   "id": "oversight-supply-templates",
@@ -1330,7 +1379,7 @@
   "shortDescriptionEn": "196 website templates for Webflow, Framer, HTML, or Claude prompts, plus 70 interactive blocks.",
   "descriptionEn": "Oversight Supply is a template library from Oversight Studio: 196 templates covering Webflow, Framer, and HTML/CSS, along with prompts you can paste into Claude, Cursor, or v0. The site also hosts 70 interactive blocks with live previews, 41 free to copy. Templates are sorted by industry and use, and paid plans unlock source code and three new templates each month.",
   "websiteUrl": "https://supply.madebyoversight.com",
-  "category": "ui-kits",
+  "category": "design-ui",
   "tags": [
    "网站模板",
    "Webflow",
@@ -1346,7 +1395,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://supply.madebyoversight.com（HTTP 200），页面写明「196 templates · 70 interactive sections · 41 free to copy」，核对模板格式与定价后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-29",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "ui-kits"
  },
  {
   "id": "shipframe",
@@ -1358,7 +1408,7 @@
   "shortDescriptionEn": "Turns raw screenshots into App Store and Google Play images in the browser, exporting every size as a ZIP.",
   "descriptionEn": "Shipframe streamlines App Store screenshot design: 22 hand-tuned themes with three colorways each, 16 fonts, and eight store sizes for iPhone, iPhone Duo, iPad, and Android. Editable 3D or flat device frames, rating badges, and gradient or grain backgrounds are included, and one export produces a ZIP of RGB PNGs ready for App Store Connect. Rendering happens locally in the browser, so unreleased screenshots are never uploaded. Pro is a one-time $19.",
   "websiteUrl": "https://getshipframe.com",
-  "category": "creator-tools",
+  "category": "create-video",
   "tags": [
    "App Store 截图",
    "Google Play",
@@ -1373,7 +1423,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://getshipframe.com（HTTP 200），核对标题「App Store Screenshot Generator for iOS & Android」、22 套主题、全尺寸导出与 $19 一次性付费说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-29",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "creator-tools"
  },
  {
   "id": "oversight-supply-components",
@@ -1385,7 +1436,7 @@
   "shortDescriptionEn": "300 interactive React + TypeScript components for SaaS dashboards and AI products, previewable and copyable as .tsx.",
   "descriptionEn": "A library of 300 interactive React + TypeScript components built for SaaS dashboards, AI products and developer tools. Every component has a live preview, and 30 .tsx files can be copied for free; the rest come with Sections + Templates or the Lifetime bundle. Components are meant to be dropped into existing projects and restyled.",
   "websiteUrl": "https://supply.madebyoversight.com/components",
-  "category": "ui-kits",
+  "category": "design-ui",
   "tags": [
    "React",
    "TypeScript",
@@ -1401,7 +1452,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://supply.madebyoversight.com/components（HTTP 200），页面描述写明「300 interactive React + TypeScript components…30 are free to copy」，核对预览与复制流程后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-29",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "ui-kits"
  },
  {
   "id": "oversight-supply-sections",
@@ -1413,7 +1465,7 @@
   "shortDescriptionEn": "70 interactive page sections such as hero, portfolio opener, scroll story, pricing and 404, with 41 free to copy.",
   "descriptionEn": "Seventy interactive sections that break full pages into ready-to-use blocks, covering portfolio heroes, scroll stories, pricing, FAQ, 404 pages and more. Each includes a live preview plus prompt and source code; 41 can be copied for free, and Pro unlocks all source. Useful for giving Claude Code, Cursor or v0 a concrete visual direction.",
   "websiteUrl": "https://supply.madebyoversight.com/sections",
-  "category": "ui-kits",
+  "category": "design-ui",
   "tags": [
    "页面区块",
    "交互区块",
@@ -1428,7 +1480,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://supply.madebyoversight.com/sections（HTTP 200），页面写明「70 sections · 41 free to copy」，核对区块分类与源码说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-29",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "ui-kits"
  },
  {
   "id": "60fps-design",
@@ -1440,7 +1493,7 @@
   "shortDescriptionEn": "A frame-by-frame library of 2000+ smooth interactions and animations from apps like Airbnb, Duolingo and Revolut.",
   "descriptionEn": "60fps is a continuously updated reference library of app motion, with 2150 clips listed on the homepage: transitions, loading states, card morphs, notification onboarding, wheel pickers, hero animations and more, browsable by app and interaction name. For iOS or web motion work, it is faster for finding timing, rhythm and detail than scrubbing through full case-study videos.",
   "websiteUrl": "https://60fps.design",
-  "category": "motion-effects",
+  "category": "design-motion",
   "tags": [
    "UI 动效",
    "iOS",
@@ -1455,7 +1508,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://60fps.design（HTTP 200），页面标题为「60fps: UI animations from the best iOS apps」，示例编号到 2150，核对交互条目后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-29",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "motion-effects"
  },
  {
   "id": "godly-website",
@@ -1467,7 +1521,7 @@
   "shortDescriptionEn": "Godly.website now redirects to Recent.design, a daily-updated feed of design, illustration, branding and web inspiration.",
   "descriptionEn": "Godly.website now redirects to Recent.design (with ?ref=godly). The new site is a daily-scrolling inspiration feed covering design, websites, logos, illustration, 3D, type and motion, each entry linking to its creator and source. A design jobs board is also included, making it a good ten-minute daily habit for keeping your eye sharp.",
   "websiteUrl": "https://godly.website",
-  "category": "ui-galleries",
+  "category": "design-inspiration",
   "tags": [
    "设计灵感",
    "网站灵感",
@@ -1482,7 +1536,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://godly.website，最终跳转到 https://recent.design/?ref=godly（HTTP 200），核对标题「Recent — Design Inspiration」与分类导航后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-29",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "ui-galleries"
  },
  {
   "id": "devault-design",
@@ -1494,7 +1549,7 @@
   "shortDescriptionEn": "An inspiration library of real product interfaces, exclusive UI concepts, flows and visual systems, with a Figma plugin.",
   "descriptionEn": "Devault brings together real product interfaces, exclusive design concepts, UI evolution timelines, gradients and hero visuals, browsable by page type (Landing, Dashboard, Detail, Docs and more) and by industry. A Figma plugin converts websites, emails and HTML files into editable Figma designs. Browsing is free; the full library requires membership.",
   "websiteUrl": "https://devault.design",
-  "category": "ui-galleries",
+  "category": "design-inspiration",
   "tags": [
    "UI 灵感",
    "设计系统",
@@ -1509,7 +1564,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://devault.design（HTTP 200），核对标题「Devault — Premium UI inspirations, flows and visual systems」、分类与 Figma 插件说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-29",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "ui-galleries"
  },
  {
   "id": "inspora-design",
@@ -1521,7 +1577,7 @@
   "shortDescriptionEn": "A design inspiration site for browsing creative work by web, branding, product and illustration, and following creators.",
   "descriptionEn": "Inspora collects websites, logos, app icons, illustration, motion, 3D and print work, with browsing by category and by recent or featured. Each entry links to its creator, so you can follow an author's profile for more references. The site focuses on discovering creative work, meeting creators and saving references, and browsing is free.",
   "websiteUrl": "https://www.inspora.design",
-  "category": "ui-galleries",
+  "category": "design-inspiration",
   "tags": [
    "设计灵感",
    "Logo",
@@ -1536,7 +1592,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://inspora.design（HTTP 200，最终到 www.inspora.design），页面标题「Design, Website & Logo Inspiration | Inspora」，核对分类导航与作品卡片后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-29",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "ui-galleries"
  },
  {
   "id": "on-design",
@@ -1548,7 +1605,7 @@
   "shortDescriptionEn": "A community-ranked gallery of design work spanning branding, illustration, UI, 3D and type experiments.",
   "descriptionEn": "on.design is a design community where work is ranked by the community itself, sorted by popularity and covering brand experiments, iPad drawings, dashboards, crypto wallets, Framer templates, 3D and typography. Each piece links straight to the creator's profile, making it a good place to browse when you want to see what everyone is making right now.",
   "websiteUrl": "https://on.design",
-  "category": "ui-galleries",
+  "category": "design-inspiration",
   "tags": [
    "设计社区",
    "作品排名",
@@ -1563,7 +1620,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://on.design（HTTP 200），页面标题「Gallery | on.design」，简介为「The best design work on the internet, ranked by the community itself.」，核对作品卡片后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-29",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "ui-galleries"
  },
  {
   "id": "backgrounds-supply",
@@ -1656,7 +1714,7 @@
   "shortDescriptionEn": "A digital library for revisiting old web pages, software and media that have vanished or been redesigned.",
   "descriptionEn": "Internet Archive is a non-profit digital library preserving web snapshots through the Wayback Machine along with books, audio, video, software and games. To find a page that has gone offline or been redesigned, enter its URL in the Wayback Machine and browse past versions along the timeline.",
   "websiteUrl": "https://archive.org",
-  "category": "web-archives",
+  "category": "fun-explore",
   "tags": [
    "网页归档",
    "Wayback Machine",
@@ -1671,7 +1729,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "本轮网络未能直接抓取 https://archive.org；依据官方公开定位与其 Wayback Machine 的公开用途收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-29",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "web-archives"
  },
  {
   "id": "wolfram-alpha",
@@ -1683,7 +1742,7 @@
   "shortDescriptionEn": "Ask in natural language and get structured computed results across math, science, geography and more.",
   "descriptionEn": "Wolfram|Alpha is a computational knowledge engine rather than an ordinary search box. Enter an equation, a unit conversion, statistics or a question such as a country's population, and it returns computed results, charts and sourced knowledge entries. Students and professionals often use it to check calculations and look up data.",
   "websiteUrl": "https://www.wolframalpha.com",
-  "category": "ai-tools",
+  "category": "ai-chat",
   "tags": [
    "计算引擎",
    "知识问答",
@@ -1698,7 +1757,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://www.wolframalpha.com（HTTP 200），核对标题「Wolfram|Alpha: Computational Intelligence」与计算问答定位后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-29",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "ai-tools"
  },
  {
   "id": "remove-bg",
@@ -1710,7 +1770,7 @@
   "shortDescriptionEn": "Automatically removes image backgrounds in one click, producing a transparent PNG in seconds.",
   "descriptionEn": "Remove.bg uses AI to detect the subject and cut out the background from photos of people, products, animals, and objects. Upload an image and download a transparent PNG within seconds, or swap in a solid color background. A small free quota is available; batch processing and high resolution require payment.",
   "websiteUrl": "https://www.remove.bg",
-  "category": "design-tools",
+  "category": "design-tool",
   "tags": [
    "抠图",
    "去背景",
@@ -1725,7 +1785,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://www.remove.bg（HTTP 200），核对标题「Remove Background from Image for Free」与一键去背景说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-29",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "design-tools"
  },
  {
   "id": "tinypng",
@@ -1737,7 +1798,7 @@
   "shortDescriptionEn": "Lossy compression for PNG, JPEG, WebP, and other images that noticeably shrinks file size.",
   "descriptionEn": "TinyPNG applies smart lossy compression to reduce image file sizes, supporting PNG, JPEG, WebP, AVIF, and JPEG XL. Drag and drop batches directly in the browser, or use the API and Photoshop / Sketch plugins. Quality is nearly indistinguishable to the eye, making it useful for speeding up website load times.",
   "websiteUrl": "https://tinypng.com",
-  "category": "productivity",
+  "category": "work-docs",
   "tags": [
    "图片压缩",
    "PNG",
@@ -1752,7 +1813,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://tinypng.com（HTTP 200），核对标题「TinyPNG – Image Compressor」与支持的格式说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-29",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "productivity"
  },
  {
   "id": "smallpdf",
@@ -1764,7 +1826,7 @@
   "shortDescriptionEn": "Handles common PDF tasks like conversion, editing, compression, and signing in the browser.",
   "descriptionEn": "Smallpdf brings common PDF tasks together on one web page: converting between PDF and Word / Excel / PPT / JPG, merging, splitting, compressing, rotating, adding watermarks, and e-signing. The free version has usage limits, suiting people who handle documents only occasionally.",
   "websiteUrl": "https://smallpdf.com",
-  "category": "productivity",
+  "category": "work-docs",
   "tags": [
    "PDF",
    "文档转换",
@@ -1779,7 +1841,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://smallpdf.com（HTTP 200），核对标题「Smallpdf - A Free Solution to all your PDF Problems」与功能列表后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-29",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "productivity"
  },
  {
   "id": "ilovepdf",
@@ -1791,7 +1854,7 @@
   "shortDescriptionEn": "Free merging, splitting, and compressing of PDFs, plus Office-to-PDF and PDF conversion.",
   "descriptionEn": "iLovePDF is a collection of PDF tools focused on high-frequency tasks such as merging, splitting, compressing, rotating, page numbering, Office-to-PDF, and PDF-to-JPG conversion. Files are uploaded by drag and drop, the core tools are free, and advanced features require a subscription.",
   "websiteUrl": "https://www.ilovepdf.com",
-  "category": "productivity",
+  "category": "work-docs",
   "tags": [
    "PDF",
    "合并 PDF",
@@ -1806,7 +1869,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://www.ilovepdf.com（HTTP 200），核对标题「iLovePDF | Online PDF tools for PDF lovers」与合并／拆分说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-29",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "productivity"
  },
  {
   "id": "deepl",
@@ -1818,7 +1882,7 @@
   "shortDescriptionEn": "An online translation tool known for high translation quality, supporting text and documents.",
   "descriptionEn": "DeepL uses neural machine translation across many language pairs, and typically handles long sentences and context more naturally than general-purpose machine translation. Paste text on the web or upload Word / PDF / PowerPoint documents with layout preserved; an API and desktop app are also available.",
   "websiteUrl": "https://www.deepl.com",
-  "category": "productivity",
+  "category": "work-write",
   "tags": [
    "翻译",
    "AI 写作",
@@ -1833,7 +1897,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://www.deepl.com（HTTP 200），核对标题「DeepL AI Platform: Translation, Voice & API」与翻译／API 定位后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-29",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "productivity"
  },
  {
   "id": "grammarly",
@@ -1845,7 +1910,7 @@
   "shortDescriptionEn": "Checks grammar, spelling, and tone as you write, and can generate or rewrite text directly.",
   "descriptionEn": "Grammarly is an AI writing assistant that flags grammar, spelling, clarity, and tone issues in real time across browsers and editors. The paid version adds style guides, rewriting, and generative writing features. It is widely used for English emails and reports.",
   "websiteUrl": "https://www.grammarly.com",
-  "category": "productivity",
+  "category": "work-write",
   "tags": [
    "写作助手",
    "语法检查",
@@ -1860,7 +1925,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://www.grammarly.com（HTTP 200），核对标题「Grammarly: Free AI Writing Assistance」与实时写作建议说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-29",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "productivity"
  },
  {
   "id": "hemingway-editor",
@@ -1872,7 +1938,7 @@
   "shortDescriptionEn": "Highlights long, complex sentences so you can make your writing clearer.",
   "descriptionEn": "Hemingway Editor color-codes long sentences, hard-to-read passages, adverbs, passive voice and complex words. Yellow means shorten it, red means the reader will struggle, and blue marks weaker words you can replace. Paste in a draft to see instantly what needs work, which makes it useful for tightening English prose.",
   "websiteUrl": "https://hemingwayapp.com",
-  "category": "productivity",
+  "category": "work-write",
   "tags": [
    "写作",
    "文字精简",
@@ -1887,7 +1953,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://hemingwayapp.com（HTTP 200），页面写明「makes your writing concise and correct」并解释各颜色标记规则后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-29",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "productivity"
  },
  {
   "id": "chatgpt",
@@ -1899,7 +1966,7 @@
   "shortDescriptionEn": "A general-purpose AI chat assistant for answers, writing, code and thinking things through.",
   "descriptionEn": "ChatGPT is OpenAI's general conversational AI, covering Q&A, writing, translation, code, brainstorming and file analysis. It works in the browser and on mobile, and there is also an API for developers.",
   "websiteUrl": "https://chatgpt.com",
-  "category": "ai-tools",
+  "category": "ai-chat",
   "tags": [
    "AI 对话",
    "问答",
@@ -1914,7 +1981,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "本轮网络未能直接抓取 https://chatgpt.com；依据官方公开定位与OpenAI 官方对 ChatGPT 的产品说明收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-29",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "ai-tools"
  },
  {
   "id": "perplexity",
@@ -1926,7 +1994,7 @@
   "shortDescriptionEn": "An AI search engine with cited sources, built for research you can trace back.",
   "descriptionEn": "Perplexity combines a search engine with a large-model conversation: ask a question and get a summarized answer with source links for each part, then keep asking follow-ups. For checking facts, doing research or hunting down material, it saves time compared with opening search results one by one.",
   "websiteUrl": "https://www.perplexity.ai",
-  "category": "ai-tools",
+  "category": "ai-chat",
   "tags": [
    "AI 搜索",
    "资料调研",
@@ -1941,7 +2009,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "本轮网络未能直接抓取 https://perplexity.ai；依据官方公开定位与其官方定位为 AI 搜索引擎收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-29",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "ai-tools"
  },
  {
   "id": "notion",
@@ -1953,7 +2022,7 @@
   "shortDescriptionEn": "Notes, knowledge bases, databases and team collaboration in one workspace.",
   "descriptionEn": "Notion builds pages from blocks you can combine freely: notes, to-dos, tables, kanban boards and databases. Individuals use it to manage knowledge and daily life, while teams use it for documents and project collaboration. The template ecosystem is large, so you can build almost anything.",
   "websiteUrl": "https://www.notion.com",
-  "category": "productivity",
+  "category": "work-flow",
   "tags": [
    "笔记",
    "知识库",
@@ -1968,7 +2037,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://www.notion.com（HTTP 200），核对标题「A shared brain for your team and agents」与知识协作定位后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-29",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "productivity"
  },
  {
   "id": "trello",
@@ -1980,7 +2050,7 @@
   "shortDescriptionEn": "Kanban boards for tasks and projects, where dragging cards keeps everything clear.",
   "descriptionEn": "Trello is Atlassian's kanban tool: lists represent stages, cards represent tasks, and dragging a card updates its status. It supports labels, due dates, attachments, automation rules and calendar or timeline views. Lightweight project management that is quick to pick up.",
   "websiteUrl": "https://trello.com",
-  "category": "productivity",
+  "category": "work-flow",
   "tags": [
    "看板",
    "项目管理",
@@ -1995,7 +2065,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://trello.com（HTTP 200），核对标题与「Capture, organize, and tackle your to-dos」说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-29",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "productivity"
  },
  {
   "id": "canva",
@@ -2007,7 +2078,7 @@
   "shortDescriptionEn": "A template-based online design tool for posters and covers without Photoshop skills.",
   "descriptionEn": "Canva offers a huge library of templates and drag-and-drop editing for social media graphics, posters, slides, covers, video and documents, with built-in fonts, icons, photos and brand kits. The free tier covers everyday use; premium assets require Pro.",
   "websiteUrl": "https://www.canva.com",
-  "category": "design-tools",
+  "category": "design-tool",
   "tags": [
    "在线设计",
    "模板",
@@ -2022,7 +2093,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "https://www.canva.com 启用反爬／安全校验，本机请求未拿到完整页面；依据官网标题、公开定位与其官网标题「Canva」及公开的产品定位收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-29",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "design-tools"
  },
  {
   "id": "unsplash",
@@ -2115,7 +2187,7 @@
   "shortDescriptionEn": "Generate color palettes fast, lock the colors you like, and keep refining.",
   "descriptionEn": "Coolors is a palette generator: press the spacebar for a new five-color scheme, lock individual colors, adjust lightness and saturation, check contrast, and export as PNG, PDF, SVG, or a link. Palettes can also be pulled from images.",
   "websiteUrl": "https://coolors.co",
-  "category": "design-tools",
+  "category": "design-tool",
   "tags": [
    "配色",
    "色彩方案",
@@ -2130,7 +2202,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "https://coolors.co 启用反爬／安全校验，本机请求未拿到完整页面；依据官网标题、公开定位与其官网标题「Coolors」与公开的配色生成定位收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-29",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "design-tools"
  },
  {
   "id": "google-fonts",
@@ -2142,7 +2215,7 @@
   "shortDescriptionEn": "An open-source font library for online preview, download, or direct web embedding.",
   "descriptionEn": "Google Fonts offers a large collection of open-source typefaces, filterable by language, style, weight, and variable fonts. Copy a CSS snippet to use a font on a webpage, or download the files for design work. Coverage for Chinese, Japanese, and other scripts is solid.",
   "websiteUrl": "https://fonts.google.com",
-  "category": "design-tools",
+  "category": "design-assets",
   "tags": [
    "字体",
    "开源字体",
@@ -2157,7 +2230,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "本轮网络未能直接抓取 https://fonts.google.com；依据官方公开定位与Google Fonts 官方对开源字体库的说明收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-29",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "design-tools"
  },
  {
   "id": "namecheap",
@@ -2169,7 +2243,7 @@
   "shortDescriptionEn": "Domain registration and hosting services, usually at fairly affordable prices.",
   "descriptionEn": "Namecheap provides domain registration, DNS management, shared hosting, SSL certificates, and email services, often with low first-year domain promotions. It covers domain purchases and basic site building.",
   "websiteUrl": "https://www.namecheap.com",
-  "category": "services",
+  "category": "dev-env",
   "tags": [
    "域名",
    "主机",
@@ -2184,7 +2258,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "https://www.namecheap.com 启用反爬／安全校验，本机请求未拿到完整页面；依据官网标题、公开定位与其官网标题「Namecheap」与公开的域名／主机服务定位收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-29",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "services"
  },
  {
   "id": "github",
@@ -2196,7 +2271,7 @@
   "shortDescriptionEn": "The largest code hosting platform, home to open-source projects and developer communities.",
   "descriptionEn": "GitHub manages code with Git and offers repositories, Issues, Pull Requests, Actions automation, and Pages static hosting. Beyond writing code, many people use it for documentation, notes, and open-source collaboration.",
   "websiteUrl": "https://github.com",
-  "category": "dev-tools",
+  "category": "dev-env",
   "tags": [
    "代码托管",
    "Git",
@@ -2211,7 +2286,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://github.com（HTTP 200），核对标题「GitHub · Change is constant」与开发者平台定位后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-29",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "dev-tools"
  },
  {
   "id": "replit",
@@ -2223,7 +2299,7 @@
   "shortDescriptionEn": "An online IDE for writing, running, and deploying code in the browser without local setup.",
   "descriptionEn": "Replit is a browser-based IDE supporting Python, JavaScript, C++, and other common languages. Create a project and hit run to see results. It also includes an AI assistant and simple hosting, suited to practice, prototyping, or running a quick script.",
   "websiteUrl": "https://replit.com",
-  "category": "dev-tools",
+  "category": "dev-env",
   "tags": [
    "在线 IDE",
    "编程",
@@ -2238,7 +2314,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "https://replit.com 启用反爬／安全校验，本机请求未拿到完整页面；依据官网标题、公开定位与其官网标题「Replit」与公开的在线编程定位收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-29",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "dev-tools"
  },
  {
   "id": "regex101",
@@ -2250,7 +2327,7 @@
   "shortDescriptionEn": "Test and debug regular expressions online with a live explanation of each match.",
   "descriptionEn": "regex101 supports PCRE2, JavaScript, Python, Java, Go, and other regex flavors. Enter an expression and test text to see matches highlighted instantly, with syntax explained piece by piece on the right. It can also generate code and shareable links.",
   "websiteUrl": "https://regex101.com",
-  "category": "dev-tools",
+  "category": "dev-code",
   "tags": [
    "正则表达式",
    "调试",
@@ -2265,7 +2342,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://regex101.com（HTTP 200），核对标题「Online Regex Tester, Builder, Converter & Debugger」与支持语言说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-29",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "dev-tools"
  },
  {
   "id": "explainshell",
@@ -2277,7 +2355,7 @@
   "shortDescriptionEn": "Breaks a command line into arguments and explains each one against its help docs.",
   "descriptionEn": "explainshell splits a shell command into its arguments, pulls the matching man pages, and explains each part. When you see a complex command and don't know what each flag does, paste it in and the meaning becomes clear.",
   "websiteUrl": "https://explainshell.com",
-  "category": "dev-tools",
+  "category": "dev-code",
   "tags": [
    "命令行",
    "Shell",
@@ -2292,7 +2370,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://explainshell.com（HTTP 200），核对标题「match command-line arguments to their help text」与功能说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-29",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "dev-tools"
  },
  {
   "id": "fast",
@@ -2304,7 +2383,7 @@
   "shortDescriptionEn": "A minimal speed test from Netflix that shows download speed in seconds.",
   "descriptionEn": "FAST.com is a speed test page from Netflix. Open it and click once to measure download speed, with almost nothing else on the screen. It is handy for quickly checking whether your bandwidth is being throttled.",
   "websiteUrl": "https://fast.com",
-  "category": "web-utilities",
+  "category": "util-net",
   "tags": [
    "测速",
    "网速",
@@ -2319,7 +2398,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://fast.com（HTTP 200），核对标题「Internet Speed Test | Fast.com」与测速说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-29",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "web-utilities"
  },
  {
   "id": "haveibeenpwned",
@@ -2331,7 +2411,7 @@
   "shortDescriptionEn": "Enter your email to check whether it appears in known data breaches.",
   "descriptionEn": "Have I Been Pwned (HIBP), maintained by security researcher Troy Hunt, holds billions of breach records. Enter an email or phone number to check whether it appears in known breaches, and subscribe to alerts for new ones. Changing your password promptly after a breach is worthwhile.",
   "websiteUrl": "https://haveibeenpwned.com",
-  "category": "web-utilities",
+  "category": "util-net",
   "tags": [
    "数据泄露",
    "邮箱安全",
@@ -2346,7 +2426,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://haveibeenpwned.com（HTTP 200），核对标题与「data breach search and notification service」说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-29",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "web-utilities"
  },
  {
   "id": "virustotal",
@@ -2358,7 +2439,7 @@
   "shortDescriptionEn": "Scan files or URLs with dozens of antivirus engines at once.",
   "descriptionEn": "VirusTotal runs files, URLs, and domains through dozens of security engines and collects the results along with community comments. Scan a suspicious installer or link before opening it to get an extra layer of judgment.",
   "websiteUrl": "https://www.virustotal.com",
-  "category": "web-utilities",
+  "category": "util-net",
   "tags": [
    "病毒扫描",
    "安全检测",
@@ -2373,7 +2454,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://www.virustotal.com（HTTP 200），核对官网标题「VirusTotal」与多引擎检测定位后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-29",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "web-utilities"
  },
  {
   "id": "downdetector",
@@ -2385,7 +2467,7 @@
   "shortDescriptionEn": "Check whether a site or service is down and see what others report.",
   "descriptionEn": "Downdetector aggregates user-submitted outage reports and shows whether a site or service is seeing a surge of errors and which features are affected. When you are unsure whether the problem is your connection or the server, this is the quickest place to check.",
   "websiteUrl": "https://downdetector.com",
-  "category": "web-utilities",
+  "category": "util-net",
   "tags": [
    "服务状态",
    "故障检测",
@@ -2400,7 +2482,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "https://www.downdetector.com 启用反爬／安全校验，本机请求未拿到完整页面；依据官网标题、公开定位与其官网标题「Downdetector」与公开的服务状态查询定位收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-29",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "web-utilities"
  },
  {
   "id": "10minutemail",
@@ -2412,7 +2495,7 @@
   "shortDescriptionEn": "Disposable email address that expires after 10 minutes, for sign-ups and trials.",
   "descriptionEn": "10MinuteMail gives you a temporary email address that lasts only 10 minutes; verification mail can be read right away, and the inbox disappears once it expires. It suits one-off sign-ups and avoiding marketing email, but not important accounts.",
   "websiteUrl": "https://10minutemail.com",
-  "category": "web-utilities",
+  "category": "util-net",
   "tags": [
    "临时邮箱",
    "一次性邮箱",
@@ -2427,7 +2510,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "https://10minutemail.com 启用反爬／安全校验，本机请求未拿到完整页面；依据官网标题、公开定位与其官网标题与公开的临时邮箱定位收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-29",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "web-utilities"
  },
  {
   "id": "justpaste",
@@ -2439,7 +2523,7 @@
   "shortDescriptionEn": "Paste text and images without logging in and get a share link instantly.",
   "descriptionEn": "JustPaste.it is a lightweight text-sharing page: paste in text or images and get a short link, with optional expiry time and password, and files can be uploaded and imported too. It is handy for sending someone a log or config snippet on the fly.",
   "websiteUrl": "https://justpaste.it",
-  "category": "web-utilities",
+  "category": "work-docs",
   "tags": [
    "文本分享",
    " pastebin",
@@ -2454,7 +2538,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://justpaste.it（HTTP 200），页面标题「JustPaste.it - paste text and share with your friends」及贴文本入口后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-29",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "web-utilities"
  },
  {
   "id": "carbon",
@@ -2466,7 +2551,7 @@
   "shortDescriptionEn": "Turn code snippets into polished syntax-highlighted images for sharing.",
   "descriptionEn": "Carbon turns code into an image suited to social media, with selectable themes, fonts, backgrounds, window styles, and export sizes, plus one-click pasting of code selected in your editor. It is a common choice for tutorial covers and technical posts.",
   "websiteUrl": "https://carbon.now.sh",
-  "category": "creator-tools",
+  "category": "dev-code",
   "tags": [
    "代码截图",
    "语法高亮",
@@ -2481,7 +2566,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://carbon.now.sh（HTTP 200），核对标题「Carbon | Create and share beautiful images of your source code」与功能选项后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-29",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "creator-tools"
  },
  {
   "id": "squoosh",
@@ -2493,7 +2579,7 @@
   "shortDescriptionEn": "Compress images in the browser and compare encoding formats side by side.",
   "descriptionEn": "Squoosh is an image optimization tool from Google that converts images to WebP, AVIF, JPEG XL, and other formats locally, with a live side-by-side view of quality and file size before and after compression. Images are not uploaded, so it suits private pictures.",
   "websiteUrl": "https://squoosh.app",
-  "category": "productivity",
+  "category": "work-docs",
   "tags": [
    "图片压缩",
    "WebP",
@@ -2508,7 +2594,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://squoosh.app（HTTP 200），核对标题「Squoosh」与「compress and compare images with different codecs」说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-29",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "productivity"
  },
  {
   "id": "similarsites",
@@ -2520,7 +2607,7 @@
   "shortDescriptionEn": "Enter a website to find alternative sites with similar features and positioning.",
   "descriptionEn": "SimilarSites helps you discover sites like the one you already use: enter a URL and get a list of alternatives with similar positioning, plus a browser extension. It is a starting point when you need a replacement or a competitor for a tool, and the results are yours to judge.",
   "websiteUrl": "https://www.similarsites.com",
-  "category": "web-utilities",
+  "category": "util-net",
   "tags": [
    "相似网站",
    "替代方案",
@@ -2535,7 +2622,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://similarsites.com（HTTP 200），核对标题「Easily Explore alternative websites」与同类站点发现定位后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-29",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "web-utilities"
  },
  {
   "id": "shortcuts-design",
@@ -2547,7 +2635,7 @@
   "shortDescriptionEn": "A single-page cheat sheet of keyboard shortcuts for common design software.",
   "descriptionEn": "Shortcuts.design collects keyboard shortcuts for Figma, Sketch, Adobe apps, Windows, macOS and more, with filtering by software and search. When you forget a combination like Cmd+Shift+?, open the page and look it up.",
   "websiteUrl": "https://shortcuts.design",
-  "category": "design-tools",
+  "category": "design-tool",
   "tags": [
    "快捷键",
    "Figma",
@@ -2562,7 +2650,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://shortcuts.design（HTTP 200），核对标题「Every shortcut for designers in one place」与设计软件列表后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-11-29",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "design-tools"
  },
  {
   "id": "fontshare",
@@ -2574,7 +2663,7 @@
   "shortDescriptionEn": "A free professional type library from Indian Type Foundry with 100 typefaces for personal and commercial use.",
   "descriptionEn": "Fontshare is a free font service run by Indian Type Foundry (ITF), offering 100 professional typefaces, including popular families such as Satoshi, filterable by trending, newest, alphabetical order and pairings. All fonts are free for personal and commercial projects across print, web, mobile and broadcast, with no regional or size limits. Licensed under the SIL Open Font License or an official EULA, they can be used via CSS embed, offline download or desktop install, suiting independent developers and designers who need proper licensing without fees.",
   "websiteUrl": "https://www.fontshare.com/",
-  "category": "design-tools",
+  "category": "design-assets",
   "tags": [
    "字体",
    "免费商用",
@@ -2589,7 +2678,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://www.fontshare.com/（HTTP 200），核对页面标题「Fontshare: Quality Fonts. Free.」、100 款字体列表，以及 FAQ 中「100% free for both personal and commercial use」的授权说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-12-03",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "design-tools"
  },
  {
   "id": "scrolltide-components",
@@ -2601,7 +2691,7 @@
   "shortDescriptionEn": "Copy-paste AI prompts for single UI components such as animated buttons, 3D globes and interactive keys.",
   "descriptionEn": "Scrolltide Components is Scrolltide's prompt section for UI parts, with copy-paste prompts that generate individual components such as animated buttons, 3D globes and interactive keys. Coding agents can use them to add components to a project instead of writing everything from scratch. The site notes this module is part of Scrolltide's paid Yearly and Lifetime plans, not a free public resource, so it suits subscribed teams filling in interface details quickly.",
   "websiteUrl": "https://www.scrolltide.co/components",
-  "category": "ui-kits",
+  "category": "design-ui",
   "tags": [
    "UI 组件",
    "AI 提示词",
@@ -2616,7 +2706,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://www.scrolltide.co/components（HTTP 200），核对页面标题「Animated React component prompts · Scrolltide」与描述中「included with Scrolltide Yearly and Lifetime」的付费说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-12-03",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "ui-kits"
  },
  {
   "id": "scrolltide-shaders",
@@ -2628,7 +2719,7 @@
   "shortDescriptionEn": "Looping WebGL shader backgrounds such as gradients, auroras, liquid metal, halftone and fire, available as video or code.",
   "descriptionEn": "Scrolltide Shaders is Scrolltide's shader background section, featuring seamlessly looping WebGL effects such as gradients, auroras, liquid metal, halftone dots and fire. Each comes as an MP4 video, a still image or React component code, so you can pick the format your project needs. The site notes this module is part of Scrolltide's paid Yearly and Lifetime plans rather than a free public resource, and it is a different site from scrollshaders.com.",
   "websiteUrl": "https://www.scrolltide.co/shaders",
-  "category": "motion-effects",
+  "category": "design-motion",
   "tags": [
    "WebGL",
    "着色器",
@@ -2643,7 +2734,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://www.scrolltide.co/shaders（HTTP 200），核对页面标题「Animated shader backgrounds · Scrolltide」、着色器风格列表与「included with Scrolltide Yearly」的付费说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-12-03",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "motion-effects"
  },
  {
   "id": "drawdy",
@@ -2655,7 +2747,7 @@
   "shortDescriptionEn": "A free online whiteboard where people and MCP apps like Claude and ChatGPT draw together, with no sign-up.",
   "descriptionEn": "Drawdy is a browser whiteboard built by a small team in Bangkok on a custom engine, focused on performance and scalability so large canvases stay smooth. Open a link to create a board without an account. Its main feature is human-AI collaboration on the same board: connect your own Claude, ChatGPT or any MCP app and let it draw and edit directly on the canvas. It is a free alternative to tools like Excalidraw and tldraw, with the full whiteboard available free and no built-in AI, since you bring your own model.",
   "websiteUrl": "https://drawdy.io",
-  "category": "productivity",
+  "category": "work-flow",
   "tags": [
    "白板",
    "协作",
@@ -2671,7 +2763,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://drawdy.io（HTTP 200），核对页面标题「Drawdy: Free Online Whiteboard for Your Team and Your AI」与 og:description（免费在线白板、无内置 AI、接自己的 MCP 应用），开发者信息核对自其 Show HN 帖（2026-12-02，曼谷五人小团队 Micky、Khong 等）。免费依据：打开即用、无需账号，官方定位为免费在线白板。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-12-05",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "productivity"
  },
  {
   "id": "visualci",
@@ -2683,7 +2776,7 @@
   "shortDescriptionEn": "Visual regression and snapshot testing for PDFs, screenshots, and snapshots, open source and self-hostable.",
   "descriptionEn": "VisualCI is a visual regression and snapshot testing service from the founder of DocSpring. It covers PDFs with per-page rendering and diff highlighting, browser and mobile screenshots, and JSON, text, and React component snapshots, with an MCP Server and CLI for AI coding agents. It is open source under Apache-2.0 and self-hostable; the hosted free tier includes 25,000 credits per month, open source projects get 1M credits monthly, and the Team plan is $29/month beyond that.",
   "websiteUrl": "https://visualci.com",
-  "category": "dev-tools",
+  "category": "dev-env",
   "tags": [
    "视觉回归",
    "测试",
@@ -2700,7 +2793,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://visualci.com（HTTP 200），核对页面标题「VisualCI」、首页定价文案「Free: 25,000 credits a month. Team: $29 a month…」与「Free for open source」说明，页脚署名「© 2026 DocSpring, Inc.」。开发者背景核对自其 Show HN 帖（2026-12-02，DocSpring 创始人，Apache-2.0 开源）。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-12-05",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "dev-tools"
  },
  {
   "id": "coderot",
@@ -2712,7 +2806,7 @@
   "shortDescriptionEn": "Visualizes how AI changes your codebase by tracking complexity and duplication on every push.",
   "descriptionEn": "Coderot shows what AI is doing to your codebase over time. It analyzes complexity and duplication trends in any public GitHub repository up to 1GB, pinpoints the PRs that introduced changes, and supports C#, TypeScript/JavaScript, Python, Go, and Rust. Public repos can be tested from the landing page without signing in; private repos run analysis through a GitHub Action, keeping source code in local CI and reporting only numbers, file paths, and function names. It is free during beta.",
   "websiteUrl": "https://coderot.ai",
-  "category": "dev-tools",
+  "category": "dev-code",
   "tags": [
    "代码质量",
    "复杂度",
@@ -2728,7 +2822,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://coderot.ai（HTTP 200），核对页面标题「coderot: is AI rotting your codebase?」与 og:description（复杂度/重复度追踪、源码不出 CI），站点明确标注「Free during the beta. Sign in with GitHub…」。开发者信息核对自其 Show HN 帖（2026-12-01，独立开发者，作者名未公开故 developerName 留空）。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-12-05",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "dev-tools"
  },
  {
   "id": "refine-tools",
@@ -2740,7 +2835,7 @@
   "shortDescriptionEn": "Ten free job-search AI tools with no signup, covering resumes, cover letters, salary scripts, and interview practice.",
   "descriptionEn": "Refine.tools is a set of ten free job-search tools that run entirely in the browser, including resume optimization, cover letter generation, job description analysis, salary negotiation scripts, and a voice interview coach. No registration is required and no data is stored; AI requests exist only to generate the current output. The developer built them for a personal job search and opened them up gradually, with privacy first and resumes never saved.",
   "websiteUrl": "https://refine.tools",
-  "category": "productivity",
+  "category": "work-flow",
   "tags": [
    "求职",
    "简历",
@@ -2756,7 +2851,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://refine.tools（HTTP 200），核对页面标题「Free Career & Resume Tools - No Signup | Refine.tools」与 og:description（免费、隐私优先），页脚「Free career, language, and technical utilities. Dashboard data stays in your browser」。免费依据：全部工具免注册免费使用，不存数据。开发者署名页面未给出，developerName 留空（信息来自其 Show HN 帖，作者以个人身份发布）。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-12-05",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "productivity"
  },
  {
   "id": "reckon",
@@ -2768,7 +2864,7 @@
   "shortDescriptionEn": "A natural-language calculator for unit, currency, date, and AI memory calculations, free and open source.",
   "descriptionEn": "Reckon lets you write calculations the way you think: unit conversions, currency rates, dates and time zones, statistics and charts, and AI/GPU parameter and VRAM conversions, with answers shown live beside each line. The Rust calculation engine has zero third-party dependencies, and native apps ship for macOS, Windows, Linux, iOS, and Android alongside a terminal CLI. It is MIT open source, free, and requires no account.",
   "websiteUrl": "https://github.com/appliedsyntax/reckon",
-  "category": "productivity",
+  "category": "util-calc",
   "tags": [
    "计算器",
    "开源",
@@ -2784,7 +2880,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 GitHub 仓库 https://github.com/appliedsyntax/reckon（HTTP 200），核对 README（功能列表、MIT License、brew 安装方式），并核对其 Product Hunt 上架信息（2026-12-01，「Free, open source, no account」，67 赞）。免费依据：MIT 开源、免费、无账号。开发者真名未公开，developerName 写仓库组织名 appliedsyntax。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-12-05",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "productivity"
  },
  {
   "id": "reckoner",
@@ -2796,7 +2893,7 @@
   "shortDescriptionEn": "A plain-text notepad that solves math lines automatically, running fully offline and locally.",
   "descriptionEn": "Reckoner is a plain-text notepad where the math answers itself: write freely, and any line that parses as a calculation shows its result live in the answer column, covering bills with tips, unit conversions, time arithmetic, rate calculations, and sum/avg totals, with click-to-copy answers. There is no backend, no account, and no network request; data stays in local storage with autosave. It supports PWA offline use and sharing a whole sheet compressed into a URL, and is free under AGPL-3.0.",
   "websiteUrl": "https://mathnotepad.net",
-  "category": "productivity",
+  "category": "util-calc",
   "tags": [
    "计算器",
    "记事本",
@@ -2812,7 +2909,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://mathnotepad.net（HTTP 200，Netlify），核对页面标题「reckoner — a notepad where math answers itself」与 og:description（Free-software calculator notepad… Offline, local-only, AGPL-3.0），并核对其 GitHub 仓库 bell-kevin/reckoner（AGPL-3.0）。免费依据：免费软件、无后端无账号、纯本地运行。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-12-05",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "productivity"
  },
  {
   "id": "lifex",
@@ -2824,7 +2922,7 @@
   "shortDescriptionEn": "A local, single-player life operating system that turns tasks, goals, skills, finances, and health into a game.",
   "descriptionEn": "LifeX is a local, single-player life operating system that treats life as a game. Daily routines and tasks, long-term goals broken into stages, skills across learning, creating, and health, real finances alongside game coins, achievements, and limited-time events all share one rhythm: small wins earn experience and levels, goals become actionable stage tasks, and daily suggestions, stalled-goal reminders, and weekly reviews or monthly growth reports keep things moving (AI suggestions require your own API key). Data stays on your machine, no account is needed, and it is free.",
   "websiteUrl": "https://lifex.ink",
-  "category": "productivity",
+  "category": "work-flow",
   "tags": [
    "人生管理",
    "目标",
@@ -2840,7 +2938,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "2026-12-05 20:33 人工访问 https://lifex.ink（http 301 → https，HTTP 200，静态 SPA），核对 <title>LifeX</title> 与 meta description「把人生当成一场游戏来经营的本地单机人生操作系统」；从主 bundle 核对功能文案（任务/目标/技能/收支/健康/成就/周复盘），确认「数据仅保存在本机」、无登录与付费墙，AI 功能为自带 API Key；图标取自站点 mark.svg 栅格化 256×256。本条由 Sol Young 本人收录。",
   "verifiedAt": "2026-12-05",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "productivity"
  },
  {
   "id": "text-match-cuts",
@@ -2852,7 +2951,7 @@
   "shortDescriptionEn": "A browser tool that turns one keyword into a newspaper-clipping text match cut video, free and watermark-free.",
   "descriptionEn": "Text Match Cuts is a browser-based generator for the text match cut effect, where a highlighted word stays fixed at the center of the frame while newspaper pages flicker around it. Enter a word, choose paper style, font, color and speed, preview it, then record and download in HD, 2K or 4K. No account, no watermark, unlimited renders, and all processing happens locally, so text and video are never uploaded. Suited to quick intros, transitions and title cards.",
   "websiteUrl": "https://textmatchcuts.com",
-  "category": "creator-tools",
+  "category": "create-video",
   "tags": [
    "视频",
    "文字特效",
@@ -2868,7 +2967,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "2026-12-06 00:02 人工访问 https://textmatchcuts.com（HTTP 200），核对 <title>Text Match Cuts: Free Online Text Match Cut Video Maker</title> 与 meta description（Free, no account, no watermark / HD、2K、4K 下载）；About 页自述「an independent project made by a solo web developer」，并说明站点由广告支持、无账号无水印不限次数、渲染全在浏览器内完成；Contact 页仅留 contact@textmatchcuts.com，未见作者署名，故 developerName 留空。图标取自站点内联 SVG favicon 栅格化 256×256。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-12-06",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "creator-tools"
  },
  {
   "id": "superintendent",
@@ -2880,7 +2980,7 @@
   "shortDescriptionEn": "A local-first SQL workbench for querying 40GB CSVs and joining them with Postgres, ClickHouse and other databases.",
   "descriptionEn": "Superintendent is a desktop SQL workbench that runs entirely on your machine (macOS and Windows, with Linux planned). Import CSVs up to 40GB with automatic column-name and type cleanup, then join them in pure SQL with tables in Postgres, MySQL, SQLite, ClickHouse and Snowflake. The grid scrolls smoothly through millions of rows and supports in-place cell editing, and workspaces can be saved and re-run after migration. No account, data stays local, and you can connect your own Claude Code / Codex CLI or any MCP agent inside the app. Free and open source under MIT.",
   "websiteUrl": "https://superintendent.app",
-  "category": "dev-tools",
+  "category": "dev-code",
   "tags": [
    "SQL",
    "CSV",
@@ -2896,7 +2996,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "2026-12-06 03:05 实际访问 https://superintendent.app（HTTP 200），核对 <title>Superintendent: Your SQL workspace for CSVs and databases</title> 与 og:description（含「Free and open source」）；页内多处标注 Free，源码 GitHub 开源（MIT），作者署名 Tanin（tanin47，Stripe 前工程师，2021 年曾发布旧版）；免费依据：官网明示 free & open source、本地运行无账号。 本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-12-06",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "dev-tools"
  },
  {
   "id": "wafflenote",
@@ -2908,7 +3009,7 @@
   "shortDescriptionEn": "A free AI meeting notes app that listens to any call locally and writes notes, decisions and action items.",
   "descriptionEn": "Wafflenote is a free AI notes app for Windows and Mac that listens to any meeting or call on your computer and automatically produces notes, decisions and a to-do list. No bot joins the meeting, and the other party is unaware. The site lists it as free for Windows and Mac, making it useful for remote workers and anyone in frequent meetings who needs recaps and action-item tracking.",
   "websiteUrl": "https://www.wafflenote.com",
-  "category": "productivity",
+  "category": "work-flow",
   "tags": [
    "AI笔记",
    "会议记录",
@@ -2923,7 +3024,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "2026-12-06 03:05 实际访问 https://www.wafflenote.com（HTTP 308 → 200），核对 <title>Wafflenote: the AI notetaker for every meeting</title> 与 og:description；页内多处「free AI notetaker」，JSON-LD 中 Offer price=0 / priceCurrency=USD，免费依据明确；页脚署名「Made by Vlad」。Product Hunt 2026-12 月上新。 本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-12-06",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "productivity"
  },
  {
   "id": "snuggly",
@@ -2935,7 +3037,7 @@
   "shortDescriptionEn": "A free macOS clipboard manager that stores encrypted copy history locally and pastes saved snippets with ⇧⌘V.",
   "descriptionEn": "Snuggly is a free clipboard manager for macOS that keeps your copy history encrypted on your own machine rather than in the cloud. Save frequently used text as snippets and paste them anytime with ⇧⌘V. It is lightweight and privacy-focused, made and offered free by the small team at UIKraft (uikraft.com), an independent web development studio.",
   "websiteUrl": "https://snuggly.uikraft.com",
-  "category": "productivity",
+  "category": "work-flow",
   "tags": [
    "剪贴板",
    "macOS",
@@ -2950,7 +3052,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "2026-12-06 03:05 实际访问 https://snuggly.uikraft.com（HTTP 200），核对 <title>Snuggly: a private clipboard manager for Mac</title> 与 og:description；页内多处「free clipboard manager for macOS」，核心功能免费、无付费墙迹象；出品方 UIKraft 为小型 web 开发工作室（uikraft.com），属小团队作品。Product Hunt 2026-12 月上新。 本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-12-06",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "productivity"
  },
  {
   "id": "offlaneai",
@@ -2962,7 +3065,7 @@
   "shortDescriptionEn": "50 free browser-based AI tools running on WebGPU, with files kept local and models downloadable for offline use.",
   "descriptionEn": "OfflaneAI offers 50 free AI tools for images, video, audio and PDFs, including background removal, subtitle generation, speech-to-text, video compression, format conversion, OCR, text-to-speech and image upscaling. Everything runs on your own GPU or CPU via WebGPU: files are never uploaded, no account is needed, and each model is downloaded once so tools work fully offline (some are limited by phone hardware). It was built by an independent developer who works on ocean-going cargo ships and made it to solve his own slow-connection problems.",
   "websiteUrl": "https://offlaneai.com",
-  "category": "ai-tools",
+  "category": "ai-create",
   "tags": [
    "WebGPU",
    "本地推理",
@@ -2978,7 +3081,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "2026-12-06 03:05 实际访问 https://offlaneai.com（HTTP 200），核对 <title>OfflaneAI — Free AI tools that run in your browser. Nothing is uploaded.</title> 与 og:description；页内多处「free AI tools that run on your device」，免费依据明确（无账号、无上传、无付费墙）；来源为 2026-12-04 Show HN（提交人 MykhailoSailor，自述船员独立开发），站点内未确认真实姓名，developerName 留空。 本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-12-06",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "ai-tools"
  },
  {
   "id": "arrumo",
@@ -2990,7 +3094,7 @@
   "shortDescriptionEn": "A free open-source AI video editor where an agent writes scripts, voices and edits, with approval at each of six steps.",
   "descriptionEn": "Arrumo is a free, open-source (AGPL-3.0) desktop AI video editor for Windows, macOS and Linux, built by the small Portuguese team DEVS AI. Give it a brief and an AI agent works through six steps: script, assets and animation, video preview, titles and thumbnails, final render, and distribution, pausing for your approval at each one. Connect your own Claude Code / Codex and services such as ElevenLabs, OpenAI and Gemini; files stay on your machine. MCP, A2A, a CLI and a plugin SDK let developers and agents drive it. The app is free, while connected services bill separately.",
   "websiteUrl": "https://arrumo.app",
-  "category": "creator-tools",
+  "category": "create-video",
   "tags": [
    "AI视频",
    "开源",
@@ -3006,7 +3110,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "2026-12-06 03:05 实际访问 https://arrumo.app（HTTP 200），核对 <title>Arrumo AI Video Editor: free, open-source AI video editing for your desktop</title> 与 og:description；官网明示 AGPL-3.0 免费开源、GitHub 仓库 aidevs-pt/arrumo-video-editor 可访问（public 目录含官方图标），署名 DEVS AI（aidevs.pt，Porto 小团队）；免费依据：应用本体 AGPL 免费下载，AI 能力走用户自备的 agent/服务。 本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-12-06",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "creator-tools"
  },
  {
   "id": "spherex-space",
@@ -3018,7 +3123,7 @@
   "shortDescriptionEn": "Explore NASA SPHEREx infrared survey images to spot nearby moving objects and help vet Planet X candidates.",
   "descriptionEn": "SPHEREx Space turns NASA's all-sky infrared survey into a browsable site: pick any region of the sky and it pulls each pass exposure from the NASA archive, cleans, aligns and stacks them into a short movie where background stars stay fixed while nearby objects drift. Open any object for a profile and live-measured spectrum, or help manually check over 100 Planet X candidates (no ninth planet has been found yet, and the site says so). Free and open source under Apache-2.0, no account needed.",
   "websiteUrl": "https://www.spherex.space",
-  "category": "fun-tools",
+  "category": "fun-explore",
   "tags": [
    "NASA",
    "天文",
@@ -3034,7 +3139,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "2026-12-06 03:05 实际访问 https://www.spherex.space（HTTP 200），核对 <title>SPHEREx Space</title> 与 og:description（含「Free, open source, no account needed to look」）；免费依据：官网明示免费开源 Apache-2.0、浏览无需账号；署名来自 Product Hunt 2026-12-03 上新页（hunter/maker Aleksandr Ostapenko，两人团队）。 本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-12-06",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "fun-tools"
  },
  {
   "id": "orkas-mxb19aoh",
@@ -3046,7 +3152,7 @@
   "shortDescriptionEn": "A desktop AI team that turns release requests, feedback and progress notes into reviewable team deliverables.",
   "descriptionEn": "When preparing a product launch, hand Orkas your existing release notes, feedback sheets and launch plan. A Commander coordinates research, writing and spreadsheet assistants to compile key changes, items needing verification and owners into an editable launch brief. Teams can still check the source material before anything goes out. Orkas is an open-source, local-first desktop app with macOS and Windows installers; the core app is free, with optional hosted or supported model services that may charge for calls.",
   "websiteUrl": "https://orkas.ai/?lang=zh&source=dir_solhubwork",
-  "category": "ai-tools",
+  "category": "ai-agent",
   "tags": [
    "AI Agent",
    "桌面效率",
@@ -3060,7 +3166,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
   "verifiedAt": "2026-12-05",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "ai-tools"
  },
  {
   "id": "archive95",
@@ -3072,7 +3179,7 @@
   "shortDescriptionEn": "An independent early-web archive of 268,000 pages rescued from CD-ROMs and browser caches around 1995.",
   "descriptionEn": "Archive95 is an independent web archive focused on the early internet around 1995, maintained by developer WumboSpasm. It rescues 268,000 pages and media from CD-ROMs, browser caches and corners mainstream archives overlooked, drawn from 37 sources such as exonet, lynx, HotWired, GeoCities and early W3 sites. Search by title, body text, URL or media type, or wander at random. Free, no account, open source on GitHub, with datasets downloadable via the Internet Archive.",
   "websiteUrl": "https://archive95.net",
-  "category": "web-archives",
+  "category": "fun-explore",
   "tags": [
    "网页档案",
    "90年代",
@@ -3088,7 +3195,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "2026-12-06 实测访问 https://archive95.net（HTTP 200），核对 <title>Archive95</title> 与 og:description「An independent web archive focused on material that predates or has otherwise evaded more mainstream archives」；页面正文明示 268,205 个页面、37 个数据源、GitHub 开源与 Internet Archive 数据集下载，全程无付费墙/账号；署名来自页面 <meta name=author content=WumboSpasm> 与 Show HN 提交者 WumboSpasm（HN item 50682132，score 161）；站点无 favicon，图标取首页 /images/logo.gif（HTTP 200）居中留白后统一 256×256。 本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-12-06",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "web-archives"
  },
  {
   "id": "kanly",
@@ -3100,7 +3208,7 @@
   "shortDescriptionEn": "Learn kanji by breaking them into components, with all 2,136 jōyō characters free and spaced repetition.",
   "descriptionEn": "Kanly is a kanji learning tool by independent developer Piotr Migdał (p.migdal.pl) built around understanding components rather than rote memorization: characters are split into radicals and components, paired with etymology mnemonics and reinforced through spaced repetition. It covers all 2,136 jōyō kanji, first testing your level and skipping characters you already know. All kanji are free with no account required, and the page's structured data marks it as free to access.",
   "websiteUrl": "https://p.migdal.pl/kanly",
-  "category": "fun-tools",
+  "category": "fun-play",
   "tags": [
    "汉字学习",
    "日语",
@@ -3116,7 +3224,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "2026-12-06 实测访问 https://p.migdal.pl/kanly/（HTTP 200），核对 <title>Kanly: learn kanji from their parts</title> 与 og:description「Free, all 2136 jōyō kanji」；页面 JSON-LD 标注 isAccessibleForFree=true、Offer price=0 USD，免费依据明确；署名 Piotr Migdał 来自 p.migdal.pl 站主本人首页自述与 Show HN 提交者 stared（即 Piotr Migdał，HN item 50690132，score 214）；图标取 /kanly/apple-touch-icon.png（HTTP 200）放大至 256×256。 本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-12-06",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "fun-tools"
  },
  {
   "id": "archlang",
@@ -3128,7 +3237,7 @@
   "shortDescriptionEn": "Write floor plans as code in a small language that compiles to professional SVG plans, with live preview and export.",
   "descriptionEn": "ArchLang is a small language that compiles text code into professional architectural floor plans, and the Playground is its online editor: CodeMirror 6 highlighting, inline lint hints, and a few lines of code produce SVG plans with dimensions, title blocks, scale bars, furniture and material fills. It ships with 40+ examples (cabin, courtyard, café, museum, accessible home) and supports parameters, script loops, and export to SVG, PNG, PDF, DXF, TXT and GLB. MIT-licensed and free to use online.",
   "websiteUrl": "https://playground.archlang.uk",
-  "category": "design-tools",
+  "category": "design-tool",
   "tags": [
    "平面图",
    "代码绘图",
@@ -3144,7 +3253,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "2026-12-06 实测访问 https://playground.archlang.uk（HTTP 200），核对 <title>ArchLang Playground — code to floor plans</title> 与 og:description；页面 JSON-LD 标注 license=MIT、Offer price=0 USD，在线 playground 无付费墙；署名来自页面 author @id（archlang.uk）与 GitHub github.com/ChanMeng666/archlang，Show HN 提交者 chanmeng（HN item 50706368，score 270）；图标取 /brand/archlang-apple-touch.png（HTTP 200）放大至 256×256。 本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-12-06",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "design-tools"
  },
  {
   "id": "guitarist-tools",
@@ -3156,7 +3266,7 @@
   "shortDescriptionEn": "A free, open-source guitar practice workbench with stem separation, smart metronome, tab playback and NAM amp models.",
   "descriptionEn": "guitarist.tools is a workbench its author built for daily practice, described plainly as a hobby project rather than a startup. The web version opens straight into tab editing, Neural Amp cabinet simulation, practice and tools, while the desktop version unlocks local song stem separation and low-latency audio. Features include local AI splitting songs into vocals, drums, bass and guitar, a smart metronome that follows tempo changes, speed control and looping, multi-track tab writing and playback, and NAM amp models. Free, open source, local-first, no account, cloud or subscription, in 11 languages.",
   "websiteUrl": "https://guitarist.tools",
-  "category": "fun-tools",
+  "category": "create-audio",
   "tags": [
    "吉他",
    "音乐",
@@ -3172,7 +3282,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "2026-12-06 实测访问 https://guitarist.tools（HTTP 200），核对 <title>guitarist.tools — Free Open-Source Guitar Practice Studio</title> 与 og:description；页面明示「Local-First & Free Forever / No accounts, no cloud lock-in, no subscriptions」「Not a startup. Just a fun hobby project」，Web 版可直接在浏览器用，免费依据明确；开源仓库 github.com/Guitarist-Tools/guitarist.tools；Show HN 提交者 mgechev（HN item 50735795，score 187），站点页脚/About 未给出作者真名，developerName 留空不编造；图标取 /icon-180.png（HTTP 200）放大至 256×256。 本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-12-06",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "fun-tools"
  },
  {
   "id": "excalideo",
@@ -3184,7 +3295,7 @@
   "shortDescriptionEn": "A free browser video editor with no account, no watermark, 1080p export, and AI agents that can edit your timeline.",
   "descriptionEn": "Excalideo is a browser-based video editor by independent developer Tahirou LM, built for people and for AI agents alike. Edit on a real timeline: split clips, add text, transitions, music, stock media and auto-generated subtitles, then export watermark-free 1080p MP4 with no account, files staying on your device. An MCP connector lets Claude, ChatGPT or Grok operate the editor in your browser tab, with live planning, separate cursors, and take-over or undo at any time. Free is €0 forever, no card, no trial, no watermark.",
   "websiteUrl": "https://excalideo.com",
-  "category": "creator-tools",
+  "category": "create-video",
   "tags": [
    "视频剪辑",
    "AI Agent",
@@ -3200,7 +3311,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "2026-12-06 实测访问 https://excalideo.com（HTTP 200）及 /pricing（HTTP 200），核对 <title>Excalideo — Free video editor for you and your AI agents</title> 与 og:description；定价页明确 Free「€0 forever / Available now / No card, no trial, no watermark」，并列出免费包含 1080p 导出、AI 助手、MCP connector 等，JSON-LD Offer price=0 EUR；署名 Tahirou LM 来自 Product Hunt 上新页 maker @tahirou_lm 的自我介绍「I'm Tahirou, and I built Excalideo」；图标取 /icons/apple-touch-icon.png（HTTP 200）放大至 256×256。 本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-12-06",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "creator-tools"
  },
  {
   "id": "naksa",
@@ -3212,7 +3324,7 @@
   "shortDescriptionEn": "A local-first workspace combining notes, a 240Hz whiteboard, knowledge graph and PDF signing, free for individuals.",
   "descriptionEn": "Naksa is a local-first all-in-one workspace from four independent developers, bringing scattered tabs together: hierarchical notes and books with slash lists and embedded C4 diagrams, a 240Hz collaborative whiteboard with vector ink, obstacle-avoiding connectors and Mermaid/draw.io import, a semantic knowledge graph, and AES-256/PAdES-B PDF signing and encryption. Built on local SQLite and CRDT, it works offline with sub-4ms response across web, macOS, Windows, iPadOS and Android, plus Docker self-hosting. Personal Studio is $0 forever with unlimited notes, whiteboards, flowcharts and watermark-free export; only Teams is paid.",
   "websiteUrl": "https://naksa.ink",
-  "category": "productivity",
+  "category": "work-flow",
   "tags": [
    "笔记",
    "白板",
@@ -3228,7 +3340,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "2026-12-06 实测访问 https://naksa.ink（HTTP 200），核对 <title>Naksa — Structured thought, 240Hz ink, and signed documents in one workspace</title> 与 og:description；定价区明示「Personal Studio $0 / forever / Full creative & document studio for individuals」，JSON-LD 含 Offer「Personal Free Forever price=0 USD」与「Teams & Business price=8 USD」，个人免费层明确可用；Product Hunt 页面有零登录白板 app.naksa.ink/whiteboard 与 PDF studio 可直接试用；署名 Shreyas Krishnan 来自 Product Hunt maker @shreyas_krishnan 的发布说明「We built Naksa...」；图标取 /apple-touch-icon.png（HTTP 200）放大至 256×256。 本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-12-06",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "productivity"
  },
  {
   "id": "synth-patch-hero",
@@ -3240,7 +3353,7 @@
   "shortDescriptionEn": "A browser game that teaches analog synthesis by patching modules to match a client's target sound.",
   "descriptionEn": "Synth Patch Hero is a browser-based synthesizer teaching game by independent developer swarkentin. You play someone just kicked out of a band who takes sound-design jobs: each job gives a reference timbre, and you patch modules and turn knobs on a rack, matching by ear or with oscilloscope and spectrum views. Reach 90% similarity to get paid, then upgrade your gear. Each level teaches one synthesis concept, and all levels are open from the start. It runs entirely in the frontend, is free, needs no account, and works on desktop and mobile.",
   "websiteUrl": "https://swarkentin.github.io/synth-patch-hero",
-  "category": "fun-tools",
+  "category": "create-audio",
   "tags": [
    "合成器",
    "音乐",
@@ -3256,7 +3369,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "2026-12-06 实测访问 https://swarkentin.github.io/synth-patch-hero/（HTTP 200），核对 <title>Synth Patch Hero</title>；页面正文为纯前端互动游戏，无付费墙、无账号、无购买入口，GitHub Pages 静态站免费开放；署名 swarkentin 来自站点 GitHub Pages 用户名与 Show HN 提交者 kaidon 在 HN item 50623232（score 151）评论中对作者的指认，页面内未给出真名，故用可核实的 handle；图标取 apple-touch-icon.png（HTTP 200）放大至 256×256。 本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-12-06",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "fun-tools"
  },
  {
   "id": "solhub-mxbh9cwm",
@@ -3268,7 +3382,7 @@
   "shortDescriptionEn": "A discovery platform for indie maker products and free online tools.",
   "descriptionEn": "SolHub is an indie product discovery platform and online toolbox. Browse recently notable products from independent developers, sorted by verification priority and clicks, and use simple, practical free online tools. Submitting a website link gets it automatically listed, while self-contained HTML tools can be uploaded and run in a sandbox.",
   "websiteUrl": "https://solhub.work",
-  "category": "web-utilities",
+  "category": "work-flow",
   "tags": [
    "产品发现",
    "在线工具",
@@ -3283,7 +3397,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
   "verifiedAt": "2026-12-06",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "web-utilities"
  },
  {
   "id": "aidropagent-shipping-cost-calculator-mxbo3hub",
@@ -3294,7 +3409,7 @@
   "shortDescriptionZh": "估算从中国发货的电商包裹单笔与月度履约成本。",
   "descriptionZh": "面向需要比价的电商卖家，这个计算器可估算仓储、操作、包装和运输费用。输入目的地、包装尺寸、实际重量和订单量即可得出结果。每次比价时请使用相同的包裹参数，对标注为待定的费用应另行索取确认报价。",
   "websiteUrl": "https://aidropagent.com/shipping-cost-calculator/",
-  "category": "web-utilities",
+  "category": "util-calc",
   "tags": [
    "shipping calculator",
    "ecommerce",
@@ -3309,7 +3424,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
   "verifiedAt": "2026-12-06",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "web-utilities"
  },
  {
   "id": "ai-game-makers-mxbpzpd4",
@@ -3321,7 +3437,7 @@
   "shortDescriptionEn": "An AI tool that turns one sentence into a playable Roblox game, exporting an .rbxlx file in about 35 minutes.",
   "descriptionEn": "AI Game Makers is a Roblox AI game generator: describe the game you want in one sentence, and the AI writes the map, scripts and interface without any coding. You can play the result in 3D right away, then export an .rbxlx file in about 35 minutes and continue editing and publishing in Roblox Studio. It suits creators, students and teachers who want a playable prototype fast, and a free trial is available.",
   "websiteUrl": "https://aigamemakers.com/",
-  "category": "ai-tools",
+  "category": "ai-create",
   "tags": [
    "Roblox AI Game Maker",
    "AI Game Maker",
@@ -3336,7 +3452,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
   "verifiedAt": "2026-12-06",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "ai-tools"
  },
  {
   "id": "noises-sampler",
@@ -3348,7 +3465,7 @@
   "shortDescriptionEn": "Turn any two-second sound into a playable, shareable keyboard.",
   "descriptionEn": "NOISES Sampler is a browser-based sampler: record up to two seconds of a voice, a guitar string or a spoon hitting a glass, then play it across one octave with on-screen keys or your computer keyboard. A built-in glass chime lets you try it before opening a microphone. Share a link so a friend can play the same sound, or perform together in the NOISES live room. Built by NOISES and curated by SolHub editors.",
   "websiteUrl": "https://noises.stream/sampler",
-  "category": "creator-tools",
+  "category": "create-audio",
   "tags": [
    "sampler",
    "music",
@@ -3363,7 +3480,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "编辑部人工核验：官网页面可读取完整功能说明（CF 对自动化直连返回挑战页，属站点防护而非失效），录音、键盘演奏、分享链接与 live jam 描述一致；noises.stream 另有 soundcheck、metronome 与 open jam。开发者无 SolHub 账号，故不挂开发者主页链接。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-12-07",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "creator-tools"
  },
  {
   "id": "sidehustle-check",
@@ -3375,7 +3493,7 @@
   "shortDescriptionEn": "A five-question check to find a side-hustle direction worth testing.",
   "descriptionEn": "A free Chinese-language web tool that maps your time, budget, skills, customer access and goals to three side-hustle directions worth researching, with a concrete first validation step for each. No sign-up, no income projections. Optional third-party membership referrals do not affect the result. Curated by SolHub editors; the submitter asked that their contact email not be published.",
   "websiteUrl": "https://jingxuan-fuye.pages.dev/tools/sidehustle-check/",
-  "category": "productivity",
+  "category": "fun-test",
   "tags": [
    "副业",
    "测评",
@@ -3390,7 +3508,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "编辑部人工核验：页面返回 HTTP 200，五题表单、固定规则推荐与结果页均可实际使用；测评不预测收入。作者注明邮箱仅供审核联络、不公开展示，故开发者字段使用团队名、不挂主页链接。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-12-07",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "productivity"
  },
  {
   "id": "dogesms-freesms",
@@ -3402,7 +3521,7 @@
   "shortDescriptionEn": "Browse free public SMS inboxes by country — no signup required.",
   "descriptionEn": "DogeSMS Free Public SMS Inbox lets you browse available numbers and recent messages by country, right in the browser with no sign-up. Public inboxes — including verification codes — are visible to everyone, so use a number you control for important accounts. Delivery varies by sender and number. Built by DogeSMS and curated by SolHub editors.",
   "websiteUrl": "https://www.dogesms.com/zh-CN/freesms",
-  "category": "web-utilities",
+  "category": "util-net",
   "tags": [
    "短信",
    "公开收件箱",
@@ -3416,7 +3535,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "编辑部人工核验：官网 /zh-CN/freesms 可读取完整功能说明，14 个公共号码、按国家浏览、收件箱预览与邮件描述一致；页面明确提示「短信公开、敏感事务请勿使用」；图标取自官网 android-chrome-192x192.png。开发者无 SolHub 账号，故不挂开发者主页链接。本条由 SolHub 编辑部收录，非作者本人提交；投稿中的 Telegram 频道链接未收录。",
   "verifiedAt": "2026-12-08",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "web-utilities"
  },
  {
   "id": "superins-mxf7867u",
@@ -3428,7 +3548,7 @@
   "shortDescriptionZh": "下载 Instagram 媒体并分析 Reels 数据的 Chrome 扩展。",
   "descriptionZh": "SuperIns 是一款 Chrome 扩展，用于下载 Instagram 媒体和研究 Reels。可保存单条帖子，或批量下载选中的视频和图片到本地文件夹。扫描到的帖子能按播放量、点赞或互动率排序。Pro 版支持对比两个已保存账号，并将选定帖子数据导出为 CSV。",
   "websiteUrl": "https://superins.net/",
-  "category": "creator-tools",
+  "category": "util-social",
   "tags": [
    "Instagram",
    "Reels",
@@ -3442,7 +3562,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
   "verifiedAt": "2026-12-08",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "creator-tools"
  },
  {
   "id": "keeptik-mxf78l0p",
@@ -3454,7 +3575,7 @@
   "shortDescriptionZh": "无水印下载 TikTok 视频的浏览器扩展。",
   "descriptionZh": "KeepTik 支持在 Chrome 和 Edge 上无水印下载 TikTok 视频，把图文帖子保存为图片，还能批量下载指定 TikTok 账号下的帖子。",
   "websiteUrl": "https://keeptik.com/",
-  "category": "creator-tools",
+  "category": "util-social",
   "tags": [
    "TikTok",
    "Downloader",
@@ -3468,7 +3589,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
   "verifiedAt": "2026-12-08",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "creator-tools"
  },
  {
   "id": "bskydelete-mxf78ws4",
@@ -3480,7 +3602,7 @@
   "shortDescriptionZh": "帮 Bluesky 用户筛选并批量清理历史内容。",
   "descriptionZh": "BskyDelete 让 Bluesky 用户筛选、查看、导出并批量删除帖子、点赞和转发，也能清理关注列表。整个流程通过官方 OAuth 授权完成。",
   "websiteUrl": "https://bskydelete.com/",
-  "category": "creator-tools",
+  "category": "util-social",
   "tags": [
    "Bluesky",
    "Delete posts",
@@ -3494,7 +3616,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
   "verifiedAt": "2026-12-08",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "creator-tools"
  },
  {
   "id": "deletetweets-mxf798ep",
@@ -3506,7 +3629,7 @@
   "shortDescriptionZh": "在浏览器本地批量删除 X 帖子的工具。",
   "descriptionZh": "DeleteTweets 可批量删除 X 帖子、转推、回复和点赞，支持按关键词、日期和互动数据筛选。还能导入存档、创建备份，所有处理都在本地浏览器中完成。",
   "websiteUrl": "https://deletetweets.net/",
-  "category": "creator-tools",
+  "category": "util-social",
   "tags": [
    "X",
    "Delete posts",
@@ -3520,7 +3643,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
   "verifiedAt": "2026-12-08",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "creator-tools"
  },
  {
   "id": "deletetik-mxf79ji1",
@@ -3532,7 +3656,7 @@
   "shortDescriptionZh": "批量清理 TikTok 转发、点赞、收藏和视频。",
   "descriptionZh": "DeleteTik 可在 Chrome 或 Edge 中批量删除 TikTok 的转发、点赞、收藏和已发布视频。处理在本地进行，支持筛选，无需提供密码。",
   "websiteUrl": "https://deletetik.com/",
-  "category": "creator-tools",
+  "category": "util-social",
   "tags": [
    "TikTok",
    "Delete videos",
@@ -3546,7 +3670,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
   "verifiedAt": "2026-12-08",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "creator-tools"
  },
  {
   "id": "parmetertech",
@@ -3558,7 +3683,7 @@
   "shortDescriptionEn": "A free calculator that turns PPFD and daily light hours into DLI and compares it with 60 plant targets.",
   "descriptionEn": "Par Meter Tech DLI Calculator is a free online conversion tool: enter canopy PPFD (µmol/m²/s) and daily light hours to get the daily light integral (mol/m²/day), with a low, on-target or high verdict against the selected plant's range. It includes target values for 60 plant species rather than broad light tiers, and the same page shows how extending or shortening light hours at constant PPFD changes the result, useful for greenhouses, indoor growing and horticulture courses. No account or installation needed.",
   "websiteUrl": "https://parmetertech.com/blog/dli-calculator",
-  "category": "web-utilities",
+  "category": "util-calc",
   "tags": [
    "DLI",
    "植物照明",
@@ -3573,7 +3698,8 @@
   "verificationStatus": "verified",
   "verificationMethod": "人工访问 https://parmetertech.com/blog/dli-calculator，核对页面可访问、工具可正常计算、名称与介绍一致后核验通过。",
   "verifiedAt": "2026-12-09",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "web-utilities"
  },
  {
   "id": "ledger-version-diff",
@@ -3585,7 +3711,7 @@
   "shortDescriptionEn": "Align two versions of a supplier list by material code and export every added, removed and changed field.",
   "descriptionEn": "Ledger Version Diff compares two versions of a supplier or material list: paste the old and new CSV, pick the matching key (such as the material code), and it lists added rows, removed rows and field changes side by side, so re-sorted sheets still line up. Everything runs in the browser, no sign-up needed, and results export to CSV. Cross-device saving is an optional one-time paid feature. Built by Gongwu Studio and curated by SolHub editors.",
   "websiteUrl": "https://gongwu-studio.lanettiesso.workers.dev/p/ledger-version-diff/",
-  "category": "productivity",
+  "category": "work-docs",
   "tags": [
    "CSV",
    "台账",
@@ -3601,6 +3727,7 @@
   "verificationStatus": "verified",
   "verificationMethod": "编辑部人工核验：提交方提交页 gongwu-studio.lanettiesso.workers.dev/p/ledger-version-diff/ 在公网可正常打开，标题「两版台账差异表」、出品方工务集，页面为旧版清单/新版清单/核对键三栏输入，右侧输出「5 条字段差异」（C01 字段变更、C02 移除记录、C03 新增记录）并支持导出 CSV 与打印，与邮件描述一致。开发者无 SolHub 账号，故不挂开发者主页链接。本条由 SolHub 编辑部收录，非作者本人提交。",
   "verifiedAt": "2026-12-10",
-  "isDemo": false
+  "isDemo": false,
+  "oldCategory": "productivity"
  }
 ]

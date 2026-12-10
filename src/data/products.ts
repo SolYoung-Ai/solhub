@@ -22,8 +22,20 @@ export function getProduct(slug: string): Product | undefined {
   return products.find((p) => p.slug === slug);
 }
 
-/** 分类到形态的兜底映射：只有「工具类」分类默认算 tool，其余算 site。 */
-const TOOL_CATEGORIES = new Set(["ai-tools", "productivity", "fun-tools", "creator-tools", "design-tools"]);
+/**
+ * 分类到形态的兜底映射：只有「工具类」分类默认算 tool，其余算 site。
+ * 2026-12-10 分类改成两级后一并更新 —— 旧 slug 全失效，工具集中在
+ * 在线工具 / 做图工具 / 创作 / 开发这几支，灵感画廊与个人主页都算 site。
+ */
+const TOOL_CATEGORIES = new Set([
+  "ai-chat", "ai-agent", "ai-create",
+  "design-tool", "design-assets",
+  "create-video", "create-audio", "create-practice",
+  "dev-code",
+  "work-docs", "work-write",
+  "util-net", "util-calc", "util-social",
+  "fun-play", "fun-test",
+]);
 
 /** 产品形态（网站 / 在线工具）。数据里没写 kind 时按分类推断。 */
 export function productKind(p: Product): ProductKind {
