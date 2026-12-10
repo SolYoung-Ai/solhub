@@ -3574,5 +3574,32 @@
     "verificationMethod": "人工访问 https://parmetertech.com/blog/dli-calculator，核对页面可访问、工具可正常计算、名称与介绍一致后核验通过。",
     "verifiedAt": "2026-12-09",
     "isDemo": false
+  },
+  {
+    "id": "twiclipapp",
+    "slug": "twiclipapp",
+    "name": "TwiClip 视频保存工具",
+    "icon": "",
+    "shortDescription": "粘贴公开的 X / Twitter 帖子链接，即可获取视频下载链接",
+    "description": "TwiClip 汇集多个来源的 X（Twitter）热门视频，可按日榜、周榜或近 30 天榜单浏览。已有推文链接？粘贴公开帖子地址即可解析并下载视频。部分内容仅适合成人。",
+    "shortDescriptionEn": "",
+    "descriptionEn": "",
+    "websiteUrl": "https://twiclip.app/?lang=zh-CN",
+    "category": "web-utilities",
+    "tags": [
+      "Twitter",
+      "X",
+      "视频下载",
+      "在线工具"
+    ],
+    "developerName": "TwiClip",
+    "developerLogin": "twiclip",
+    "publishedAt": "2026-12-10",
+    "launchBatch": "Community",
+    "verificationStatus": "verified",
+    "verificationMethod": "人工访问 https://twiclip.app/?lang=zh-CN，核对页面可访问、内容与提交信息一致后收录。",
+    "verifiedAt": "2026-12-10",
+    "isDemo": false,
+    "submittedBy": "twiclip"
   }
 ]
