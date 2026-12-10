@@ -10,13 +10,14 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 import AdsBoard from "@/islands/AdsBoard.tsx";
 import { ADS } from "@/data/ads";
 import type { Locale } from "@/i18n";
+import { usesEnglishCopy } from "@/i18n";
 
 interface Props {
   locale?: Locale;
 }
 
 const locale = Astro.props.locale ?? "zh";
-const en = locale === "en";
+const en = usesEnglishCopy(locale);
 
 /* 构建时间同时传给 island，保证 SSR 与首帧渲染结果一致 */
 const builtAt = new Date().toISOString();

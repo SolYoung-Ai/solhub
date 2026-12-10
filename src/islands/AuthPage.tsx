@@ -22,6 +22,7 @@ import { REF_STORE_KEY, resolveInviter } from "@/lib/wallet";
 import type { Locale } from "@/i18n";
 import { SegmentedControl } from "glisse";
 import "glisse/styles.css";
+import { usesEnglishCopy } from "@/i18n";
 
 /**
  * 独立登录 / 注册页面（替代小弹窗）。
@@ -29,7 +30,7 @@ import "glisse/styles.css";
  * 支持 ?next= 相对路径登录后回跳。
  */
 export default function AuthPage({ locale = "zh", next = "" }: { locale?: Locale; next?: string }) {
-  const en = locale === "en";
+  const en = usesEnglishCopy(locale);
   const [mode, setMode] = useState<"login" | "register">("login");
   /* 邀请码：URL 上带的优先，其次用浏览时存下的（先逛后注册也不丢） */
   const [inviteRef, setInviteRef] = useState("");

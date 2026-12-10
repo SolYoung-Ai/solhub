@@ -1,6 +1,7 @@
 import { p } from "@/lib/paths";
 import type { Ad } from "@/data/ads";
 import type { Locale } from "@/i18n";
+import { usesEnglishCopy } from "@/i18n";
 
 /**
  * 广告卡（访客视角）。
@@ -20,7 +21,7 @@ export default function AdCard({
   /** 首页摘录用：正文压到 3 行，免得两张卡在手机上占掉一整屏 */
   compact?: boolean;
 }) {
-  const en = locale === "en";
+  const en = usesEnglishCopy(locale);
   const tagline = en ? ad.tagline.en : ad.tagline.zh;
   const body = en ? ad.body.en : ad.body.zh;
 

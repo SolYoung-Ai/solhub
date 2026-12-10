@@ -5,6 +5,7 @@
  */
 import type { Locale } from "./index";
 import { getDict, translate } from "./index";
+import { usesEnglishCopy } from "@/i18n";
 
 /* ---------------- 工具描述 / 说明 ---------------- */
 
@@ -397,27 +398,116 @@ export const productDescEnAuto: Record<string, string> = {
 /* ---------------- 本地化取数函数 ---------------- */
 
 export function toolDescription(slug: string, desc: string, locale: Locale): string {
-  if (locale === "en") return toolDescEn[slug] ?? desc;
+  if (usesEnglishCopy(locale)) return toolDescEn[slug] ?? desc;
   return desc;
 }
 
 export function toolNote(slug: string, note: string | undefined, locale: Locale): string {
-  if (locale === "en" && note) return toolNoteEn[slug] ?? note;
+  if (usesEnglishCopy(locale) && note) return toolNoteEn[slug] ?? note;
   return note ?? "";
 }
 
 export function categoryDescription(slug: string, desc: string, locale: Locale): string {
-  if (locale === "en") return categoryDescEn[slug] ?? desc;
+  if (usesEnglishCopy(locale)) return categoryDescEn[slug] ?? desc;
   return desc;
 }
 
+
+/* ===== 分类名的日 / 韩 / 繁中文（2026-12-11 加五语时补） =====
+   分类只有 24 个，是固定集合，逐条给名字成本可控；
+   而产品描述有 188 条 × 4 字段，暂时按语言回退，不做逐条翻译。
+   描述仍未翻译时：日韩取英文、繁体取简体（见 productCategoryDescriptionLocalized）。 */
+export const productCatJa: Record<string, string> = {
+  "ai-chat": "AI チャット・検索",
+  "ai-agent": "AI エージェント",
+  "ai-create": "AI 生成",
+  "design-inspiration": "インスピレーション",
+  "design-ui": "コンポーネント・テンプレート",
+  "design-assets": "素材・アイコン",
+  "design-motion": "モーション・シェーダー",
+  "design-tool": "デザインツール",
+  "create-video": "動画・画像",
+  "create-audio": "音声・音楽",
+  "create-practice": "練習・リファレンス",
+  "dev-env": "環境・ホスティング",
+  "dev-code": "コード・品質",
+  "work-docs": "ドキュメント・ファイル",
+  "work-write": "執筆・翻訳",
+  "work-flow": "ワークフロー",
+  "util-net": "ネットワーク・セキュリティ",
+  "util-calc": "計算ツール",
+  "util-social": "SNS ツール",
+  "fun-explore": "探索・マップ",
+  "fun-play": "ゲーム・インタラクティブ",
+  "fun-test": "診断・テスト",
+  "personal-site": "個人サイト",
+  "personal-growth": "グロース",
+};
+
+export const productCatKo: Record<string, string> = {
+  "ai-chat": "AI 채팅·검색",
+  "ai-agent": "AI 에이전트",
+  "ai-create": "AI 생성",
+  "design-inspiration": "영감·갤러리",
+  "design-ui": "컴포넌트·템플릿",
+  "design-assets": "소재·아이콘",
+  "design-motion": "모션·셰이더",
+  "design-tool": "디자인 도구",
+  "create-video": "영상·이미지",
+  "create-audio": "오디오·음악",
+  "create-practice": "연습·레퍼런스",
+  "dev-env": "환경·호스팅",
+  "dev-code": "코드·품질",
+  "work-docs": "문서·파일",
+  "work-write": "글쓰기·번역",
+  "work-flow": "워크플로",
+  "util-net": "네트워크·보안",
+  "util-calc": "계산기",
+  "util-social": "SNS 도구",
+  "fun-explore": "탐험·지도",
+  "fun-play": "게임·인터랙티브",
+  "fun-test": "진단·테스트",
+  "personal-site": "개인 사이트",
+  "personal-growth": "그로스",
+};
+
+export const productCatTw: Record<string, string> = {
+  "ai-chat": "AI 對話與搜尋",
+  "ai-agent": "AI 智慧代理",
+  "ai-create": "AI 生成",
+  "design-inspiration": "靈感與畫廊",
+  "design-ui": "元件與範本",
+  "design-assets": "素材與圖示",
+  "design-motion": "動效與著色器",
+  "design-tool": "設計工具",
+  "create-video": "影片與影像",
+  "create-audio": "音訊與音樂",
+  "create-practice": "練習與參考",
+  "dev-env": "環境與代管",
+  "dev-code": "程式碼與品質",
+  "work-docs": "文件與檔案",
+  "work-write": "寫作與翻譯",
+  "work-flow": "協作與個人管理",
+  "util-net": "網路與安全",
+  "util-calc": "計算器",
+  "util-social": "社群帳號工具",
+  "fun-explore": "探索與地圖",
+  "fun-play": "遊戲與互動",
+  "fun-test": "測驗與評量",
+  "personal-site": "個人首頁",
+  "personal-growth": "成長與行銷",
+};
+
 export function productCategoryNameLocalized(slug: string, zhName: string, locale: Locale): string {
+  if (locale === "ja") return productCatJa[slug] ?? productCatEn[slug]?.name ?? zhName;
+  if (locale === "ko") return productCatKo[slug] ?? productCatEn[slug]?.name ?? zhName;
+  if (locale === "zh-tw") return productCatTw[slug] ?? zhName;
   if (locale === "en") return productCatEn[slug]?.name ?? zhName;
   return zhName;
 }
 
 export function productCategoryDescriptionLocalized(slug: string, zhDesc: string, locale: Locale): string {
-  if (locale === "en") return productCatEn[slug]?.description ?? zhDesc;
+  if (usesEnglishCopy(locale)) return productCatEn[slug]?.description ?? zhDesc;
   return zhDesc;
 }
 
@@ -436,7 +526,7 @@ export function productShortDescription(
   zhFallback?: string,
 ): string {
   /* 手写稿优先（语气统一），其次模型译稿，最后才是兜底 */
-  if (locale === "en") return productShortEn[slug] ?? productShortEnAuto[slug] ?? zh;
+  if (usesEnglishCopy(locale)) return productShortEn[slug] ?? productShortEnAuto[slug] ?? zh;
   if (zhFallback && !/[\u4e00-\u9fff]/.test(zh)) return zhFallback;
   return zh;
 }
@@ -447,7 +537,7 @@ export function productDescription(
   locale: Locale,
   zhFallback?: string,
 ): string {
-  if (locale === "en") return productDescEn[slug] ?? productDescEnAuto[slug] ?? zh;
+  if (usesEnglishCopy(locale)) return productDescEn[slug] ?? productDescEnAuto[slug] ?? zh;
   if (zhFallback && !/[\u4e00-\u9fff]/.test(zh)) return zhFallback;
   return zh;
 }

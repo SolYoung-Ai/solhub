@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { usesEnglishCopy } from "@/i18n";
 import {
   ArrowLeft,
   CalendarDays,
@@ -83,7 +84,7 @@ function RichText({ text }: { text: string }) {
 }
 
 export default function EventDetail({ locale = "zh" }: { locale?: Locale }) {
-  const en = locale === "en";
+  const en = usesEnglishCopy(locale);
   const [slug, setSlug] = useState("");
   const [event, setEvent] = useState<EventDetailData | null>(null);
   const [reg, setReg] = useState<MyRegistration | null>(null);

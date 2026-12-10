@@ -34,6 +34,7 @@ import GoldBadge from "@/components/GoldBadge";
 import BlueBadge from "@/components/BlueBadge";
 import { p } from "@/lib/paths";
 import type { Locale } from "@/i18n";
+import { usesEnglishCopy } from "@/i18n";
 
 /**
  * 我的钱包
@@ -75,7 +76,7 @@ function ledgerLabel(type: string, en: boolean): string {
 }
 
 export default function Wallet({ locale = "zh" }: Props) {
-  const en = locale === "en";
+  const en = usesEnglishCopy(locale);
   const [user, setUser] = useState<AuthUser | null>(null);
   const [data, setData] = useState<WalletData | null>(() => cachedWallet());
   const [state, setState] = useState<"loading" | "ready" | "guest" | "error">("loading");

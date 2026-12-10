@@ -17,6 +17,7 @@ import { p } from "@/lib/paths";
 import { copyText } from "@/lib/utils";
 import { fetchChatQuota, streamChat, type ChatProduct, type ChatTurn } from "@/lib/chat";
 import type { Locale } from "@/i18n";
+import { usesEnglishCopy } from "@/i18n";
 
 /**
  * 站内对话。
@@ -227,7 +228,7 @@ function RichText({ text }: { text: string }) {
 }
 
 export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
-  const en = locale === "en";
+  const en = usesEnglishCopy(locale);
 
   const [me, setMe] = useState<AuthUser | null>(null);
   const [loaded, setLoaded] = useState(false);

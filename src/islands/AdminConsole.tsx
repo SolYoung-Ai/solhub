@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import type { Locale } from "@/i18n";
 import {
   BadgeCheck,
   Ban,
@@ -58,7 +59,7 @@ function Tag({ tone, children }: { tone: "accent" | "gold" | "danger" | "muted" 
   );
 }
 
-export default function AdminConsole({ locale = "zh" }: { locale?: "zh" | "en" }) {
+export default function AdminConsole({ locale = "zh" }: { locale?: Locale }) {
   const [gate, setGate] = useState<"loading" | "unauthorized" | "forbidden" | "locked" | "ok">("loading");
   const [pass, setPass] = useState("");
   const [passBusy, setPassBusy] = useState(false);

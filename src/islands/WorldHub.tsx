@@ -23,6 +23,7 @@ import UpdatesFeed from "./UpdatesFeed";
 import Creators from "./Creators";
 import { p } from "@/lib/paths";
 import type { Locale } from "@/i18n";
+import { usesEnglishCopy } from "@/i18n";
 
 type Tab = "updates" | "creators";
 
@@ -42,7 +43,7 @@ function tabFromUrl(): Tab {
 }
 
 export default function WorldHub({ locale = "zh" }: { locale?: Locale }) {
-  const en = locale === "en";
+  const en = usesEnglishCopy(locale);
   const [tab, setTab] = useState<Tab>(tabFromUrl);
 
   useEffect(() => {

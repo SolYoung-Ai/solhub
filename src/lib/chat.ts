@@ -11,6 +11,7 @@
  */
 
 import { request, NET_ERROR } from "@/lib/net";
+import type { Locale } from "@/i18n";
 import { base } from "@/lib/api-base";
 
 export interface ChatTurn {
@@ -75,7 +76,7 @@ export async function fetchChatQuota(): Promise<ChatQuota | null> {
 export async function streamChat(opts: {
   messages: ChatTurn[];
   focus?: string;
-  locale: "zh" | "en";
+  locale: Locale;
   onDelta: (delta: string) => void;
   /** 中止信号：用户点「停止」时置 true，之后收到的段全部丢弃 */
   aborted?: () => boolean;

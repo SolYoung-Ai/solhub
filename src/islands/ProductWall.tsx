@@ -22,6 +22,7 @@ import { productCategoryName } from "@/data/product-categories";
 import { productCategoryNameLocalized } from "@/i18n/data";
 import type { Product } from "@/data/types";
 import type { Locale } from "@/i18n";
+import { usesEnglishCopy } from "@/i18n";
 
 const PAGE = 24;
 
@@ -86,7 +87,7 @@ export default function ProductWall({
   initialList: Product[];
   locale?: Locale;
 }) {
-  const en = locale === "en";
+  const en = usesEnglishCopy(locale);
   const [clicks, setClicks] = useState<ClickMap>({});
   const [ready, setReady] = useState(false);
   const [shown, setShown] = useState(PAGE);

@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { p, stripBase } from "@/lib/paths";
 import type { Locale } from "@/i18n";
+import { usesEnglishCopy } from "@/i18n";
 
 /**
  * 新手引导：六步轮播，每步只讲一件事 + 一个直达按钮。
@@ -145,7 +146,7 @@ function ContactLine({ en }: { en: boolean }) {
 }
 
 export default function WelcomeDialog({ locale = "zh" }: { locale?: Locale }) {
-  const en = locale === "en";
+  const en = usesEnglishCopy(locale);
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(0);
 

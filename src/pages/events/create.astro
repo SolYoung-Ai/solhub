@@ -1,8 +1,9 @@
----
+---import type { Locale } from "@/i18n";
+
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import EventForm from "@/islands/EventForm.tsx";
 
-const locale = "zh" as const;
+const locale: Locale = Astro.props.locale ?? "zh";
 ---
 
 <BaseLayout

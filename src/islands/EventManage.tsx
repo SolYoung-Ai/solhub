@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { usesEnglishCopy } from "@/i18n";
 import {
   ArrowLeft,
   Check,
@@ -42,7 +43,7 @@ function fmtTime(iso: string, en: boolean) {
 
 /** 主办方管理页：报名名单（含资料、筛选、通过/拒绝）+ 编辑介绍 + 发布结果。 */
 export default function EventManage({ locale = "zh" }: { locale?: Locale }) {
-  const en = locale === "en";
+  const en = usesEnglishCopy(locale);
   const [id, setId] = useState("");
   const [event, setEvent] = useState<EventDetailData | null>(null);
   const [regs, setRegs] = useState<RegistrationRecord[]>([]);

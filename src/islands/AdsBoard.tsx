@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import AdCard from "@/components/AdCard";
 import { rankAds, type Ad } from "@/data/ads";
 import type { Locale } from "@/i18n";
+import { usesEnglishCopy } from "@/i18n";
 
 /**
  * 广告墙 + 站内广告搜索（访客视角）。
@@ -41,7 +42,7 @@ export default function AdsBoard({
   builtAt: string;
   locale?: Locale;
 }) {
-  const en = locale === "en";
+  const en = usesEnglishCopy(locale);
   const [q, setQ] = useState("");
   /* 首帧用构建时间，挂载后切到真实时间：到期下架不必等下次部署 */
   const [now, setNow] = useState<Date | null>(null);

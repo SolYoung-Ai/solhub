@@ -31,6 +31,7 @@ import { base } from "@/lib/api-base";
 import { COVER_PRESETS, DEFAULT_COVER, coverVars, normalizeCover } from "@/lib/covers";
 import { filterFavorites, readFavorites, removeFavorite, subscribeFavorites, type FavItem } from "@/lib/favorites";
 import type { Locale } from "@/i18n";
+import { usesEnglishCopy } from "@/i18n";
 
 interface CommunityProduct {
   slug: string;
@@ -89,7 +90,7 @@ export default function MySubmissionsWithBoundary({ locale = "zh" }: { locale?: 
 }
 
 function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
-  const en = locale === "en";
+  const en = usesEnglishCopy(locale);
   const [user, setUser] = useState<AuthUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);

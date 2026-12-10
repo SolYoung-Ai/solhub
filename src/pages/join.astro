@@ -5,12 +5,13 @@ import { p } from "@/lib/paths";
 import { products } from "@/data/products";
 import { Activity, BadgeCheck, Code2, Gift, Megaphone, Sparkles, UserRound } from "lucide-react";
 import type { Locale } from "@/i18n";
+import { usesEnglishCopy } from "@/i18n";
 
 interface Props {
   locale?: Locale;
 }
-const locale = Astro.props.locale ?? "zh";
-const en = locale === "en";
+const locale: Locale = Astro.props.locale ?? "zh";
+const en = usesEnglishCopy(locale);
 
 const productCount = products.length;
 const verifiedCount = products.filter((x) => x.verificationStatus === "verified").length;

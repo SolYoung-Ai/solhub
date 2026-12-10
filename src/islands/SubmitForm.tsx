@@ -24,6 +24,7 @@ import { Message } from "@/components/tool-ui";
 import { analyzeSite, takeBrief, type SiteBrief } from "@/lib/site-brief";
 import { shrinkImage } from "@/lib/image";
 import type { Locale } from "@/i18n";
+import { usesEnglishCopy } from "@/i18n";
 
 /**
  * 提交表单的两种互不冲突的类型：
@@ -90,7 +91,7 @@ interface QuotaInfo {
 }
 
 export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
-  const en = locale === "en";
+  const en = usesEnglishCopy(locale);
   const [form, setForm] = useState<FormState>(() => {
     /* ?kind=hosted 直接落在「托管 HTML 工具」那一栏：
        工具列表的空态按钮、个人中心的「去上传工具」都指向这里，

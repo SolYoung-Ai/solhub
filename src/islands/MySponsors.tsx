@@ -23,6 +23,7 @@ import {
 } from "@/lib/sponsors";
 import { p } from "@/lib/paths";
 import type { Locale } from "@/i18n";
+import { usesEnglishCopy } from "@/i18n";
 
 /**
  * 我的赞助
@@ -44,7 +45,7 @@ function dayText(iso: string, en: boolean): string {
 }
 
 export default function MySponsors({ locale = "zh" }: Props) {
-  const en = locale === "en";
+  const en = usesEnglishCopy(locale);
   const [data, setData] = useState<AdsMineData | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "guest" | "forbidden" | "error">("loading");
   const [err, setErr] = useState("");

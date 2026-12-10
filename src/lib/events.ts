@@ -9,6 +9,7 @@
 
 import { request } from "@/lib/net";
 import { base } from "@/lib/api-base";
+import { type Locale, usesEnglishCopy } from "@/i18n";
 
 export type EventState =
   | "draft"
@@ -291,7 +292,7 @@ export type EventAiResult =
 
 export async function aiDraftEvent(
   brief: string,
-  locale: "zh" | "en" = "zh",
+  locale: Locale = "zh",
 ): Promise<EventAiResult> {
   try {
     const res = await request(
@@ -319,7 +320,7 @@ export async function aiDraftEvent(
     if (!res.ok || !data.ok || !data.data) {
       return {
         ok: false,
-        error: data.error || (locale === "en" ? "Generation failed" : "生成失败"),
+        error: data.error || (usesEnglishCopy(locale) ? "Generation failed" : "生成失败"),
         code: data.code,
         freeLeft: data.freeLeft,
         price: data.price,
@@ -336,7 +337,7 @@ export async function aiDraftEvent(
       balance: data.balance ?? null,
     };
   } catch {
-    return { ok: false, error: locale === "en" ? "Network error, try again" : "网络错误，稍后重试" };
+    return { ok: false, error: usesEnglishCopy(locale) ? "Network error, try again" : "网络错误，稍后重试" };
   }
 }
 

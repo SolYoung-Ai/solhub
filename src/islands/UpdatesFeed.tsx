@@ -13,6 +13,7 @@ import { p } from "@/lib/paths";
 import { fetchMeState } from "@/lib/auth";
 import { deleteUpdate, fetchUpdates, type ProductUpdate } from "@/lib/updates";
 import type { Locale } from "@/i18n";
+import { usesEnglishCopy } from "@/i18n";
 
 const PAGE = 20;
 
@@ -54,7 +55,7 @@ function ProductIcon({ icon, name }: { icon?: string; name: string }) {
 }
 
 export default function UpdatesFeed({ locale = "zh" }: { locale?: Locale }) {
-  const en = locale === "en";
+  const en = usesEnglishCopy(locale);
   const [items, setItems] = useState<ProductUpdate[]>([]);
   const [total, setTotal] = useState(0);
   const [hasMore, setHasMore] = useState(false);

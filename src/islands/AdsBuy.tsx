@@ -4,6 +4,7 @@ import { request } from "@/lib/net";
 import { base } from "@/lib/api-base";
 import { p } from "@/lib/paths";
 import type { Locale } from "@/i18n";
+import { usesEnglishCopy } from "@/i18n";
 
 /**
  * 广告位购买（积分）
@@ -46,7 +47,7 @@ function dayText(iso: string, en: boolean): string {
 }
 
 export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
-  const en = locale === "en";
+  const en = usesEnglishCopy(locale);
   const [data, setData] = useState<AdsData | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "guest" | "error">("loading");
   const [picked, setPicked] = useState("");

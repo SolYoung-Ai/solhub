@@ -5,10 +5,77 @@
  * submit.*、about.*、privacy.*、page404.*、product.*、toolui.*、以及 tools.<slug>.*）。
  */
 
-export type Locale = "zh" | "en";
+export type Locale = "zh" | "zh-tw" | "en" | "ja" | "ko";
 
 export interface Dict {
   [key: string]: string;
+}
+
+/**
+ * 语言元数据：一处定义「这个语言的所有外部表现」。
+ * ================================================
+ *
+ * 以前这些值散在五个地方各写一遍（p() 判断 en、stripBase 判断 en、
+ * BaseLayout 的 htmlLang / ogLocale / hreflang 各一个三元），加第三种语言时
+ * 漏掉任何一处都会出现「页面是日文但 <html lang="zh-CN">」这种脏数据。
+ * 现在统一从这里取，加语言只改这张表。
+ */
+export interface LocaleMeta {
+  /** 语言码，也是 URL 前缀（zh 为默认语言，无前缀） */
+  code: Locale;
+  /** URL 前缀，默认语言为空串 */
+  prefix: string;
+  /** 语言自称，切换菜单里显示（用户认得自己的文字） */
+  native: string;
+  /** 英文名，给 aria-label 与 hreflang 调试用 */
+  english: string;
+  /** <html lang=""> */
+  htmlLang: string;
+  /** og:locale */
+  ogLocale: string;
+  /** hreflang 取值 */
+  hreflang: string;
+  /** 搜索引擎与用户认知里的常见写法，用于切换菜单副标题 */
+  short: string;
+}
+
+/** 顺序即切换菜单里的顺序：中文 → 繁体 → English → 日本語 → 한국어 */
+export const LOCALES: LocaleMeta[] = [
+  { code: "zh", prefix: "", native: "简体中文", english: "Chinese (Simplified)", htmlLang: "zh-CN", ogLocale: "zh_CN", hreflang: "zh-CN", short: "简中" },
+  { code: "zh-tw", prefix: "zh-tw", native: "繁體中文", english: "Chinese (Traditional)", htmlLang: "zh-Hant", ogLocale: "zh_TW", hreflang: "zh-Hant", short: "繁中" },
+  { code: "en", prefix: "en", native: "English", english: "English", htmlLang: "en", ogLocale: "en_US", hreflang: "en", short: "EN" },
+  { code: "ja", prefix: "ja", native: "日本語", english: "Japanese", htmlLang: "ja", ogLocale: "ja_JP", hreflang: "ja", short: "日本語" },
+  { code: "ko", prefix: "ko", native: "한국어", english: "Korean", htmlLang: "ko", ogLocale: "ko_KR", hreflang: "ko", short: "한국어" },
+];
+
+export const LOCALE_CODES: Locale[] = LOCALES.map((l) => l.code);
+
+export function localeMeta(locale: Locale): LocaleMeta {
+  return LOCALES.find((l) => l.code === locale) || LOCALES[0];
+}
+
+/** 是否是需要 URL 前缀的非默认语言 */
+export function hasPrefix(locale: Locale): boolean {
+  return localeMeta(locale).prefix !== "";
+}
+
+/**
+ * 页面正文该用英文写的那段文案吗？
+ * ============================
+ *
+ * 站内大量页面与组件写的是 `en ? "English" : "中文"` 的两分支。加入日 / 韩后，
+ * 这些地方没有第三种分支 —— 如果直接按 `locale === "en"` 判断，日韩用户会看到
+ * **中文正文配日文导航**，混排比全英文更糟。
+ *
+ * 所以这里先做一个明确、可逐步拆除的过渡层：
+ *   - en / ja / ko → 用英文文案（日韩整页英文，至少统一）；
+ *   - zh / zh-tw  → 用中文文案（繁体用户看简体，比看英文省力）。
+ *
+ * 随着页面逐条改写成 `tr(locale, 中, 英, 日, 韩, 繁)`，这里的判断会被替换掉。
+ * **不要**把它当成「最终语言判断」到处新增使用。
+ */
+export function usesEnglishCopy(locale: Locale): boolean {
+  return locale === "en" || locale === "ja" || locale === "ko";
 }
 
 export const zh: Dict = {
@@ -547,9 +614,27 @@ export const en: Dict = {
 
 /** 取词函数：dictionary[`${ns}.${key}`]，支持 {var} 插值。 */
 import { toolsZh, toolsEn } from "./tools";
+import { ja } from "./dicts/ja";
+import { ko } from "./dicts/ko";
+import { zhTw } from "./dicts/zh-tw";
 
+/**
+ * 取某个语言的完整字典（含工具的说明文案）。
+ *
+ * 关键设计：**逐层回退**，不是「有就用没有就算」。
+ *   - ja / ko：本体字典 → 英文 → 中文兜底链中的英文（工具文案目前只有中英，日韩用户看英文
+ *     也好过看原始 key 或中文）；
+ *   - zh-tw：繁体 → 简体 → 英文（繁体读者看简体比看英文省力，所以简体在英文前面）；
+ *   - zh / en：各自字典。
+ *
+ * 这样即便某条文案漏翻，页面也是「另一种语言」，不会出现 `submit.errorName` 这种裸键。
+ */
 export function getDict(locale: Locale): Dict {
-  return { ...(locale === "en" ? en : zh), ...(locale === "en" ? toolsEn : toolsZh) };
+  if (locale === "zh-tw") return { ...en, ...toolsEn, ...zh, ...toolsZh, ...zhTw };
+  if (locale === "ja") return { ...en, ...toolsEn, ...ja };
+  if (locale === "ko") return { ...en, ...toolsEn, ...ko };
+  if (locale === "en") return { ...en, ...toolsEn };
+  return { ...zh, ...toolsZh };
 }
 
 export function translate(dict: Dict, key: string, vars?: Record<string, string | number>): string {
@@ -560,4 +645,35 @@ export function translate(dict: Dict, key: string, vars?: Record<string, string 
     }
   }
   return text;
+}
+
+/**
+ * 内联文案的五语取值（给 JSX 里那些 `en ? "A" : "B"` 用）。
+ *
+ * 为什么要这个函数：全站有一千多处内联三元，改成查字典要重排一千多个键，
+ * 风险远大于收益。这里保持「就地写五种语言」的写法，一眼能看出缺哪个语言，
+ * 也方便以后整段替换成 `t()`。
+ *
+ * 回退规则与 getDict 一致：日韩缺省→英文，繁体缺省→简体。
+ */
+export function tr(
+  locale: Locale,
+  zhText: string,
+  enText: string,
+  jaText?: string,
+  koText?: string,
+  twText?: string,
+): string {
+  switch (locale) {
+    case "en":
+      return enText;
+    case "ja":
+      return jaText ?? enText;
+    case "ko":
+      return koText ?? enText;
+    case "zh-tw":
+      return twText ?? zhText;
+    default:
+      return zhText;
+  }
 }

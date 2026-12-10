@@ -7,6 +7,7 @@ import type { Locale } from "@/i18n";
 import { productShortDescription, productCategoryNameLocalized } from "@/i18n/data";
 import { tagLocalized } from "@/data/tags-en";
 import Badge from "./Badge.astro";
+import { usesEnglishCopy } from "@/i18n";
 
 interface Props {
   product: Product;
@@ -43,7 +44,7 @@ function initials(name: string): string {
           rank === 2 && "bg-foreground text-background",
           rank === 3 && "bg-secondary text-foreground border border-border",
         ]}
-        aria-label={locale === "en" ? `Rank ${rank}` : `第 ${rank} 名`}
+        aria-label={usesEnglishCopy(locale) ? `Rank ${rank}` : `第 ${rank} 名`}
       >
         {rank}
       </span>

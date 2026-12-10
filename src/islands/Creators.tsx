@@ -43,6 +43,7 @@ import {
 import { fetchUpdates, type ProductUpdate } from "@/lib/updates";
 import { localizeIdentity } from "@/lib/official-accounts";
 import type { Locale } from "@/i18n";
+import { usesEnglishCopy } from "@/i18n";
 
 /* 公开标识就是 handle；历史数据里若仍是邮箱形态，只展示 @ 前缀，避免泄露邮箱 */
 function cleanHandle(login: string): string {
@@ -121,7 +122,7 @@ export default function Creators({
   /** 独立展示页 /u/：不渲染名录、不返回名录，用于对外分享的干净个人名片 */
   standalone?: boolean;
 }) {
-  const en = locale === "en";
+  const en = usesEnglishCopy(locale);
 
   const [me, setMe] = useState<AuthUser | null>(null);
   const [data, setData] = useState<CreatorList>(EMPTY);

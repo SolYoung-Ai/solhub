@@ -7,17 +7,19 @@ import { p } from "@/lib/paths";
 import ProductWall from "@/islands/ProductWall.tsx";
 import AdRail from "@/islands/AdRail.tsx";
 import { productCategories } from "@/data/product-categories";
+import { productCategoryNameLocalized } from "@/i18n/data";
 import SectionHeading from "@/components/SectionHeading.astro";
 import HeroSearch from "@/islands/HeroSearch.tsx";
 import Typewriter from "@/islands/Typewriter.tsx";
 import type { Locale } from "@/i18n";
+import { usesEnglishCopy, tr } from "@/i18n";
 
 interface Props {
   locale?: Locale;
 }
 
 const locale = Astro.props.locale ?? "zh";
-const en = locale === "en";
+const en = usesEnglishCopy(locale);
 
 /* 全量交给客户端按点击量重排；这里先按「核验 + 精选 + 时间」给出一个可用的初始顺序，
    JS 关闭或接口失败时列表也不空 */
@@ -35,15 +37,32 @@ const totalDevelopers = new Set(
 /* 分类胶囊：只取有产品的分类，按数量倒序，前 6 个。点进去走 /launches/?q=分类名，
    搜索索引里带 categoryName，所以这个跳转是真的能筛出来的。 */
 const catChips = productCategories
-  .map((c) => ({ ...c, count: products.filter((x) => x.category === c.slug).length }))
+  .map((c) => ({
+    ...c,
+    /* 分类名按语言取：英文/日/韩走 productCatEn，繁体暂用中文（分类短、字形差异小） */
+    label: productCategoryNameLocalized(c.slug, c.name, locale),
+    count: products.filter((x) => x.category === c.slug).length,
+  }))
   .filter((c) => c.count > 0)
   .sort((a, b) => b.count - a.count)
   .slice(0, 6);
 
-const metaTitle = en ? `${siteConfig.name} — Discover. Build. Share.` : siteConfig.name;
-const metaDesc = en
-  ? "Products worth discovering, tools worth using. SolHub is an indie-product discovery platform and free online toolbox: explore what indie developers are building and use simple, practical, free tools."
-  : "值得被发现的产品，值得被使用的工具。SolHub 是独立产品发现平台与在线工具箱：探索独立开发者正在创造的产品，使用简单、实用、免费的在线工具，让独立创作更高效。";
+const metaTitle = tr(
+  locale,
+  siteConfig.name,
+  `${siteConfig.name} — Discover. Build. Share.`,
+  `${siteConfig.name} — 発見・つくる・共有`,
+  `${siteConfig.name} — 발견 · 구축 · 공유`,
+  `${siteConfig.name} — 探索 · 打造 · 分享`,
+);
+const metaDesc = tr(
+  locale,
+  "值得被发现的产品，值得被使用的工具。SolHub 是独立产品发现平台与在线工具箱：探索独立开发者正在创造的产品，使用简单、实用、免费的在线工具，让独立创作更高效。",
+  "Products worth discovering, tools worth using. SolHub is an indie-product discovery platform and free online toolbox: explore what indie developers are building and use simple, practical, free tools.",
+  "発見される価値のあるプロダクト、使われる価値のあるツール。SolHub はインディープロダクトの発見プラットフォームであり、無料のオンラインツールボックスです。",
+  "발견될 가치가 있는 프로덕트, 쓰일 가치가 있는 도구. SolHub 는 인디 프로덕트 발견 플랫폼이자 무료 온라인 도구함입니다.",
+  "值得被看見的產品，值得被使用的工具。SolHub 是獨立產品探索平台與線上工具箱：探索獨立開發者正在打造的產品，使用簡單、實用、免費的線上工具，讓獨立創作更有效率。",
+);
 ---
 
 <BaseLayout
@@ -70,14 +89,15 @@ const metaDesc = en
         {/* 文案逐字「打」出来；min-h 预留两行高度，避免打字过程中把下方搜索框顶来顶去 */}
         <Typewriter
           client:load
-          lines={
-            en
-              ? [
-                  "Explore products indie developers are building, use simple, practical, free online tools, ",
-                  "and ship every good idea faster.",
-                ]
-              : ["探索独立开发者正在创造的产品，使用简单、实用、免费的在线工具，", "让每一个好想法更快落地。"]
-          }
+          lines={tr(
+              locale,
+              "探索独立开发者正在创造的产品和使用简单、实用、免费的在线工具::让每一个好想法更快落地。",
+              "Explore products indie developers are building, use simple, practical, free online tools, ::and ship every good idea faster.",
+              "インディー開発者がつくるプロダクトを探し、シンプルで実用的な無料ツールを使い、::すべての良いアイデアをより速く形に。",
+              "인디 개발자가 만드는 프로덕트를 둘러보고, 단순하고 실용적인 무료 도구를 사용해,::모든 좋은 아이디어를 더 빠르게 현실로.",
+              "探索獨立開發者正在打造的產品，使用簡單、實用、免費的線上工具，::讓每一個好想法更快實現。",
+            )
+              .split("::")}
           speed={en ? 10 : 14}
           punctuationPause={60}
           startDelay={100}
@@ -99,10 +119,10 @@ const metaDesc = en
       <div class="chips-scroll mt-5 flex snap-x flex-nowrap items-center justify-start gap-2 overflow-x-auto px-1 sm:mt-6 sm:flex-wrap sm:justify-center sm:overflow-visible">
         {catChips.map((c) => (
           <a
-            href={`${p("/launches/", locale)}?q=${encodeURIComponent(c.name)}`}
+            href={`${p("/launches/", locale)}?q=${encodeURIComponent(c.label)}`}
             class="inline-flex shrink-0 snap-start items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-[12px] text-foreground/80 transition-colors hover:border-accent/40 hover:text-accent"
           >
-            {c.name}
+            {c.label}
             <span class="text-[11px] tabular-nums text-muted-foreground">{c.count}</span>
           </a>
         ))}
@@ -110,13 +130,13 @@ const metaDesc = en
 
       {/* 真实统计：数字来自数据，不是写死的营销话术 */}
       <p class="mt-4 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-[12px] text-muted-foreground">
-        <span class="font-medium text-foreground/75">{totalProducts} {en ? "products" : "个产品"}</span>
+        <span class="font-medium text-foreground/75">{totalProducts} {tr(locale, "个产品", "products", "個のプロダクト", "개 프로덕트", "個產品")}</span>
         <span aria-hidden="true">·</span>
-        <span>{totalDevelopers} {en ? "developers" : "位开发者"}</span>
+        <span>{totalDevelopers} {tr(locale, "位开发者", "developers", "人の開発者", "명 개발자", "位開發者")}</span>
         <span aria-hidden="true">·</span>
-        <span>{en ? "verified first" : "核验优先"}</span>
+        <span>{tr(locale, "核验优先", "verified first", "認証優先", "인증 우선", "驗證優先")}</span>
         <span aria-hidden="true">·</span>
-        <span>{en ? "ranked by real clicks" : "按真实点击量排名"}</span>
+        <span>{tr(locale, "按真实点击量排名", "ranked by real clicks", "実際のクリック数順", "실제 클릭 수 순", "依實際點擊數排名")}</span>
       </p>
     </div>
   </section>
@@ -126,12 +146,17 @@ const metaDesc = en
     <div class="container-page lg:flex lg:items-start lg:gap-6">
       <div class="min-w-0 flex-1">
         <SectionHeading
-          title={en ? "All products, ranked by clicks" : "全部产品 · 按点击量排名"}
-          description={en
-            ? `${initialList.length} products from indie developers, ranked by real clicks. Verified first; no paid placement.`
-            : `${initialList.length} 个独立开发者产品，按真实点击量排名。核验优先，不设付费位。`}
+          title={tr(locale, "全部产品 · 按点击量排名", "All products, ranked by clicks", "すべてのプロダクト · クリック数順", "모든 프로덕트 · 클릭 수 순", "全部產品 · 依點擊數排名")}
+          description={tr(
+            locale,
+            `${initialList.length} 个独立开发者产品，按真实点击量排名。核验优先，不设付费位。`,
+            `${initialList.length} products from indie developers, ranked by real clicks. Verified first; no paid placement.`,
+            `${initialList.length} 件のインディープロダクトを実際のクリック数で並べています。認証優先、有料枠はありません。`,
+            `${initialList.length}개의 인디 프로덕트를 실제 클릭 수로 정렬했습니다. 인증 우선, 유료 자리는 없습니다.`,
+            `${initialList.length} 個獨立開發者產品，依實際點擊數排名。驗證優先，不設付費位。`,
+          )}
           actionHref={p("/launches/", locale)}
-          actionLabel={en ? "Filter & search" : "筛选 / 搜索"}
+          actionLabel={tr(locale, "筛选 / 搜索", "Filter & search", "絞り込み / 検索", "필터 / 검색", "篩選 / 搜尋")}
         />
         {/* 三列铺满：发现页就是产品目录本身，不再先给 3 个再让人点「查看全部」 */}
         <div class="mt-5">
@@ -148,29 +173,39 @@ const metaDesc = en
     <div class="container-page">
       <div class="card relative overflow-hidden p-8 text-center sm:p-12">
         <h2 class="font-display relative text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-          {en ? "Built a website or an online tool?" : "做了网站还是在线工具？"}
+          {tr(locale, "做了网站还是在线工具？", "Built a website or an online tool?", "サイトやオンラインツールを作りましたか？", "사이트나 온라인 도구를 만드셨나요?", "做了網站還是線上工具？")}
         </h2>
         <p class="relative mx-auto mt-3 max-w-xl text-sm leading-6 text-muted-foreground sm:text-[15px]">
-          {en
-            ? "Built a website or an online tool? Submit it to SolHub and let more people find it. Website links are published instantly once they open; self-contained HTML tools can run in our sandbox."
-            : "做了网站或在线工具？提交到 SolHub，让更多人发现它。网站链接可访问即自动收录；自包含 HTML 工具可直接上传，在本站沙箱内运行。"}
+          {tr(
+            locale,
+            "做了网站或在线工具？提交到 SolHub，让更多人发现它。网站链接可访问即自动收录；自包含 HTML 工具可直接上传，在本站沙箱内运行。",
+            "Built a website or an online tool? Submit it to SolHub and let more people find it. Website links are published instantly once they open; self-contained HTML tools can run in our sandbox.",
+            "作ったサイトやツールを SolHub に投稿して、より多くの人に見つけてもらいましょう。リンクは開ければ自動収録、自己完結型 HTML は当サイトのサンドボックスで実行できます。",
+            "만든 사이트나 도구를 SolHub 에 등록해 더 많은 사람이 발견하게 하세요. 링크는 열리면 자동 수록되고, 자체 완결형 HTML 은 이 사이트 샌드박스에서 실행됩니다.",
+            "做了網站或線上工具？提交到 SolHub，讓更多人發現它。網站連結可連線即自動收錄；自包含 HTML 工具可直接上傳，在本站沙箱內執行。",
+          )}
         </p>
         <p class="relative mx-auto mt-3 inline-flex items-center gap-2 rounded-full border border-accent/25 bg-accent/5 px-3.5 py-1.5 text-[13px] font-medium text-foreground/80">
           <svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0" aria-hidden="true">
             <path fill="#F08A4B" d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"></path>
             <path stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M8.6 12.2l2.3 2.3 4.5-4.5"></path>
           </svg>
-          {en
-            ? "Verify your email and publish 1 product — your developer badge lights up automatically."
-            : "完成邮箱验证且名下有 1 个产品，黄V认证自动点亮。"}
+          {tr(
+            locale,
+            "完成邮箱验证且名下有 1 个产品，黄V认证自动点亮。",
+            "Verify your email and publish 1 product — your developer badge lights up automatically.",
+            "メール認証を完了し、プロダクトを 1 つ公開すると、開発者バッジが自動で点灯します。",
+            "이메일 인증을 마치고 프로덕트를 1개 공개하면 개발자 배지가 자동으로 켜집니다.",
+            "完成 Email 驗證且名下有 1 個產品，黃V 認證自動點亮。",
+          )}
         </p>
         <div class="relative mt-6 flex flex-wrap items-center justify-center gap-2">
           <a href={p("/submit/", locale)} class="btn btn-accent !h-10 px-6">
-            {en ? "Submit a Product" : "提交你的产品"}
+            {tr(locale, "提交你的产品", "Submit a Product", "プロダクトを投稿", "프로덕트 등록", "提交你的產品")}
             <span aria-hidden="true">→</span>
           </a>
           <a href={p("/submit/?type=hosted", locale)} class="btn btn-outline !h-10 px-5">
-            {en ? "Upload a hosted tool" : "上传在线工具"}
+            {tr(locale, "上传在线工具", "Upload a hosted tool", "ホスト型ツールをアップロード", "호스팅 도구 업로드", "上傳線上工具")}
           </a>
         </div>
       </div>

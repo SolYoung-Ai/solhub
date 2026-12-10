@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { usesEnglishCopy } from "@/i18n";
 import { ArrowLeft, GripVertical, Loader2, Plus, Sparkles, Trash2 } from "lucide-react";
 import { p } from "@/lib/paths";
 import type { Locale } from "@/i18n";
@@ -41,7 +42,7 @@ function newFieldKey() {
  * 编辑模式由 ?id= 触发：已发布的活动只锁定时间与名额，其余仍可改。
  */
 export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
-  const en = locale === "en";
+  const en = usesEnglishCopy(locale);
   const [user, setUser] = useState<AuthUser | null>(null);
   const [checking, setChecking] = useState(true);
   const [busy, setBusy] = useState(false);

@@ -9,12 +9,13 @@
  * 保留这个页面而不是删掉：外链、书签、公众号里的老链接都会命中它。
  */
 import type { Locale } from "@/i18n";
+import { usesEnglishCopy } from "@/i18n";
 
 interface Props {
   locale?: Locale;
 }
 const locale = Astro.props.locale ?? "zh";
-const en = locale === "en";
+const en = usesEnglishCopy(locale);
 const target = en ? "/en/chat/" : "/chat/";
 ---
 

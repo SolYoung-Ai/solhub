@@ -12,6 +12,7 @@
  */
 
 import { request } from "@/lib/net";
+import type { Locale } from "@/i18n";
 import { base } from "@/lib/api-base";
 
 export interface PlatformPlan {
@@ -75,7 +76,7 @@ export interface AnalyzeOptions {
 
 export async function analyzeSite(
   url: string,
-  locale: "zh" | "en" = "zh",
+  locale: Locale = "zh",
   opts: AnalyzeOptions = {},
 ): Promise<SiteBriefResult> {
   try {

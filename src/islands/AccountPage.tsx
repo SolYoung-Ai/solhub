@@ -5,6 +5,7 @@ import Avatar from "@/components/Avatar";
 import { avatarOf, fetchMeState, type AuthUser } from "@/lib/auth";
 import { p } from "@/lib/paths";
 import type { Locale } from "@/i18n";
+import { usesEnglishCopy } from "@/i18n";
 
 /* ---------- 错误兜底 ---------- */
 
@@ -38,7 +39,7 @@ export default function AccountPageWithBoundary({ locale = "zh" }: { locale?: Lo
 }
 
 function AccountPage({ locale = "zh" }: { locale?: Locale }) {
-  const en = locale === "en";
+  const en = usesEnglishCopy(locale);
   const [user, setUser] = useState<AuthUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);

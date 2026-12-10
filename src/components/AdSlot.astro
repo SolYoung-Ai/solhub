@@ -7,6 +7,7 @@
  */
 import { adSlot, adsClient, adsEnabled, type AdUnit } from "@/lib/ads";
 import type { Locale } from "@/i18n";
+import { usesEnglishCopy } from "@/i18n";
 
 interface Props {
   unit: AdUnit;
@@ -17,7 +18,7 @@ interface Props {
 const { unit, locale = "zh", class: className } = Astro.props;
 const slot = adsEnabled ? adSlot(unit) : "";
 const show = adsEnabled && slot !== "";
-const label = locale === "en" ? "Advertisement" : "广告";
+const label = usesEnglishCopy(locale) ? "Advertisement" : "广告";
 ---
 
 {

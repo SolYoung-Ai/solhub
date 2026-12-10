@@ -27,6 +27,7 @@ import { fetchMeState, type AuthUser } from "@/lib/auth";
 import { ensureHttps } from "@/lib/utils";
 import { shrinkImage } from "@/lib/image";
 import type { Locale } from "@/i18n";
+import { usesEnglishCopy } from "@/i18n";
 
 interface CommunityProduct {
   slug: string;
@@ -75,7 +76,7 @@ export default function MyProductsWithBoundary({ locale = "zh" }: { locale?: Loc
 }
 
 function MyProducts({ locale = "zh" }: { locale?: Locale }) {
-  const en = locale === "en";
+  const en = usesEnglishCopy(locale);
   const [user, setUser] = useState<AuthUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);

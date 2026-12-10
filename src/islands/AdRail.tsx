@@ -3,6 +3,7 @@ import { ArrowUpRight, Plus, Sparkles } from "lucide-react";
 import { base } from "@/lib/api-base";
 import { p } from "@/lib/paths";
 import type { Locale } from "@/i18n";
+import { usesEnglishCopy } from "@/i18n";
 
 /**
  * 右栏赞助位（全站带右栏的页面共用：产品 / 活动 / 开发者）
@@ -24,7 +25,7 @@ interface Ad {
 }
 
 export default function AdRail({ locale = "zh" }: { locale?: Locale }) {
-  const en = locale === "en";
+  const en = usesEnglishCopy(locale);
   const [ads, setAds] = useState<Ad[]>([]);
   const [price, setPrice] = useState(300);
   const [days, setDays] = useState(7);

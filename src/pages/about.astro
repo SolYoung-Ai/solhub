@@ -3,13 +3,14 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 import { rankingRules } from "@/lib/ranking";
 import { p } from "@/lib/paths";
 import type { Locale } from "@/i18n";
+import { usesEnglishCopy } from "@/i18n";
 
 interface Props {
   locale?: Locale;
 }
 
 const locale = Astro.props.locale ?? "zh";
-const en = locale === "en";
+const en = usesEnglishCopy(locale);
 
 const RULES_EN: { title: string; detail: string }[] = [
   { title: "Verified first", detail: "Products that passed actual verification rank before pending and unverified ones." },

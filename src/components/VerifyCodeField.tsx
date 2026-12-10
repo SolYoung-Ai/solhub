@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Loader2, Mail } from "lucide-react";
 import { sendVerifyCode, type VerifyPurpose } from "@/lib/auth";
+import { type Locale, usesEnglishCopy } from "@/i18n";
 
 /**
  * 邮箱验证码输入 + 「获取验证码」按钮（含倒计时）。
@@ -21,12 +22,12 @@ export default function VerifyCodeField({
   code: string;
   onCodeChange: (v: string) => void;
   onError?: (msg: string | null) => void;
-  locale?: "zh" | "en";
+  locale?: Locale;
   label?: string;
   /** 验证码是否可选（注册场景：不填也能注册，之后可补验） */
   optional?: boolean;
 }) {
-  const en = locale === "en";
+  const en = usesEnglishCopy(locale);
   const [left, setLeft] = useState(0);
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);

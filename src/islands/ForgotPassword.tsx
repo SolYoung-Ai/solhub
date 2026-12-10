@@ -4,6 +4,7 @@ import VerifyCodeField from "@/components/VerifyCodeField";
 import { requestPasswordReset, resetPassword } from "@/lib/auth";
 import { p } from "@/lib/paths";
 import type { Locale } from "@/i18n";
+import { usesEnglishCopy } from "@/i18n";
 
 /**
  * 找回密码：两步
@@ -12,7 +13,7 @@ import type { Locale } from "@/i18n";
  * 为了不泄露账号是否存在，第 1 步无论邮箱是否注册都返回同样的提示。
  */
 export default function ForgotPassword({ locale = "zh" }: { locale?: Locale }) {
-  const en = locale === "en";
+  const en = usesEnglishCopy(locale);
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [password, setPassword] = useState("");

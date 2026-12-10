@@ -2,13 +2,14 @@
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { adsEnabled } from "@/lib/ads";
 import type { Locale } from "@/i18n";
+import { usesEnglishCopy } from "@/i18n";
 
 interface Props {
   locale?: Locale;
 }
 
 const locale = Astro.props.locale ?? "zh";
-const en = locale === "en";
+const en = usesEnglishCopy(locale);
 
 const updated = "2026-12-06";
 const contact = "solhub@agent.qq.com";

@@ -1,20 +1,35 @@
 /**
  * 路径工具：统一处理 GitHub Pages 子路径部署（base）与语言前缀。
  * 所有站内链接都必须经过 p()，不能硬编码 "/xxx"。
- * 语言规则：zh 无前缀（/solhub/xxx），en 带 /en 前缀（/solhub/en/xxx）。
+ *
+ * 语言规则（2026-12-11 起五语）：
+ *   zh    → 无前缀              /solhub/xxx
+ *   zh-tw → /zh-tw/ 前缀        /solhub/zh-tw/xxx
+ *   en    → /en/ 前缀           /solhub/en/xxx
+ *   ja    → /ja/ 前缀           /solhub/ja/xxx
+ *   ko    → /ko/ 前缀           /solhub/ko/xxx
+ *
+ * 前缀表来自 i18n 的 LOCALES，这里不再硬编码任何语言码 ——
+ * 以前 `usesEnglishCopy(locale) ? "en/" : ""` 写死在四个函数里，加语言必漏。
  */
-import type { Locale } from "@/i18n";
+import { LOCALES, localeMeta, type Locale, usesEnglishCopy } from "@/i18n";
 
 export function baseUrl(): string {
   const base = import.meta.env.BASE_URL ?? "/";
   return base.endsWith("/") ? base : base + "/";
 }
 
+/** 所有非默认语言的 URL 前缀，长的排前面（避免 /zh 吃掉 /zh-tw） */
+const PREFIXES: string[] = LOCALES.filter((l) => l.prefix)
+  .map((l) => l.prefix)
+  .sort((a, b) => b.length - a.length);
+
 /** 生成站内链接（自动带上 base 与语言前缀） */
 export function p(path: string, locale: Locale = "zh"): string {
   const cleanBase = baseUrl();
   const cleanPath = path.startsWith("/") ? path.slice(1) : path;
-  const langPrefix = locale === "en" ? "en/" : "";
+  const prefix = localeMeta(locale).prefix;
+  const langPrefix = prefix ? `${prefix}/` : "";
   return cleanBase + langPrefix + cleanPath;
 }
 
@@ -27,13 +42,15 @@ export function stripBase(pathname: string): string {
     if (pathname === cleanBase || pathname === cleanBase + "/") rest = "/";
     else if (pathname.startsWith(cleanBase + "/")) rest = pathname.slice(cleanBase.length);
   }
-  // 去掉 en 语言前缀
-  if (rest === "/en" || rest === "/en/") return "/";
-  if (rest.startsWith("/en/")) return rest.slice(3);
+  // 去掉任意语言前缀（长的优先，/zh-tw 不会被 /zh 截断）
+  for (const prefix of PREFIXES) {
+    if (rest === `/${prefix}` || rest === `/${prefix}/`) return "/";
+    if (rest.startsWith(`/${prefix}/`)) return rest.slice(prefix.length + 1);
+  }
   return rest;
 }
 
-/** 从 pathname 推断当前语言（en 前缀 → en，否则 zh） */
+/** 从 pathname 推断当前语言（带前缀 → 对应语言，否则 zh） */
 export function localeFromPath(pathname: string): Locale {
   const base = baseUrl();
   let rest = pathname;
@@ -42,11 +59,15 @@ export function localeFromPath(pathname: string): Locale {
     if (pathname.startsWith(cleanBase + "/")) rest = pathname.slice(cleanBase.length);
     else if (pathname === cleanBase) rest = "/";
   }
-  if (rest === "/en" || rest.startsWith("/en/")) return "en";
+  for (const prefix of PREFIXES) {
+    if (rest === `/${prefix}` || rest.startsWith(`/${prefix}/`)) {
+      return LOCALES.find((l) => l.prefix === prefix)?.code ?? "zh";
+    }
+  }
   return "zh";
 }
 
-/** 把路由转为另一语言的路由（用于语言切换按钮）。route 为无 base 无语言前缀的路由。 */
+/** 把路由转为目标语言的路由（用于语言切换按钮）。route 为无 base 无语言前缀的路由。 */
 export function langHref(route: string, target: Locale): string {
   return p(route, target);
 }
@@ -69,6 +90,7 @@ export function absoluteUrl(path: string, locale: Locale = "zh"): string {
     "https://solhub.work";
   const base = baseUrl();
   const cleanPath = path.startsWith("/") ? path.slice(1) : path;
-  const langPrefix = locale === "en" ? "en/" : "";
+  const prefix = localeMeta(locale).prefix;
+  const langPrefix = prefix ? `${prefix}/` : "";
   return `${site.replace(/\/$/, "")}${base}${langPrefix}${cleanPath}`;
 }

@@ -1,7 +1,7 @@
 ---
 import { siteConfig } from "@/data/site";
 import { p } from "@/lib/paths";
-import { getDict, translate } from "@/i18n";
+import { getDict, translate, usesEnglishCopy } from "@/i18n";
 import type { Locale } from "@/i18n";
 
 interface Props {
@@ -18,9 +18,9 @@ const dict = getDict(locale);
 type MenuLink = { label: string; href: string; external?: boolean };
 
 const menuLinks: MenuLink[] = [
-  { label: locale === "en" ? "Developer docs" : "开发者文档", href: p("/docs/", locale) },
+  { label: usesEnglishCopy(locale) ? "Developer docs" : "开发者文档", href: p("/docs/", locale) },
   { label: translate(dict, "footer.privacy"), href: p("/privacy/", locale) },
-  { label: locale === "en" ? "Help & feedback" : "帮助与反馈", href: p("/help/", locale) },
+  { label: usesEnglishCopy(locale) ? "Help & feedback" : "帮助与反馈", href: p("/help/", locale) },
 ];
 ---
 
@@ -36,7 +36,7 @@ const menuLinks: MenuLink[] = [
       <summary
         class="flex cursor-pointer list-none items-center gap-1 rounded-full border border-border/80 px-2.5 py-1 text-[11px] text-muted-foreground transition-colors hover:border-border hover:text-foreground md:px-3 md:py-1.5 md:text-[12px] [&::-webkit-details-marker]:hidden"
       >
-        {locale === "en" ? "About" : "关于"}
+        {usesEnglishCopy(locale) ? "About" : "关于"}
         <svg
           class="h-3 w-3 opacity-60 transition-transform duration-200 group-open:rotate-180"
           viewBox="0 0 24 24"

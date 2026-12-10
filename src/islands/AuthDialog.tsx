@@ -3,13 +3,14 @@ import { Loader2, Mail, Lock, User, X, LogIn, UserPlus, AtSign } from "lucide-re
 import { loginEmail, registerEmail } from "@/lib/auth";
 import VerifyCodeField from "@/components/VerifyCodeField";
 import type { Locale } from "@/i18n";
+import { usesEnglishCopy } from "@/i18n";
 
 /**
  * 登录 / 注册弹窗：邮箱 + 密码双 Tab。
  * 成功后刷新页面，让 Header 与个人中心拿到新会话。
  */
 export default function AuthDialog({ locale = "zh", onClose }: { locale?: Locale; onClose: () => void }) {
-  const en = locale === "en";
+  const en = usesEnglishCopy(locale);
   const [mode, setMode] = useState<"login" | "register">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

@@ -1,4 +1,5 @@
----
+---import type { Locale } from "@/i18n";
+
 /**
  * 开发者名录（/developers/）
  *
@@ -10,13 +11,15 @@
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import Creators from "@/islands/Creators.tsx";
 import AdRail from "@/islands/AdRail.tsx";
+
+const locale: Locale = Astro.props.locale ?? "zh";
 ---
 
 <BaseLayout
   title="开发者 · SolHub"
   description="独立开发者名录：谁在做产品、做出了什么。按收录数量排序，可以关注感兴趣的人。"
   route="/developers/"
-  locale="zh"
+  locale={locale}
 >
   <section class="py-5 sm:py-7">
     <div class="container-page">
@@ -30,9 +33,9 @@ import AdRail from "@/islands/AdRail.tsx";
       </div>
       <div class="lg:flex lg:items-stretch lg:gap-6">
         <div class="min-w-0 flex-1">
-          <Creators client:load locale="zh" />
+          <Creators client:load locale={locale} />
         </div>
-        <AdRail client:idle locale="zh" />
+        <AdRail client:idle locale={locale} />
       </div>
     </div>
   </section>

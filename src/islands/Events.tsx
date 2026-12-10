@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { usesEnglishCopy } from "@/i18n";
 import { CalendarDays, Loader2, MapPin, Search, Users } from "lucide-react";
 import { p } from "@/lib/paths";
 import type { Locale } from "@/i18n";
@@ -21,7 +22,7 @@ import {
  * 否则分页数字会和列表对不上。
  */
 export default function Events({ locale = "zh" }: { locale?: Locale }) {
-  const en = locale === "en";
+  const en = usesEnglishCopy(locale);
   const [items, setItems] = useState<EventCard[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -147,7 +148,7 @@ export default function Events({ locale = "zh" }: { locale?: Locale }) {
 }
 
 function EventCardView({ event: e, locale }: { event: EventCard; locale: Locale }) {
-  const en = locale === "en";
+  const en = usesEnglishCopy(locale);
   const closed = e.state === "ended" || (e.state === "upcoming" && e.signupOpen === false);
   const badge =
     e.state === "ongoing"

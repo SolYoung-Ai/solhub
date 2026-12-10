@@ -4,13 +4,14 @@ import SubmitForm from "@/islands/SubmitForm.tsx";
 import { siteConfig } from "@/data/site";
 import { Check } from "lucide-react";
 import type { Locale } from "@/i18n";
+import { usesEnglishCopy } from "@/i18n";
 
 interface Props {
   locale?: Locale;
 }
 
 const locale = Astro.props.locale ?? "zh";
-const en = locale === "en";
+const en = usesEnglishCopy(locale);
 
 const metaDesc = en
   ? "Submit your website or online tool to SolHub. Paste the URL and AI fills in the details; links that open are listed instantly."

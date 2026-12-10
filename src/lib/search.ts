@@ -1,4 +1,5 @@
 import type { Product, SearchIndexEntry } from "@/data/types";
+import { usesEnglishCopy } from "@/i18n";
 
 export type { SearchIndexEntry };
 import { productCategoryName } from "@/data/product-categories";
@@ -30,8 +31,8 @@ export function buildSearchIndex(
       p.developerName,
       p.shortDescriptionEn ?? "",
       p.descriptionEn ?? "",
-      locale === "en" ? p.shortDescription : "",
-      locale === "en" ? p.description : "",
+      usesEnglishCopy(locale) ? p.shortDescription : "",
+      usesEnglishCopy(locale) ? p.description : "",
     ].filter(Boolean),
     isDemo: p.isDemo,
     href: `/products/${p.slug}/`,

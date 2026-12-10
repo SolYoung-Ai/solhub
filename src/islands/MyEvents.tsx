@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { usesEnglishCopy } from "@/i18n";
 import { CalendarDays, Loader2, Pencil, Plus, Settings2 } from "lucide-react";
 import { p } from "@/lib/paths";
 import type { Locale } from "@/i18n";
@@ -14,7 +15,7 @@ import {
 
 /** 我的活动：我创办的（含草稿/审核中/已驳回）+ 我报名的。 */
 export default function MyEvents({ locale = "zh" }: { locale?: Locale }) {
-  const en = locale === "en";
+  const en = usesEnglishCopy(locale);
   const [tab, setTab] = useState<"created" | "joined">("created");
   const [created, setCreated] = useState<EventCard[]>([]);
   const [joined, setJoined] = useState<{ event: EventCard; reg: { id: string; status: RegistrationStatus; at: string } }[]>([]);

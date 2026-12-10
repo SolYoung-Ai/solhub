@@ -3,6 +3,7 @@ import { Check, Loader2, Mail, ShieldAlert, ShieldCheck } from "lucide-react";
 import VerifyCodeField from "@/components/VerifyCodeField";
 import { changeEmail, verifyEmail } from "@/lib/auth";
 import { p } from "@/lib/paths";
+import { type Locale, usesEnglishCopy } from "@/i18n";
 
 /**
  * 邮箱安全卡片：展示当前邮箱与验证状态，支持
@@ -17,10 +18,10 @@ export default function EmailSecurity({
 }: {
   email: string;
   verified: boolean;
-  locale?: "zh" | "en";
+  locale?: Locale;
   onChanged: (email: string) => void;
 }) {
-  const en = locale === "en";
+  const en = usesEnglishCopy(locale);
   const [mode, setMode] = useState<"none" | "verify" | "change">("none");
   const [code, setCode] = useState("");
   const [newEmail, setNewEmail] = useState("");

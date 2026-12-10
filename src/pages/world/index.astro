@@ -1,4 +1,5 @@
----
+---import type { Locale } from "@/i18n";
+
 /**
  * 世界（/world/）—— 产品更新 + 开发者名录
  *
@@ -10,13 +11,15 @@
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import WorldHub from "@/islands/WorldHub.tsx";
 import AdRail from "@/islands/AdRail.tsx";
+
+const locale: Locale = Astro.props.locale ?? "zh";
 ---
 
 <BaseLayout
   title="世界 · SolHub"
   description="产品作者发的更新，以及收录产品的独立开发者名录。更新由作者本人发布，挂在产品上。"
   route="/world/"
-  locale="zh"
+  locale={locale}
 >
   <section class="py-5 sm:py-7">
     <div class="container-page">
@@ -30,9 +33,9 @@ import AdRail from "@/islands/AdRail.tsx";
       </div>
       <div class="lg:flex lg:items-stretch lg:gap-6">
         <div class="min-w-0 flex-1">
-          <WorldHub client:load locale="zh" />
+          <WorldHub client:load locale={locale} />
         </div>
-        <AdRail client:idle locale="zh" />
+        <AdRail client:idle locale={locale} />
       </div>
     </div>
   </section>

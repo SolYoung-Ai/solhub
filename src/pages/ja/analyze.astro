@@ -1,0 +1,23 @@
+---
+/** 日本語版 /ja/analyze/ 兜底跳转，见 /analyze/ 的说明 */
+import { p } from "@/lib/paths";
+
+const target = p("/chat/", "ja");
+---
+
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex, follow" />
+    <meta http-equiv="refresh" content={`0; url=${target}`} />
+    <link rel="canonical" href={target} />
+    <title>アシスタントに移動しました · SolHub</title>
+    <script is:inline define:vars={{ target }}>
+      window.location.replace(target);
+    </script>
+  </head>
+  <body style="font-family:-apple-system,'PingFang SC',sans-serif;padding:40px;color:#6b625b">
+    <p><a href={target}>SolHub</a></p>
+  </body>
+</html>

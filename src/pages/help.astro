@@ -3,12 +3,13 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 import { p } from "@/lib/paths";
 import { Mail, MessageCircleQuestion, ArrowUpRight } from "lucide-react";
 import type { Locale } from "@/i18n";
+import { usesEnglishCopy } from "@/i18n";
 
 interface Props {
   locale?: Locale;
 }
-const locale = Astro.props.locale ?? "zh";
-const en = locale === "en";
+const locale: Locale = Astro.props.locale ?? "zh";
+const en = usesEnglishCopy(locale);
 
 const EMAIL = "solhub@agent.qq.com";
 

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   CalendarDays,
+  Check,
   ChevronsLeft,
   ChevronsRight,
   Compass,
@@ -29,7 +30,7 @@ import { searchIndex } from "@/lib/search";
 import { avatarOf, fetchMe, logout, type AuthUser } from "@/lib/auth";
 import { cx } from "@/lib/utils";
 import { p } from "@/lib/paths";
-import { getDict, translate } from "@/i18n";
+import { LOCALES, getDict, localeMeta, tr, translate, usesEnglishCopy } from "@/i18n";
 import type { Locale } from "@/i18n";
 
 interface Props {
@@ -63,7 +64,7 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
   const tabRefs = useRef<(HTMLAnchorElement | null)[]>([]);
   const [thumb, setThumb] = useState<{ x: number; w: number } | null>(null);
   const dict = getDict(locale);
-  const en = locale === "en";
+  const en = usesEnglishCopy(locale);
 
   /* 侧栏选中胶囊的几何：不用「每个行自己一个背景」，而是让一枚胶囊在行之间滑动。
      量取当前 [aria-current="page"] 行的 offsetTop / offsetHeight 写进 CSS 变量，
@@ -348,7 +349,7 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
             <div className="side-tools flex flex-col items-center gap-1 xl:flex-row xl:gap-1">
               {/* 新手引导不放这里：桌面改为视口右上角浮动入口（见 aside 之后），
                   同一功能不在同屏出现两次 */}
-              {!noEn && <LangButton locale={locale} currentRoute={currentRoute} />}
+              {!noEn && <LangMenu locale={locale} currentRoute={currentRoute} placement="up" />}
               <ThemeButton en={en} />
               {/* 装到桌面：与主题 / 语言同一排 32px 方块 */}
               <InstallApp locale={locale} />
@@ -420,7 +421,7 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
               「安装应用」也能装。 */}
           <GuideButton en={en} />
           <ThemeButton en={en} />
-          {!noEn && <LangButton locale={locale} currentRoute={currentRoute} />}
+          {!noEn && <LangMenu locale={locale} currentRoute={currentRoute} placement="down" />}
 
           {user ? (
             <div className="relative flex h-8 w-8 shrink-0 items-center justify-center">
@@ -614,21 +615,113 @@ function GuideButton({ en = false, floating = false }: { en?: boolean; floating?
   );
 }
 
-function LangButton({ locale, currentRoute }: { locale: Locale; currentRoute: string }) {
-  const other: Locale = locale === "zh" ? "en" : "zh";
-  const target = p(currentRoute, other);
+/**
+ * 语言切换：五语下拉，不是「中英互切」的二选一。
+ *
+ * 设计取舍：
+ * - 按钮仍保持 32px 方块，与主题 / 安装同一排；不显示两个字的缩写是因为
+ *   「简中 / 繁中 / EN / 日本語 / 한국어」宽度差太大，会把工具栏顶乱。
+ * - 菜单里每一行用**语言自称**（简体中文 / 繁體中文 / English / 日本語 / 한국어），
+ *   用户只认得自己那行文字，写「日语」而不写「日本語」反而找不到。
+ * - 当前语言打勾而不是高亮整行：高亮在浅色卡片上容易看成「悬停态」。
+ * - 点击时把语言写进 localStorage，之后访问任何页面都会被 BaseLayout 的启动脚本
+ *   带到对应语言版本（这就是「全局切换」的实现方式）。
+ */
+function LangMenu({
+  locale,
+  currentRoute,
+  placement = "down",
+}: {
+  locale: Locale;
+  currentRoute: string;
+  /** up：桌面侧栏在页面底部，菜单向上展开；down：手机顶栏向下展开 */
+  placement?: "up" | "down";
+}) {
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const current = localeMeta(locale);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  const label = tr(
+    locale,
+    "切换语言",
+    "Change language",
+    "言語を切り替え",
+    "언어 변경",
+    "切換語言",
+  );
+
   return (
-    <a
-      href={target}
-      onClick={() => { try { localStorage.setItem("solhub:lang", other); } catch {} }}
-      aria-label={other === "en" ? "Switch to English" : "切换到中文"}
-      title={other === "en" ? "Switch to English" : "切换到中文"}
-      /* lang-btn：只有中文版的页面（<html data-no-en>）用 CSS 隐藏它，
-         否则点一下就会跳到不存在的英文地址（404）。 */
-      className="lang-btn inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] border border-border bg-card text-foreground/70 transition-colors hover:border-foreground/30 hover:text-foreground"
-    >
-      <Languages className="h-3.5 w-3.5" aria-hidden="true" />
-    </a>
+    <div ref={wrapRef} className="lang-btn relative shrink-0">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={`${label} · ${current.native}`}
+        title={`${label} · ${current.native}`}
+        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] border border-border bg-card text-foreground/70 transition-colors hover:border-foreground/30 hover:text-foreground data-[open=true]:border-foreground/30 data-[open=true]:text-foreground"
+        data-open={open}
+      >
+        <Languages className="h-3.5 w-3.5" aria-hidden="true" />
+      </button>
+
+      {open && (
+        <div
+          role="menu"
+          aria-label={label}
+          className={cx(
+            "absolute z-50 w-[164px] overflow-hidden rounded-[10px] border border-border bg-card p-1 shadow-[0_12px_32px_-12px_rgb(9_9_11/0.28)]",
+            /* 侧栏在底部，菜单向上开；手机顶栏在上方，向下开 */
+            placement === "up" ? "bottom-[calc(100%+6px)] left-0" : "right-0 top-[calc(100%+6px)]",
+          )}
+        >
+          {LOCALES.map((l) => {
+            const active = l.code === locale;
+            return (
+              <a
+                key={l.code}
+                href={p(currentRoute, l.code)}
+                role="menuitemradio"
+                aria-checked={active}
+                onClick={() => {
+                  try {
+                    localStorage.setItem("solhub:lang", l.code);
+                  } catch {
+                    /* 隐私模式下 localStorage 不可用，跳转本身仍然有效 */
+                  }
+                  setOpen(false);
+                }}
+                className={cx(
+                  "flex items-center justify-between gap-2 rounded-[6px] px-2.5 py-2 text-[12.5px] transition-colors",
+                  active
+                    ? "font-semibold text-foreground"
+                    : "text-foreground/75 hover:bg-secondary hover:text-foreground",
+                )}
+              >
+                <span className="truncate">{l.native}</span>
+                {active && <Check className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />}
+              </a>
+            );
+          })}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -691,7 +784,7 @@ function SearchDialog({
   const inputRef = useRef<HTMLInputElement>(null);
   const [results, setResults] = useState<SearchIndexEntry[]>([]);
   const dict = getDict(locale);
-  const en = locale === "en";
+  const en = usesEnglishCopy(locale);
   const hasQuery = query.trim().length > 0;
   /* 索引只有产品：没有命中时，回车直接去产品页带着关键词搜 */
   const fallbackHref = `${p("/launches/", locale)}?q=${encodeURIComponent(query.trim())}`;

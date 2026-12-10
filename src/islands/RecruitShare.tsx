@@ -4,9 +4,10 @@ import { p } from "@/lib/paths";
 import { fetchMe, type AuthUser } from "@/lib/auth";
 import { cachedWallet, fetchWallet, REF_STORE_KEY, resolveInviter, type WalletData } from "@/lib/wallet";
 import { copyText } from "@/lib/utils";
+import { type Locale, usesEnglishCopy } from "@/i18n";
 
 interface Props {
-  locale?: "zh" | "en";
+  locale?: Locale;
 }
 
 /**
@@ -17,7 +18,7 @@ interface Props {
  * - 本区块只负责「把码和链接给到用户 + 说清奖励规则」，积分明细在 /wallet/。
  */
 export default function RecruitShare({ locale = "zh" }: Props) {
-  const en = locale === "en";
+  const en = usesEnglishCopy(locale);
   const [inviter, setInviter] = useState<{ login: string; name: string } | null>(null);
   const [me, setMe] = useState<AuthUser | null>(null);
   const [wallet, setWallet] = useState<WalletData | null>(() => cachedWallet());

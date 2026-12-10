@@ -3,7 +3,7 @@ import { siteConfig } from "@/data/site";
 import { products } from "@/data/products";
 import { buildSearchIndex } from "@/lib/search";
 import { p, stripBase, absoluteUrl, baseUrl } from "@/lib/paths";
-import type { Locale } from "@/i18n";
+import { LOCALES, localeMeta, type Locale, usesEnglishCopy } from "@/i18n";
 import HeaderApp from "@/islands/HeaderApp.tsx";
 import WelcomeDialog from "@/islands/WelcomeDialog.tsx";
 import Footer from "@/components/Footer.astro";
@@ -45,8 +45,11 @@ const {
   immersive = false,
 } = Astro.props;
 
-const htmlLang = locale === "en" ? "en" : "zh-CN";
-const ogLocale = locale === "en" ? "en_US" : "zh_CN";
+/* 语言的三种外部表现（html lang / og:locale / hreflang）统一从 LOCALES 取，
+   不再在这里写 `usesEnglishCopy(locale) ? ... : ...` —— 加语言时只改 i18n 那张表 */
+const localeMetaInfo = localeMeta(locale);
+const htmlLang = localeMetaInfo.htmlLang;
+const ogLocale = localeMetaInfo.ogLocale;
 const pageTitle =
   title === siteConfig.name || title.includes(siteConfig.name)
     ? title
@@ -63,13 +66,20 @@ const orgJsonLd = {
   "@type": "WebSite",
   name: siteConfig.name,
   url: absoluteUrl("/", locale),
-  description: locale === "en" ? siteConfig.descriptionEn : siteConfig.description,
-  inLanguage: locale === "en" ? "en" : "zh-CN",
+  description: usesEnglishCopy(locale) ? siteConfig.descriptionEn : siteConfig.description,
+  inLanguage: usesEnglishCopy(locale) ? "en" : "zh-CN",
 };
 ---
 
 <!doctype html>
-<html lang={htmlLang} class="theme-init" data-no-en={noEn ? "" : undefined} data-immersive={immersive ? "" : undefined}>
+<html
+  lang={htmlLang}
+  class="theme-init"
+  data-no-en={noEn ? "" : undefined}
+  data-immersive={immersive ? "" : undefined}
+  data-lang-prefixes={LOCALES.filter((l) => l.prefix).map((l) => l.prefix).join(",")}
+  data-locale={locale}
+>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -95,9 +105,14 @@ const orgJsonLd = {
     {/* 广告引导脚本：只有配了 PUBLIC_ADSENSE_CLIENT 才输出，默认零请求 */}
     <AdsHead />
 
-    <!-- 语言切换（alternate）：只有存在英文版的页面才声明 en 地址 -->
-    <link rel="alternate" hreflang="zh-CN" href={absoluteUrl(route, "zh")} />
-    {!noEn && <link rel="alternate" hreflang="en" href={absoluteUrl(route, "en")} />}
+    <!-- 语言切换（alternate）：五语一一对应。
+         noEn 的页面只有中文版，此时只声明中文与 x-default，
+         否则爬虫会去抓一个个 404 的 /ja/、/ko/、/zh-tw/ 地址。 -->
+    {LOCALES.map((l) =>
+      l.code === "zh" || !noEn ? (
+        <link rel="alternate" hreflang={l.hreflang} href={absoluteUrl(route, l.code)} />
+      ) : null
+    )}
     <link rel="alternate" hreflang="x-default" href={absoluteUrl(route, "zh")} />
 
     <!-- Open Graph -->
@@ -156,31 +171,41 @@ const orgJsonLd = {
             document.documentElement.classList.add("viewport-mobile");
           }
 
-          // 3) 语言偏好：记住后自动跳转到对应语言版本（仅当路径不含目标语言前缀时）
-          //    data-no-en 的页面（社区产品页 / 管理后台）没有英文版：
-          //    这类页面必须跳过跳转，否则英文偏好用户会被送到 404 且无法返回。
+          // 3) 语言偏好：记住后自动跳转到对应语言版本（仅当路径前缀与偏好不符时）
+          //    data-no-en 的页面（社区产品页 / 管理后台）只有中文版：
+          //    这类页面必须跳过跳转，否则外语偏好用户会被送到 404 且无法返回。
           var savedLang = localStorage.getItem("solhub:lang");
           var base = (document.querySelector("meta[name='solhub-base']") || {}).getAttribute
             ? document.querySelector("meta[name='solhub-base']").getAttribute("content")
             : "";
           var noEnPage = document.documentElement.hasAttribute("data-no-en");
-          if (!noEnPage && (savedLang === "en" || savedLang === "zh")) {
+          var known = ["zh", "zh-tw", "en", "ja", "ko"];
+          if (!noEnPage && savedLang && known.indexOf(savedLang) !== -1) {
             var path = window.location.pathname;
-            var hasEn = path.indexOf("/en/") !== -1 || path.endsWith("/en");
-            var wantEn = savedLang === "en";
-            if (wantEn !== hasEn) {
-              // 构造目标路径
-              if (wantEn) {
-                // 当前 zh（无 /en/）→ 插入 /en/（跳过 base 前缀）
-                var baseClean = base.replace(/\/$/, "");
-                var rest = baseClean && path.indexOf(baseClean) === 0 ? path.slice(baseClean.length) : path;
-                var target = baseClean + "/en" + (rest === "/" ? "/" : rest);
-                window.location.replace(target);
-              } else {
-                // 当前 en → 去掉 /en/
-                var t2 = path.replace(/\/en(\/|$)/, "/");
-                window.location.replace(t2);
+            var baseClean = base.replace(/\/$/, "");
+            var rest = baseClean && path.indexOf(baseClean) === 0 ? path.slice(baseClean.length) : path;
+            if (!rest) rest = "/";
+
+            // 从 LOCALES 注入的前缀表里找出当前所在语言（长的优先，/zh-tw 不被 /zh 截断）
+            var prefixes = (document.documentElement.getAttribute("data-lang-prefixes") || "")
+              .split(",")
+              .filter(Boolean)
+              .sort(function (a, b) { return b.length - a.length; });
+            var current = "";
+            for (var i = 0; i < prefixes.length; i++) {
+              var pf = prefixes[i];
+              if (rest === "/" + pf || rest.indexOf("/" + pf + "/") === 0) {
+                current = pf;
+                rest = rest.slice(pf.length + 1) || "/";
+                break;
               }
+            }
+
+            // 默认语言（zh）没有前缀，用空串统一表示，否则 "" !== "zh" 会无限跳转
+            var want = savedLang === "zh" ? "" : savedLang;
+            if (current !== want) {
+              var target = baseClean + (want ? "/" + want : "") + (rest === "/" ? "/" : rest);
+              window.location.replace(target);
             }
           }
         } catch (e) { /* 忽略存储不可用 */ }

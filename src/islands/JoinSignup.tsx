@@ -4,6 +4,7 @@ import { loginEmail, registerEmail } from "@/lib/auth";
 import { REF_STORE_KEY, resolveInviter } from "@/lib/wallet";
 import { NET_ERROR } from "@/lib/net";
 import type { Locale } from "@/i18n";
+import { usesEnglishCopy } from "@/i18n";
 
 /**
  * 邀请落地页的注册卡
@@ -21,7 +22,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const HANDLE_RE = /^[a-z][a-z0-9_]{2,19}$/;
 
 export default function JoinSignup({ locale = "zh" }: Props) {
-  const en = locale === "en";
+  const en = usesEnglishCopy(locale);
   const [mode, setMode] = useState<"register" | "login">("register");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

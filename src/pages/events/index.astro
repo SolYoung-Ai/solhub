@@ -1,10 +1,11 @@
----
+---import type { Locale } from "@/i18n";
+
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import Events from "@/islands/Events.tsx";
 import AdRail from "@/islands/AdRail.tsx";
 import { p } from "@/lib/paths";
 
-const locale = "zh" as const;
+const locale: Locale = Astro.props.locale ?? "zh";
 ---
 
 <BaseLayout

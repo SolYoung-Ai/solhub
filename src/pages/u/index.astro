@@ -1,7 +1,10 @@
----
+---import type { Locale } from "@/i18n";
+
 import ProfileLayout from "@/layouts/ProfileLayout.astro";
 import Creators from "@/islands/Creators.tsx";
 import { p } from "@/lib/paths";
+
+const locale: Locale = Astro.props.locale ?? "zh";
 ---
 
 <!--
@@ -14,7 +17,7 @@ import { p } from "@/lib/paths";
   title="开发者主页"
   description="独立开发者的 SolHub 主页：个人资料、产品与联系方式。"
   route="/u/"
-  locale="zh"
+  locale={locale}
   noIndex={true}
 >
   <div class="container-page py-6 sm:py-10">
@@ -28,7 +31,7 @@ import { p } from "@/lib/paths";
       </a>
     </div>
 
-    <Creators client:load locale="zh" standalone />
+    <Creators client:load locale={locale} standalone />
 
     <div class="mx-auto mt-8 flex w-full max-w-2xl flex-wrap items-center justify-between gap-2 border-t border-border pt-5 text-[12px] text-muted-foreground">
       <span>

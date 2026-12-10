@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, useEffect } from "react";
 import { Search, X } from "lucide-react";
-import { getDict, translate, type Locale } from "@/i18n";
+import { getDict, translate, tr, type Locale, usesEnglishCopy } from "@/i18n";
 import { searchIndex, buildSearchIndex, type SearchIndexEntry } from "@/lib/search";
 import { p } from "@/lib/paths";
 import { products } from "@/data/products";
@@ -82,11 +82,14 @@ export default function HeroSearch({ locale = "zh" }: { locale?: Locale }) {
             }
             else if (e.key === "Escape") setOpen(false);
           }}
-          placeholder={
-            locale === "en"
-              ? narrow ? "Search products…" : "Search websites, tools, keywords — “json”, “qr code”…"
-              : narrow ? "搜索网站、工具…" : "搜索网站、在线工具或关键词，比如 “json”“二维码”“压缩”…"
-          }
+          placeholder={tr(
+            locale,
+            narrow ? "搜索网站、工具…" : "搜索网站、在线工具或关键词，比如 “json”“二维码”“压缩”…",
+            narrow ? "Search products…" : "Search websites, tools, keywords — “json”, “qr code”…",
+            narrow ? "サイト・ツールを検索…" : "サイト・ツール・キーワードを検索 — “json”“QR コード”…",
+            narrow ? "사이트·도구 검색…" : "사이트·도구·키워드 검색 — “json”“QR 코드”…",
+            narrow ? "搜尋網站、工具…" : "搜尋網站、線上工具或關鍵字，例如 “json”“QR Code”“壓縮”…",
+          )}
           /* 移动端 16px：iOS Safari 对小于 16px 的输入框会在聚焦时自动放大页面。
              w-0 + min-w-0：flex 子项默认 min-width:auto，Safari 会按 input 的固有宽度
              （由 placeholder 长度和字号决定）撑住不收缩，右侧搜索按钮就被挤到圆角框外
@@ -96,7 +99,7 @@ export default function HeroSearch({ locale = "zh" }: { locale?: Locale }) {
           aria-label={translate(dict, "nav.search")}
         />
         {query && (
-          <button type="button" onClick={() => setQuery("")} className="text-muted-foreground hover:text-foreground" aria-label="Clear">
+          <button type="button" onClick={() => setQuery("")} className="text-muted-foreground hover:text-foreground" aria-label={tr(locale, "清除", "Clear", "クリア", "지우기", "清除")}>
             <X className="h-4 w-4" />
           </button>
         )}
@@ -104,9 +107,9 @@ export default function HeroSearch({ locale = "zh" }: { locale?: Locale }) {
           type="button"
           onClick={submit}
           className="shrink-0 rounded-[10px] bg-accent px-3 py-1.5 text-xs font-medium text-accent-foreground transition-colors hover:bg-accent/90"
-          aria-label={locale === "en" ? "Search all products" : "在产品中搜索"}
+          aria-label={tr(locale, "在产品中搜索", "Search all products", "プロダクトを検索", "프로덕트 검색", "在產品中搜尋")}
         >
-          <span className="hidden sm:inline">{locale === "en" ? "Search" : "搜索"}</span>
+          <span className="hidden sm:inline">{tr(locale, "搜索", "Search", "検索", "검색", "搜尋")}</span>
           <Search className="h-3.5 w-3.5 sm:hidden" aria-hidden="true" />
         </button>
       </div>
@@ -127,7 +130,7 @@ export default function HeroSearch({ locale = "zh" }: { locale?: Locale }) {
                   <span className="h-2 w-2 shrink-0 rounded-full bg-foreground/40" />
                   <span className="min-w-0 flex-1 truncate text-foreground">{r.name}</span>
                   <span className="shrink-0 rounded-full bg-secondary px-1.5 py-0.5 text-[11px] text-muted-foreground">
-                    {locale === "en" ? "Product" : "产品"}
+                    {usesEnglishCopy(locale) ? "Product" : "产品"}
                   </span>
                 </button>
               </li>
@@ -139,7 +142,7 @@ export default function HeroSearch({ locale = "zh" }: { locale?: Locale }) {
                 onClick={submit}
                 className="flex w-full items-center justify-between px-4 py-2 text-[12px] text-accent hover:bg-secondary"
               >
-                <span>{locale === "en" ? "See all results in products" : "在产品中查看全部结果"}</span>
+                <span>{usesEnglishCopy(locale) ? "See all results in products" : "在产品中查看全部结果"}</span>
                 <span aria-hidden="true">→</span>
               </button>
             </li>
@@ -151,7 +154,7 @@ export default function HeroSearch({ locale = "zh" }: { locale?: Locale }) {
           <p>{translate(dict, "search.emptyTitle", { q: query.trim() })}</p>
           <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1">
             <button type="button" onClick={submit} className="text-[12px] text-accent hover:underline">
-              {locale === "en" ? "Search products anyway →" : "仍然去产品里搜一次 →"}
+              {usesEnglishCopy(locale) ? "Search products anyway →" : "仍然去产品里搜一次 →"}
             </button>
           </div>
         </div>

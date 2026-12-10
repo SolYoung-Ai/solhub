@@ -16,13 +16,14 @@
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { p } from "@/lib/paths";
 import type { Locale } from "@/i18n";
+import { usesEnglishCopy } from "@/i18n";
 
 interface Props {
   locale?: Locale;
 }
 
 const locale = Astro.props.locale ?? "zh";
-const en = locale === "en";
+const en = usesEnglishCopy(locale);
 
 const copy = {
   back: en ? "Back to details" : "返回详情",

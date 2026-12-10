@@ -2,17 +2,18 @@
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import Wallet from "@/islands/Wallet.tsx";
 import type { Locale } from "@/i18n";
+import { usesEnglishCopy } from "@/i18n";
 
 interface Props {
   locale?: Locale;
 }
-const locale = Astro.props.locale ?? "zh";
+const locale: Locale = Astro.props.locale ?? "zh";
 ---
 
 <BaseLayout
-  title={locale === "en" ? "My wallet · SolHub" : "我的钱包 · SolHub"}
+  title={usesEnglishCopy(locale) ? "My wallet · SolHub" : "我的钱包 · SolHub"}
   description={
-    locale === "en"
+    usesEnglishCopy(locale)
       ? "Your SolHub points, invite code and referral rewards — spend points on listings past your free quota or on sponsored slots."
       : "SolHub 积分钱包：余额、可用积分、邀请码与邀请奖励，可用于免费额度外的产品上架与赞助位。"
   }
@@ -22,10 +23,10 @@ const locale = Astro.props.locale ?? "zh";
   <div class="container-page py-10">
     <div class="mb-6">
       <h1 class="font-display text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
-        {locale === "en" ? "My wallet" : "我的钱包"}
+        {usesEnglishCopy(locale) ? "My wallet" : "我的钱包"}
       </h1>
       <p class="mt-1 text-[13px] text-muted-foreground">
-        {locale === "en"
+        {usesEnglishCopy(locale)
           ? "Earn points by inviting developers or redeeming codes — spend them on extra listings or sponsored slots."
           : "邀请开发者、兑换码都能攒积分，积分可用于上架更多产品或投放赞助位。"}
       </p>

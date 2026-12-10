@@ -1,4 +1,5 @@
 ---
+import { usesEnglishCopy } from "@/i18n";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import type { Product } from "@/data/types";
 import { products } from "@/data/products";
@@ -25,7 +26,7 @@ interface Props {
 
 const { product } = Astro.props;
 const locale = Astro.props.locale ?? "zh";
-const en = locale === "en";
+const en = usesEnglishCopy(locale);
 
 const statusMeta: Record<string, { title: string; text: string }> = {
   verified: {

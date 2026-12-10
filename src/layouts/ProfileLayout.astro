@@ -4,6 +4,7 @@ import { p, absoluteUrl, baseUrl } from "@/lib/paths";
 import type { Locale } from "@/i18n";
 import InstallHead from "@/components/InstallHead.astro";
 import "../styles/global.css";
+import { usesEnglishCopy } from "@/i18n";
 
 interface Props {
   title: string;
@@ -24,8 +25,8 @@ const {
   locale = "zh",
 } = Astro.props;
 
-const htmlLang = locale === "en" ? "en" : "zh-CN";
-const ogLocale = locale === "en" ? "en_US" : "zh_CN";
+const htmlLang = usesEnglishCopy(locale) ? "en" : "zh-CN";
+const ogLocale = usesEnglishCopy(locale) ? "en_US" : "zh_CN";
 const pageTitle =
   title === siteConfig.name || title.includes(siteConfig.name)
     ? title
@@ -37,8 +38,8 @@ const orgJsonLd = {
   "@type": "WebSite",
   name: siteConfig.name,
   url: absoluteUrl("/", locale),
-  description: locale === "en" ? siteConfig.descriptionEn : siteConfig.description,
-  inLanguage: locale === "en" ? "en" : "zh-CN",
+  description: usesEnglishCopy(locale) ? siteConfig.descriptionEn : siteConfig.description,
+  inLanguage: usesEnglishCopy(locale) ? "en" : "zh-CN",
 };
 ---
 

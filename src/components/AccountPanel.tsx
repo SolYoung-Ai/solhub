@@ -3,6 +3,7 @@ import { Check, KeyRound, Loader2, Trash2 } from "lucide-react";
 import EmailSecurity from "@/components/EmailSecurity";
 import { changePassword, deleteAccount, logout } from "@/lib/auth";
 import { p } from "@/lib/paths";
+import { type Locale, usesEnglishCopy } from "@/i18n";
 
 /**
  * 账号信息面板：把与「账号本身」相关的操作集中在一处，
@@ -19,10 +20,10 @@ export default function AccountPanel({
 }: {
   email: string;
   verified: boolean;
-  locale?: "zh" | "en";
+  locale?: Locale;
   onEmailChanged: (email: string) => void;
 }) {
-  const en = locale === "en";
+  const en = usesEnglishCopy(locale);
 
   /* ---------- 修改密码 ---------- */
   const [pwOpen, setPwOpen] = useState(false);

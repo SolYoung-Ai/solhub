@@ -1,7 +1,7 @@
 ---
 import type { VerificationStatus } from "@/data/types";
 import { getIcon } from "@/lib/icons";
-import { getDict, translate } from "@/i18n";
+import { getDict, translate, usesEnglishCopy } from "@/i18n";
 import type { Locale } from "@/i18n";
 
 interface Props {
@@ -46,9 +46,9 @@ const Icon = getIcon(cfg.icon);
     isDemo && (
       <span
         class="badge border-border-strong bg-secondary text-muted-foreground"
-        title={locale === "en" ? "Demo data: for display only, not real operation data" : "演示数据：仅用于展示产品形态，不代表真实运营数据"}
+        title={usesEnglishCopy(locale) ? "Demo data: for display only, not real operation data" : "演示数据：仅用于展示产品形态，不代表真实运营数据"}
       >
-        {translate(dict, "common.demo")} {locale === "en" ? "data" : "数据"}
+        {translate(dict, "common.demo")} {usesEnglishCopy(locale) ? "data" : "数据"}
       </span>
     )
   }

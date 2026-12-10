@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { Check, MonitorDown, Share, Smartphone, X } from "lucide-react";
 import { cx } from "@/lib/utils";
 import type { Locale } from "@/i18n";
+import { usesEnglishCopy } from "@/i18n";
 
 /**
  * 「装到桌面」按钮 + 安装引导弹窗。
@@ -46,7 +47,7 @@ export default function InstallApp({
   locale?: Locale;
   className?: string;
 }) {
-  const en = locale === "en";
+  const en = usesEnglishCopy(locale);
   const [open, setOpen] = useState(false);
   const [installed, setInstalled] = useState(false);
   const [canPrompt, setCanPrompt] = useState(false);
