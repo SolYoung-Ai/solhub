@@ -540,7 +540,7 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
 
   if (!loaded) {
     return (
-      <div className="flex min-h-[420px] flex-1 items-center justify-center rounded-[18px] border border-border bg-card">
+      <div className="flex min-h-[420px] flex-1 items-center justify-center">
         <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
       </div>
     );
@@ -548,7 +548,7 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
 
   if (!me) {
     return (
-      <section className="rounded-[18px] border border-border bg-card p-6 sm:p-8">
+      <section className="p-6 sm:p-8">
         <img src={p("/solhub-mark.png")} alt="" width={40} height={40} className="h-10 w-10" />
         <h2 className="mt-3 font-display text-[17px] font-bold text-foreground">
           {en ? "Sign in to start a conversation" : "登录后就能开始对话"}
