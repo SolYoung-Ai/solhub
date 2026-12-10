@@ -2,6 +2,7 @@
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import SubmitForm from "@/islands/SubmitForm.tsx";
 import { siteConfig } from "@/data/site";
+import { Check } from "lucide-react";
 import type { Locale } from "@/i18n";
 
 interface Props {
@@ -26,6 +27,22 @@ const steps = en
       ["检查、改一下", "可以换 Logo、改分类"],
       ["提交", "链接能打开就自动上线"],
     ];
+
+/* 为什么值得提交：说清对作者的好处，而不是只讲我们的流程 */
+const why = en
+  ? [
+      "Found by people looking for new independent products",
+      "Free — the first 5 products, no listing fee",
+      "Your name and link stay on the product page",
+      "Live immediately once the link opens",
+    ]
+  : [
+      "被正在找新产品的人看到",
+      "前 5 个免费收录，不收上架费",
+      "产品页留着你的名字和官网入口",
+      "链接能打开就立刻上线，不用排队审核",
+    ];
+
 ---
 
 <BaseLayout
@@ -63,6 +80,20 @@ const steps = en
         <SubmitForm client:load locale={locale} />
       </div>
       <aside class="space-y-3 lg:sticky lg:top-6 lg:self-start">
+        {/* 为什么值得提交：参考落地页式的价值说明，放在最前。
+            原来这一段叫「三步上线」，只在讲流程，没讲「对我有什么好处」。 */}
+        <div class="card p-4">
+          <h2 class="text-[13px] font-bold text-foreground">{en ? "Why submit?" : "为什么要提交？"}</h2>
+          <ul class="mt-2.5 space-y-2 text-[12px] leading-5">
+            {why.map((line) => (
+              <li class="flex gap-2 text-muted-foreground">
+                <Check class="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
+                <span>{line}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
         <div class="card p-4">
           <h2 class="text-[13px] font-bold text-foreground">{en ? "How it works" : "三步上线"}</h2>
           <ol class="mt-2.5 space-y-2.5 text-[12px] leading-5 text-muted-foreground">

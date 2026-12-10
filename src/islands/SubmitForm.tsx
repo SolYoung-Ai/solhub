@@ -119,6 +119,10 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
   /* AI 分析：只补空白字段，用户已经写过的内容一律不动 */
   const [aiBusy, setAiBusy] = useState(false);
   const [aiMsg, setAiMsg] = useState<{ tone: "ok" | "warn"; text: string } | null>(null);
+  /* 两步式提交：第一步只问网址（落地页），分析完或用户主动跳过才进第二步的完整表单。
+     为什么不是「一上来就把整张表铺开」——表单一长，用户先看到的是十几行要填的东西，
+     还没试就被劝退。先让他填一个网址、看到 AI 把内容填满，再进入「确认/修改」的心态。 */
+  const [step, setStep] = useState<"url" | "form">("url");
   /* 图标：本机读成 data URL 先出预览，提交时才上传换短链接 */
   const [iconBusy, setIconBusy] = useState(false);
   const [iconErr, setIconErr] = useState<string | null>(null);
@@ -208,10 +212,13 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
     const res = await analyzeSite(target, locale);
     setAiBusy(false);
     if (!res.ok) {
+      /* 分析失败不把人卡在第一步：提示原因，但仍然让 ta 手动填 —— 否则想提交的人直接走不通 */
       setAiMsg({ tone: "warn", text: res.error });
+      setStep("form");
       return;
     }
     applyBrief(res.data);
+    setStep("form");
   };
 
   useEffect(() => {
@@ -229,13 +236,19 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
       const type = new URLSearchParams(window.location.search).get("type");
       if (type === "hosted" || type === "product") {
         setForm((f) => ({ ...f, kind: type }));
+        /* 托管工具没有「分析官网」这一步（它是要传 HTML 文件），直接进表单 */
+        if (type === "hosted") setStep("form");
       }
     } catch {
       /* 地址栏解析失败时保持默认选项卡 */
     }
-    /* 从「AI 分析」页带过来的结果：预填空白字段，读完即删 */
+    /* 从「AI 分析」页带过来的结果：预填空白字段，读完即删。
+       带了结果就不用再问一遍网址——用户刚在分析页填过，直接进第二步。 */
     const carried = takeBrief();
-    if (carried) applyBrief(carried);
+    if (carried) {
+      applyBrief(carried);
+      setStep("form");
+    }
   }, []);
 
   const isHosted = form.kind === "hosted";
@@ -500,6 +513,61 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
 
   return (
     <div className="space-y-4">
+      {/* ---------- 第一步：只问网址 ---------- */}
+      {step === "url" && !isHosted && (
+        <div className="py-2 sm:py-6">
+          <h2 className="font-display text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
+            {en ? "Submit your product" : "添加你的产品"}
+          </h2>
+          <p className="mt-1.5 text-[13px] leading-6 text-muted-foreground">
+            {en
+              ? "Paste the URL. We read the page for you."
+              : "贴上官网地址，剩下的交给我们。"}
+          </p>
+
+          <label htmlFor="submit-url" className="mt-6 block text-[12px] font-semibold text-foreground">
+            {en ? "Product website" : "产品网址"}
+            <span className="ml-1 text-accent">*</span>
+          </label>
+          <input
+            id="submit-url"
+            type="url"
+            value={form.websiteUrl}
+            onChange={(e) => set("websiteUrl", e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                void runAi();
+              }
+            }}
+            placeholder="example.com"
+            autoComplete="url"
+            autoFocus
+            className="input mt-1.5 h-11 w-full max-w-md font-mono !text-[13px]"
+          />
+
+          <button
+            type="button"
+            onClick={() => void runAi()}
+            disabled={aiBusy || !form.websiteUrl.trim()}
+            className="btn btn-accent mt-4 !h-10 w-full max-w-md gap-2 px-4 text-[13px] disabled:opacity-50"
+          >
+            {aiBusy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+            {aiBusy ? (en ? "Reading the site…" : "正在读取该网站…") : en ? "Continue" : "继续"}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setStep("form")}
+            className="mt-3 block text-[12px] text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+          >
+            {en ? "Fill in manually instead" : "我自己填"}
+          </button>
+        </div>
+      )}
+
+      {step === "form" && (
+        <>
       {/* 未登录：一行提示，不占版面 */}
       {!me && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-border bg-secondary/40 px-4 py-3">
@@ -935,6 +1003,8 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
             </a>
           )}
         </div>
+      )}
+        </>
       )}
     </div>
   );
