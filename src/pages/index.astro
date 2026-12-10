@@ -25,7 +25,12 @@ const initialList = rankProducts(products);
 
 /* 首屏那几句「有多少东西」的话必须是真数字，写死会在数据变动后变成假话 */
 const totalProducts = products.length;
-const totalDevelopers = new Set(products.map((x) => x.developerName).filter(Boolean)).size;
+const totalDevelopers = new Set(
+  products
+    .map((x) => (x.developerName || "").trim())
+    /* 「未标明」是占位值，不是一个人：算进开发者数会把数字虚高 */
+    .filter((n) => n && n !== "未标明"),
+).size;
 
 /* 分类胶囊：只取有产品的分类，按数量倒序，前 6 个。点进去走 /launches/?q=分类名，
    搜索索引里带 categoryName，所以这个跳转是真的能筛出来的。 */
