@@ -80,9 +80,14 @@ export default function WorldHub({ locale = "zh" }: { locale?: Locale }) {
           >
             {en ? "Open the directory page ↗" : "名录独立页 ↗"}
           </a>
-        ) : (
+        ) : tab === "hot" ? (
           <span className="text-[11px] text-muted-foreground">
-            {en ? "Developer updates · 42 sources" : "作者更新 · 42 家媒体"}
+            {en ? "42 sources" : "42 家媒体"}
+          </span>
+        ) : (
+          /* 「42 家媒体」是热点栏的数字，原来在更新栏下也这么写，属于文案错配 */
+          <span className="text-[11px] text-muted-foreground">
+            {en ? "Shipped by product authors" : "产品作者的最新动静"}
           </span>
         )}
       </div>
