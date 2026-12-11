@@ -1,11 +1,980 @@
 [
   {
+    "slug": "gemini",
+    "name": "Gemini",
+    "icon": "",
+    "shortDescription": "Google 的多模态 AI 助手，能对话、看图、生成图像与视频，2026 年推出 Gemini 4 Live 实时语音。",
+    "websiteUrl": "https://gemini.google.com/",
+    "category": "ai-chat",
+    "tags": [
+      "ai",
+      "assistant",
+      "multimodal",
+      "big-tech"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-11",
+    "developerName": "Google",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "claude",
+    "name": "Claude",
+    "icon": "",
+    "shortDescription": "Anthropic 的 AI 助手，以长文本理解和代码能力见长，同一套模型驱动 Claude Code。",
+    "websiteUrl": "https://claude.ai/",
+    "category": "ai-chat",
+    "tags": [
+      "ai",
+      "assistant",
+      "long-context",
+      "big-tech"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-11",
+    "developerName": "Anthropic",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "qwen-studio",
+    "name": "Qwen Studio",
+    "icon": "",
+    "shortDescription": "阿里云的 AI 助手（原 Qwen Chat），旗舰 Qwen4-Max 支持原生视觉与约 100 万 token 上下文。",
+    "websiteUrl": "https://chat.qwen.ai/",
+    "category": "ai-chat",
+    "tags": [
+      "ai",
+      "assistant",
+      "open-weights",
+      "big-tech"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-11",
+    "developerName": "阿里云",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "deepseek",
+    "name": "DeepSeek",
+    "icon": "",
+    "shortDescription": "国内开源大模型厂商的对话产品，以推理能力与极低的 API 价格著称。",
+    "websiteUrl": "https://www.deepseek.com/",
+    "category": "ai-chat",
+    "tags": [
+      "ai",
+      "open-weights",
+      "reasoning",
+      "china"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-11",
+    "developerName": "深度求索",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "kimi",
+    "name": "Kimi",
+    "icon": "",
+    "shortDescription": "月之暗面的 AI 助手，主打超长上下文与文档阅读。",
+    "websiteUrl": "https://www.kimi.com/",
+    "category": "ai-chat",
+    "tags": [
+      "ai",
+      "assistant",
+      "long-context",
+      "china"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-11",
+    "developerName": "月之暗面",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "tencent-yuanbao",
+    "name": "腾讯元宝",
+    "icon": "",
+    "shortDescription": "腾讯的 AI 助手，接入混元与开源模型，和微信生态打通。",
+    "websiteUrl": "https://yuanbao.tencent.com/",
+    "category": "ai-chat",
+    "tags": [
+      "ai",
+      "assistant",
+      "hunyuan",
+      "big-tech"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-11",
+    "developerName": "腾讯",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "doubao",
+    "name": "豆包",
+    "icon": "",
+    "shortDescription": "字节跳动的 AI 助手，语音与视频生成是强项，也有面向企业的「AI 同事」。",
+    "websiteUrl": "https://www.doubao.com/",
+    "category": "ai-chat",
+    "tags": [
+      "ai",
+      "assistant",
+      "tts",
+      "big-tech"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-11",
+    "developerName": "字节跳动",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "le-chat",
+    "name": "Le Chat",
+    "icon": "",
+    "shortDescription": "法国 Mistral AI 的对话助手，欧洲市场的主推入口，也接入自家开放权重模型。",
+    "websiteUrl": "https://chat.mistral.ai/",
+    "category": "ai-chat",
+    "tags": [
+      "ai",
+      "assistant",
+      "europe",
+      "open-weights"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-11",
+    "developerName": "Mistral AI",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "z-ai",
+    "name": "Z.ai",
+    "icon": "",
+    "shortDescription": "智谱 GLM 系列的国际站入口，GLM 5.4 是首个原生视觉旗舰。",
+    "websiteUrl": "https://z.ai/",
+    "category": "ai-chat",
+    "tags": [
+      "ai",
+      "glm",
+      "assistant",
+      "open-weights"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-11",
+    "developerName": "智谱",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "minimax",
+    "name": "MiniMax",
+    "icon": "",
+    "shortDescription": "国内大模型厂商 MiniMax 的官网，M4 以 2.74 万亿参数刷新开源模型纪录。",
+    "websiteUrl": "https://www.minimax.io/",
+    "category": "ai-chat",
+    "tags": [
+      "ai",
+      "open-weights",
+      "video",
+      "china"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-11",
+    "developerName": "MiniMax",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "qq-agent-mail",
+    "name": "QQ Agent Mail",
+    "icon": "",
+    "shortDescription": "QQ 邮箱为 AI Agent 打造的专属邮箱：让智能体有自己的收件地址来收发任务。",
+    "websiteUrl": "https://agent.qq.com/",
+    "category": "ai-agent",
+    "tags": [
+      "ai-agent",
+      "email",
+      "qq",
+      "big-tech"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-11",
+    "developerName": "腾讯",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "otari",
+    "name": "Otari",
+    "icon": "",
+    "shortDescription": "Mozilla AI 的开源 AI 网关：一个 API 调所有模型，内置搜索、代码执行与 MCP。",
+    "websiteUrl": "https://otari.ai/",
+    "category": "ai-agent",
+    "tags": [
+      "ai-gateway",
+      "mcp",
+      "open-source",
+      "guardrails"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-11",
+    "developerName": "Mozilla AI",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "soduwork",
+    "name": "SoduWork",
+    "icon": "",
+    "shortDescription": "开源的企业级 AI 原生协同平台：人定标准和验收条件，AI 智能体干活。",
+    "websiteUrl": "https://soduwork.ai/",
+    "category": "ai-agent",
+    "tags": [
+      "ai-agent",
+      "open-source",
+      "enterprise",
+      "workspace"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-11",
+    "developerName": "SoduWork",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "mira-pro",
+    "name": "Mira",
+    "icon": "",
+    "shortDescription": "多人协作的 AI 编程工作台：你、团队和 Mira Bot 一起驱动 Claude Code 与 Codex。",
+    "websiteUrl": "https://mira.pro/",
+    "category": "ai-agent",
+    "tags": [
+      "ai-agent",
+      "coding",
+      "multiplayer",
+      "workspace"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-11",
+    "developerName": "Mira",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "obvious",
+    "name": "Obvious",
+    "icon": "",
+    "shortDescription": "把「软件工厂」做成一款产品：重新设计写代码这件事本身。",
+    "websiteUrl": "https://obvious.ai/",
+    "category": "ai-agent",
+    "tags": [
+      "ai-agent",
+      "software-factory",
+      "devtools"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-11",
+    "developerName": "Obvious",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "concourse",
+    "name": "Concourse",
+    "icon": "",
+    "shortDescription": "面向财务团队的 AI 智能体平台：用大白话搭建、共享并治理财务 Agent。",
+    "websiteUrl": "https://concourse.ai/",
+    "category": "ai-agent",
+    "tags": [
+      "ai-agent",
+      "finance",
+      "enterprise"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-11",
+    "developerName": "Concourse",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "fere-ai",
+    "name": "Fere AI",
+    "icon": "",
+    "shortDescription": "选一个 AI 交易智能体、给它充值，它 7×24 替你盯盘交易，也覆盖股票与 ETF。",
+    "websiteUrl": "https://fereai.xyz/",
+    "category": "ai-agent",
+    "tags": [
+      "ai-agent",
+      "trading",
+      "crypto",
+      "automation"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-11",
+    "developerName": "Fere AI",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "midjourney",
+    "name": "Midjourney",
+    "icon": "",
+    "shortDescription": "老牌 AI 图像生成平台，V9 支持输入时实时预览、4K 放大与思考模式。",
+    "websiteUrl": "https://www.midjourney.com/",
+    "category": "ai-create",
+    "tags": [
+      "ai",
+      "image",
+      "generation",
+      "creative"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-11",
+    "developerName": "Midjourney",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "bfl",
+    "name": "FLUX",
+    "icon": "",
+    "shortDescription": "Black Forest Labs 的图像模型家族，FLUX 3.1 提升生成速度并支持蒙版局部编辑。",
+    "websiteUrl": "https://bfl.ai/",
+    "category": "ai-create",
+    "tags": [
+      "ai",
+      "image",
+      "open-weights",
+      "generation"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-11",
+    "developerName": "Black Forest Labs",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "suno",
+    "name": "Suno",
+    "icon": "",
+    "shortDescription": "输入一句话生成完整歌曲（人声、伴奏、编曲），AI 音乐生成的代表产品。",
+    "websiteUrl": "https://suno.com/",
+    "category": "ai-create",
+    "tags": [
+      "ai",
+      "music",
+      "generation",
+      "audio"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-11",
+    "developerName": "Suno",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "runway",
+    "name": "Runway",
+    "icon": "",
+    "shortDescription": "面向影视与创意团队的 AI 视频生成与剪辑平台，Gen 系列模型持续迭代。",
+    "websiteUrl": "https://runwayml.com/",
+    "category": "ai-create",
+    "tags": [
+      "ai",
+      "video",
+      "generation",
+      "filmmaking"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-11",
+    "developerName": "Runway",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "heygen",
+    "name": "HeyGen",
+    "icon": "",
+    "shortDescription": "AI 数字人视频：用一段素材生成出镜分身，再让它说任意语言。",
+    "websiteUrl": "https://www.heygen.com/",
+    "category": "ai-create",
+    "tags": [
+      "ai",
+      "avatar",
+      "video",
+      "localization"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-11",
+    "developerName": "HeyGen",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "pictory",
+    "name": "Pictory",
+    "icon": "",
+    "shortDescription": "把脚本、链接或 PPT 变成成片：AI 视频代理会自己规划分镜、配音与字幕。",
+    "websiteUrl": "https://pictory.ai/",
+    "category": "ai-create",
+    "tags": [
+      "ai",
+      "video",
+      "editing",
+      "marketing"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-11",
+    "developerName": "Pictory",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "fal",
+    "name": "fal",
+    "icon": "",
+    "shortDescription": "面向生成式媒体的推理平台：几百个图像与视频模型，一条 API 直接调用。",
+    "websiteUrl": "https://fal.ai/",
+    "category": "ai-create",
+    "tags": [
+      "ai",
+      "inference",
+      "image",
+      "video",
+      "api"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-11",
+    "developerName": "fal.ai",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "claude-code",
+    "name": "Claude Code",
+    "icon": "",
+    "shortDescription": "Anthropic 的编码智能体：终端、IDE 与网页都能跑，支持 MCP、插件与子智能体。",
+    "websiteUrl": "https://code.claude.com/",
+    "category": "dev-env",
+    "tags": [
+      "coding-agent",
+      "cli",
+      "mcp",
+      "devtools"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-11",
+    "developerName": "Anthropic",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "cursor",
+    "name": "Cursor",
+    "icon": "",
+    "shortDescription": "把 AI 深度嵌进编辑器的 IDE，2026 年末以 Grok Build 的新形态重写。",
+    "websiteUrl": "https://cursor.com/",
+    "category": "dev-env",
+    "tags": [
+      "ide",
+      "coding-agent",
+      "editor",
+      "devtools"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-11",
+    "developerName": "Anysphere",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "lovable",
+    "name": "Lovable",
+    "icon": "",
+    "shortDescription": "用自然语言生成可上线的全栈应用，从界面到数据库一条链打通。",
+    "websiteUrl": "https://lovable.dev/",
+    "category": "dev-env",
+    "tags": [
+      "vibe-coding",
+      "app-builder",
+      "fullstack",
+      "nocode"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-11",
+    "developerName": "Lovable",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "bolt-new",
+    "name": "Bolt",
+    "icon": "",
+    "shortDescription": "在浏览器里用对话生成并运行全栈项目，由 StackBlitz 团队打造。",
+    "websiteUrl": "https://bolt.new/",
+    "category": "dev-env",
+    "tags": [
+      "vibe-coding",
+      "browser",
+      "app-builder",
+      "devtools"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-11",
+    "developerName": "StackBlitz",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "v0",
+    "name": "v0",
+    "icon": "",
+    "shortDescription": "Vercel 的 AI 界面生成器：描述页面，直接产出可用的 React + Tailwind 组件。",
+    "websiteUrl": "https://v0.app/",
+    "category": "dev-env",
+    "tags": [
+      "ui-generation",
+      "react",
+      "tailwind",
+      "devtools"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-11",
+    "developerName": "Vercel",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "vercel",
+    "name": "Vercel",
+    "icon": "",
+    "shortDescription": "前端部署平台，Next.js 的家；Git 推送即上线，边缘网络全球分发。",
+    "websiteUrl": "https://vercel.com/",
+    "category": "dev-env",
+    "tags": [
+      "hosting",
+      "deployment",
+      "frontend",
+      "platform"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-11",
+    "developerName": "Vercel",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "supabase",
+    "name": "Supabase",
+    "icon": "",
+    "shortDescription": "开源的后端即服务：Postgres 数据库、认证、存储、实时订阅与边缘函数。",
+    "websiteUrl": "https://supabase.com/",
+    "category": "dev-env",
+    "tags": [
+      "database",
+      "postgres",
+      "auth",
+      "backend"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-11",
+    "developerName": "Supabase",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "zed",
+    "name": "Zed",
+    "icon": "",
+    "shortDescription": "用 Rust 写的高性能协作编辑器，原生支持多人同时编辑与 AI 补全。",
+    "websiteUrl": "https://zed.dev/",
+    "category": "dev-env",
+    "tags": [
+      "editor",
+      "rust",
+      "collaboration",
+      "devtools"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-11",
+    "developerName": "Zed Industries",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "warp",
+    "name": "Warp",
+    "icon": "",
+    "shortDescription": "重新设计的终端：块状输出、命令补全与 AI 代理，能直接执行多步任务。",
+    "websiteUrl": "https://www.warp.dev/",
+    "category": "dev-env",
+    "tags": [
+      "terminal",
+      "ai",
+      "shell",
+      "devtools"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-11",
+    "developerName": "Warp",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "hugging-face",
+    "name": "Hugging Face",
+    "icon": "",
+    "shortDescription": "开源模型与数据集的集散地，也是 ML 社区的事实标准平台。",
+    "websiteUrl": "https://huggingface.co/",
+    "category": "dev-env",
+    "tags": [
+      "models",
+      "datasets",
+      "open-source",
+      "ml"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-11",
+    "developerName": "Hugging Face",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "groq",
+    "name": "Groq",
+    "icon": "",
+    "shortDescription": "自研 LPU 芯片的推理服务，主打极低延迟的模型调用。",
+    "websiteUrl": "https://groq.com/",
+    "category": "dev-env",
+    "tags": [
+      "inference",
+      "lpU",
+      "speed",
+      "api"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-11",
+    "developerName": "Groq",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "testmu-ai",
+    "name": "TestMu AI",
+    "icon": "",
+    "shortDescription": "原 LambdaTest，现在同时测应用和测 AI 智能体：Rook 能跨工作流验证 Agent 行为。",
+    "websiteUrl": "https://www.testmuai.com/",
+    "category": "dev-code",
+    "tags": [
+      "testing",
+      "ai-agent",
+      "qa",
+      "automation"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-11",
+    "developerName": "TestMu AI",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "openrouter",
+    "name": "OpenRouter",
+    "icon": "",
+    "shortDescription": "一个 API 接入几百个模型，按价格与可用性自动路由，也被当作模型行情看板。",
+    "websiteUrl": "https://openrouter.ai/",
+    "category": "dev-code",
+    "tags": [
+      "api",
+      "models",
+      "routing",
+      "llm"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-11",
+    "developerName": "OpenRouter",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "replicate",
+    "name": "Replicate",
+    "icon": "",
+    "shortDescription": "把开源模型跑成一条 API：社区模型开箱调用，也能自己打包上传。",
+    "websiteUrl": "https://replicate.com/",
+    "category": "dev-code",
+    "tags": [
+      "models",
+      "api",
+      "open-source",
+      "inference"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-11",
+    "developerName": "Replicate",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "figma",
+    "name": "Figma",
+    "icon": "",
+    "shortDescription": "浏览器里的协作设计工具，界面设计、原型与设计系统的行业默认选择。",
+    "websiteUrl": "https://www.figma.com/",
+    "category": "design-tool",
+    "tags": [
+      "design",
+      "collaboration",
+      "prototyping",
+      "ui"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-11",
+    "developerName": "Figma",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "framer",
+    "name": "Framer",
+    "icon": "",
+    "shortDescription": "设计师用的建站工具：在画布上做响应式网站，直接发布上线。",
+    "websiteUrl": "https://www.framer.com/",
+    "category": "design-tool",
+    "tags": [
+      "website-builder",
+      "design",
+      "no-code",
+      "cms"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-11",
+    "developerName": "Framer",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "linear",
+    "name": "Linear",
+    "icon": "",
+    "shortDescription": "为软件团队做的议题与项目管理工具，以速度和键盘操作为核心竞争力。",
+    "websiteUrl": "https://linear.app/",
+    "category": "work-flow",
+    "tags": [
+      "issue-tracking",
+      "project-management",
+      "product",
+      "devtools"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-11",
+    "developerName": "Linear",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "raycast",
+    "name": "Raycast",
+    "icon": "",
+    "shortDescription": "macOS 上的启动器与命令台：一个快捷键唤起，跑脚本、查剪贴板、控应用。",
+    "websiteUrl": "https://www.raycast.com/",
+    "category": "work-flow",
+    "tags": [
+      "launcher",
+      "macos",
+      "productivity",
+      "extensions"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-11",
+    "developerName": "Raycast",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "featurebase",
+    "name": "Featurebase",
+    "icon": "",
+    "shortDescription": "把客服、反馈与路线图放在一处的客户侧平台，AI 先替你回重复问题。",
+    "websiteUrl": "https://www.featurebase.app/",
+    "category": "work-flow",
+    "tags": [
+      "support",
+      "feedback",
+      "roadmap",
+      "customer"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-11",
+    "developerName": "Featurebase",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "finerd",
+    "name": "Finerd",
+    "icon": "",
+    "shortDescription": "把 AI 加进群聊来分摊费用：在 WhatsApp、Telegram 里说一句就自动记账。",
+    "websiteUrl": "https://finerd.ai/",
+    "category": "work-flow",
+    "tags": [
+      "finance",
+      "ai-agent",
+      "expense-splitting",
+      "personal-finance"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-11",
+    "developerName": "finerd",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "wispr-flow",
+    "name": "Wispr Flow",
+    "icon": "",
+    "shortDescription": "在任意应用里用说话代替打字，自动去掉口头语并整理成通顺文字。",
+    "websiteUrl": "https://wisprflow.ai/",
+    "category": "work-flow",
+    "tags": [
+      "dictation",
+      "voice",
+      "writing",
+      "macos"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-11",
+    "developerName": "Wispr Flow",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "gamma",
+    "name": "Gamma",
+    "icon": "",
+    "shortDescription": "用 AI 生成演示、文档与网页：给个主题就出排版好的成品，可继续改。",
+    "websiteUrl": "https://gamma.app/",
+    "category": "work-flow",
+    "tags": [
+      "presentation",
+      "ai",
+      "slides",
+      "documents"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-11",
+    "developerName": "Gamma",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "elevenlabs",
+    "name": "ElevenLabs",
+    "icon": "",
+    "shortDescription": "AI 语音合成与配音平台：音色克隆、多语言配音、有声书与实时语音代理。",
+    "websiteUrl": "https://elevenlabs.io/",
+    "category": "create-audio",
+    "tags": [
+      "voice",
+      "tts",
+      "dubbing",
+      "audio"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-11",
+    "developerName": "ElevenLabs",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "hicreator",
+    "name": "hiCreator",
+    "icon": "",
+    "shortDescription": "把商品链接变成一场已签约的达人营销：AI 找达人、找邮箱、投递并追踪。",
+    "websiteUrl": "https://hicreator.ai/",
+    "category": "personal-growth",
+    "tags": [
+      "creator-marketing",
+      "influencer",
+      "ai",
+      "growth"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-11",
+    "developerName": "hiCreator",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "wellows",
+    "name": "Wellows",
+    "icon": "",
+    "shortDescription": "让品牌被 ChatGPT、Gemini 与 AI Overviews 引用，并持续追踪有没有被引用。",
+    "websiteUrl": "https://wellows.com/",
+    "category": "personal-growth",
+    "tags": [
+      "geo",
+      "seo",
+      "ai-visibility",
+      "marketing"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-11",
+    "developerName": "Wellows",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "landbase",
+    "name": "Landbase",
+    "icon": "",
+    "shortDescription": "给 AI 智能体用的企业与人脉数据：8 亿人、4000 万公司，可搜索、可富化。",
+    "websiteUrl": "https://landbase.com/",
+    "category": "personal-growth",
+    "tags": [
+      "b2b-data",
+      "sales",
+      "ai-agent",
+      "enrichment"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-11",
+    "developerName": "Landbase",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "ledger-version-diff",
+    "name": "两版台账差异表",
+    "icon": "",
+    "shortDescription": "把两版供应商清单按物料编码对齐，导出每项新增、删除和字段变化。",
+    "websiteUrl": "https://gongwu-studio.lanettiesso.workers.dev/p/ledger-version-diff/",
+    "category": "work-docs",
+    "tags": [
+      "CSV",
+      "台账",
+      "数据核对",
+      "采购",
+      "ERP"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-10",
+    "developerName": "工务集",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
     "slug": "solyoung",
     "name": "SolYoung",
     "icon": "/icons/solyoung.jpg",
     "shortDescription": "一个把想法变成作品的人 —— 个人数字空间，持续运营。",
     "websiteUrl": "https://solyoung.top",
-    "category": "creator-space",
+    "category": "personal-site",
     "tags": [
       "personal-site",
       "portfolio",
@@ -24,7 +993,7 @@
     "icon": "/icons/myos.png",
     "shortDescription": "属于独立创作者的本地工作台：记录 → 思考 → 创作 → 交付 → 归档。",
     "websiteUrl": "https://myos.solyoung.top",
-    "category": "productivity",
+    "category": "work-flow",
     "tags": [
       "personal-os",
       "notes",
@@ -42,7 +1011,7 @@
     "icon": "/icons/verity.png",
     "shortDescription": "把人格、心理与行为测试收拢在一个站点，选一套就能开始测。",
     "websiteUrl": "https://verity.solyoung.top",
-    "category": "fun-tools",
+    "category": "fun-test",
     "tags": [
       "personality",
       "quiz",
@@ -60,7 +1029,7 @@
     "icon": "/icons/camsim.png",
     "shortDescription": "相机参数模拟器：从想拍的效果反推光圈、快门与 ISO。",
     "websiteUrl": "https://camera.solyoung.top",
-    "category": "creator-tools",
+    "category": "create-practice",
     "tags": [
       "photography",
       "simulator",
@@ -78,7 +1047,7 @@
     "icon": "/icons/xinsight.jpg",
     "shortDescription": "X 账号运营数据体检：本地导入、透明计算、可解释分析。",
     "websiteUrl": "https://x.insight.solyoung.top",
-    "category": "growth-marketing",
+    "category": "personal-growth",
     "tags": [
       "x-twitter",
       "analytics",
@@ -97,7 +1066,7 @@
     "icon": "/icons/libraries-dev.png",
     "shortDescription": "给 AI 界面用的 UI 效果库与端侧模型：边框光束、思考光球、液态金属、融合效果，React / SwiftUI / React Native 即插即用。",
     "websiteUrl": "https://libraries.dev",
-    "category": "design-tools",
+    "category": "design-ui",
     "tags": [
       "ui-effects",
       "animation",
@@ -118,7 +1087,7 @@
     "icon": "/icons/scrolltide.png",
     "shortDescription": "电影感滚动网页的模板库 + AI 提示词：复制一段词，粘进 AI 就能落地成站。",
     "websiteUrl": "https://www.scrolltide.co/",
-    "category": "design-tools",
+    "category": "design-ui",
     "tags": [
       "网页模板",
       "AI 提示词",
@@ -137,7 +1106,7 @@
     "icon": "/icons/stickitup.png",
     "shortDescription": "开源 UI 贴纸库：65+ 个可交互贴纸，带 3D 乙烯基悬浮撕贴手感，React / Next.js 直接装。",
     "websiteUrl": "https://stickitupx.com/",
-    "category": "design-tools",
+    "category": "design-ui",
     "tags": [
       "开源",
       "React",
@@ -156,7 +1125,7 @@
     "icon": "/icons/simular-box.png",
     "shortDescription": "给 AI Agent 一台云端 Linux 桌面：一行配置接进 Claude Code / Codex / Cursor，让 Agent 真的动手操作电脑。",
     "websiteUrl": "https://box.simular.ai/",
-    "category": "ai-tools",
+    "category": "ai-agent",
     "tags": [
       "AI Agent",
       "MCP",
@@ -175,7 +1144,7 @@
     "icon": "/icons/awwwards.png",
     "shortDescription": "Awwwards 月度最佳网站榜单：全球评委选出的当月网页设计标杆，一页看完。",
     "websiteUrl": "https://www.awwwards.com/websites/sites_of_the_month/",
-    "category": "design-tools",
+    "category": "design-inspiration",
     "tags": [
       "网页设计",
       "榜单",
@@ -194,7 +1163,7 @@
     "icon": "/icons/ihateimg.png",
     "shortDescription": "浏览器里就能用的图片 / PDF / 视频 / 音频工具箱：压缩、转换、签名，文件不上传。",
     "websiteUrl": "https://www.ihateimg.cv/",
-    "category": "productivity",
+    "category": "work-docs",
     "tags": [
       "在线工具",
       "隐私",
@@ -213,7 +1182,7 @@
     "icon": "/icons/designbookmark.png",
     "shortDescription": "会自己动的 UI 组件书签页：每个组件配一段提示词，粘给 Claude / Codex 就能装进项目。",
     "websiteUrl": "https://designbookmark.com/motion",
-    "category": "design-tools",
+    "category": "design-inspiration",
     "tags": [
       "UI 组件",
       "动效",
@@ -232,7 +1201,7 @@
     "icon": "/icons/slidshift.png",
     "shortDescription": "商业 deck 画廊：Figma、Shopify、Lyft 等公司的投资人日与财报 deck，每天更新一份。",
     "websiteUrl": "https://slidshift.com/",
-    "category": "growth-marketing",
+    "category": "personal-growth",
     "tags": [
       "演示文稿",
       "融资",
@@ -251,7 +1220,7 @@
     "icon": "/icons/neaticons.png",
     "shortDescription": "1,400 个图标，四种风格（线性 / 实心 × 圆角 / 直角），同一套 24px 网格，Figma 与 React 都能用。",
     "websiteUrl": "https://neaticons.com/",
-    "category": "design-tools",
+    "category": "design-ui",
     "tags": [
       "图标",
       "Figma",
@@ -270,7 +1239,7 @@
     "icon": "/icons/shotreel.png",
     "shortDescription": "把截图变成无缝循环的展示视频：146 个动效模板，浏览器里直接渲染出 MP4 / WebM。",
     "websiteUrl": "https://shotreel.app/",
-    "category": "creator-tools",
+    "category": "create-video",
     "tags": [
       "视频",
       "演示",
@@ -289,7 +1258,7 @@
     "icon": "/icons/djectstudio.png",
     "shortDescription": "人做的设计资产商店：Framer / Figma 模板、UI kit、代码组件、pitch deck、品牌规范与样机。",
     "websiteUrl": "https://djectstudio.com/",
-    "category": "design-tools",
+    "category": "design-ui",
     "tags": [
       "模板",
       "UI Kit",
@@ -308,7 +1277,7 @@
     "icon": "/icons/cosmos.png",
     "shortDescription": "视觉灵感的收藏与协作空间：网页随手存、按颜色找图、分板整理、可邀请协作。",
     "websiteUrl": "https://www.cosmos.so/",
-    "category": "design-tools",
+    "category": "design-inspiration",
     "tags": [
       "灵感",
       "收藏",
@@ -327,7 +1296,7 @@
     "icon": "/icons/logosystem.png",
     "shortDescription": "1,600+ 个 logo 与动态 logo 的灵感库，可按字标、符号、动效等维度筛选。",
     "websiteUrl": "https://logosystem.co/",
-    "category": "design-tools",
+    "category": "design-inspiration",
     "tags": [
       "Logo",
       "品牌",
@@ -346,7 +1315,7 @@
     "icon": "/icons/fontsinuse.png",
     "shortDescription": "字体实际使用档案：按字体、形式与主题索引真实排版案例的独立老站。",
     "websiteUrl": "https://fontsinuse.com/",
-    "category": "design-tools",
+    "category": "design-inspiration",
     "tags": [
       "字体",
       "排版",
@@ -365,7 +1334,7 @@
     "icon": "/icons/savee.png",
     "shortDescription": "设计师的灵感收藏站：一键保存、分板整理、团队共享，带编辑精选的灵感流。",
     "websiteUrl": "https://savee.com/",
-    "category": "design-tools",
+    "category": "design-inspiration",
     "tags": [
       "灵感",
       "收藏",
@@ -384,7 +1353,7 @@
     "icon": "/icons/littlealchemy.png",
     "shortDescription": "从水、火、土、风四种基础元素开始两两合成，一路合出生命与宇宙的经典合成游戏，网页免费玩。",
     "websiteUrl": "https://littlealchemy2.com/",
-    "category": "fun-tools",
+    "category": "fun-play",
     "tags": [
       "合成游戏",
       "解谜",
@@ -403,7 +1372,7 @@
     "icon": "/icons/bongocat.png",
     "shortDescription": "敲键盘就有猫替你打鼓的经典摸鱼页：手鼓、钢琴、沙锤、牛铃都能弹，点屏幕也行。",
     "websiteUrl": "https://bongo.cat/",
-    "category": "fun-tools",
+    "category": "fun-play",
     "tags": [
       "摸鱼",
       "音乐",
@@ -422,7 +1391,7 @@
     "icon": "/icons/retrotv.png",
     "shortDescription": "浏览器里的一台 90 年代复古电视：雪花屏、旋钮换台和循环老节目，点一下就回到童年。",
     "websiteUrl": "https://90s.myretrotvs.com/",
-    "category": "fun-tools",
+    "category": "fun-play",
     "tags": [
       "复古",
       "90年代",
@@ -441,7 +1410,7 @@
     "icon": "/icons/skribbl.png",
     "shortDescription": "免注册的在线你画我猜：轮流画词、别人抢答，公开房间或私密链接都能开玩。",
     "websiteUrl": "https://skribbl.io/",
-    "category": "fun-tools",
+    "category": "fun-play",
     "tags": [
       "你画我猜",
       "联机",
@@ -460,7 +1429,7 @@
     "icon": "/icons/windowswap.png",
     "shortDescription": "来自世界各地人家的窗景录像：随机推开一扇窗，看看别人窗外的城市与海。",
     "websiteUrl": "https://www.window-swap.com/",
-    "category": "fun-tools",
+    "category": "fun-explore",
     "tags": [
       "窗景",
       "旅行",
@@ -479,7 +1448,7 @@
     "icon": "/icons/radiogarden.png",
     "shortDescription": "转动 3D 地球收听全球四万多台在线电台，点哪座城市就听哪里的声音。",
     "websiteUrl": "https://radio.garden/",
-    "category": "fun-tools",
+    "category": "fun-explore",
     "tags": [
       "广播",
       "地球",
@@ -498,7 +1467,7 @@
     "icon": "/icons/humanmd.png",
     "shortDescription": "设计师 Briana May 写的一份「活人宣言」：AI 时代，人该保留的十件事。",
     "websiteUrl": "https://www.human-md.ai/",
-    "category": "creator-space",
+    "category": "personal-site",
     "tags": [
       "AI",
       "创作",
@@ -517,7 +1486,7 @@
     "icon": "/icons/neal.png",
     "shortDescription": "Neal Agarwal 的互动实验合集：宇宙尺寸、密码游戏、太空电梯，每个页面都能玩。",
     "websiteUrl": "https://neal.fun/",
-    "category": "fun-tools",
+    "category": "fun-play",
     "tags": [
       "互动实验",
       "脑洞",
@@ -536,7 +1505,7 @@
     "icon": "/icons/ancientearth.png",
     "shortDescription": "拖动时间轴回到 7.5 亿年前，看大陆漂移拼合，还能查某地当时住着什么生物。",
     "websiteUrl": "https://dinosaurpictures.org/ancient-earth",
-    "category": "fun-tools",
+    "category": "fun-explore",
     "tags": [
       "古地理",
       "恐龙",
@@ -555,7 +1524,7 @@
     "icon": "/icons/accessmars.png",
     "shortDescription": "基于好奇号真实扫描数据的火星 360° 漫游，还能听环境声与科学家讲解。",
     "websiteUrl": "https://experiments.withgoogle.com/access-mars",
-    "category": "fun-tools",
+    "category": "fun-explore",
     "tags": [
       "火星",
       "NASA",
@@ -574,7 +1543,7 @@
     "icon": "/icons/truesize.png",
     "shortDescription": "把国家拖到另一块土地上对比真实面积，一眼看破地图投影的面积错觉。",
     "websiteUrl": "https://thetruesize.com/",
-    "category": "fun-tools",
+    "category": "fun-explore",
     "tags": [
       "地图",
       "面积",
@@ -593,7 +1562,7 @@
     "icon": "/icons/zoomearth.png",
     "shortDescription": "可缩放的卫星地图：实时云图、台风路径、野火与沙尘都能叠加查看。",
     "websiteUrl": "https://zoom.earth/",
-    "category": "fun-tools",
+    "category": "fun-explore",
     "tags": [
       "卫星地图",
       "天气",
@@ -612,7 +1581,7 @@
     "icon": "/icons/uselessweb.png",
     "shortDescription": "一个按钮随机跳到奇怪又没用的网站，无聊时抽一次盲盒。",
     "websiteUrl": "https://theuselessweb.com/",
-    "category": "fun-tools",
+    "category": "fun-play",
     "tags": [
       "随机",
       "恶搞",
@@ -631,7 +1600,7 @@
     "icon": "/icons/sketchdaily.png",
     "shortDescription": "按人体、手部、动物等主题随机抽参考图，还能设定时器做速写练习。",
     "websiteUrl": "https://reference.sketchdaily.net/",
-    "category": "creator-tools",
+    "category": "create-practice",
     "tags": [
       "速写",
       "参考图",
@@ -650,7 +1619,7 @@
     "icon": "/icons/activetheory.png",
     "shortDescription": "洛杉矶互动创意工作室官网：用 WebGL、着色器与声音把案例做成可玩的沉浸页面。",
     "websiteUrl": "https://activetheory.net/",
-    "category": "design-tools",
+    "category": "design-inspiration",
     "tags": [
       "互动设计",
       "WebGL",
@@ -669,7 +1638,7 @@
     "icon": "/icons/pet-the-cat.png",
     "shortDescription": "在浏览器里撸一只猫：真实的手部动作与布料质感，底部可换毛色，还能切换成马。",
     "websiteUrl": "https://pet-the-cat.pages.dev",
-    "category": "fun-tools",
+    "category": "fun-play",
     "tags": [
       "趣味",
       "互动",
@@ -688,7 +1657,7 @@
     "icon": "/icons/agentsready.png",
     "shortDescription": "免费检测你的网站对 AI 代理（ChatGPT、Claude、Perplexity）是否友好，并给出具体改法。",
     "websiteUrl": "https://agentsready.dev",
-    "category": "ai-tools",
+    "category": "ai-agent",
     "tags": [
       "AEO",
       "AI 搜索",
@@ -707,7 +1676,7 @@
     "icon": "/icons/ourworldcanvas.png",
     "shortDescription": "一张互动世界地图，收集各地普通人的日常故事与手绘，也可以留下你所在城市的一刻。",
     "websiteUrl": "https://ourworldcanvas.com",
-    "category": "fun-tools",
+    "category": "fun-explore",
     "tags": [
       "地图",
       "故事",
@@ -726,7 +1695,7 @@
     "icon": "/icons/perlerbeadmaker.png",
     "shortDescription": "把照片或图片链接转成拼豆图纸，可调网格与色数，预览用豆数量并下载 PNG。",
     "websiteUrl": "https://perlerbeadmaker.com",
-    "category": "design-tools",
+    "category": "design-tool",
     "tags": [
       "拼豆",
       "像素画",
@@ -745,7 +1714,7 @@
     "icon": "/icons/nosignups.png",
     "shortDescription": "一份「不用注册」的开源工具目录：打开即用，数据留在浏览器里。",
     "websiteUrl": "https://nosignups.net",
-    "category": "productivity",
+    "category": "work-flow",
     "tags": [
       "开源",
       "免注册",
@@ -764,7 +1733,7 @@
     "icon": "/icons/and2ble-songs.png",
     "shortDescription": "两首歌二选一，投着投着就把 AND2BLE 的歌曲排出顺序。",
     "websiteUrl": "https://and2ble-songs.netlify.app",
-    "category": "fun-tools",
+    "category": "fun-play",
     "tags": [
       "音乐",
       "投票",
@@ -783,7 +1752,7 @@
     "icon": "/icons/squat-best.png",
     "shortDescription": "做几个深蹲，把你的创业公司往榜上顶一顶——官方说法是今天的健身和营销都算完成了。",
     "websiteUrl": "https://squat.best",
-    "category": "fun-tools",
+    "category": "fun-play",
     "tags": [
       "趣味",
       "健身",
@@ -802,7 +1771,7 @@
     "icon": "/icons/aileak-free.png",
     "shortDescription": "收罗全网免费 AI 替代：66 个条目按「能干什么活」排列，不是跑分排行。",
     "websiteUrl": "https://aileak.zip/free",
-    "category": "ai-tools",
+    "category": "ai-chat",
     "tags": [
       "AI",
       "免费额度",
@@ -821,7 +1790,7 @@
     "icon": "/icons/stringers-appdb.png",
     "shortDescription": "App Store / Google Play 的市场情报库：估算月收入、增长、评分，还能让 AI 帮你挑赛道。",
     "websiteUrl": "https://stringers.io/appdb",
-    "category": "growth-marketing",
+    "category": "personal-growth",
     "tags": [
       "App 市场",
       "竞品分析",
@@ -840,7 +1809,7 @@
     "icon": "/icons/uizze.png",
     "shortDescription": "给 AI 编程代理喂真实 App 的界面参考、字体和图标，让它做出来的 UI 不再像模板。",
     "websiteUrl": "https://uizze.com",
-    "category": "ai-design",
+    "category": "ai-create",
     "tags": [
       "AI 编程",
       "UI 参考",
@@ -859,7 +1828,7 @@
     "icon": "/icons/scrollshaders.png",
     "shortDescription": "无缝循环的 WebGL 着色器背景：复制 React / HTML 代码，或者直接下 MP4。",
     "websiteUrl": "https://scrollshaders.com",
-    "category": "motion-effects",
+    "category": "design-motion",
     "tags": [
       "WebGL",
       "着色器",
@@ -878,7 +1847,7 @@
     "icon": "/icons/footer-design.png",
     "shortDescription": "只收集网站页脚的灵感画廊，按排版、插画、网格、动效等风格分类。",
     "websiteUrl": "https://footer.design",
-    "category": "ui-galleries",
+    "category": "design-inspiration",
     "tags": [
       "页脚",
       "灵感画廊",
@@ -896,7 +1865,7 @@
     "icon": "/icons/cta-gallery.png",
     "shortDescription": "把全网的「行动号召」按钮拆出来看：按类型、行业、模式筛选优秀 CTA。",
     "websiteUrl": "https://cta.gallery",
-    "category": "ui-galleries",
+    "category": "design-inspiration",
     "tags": [
       "CTA",
       "转化",
@@ -915,7 +1884,7 @@
     "icon": "/icons/refero-styles.png",
     "shortDescription": "真实网站的样式库，每个都配一份 AI 能读的 DESIGN.md，用来定视觉方向。",
     "websiteUrl": "https://styles.refero.design",
-    "category": "ui-galleries",
+    "category": "design-inspiration",
     "tags": [
       "设计规范",
       "配色",
@@ -934,7 +1903,7 @@
     "icon": "/icons/oversight-supply-templates.png",
     "shortDescription": "196 套网站模板，Webflow / Framer / HTML 或直接复制给 Claude，另有 70 个交互区块。",
     "websiteUrl": "https://supply.madebyoversight.com",
-    "category": "ui-kits",
+    "category": "design-ui",
     "tags": [
       "网站模板",
       "Webflow",
@@ -954,7 +1923,7 @@
     "icon": "/icons/shipframe.png",
     "shortDescription": "在浏览器里把原始截图做成 App Store / Google Play 上架图，22 套主题一次导出全尺寸 ZIP。",
     "websiteUrl": "https://getshipframe.com",
-    "category": "creator-tools",
+    "category": "create-video",
     "tags": [
       "App Store 截图",
       "Google Play",
@@ -973,7 +1942,7 @@
     "icon": "/icons/oversight-supply-components.png",
     "shortDescription": "300 个 React + TypeScript 组件，SaaS 仪表盘与 AI 产品可直接预览、复制 .tsx。",
     "websiteUrl": "https://supply.madebyoversight.com/components",
-    "category": "ui-kits",
+    "category": "design-ui",
     "tags": [
       "React",
       "TypeScript",
@@ -993,7 +1962,7 @@
     "icon": "/icons/oversight-supply-sections.png",
     "shortDescription": "70 个可交互网页区块：Hero、作品集开场、滚动叙事、定价、404 等，41 个免费复制。",
     "websiteUrl": "https://supply.madebyoversight.com/sections",
-    "category": "ui-kits",
+    "category": "design-ui",
     "tags": [
       "页面区块",
       "交互区块",
@@ -1012,7 +1981,7 @@
     "icon": "/icons/60fps-design.png",
     "shortDescription": "从 Airbnb、Duolingo、Revolut 等 App 里逐帧收集 2000+ 个流畅交互与动画。",
     "websiteUrl": "https://60fps.design",
-    "category": "motion-effects",
+    "category": "design-motion",
     "tags": [
       "UI 动效",
       "iOS",
@@ -1031,7 +2000,7 @@
     "icon": "/icons/godly-website.png",
     "shortDescription": "原 Godly.website 现跳转到 Recent.design：按天更新的设计、插画、品牌与网页灵感流。",
     "websiteUrl": "https://godly.website",
-    "category": "ui-galleries",
+    "category": "design-inspiration",
     "tags": [
       "设计灵感",
       "网站灵感",
@@ -1050,7 +2019,7 @@
     "icon": "/icons/devault-design.png",
     "shortDescription": "精选真实产品界面、独占 UI 概念、流程与视觉系统的灵感库，附 Figma 插件。",
     "websiteUrl": "https://devault.design",
-    "category": "ui-galleries",
+    "category": "design-inspiration",
     "tags": [
       "UI 灵感",
       "设计系统",
@@ -1069,7 +2038,7 @@
     "icon": "/icons/inspora-design.png",
     "shortDescription": "按 Web、品牌、产品、插画等分类浏览创意作品，并追踪创作者的设计灵感站。",
     "websiteUrl": "https://www.inspora.design",
-    "category": "ui-galleries",
+    "category": "design-inspiration",
     "tags": [
       "设计灵感",
       "Logo",
@@ -1088,7 +2057,7 @@
     "icon": "/icons/on-design.png",
     "shortDescription": "社区投票排名的设计作品画廊：品牌、插画、UI、3D 与字体实验都能翻。",
     "websiteUrl": "https://on.design",
-    "category": "ui-galleries",
+    "category": "design-inspiration",
     "tags": [
       "设计社区",
       "作品排名",
@@ -1164,7 +2133,7 @@
     "icon": "/icons/archive-org.png",
     "shortDescription": "互联网档案馆：回看已经消失或改版的旧网页、软件与影音。",
     "websiteUrl": "https://archive.org",
-    "category": "web-archives",
+    "category": "fun-explore",
     "tags": [
       "网页归档",
       "Wayback Machine",
@@ -1183,7 +2152,7 @@
     "icon": "/icons/wolfram-alpha.png",
     "shortDescription": "用自然语言提问，返回数学、科学、地理等结构化计算结果。",
     "websiteUrl": "https://www.wolframalpha.com",
-    "category": "ai-tools",
+    "category": "ai-chat",
     "tags": [
       "计算引擎",
       "知识问答",
@@ -1202,7 +2171,7 @@
     "icon": "/icons/remove-bg.png",
     "shortDescription": "一键自动去掉图片背景，5 秒出透明底 PNG。",
     "websiteUrl": "https://www.remove.bg",
-    "category": "design-tools",
+    "category": "design-tool",
     "tags": [
       "抠图",
       "去背景",
@@ -1221,7 +2190,7 @@
     "icon": "/icons/tinypng.png",
     "shortDescription": "有损压缩 PNG、JPEG、WebP 等图片，明显减小体积。",
     "websiteUrl": "https://tinypng.com",
-    "category": "productivity",
+    "category": "work-docs",
     "tags": [
       "图片压缩",
       "PNG",
@@ -1240,7 +2209,7 @@
     "icon": "/icons/smallpdf.png",
     "shortDescription": "在浏览器里完成 PDF 转换、编辑、压缩、签名等常见操作。",
     "websiteUrl": "https://smallpdf.com",
-    "category": "productivity",
+    "category": "work-docs",
     "tags": [
       "PDF",
       "文档转换",
@@ -1259,7 +2228,7 @@
     "icon": "/icons/ilovepdf.png",
     "shortDescription": "免费合并、拆分、压缩 PDF，也能 Office 与 PDF 互转。",
     "websiteUrl": "https://www.ilovepdf.com",
-    "category": "productivity",
+    "category": "work-docs",
     "tags": [
       "PDF",
       "合并 PDF",
@@ -1278,7 +2247,7 @@
     "icon": "/icons/deepl.png",
     "shortDescription": "公认翻译质量较高的在线翻译工具，支持文本与文档。",
     "websiteUrl": "https://www.deepl.com",
-    "category": "productivity",
+    "category": "work-write",
     "tags": [
       "翻译",
       "AI 写作",
@@ -1297,7 +2266,7 @@
     "icon": "/icons/grammarly.png",
     "shortDescription": "边写边检查语法、拼写和语气，也能直接生成与改写文字。",
     "websiteUrl": "https://www.grammarly.com",
-    "category": "productivity",
+    "category": "work-write",
     "tags": [
       "写作助手",
       "语法检查",
@@ -1316,7 +2285,7 @@
     "icon": "/icons/hemingway-editor.png",
     "shortDescription": "把冗长复杂的句子标出来，帮你把文章写得更简洁。",
     "websiteUrl": "https://hemingwayapp.com",
-    "category": "productivity",
+    "category": "work-write",
     "tags": [
       "写作",
       "文字精简",
@@ -1335,7 +2304,7 @@
     "icon": "/icons/chatgpt.png",
     "shortDescription": "通用 AI 对话助手：回答问题、写作、改代码、整理思路。",
     "websiteUrl": "https://chatgpt.com",
-    "category": "ai-tools",
+    "category": "ai-chat",
     "tags": [
       "AI 对话",
       "问答",
@@ -1354,7 +2323,7 @@
     "icon": "/icons/perplexity.png",
     "shortDescription": "带来源引用的 AI 搜索引擎，适合查资料并追到原始出处。",
     "websiteUrl": "https://www.perplexity.ai",
-    "category": "ai-tools",
+    "category": "ai-chat",
     "tags": [
       "AI 搜索",
       "资料调研",
@@ -1373,7 +2342,7 @@
     "icon": "/icons/notion.png",
     "shortDescription": "笔记、知识库、数据库和团队协作放在同一个工作区。",
     "websiteUrl": "https://www.notion.com",
-    "category": "productivity",
+    "category": "work-flow",
     "tags": [
       "笔记",
       "知识库",
@@ -1392,7 +2361,7 @@
     "icon": "/icons/trello.png",
     "shortDescription": "用看板管理待办和项目，卡片拖来拖去就很直观。",
     "websiteUrl": "https://trello.com",
-    "category": "productivity",
+    "category": "work-flow",
     "tags": [
       "看板",
       "项目管理",
@@ -1411,7 +2380,7 @@
     "icon": "/icons/canva.png",
     "shortDescription": "模板化的在线设计工具，不会 PS 也能做海报和封面。",
     "websiteUrl": "https://www.canva.com",
-    "category": "design-tools",
+    "category": "design-tool",
     "tags": [
       "在线设计",
       "模板",
@@ -1487,7 +2456,7 @@
     "icon": "/icons/coolors.png",
     "shortDescription": "快速生成配色方案，锁定喜欢的颜色继续微调。",
     "websiteUrl": "https://coolors.co",
-    "category": "design-tools",
+    "category": "design-tool",
     "tags": [
       "配色",
       "色彩方案",
@@ -1506,7 +2475,7 @@
     "icon": "/icons/google-fonts.png",
     "shortDescription": "开源字体库，可在线预览、下载或直接嵌入网页。",
     "websiteUrl": "https://fonts.google.com",
-    "category": "design-tools",
+    "category": "design-assets",
     "tags": [
       "字体",
       "开源字体",
@@ -1525,7 +2494,7 @@
     "icon": "/icons/namecheap.png",
     "shortDescription": "域名注册与主机服务，价格通常比较实惠。",
     "websiteUrl": "https://www.namecheap.com",
-    "category": "services",
+    "category": "dev-env",
     "tags": [
       "域名",
       "主机",
@@ -1544,7 +2513,7 @@
     "icon": "/icons/github.png",
     "shortDescription": "全球最大的代码托管平台，也是开源项目与开发者社区的家。",
     "websiteUrl": "https://github.com",
-    "category": "dev-tools",
+    "category": "dev-env",
     "tags": [
       "代码托管",
       "Git",
@@ -1563,7 +2532,7 @@
     "icon": "/icons/replit.png",
     "shortDescription": "在浏览器里直接写代码、运行和部署，不用配本地环境。",
     "websiteUrl": "https://replit.com",
-    "category": "dev-tools",
+    "category": "dev-env",
     "tags": [
       "在线 IDE",
       "编程",
@@ -1582,7 +2551,7 @@
     "icon": "/icons/regex101.png",
     "shortDescription": "在线测试和调试正则表达式，实时解释每一段匹配。",
     "websiteUrl": "https://regex101.com",
-    "category": "dev-tools",
+    "category": "dev-code",
     "tags": [
       "正则表达式",
       "调试",
@@ -1601,7 +2570,7 @@
     "icon": "/icons/explainshell.png",
     "shortDescription": "把命令行参数逐段拆开，对照 help 文档解释含义。",
     "websiteUrl": "https://explainshell.com",
-    "category": "dev-tools",
+    "category": "dev-code",
     "tags": [
       "命令行",
       "Shell",
@@ -1620,7 +2589,7 @@
     "icon": "/icons/fast.png",
     "shortDescription": "Netflix 出品的极简网速测试，几秒看下载速度。",
     "websiteUrl": "https://fast.com",
-    "category": "web-utilities",
+    "category": "util-net",
     "tags": [
       "测速",
       "网速",
@@ -1639,7 +2608,7 @@
     "icon": "/icons/haveibeenpwned.png",
     "shortDescription": "输入邮箱，查它是否出现在已知数据泄露里。",
     "websiteUrl": "https://haveibeenpwned.com",
-    "category": "web-utilities",
+    "category": "util-net",
     "tags": [
       "数据泄露",
       "邮箱安全",
@@ -1658,7 +2627,7 @@
     "icon": "/icons/virustotal.png",
     "shortDescription": "上传文件或网址，用多家杀毒引擎一起扫一遍。",
     "websiteUrl": "https://www.virustotal.com",
-    "category": "web-utilities",
+    "category": "util-net",
     "tags": [
       "病毒扫描",
       "安全检测",
@@ -1677,7 +2646,7 @@
     "icon": "/icons/downdetector.png",
     "shortDescription": "看网站或服务现在是不是挂了，以及别人报障的情况。",
     "websiteUrl": "https://downdetector.com",
-    "category": "web-utilities",
+    "category": "util-net",
     "tags": [
       "服务状态",
       "故障检测",
@@ -1696,7 +2665,7 @@
     "icon": "/icons/10minutemail.png",
     "shortDescription": "一次性临时邮箱，10 分钟自动失效，用来注册试用。",
     "websiteUrl": "https://10minutemail.com",
-    "category": "web-utilities",
+    "category": "util-net",
     "tags": [
       "临时邮箱",
       "一次性邮箱",
@@ -1715,7 +2684,7 @@
     "icon": "/icons/justpaste.png",
     "shortDescription": "不登录也能贴文本和图片，立刻生成分享链接。",
     "websiteUrl": "https://justpaste.it",
-    "category": "web-utilities",
+    "category": "work-docs",
     "tags": [
       "文本分享",
       " pastebin",
@@ -1734,7 +2703,7 @@
     "icon": "/icons/carbon.png",
     "shortDescription": "把代码片段生成带语法高亮的漂亮图片，方便分享。",
     "websiteUrl": "https://carbon.now.sh",
-    "category": "creator-tools",
+    "category": "dev-code",
     "tags": [
       "代码截图",
       "语法高亮",
@@ -1753,7 +2722,7 @@
     "icon": "/icons/squoosh.png",
     "shortDescription": "在浏览器里压缩图片并实时对比不同编码格式。",
     "websiteUrl": "https://squoosh.app",
-    "category": "productivity",
+    "category": "work-docs",
     "tags": [
       "图片压缩",
       "WebP",
@@ -1772,7 +2741,7 @@
     "icon": "/icons/similarsites.png",
     "shortDescription": "输入一个网站，找功能和定位相近的替代站点。",
     "websiteUrl": "https://www.similarsites.com",
-    "category": "web-utilities",
+    "category": "util-net",
     "tags": [
       "相似网站",
       "替代方案",
@@ -1791,7 +2760,7 @@
     "icon": "/icons/shortcuts-design.png",
     "shortDescription": "把常用设计软件的快捷键集中到一页速查。",
     "websiteUrl": "https://shortcuts.design",
-    "category": "design-tools",
+    "category": "design-tool",
     "tags": [
       "快捷键",
       "Figma",
@@ -1810,7 +2779,7 @@
     "icon": "/icons/fontshare.png",
     "shortDescription": "印度字体铸造厂 ITF 出品的专业字体库，100 款字体，个人与商用全部免费。",
     "websiteUrl": "https://www.fontshare.com/",
-    "category": "design-tools",
+    "category": "design-assets",
     "tags": [
       "字体",
       "免费商用",
@@ -1829,7 +2798,7 @@
     "icon": "/icons/scrolltide-components.png",
     "shortDescription": "可直接粘贴给 AI 的 UI 组件提示词：动效按钮、3D 地球、交互按键等。",
     "websiteUrl": "https://www.scrolltide.co/components",
-    "category": "ui-kits",
+    "category": "design-ui",
     "tags": [
       "UI 组件",
       "AI 提示词",
@@ -1848,7 +2817,7 @@
     "icon": "/icons/scrolltide-shaders.png",
     "shortDescription": "循环播放的 WebGL 着色器背景：渐变、极光、液态金属、半调、火焰，可取视频或代码。",
     "websiteUrl": "https://www.scrolltide.co/shaders",
-    "category": "motion-effects",
+    "category": "design-motion",
     "tags": [
       "WebGL",
       "着色器",
@@ -1867,7 +2836,7 @@
     "icon": "/icons/drawdy.png",
     "shortDescription": "免费在线白板：人类和 Claude、ChatGPT 等 MCP 应用在同一块板上协作画图，无需注册。",
     "websiteUrl": "https://drawdy.io",
-    "category": "productivity",
+    "category": "work-flow",
     "tags": [
       "白板",
       "协作",
@@ -1887,7 +2856,7 @@
     "icon": "/icons/visualci.png",
     "shortDescription": "面向 PDF、截图与快照的视觉回归测试服务，开源可自托管，免费层每月 25,000 credits。",
     "websiteUrl": "https://visualci.com",
-    "category": "dev-tools",
+    "category": "dev-env",
     "tags": [
       "视觉回归",
       "测试",
@@ -1908,7 +2877,7 @@
     "icon": "/icons/coderot.png",
     "shortDescription": "可视化 AI 对代码库的影响：追踪复杂度与重复度随每次 push 的变化，Beta 期免费。",
     "websiteUrl": "https://coderot.ai",
-    "category": "dev-tools",
+    "category": "dev-code",
     "tags": [
       "代码质量",
       "复杂度",
@@ -1928,7 +2897,7 @@
     "icon": "/icons/refine-tools.png",
     "shortDescription": "10 个免注册的免费求职 AI 工具：简历优化、求职信、薪资谈判脚本、语音面试教练等。",
     "websiteUrl": "https://refine.tools",
-    "category": "productivity",
+    "category": "work-flow",
     "tags": [
       "求职",
       "简历",
@@ -1948,7 +2917,7 @@
     "icon": "/icons/reckon.png",
     "shortDescription": "自然语言计算器：像说话一样算「20% of $75」「70B 参数 bf16 多少 GB」，免费开源、无需账号。",
     "websiteUrl": "https://github.com/appliedsyntax/reckon",
-    "category": "productivity",
+    "category": "util-calc",
     "tags": [
       "计算器",
       "开源",
@@ -1968,7 +2937,7 @@
     "icon": "/icons/reckoner.png",
     "shortDescription": "算式和笔记混排的记事本：能算的行自动出答案，纯本地运行、离线可用、AGPL 开源。",
     "websiteUrl": "https://mathnotepad.net",
-    "category": "productivity",
+    "category": "util-calc",
     "tags": [
       "计算器",
       "记事本",
@@ -1988,7 +2957,7 @@
     "icon": "/icons/lifex.png",
     "shortDescription": "把人生当成游戏来经营：任务、目标、技能、收支与健康，都在一个本地单机应用里推进。",
     "websiteUrl": "https://lifex.ink",
-    "category": "productivity",
+    "category": "work-flow",
     "tags": [
       "人生管理",
       "目标",
@@ -2008,7 +2977,7 @@
     "icon": "/icons/text-match-cuts.png",
     "shortDescription": "把一个关键词做成报纸剪报的文字匹配剪辑：网页里打字、实时预览，直接下载 HD/2K/4K 视频，免费无水印。",
     "websiteUrl": "https://textmatchcuts.com",
-    "category": "creator-tools",
+    "category": "create-video",
     "tags": [
       "视频",
       "文字特效",
@@ -2028,7 +2997,7 @@
     "icon": "/icons/superintendent.png",
     "shortDescription": "本地优先的 SQL 工作台：40GB 级 CSV 自动清洗后直接查，和 Postgres、ClickHouse 等数据库混着 join，MIT 免费开源。",
     "websiteUrl": "https://superintendent.app",
-    "category": "dev-tools",
+    "category": "dev-code",
     "tags": [
       "SQL",
       "CSV",
@@ -2048,7 +3017,7 @@
     "icon": "/icons/wafflenote.png",
     "shortDescription": "免费 AI 会议笔记：在电脑本地监听任意通话，自动写出笔记、决定和待办，没有机器人加入会议。",
     "websiteUrl": "https://www.wafflenote.com",
-    "category": "productivity",
+    "category": "work-flow",
     "tags": [
       "AI笔记",
       "会议记录",
@@ -2067,7 +3036,7 @@
     "icon": "/icons/snuggly.png",
     "shortDescription": "免费 macOS 剪贴板管理器：复制历史加密存本机，常用片段 ⇧⌘V 一键粘贴。",
     "websiteUrl": "https://snuggly.uikraft.com",
-    "category": "productivity",
+    "category": "work-flow",
     "tags": [
       "剪贴板",
       "macOS",
@@ -2086,7 +3055,7 @@
     "icon": "/icons/offlaneai.png",
     "shortDescription": "50 个跑在浏览器里的免费 AI 工具：WebGPU 本地推理，文件不上传，模型下载一次即可离线使用。",
     "websiteUrl": "https://offlaneai.com",
-    "category": "ai-tools",
+    "category": "ai-create",
     "tags": [
       "WebGPU",
       "本地推理",
@@ -2106,7 +3075,7 @@
     "icon": "/icons/arrumo.png",
     "shortDescription": "免费开源的 AI 视频编辑器：agent 写脚本、配音、剪片，六步流程每步等你审批，支持 MCP / A2A / 插件 SDK。",
     "websiteUrl": "https://arrumo.app",
-    "category": "creator-tools",
+    "category": "create-video",
     "tags": [
       "AI视频",
       "开源",
@@ -2126,7 +3095,7 @@
     "icon": "/icons/spherex-space.png",
     "shortDescription": "在 NASA SPHEREx 红外巡天的真实图像里找第九行星：任选一块天区叠加成片，看近距天体移动，免费开源。",
     "websiteUrl": "https://www.spherex.space",
-    "category": "fun-tools",
+    "category": "fun-explore",
     "tags": [
       "NASA",
       "天文",
@@ -2146,7 +3115,7 @@
     "icon": "/icons/orkas.png",
     "shortDescription": "让桌面上的 AI 团队把发布需求、反馈和进度材料整理成可复核的团队交付。",
     "websiteUrl": "https://orkas.ai/?lang=zh&source=dir_solhubwork",
-    "category": "ai-tools",
+    "category": "ai-agent",
     "tags": [
       "AI Agent",
       "桌面效率",
@@ -2164,7 +3133,7 @@
     "icon": "/icons/archive95.png",
     "shortDescription": "独立早期网页档案馆：收录 1995 年前后 CD-ROM、浏览器缓存里逃逸主流存档的 26.8 万个页面，免费搜索、开源可下载数据集。",
     "websiteUrl": "https://archive95.net",
-    "category": "web-archives",
+    "category": "fun-explore",
     "tags": [
       "网页档案",
       "90年代",
@@ -2184,7 +3153,7 @@
     "icon": "/icons/kanly.png",
     "shortDescription": "把汉字拆成部件来学：2136 个常用汉字全免费，按你的水平跳过已会的字，配字源助记与间隔重复。",
     "websiteUrl": "https://p.migdal.pl/kanly",
-    "category": "fun-tools",
+    "category": "fun-play",
     "tags": [
       "汉字学习",
       "日语",
@@ -2204,7 +3173,7 @@
     "icon": "/icons/archlang.png",
     "shortDescription": "用代码写户型图：一门小语言编译成专业 SVG 平面图，在线编辑器实时预览，可导出 PNG/PDF/DXF/GLB。",
     "websiteUrl": "https://playground.archlang.uk",
-    "category": "design-tools",
+    "category": "design-tool",
     "tags": [
       "平面图",
       "代码绘图",
@@ -2224,7 +3193,7 @@
     "icon": "/icons/guitarist-tools.png",
     "shortDescription": "免费开源的吉他练习工作台：分轨提取、智能节拍器、写 Tab 谱回放，还能用 NAM 音箱模型，Web 版直接用。",
     "websiteUrl": "https://guitarist.tools",
-    "category": "fun-tools",
+    "category": "create-audio",
     "tags": [
       "吉他",
       "音乐",
@@ -2244,7 +3213,7 @@
     "icon": "/icons/excalideo.png",
     "shortDescription": "浏览器里的免费视频编辑器：无账号无水印导出 1080p，还能让 Claude/ChatGPT 直接操作时间线帮你剪。",
     "websiteUrl": "https://excalideo.com",
-    "category": "creator-tools",
+    "category": "create-video",
     "tags": [
       "视频剪辑",
       "AI Agent",
@@ -2264,7 +3233,7 @@
     "icon": "/icons/naksa.png",
     "shortDescription": "本地优先的一体化创作工作台：笔记、240Hz 白板、知识图谱、PDF 签名四合一，个人版永久免费可自托管。",
     "websiteUrl": "https://naksa.ink",
-    "category": "productivity",
+    "category": "work-flow",
     "tags": [
       "笔记",
       "白板",
@@ -2284,7 +3253,7 @@
     "icon": "/icons/synth-patch-hero.png",
     "shortDescription": "用游戏学会模拟合成器：按客户的声音需求拼模块、拧旋钮，靠耳朵或示波器匹配，达 90% 就算接单成功。",
     "websiteUrl": "https://swarkentin.github.io/synth-patch-hero",
-    "category": "fun-tools",
+    "category": "create-audio",
     "tags": [
       "合成器",
       "音乐",
@@ -2304,7 +3273,7 @@
     "icon": "https://solhub-auth.solyoung.top/icon/9b1101fb078e490e",
     "shortDescription": "发现独立开发者产品，使用免费在线工具的发现平台",
     "websiteUrl": "https://solhub.work",
-    "category": "web-utilities",
+    "category": "work-flow",
     "tags": [
       "产品发现",
       "在线工具",
@@ -2323,7 +3292,7 @@
     "icon": "",
     "shortDescription": "Estimate per-order and monthly fulfillment costs for ecommerce parcels shipping from China.",
     "websiteUrl": "https://aidropagent.com/shipping-cost-calculator/",
-    "category": "web-utilities",
+    "category": "util-calc",
     "tags": [
       "shipping calculator",
       "ecommerce",
@@ -2342,7 +3311,7 @@
     "icon": "/icons/ai-game-makers.png",
     "shortDescription": "一句话生成可玩的 Roblox 游戏的 AI 工具，不用写代码，约 35 分钟导出 .rbxlx 文件，可以免费试。",
     "websiteUrl": "https://aigamemakers.com/",
-    "category": "ai-tools",
+    "category": "ai-create",
     "tags": [
       "Roblox AI Game Maker",
       "AI Game Maker",
@@ -2361,7 +3330,7 @@
     "icon": "/icons/noises-sampler.png",
     "shortDescription": "录一段 2 秒声音，变成可弹奏、可分享的在线采样键盘。",
     "websiteUrl": "https://noises.stream/sampler",
-    "category": "creator-tools",
+    "category": "create-audio",
     "tags": [
       "sampler",
       "music",
@@ -2380,7 +3349,7 @@
     "icon": "/icons/sidehustle-check.png",
     "shortDescription": "用五个问题找到值得先验证的副业方向。",
     "websiteUrl": "https://jingxuan-fuye.pages.dev/tools/sidehustle-check/",
-    "category": "productivity",
+    "category": "fun-test",
     "tags": [
       "副业",
       "测评",
@@ -2399,7 +3368,7 @@
     "icon": "/icons/dogesms.png",
     "shortDescription": "免注册，按国家浏览免费公开短信收件箱。",
     "websiteUrl": "https://www.dogesms.com/zh-CN/freesms",
-    "category": "web-utilities",
+    "category": "util-net",
     "tags": [
       "短信",
       "公开收件箱",
@@ -2417,7 +3386,7 @@
     "icon": "https://solhub-auth.solyoung.top/icon/b488aeff274241a6",
     "shortDescription": "Download Instagram media and analyze Reels",
     "websiteUrl": "https://superins.net/",
-    "category": "creator-tools",
+    "category": "util-social",
     "tags": [
       "Instagram",
       "Reels",
@@ -2435,7 +3404,7 @@
     "icon": "https://solhub-auth.solyoung.top/icon/bc4fe0e8974f476b",
     "shortDescription": "TikTok Video Downloader Without Watermark",
     "websiteUrl": "https://keeptik.com/",
-    "category": "creator-tools",
+    "category": "util-social",
     "tags": [
       "TikTok",
       "Downloader",
@@ -2453,7 +3422,7 @@
     "icon": "https://solhub-auth.solyoung.top/icon/694233f397884445",
     "shortDescription": "Clean your Bluesky history with control and privacy.",
     "websiteUrl": "https://bskydelete.com/",
-    "category": "creator-tools",
+    "category": "util-social",
     "tags": [
       "Bluesky",
       "Delete posts",
@@ -2471,7 +3440,7 @@
     "icon": "https://solhub-auth.solyoung.top/icon/0239b16006954c04",
     "shortDescription": "Bulk delete X posts privately from your browser.",
     "websiteUrl": "https://deletetweets.net/",
-    "category": "creator-tools",
+    "category": "util-social",
     "tags": [
       "X",
       "Delete posts",
@@ -2489,7 +3458,7 @@
     "icon": "https://solhub-auth.solyoung.top/icon/0b3f271793684b19",
     "shortDescription": "Clean TikTok reposts, likes, favorites, and videos privately.",
     "websiteUrl": "https://deletetik.com/",
-    "category": "creator-tools",
+    "category": "util-social",
     "tags": [
       "TikTok",
       "Delete videos",
@@ -2507,7 +3476,7 @@
     "icon": "/icons/par-meter-tech.png",
     "shortDescription": "用 PPFD 和每天的照明时长算出植物的日光积分 DLI，并对照 60 种植物的目标区间。",
     "websiteUrl": "https://parmetertech.com/blog/dli-calculator",
-    "category": "web-utilities",
+    "category": "util-calc",
     "tags": [
       "DLI",
       "植物照明",
@@ -2518,6 +3487,116 @@
     "publishedAt": "2026-12-09",
     "developerName": "Par Meter Tech",
     "developerLogin": "parmetertech",
+    "isDemo": false
+  },
+  {
+    "slug": "pancake-moji-simulator-mxho02m4",
+    "name": "Pancake Moji Simulator",
+    "icon": "https://hitgames.io/assets/pancake-moji-simulator.webp",
+    "shortDescription": "Draw with chocolate, strawberry or maple syrup on a pancake and save a PNG.",
+    "websiteUrl": "https://hitgames.io/games/pancake-moji-simulator/",
+    "category": "fun-play",
+    "tags": [
+      "browser game",
+      "drawing",
+      "pancake",
+      "casual"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-10",
+    "developerName": "HitGames",
+    "developerLogin": "hitgames",
+    "isDemo": false
+  },
+  {
+    "slug": "word-relay-mxho1amt",
+    "name": "Word Relay",
+    "icon": "https://hitgames.io/assets/word-relay.webp",
+    "shortDescription": "Change one letter at a time to reach the target word in a free daily word ladder.",
+    "websiteUrl": "https://hitgames.io/games/word-relay/",
+    "category": "fun-play",
+    "tags": [
+      "word ladder",
+      "word game",
+      "daily puzzle"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-10",
+    "developerName": "HitGames",
+    "developerLogin": "hitgames",
+    "isDemo": false
+  },
+  {
+    "slug": "signal-survey-mxho1zh1",
+    "name": "Signal Survey",
+    "icon": "https://hitgames.io/assets/signal-survey.webp",
+    "shortDescription": "Answer six trivia prompts in familiar- or unusual-answer modes. Practice untimed or replay past rounds.",
+    "websiteUrl": "https://hitgames.io/games/signal-survey/",
+    "category": "fun-test",
+    "tags": [
+      "daily quiz",
+      "trivia",
+      "browser game"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-10",
+    "developerName": "HitGames",
+    "developerLogin": "hitgames",
+    "isDemo": false
+  },
+  {
+    "slug": "trench-signal-mxho22g7",
+    "name": "Trench Signal",
+    "icon": "https://hitgames.io/assets/trench-signal.webp",
+    "shortDescription": "Find rare answers across seven daily trivia prompts or explore themed challenges.",
+    "websiteUrl": "https://hitgames.io/games/trench-signal/",
+    "category": "fun-play",
+    "tags": [
+      "rare answers",
+      "daily quiz",
+      "trivia"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-10",
+    "developerName": "HitGames",
+    "developerLogin": "hitgames",
+    "isDemo": false
+  },
+  {
+    "slug": "virtue-compass-mxho25fx",
+    "name": "Virtue Compass",
+    "icon": "https://hitgames.io/assets/virtue-compass.webp",
+    "shortDescription": "Explore your responses to everyday situations and see seven virtue scores in a 14- or 28-question quiz.",
+    "websiteUrl": "https://hitgames.io/games/virtue-compass/",
+    "category": "fun-test",
+    "tags": [
+      "reflection",
+      "quiz",
+      "seven virtues"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-10",
+    "developerName": "HitGames",
+    "developerLogin": "hitgames",
+    "isDemo": false
+  },
+  {
+    "slug": "mbdpub",
+    "name": "货号取图",
+    "icon": "",
+    "shortDescription": "在电脑浏览器里把 Excel、WPS 报价表中的商品图按货号批量保存，同款正反面自动编号",
+    "websiteUrl": "https://mbd.pub/o/bread/YZaXkpZuZg==",
+    "category": "dev-tools",
+    "tags": [
+      "Excel",
+      "WPS",
+      "批量导图",
+      "电商"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-11",
+    "developerName": "货号取图",
+    "developerLogin": "community",
     "isDemo": false
   }
 ]
