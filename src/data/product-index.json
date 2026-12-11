@@ -1,8 +1,29 @@
 [
   {
+    "slug": "mbdpub",
+    "name": "货号取图",
+    "icon": "/icons/mbdpub.png",
+    "shortDescription": "在电脑浏览器里把 Excel、WPS 报价表中的商品图按货号批量保存，同款正反面自动编号。免费版每批 20 个带图行，可继续分批导出。",
+    "websiteUrl": "https://mbd.pub/o/bread/YZaXkpZuZg==",
+    "category": "work-docs",
+    "tags": [
+      "Excel",
+      "WPS",
+      "批量导图",
+      "电商",
+      "报价单",
+      "离线工具"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-11",
+    "developerName": "货号取图",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
     "slug": "gemini",
     "name": "Gemini",
-    "icon": "",
+    "icon": "/icons/gemini.png",
     "shortDescription": "Google 的多模态 AI 助手，能对话、看图、生成图像与视频，2026 年推出 Gemini 4 Live 实时语音。",
     "websiteUrl": "https://gemini.google.com/",
     "category": "ai-chat",
@@ -21,7 +42,7 @@
   {
     "slug": "claude",
     "name": "Claude",
-    "icon": "",
+    "icon": "/icons/claude.png",
     "shortDescription": "Anthropic 的 AI 助手，以长文本理解和代码能力见长，同一套模型驱动 Claude Code。",
     "websiteUrl": "https://claude.ai/",
     "category": "ai-chat",
@@ -40,7 +61,7 @@
   {
     "slug": "qwen-studio",
     "name": "Qwen Studio",
-    "icon": "",
+    "icon": "/icons/qwen-studio.png",
     "shortDescription": "阿里云的 AI 助手（原 Qwen Chat），旗舰 Qwen4-Max 支持原生视觉与约 100 万 token 上下文。",
     "websiteUrl": "https://chat.qwen.ai/",
     "category": "ai-chat",
@@ -59,7 +80,7 @@
   {
     "slug": "deepseek",
     "name": "DeepSeek",
-    "icon": "",
+    "icon": "/icons/deepseek.png",
     "shortDescription": "国内开源大模型厂商的对话产品，以推理能力与极低的 API 价格著称。",
     "websiteUrl": "https://www.deepseek.com/",
     "category": "ai-chat",
@@ -78,7 +99,7 @@
   {
     "slug": "kimi",
     "name": "Kimi",
-    "icon": "",
+    "icon": "/icons/kimi.png",
     "shortDescription": "月之暗面的 AI 助手，主打超长上下文与文档阅读。",
     "websiteUrl": "https://www.kimi.com/",
     "category": "ai-chat",
@@ -97,7 +118,7 @@
   {
     "slug": "tencent-yuanbao",
     "name": "腾讯元宝",
-    "icon": "",
+    "icon": "/icons/tencent-yuanbao.png",
     "shortDescription": "腾讯的 AI 助手，接入混元与开源模型，和微信生态打通。",
     "websiteUrl": "https://yuanbao.tencent.com/",
     "category": "ai-chat",
@@ -116,7 +137,7 @@
   {
     "slug": "doubao",
     "name": "豆包",
-    "icon": "",
+    "icon": "/icons/doubao.png",
     "shortDescription": "字节跳动的 AI 助手，语音与视频生成是强项，也有面向企业的「AI 同事」。",
     "websiteUrl": "https://www.doubao.com/",
     "category": "ai-chat",
@@ -135,7 +156,7 @@
   {
     "slug": "le-chat",
     "name": "Le Chat",
-    "icon": "",
+    "icon": "/icons/le-chat.png",
     "shortDescription": "法国 Mistral AI 的对话助手，欧洲市场的主推入口，也接入自家开放权重模型。",
     "websiteUrl": "https://chat.mistral.ai/",
     "category": "ai-chat",
@@ -154,7 +175,7 @@
   {
     "slug": "z-ai",
     "name": "Z.ai",
-    "icon": "",
+    "icon": "/icons/z-ai.png",
     "shortDescription": "智谱 GLM 系列的国际站入口，GLM 5.4 是首个原生视觉旗舰。",
     "websiteUrl": "https://z.ai/",
     "category": "ai-chat",
@@ -173,7 +194,7 @@
   {
     "slug": "minimax",
     "name": "MiniMax",
-    "icon": "",
+    "icon": "/icons/minimax.png",
     "shortDescription": "国内大模型厂商 MiniMax 的官网，M4 以 2.74 万亿参数刷新开源模型纪录。",
     "websiteUrl": "https://www.minimax.io/",
     "category": "ai-chat",
@@ -192,7 +213,7 @@
   {
     "slug": "qq-agent-mail",
     "name": "QQ Agent Mail",
-    "icon": "",
+    "icon": "/icons/qq-agent-mail.png",
     "shortDescription": "QQ 邮箱为 AI Agent 打造的专属邮箱：让智能体有自己的收件地址来收发任务。",
     "websiteUrl": "https://agent.qq.com/",
     "category": "ai-agent",
@@ -211,7 +232,7 @@
   {
     "slug": "otari",
     "name": "Otari",
-    "icon": "",
+    "icon": "/icons/otari.png",
     "shortDescription": "Mozilla AI 的开源 AI 网关：一个 API 调所有模型，内置搜索、代码执行与 MCP。",
     "websiteUrl": "https://otari.ai/",
     "category": "ai-agent",
@@ -230,7 +251,7 @@
   {
     "slug": "soduwork",
     "name": "SoduWork",
-    "icon": "",
+    "icon": "/icons/soduwork.png",
     "shortDescription": "开源的企业级 AI 原生协同平台：人定标准和验收条件，AI 智能体干活。",
     "websiteUrl": "https://soduwork.ai/",
     "category": "ai-agent",
@@ -249,7 +270,7 @@
   {
     "slug": "mira-pro",
     "name": "Mira",
-    "icon": "",
+    "icon": "/icons/mira-pro.png",
     "shortDescription": "多人协作的 AI 编程工作台：你、团队和 Mira Bot 一起驱动 Claude Code 与 Codex。",
     "websiteUrl": "https://mira.pro/",
     "category": "ai-agent",
@@ -268,7 +289,7 @@
   {
     "slug": "obvious",
     "name": "Obvious",
-    "icon": "",
+    "icon": "/icons/obvious.png",
     "shortDescription": "把「软件工厂」做成一款产品：重新设计写代码这件事本身。",
     "websiteUrl": "https://obvious.ai/",
     "category": "ai-agent",
@@ -286,7 +307,7 @@
   {
     "slug": "concourse",
     "name": "Concourse",
-    "icon": "",
+    "icon": "/icons/concourse.png",
     "shortDescription": "面向财务团队的 AI 智能体平台：用大白话搭建、共享并治理财务 Agent。",
     "websiteUrl": "https://concourse.ai/",
     "category": "ai-agent",
@@ -304,7 +325,7 @@
   {
     "slug": "fere-ai",
     "name": "Fere AI",
-    "icon": "",
+    "icon": "/icons/fere-ai.png",
     "shortDescription": "选一个 AI 交易智能体、给它充值，它 7×24 替你盯盘交易，也覆盖股票与 ETF。",
     "websiteUrl": "https://fereai.xyz/",
     "category": "ai-agent",
@@ -323,7 +344,7 @@
   {
     "slug": "midjourney",
     "name": "Midjourney",
-    "icon": "",
+    "icon": "/icons/midjourney.png",
     "shortDescription": "老牌 AI 图像生成平台，V9 支持输入时实时预览、4K 放大与思考模式。",
     "websiteUrl": "https://www.midjourney.com/",
     "category": "ai-create",
@@ -342,7 +363,7 @@
   {
     "slug": "bfl",
     "name": "FLUX",
-    "icon": "",
+    "icon": "/icons/bfl.png",
     "shortDescription": "Black Forest Labs 的图像模型家族，FLUX 3.1 提升生成速度并支持蒙版局部编辑。",
     "websiteUrl": "https://bfl.ai/",
     "category": "ai-create",
@@ -361,7 +382,7 @@
   {
     "slug": "suno",
     "name": "Suno",
-    "icon": "",
+    "icon": "/icons/suno.png",
     "shortDescription": "输入一句话生成完整歌曲（人声、伴奏、编曲），AI 音乐生成的代表产品。",
     "websiteUrl": "https://suno.com/",
     "category": "ai-create",
@@ -380,7 +401,7 @@
   {
     "slug": "runway",
     "name": "Runway",
-    "icon": "",
+    "icon": "/icons/runway.png",
     "shortDescription": "面向影视与创意团队的 AI 视频生成与剪辑平台，Gen 系列模型持续迭代。",
     "websiteUrl": "https://runwayml.com/",
     "category": "ai-create",
@@ -399,7 +420,7 @@
   {
     "slug": "heygen",
     "name": "HeyGen",
-    "icon": "",
+    "icon": "/icons/heygen.png",
     "shortDescription": "AI 数字人视频：用一段素材生成出镜分身，再让它说任意语言。",
     "websiteUrl": "https://www.heygen.com/",
     "category": "ai-create",
@@ -418,7 +439,7 @@
   {
     "slug": "pictory",
     "name": "Pictory",
-    "icon": "",
+    "icon": "/icons/pictory.png",
     "shortDescription": "把脚本、链接或 PPT 变成成片：AI 视频代理会自己规划分镜、配音与字幕。",
     "websiteUrl": "https://pictory.ai/",
     "category": "ai-create",
@@ -437,7 +458,7 @@
   {
     "slug": "fal",
     "name": "fal",
-    "icon": "",
+    "icon": "/icons/fal.png",
     "shortDescription": "面向生成式媒体的推理平台：几百个图像与视频模型，一条 API 直接调用。",
     "websiteUrl": "https://fal.ai/",
     "category": "ai-create",
@@ -457,7 +478,7 @@
   {
     "slug": "claude-code",
     "name": "Claude Code",
-    "icon": "",
+    "icon": "/icons/claude-code.png",
     "shortDescription": "Anthropic 的编码智能体：终端、IDE 与网页都能跑，支持 MCP、插件与子智能体。",
     "websiteUrl": "https://code.claude.com/",
     "category": "dev-env",
@@ -476,7 +497,7 @@
   {
     "slug": "cursor",
     "name": "Cursor",
-    "icon": "",
+    "icon": "/icons/cursor.png",
     "shortDescription": "把 AI 深度嵌进编辑器的 IDE，2026 年末以 Grok Build 的新形态重写。",
     "websiteUrl": "https://cursor.com/",
     "category": "dev-env",
@@ -495,7 +516,7 @@
   {
     "slug": "lovable",
     "name": "Lovable",
-    "icon": "",
+    "icon": "/icons/lovable.png",
     "shortDescription": "用自然语言生成可上线的全栈应用，从界面到数据库一条链打通。",
     "websiteUrl": "https://lovable.dev/",
     "category": "dev-env",
@@ -514,7 +535,7 @@
   {
     "slug": "bolt-new",
     "name": "Bolt",
-    "icon": "",
+    "icon": "/icons/bolt-new.png",
     "shortDescription": "在浏览器里用对话生成并运行全栈项目，由 StackBlitz 团队打造。",
     "websiteUrl": "https://bolt.new/",
     "category": "dev-env",
@@ -533,7 +554,7 @@
   {
     "slug": "v0",
     "name": "v0",
-    "icon": "",
+    "icon": "/icons/v0.png",
     "shortDescription": "Vercel 的 AI 界面生成器：描述页面，直接产出可用的 React + Tailwind 组件。",
     "websiteUrl": "https://v0.app/",
     "category": "dev-env",
@@ -552,7 +573,7 @@
   {
     "slug": "vercel",
     "name": "Vercel",
-    "icon": "",
+    "icon": "/icons/vercel.png",
     "shortDescription": "前端部署平台，Next.js 的家；Git 推送即上线，边缘网络全球分发。",
     "websiteUrl": "https://vercel.com/",
     "category": "dev-env",
@@ -571,7 +592,7 @@
   {
     "slug": "supabase",
     "name": "Supabase",
-    "icon": "",
+    "icon": "/icons/supabase.png",
     "shortDescription": "开源的后端即服务：Postgres 数据库、认证、存储、实时订阅与边缘函数。",
     "websiteUrl": "https://supabase.com/",
     "category": "dev-env",
@@ -590,7 +611,7 @@
   {
     "slug": "zed",
     "name": "Zed",
-    "icon": "",
+    "icon": "/icons/zed.png",
     "shortDescription": "用 Rust 写的高性能协作编辑器，原生支持多人同时编辑与 AI 补全。",
     "websiteUrl": "https://zed.dev/",
     "category": "dev-env",
@@ -609,7 +630,7 @@
   {
     "slug": "warp",
     "name": "Warp",
-    "icon": "",
+    "icon": "/icons/warp.png",
     "shortDescription": "重新设计的终端：块状输出、命令补全与 AI 代理，能直接执行多步任务。",
     "websiteUrl": "https://www.warp.dev/",
     "category": "dev-env",
@@ -628,7 +649,7 @@
   {
     "slug": "hugging-face",
     "name": "Hugging Face",
-    "icon": "",
+    "icon": "/icons/hugging-face.png",
     "shortDescription": "开源模型与数据集的集散地，也是 ML 社区的事实标准平台。",
     "websiteUrl": "https://huggingface.co/",
     "category": "dev-env",
@@ -647,7 +668,7 @@
   {
     "slug": "groq",
     "name": "Groq",
-    "icon": "",
+    "icon": "/icons/groq.png",
     "shortDescription": "自研 LPU 芯片的推理服务，主打极低延迟的模型调用。",
     "websiteUrl": "https://groq.com/",
     "category": "dev-env",
@@ -666,7 +687,7 @@
   {
     "slug": "testmu-ai",
     "name": "TestMu AI",
-    "icon": "",
+    "icon": "/icons/testmu-ai.png",
     "shortDescription": "原 LambdaTest，现在同时测应用和测 AI 智能体：Rook 能跨工作流验证 Agent 行为。",
     "websiteUrl": "https://www.testmuai.com/",
     "category": "dev-code",
@@ -685,7 +706,7 @@
   {
     "slug": "openrouter",
     "name": "OpenRouter",
-    "icon": "",
+    "icon": "/icons/openrouter.png",
     "shortDescription": "一个 API 接入几百个模型，按价格与可用性自动路由，也被当作模型行情看板。",
     "websiteUrl": "https://openrouter.ai/",
     "category": "dev-code",
@@ -704,7 +725,7 @@
   {
     "slug": "replicate",
     "name": "Replicate",
-    "icon": "",
+    "icon": "/icons/replicate.png",
     "shortDescription": "把开源模型跑成一条 API：社区模型开箱调用，也能自己打包上传。",
     "websiteUrl": "https://replicate.com/",
     "category": "dev-code",
@@ -723,7 +744,7 @@
   {
     "slug": "figma",
     "name": "Figma",
-    "icon": "",
+    "icon": "/icons/figma.png",
     "shortDescription": "浏览器里的协作设计工具，界面设计、原型与设计系统的行业默认选择。",
     "websiteUrl": "https://www.figma.com/",
     "category": "design-tool",
@@ -742,7 +763,7 @@
   {
     "slug": "framer",
     "name": "Framer",
-    "icon": "",
+    "icon": "/icons/framer.png",
     "shortDescription": "设计师用的建站工具：在画布上做响应式网站，直接发布上线。",
     "websiteUrl": "https://www.framer.com/",
     "category": "design-tool",
@@ -761,7 +782,7 @@
   {
     "slug": "linear",
     "name": "Linear",
-    "icon": "",
+    "icon": "/icons/linear.png",
     "shortDescription": "为软件团队做的议题与项目管理工具，以速度和键盘操作为核心竞争力。",
     "websiteUrl": "https://linear.app/",
     "category": "work-flow",
@@ -780,7 +801,7 @@
   {
     "slug": "raycast",
     "name": "Raycast",
-    "icon": "",
+    "icon": "/icons/raycast.png",
     "shortDescription": "macOS 上的启动器与命令台：一个快捷键唤起，跑脚本、查剪贴板、控应用。",
     "websiteUrl": "https://www.raycast.com/",
     "category": "work-flow",
@@ -799,7 +820,7 @@
   {
     "slug": "featurebase",
     "name": "Featurebase",
-    "icon": "",
+    "icon": "/icons/featurebase.png",
     "shortDescription": "把客服、反馈与路线图放在一处的客户侧平台，AI 先替你回重复问题。",
     "websiteUrl": "https://www.featurebase.app/",
     "category": "work-flow",
@@ -818,7 +839,7 @@
   {
     "slug": "finerd",
     "name": "Finerd",
-    "icon": "",
+    "icon": "/icons/finerd.png",
     "shortDescription": "把 AI 加进群聊来分摊费用：在 WhatsApp、Telegram 里说一句就自动记账。",
     "websiteUrl": "https://finerd.ai/",
     "category": "work-flow",
@@ -837,7 +858,7 @@
   {
     "slug": "wispr-flow",
     "name": "Wispr Flow",
-    "icon": "",
+    "icon": "/icons/wispr-flow.png",
     "shortDescription": "在任意应用里用说话代替打字，自动去掉口头语并整理成通顺文字。",
     "websiteUrl": "https://wisprflow.ai/",
     "category": "work-flow",
@@ -856,7 +877,7 @@
   {
     "slug": "gamma",
     "name": "Gamma",
-    "icon": "",
+    "icon": "/icons/gamma.png",
     "shortDescription": "用 AI 生成演示、文档与网页：给个主题就出排版好的成品，可继续改。",
     "websiteUrl": "https://gamma.app/",
     "category": "work-flow",
@@ -875,7 +896,7 @@
   {
     "slug": "elevenlabs",
     "name": "ElevenLabs",
-    "icon": "",
+    "icon": "/icons/elevenlabs.png",
     "shortDescription": "AI 语音合成与配音平台：音色克隆、多语言配音、有声书与实时语音代理。",
     "websiteUrl": "https://elevenlabs.io/",
     "category": "create-audio",
@@ -894,7 +915,7 @@
   {
     "slug": "hicreator",
     "name": "hiCreator",
-    "icon": "",
+    "icon": "/icons/hicreator.png",
     "shortDescription": "把商品链接变成一场已签约的达人营销：AI 找达人、找邮箱、投递并追踪。",
     "websiteUrl": "https://hicreator.ai/",
     "category": "personal-growth",
@@ -913,7 +934,7 @@
   {
     "slug": "wellows",
     "name": "Wellows",
-    "icon": "",
+    "icon": "/icons/wellows.png",
     "shortDescription": "让品牌被 ChatGPT、Gemini 与 AI Overviews 引用，并持续追踪有没有被引用。",
     "websiteUrl": "https://wellows.com/",
     "category": "personal-growth",
@@ -932,7 +953,7 @@
   {
     "slug": "landbase",
     "name": "Landbase",
-    "icon": "",
+    "icon": "/icons/landbase.png",
     "shortDescription": "给 AI 智能体用的企业与人脉数据：8 亿人、4000 万公司，可搜索、可富化。",
     "websiteUrl": "https://landbase.com/",
     "category": "personal-growth",
@@ -951,7 +972,7 @@
   {
     "slug": "ledger-version-diff",
     "name": "两版台账差异表",
-    "icon": "",
+    "icon": "/icons/ledger-version-diff.png",
     "shortDescription": "把两版供应商清单按物料编码对齐，导出每项新增、删除和字段变化。",
     "websiteUrl": "https://gongwu-studio.lanettiesso.workers.dev/p/ledger-version-diff/",
     "category": "work-docs",
@@ -3289,7 +3310,7 @@
   {
     "slug": "aidropagent-shipping-cost-calculator-mxbo3hub",
     "name": "AIDropAgent Shipping Cost Calculator",
-    "icon": "",
+    "icon": "/icons/aidropagent-shipping-cost-calculator-mxbo3hub.png",
     "shortDescription": "Estimate per-order and monthly fulfillment costs for ecommerce parcels shipping from China.",
     "websiteUrl": "https://aidropagent.com/shipping-cost-calculator/",
     "category": "util-calc",
@@ -3578,25 +3599,6 @@
     "publishedAt": "2026-12-10",
     "developerName": "HitGames",
     "developerLogin": "hitgames",
-    "isDemo": false
-  },
-  {
-    "slug": "mbdpub",
-    "name": "货号取图",
-    "icon": "",
-    "shortDescription": "在电脑浏览器里把 Excel、WPS 报价表中的商品图按货号批量保存，同款正反面自动编号",
-    "websiteUrl": "https://mbd.pub/o/bread/YZaXkpZuZg==",
-    "category": "dev-tools",
-    "tags": [
-      "Excel",
-      "WPS",
-      "批量导图",
-      "电商"
-    ],
-    "verificationStatus": "verified",
-    "publishedAt": "2026-12-11",
-    "developerName": "货号取图",
-    "developerLogin": "community",
     "isDemo": false
   }
 ]
