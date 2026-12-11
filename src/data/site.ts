@@ -14,6 +14,9 @@
  */
 export const ADMIN_EMAIL = "solhub@agent.qq.com";
 
+/** 产品投稿邮箱：与自动处理的 Agent Mail 分开，投稿邮件发到站长的 QQ 邮箱。 */
+export const SUBMIT_EMAIL = "solyoungwork@qq.com";
+
 export const siteConfig = {
   name: "SolHub",
   tagline: "Discover. Build. Share.",
@@ -29,7 +32,7 @@ export const siteConfig = {
   /** 联系人邮箱 */
   contactEmail: ADMIN_EMAIL,
   /** 产品邮件提交的收件地址 */
-  submitEmail: ADMIN_EMAIL,
+  submitEmail: SUBMIT_EMAIL,
   /** 赞助合作专用邮箱：与账号/隐私的 contactEmail 分开，避免商务邮件混进注销请求 */
   sponsorEmail: ADMIN_EMAIL,
   copyrightYear: 2026,
