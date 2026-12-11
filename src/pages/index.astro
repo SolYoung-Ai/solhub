@@ -2,7 +2,6 @@
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { siteConfig } from "@/data/site";
 import { products } from "@/data/products";
-import { rankProducts } from "@/lib/ranking";
 import { p } from "@/lib/paths";
 import ProductWall from "@/islands/ProductWall.tsx";
 import AdRail from "@/islands/AdRail.tsx";
@@ -21,9 +20,22 @@ interface Props {
 const locale = Astro.props.locale ?? "zh";
 const en = usesEnglishCopy(locale);
 
-/* 全量交给客户端按点击量重排；这里先按「核验 + 精选 + 时间」给出一个可用的初始顺序，
-   JS 关闭或接口失败时列表也不空 */
-const initialList = rankProducts(products);
+/* 发现页按收录时间从新到旧铺开：时间是静态数据，构建期就能定死，
+   客户端不需要再重排（原来靠点击量重排，首屏会跳一次顺序）。
+   同一天收录的按数据里的先后倒过来——越晚加入的越靠前，新收录的不会压在旧条目后面。
+   没有 publishedAt 的排最后。 */
+const initialList = products
+  .map((item, index) => ({ item, index }))
+  .sort((a, b) => {
+    const da = (a.item.publishedAt || "").slice(0, 10);
+    const db = (b.item.publishedAt || "").slice(0, 10);
+    if (!da && !db) return b.index - a.index;
+    if (!da) return 1;
+    if (!db) return -1;
+    if (da !== db) return db.localeCompare(da);
+    return b.index - a.index;
+  })
+  .map(({ item }) => item);
 
 /* 首屏那几句「有多少东西」的话必须是真数字，写死会在数据变动后变成假话 */
 const totalProducts = products.length;
@@ -137,31 +149,31 @@ const metaDesc = tr(
         <span aria-hidden="true">·</span>
         <span>{tr(locale, "核验优先", "verified first", "認証優先", "인증 우선", "驗證優先")}</span>
         <span aria-hidden="true">·</span>
-        <span>{tr(locale, "按真实点击量排名", "ranked by real clicks", "実際のクリック数順", "실제 클릭 수 순", "依實際點擊數排名")}</span>
+        <span>{tr(locale, "按收录时间排序", "newest first", "新着順", "최신 등록 순", "依收錄時間排序")}</span>
       </p>
     </div>
   </section>
 
-  <!-- ===== 全部产品（三列，按点击量） ===== -->
+  <!-- ===== 全部产品（三列，按收录时间） ===== -->
   <section class="border-t border-border bg-secondary/30 pb-10 pt-6 sm:pb-16 sm:pt-8">
     <div class="container-page lg:flex lg:items-start lg:gap-6">
       <div class="min-w-0 flex-1">
         <SectionHeading
-          title={tr(locale, "全部产品 · 按点击量排名", "All products, ranked by clicks", "すべてのプロダクト · クリック数順", "모든 프로덕트 · 클릭 수 순", "全部產品 · 依點擊數排名")}
+          title={tr(locale, "全部产品 · 最新收录", "All products, newest first", "すべてのプロダクト · 新着順", "모든 프로덕트 · 최신 등록 순", "全部產品 · 最新收錄")}
           description={tr(
             locale,
-            `${initialList.length} 个独立开发者产品，按真实点击量排名。核验优先，不设付费位。`,
-            `${initialList.length} products from indie developers, ranked by real clicks. Verified first; no paid placement.`,
-            `${initialList.length} 件のインディープロダクトを実際のクリック数で並べています。認証優先、有料枠はありません。`,
-            `${initialList.length}개의 인디 프로덕트를 실제 클릭 수로 정렬했습니다. 인증 우선, 유료 자리는 없습니다.`,
-            `${initialList.length} 個獨立開發者產品，依實際點擊數排名。驗證優先，不設付費位。`,
+            `${initialList.length} 个独立开发者产品，按收录时间从新到旧排列。核验优先，不设付费位。`,
+            `${initialList.length} products from indie developers, newest additions first. Verified first; no paid placement.`,
+            `${initialList.length} 件のインディープロダクトを収録日の新しい順に並べています。認証優先、有料枠はありません。`,
+            `${initialList.length}개의 인디 프로덕트를 최신 등록 순으로 정렬했습니다. 인증 우선, 유료 자리는 없습니다.`,
+            `${initialList.length} 個獨立開發者產品，依收錄時間由新到舊排列。驗證優先，不設付費位。`,
           )}
           actionHref={p("/launches/", locale)}
           actionLabel={tr(locale, "筛选 / 搜索", "Filter & search", "絞り込み / 検索", "필터 / 검색", "篩選 / 搜尋")}
         />
         {/* 三列铺满：发现页就是产品目录本身，不再先给 3 个再让人点「查看全部」 */}
         <div class="mt-5">
-          <ProductWall client:visible initialList={initialList} locale={locale} />
+          <ProductWall client:idle initialList={initialList} locale={locale} />
         </div>
       </div>
       {/* 右侧赞助位：与产品页 / 活动页共用同一个组件，手机端自己隐藏 */}

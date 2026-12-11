@@ -2,21 +2,16 @@
  * 发现页的产品墙（首页）
  * =====================
  *
- * 首页原来是「构建期取前 3 个 + 一个『查看全部产品』按钮」，用户点进来才发现后面还有
- * 一整页。改成直接在首页铺满全部产品：三列、按点击量排行，翻到底就是全部。
+ * 首页直接铺满全部产品，三列、按收录时间从新到旧，翻到底就是全部。
  *
- * 为什么放客户端而不是构建期 SSR：
- * 排序口径里有「点击量」，那是运行时数据（/stats/clicks），构建时拿不到。构建期渲染
- * 出来的顺序会一直冻在上次构建那一刻，和产品页上写的「按点击量排名」对不上。
- *
- * 降级：JS 未启用或接口失败时，用构建期传入的 initialList（已按核验+精选+时间排好）
- * 渲染同样的卡片，只是少了点击量这一层——列表不会空着。
+ * 排序在构建期就定好（见 index.astro 的 initialList），不在客户端重排：
+ * 时间是静态数据，谁先谁后每次都一样，没必要等服务端统计回来再跳一次顺序。
+ * 客户端只负责「加载更多」的分页，点击统计照旧上报。
  */
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronDown, Loader2 } from "lucide-react";
-import { fetchClicks, recordClick, type ClickMap } from "@/lib/clicks";
-import { rankProducts } from "@/lib/ranking";
+import { useMemo, useState } from "react";
+import { ChevronDown } from "lucide-react";
+import { recordClick } from "@/lib/clicks";
 import { p } from "@/lib/paths";
 import { productCategoryName } from "@/data/product-categories";
 import { productCategoryNameLocalized } from "@/i18n/data";
@@ -88,32 +83,25 @@ export default function ProductWall({
   locale?: Locale;
 }) {
   const en = usesEnglishCopy(locale);
-  const [clicks, setClicks] = useState<ClickMap>({});
-  const [ready, setReady] = useState(false);
   const [shown, setShown] = useState(PAGE);
-  const alive = useRef(true);
 
-  useEffect(() => {
-    alive.current = true;
-    fetchClicks()
-      .then((m) => {
-        if (alive.current) setClicks(m);
-      })
-      .catch(() => {
-        /* 统计失败就按无点击量排序，不阻断列表 */
-      })
-      .finally(() => {
-        if (alive.current) setReady(true);
-      });
-    return () => {
-      alive.current = false;
-    };
-  }, []);
+  /* 兜底再排一次：万一上游传进来的顺序变了，这里仍按收录时间从新到旧。
+     没有 publishedAt 的排到最后，保持相对位置（sort 稳定）。 */
+  const sorted = useMemo(
+    () =>
+      [...initialList].sort((a, b) => {
+        const da = (a.publishedAt || "").slice(0, 10);
+        const db = (b.publishedAt || "").slice(0, 10);
+        if (!da && !db) return 0;
+        if (!da) return 1;
+        if (!db) return -1;
+        return db.localeCompare(da);
+      }),
+    [initialList],
+  );
 
-  /* 点击量到手后重排：核验优先 → 点击量 → 精选顺序 → 时间，规则与产品页同一份 */
-  const ranked = useMemo(() => rankProducts(initialList, clicks), [initialList, clicks]);
-  const list = ranked.slice(0, shown);
-  const hasMore = shown < ranked.length;
+  const list = sorted.slice(0, shown);
+  const hasMore = shown < sorted.length;
 
   return (
     <div>
@@ -133,19 +121,9 @@ export default function ProductWall({
             className="btn btn-outline !h-10 gap-1.5 px-6 text-[13px]"
           >
             <ChevronDown className="h-4 w-4" aria-hidden="true" />
-            {en
-              ? `Show more · ${ranked.length - shown} left`
-              : `加载更多 · 还有 ${ranked.length - shown} 个`}
+            {en ? `Show more · ${sorted.length - shown} left` : `加载更多 · 还有 ${sorted.length - shown} 个`}
           </button>
         </div>
-      )}
-
-      {/* 首屏还没拿到点击量时，底部给一行轻提示，避免「顺序会跳」被当成 bug */}
-      {!ready && (
-        <p className="mt-4 flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground">
-          <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
-          {en ? "Loading click counts…" : "正在读取点击量…"}
-        </p>
       )}
     </div>
   );
