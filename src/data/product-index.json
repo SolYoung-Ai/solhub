@@ -3600,5 +3600,24 @@
     "developerName": "HitGames",
     "developerLogin": "hitgames",
     "isDemo": false
+  },
+  {
+    "slug": "refund-csv-precheck",
+    "name": "退款 CSV 预检",
+    "icon": "/icons/refund-csv-precheck.png",
+    "shortDescription": "两张 CSV 在浏览器本地预检，找出同店重复退款和未匹配订单，定位原表行号。",
+    "websiteUrl": "https://xiaoma-office-preview-dfb08fb.deed.page/refund.html",
+    "category": "work-docs",
+    "tags": [
+      "CSV",
+      "退款对账",
+      "本地处理",
+      "电商"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-11",
+    "developerName": "小码办公自动化",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
   }
 ]

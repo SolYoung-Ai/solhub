@@ -8,6 +8,7 @@
  * 维护方式：新标签出现时补一行；改完刷新英文页即可（构建期读取）。
  */
 export const tagEn: Record<string, string> = {
+  CSV: "CSV",
   "360度": "360°",
   "3D 图标": "3D icons",
   "90年代": "90s",
@@ -380,6 +381,7 @@ export const tagEn: Record<string, string> = {
   "替代方案": "Alternatives",
   "服务状态": "Status pages",
   "本地推理": "Local inference",
+  "本地处理": "Local processing",
   "来源引用": "Citations",
   "样机": "Mockups",
   "格式转换": "Format conversion",
@@ -402,8 +404,10 @@ export const tagEn: Record<string, string> = {
   "滚动动效": "Scroll effects",
   "滚动叙事": "Scroll stories",
   "演示文稿": "Slides",
+  "退款对账": "Refund reconciliation",
   "火星": "Mars",
   "状态页": "Status pages",
+  "电商": "E-commerce",
   "电子签名": "E-signatures",
   "电视": "TV",
   "病毒扫描": "Virus scans",
