@@ -65,7 +65,7 @@ export default function AdRail({ locale = "zh" }: { locale?: Locale }) {
       {/* 与主页面互不影响的独立滚动区：滚这一栏不会带动页面，滚页面也不会带动它 */}
       <div className="sticky top-4 flex h-fit max-h-[calc(100dvh-2rem)] flex-col gap-3 overflow-y-auto overscroll-contain pb-2 pr-0.5 [scrollbar-width:thin]">
         {ads.map((ad) => (
-          <div key={ad.id} className="overflow-hidden rounded-[14px] border border-border bg-card">
+          <div key={ad.id} className="shrink-0 overflow-hidden rounded-[14px] border border-border bg-card">
             <div className="px-3.5 pt-3.5">
               <div className="flex items-start gap-2.5">
                 {ad.icon ? (
@@ -105,7 +105,7 @@ export default function AdRail({ locale = "zh" }: { locale?: Locale }) {
           <a
             key={`slot-${i}`}
             href={p("/ads/", locale)}
-            className="block rounded-[14px] border border-dashed border-border bg-card/60 px-3.5 py-3.5 transition-colors hover:border-accent/50"
+            className="block shrink-0 rounded-[14px] border border-dashed border-border bg-card/60 px-3.5 py-3.5 transition-colors hover:border-accent/50"
           >
             <span className="flex h-7 w-7 items-center justify-center rounded-[10px] border border-dashed border-border text-muted-foreground">
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
