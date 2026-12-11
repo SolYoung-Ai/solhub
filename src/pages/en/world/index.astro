@@ -1,5 +1,4 @@
 ---
-import { railSidebar } from "@/lib/rail";
 /**
  * World (/en/world/) — product updates + developer directory.
  * Hot was removed entirely in 2026-12-10.
@@ -9,7 +8,6 @@ import { railSidebar } from "@/lib/rail";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import WorldHub from "@/islands/WorldHub.tsx";
 import AdRail from "@/islands/AdRail.tsx";
-const rail = railSidebar("en");
 
 ---
 
@@ -33,7 +31,7 @@ const rail = railSidebar("en");
         <div class="min-w-0 flex-1">
           <WorldHub client:load locale="en" />
         </div>
-        <AdRail client:idle locale="en" picks={rail.picks} cats={rail.cats} />
+        <AdRail client:idle locale="en" />
       </div>
     </div>
   </section>

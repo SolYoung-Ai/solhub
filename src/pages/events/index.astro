@@ -5,10 +5,8 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 import Events from "@/islands/Events.tsx";
 import AdRail from "@/islands/AdRail.tsx";
 import { p } from "@/lib/paths";
-import { railSidebar } from "@/lib/rail";
 
 const locale: Locale = Astro.props.locale ?? "zh";
-const rail = railSidebar(locale);
 
 ---
 
@@ -45,7 +43,7 @@ const rail = railSidebar(locale);
         <div class="min-w-0 flex-1">
           <Events client:load locale={locale} />
         </div>
-        <AdRail client:idle locale={locale} picks={rail.picks} cats={rail.cats} />
+        <AdRail client:idle locale={locale} />
       </div>
     </div>
   </section>

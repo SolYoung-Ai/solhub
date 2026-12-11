@@ -1,5 +1,4 @@
 ---
-import { railSidebar } from "@/lib/rail";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { products } from "@/data/products";
 import LaunchesExplorer from "@/islands/LaunchesExplorer.tsx";
@@ -13,7 +12,6 @@ interface Props {
 }
 
 const locale = Astro.props.locale ?? "zh";
-const rail = railSidebar(locale);
 const en = usesEnglishCopy(locale);
 
 const metaDesc = en
@@ -54,7 +52,7 @@ const metaDesc = en
         <div class="min-w-0 flex-1">
           <LaunchesExplorer client:load products={products} locale={locale} />
         </div>
-        <AdRail client:idle locale={locale} picks={rail.picks} cats={rail.cats} />
+        <AdRail client:idle locale={locale} />
       </div>
     </div>
   </section>

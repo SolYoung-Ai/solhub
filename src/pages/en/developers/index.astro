@@ -1,5 +1,4 @@
 ---
-import { railSidebar } from "@/lib/rail";
 /**
  * Developer directory (/en/developers/)
  *
@@ -11,7 +10,6 @@ import { railSidebar } from "@/lib/rail";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import Creators from "@/islands/Creators.tsx";
 import AdRail from "@/islands/AdRail.tsx";
-const rail = railSidebar("en");
 
 ---
 
@@ -35,7 +33,7 @@ const rail = railSidebar("en");
         <div class="min-w-0 flex-1">
           <Creators client:load locale="en" />
         </div>
-        <AdRail client:idle locale="en" picks={rail.picks} cats={rail.cats} />
+        <AdRail client:idle locale="en" />
       </div>
     </div>
   </section>

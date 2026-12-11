@@ -1,5 +1,4 @@
 ---
-import { railSidebar } from "@/lib/rail";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { siteConfig } from "@/data/site";
 import { products } from "@/data/products";
@@ -20,7 +19,6 @@ interface Props {
 }
 
 const locale = Astro.props.locale ?? "zh";
-const rail = railSidebar(locale);
 const en = usesEnglishCopy(locale);
 
 /* 全量交给客户端按点击量重排；这里先按「核验 + 精选 + 时间」给出一个可用的初始顺序，
@@ -167,7 +165,7 @@ const metaDesc = tr(
         </div>
       </div>
       {/* 右侧赞助位：与产品页 / 活动页共用同一个组件，手机端自己隐藏 */}
-      <AdRail client:visible locale={locale} picks={rail.picks} cats={rail.cats} />
+      <AdRail client:visible locale={locale} />
     </div>
   </section>
 
