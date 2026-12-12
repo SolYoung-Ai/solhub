@@ -724,6 +724,43 @@ function reachableStatus(code) {
 /* 产品与工具分类的中文名，跟 src/data/product-categories.ts 保持一致。
    /catalog 要给小程序返回可直接展示的名字，而 Worker 读不了 TS。 */
 const CATEGORY_NAMES = {
+  /* AI */
+  "ai-chat": "AI 对话与搜索",
+  "ai-agent": "AI 智能体",
+  "ai-create": "AI 生成",
+  /* 设计 */
+  "design-inspiration": "灵感与画廊",
+  "design-ui": "组件与模板",
+  "design-assets": "素材与图标",
+  "design-motion": "动效与着色器",
+  "design-tool": "做图工具",
+  /* 创作 */
+  "create-video": "视频与影像",
+  "create-audio": "音频与音乐",
+  "create-practice": "练习与参考",
+  /* 开发 */
+  "dev-env": "环境与托管",
+  "dev-code": "代码与质量",
+  /* 效率 */
+  "work-docs": "文档与文件",
+  "work-write": "写作与翻译",
+  "work-flow": "协作与个人管理",
+  /* 在线工具 */
+  "util-net": "网络与安全",
+  "util-calc": "计算器",
+  "util-social": "社交账号工具",
+  /* 娱乐 */
+  "fun-explore": "探索与地图",
+  "fun-play": "游戏与互动",
+  "fun-test": "测试与测评",
+  /* 个人与增长 */
+  "personal-site": "个人主页",
+  "personal-growth": "增长与营销",
+};
+
+/* 2026-12-10 之前的一级分类。新提交不再使用，但存量条目、以及没有强制升级的
+   旧版小程序还会带这些 slug，展示名和校验都必须继续认。 */
+const LEGACY_CATEGORY_NAMES = {
   "creator-space": "个人数字空间",
   "services": "设计与服务",
   "ai-tools": "AI 工具",
@@ -741,6 +778,43 @@ const CATEGORY_NAMES = {
   "web-utilities": "在线工具",
   "web-archives": "网页档案",
 };
+
+/** 二级分类 → 一级分组（slug 与网站 product-categories.ts 的 group 一致） */
+const CATEGORY_GROUPS = {
+  "ai-chat": "ai", "ai-agent": "ai", "ai-create": "ai",
+  "design-inspiration": "design", "design-ui": "design", "design-assets": "design",
+  "design-motion": "design", "design-tool": "design",
+  "create-video": "create", "create-audio": "create", "create-practice": "create",
+  "dev-env": "dev", "dev-code": "dev",
+  "work-docs": "work", "work-write": "work", "work-flow": "work",
+  "util-net": "utility", "util-calc": "utility", "util-social": "utility",
+  "fun-explore": "fun", "fun-play": "fun", "fun-test": "fun",
+  "personal-site": "personal", "personal-growth": "personal",
+};
+
+const CATEGORY_GROUP_NAMES = {
+  ai: "AI", design: "设计", create: "创作", dev: "开发",
+  work: "效率", utility: "在线工具", fun: "娱乐", personal: "个人与增长",
+};
+
+/* 「工具类」分类：和网站 src/data/products.ts 的 TOOL_CATEGORIES 保持一致。
+   社区目录里的条目没有 kind 字段，形态只能按分类推断，否则小程序「工具」一栏永远为空。 */
+const TOOL_CATEGORIES = new Set([
+  "ai-chat", "ai-agent", "ai-create",
+  "design-tool", "design-assets",
+  "create-video", "create-audio", "create-practice",
+  "dev-code",
+  "work-docs", "work-write",
+  "util-net", "util-calc", "util-social",
+  "fun-play", "fun-test",
+]);
+
+/** 展示用分类名：新分类优先，其次存量旧分类，最后原样回 slug（不丢信息也不要空白） */
+function categoryLabel(slug) {
+  const v = String(slug || "").trim();
+  if (!v) return "未分类";
+  return CATEGORY_NAMES[v] || LEGACY_CATEGORY_NAMES[v] || v;
+}
 
 /* ---------------- AI 分析（/ai/site-brief） ----------------
    用户填自己的网址 → 抓首页 → 模型写成「一句话介绍 / 详细描述 / 分类标签 / 推文」，
@@ -1035,7 +1109,7 @@ function normalizeBrief(raw, fallbackName, iconFromPage) {
     name: clampStr(o.name, 40) || fallbackName,
     tagline: clampStr(o.tagline, 80),
     description: clampStr(o.description, 400),
-    category: CATEGORY_NAMES[cat] ? cat : "web-utilities",
+    category: (CATEGORY_NAMES[cat] || LEGACY_CATEGORY_NAMES[cat]) ? cat : "",
     tags: list(o.tags, 5, 12),
     audience: clampStr(o.audience, 40),
     pricing,
@@ -1400,7 +1474,7 @@ async function chatUserContext(env, sid, focusSlug) {
   lines.push(`积分余额：${snap.balance}`);
   lines.push(`我的产品（${visible.length} 个）：`);
   visible.slice(0, 8).forEach((p, i) => {
-    const cat = CATEGORY_NAMES[p.category] || p.category || "其他";
+    const cat = categoryLabel(p.category);
     const desc = clampStr(p.shortDescription, 60) || "（没写介绍）";
     lines.push(`${i + 1}) ${p.name}｜${cat}｜${desc}｜${p.hidden ? "已隐藏｜" : ""}${p.websiteUrl || ""}`);
   });
@@ -3993,8 +4067,10 @@ async function handleApiInner(request, env, ctx) {
 
     /* ---------- 公开目录（小程序 / 第三方客户端） ---------- */
     /* 网站的产品列表是构建期烘进去的（products.ts + community.json），运行时真源
-       就是这三处：官方目录 KV、社区提交 KV、托管工具索引。小程序要做到「和网站
-       同步」只能读同一份，而不是各自维护一份快照。只返回卡片需要的字段。 */
+       就是社区提交 KV（community.json 由它同步）。小程序要做到「和网站同步」只能
+       读同一份，而不是各自维护一份快照。只返回卡片需要的字段。
+       官方索引 KV 只在社区目录为空时兜底：它是社区目录的子集、且没有 makerType /
+       descriptionEn 这些后加字段，先读它会把公司产品误当成独立开发者（首页也跟着错）。 */
     if (url.pathname === "/catalog" && request.method === "GET") {
       const [index, community, hosted] = await Promise.all([
         readProductIndex(env),
@@ -4007,6 +4083,9 @@ async function handleApiInner(request, env, ctx) {
         if (/^https?:\/\//i.test(v)) return v;
         return SITE_BASE + (v.startsWith("/") ? v : `/${v}`);
       };
+      /* 形态按分类推断，口径与网站 src/data/products.ts 的 productKind() 一致 */
+      const kindOf = (p) =>
+        p.kind === "tool" || TOOL_CATEGORIES.has(p.category) ? "tool" : "site";
       const seen = new Set();
       const out = [];
       const push = (item) => {
@@ -4022,9 +4101,17 @@ async function handleApiInner(request, env, ctx) {
         url: abs(p.websiteUrl),
         icon: abs(p.icon),
         category: p.category || "other",
-        category_name: CATEGORY_NAMES[p.category] || p.category || "其他",
+        category_name: categoryLabel(p.category),
+        /* 一级分组：小程序按「AI / 设计 / 创作…」铺分类 chips，和网站同一套层级 */
+        category_group: CATEGORY_GROUPS[p.category] || "",
+        category_group_name: CATEGORY_GROUP_NAMES[CATEGORY_GROUPS[p.category]] || "",
         tags: Array.isArray(p.tags) ? p.tags.slice(0, 6) : [],
         kind,
+        /* 出品方：网站首页只收 indie，产品页可按「独立开发者 / 平台工具」筛；
+           老数据没有这个字段，按独立开发者算（和网站 makerType || "indie" 一致） */
+        maker_type: p.makerType === "company" ? "company" : "indie",
+        /* 收录日期：小程序「最新收录」排序要用；托管工具取创建时间 */
+        published_at: p.publishedAt || p.createdAt || "",
         verification_status: p.verificationStatus || "",
         /* 小程序详情页要区分「作者」与「收录方」：收录的是别人做的网站时，
            作者名不能拿去链到收录方主页，两者分开给 */
@@ -4032,13 +4119,9 @@ async function handleApiInner(request, env, ctx) {
         curator: p.submittedBy && p.submittedBy !== p.developerLogin ? p.submittedBy : "",
       });
 
-      for (const p of index) {
-        if (!p || !p.slug) continue;
-        push(card(p, "site"));
-      }
-      for (const p of community) {
+      for (const p of (community.length ? community : index)) {
         if (!p || !p.slug || p.hidden) continue;
-        push(card(p, "site"));
+        push(card(p, kindOf(p)));
       }
       for (const t of hosted) {
         if (!t || !t.id || t.hidden) continue;
@@ -4050,10 +4133,12 @@ async function handleApiInner(request, env, ctx) {
           url: `${SITE_BASE}/tools/?id=${encodeURIComponent(t.id)}`,
           icon: t.hasLogo ? `${imgBase}/hosted/logo/${encodeURIComponent(t.id)}` : "",
           category: t.category || "productivity",
-          category_name: CATEGORY_NAMES[t.category] || "效率工具",
+          category_name: categoryLabel(t.category),
           tags: Array.isArray(t.tags) ? t.tags.slice(0, 6) : [],
           kind: "tool",
           verification_status: "verified",
+          maker_type: "indie",
+          published_at: t.createdAt || "",
         });
       }
       return json(request, { ok: true, count: out.length, products: out });
