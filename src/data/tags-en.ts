@@ -104,7 +104,6 @@ export const tagEn: Record<string, string> = {
   头像: "Avatars",
   字体: "Typography",
   字体参考: "Type reference",
-  学习: "Learning",
   安全: "Security",
   定价: "Pricing",
   官网: "Websites",

@@ -529,7 +529,8 @@ async function getSessionUser(request, env) {
       location: user.location || "",
       website: user.website || "",
       contact: user.contact || "",
-      emailPublic: !!user.emailPublic,
+      /* 登录邮箱只给本人看，永不公开：这里固定回 false，前端也没有公开开关 */
+      emailPublic: false,
       emailVerified: !!user.emailVerified,
       avatar: user.avatar || "",
       hasAvatar: !!(user.hasAvatar || user.avatar),
@@ -556,7 +557,7 @@ async function getIdentity(request, env) {
 
 /* ---------------- 资料读穿缓存（绕开 KV 最终一致性） ----------------
    Cloudflare KV 的读走边缘缓存（默认 60s，cacheTtl 下限 30s），
-   写完之后立刻读常常拿到旧值 —— 表现就是「刚打开公开邮箱，页面还显示不公开」，
+   写完之后立刻读常常拿到旧值 —— 表现就是「刚改完资料，页面还是旧的」，
    也会让「刚收到的验证码立刻输却提示不正确」。
    这里在 KV 之上叠一层 Workers Cache API：同一数据中心内写入立即可见，
    跨机房最多等一次 KV 刷新（30s）。 */
@@ -3311,7 +3312,7 @@ async function handleApiInner(request, env, ctx) {
       if (!user) return json(request, { error: "用户不存在" }, 404);
       user.email = newEmail;
       user.emailVerified = true;
-      user.emailPublic = false; /* 换了邮箱先收回公开状态，需要用户重新开启 */
+      delete user.emailPublic; /* 邮箱一律不公开；老记录里若留着这个字段顺手抹掉 */
       await env.PROFILES.put(`user:${newEmail}`, JSON.stringify(user));
       await cacheWrite(env, `user:${newEmail}`, JSON.stringify(user));
       await env.PROFILES.delete(oldKey);
@@ -3726,7 +3727,7 @@ async function handleApiInner(request, env, ctx) {
             location: u.location,
             website: u.website,
             contact: (rec && rec.contact) || "",
-            emailPublic: !!(rec && rec.emailPublic),
+            emailPublic: false, /* 永不公开，见 PUT /profile */
             emailVerified: !!(rec && rec.emailVerified),
             cover: normalizeCover(rec && rec.cover) || "aurora",
             /* 外置后这里回短链接：前端拿它直接当 <img src>，不用再等一次 data URL */
@@ -3789,13 +3790,9 @@ async function handleApiInner(request, env, ctx) {
           if (!raw) return json(request, { error: "user not found" }, 404);
           const user = JSON.parse(raw);
           Object.assign(user, allowed);
-          /* 邮箱是否公开：默认关闭，只有用户主动开启才会出现在公开资料里。
-             未验证过的邮箱不允许公开——否则任何人都能用别人的邮箱冒充身份。 */
-          const wantPublic = body.emailPublic === true;
-          if (wantPublic && !user.emailVerified) {
-            return json(request, { error: "请先完成邮箱验证，再公开邮箱地址" }, 400);
-          }
-          user.emailPublic = wantPublic;
+          /* 登录邮箱永不公开：不接受 emailPublic，老记录里的 true 一并清掉。
+             这也是隐私政策的承诺——公开资料里没有任何邮箱字段。 */
+          delete user.emailPublic;
           if (nextHandle) {
             const prevHandle = normalizeHandle(user.handle || "");
             if (prevHandle) await env.PROFILES.delete(`handle:${prevHandle}`);
@@ -3812,9 +3809,9 @@ async function handleApiInner(request, env, ctx) {
           await env.PROFILES.put(key, JSON.stringify(user));
           await cacheWrite(env, key, JSON.stringify(user));
           dropCreatorsCache();
-          return json(request, { ok: true, ...allowed, handle: user.handle, emailPublic: user.emailPublic });
+          return json(request, { ok: true, ...allowed, handle: user.handle, emailPublic: false });
         }
-        /* GitHub 账号没有站内邮箱，不提供「公开邮箱」开关 */
+        /* GitHub 账号没有站内邮箱，公开资料里也没有任何邮箱字段 */
         if (env.PROFILES) {
           const key = `profile:${identity.login}`;
           /* 老代码直接覆盖整条记录，会把 GitHub 头像字段一起抹掉；这里改成合并 */
@@ -7113,8 +7110,9 @@ async function handleApiInner(request, env, ctx) {
             website: user?.website || "",
             contact: user?.contact || author.contact || "",
             cover: normalizeCover(user?.cover) || "aurora",
-            /* 邮箱默认不公开；只有用户本人开启「公开邮箱」且邮箱已验证后才展示 */
-            email: user?.emailPublic && user?.emailVerified ? (user.email || "") : "",
+            /* 登录邮箱恒不公开：公开资料里这个字段永远是空串。
+               历史记录里可能还残留 emailPublic=true，这里不认，直接不给。 */
+            email: "",
             emailVerified: !!user?.emailVerified,
             joinedAt: user?.createdAt || "",
             verified: !!user?.verified,

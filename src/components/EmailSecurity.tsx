@@ -95,8 +95,8 @@ export default function EmailSecurity({
       </div>
       <p className="mt-1 text-[11px] leading-5 text-muted-foreground">
         {en
-          ? "Your email is never shown publicly unless you turn it on. Verifying it lets you publish the address with a Verified badge."
-          : "邮箱默认不公开；只有你主动开启才会展示在主页上。完成验证后即可公开邮箱，并显示「已验证」标识。"}
+          ? "Your sign-in email is private by design. Verifying it unlocks submission quota and the Verified badge — the address itself is never shown publicly."
+          : "邮箱只用于登录与验证，地址本身不会公开在任何页面上；验证通过后用于解锁提交额度，并显示「已验证」标识。"}
       </p>
 
       {mode === "none" && (

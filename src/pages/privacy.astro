@@ -67,8 +67,8 @@ const copy = en
             pub: true,
           },
           {
-            k: "Email visibility (your choice)",
-            v: "Your sign-up email is private by default. If you switch on “show my email on my profile”, it appears on your own profile page only — never in search results or on public pages. You can switch it off again at any time.",
+            k: "Sign-in email (never public)",
+            v: "Your sign-in email is used only for sign-in, password recovery and verification codes. It is never shown as public profile data: there is no “publish my email” option, and it never appears on profiles, posts, comments or search results.",
             pub: false,
           },
           {
@@ -240,7 +240,7 @@ const copy = en
           "Products you submitted or claimed, with their public fields, icon and Verified mark (uploaded icons live in KV, served as /icon/<id>).",
           "Product updates you post from “My products” are public: the text (up to 200 characters), the product it belongs to, your public name and the publish time. They are stored in our KV store and you can delete your own updates at any time.",
           "Account identifier: your public ID is a username (handle) like @solyoung, shown in your profile URL and submission records. Your email is never used as a public identifier.",
-          "Your sign-up email is private by default. It only shows up on your own profile page if you switch on “show my email on my profile”.",
+          "Your sign-in email is never public: it is used only for sign-in and verification, and never appears on public profiles, posts or search results.",
           "Product submissions are committed to a public repository, which includes the submitter's public username.",
           "Events you host are public once approved: title, description, host @handle and your contact email.",
           "Event registrations are private — only the host and site admins can see what you submitted.",
@@ -380,8 +380,8 @@ const copy = en
             pub: false,
           },
           {
-            k: "邮箱是否公开（由你决定）",
-            v: "注册邮箱默认不公开。只有你主动开启「在公开主页上展示我的注册邮箱」，它才会出现在你自己的主页上——不会出现在搜索结果或公开页面上，随时可以再关掉。",
+            k: "登录邮箱（永不公开）",
+            v: "注册邮箱只用于登录、找回密码与接收验证码，绝不作为公开资料展示：没有「公开邮箱」这个选项，公开主页、帖子、评论与搜索结果里都不会出现它。",
             pub: false,
           },
           {
@@ -508,7 +508,7 @@ const copy = en
           "你提交或认领的产品，以及它们的公开字段、图标与 Verified 标记（上传的图标存在 KV，公开地址形如 /icon/<id>）。",
           "你在「我的产品」里发布的产品更新是公开的：正文（最多 200 字）、所属产品、你的公开名称与发布时间。它们存在我们的 KV 存储里，你可以随时删除自己发的更新。",
           "账号标识：你的公开标识是一个用户名（handle），例如 @solyoung，会出现在个人主页地址与产品提交记录里。邮箱绝不会作为公开标识。",
-          "注册邮箱默认不公开；只有你在「我」页面开启「公开邮箱」后，它才会出现在你自己的主页上。",
+          "登录邮箱永不公开：它只用于登录与验证，不会出现在公开主页、帖子或搜索结果里。",
           "产品提交会提交进公开仓库，其中包含提交者的公开用户名。",
           "你发起的活动审核通过后公开：标题、正文、主办方 @用户名与联系邮箱。",
           "活动报名信息不公开：只有该活动的主办方和管理员能看到你提交的内容。",
@@ -533,7 +533,7 @@ const copy = en
       rights: {
         title: "你的权利与删除",
         items: [
-          "修改：显示名、简介、所在地、个人网站、头像、联系方式，以及「是否公开邮箱」的开关，都可在「我」页面随时改。",
+          "修改：显示名、简介、所在地、个人网站、头像、联系方式，都可在「我」页面随时改。登录邮箱不参与公开资料，因此没有「公开邮箱」这类开关。",
           "删除内容：自己的产品可以在「我的产品」页面随时编辑、隐藏或删除；如果别人收录了你的网站而你想下线，发邮件说明域名即可。",
           "活动报名：活动结束前可以自己取消，取消后会立刻从主办方的名单里移除。",
           `注销账号：发邮件到 ${contactLink}，标题写「注销账号」，我们会在 7 天内删除账号、资料、提交内容、活动报名、钱包与积分（法律要求保留的除外）。`,

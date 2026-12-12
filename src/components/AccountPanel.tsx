@@ -102,8 +102,8 @@ export default function AccountPanel({
         <p className="text-sm font-bold text-foreground">{en ? "Account info" : "账号信息"}</p>
         <p className="mt-1 text-[11px] leading-5 text-muted-foreground">
           {en
-            ? "Manage your sign-in email, password and account deletion. Your email is never shown publicly unless you turn it on."
-            : "管理登录邮箱、登录密码与账号注销。邮箱默认不公开，只有你主动开启才会展示在主页上。"}
+            ? "Manage your sign-in email, password and account deletion. Your sign-in email is used only to sign in and verify — it is never shown publicly."
+            : "管理登录邮箱、登录密码与账号注销。登录邮箱只用于登录与验证，不会公开在任何页面上。"}
         </p>
       </div>
 

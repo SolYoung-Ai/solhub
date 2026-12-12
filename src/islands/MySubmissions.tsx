@@ -9,14 +9,12 @@ import {
   Loader2,
   LogIn,
   LogOut,
-  Mail,
   MapPin,
   MessageCircle,
   PackagePlus,
   Pencil,
   Search,
   Share2,
-  ShieldCheck,
   Trash2,
   WifiOff,
 } from "lucide-react";
@@ -97,14 +95,11 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
   const [stale, setStale] = useState(false);
   const [products, setProducts] = useState<CommunityProduct[]>([]);
 
-  /* 资料编辑 */
+  /* 资料编辑。邮箱不参与公开资料：登录邮箱一律仅本人可见，没有「公开」开关 */
   const [editingProfile, setEditingProfile] = useState(false);
-  const [pf, setPf] = useState({ displayName: "", bio: "", location: "", website: "", avatar: "", handle: "", contact: "", emailPublic: false, cover: DEFAULT_COVER });
+  const [pf, setPf] = useState({ displayName: "", bio: "", location: "", website: "", avatar: "", handle: "", contact: "", cover: DEFAULT_COVER });
   const [profileSaving, setProfileSaving] = useState(false);
   const [profileError, setProfileError] = useState<string | null>(null);
-  /* 头部那一行的「公开 / 不公开」快捷开关 */
-  const [publicBusy, setPublicBusy] = useState(false);
-  const [publicError, setPublicError] = useState<string | null>(null);
 
   /* 一键分享个人主页链接 */
   const [shared, setShared] = useState(false);
@@ -195,7 +190,6 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
         avatar: me.avatar || "",
         handle: me.handle || me.login || "",
         contact: me.contact || "",
-        emailPublic: !!me.emailPublic,
         cover: normalizeCover(me.cover),
       });
       await Promise.all([
@@ -270,9 +264,8 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
       bio: pf.bio,
       location: pf.location,
       website: ensureHttps(pf.website),
-      /* 联系方式与「公开邮箱」是显式开关，每次保存都同步当前值 */
+      /* 联系方式是显式公开字段，每次保存都同步当前值；登录邮箱不在此列 */
       contact: pf.contact.trim(),
-      emailPublic: pf.emailPublic,
       cover: normalizeCover(pf.cover),
     };
     /* 用户名：仅当改动过才提交，避免空值覆盖 */
@@ -293,38 +286,6 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
     } else {
       setProfileError(result.error || "保存失败");
     }
-  };
-
-  /**
-   * 头部那一行的「公开 / 不公开」快捷开关。
-   * 服务端 PUT /profile 是整包覆盖（缺字段会被写成空串），所以这里把当前
-   * 表单里的文本字段一起带上，只翻转 emailPublic 这一个值。
-   */
-  const toggleEmailPublic = async () => {
-    if (!user || publicBusy) return;
-    const next = !user.emailPublic;
-    if (next && !user.emailVerified) {
-      setPublicError(en ? "Verify your email first (see Account info)." : "请先完成邮箱验证（在「账号信息」页）。");
-      return;
-    }
-    setPublicBusy(true);
-    setPublicError(null);
-    const result = await saveProfile({
-      displayName: pf.displayName,
-      bio: pf.bio,
-      location: pf.location,
-      website: ensureHttps(pf.website),
-      contact: pf.contact.trim(),
-      emailPublic: next,
-      cover: normalizeCover(pf.cover),
-    });
-    setPublicBusy(false);
-    if (!result.ok) {
-      setPublicError(result.error || (en ? "Update failed." : "更新失败。"));
-      return;
-    }
-    setPf((v) => ({ ...v, emailPublic: next }));
-    setUser((u) => (u ? { ...u, emailPublic: next } : u));
   };
 
   const startEdit = (prod: CommunityProduct) => {
@@ -557,33 +518,10 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
                 </a>
                 {user.email && (
                   <span className="inline-flex flex-wrap items-center gap-x-1 text-[11px] text-muted-foreground/80">
-                    · {user.emailPublic
-                      ? (en ? "public email" : "公开邮箱")
-                      : (en ? "sign-in email (private)" : "登录邮箱（不公开）")}
+                    {/* 登录邮箱只给本人看：不提供任何公开开关，公开主页也不会出现它 */}
+                    · {en ? "sign-in email (only you can see it)" : "登录邮箱（仅自己可见）"}
                     <span>{user.email}</span>
-                    <button
-                      type="button"
-                      onClick={() => void toggleEmailPublic()}
-                      disabled={publicBusy || (!user.emailVerified && !user.emailPublic)}
-                      title={
-                        !user.emailVerified && !user.emailPublic
-                          ? (en ? "Verify your email first" : "请先完成邮箱验证")
-                          : (user.emailPublic
-                              ? (en ? "Make this email private" : "把这个邮箱设为不公开")
-                              : (en ? "Publish this email on your profile" : "把这个邮箱公开到主页上"))
-                      }
-                      className="rounded-[6px] px-1 py-px text-accent transition-colors hover:underline disabled:cursor-not-allowed disabled:text-muted-foreground/60 disabled:no-underline"
-                    >
-                      {publicBusy
-                        ? "…"
-                        : user.emailPublic
-                          ? (en ? "make private" : "设为不公开")
-                          : (en ? "publish" : "公开")}
-                    </button>
                   </span>
-                )}
-                {publicError && (
-                  <span className="text-[11px] text-destructive">{publicError}</span>
                 )}
               </p>
               {user.bio && <p className="mt-2 text-sm leading-6 text-foreground/80">{user.bio}</p>}
@@ -601,20 +539,8 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
                     <MessageCircle className="h-3 w-3" />{user.contact}
                   </span>
                 )}
-                {user.emailPublic && user.email && (
-                  <span className="inline-flex items-center gap-1">
-                    <Mail className="h-3 w-3" />{user.email}
-                    {user.emailVerified && (
-                      <span className="inline-flex items-center gap-0.5 rounded-full bg-accent/10 px-1.5 py-0.5 text-[11px] font-medium leading-none text-accent">
-                        <ShieldCheck className="h-2.5 w-2.5" aria-hidden="true" />
-                        {en ? "Verified" : "已验证"}
-                      </span>
-                    )}
-                  </span>
-                )}
                 <span className="inline-flex items-center gap-1">
-                  <PackagePlus className="h-3 w-3" />
-                  {en ? `${products.length} product${products.length === 1 ? "" : "s"}` : `${products.length} 个产品`}
+                  <PackagePlus className="h-3 w-3" />                  {en ? `${products.length} product${products.length === 1 ? "" : "s"}` : `${products.length} 个产品`}
                 </span>
                 <span className="inline-flex items-center gap-1">
                   <AppWindow className="h-3 w-3" />
@@ -716,31 +642,10 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
               />
               <span className="mt-1 block text-[11px] text-muted-foreground">
                 {en
-                  ? "Shown on your public profile so people can reach you. Leave it empty to stay invisible."
-                  : "会显示在你的公开主页上，方便别人联系你；留空即不展示。"}
+                  ? "Shown on your public profile so people can reach you; leave it empty to stay invisible. Your sign-in email is not involved — it is never shown anywhere."
+                  : "会显示在你的公开主页上，方便别人联系你；留空即不展示。登录邮箱不在此列——它只用于登录，永不公开。"}
               </span>
             </div>
-            <label className={`flex items-start gap-2.5 rounded-[14px] border border-border bg-secondary/40 px-3 py-2.5 ${user.emailVerified ? "cursor-pointer" : "opacity-60"}`}>
-                <input
-                  type="checkbox"
-                  checked={pf.emailPublic}
-                  disabled={!user.emailVerified}
-                  onChange={(e) => setPf({ ...pf, emailPublic: e.target.checked })}
-                  className="mt-0.5 h-4 w-4 accent-[var(--accent)]"
-                />
-                <span className="text-xs leading-5 text-muted-foreground">
-                  {en ? "Show my registered email on my public profile" : "在公开主页上展示我的注册邮箱"}
-                  <span className="mt-0.5 block text-[11px] opacity-80">
-                    {user.emailVerified
-                      ? (en
-                          ? "Off by default. When on, the email appears on your profile page only — never in search results, posts or comments."
-                          : "默认关闭。开启后邮箱只出现在你的主页上，不会出现在搜索结果、帖子或评论里。")
-                      : (en
-                          ? "Verify your email first (see Account info), then you can publish it with a Verified badge."
-                          : "需要先完成邮箱验证（在「账号信息」页），验证后即可公开，并显示「已验证」标识。")}
-                  </span>
-                </span>
-              </label>
             {profileError && (
               <p className="rounded-[10px] bg-destructive/10 px-3 py-2 text-xs text-destructive" role="alert">{profileError}</p>
             )}
@@ -756,7 +661,7 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
           </div>
         )}
 
-        {/* 公开资料卡（名片）：编辑、公开邮箱开关等都在这里；
+        {/* 公开资料卡（名片）：编辑资料都在这里；登录邮箱不参与公开资料，没有开关。
             账号安全（邮箱安全 / 改密码 / 注销）已独立到 /account/ 页面。 */}
       </div>
 

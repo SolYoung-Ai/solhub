@@ -52,9 +52,9 @@ export interface PublicProfile {
     contact?: string;
     /** 主页封面预设 key（见 lib/covers.ts） */
     cover?: string;
-    /** 注册邮箱：仅当用户本人开启「公开邮箱」时才有值 */
+    /** 历史字段：登录邮箱永不公开，接口恒回空串 */
     email?: string;
-    /** 邮箱是否已通过验证码验证（公开邮箱必须已验证） */
+    /** 邮箱是否已通过验证码验证（只用于本人页面与「已验证」标识） */
     emailVerified?: boolean;
     joinedAt?: string;
     /** 账号认证：黄V=创作者，蓝V=官方（official） */

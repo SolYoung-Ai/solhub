@@ -9,13 +9,11 @@ import {
   Globe2,
   Link2,
   Loader2,
-  Mail,
   MapPin,
   Package,
   Plus,
   Rss,
   Share,
-  ShieldCheck,
   UserPlus,
   UserRound,
   Users,
@@ -451,18 +449,6 @@ export default function Creators({
                     <span className="flex items-center gap-1.5">
                       <Globe2 className="h-3.5 w-3.5 shrink-0" />
                       <span className="truncate">{profile.user.contact}</span>
-                    </span>
-                  )}
-                  {profile.user.email && (
-                    <span className="flex items-center gap-1.5">
-                      <Mail className="h-3.5 w-3.5 shrink-0" />
-                      <span className="truncate">{profile.user.email}</span>
-                      {profile.user.emailVerified && (
-                        <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-accent/10 px-1.5 py-0.5 text-[11px] font-medium leading-none text-accent">
-                          <ShieldCheck className="h-2.5 w-2.5" aria-hidden="true" />
-                          {en ? "Verified" : "已验证"}
-                        </span>
-                      )}
                     </span>
                   )}
                   {profile.user.joinedAt && (
