@@ -1517,6 +1517,23 @@ html.dark {
   --sh-spec: rgb(255 255 255 / 0.26);
 }
 
+/* ---------- glisse 的 glass 变体：把 backdrop-filter 关掉（落实上面的性能红线） ----------
+   glisse 默认给每个胶囊开 `blur(3px) url(#glisse-backdrop-N)`：模糊 + SVG 折射滤镜。
+   筛选条上同屏 25 个胶囊，页面到达那两秒里任何一次重绘（图片解码、水合、重排）
+   都会把这 25 层背景重新算一遍。
+   实测（1440×900，/launches/ 到达后 2.6s 窗口）：
+     现状                    首屏 37 帧超 24ms，p95 = 33.3ms（≈30fps 的顿挫感）
+     关掉 .lg-glass 的模糊   1 帧超 24ms，p95 = 16.8ms（满 60fps）
+   保住质感的依据：胶囊的玻璃感来自「半透明乳白底 + 折射棱 + 镜面高光」，
+   糊上去的那点背景在 92% 不透明的底上本来就看不见 —— 去掉模糊后对比度肉眼无差。
+   所以只停用 blur，不动底色和棱光；顶栏 / 侧栏 / 底栏 / 弹层这些真正"挡住内容"
+   的大面继续保留各自那层 backdrop-filter（它们的规则不在 .lg-glass 上）。
+   选择器写成 .lg-glass.lg-glass 是为了压过 glisse 自己的单类规则，不依赖引入顺序。 */
+.lg-glass.lg-glass {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
 /* ---------- ① 折射棱：所有玻璃面共用同一个 ::before 内圈 ---------- */
 /* 用独立伪元素而不是改各自的 box-shadow：这些元素本来就有各自的落影，
    往同一条 box-shadow 里追加很容易覆盖掉原有层次；伪元素只负责光学边，
@@ -1952,6 +1969,7 @@ html.dark .profile-cover {
 .chips-scroll::-webkit-scrollbar {
   display: none;
 }
+
 
 /* ---------- 默认头像：白底 + 名字首字 ----------
    没设头像的用户以前用 bg-secondary（4.5% 透明黑）兜底，压在个人主页封面

@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, useEffect, useCallback } from "react";
+import { memo, useMemo, useRef, useState, useEffect, useCallback } from "react";
 import { AppWindow, ArrowRight, Bookmark, Globe, LayoutGrid, ShieldCheck } from "lucide-react";
 import type { Product } from "@/data/types";
 import { rankProducts } from "@/lib/ranking";
@@ -116,6 +116,222 @@ function FavButton({
     </button>
   );
 }
+
+/* ---------------------------------------------------------------------------
+   列表行：独立的 memo 组件。
+
+   为什么必须拆出来：这个页面一次铺 194 行、约 7200 个节点，而挂载后还有
+   liveCommunity / clicks / favs / hosted 等五六次 setState。行内联在父组件里时，
+   每次 setState 都要把 194 行全部重新建一遍 —— 实测到达页面后两秒内
+   style recalc 有 157 次、合成帧率掉到 30fps。拆成 memo 后，只有 props
+   真的变了的那一行才重算（比如收藏数变化只碰一行）。
+--------------------------------------------------------------------------- */
+
+interface RowSharedProps {
+  locale: Locale;
+  /** 该行的公开收藏数。父组件只把这个数字传进来，不是整张 map —— 否则任何一行数字变化都会让 194 行全部失效 */
+  favCount: number;
+  /** 收藏增减。父组件的 bumpFav 是 useCallback 稳住的，不能在这里现造闭包 */
+  onBump: (slug: string, delta: number) => void;
+}
+
+/** 目录产品（网站 / 外链工具） */
+const ProductRow = memo(function ProductRow({
+  product,
+  rank,
+  favCount,
+  locale,
+  onBump,
+}: RowSharedProps & { product: Product; rank: number | null }) {
+  const en = usesEnglishCopy(locale);
+  const desc = productShortDescription(
+    product.slug,
+    product.shortDescription,
+    locale,
+    product.shortDescriptionZh,
+    product.shortDescriptionEn,
+  );
+  return (
+    <li className="group relative flex items-center transition-colors hover:bg-secondary/40">
+      <a
+        href={p(`/products/${product.slug}/`, locale)}
+        aria-label={product.name}
+        className="absolute inset-0 z-0"
+      />
+      <div className="pointer-events-none relative z-10 flex min-w-0 flex-1 items-center gap-4 py-4 pl-4 sm:pl-5">
+        {rank !== null ? (
+          <span
+            className={cx(
+              "font-display min-w-7 shrink-0 px-0.5 text-center text-base font-bold",
+              rank === 1 ? "text-accent" : rank === 2 ? "text-foreground/80" : "text-muted-foreground/50",
+            )}
+            aria-label={`${en ? "Rank" : "第"} ${rank} ${en ? "" : "名"}`}
+          >
+            #{rank}
+          </span>
+        ) : (
+          <span className="w-7 shrink-0" aria-hidden="true" />
+        )}
+        {product.icon ? (
+          <img src={product.icon} alt="" loading="lazy" decoding="async" className="h-10 w-10 shrink-0 rounded-[10px] border border-border bg-card object-cover" />
+        ) : (
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-border bg-secondary font-display text-sm font-bold text-foreground/70" aria-hidden="true">
+            {product.name.slice(0, 2).toUpperCase()}
+          </span>
+        )}
+        <span className="min-w-0 flex-1">
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="font-display text-[15px] font-bold text-foreground group-hover:text-accent">
+              {product.name}
+            </span>
+            <span className="badge hidden border-border-strong bg-secondary/60 text-muted-foreground sm:inline-flex">
+              {en ? "Website" : "网站"}
+            </span>
+            {product.makerType === "company" && (
+              <span className="badge hidden border-border bg-secondary/60 text-muted-foreground sm:inline-flex">
+                {en ? "Company" : "平台工具"}
+              </span>
+            )}
+            <VerificationBadge status={product.verificationStatus} isDemo={product.isDemo} locale={locale} />
+          </span>
+          <span className="mt-0.5 line-clamp-2 text-[13px] leading-5 text-muted-foreground sm:line-clamp-1">
+            {desc}
+          </span>
+          <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+            <Globe className="h-3 w-3 shrink-0 sm:hidden" aria-hidden="true" />
+            <span className="font-medium text-foreground/60">{productCategoryNameLocalized(product.category, productCategoryName(product.category), locale)}</span>
+            {product.tags
+              .map((tag) => tagLocalized(tag, locale))
+              .filter(Boolean)
+              .slice(0, 3)
+              .map((tag, i) => (
+                <span key={tag} className={i >= 2 ? "hidden sm:inline" : undefined}>#{tag}</span>
+              ))}
+            <span>{en ? `Added ${formatDateIso(product.publishedAt)}` : `收录于 ${formatDateIso(product.publishedAt)}`}</span>
+          </span>
+        </span>
+      </div>
+      <div className="relative z-20 flex shrink-0 items-center gap-1.5 py-4 pr-2.5 pl-1.5 sm:pr-4 sm:pl-2">
+        <FavButton
+          kind="product"
+          id={product.slug}
+          count={favCount}
+          locale={locale}
+          onCount={(delta) => onBump(product.slug, delta)}
+          item={{
+            kind: "product",
+            id: product.slug,
+            name: product.name,
+            desc,
+            href: p(`/products/${product.slug}/`, locale),
+            icon: product.icon || "",
+            meta: productCategoryNameLocalized(product.category, productCategoryName(product.category), locale),
+          }}
+        />
+        <ArrowRight className="hidden h-4 w-4 text-muted-foreground/50 transition-all duration-150 group-hover:translate-x-0.5 group-hover:text-accent sm:block" aria-hidden="true" />
+      </div>
+    </li>
+  );
+});
+
+/** 站内托管工具（沙箱运行） */
+const HostedRow = memo(function HostedRow({
+  tool,
+  order,
+  showOrder,
+  favCount,
+  locale,
+  onBump,
+}: RowSharedProps & { tool: HostedTool; order: number | null; showOrder: boolean }) {
+  const en = usesEnglishCopy(locale);
+  return (
+    <li className="group relative flex items-center transition-colors hover:bg-secondary/40">
+      {/* 铺满整行的透明链接：内容层 pointer-events-none 把点击让出来，
+          这样收藏按钮才能独立收到点击，而点行内任何其他地方都进详情 */}
+      <a
+        href={p(`/tools/?id=${tool.id}`, locale)}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={tool.name}
+        className="absolute inset-0 z-0"
+      />
+      <div className="pointer-events-none relative z-10 flex min-w-0 flex-1 items-center gap-4 py-4 pl-4 sm:pl-5">
+        {showOrder && order !== null ? (
+          <span
+            className="font-display min-w-7 shrink-0 px-0.5 text-center text-base font-bold text-muted-foreground/50"
+            aria-label={`${en ? "Rank" : "第"} ${order} ${en ? "" : "名"}`}
+          >
+            #{order}
+          </span>
+        ) : (
+          <span className="w-7 shrink-0" aria-hidden="true" />
+        )}
+        {tool.logoUrl ? (
+          <img
+            src={tool.logoUrl}
+            alt=""
+            loading="lazy" decoding="async"
+            className="h-10 w-10 shrink-0 rounded-[10px] border border-border object-cover"
+          />
+        ) : (
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-border bg-secondary text-foreground/60" aria-hidden="true">
+            <AppWindow className="h-4 w-4" />
+          </span>
+        )}
+        <span className="min-w-0 flex-1">
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="font-display text-[15px] font-bold text-foreground group-hover:text-accent">{tool.name}</span>
+            {/* 与目录产品同一套标签：形态（灰）+ 分类（灰）+ 核验状态，不给托管工具搞特殊样式 */}
+            <span className="badge hidden border-border-strong bg-secondary/60 text-muted-foreground sm:inline-flex">
+              {en ? "Tool" : "工具"}
+            </span>
+            <span className="badge inline-flex items-center gap-1 border-success/30 bg-success/10 text-success">
+              <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+              Verified
+            </span>
+          </span>
+          {tool.description && (
+            <span className="mt-0.5 line-clamp-2 text-[13px] leading-5 text-muted-foreground sm:line-clamp-1">{tool.description}</span>
+          )}
+          <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+            {/* 手机上形态 badge 下移成一个小图标，避免和标题挤成三行 */}
+            <AppWindow className="h-3 w-3 shrink-0 sm:hidden" aria-hidden="true" />
+            <span className="font-medium text-foreground/60">
+              {productCategoryNameLocalized(tool.category, productCategoryName(tool.category), locale)}
+            </span>
+            {tool.tags
+              .map((tag) => tagLocalized(tag, locale))
+              .filter(Boolean)
+              .slice(0, 3)
+              .map((tag, i) => (
+                <span key={tag} className={i >= 2 ? "hidden sm:inline" : undefined}>#{tag}</span>
+              ))}
+            <span>{en ? `Added ${formatDateIso(tool.createdAt)}` : `收录于 ${formatDateIso(tool.createdAt)}`}</span>
+          </span>
+        </span>
+      </div>
+      <div className="relative z-20 flex shrink-0 items-center gap-1.5 py-4 pr-2.5 pl-1.5 sm:pr-4 sm:pl-2">
+        <FavButton
+          kind="tool"
+          id={tool.id}
+          count={favCount}
+          locale={locale}
+          onCount={(delta) => onBump(tool.id, delta)}
+          item={{
+            kind: "tool",
+            id: tool.id,
+            name: tool.name,
+            desc: tool.description || "",
+            href: p(`/tools/?id=${tool.id}`, locale),
+            icon: tool.logoUrl || "",
+            meta: productCategoryNameLocalized(tool.category, productCategoryName(tool.category), locale),
+          }}
+        />
+        <ArrowRight className="hidden h-4 w-4 text-muted-foreground/50 transition-all duration-150 group-hover:translate-x-0.5 group-hover:text-accent sm:block" aria-hidden="true" />
+      </div>
+    </li>
+  );
+});
 
 export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
 
@@ -342,7 +558,13 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
 
   const shown = rows;
   const total = rows.length;
-  const rankOf = (p: Product) => ranked.findIndex((r) => r.id === p.id) + 1;
+  /* 排名查找原来是每行一次 ranked.findIndex，194 行就是 194×194 次比较，
+     而且每次重渲染都重来一遍。改成一次性建表。 */
+  const rankMap = useMemo(() => {
+    const map = new Map<string, number>();
+    ranked.forEach((r, i) => map.set(r.id, i + 1));
+    return map;
+  }, [ranked]);
 
   const countsReady = hostedReady && communityReady;
   const kindTabs: { key: KindFilter; label: string; count: number; icon: typeof Globe }[] = [
@@ -549,197 +771,28 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
         )}
 
         <ul className="divide-y divide-border rounded-[10px] border border-border bg-card">
-          {shown.map((row) => {
-            /* ---------- 在线工具（站内托管，沙箱运行） ---------- */
-            if (row.type === "hosted") {
-              const t = row.t;
-              return (
-                <li key={`hosted-${t.id}`} className="group relative flex items-center transition-colors hover:bg-secondary/40">
-                  {/* 铺满整行的透明链接：内容层 pointer-events-none 把点击让出来，
-                      这样收藏按钮才能独立收到点击，而点行内任何其他地方都进详情 */}
-                  <a
-                    href={p(`/tools/?id=${t.id}`, locale)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={t.name}
-                    className="absolute inset-0 z-0"
-                  />
-                  <div className="pointer-events-none relative z-10 flex min-w-0 flex-1 items-center gap-4 py-4 pl-4 sm:pl-5">
-                    {sort === "ranked" && row.order !== null ? (
-                      <span
-                        className="font-display min-w-7 shrink-0 px-0.5 text-center text-base font-bold text-muted-foreground/50"
-                        aria-label={`${usesEnglishCopy(locale) ? "Rank" : "第"} ${row.order} ${usesEnglishCopy(locale) ? "" : "名"}`}
-                      >
-                        #{row.order}
-                      </span>
-                    ) : (
-                      <span className="w-7 shrink-0" aria-hidden="true" />
-                    )}
-                    {t.logoUrl ? (
-                      <img
-                        src={t.logoUrl}
-                        alt=""
-                        loading="lazy" decoding="async"
-                        className="h-10 w-10 shrink-0 rounded-[10px] border border-border object-cover"
-                      />
-                    ) : (
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-border bg-secondary text-foreground/60" aria-hidden="true">
-                        <AppWindow className="h-4 w-4" />
-                      </span>
-                    )}
-                    <span className="min-w-0 flex-1">
-                      <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                        <span className="font-display text-[15px] font-bold text-foreground group-hover:text-accent">{t.name}</span>
-                        {/* 与目录产品同一套标签：形态（灰）+ 分类（灰）+ 核验状态，不给托管工具搞特殊样式 */}
-                        <span className="badge hidden border-border-strong bg-secondary/60 text-muted-foreground sm:inline-flex">
-                          {usesEnglishCopy(locale) ? "Tool" : "工具"}
-                        </span>
-                        <span className="badge inline-flex items-center gap-1 border-success/30 bg-success/10 text-success">
-                          <ShieldCheck className="h-3 w-3" aria-hidden="true" />
-                          Verified
-                        </span>
-                      </span>
-                      {t.description && (
-                        <span className="mt-0.5 line-clamp-2 text-[13px] leading-5 text-muted-foreground sm:line-clamp-1">{t.description}</span>
-                      )}
-                      <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
-                        {/* 手机上形态 badge 下移成一个小图标，避免和标题挤成三行 */}
-                        <AppWindow className="h-3 w-3 shrink-0 sm:hidden" aria-hidden="true" />
-                        <span className="font-medium text-foreground/60">
-                          {productCategoryNameLocalized(t.category, productCategoryName(t.category), locale)}
-                        </span>
-                        {t.tags
-                          .map((tag) => tagLocalized(tag, locale))
-                          .filter(Boolean)
-                          .slice(0, 3)
-                          .map((tag, i) => (
-                            <span key={tag} className={i >= 2 ? "hidden sm:inline" : undefined}>#{tag}</span>
-                          ))}
-                        <span>{usesEnglishCopy(locale) ? `Added ${formatDateIso(t.createdAt)}` : `收录于 ${formatDateIso(t.createdAt)}`}</span>
-                      </span>
-                    </span>
-                  </div>
-                  <div className="relative z-20 flex shrink-0 items-center gap-1.5 py-4 pr-2.5 pl-1.5 sm:pr-4 sm:pl-2">
-                    <FavButton
-                      kind="tool"
-                      id={t.id}
-                      count={favs[t.id] || 0}
-                      locale={locale}
-                      onCount={(delta) => bumpFav(t.id, delta)}
-                      item={{
-                        kind: "tool",
-                        id: t.id,
-                        name: t.name,
-                        desc: t.description || "",
-                        href: p(`/tools/?id=${t.id}`, locale),
-                        icon: t.logoUrl || "",
-                        meta: productCategoryNameLocalized(t.category, productCategoryName(t.category), locale),
-                      }}
-                    />
-                    <ArrowRight className="hidden h-4 w-4 text-muted-foreground/50 transition-all duration-150 group-hover:translate-x-0.5 group-hover:text-accent sm:block" aria-hidden="true" />
-                  </div>
-                </li>
-              );
-            }
-
-            /* ---------- 目录产品（网站 / 外链工具） ---------- */
-            const product = row.p;
-            const rank = sort === "ranked" ? rankOf(product) : null;
-            return (
-              <li key={product.id} className="group relative flex items-center transition-colors hover:bg-secondary/40">
-                <a
-                  href={p(`/products/${product.slug}/`, locale)}
-                  aria-label={product.name}
-                  className="absolute inset-0 z-0"
-                />
-                <div className="pointer-events-none relative z-10 flex min-w-0 flex-1 items-center gap-4 py-4 pl-4 sm:pl-5">
-                  {rank !== null ? (
-                    <span
-                      className={cx(
-                        "font-display min-w-7 shrink-0 px-0.5 text-center text-base font-bold",
-                        rank === 1 ? "text-accent" : rank === 2 ? "text-foreground/80" : "text-muted-foreground/50",
-                      )}
-                      aria-label={`${usesEnglishCopy(locale) ? "Rank" : "第"} ${rank} ${usesEnglishCopy(locale) ? "" : "名"}`}
-                    >
-                      #{rank}
-                    </span>
-                  ) : (
-                    <span className="w-7 shrink-0" aria-hidden="true" />
-                  )}
-                  {product.icon ? (
-                    <img src={product.icon} alt="" loading="lazy" decoding="async" className="h-10 w-10 shrink-0 rounded-[10px] border border-border bg-card object-cover" />
-                  ) : (
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-border bg-secondary font-display text-sm font-bold text-foreground/70" aria-hidden="true">
-                      {product.name.slice(0, 2).toUpperCase()}
-                    </span>
-                  )}
-                  <span className="min-w-0 flex-1">
-                    <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                      <span className="font-display text-[15px] font-bold text-foreground group-hover:text-accent">
-                        {product.name}
-                      </span>
-                      <span className="badge hidden border-border-strong bg-secondary/60 text-muted-foreground sm:inline-flex">
-                        {usesEnglishCopy(locale) ? "Website" : "网站"}
-                      </span>
-                      {product.makerType === "company" && (
-                        <span className="badge hidden border-border bg-secondary/60 text-muted-foreground sm:inline-flex">
-                          {usesEnglishCopy(locale) ? "Company" : "平台工具"}
-                        </span>
-                      )}
-                      <VerificationBadge status={product.verificationStatus} isDemo={product.isDemo} locale={locale} />
-                    </span>
-                    <span className="mt-0.5 line-clamp-2 text-[13px] leading-5 text-muted-foreground sm:line-clamp-1">
-                      {productShortDescription(
-                        product.slug,
-                        product.shortDescription,
-                        locale,
-                        product.shortDescriptionZh,
-                        product.shortDescriptionEn,
-                      )}
-                    </span>
-                    <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
-                      {/* 手机上形态 badge 下移成一个小图标，避免和长标题挤成三行 */}
-                      <Globe className="h-3 w-3 shrink-0 sm:hidden" aria-hidden="true" />
-                      <span className="font-medium text-foreground/60">{productCategoryNameLocalized(product.category, productCategoryName(product.category), locale)}</span>
-                      {product.tags
-                        .map((tag) => tagLocalized(tag, locale))
-                        .filter(Boolean)
-                        .slice(0, 3)
-                        .map((tag, i) => (
-                          <span key={tag} className={i >= 2 ? "hidden sm:inline" : undefined}>#{tag}</span>
-                        ))}
-                      <span>{usesEnglishCopy(locale) ? `Added ${formatDateIso(product.publishedAt)}` : `收录于 ${formatDateIso(product.publishedAt)}`}</span>
-                    </span>
-                  </span>
-                </div>
-                <div className="relative z-20 flex shrink-0 items-center gap-1.5 py-4 pr-2.5 pl-1.5 sm:pr-4 sm:pl-2">
-                  <FavButton
-                    kind="product"
-                    id={product.slug}
-                    count={favs[product.slug] || 0}
-                    locale={locale}
-                    onCount={(delta) => bumpFav(product.slug, delta)}
-                    item={{
-                      kind: "product",
-                      id: product.slug,
-                      name: product.name,
-                      desc: productShortDescription(
-                        product.slug,
-                        product.shortDescription,
-                        locale,
-                        product.shortDescriptionZh,
-                        product.shortDescriptionEn,
-                      ),
-                      href: p(`/products/${product.slug}/`, locale),
-                      icon: product.icon || "",
-                      meta: productCategoryNameLocalized(product.category, productCategoryName(product.category), locale),
-                    }}
-                  />
-                  <ArrowRight className="hidden h-4 w-4 text-muted-foreground/50 transition-all duration-150 group-hover:translate-x-0.5 group-hover:text-accent sm:block" aria-hidden="true" />
-                </div>
-              </li>
-            );
-          })}
+          {shown.map((row) =>
+            row.type === "hosted" ? (
+              <HostedRow
+                key={`hosted-${row.t.id}`}
+                tool={row.t}
+                order={row.order}
+                showOrder={sort === "ranked"}
+                favCount={favs[row.t.id] || 0}
+                locale={locale}
+                onBump={bumpFav}
+              />
+            ) : (
+              <ProductRow
+                key={row.p.id}
+                product={row.p}
+                rank={sort === "ranked" ? rankMap.get(row.p.id) ?? null : null}
+                favCount={favs[row.p.slug] || 0}
+                locale={locale}
+                onBump={bumpFav}
+              />
+            ),
+          )}
 
         </ul>
       </div>
