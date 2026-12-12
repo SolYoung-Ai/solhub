@@ -52,6 +52,12 @@ export interface Product {
    * （分类属于工具类的算 tool，其余算 site）。
    */
   kind?: ProductKind;
+  /**
+   * 出品方类型：indie = 独立开发者 / 小团队作品，company = 公司或平台产品
+   * （GitHub、Notion、Figma 这类）。缺省视为 indie。
+   * 首页只收录 indie，大厂产品仍留在产品页可搜可筛。
+   */
+  makerType?: "indie" | "company";
   /** 是否为演示数据。演示数据不会获得虚假核验状态。 */
   isDemo: boolean;
 }

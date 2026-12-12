@@ -20,11 +20,16 @@ interface Props {
 const locale = Astro.props.locale ?? "zh";
 const en = usesEnglishCopy(locale);
 
+/* 首页只收录独立开发者 / 小团队作品。
+   公司或平台产品（GitHub、Notion、Figma 这类）不在发现页出现，
+   但产品页仍可搜可筛（/launches/ 的「出品」筛选），页面和 SEO 都留着。 */
+const indieProducts = products.filter((x) => x.makerType !== "company");
+
 /* 发现页按收录时间从新到旧铺开：时间是静态数据，构建期就能定死，
    客户端不需要再重排（原来靠点击量重排，首屏会跳一次顺序）。
    同一天收录的按数据里的先后倒过来——越晚加入的越靠前，新收录的不会压在旧条目后面。
    没有 publishedAt 的排最后。 */
-const initialList = products
+const initialList = indieProducts
   .map((item, index) => ({ item, index }))
   .sort((a, b) => {
     const da = (a.item.publishedAt || "").slice(0, 10);
@@ -38,9 +43,9 @@ const initialList = products
   .map(({ item }) => item);
 
 /* 首屏那几句「有多少东西」的话必须是真数字，写死会在数据变动后变成假话 */
-const totalProducts = products.length;
+const totalProducts = initialList.length;
 const totalDevelopers = new Set(
-  products
+  indieProducts
     .map((x) => (x.developerName || "").trim())
     /* 「未标明」是占位值，不是一个人：算进开发者数会把数字虚高 */
     .filter((n) => n && n !== "未标明"),
@@ -53,7 +58,7 @@ const catChips = productCategories
     ...c,
     /* 分类名按语言取：英文/日/韩走 productCatEn，繁体暂用中文（分类短、字形差异小） */
     label: productCategoryNameLocalized(c.slug, c.name, locale),
-    count: products.filter((x) => x.category === c.slug).length,
+    count: indieProducts.filter((x) => x.category === c.slug).length,
   }))
   .filter((c) => c.count > 0)
   .sort((a, b) => b.count - a.count)
@@ -162,11 +167,11 @@ const metaDesc = tr(
           title={tr(locale, "全部产品 · 最新收录", "All products, newest first", "すべてのプロダクト · 新着順", "모든 프로덕트 · 최신 등록 순", "全部產品 · 最新收錄")}
           description={tr(
             locale,
-            `${initialList.length} 个独立开发者产品，按收录时间从新到旧排列。核验优先，不设付费位。`,
-            `${initialList.length} products from indie developers, newest additions first. Verified first; no paid placement.`,
-            `${initialList.length} 件のインディープロダクトを収録日の新しい順に並べています。認証優先、有料枠はありません。`,
-            `${initialList.length}개의 인디 프로덕트를 최신 등록 순으로 정렬했습니다. 인증 우선, 유료 자리는 없습니다.`,
-            `${initialList.length} 個獨立開發者產品，依收錄時間由新到舊排列。驗證優先，不設付費位。`,
+            `${initialList.length} 个独立开发者产品，按收录时间从新到旧排列。核验优先，不设付费位；公司产品在产品页单独可查。`,
+            `${initialList.length} products from indie developers, newest additions first. Verified first; no paid placement. Company products are listed on the products page.`,
+            `${initialList.length} 件のインディープロダクトを収録日の新しい順に並べています。認証優先、有料枠はありません。企業プロダクトはプロダクトページで確認できます。`,
+            `${initialList.length}개의 인디 프로덕트를 최신 등록 순으로 정렬했습니다. 인증 우선, 유료 자리는 없습니다. 기업 프로덕트는 프로덕트 페이지에서 볼 수 있습니다.`,
+            `${initialList.length} 個獨立開發者產品，依收錄時間由新到舊排列。驗證優先，不設付費位；公司產品在產品頁單獨可查。`,
           )}
           actionHref={p("/launches/", locale)}
           actionLabel={tr(locale, "筛选 / 搜索", "Filter & search", "絞り込み / 検索", "필터 / 검색", "篩選 / 搜尋")}

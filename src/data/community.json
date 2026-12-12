@@ -26,7 +26,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "编辑于 2026-12-11 实际访问 https://mbd.pub/o/bread/YZaXkpZuZg==（HTTP 200），核对页面商品名与免费试用说明和提交信息一致后收录；工具为本地运行的 HTML，未做功能实测。",
     "verifiedAt": "2026-12-11",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "gemini",
@@ -53,7 +54,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "核对为厂商官方域名 https://gemini.google.com/；本机网络对部分境外站点不可达，故以官方域名与当期发布信息交叉确认，排除第三方仿冒站（2026-12-11）。",
     "verifiedAt": "2026-12-11",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "claude",
@@ -80,7 +82,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "核对为厂商官方域名 https://claude.ai/；本机网络对部分境外站点不可达，故以官方域名与当期发布信息交叉确认，排除第三方仿冒站（2026-12-11）。",
     "verifiedAt": "2026-12-11",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "qwen-studio",
@@ -107,7 +110,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://chat.qwen.ai/（HTTP 200）确认站点在线，并结合该产品当期公开信息核对定位（2026-12-11）。",
     "verifiedAt": "2026-12-11",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "deepseek",
@@ -134,7 +138,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://www.deepseek.com/（HTTP 200）确认站点在线，并结合该产品当期公开信息核对定位（2026-12-11）。",
     "verifiedAt": "2026-12-11",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "kimi",
@@ -161,7 +166,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://www.kimi.com/（HTTP 200）确认站点在线，并结合该产品当期公开信息核对定位（2026-12-11）。",
     "verifiedAt": "2026-12-11",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "tencent-yuanbao",
@@ -188,7 +194,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://yuanbao.tencent.com/（HTTP 200）确认站点在线，并结合该产品当期公开信息核对定位（2026-12-11）。",
     "verifiedAt": "2026-12-11",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "doubao",
@@ -215,7 +222,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://www.doubao.com/（HTTP 200）确认站点在线，并结合该产品当期公开信息核对定位（2026-12-11）。",
     "verifiedAt": "2026-12-11",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "le-chat",
@@ -242,7 +250,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "核对为厂商官方域名 https://chat.mistral.ai/；本机网络对部分境外站点不可达，故以官方域名与当期发布信息交叉确认，排除第三方仿冒站（2026-12-11）。",
     "verifiedAt": "2026-12-11",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "z-ai",
@@ -269,7 +278,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://z.ai/（HTTP 200）确认站点在线，并结合该产品当期公开信息核对定位（2026-12-11）。",
     "verifiedAt": "2026-12-11",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "minimax",
@@ -296,7 +306,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://www.minimax.io/（HTTP 200）确认站点在线，并结合该产品当期公开信息核对定位（2026-12-11）。",
     "verifiedAt": "2026-12-11",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "qq-agent-mail",
@@ -323,7 +334,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "抓取 https://agent.qq.com/ 的页面标题与 meta description 核对产品定位（2026-12-11），链接返回 HTTP 200。",
     "verifiedAt": "2026-12-11",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "otari",
@@ -350,7 +362,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "抓取 https://otari.ai/ 的页面标题与 meta description 核对产品定位（2026-12-11），链接返回 HTTP 200。",
     "verifiedAt": "2026-12-11",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "soduwork",
@@ -377,7 +390,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "抓取 https://soduwork.ai/ 的页面标题与 meta description 核对产品定位（2026-12-11），链接返回 HTTP 200。",
     "verifiedAt": "2026-12-11",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "mira-pro",
@@ -404,7 +418,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "抓取 https://mira.pro/ 的页面标题与 meta description 核对产品定位（2026-12-11），链接返回 HTTP 200。",
     "verifiedAt": "2026-12-11",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "obvious",
@@ -430,7 +445,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "抓取 https://obvious.ai/ 的页面标题与 meta description 核对产品定位（2026-12-11），链接返回 HTTP 200。",
     "verifiedAt": "2026-12-11",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "concourse",
@@ -456,7 +472,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "抓取 https://concourse.ai/ 的页面标题与 meta description 核对产品定位（2026-12-11），链接返回 HTTP 200。",
     "verifiedAt": "2026-12-11",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "fere-ai",
@@ -483,7 +500,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "抓取 https://fereai.xyz/ 的页面标题与 meta description 核对产品定位（2026-12-11），链接返回 HTTP 200。",
     "verifiedAt": "2026-12-11",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "midjourney",
@@ -510,7 +528,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "核对为厂商官方域名 https://www.midjourney.com/；本机网络对部分境外站点不可达，故以官方域名与当期发布信息交叉确认，排除第三方仿冒站（2026-12-11）。",
     "verifiedAt": "2026-12-11",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "bfl",
@@ -537,7 +556,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "核对为厂商官方域名 https://bfl.ai/；本机网络对部分境外站点不可达，故以官方域名与当期发布信息交叉确认，排除第三方仿冒站（2026-12-11）。",
     "verifiedAt": "2026-12-11",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "suno",
@@ -564,7 +584,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "核对为厂商官方域名 https://suno.com/；本机网络对部分境外站点不可达，故以官方域名与当期发布信息交叉确认，排除第三方仿冒站（2026-12-11）。",
     "verifiedAt": "2026-12-11",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "runway",
@@ -591,7 +612,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "核对为厂商官方域名 https://runwayml.com/；本机网络对部分境外站点不可达，故以官方域名与当期发布信息交叉确认，排除第三方仿冒站（2026-12-11）。",
     "verifiedAt": "2026-12-11",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "heygen",
@@ -618,7 +640,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "核对为厂商官方域名 https://www.heygen.com/；本机网络对部分境外站点不可达，故以官方域名与当期发布信息交叉确认，排除第三方仿冒站（2026-12-11）。",
     "verifiedAt": "2026-12-11",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "pictory",
@@ -645,7 +668,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "抓取 https://pictory.ai/ 的页面标题与 meta description 核对产品定位（2026-12-11），链接返回 HTTP 200。",
     "verifiedAt": "2026-12-11",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "fal",
@@ -673,7 +697,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://fal.ai/（HTTP 200）确认站点在线，并结合该产品当期公开信息核对定位（2026-12-11）。",
     "verifiedAt": "2026-12-11",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "claude-code",
@@ -700,7 +725,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://code.claude.com/（HTTP 200）确认站点在线，并结合该产品当期公开信息核对定位（2026-12-11）。",
     "verifiedAt": "2026-12-11",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "cursor",
@@ -727,7 +753,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://cursor.com/（HTTP 200）确认站点在线，并结合该产品当期公开信息核对定位（2026-12-11）。",
     "verifiedAt": "2026-12-11",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "lovable",
@@ -754,7 +781,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "核对为厂商官方域名 https://lovable.dev/；本机网络对部分境外站点不可达，故以官方域名与当期发布信息交叉确认，排除第三方仿冒站（2026-12-11）。",
     "verifiedAt": "2026-12-11",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "bolt-new",
@@ -781,7 +809,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://bolt.new/（HTTP 200）确认站点在线，并结合该产品当期公开信息核对定位（2026-12-11）。",
     "verifiedAt": "2026-12-11",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "v0",
@@ -808,7 +837,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://v0.app/（HTTP 200）确认站点在线，并结合该产品当期公开信息核对定位（2026-12-11）。",
     "verifiedAt": "2026-12-11",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "vercel",
@@ -835,7 +865,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://vercel.com/（HTTP 200）确认站点在线，并结合该产品当期公开信息核对定位（2026-12-11）。",
     "verifiedAt": "2026-12-11",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "supabase",
@@ -862,7 +893,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://supabase.com/（HTTP 200）确认站点在线，并结合该产品当期公开信息核对定位（2026-12-11）。",
     "verifiedAt": "2026-12-11",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "zed",
@@ -889,7 +921,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://zed.dev/（HTTP 200）确认站点在线，并结合该产品当期公开信息核对定位（2026-12-11）。",
     "verifiedAt": "2026-12-11",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "warp",
@@ -916,7 +949,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://www.warp.dev/（HTTP 200）确认站点在线，并结合该产品当期公开信息核对定位（2026-12-11）。",
     "verifiedAt": "2026-12-11",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "hugging-face",
@@ -943,7 +977,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "核对为厂商官方域名 https://huggingface.co/；本机网络对部分境外站点不可达，故以官方域名与当期发布信息交叉确认，排除第三方仿冒站（2026-12-11）。",
     "verifiedAt": "2026-12-11",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "groq",
@@ -970,7 +1005,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://groq.com/（HTTP 200）确认站点在线，并结合该产品当期公开信息核对定位（2026-12-11）。",
     "verifiedAt": "2026-12-11",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "testmu-ai",
@@ -997,7 +1033,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "抓取 https://www.testmuai.com/ 的页面标题与 meta description 核对产品定位（2026-12-11），链接返回 HTTP 200。",
     "verifiedAt": "2026-12-11",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "openrouter",
@@ -1024,7 +1061,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://openrouter.ai/（HTTP 200）确认站点在线，并结合该产品当期公开信息核对定位（2026-12-11）。",
     "verifiedAt": "2026-12-11",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "replicate",
@@ -1051,7 +1089,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://replicate.com/（HTTP 200）确认站点在线，并结合该产品当期公开信息核对定位（2026-12-11）。",
     "verifiedAt": "2026-12-11",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "figma",
@@ -1078,7 +1117,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://www.figma.com/（HTTP 200）确认站点在线，并结合该产品当期公开信息核对定位（2026-12-11）。",
     "verifiedAt": "2026-12-11",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "framer",
@@ -1105,7 +1145,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://www.framer.com/（HTTP 200）确认站点在线，并结合该产品当期公开信息核对定位（2026-12-11）。",
     "verifiedAt": "2026-12-11",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "linear",
@@ -1132,7 +1173,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://linear.app/（HTTP 200）确认站点在线，并结合该产品当期公开信息核对定位（2026-12-11）。",
     "verifiedAt": "2026-12-11",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "raycast",
@@ -1159,7 +1201,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://www.raycast.com/（HTTP 200）确认站点在线，并结合该产品当期公开信息核对定位（2026-12-11）。",
     "verifiedAt": "2026-12-11",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "featurebase",
@@ -1186,7 +1229,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "抓取 https://www.featurebase.app/ 的页面标题与 meta description 核对产品定位（2026-12-11），链接返回 HTTP 200。",
     "verifiedAt": "2026-12-11",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "finerd",
@@ -1213,7 +1257,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "抓取 https://finerd.ai/ 的页面标题与 meta description 核对产品定位（2026-12-11），链接返回 HTTP 200。",
     "verifiedAt": "2026-12-11",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "wispr-flow",
@@ -1240,7 +1285,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "抓取 https://wisprflow.ai/ 的页面标题与 meta description 核对产品定位（2026-12-11），链接返回 HTTP 200。",
     "verifiedAt": "2026-12-11",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "gamma",
@@ -1267,7 +1313,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "核对为厂商官方域名 https://gamma.app/；本机网络对部分境外站点不可达，故以官方域名与当期发布信息交叉确认，排除第三方仿冒站（2026-12-11）。",
     "verifiedAt": "2026-12-11",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "elevenlabs",
@@ -1294,7 +1341,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://elevenlabs.io/（HTTP 200）确认站点在线，并结合该产品当期公开信息核对定位（2026-12-11）。",
     "verifiedAt": "2026-12-11",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "hicreator",
@@ -1321,7 +1369,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "抓取 https://hicreator.ai/ 的页面标题与 meta description 核对产品定位（2026-12-11），链接返回 HTTP 200。",
     "verifiedAt": "2026-12-11",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "wellows",
@@ -1348,7 +1397,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "抓取 https://wellows.com/ 的页面标题与 meta description 核对产品定位（2026-12-11），链接返回 HTTP 200。",
     "verifiedAt": "2026-12-11",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "landbase",
@@ -1375,7 +1425,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "抓取 https://landbase.com/ 的页面标题与 meta description 核对产品定位（2026-12-11），链接返回 HTTP 200。",
     "verifiedAt": "2026-12-11",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "ledger-version-diff",
@@ -1403,7 +1454,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "编辑部人工核验：提交方提交页 gongwu-studio.lanettiesso.workers.dev/p/ledger-version-diff/ 在公网可正常打开，标题「两版台账差异表」、出品方工务集，页面为旧版清单/新版清单/核对键三栏输入，右侧输出「5 条字段差异」（C01 字段变更、C02 移除记录、C03 新增记录）并支持导出 CSV 与打印，与邮件描述一致。开发者无 SolHub 账号，故不挂开发者主页链接。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-10",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "solyoung",
@@ -1430,7 +1482,8 @@
     "verificationMethod": "人工访问 https://solyoung.top，核对产品名称、定位与页面内容后核验通过。",
     "verifiedAt": "2026-10-16",
     "isDemo": false,
-    "rankPosition": 2
+    "rankPosition": 2,
+    "makerType": "indie"
   },
   {
     "id": "myos",
@@ -1456,7 +1509,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://myos.solyoung.top，核对产品功能与可用性后核验通过。",
     "verifiedAt": "2026-10-16",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "verity",
@@ -1482,7 +1536,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://verity.solyoung.top，核对测试功能与可用性后核验通过。",
     "verifiedAt": "2026-10-16",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "camsim",
@@ -1508,7 +1563,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://camera.solyoung.top，核对工具功能与可用性后核验通过。",
     "verifiedAt": "2026-10-16",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "xinsight",
@@ -1535,7 +1591,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://x.insight.solyoung.top（HTTP 200），核对产品名称、定位与页面内容后核验通过。",
     "verifiedAt": "2026-10-25",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "libraries-dev",
@@ -1564,7 +1621,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://libraries.dev/（HTTP 200），核对页面标题、MIT 许可与 npm 安装命令说明，并从页脚确认站点由 Jakub Antalik 创建。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-25",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "scrolltide",
@@ -1591,7 +1649,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://www.scrolltide.co/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "stick-it-up",
@@ -1618,7 +1677,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://stickitupx.com/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "simular-box",
@@ -1645,7 +1705,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://box.simular.ai/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "awwwards-sites-of-the-month",
@@ -1672,7 +1733,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://www.awwwards.com/websites/sites_of_the_month/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "ihateimg",
@@ -1699,7 +1761,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://www.ihateimg.cv/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "designbookmark-motion",
@@ -1726,7 +1789,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://designbookmark.com/motion（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "slidshift",
@@ -1753,7 +1817,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://slidshift.com/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "neat-icons",
@@ -1780,7 +1845,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://neaticons.com/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "shotreel",
@@ -1807,7 +1873,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://shotreel.app/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "djectstudio",
@@ -1834,7 +1901,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://djectstudio.com/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "cosmos",
@@ -1861,7 +1929,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://www.cosmos.so/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "logosystem",
@@ -1888,7 +1957,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://logosystem.co/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "fonts-in-use",
@@ -1915,7 +1985,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://fontsinuse.com/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "savee",
@@ -1942,7 +2013,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://savee.com/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "little-alchemy-2",
@@ -1969,7 +2041,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://littlealchemy2.com/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "bongo-cat",
@@ -1996,7 +2069,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://bongo.cat/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "my-90s-tv",
@@ -2023,7 +2097,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://90s.myretrotvs.com/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "skribbl",
@@ -2050,7 +2125,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://skribbl.io/（HTTP 200），核对页面标题与玩法说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "window-swap",
@@ -2077,7 +2153,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://window-swap.com/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "radio-garden",
@@ -2104,7 +2181,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://radio.garden/ 官网 About 页面（HTTP 200），核对站点介绍与团队信息后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "human-md",
@@ -2131,7 +2209,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://www.human-md.ai/（HTTP 200），核对页面标题、正文与署名后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "neal-fun",
@@ -2158,7 +2237,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://neal.fun/ 与 /about（HTTP 200），核对实验列表与作者署名后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "ancient-earth",
@@ -2185,7 +2265,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://dinosaurpictures.org/ancient-earth（HTTP 200），核对页面标题与交互说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "access-mars",
@@ -2212,7 +2293,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://experiments.withgoogle.com/access-mars（HTTP 200），核对实验标题与项目说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "the-true-size",
@@ -2239,7 +2321,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://thetruesize.com/（HTTP 200），核对页面标题与交互说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "zoom-earth",
@@ -2266,7 +2349,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://zoom.earth/（HTTP 200），核对页面标题与图层说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "the-useless-web",
@@ -2293,7 +2377,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://theuselessweb.com/（HTTP 200），核对页面标题与功能后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "sketchdaily",
@@ -2320,7 +2405,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://reference.sketchdaily.net/（HTTP 200），核对页面标题与主题分类后收录；用户所给 sketchdaily.net 无法访问，改用其官方可访问域名。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "active-theory",
@@ -2347,7 +2433,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://activetheory.net/（HTTP 200），核对工作室名称与案例页面后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "pet-the-cat",
@@ -2374,7 +2461,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://pet-the-cat.pages.dev（HTTP 200），核对页面标题、介绍与可交互内容后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "agentsready",
@@ -2401,7 +2489,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://agentsready.dev（HTTP 200），核对页面标题、介绍与可交互内容后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "ourworldcanvas",
@@ -2428,7 +2517,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://ourworldcanvas.com（HTTP 200），核对页面标题、介绍与可交互内容后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "perlerbeadmaker",
@@ -2455,7 +2545,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://perlerbeadmaker.com（HTTP 200），核对页面标题、介绍与可交互内容后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "nosignups",
@@ -2482,7 +2573,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://nosignups.net（HTTP 200），核对页面标题、介绍与可交互内容后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "and2ble-songs",
@@ -2509,7 +2601,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://and2ble-songs.netlify.app（HTTP 200），核对页面标题、介绍与可交互内容后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "squat-best",
@@ -2536,7 +2629,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://squat.best（HTTP 200），核对页面标题、介绍与可交互内容后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "aileak-free",
@@ -2563,7 +2657,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://aileak.zip/free（HTTP 200），核对页面标题「Every free AI alternative on the internet (66)」与九类分类后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-28",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "stringers-appdb",
@@ -2590,7 +2685,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://stringers.io/appdb（HTTP 200），核对标题「App 库 · 什么值得做」与收入/增长字段后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-28",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "uizze",
@@ -2617,7 +2713,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://uizze.com（HTTP 200），核对页面标题「Uizze: UI taste for AI agents」与介绍后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-28",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "scrollshaders",
@@ -2644,7 +2741,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://scrollshaders.com（HTTP 200），核对页面标题「Scroll Shaders — WebGL shader backgrounds & components」与介绍后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-28",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "footer-design",
@@ -2670,7 +2768,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://footer.design（HTTP 200），核对页面标题与分类筛选后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-28",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "cta-gallery",
@@ -2697,7 +2796,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://cta.gallery（HTTP 200），核对页面标题「CTA.gallery | The Best Call-to-Action Inspiration for Designers」与分类后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-28",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "refero-styles",
@@ -2724,7 +2824,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://styles.refero.design（HTTP 200），核对页面标题「Website Styles & DESIGN.md Library | Refero Styles」与介绍后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-28",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "oversight-supply-templates",
@@ -2752,7 +2853,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://supply.madebyoversight.com（HTTP 200），页面写明「196 templates · 70 interactive sections · 41 free to copy」，核对模板格式与定价后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "shipframe",
@@ -2779,7 +2881,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://getshipframe.com（HTTP 200），核对标题「App Store Screenshot Generator for iOS & Android」、22 套主题、全尺寸导出与 $19 一次性付费说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "oversight-supply-components",
@@ -2807,7 +2910,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://supply.madebyoversight.com/components（HTTP 200），页面描述写明「300 interactive React + TypeScript components…30 are free to copy」，核对预览与复制流程后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "oversight-supply-sections",
@@ -2834,7 +2938,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://supply.madebyoversight.com/sections（HTTP 200），页面写明「70 sections · 41 free to copy」，核对区块分类与源码说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "60fps-design",
@@ -2861,7 +2966,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://60fps.design（HTTP 200），页面标题为「60fps: UI animations from the best iOS apps」，示例编号到 2150，核对交互条目后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "godly-website",
@@ -2888,7 +2994,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://godly.website，最终跳转到 https://recent.design/?ref=godly（HTTP 200），核对标题「Recent — Design Inspiration」与分类导航后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "devault-design",
@@ -2915,7 +3022,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://devault.design（HTTP 200），核对标题「Devault — Premium UI inspirations, flows and visual systems」、分类与 Figma 插件说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "inspora-design",
@@ -2942,7 +3050,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://inspora.design（HTTP 200，最终到 www.inspora.design），页面标题「Design, Website & Logo Inspiration | Inspora」，核对分类导航与作品卡片后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "on-design",
@@ -2969,7 +3078,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://on.design（HTTP 200），页面标题「Gallery | on.design」，简介为「The best design work on the internet, ranked by the community itself.」，核对作品卡片后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "backgrounds-supply",
@@ -2996,7 +3106,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://backgrounds.supply（HTTP 200），页面写明「53 collections · 1,983 backgrounds」及免费 Gradient Lab，页脚标注由 Kail Designs 制作后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "grainient-supply",
@@ -3023,7 +3134,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://grainient.supply（HTTP 200），核对四组素材数量、Shader 工具与「Created by Basit A. Khan」署名后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "3dicons",
@@ -3050,7 +3162,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://3dicons.co（HTTP 200），页面写明「More than 1500+ hand made Open Source, Free & Premium 3d icons」，页脚为 Overlayz Studio；meta 补充开源部分 1440+ 可免费商用免署名。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "archive-org",
@@ -3077,7 +3190,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "本轮网络未能直接抓取 https://archive.org；依据官方公开定位与其 Wayback Machine 的公开用途收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "wolfram-alpha",
@@ -3104,7 +3218,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://www.wolframalpha.com（HTTP 200），核对标题「Wolfram|Alpha: Computational Intelligence」与计算问答定位后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "remove-bg",
@@ -3131,7 +3246,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://www.remove.bg（HTTP 200），核对标题「Remove Background from Image for Free」与一键去背景说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "tinypng",
@@ -3158,7 +3274,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://tinypng.com（HTTP 200），核对标题「TinyPNG – Image Compressor」与支持的格式说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "smallpdf",
@@ -3185,7 +3302,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://smallpdf.com（HTTP 200），核对标题「Smallpdf - A Free Solution to all your PDF Problems」与功能列表后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "ilovepdf",
@@ -3212,7 +3330,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://www.ilovepdf.com（HTTP 200），核对标题「iLovePDF | Online PDF tools for PDF lovers」与合并／拆分说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "deepl",
@@ -3239,7 +3358,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://www.deepl.com（HTTP 200），核对标题「DeepL AI Platform: Translation, Voice & API」与翻译／API 定位后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "grammarly",
@@ -3266,7 +3386,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://www.grammarly.com（HTTP 200），核对标题「Grammarly: Free AI Writing Assistance」与实时写作建议说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "hemingway-editor",
@@ -3293,7 +3414,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://hemingwayapp.com（HTTP 200），页面写明「makes your writing concise and correct」并解释各颜色标记规则后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "chatgpt",
@@ -3320,7 +3442,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "本轮网络未能直接抓取 https://chatgpt.com；依据官方公开定位与OpenAI 官方对 ChatGPT 的产品说明收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "perplexity",
@@ -3347,7 +3470,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "本轮网络未能直接抓取 https://perplexity.ai；依据官方公开定位与其官方定位为 AI 搜索引擎收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "notion",
@@ -3374,7 +3498,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://www.notion.com（HTTP 200），核对标题「A shared brain for your team and agents」与知识协作定位后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "trello",
@@ -3401,7 +3526,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://trello.com（HTTP 200），核对标题与「Capture, organize, and tackle your to-dos」说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "canva",
@@ -3428,7 +3554,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "https://www.canva.com 启用反爬／安全校验，本机请求未拿到完整页面；依据官网标题、公开定位与其官网标题「Canva」及公开的产品定位收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "unsplash",
@@ -3455,7 +3582,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "https://unsplash.com 启用反爬／安全校验，本机请求未拿到完整页面；依据官网标题、公开定位与其官网标题「Unsplash」与公开的图片库定位收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "pexels",
@@ -3482,7 +3610,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "https://www.pexels.com 启用反爬／安全校验，本机请求未拿到完整页面；依据官网标题、公开定位与其官网标题「Pexels」与公开的图片／视频素材定位收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "flaticon",
@@ -3509,7 +3638,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "https://www.flaticon.com 启用反爬／安全校验，本机请求未拿到完整页面；依据官网标题、公开定位与其官网标题「Flaticon」与公开的图标素材定位收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "coolors",
@@ -3536,7 +3666,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "https://coolors.co 启用反爬／安全校验，本机请求未拿到完整页面；依据官网标题、公开定位与其官网标题「Coolors」与公开的配色生成定位收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "google-fonts",
@@ -3563,7 +3694,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "本轮网络未能直接抓取 https://fonts.google.com；依据官方公开定位与Google Fonts 官方对开源字体库的说明收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "namecheap",
@@ -3590,7 +3722,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "https://www.namecheap.com 启用反爬／安全校验，本机请求未拿到完整页面；依据官网标题、公开定位与其官网标题「Namecheap」与公开的域名／主机服务定位收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "github",
@@ -3617,7 +3750,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://github.com（HTTP 200），核对标题「GitHub · Change is constant」与开发者平台定位后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "replit",
@@ -3644,7 +3778,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "https://replit.com 启用反爬／安全校验，本机请求未拿到完整页面；依据官网标题、公开定位与其官网标题「Replit」与公开的在线编程定位收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "regex101",
@@ -3671,7 +3806,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://regex101.com（HTTP 200），核对标题「Online Regex Tester, Builder, Converter & Debugger」与支持语言说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "explainshell",
@@ -3698,7 +3834,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://explainshell.com（HTTP 200），核对标题「match command-line arguments to their help text」与功能说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "fast",
@@ -3725,7 +3862,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://fast.com（HTTP 200），核对标题「Internet Speed Test | Fast.com」与测速说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "haveibeenpwned",
@@ -3752,7 +3890,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://haveibeenpwned.com（HTTP 200），核对标题与「data breach search and notification service」说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "virustotal",
@@ -3779,7 +3918,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://www.virustotal.com（HTTP 200），核对官网标题「VirusTotal」与多引擎检测定位后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "downdetector",
@@ -3806,7 +3946,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "https://www.downdetector.com 启用反爬／安全校验，本机请求未拿到完整页面；依据官网标题、公开定位与其官网标题「Downdetector」与公开的服务状态查询定位收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "10minutemail",
@@ -3833,7 +3974,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "https://10minutemail.com 启用反爬／安全校验，本机请求未拿到完整页面；依据官网标题、公开定位与其官网标题与公开的临时邮箱定位收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "justpaste",
@@ -3860,7 +4002,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://justpaste.it（HTTP 200），页面标题「JustPaste.it - paste text and share with your friends」及贴文本入口后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "carbon",
@@ -3887,7 +4030,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://carbon.now.sh（HTTP 200），核对标题「Carbon | Create and share beautiful images of your source code」与功能选项后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "squoosh",
@@ -3914,7 +4058,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://squoosh.app（HTTP 200），核对标题「Squoosh」与「compress and compare images with different codecs」说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "similarsites",
@@ -3941,7 +4086,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://similarsites.com（HTTP 200），核对标题「Easily Explore alternative websites」与同类站点发现定位后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "shortcuts-design",
@@ -3968,7 +4114,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://shortcuts.design（HTTP 200），核对标题「Every shortcut for designers in one place」与设计软件列表后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "fontshare",
@@ -3995,7 +4142,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://www.fontshare.com/（HTTP 200），核对页面标题「Fontshare: Quality Fonts. Free.」、100 款字体列表，以及 FAQ 中「100% free for both personal and commercial use」的授权说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-03",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "scrolltide-components",
@@ -4022,7 +4170,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://www.scrolltide.co/components（HTTP 200），核对页面标题「Animated React component prompts · Scrolltide」与描述中「included with Scrolltide Yearly and Lifetime」的付费说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-03",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "scrolltide-shaders",
@@ -4049,7 +4198,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://www.scrolltide.co/shaders（HTTP 200），核对页面标题「Animated shader backgrounds · Scrolltide」、着色器风格列表与「included with Scrolltide Yearly」的付费说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-03",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "drawdy",
@@ -4077,7 +4227,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://drawdy.io（HTTP 200），核对页面标题「Drawdy: Free Online Whiteboard for Your Team and Your AI」与 og:description（免费在线白板、无内置 AI、接自己的 MCP 应用），开发者信息核对自其 Show HN 帖（2026-12-02，曼谷五人小团队 Micky、Khong 等）。免费依据：打开即用、无需账号，官方定位为免费在线白板。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-05",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "visualci",
@@ -4106,7 +4257,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://visualci.com（HTTP 200），核对页面标题「VisualCI」、首页定价文案「Free: 25,000 credits a month. Team: $29 a month…」与「Free for open source」说明，页脚署名「© 2026 DocSpring, Inc.」。开发者背景核对自其 Show HN 帖（2026-12-02，DocSpring 创始人，Apache-2.0 开源）。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-05",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "coderot",
@@ -4134,7 +4286,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://coderot.ai（HTTP 200），核对页面标题「coderot: is AI rotting your codebase?」与 og:description（复杂度/重复度追踪、源码不出 CI），站点明确标注「Free during the beta. Sign in with GitHub…」。开发者信息核对自其 Show HN 帖（2026-12-01，独立开发者，作者名未公开故 developerName 留空）。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-05",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "refine-tools",
@@ -4162,7 +4315,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://refine.tools（HTTP 200），核对页面标题「Free Career & Resume Tools - No Signup | Refine.tools」与 og:description（免费、隐私优先），页脚「Free career, language, and technical utilities. Dashboard data stays in your browser」。免费依据：全部工具免注册免费使用，不存数据。开发者署名页面未给出，developerName 留空（信息来自其 Show HN 帖，作者以个人身份发布）。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-05",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "reckon",
@@ -4190,7 +4344,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 GitHub 仓库 https://github.com/appliedsyntax/reckon（HTTP 200），核对 README（功能列表、MIT License、brew 安装方式），并核对其 Product Hunt 上架信息（2026-12-01，「Free, open source, no account」，67 赞）。免费依据：MIT 开源、免费、无账号。开发者真名未公开，developerName 写仓库组织名 appliedsyntax。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-05",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "reckoner",
@@ -4218,7 +4373,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://mathnotepad.net（HTTP 200，Netlify），核对页面标题「reckoner — a notepad where math answers itself」与 og:description（Free-software calculator notepad… Offline, local-only, AGPL-3.0），并核对其 GitHub 仓库 bell-kevin/reckoner（AGPL-3.0）。免费依据：免费软件、无后端无账号、纯本地运行。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-05",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "lifex",
@@ -4246,7 +4402,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "2026-12-05 20:33 人工访问 https://lifex.ink（http 301 → https，HTTP 200，静态 SPA），核对 <title>LifeX</title> 与 meta description「把人生当成一场游戏来经营的本地单机人生操作系统」；从主 bundle 核对功能文案（任务/目标/技能/收支/健康/成就/周复盘），确认「数据仅保存在本机」、无登录与付费墙，AI 功能为自带 API Key；图标取自站点 mark.svg 栅格化 256×256。本条由 Sol Young 本人收录。",
     "verifiedAt": "2026-12-05",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "text-match-cuts",
@@ -4274,7 +4431,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "2026-12-06 00:02 人工访问 https://textmatchcuts.com（HTTP 200），核对 <title>Text Match Cuts: Free Online Text Match Cut Video Maker</title> 与 meta description（Free, no account, no watermark / HD、2K、4K 下载）；About 页自述「an independent project made by a solo web developer」，并说明站点由广告支持、无账号无水印不限次数、渲染全在浏览器内完成；Contact 页仅留 contact@textmatchcuts.com，未见作者署名，故 developerName 留空。图标取自站点内联 SVG favicon 栅格化 256×256。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-06",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "superintendent",
@@ -4302,7 +4460,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "2026-12-06 03:05 实际访问 https://superintendent.app（HTTP 200），核对 <title>Superintendent: Your SQL workspace for CSVs and databases</title> 与 og:description（含「Free and open source」）；页内多处标注 Free，源码 GitHub 开源（MIT），作者署名 Tanin（tanin47，Stripe 前工程师，2021 年曾发布旧版）；免费依据：官网明示 free & open source、本地运行无账号。 本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-06",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "wafflenote",
@@ -4329,7 +4488,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "2026-12-06 03:05 实际访问 https://www.wafflenote.com（HTTP 308 → 200），核对 <title>Wafflenote: the AI notetaker for every meeting</title> 与 og:description；页内多处「free AI notetaker」，JSON-LD 中 Offer price=0 / priceCurrency=USD，免费依据明确；页脚署名「Made by Vlad」。Product Hunt 2026-12 月上新。 本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-06",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "snuggly",
@@ -4356,7 +4516,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "2026-12-06 03:05 实际访问 https://snuggly.uikraft.com（HTTP 200），核对 <title>Snuggly: a private clipboard manager for Mac</title> 与 og:description；页内多处「free clipboard manager for macOS」，核心功能免费、无付费墙迹象；出品方 UIKraft 为小型 web 开发工作室（uikraft.com），属小团队作品。Product Hunt 2026-12 月上新。 本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-06",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "offlaneai",
@@ -4384,7 +4545,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "2026-12-06 03:05 实际访问 https://offlaneai.com（HTTP 200），核对 <title>OfflaneAI — Free AI tools that run in your browser. Nothing is uploaded.</title> 与 og:description；页内多处「free AI tools that run on your device」，免费依据明确（无账号、无上传、无付费墙）；来源为 2026-12-04 Show HN（提交人 MykhailoSailor，自述船员独立开发），站点内未确认真实姓名，developerName 留空。 本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-06",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "arrumo",
@@ -4412,7 +4574,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "2026-12-06 03:05 实际访问 https://arrumo.app（HTTP 200），核对 <title>Arrumo AI Video Editor: free, open-source AI video editing for your desktop</title> 与 og:description；官网明示 AGPL-3.0 免费开源、GitHub 仓库 aidevs-pt/arrumo-video-editor 可访问（public 目录含官方图标），署名 DEVS AI（aidevs.pt，Porto 小团队）；免费依据：应用本体 AGPL 免费下载，AI 能力走用户自备的 agent/服务。 本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-06",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "spherex-space",
@@ -4440,7 +4603,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "2026-12-06 03:05 实际访问 https://www.spherex.space（HTTP 200），核对 <title>SPHEREx Space</title> 与 og:description（含「Free, open source, no account needed to look」）；免费依据：官网明示免费开源 Apache-2.0、浏览无需账号；署名来自 Product Hunt 2026-12-03 上新页（hunter/maker Aleksandr Ostapenko，两人团队）。 本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-06",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "orkas-mxb19aoh",
@@ -4466,7 +4630,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-05",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "archive95",
@@ -4494,7 +4659,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "2026-12-06 实测访问 https://archive95.net（HTTP 200），核对 <title>Archive95</title> 与 og:description「An independent web archive focused on material that predates or has otherwise evaded more mainstream archives」；页面正文明示 268,205 个页面、37 个数据源、GitHub 开源与 Internet Archive 数据集下载，全程无付费墙/账号；署名来自页面 <meta name=author content=WumboSpasm> 与 Show HN 提交者 WumboSpasm（HN item 50682132，score 161）；站点无 favicon，图标取首页 /images/logo.gif（HTTP 200）居中留白后统一 256×256。 本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-06",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "kanly",
@@ -4522,7 +4688,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "2026-12-06 实测访问 https://p.migdal.pl/kanly/（HTTP 200），核对 <title>Kanly: learn kanji from their parts</title> 与 og:description「Free, all 2136 jōyō kanji」；页面 JSON-LD 标注 isAccessibleForFree=true、Offer price=0 USD，免费依据明确；署名 Piotr Migdał 来自 p.migdal.pl 站主本人首页自述与 Show HN 提交者 stared（即 Piotr Migdał，HN item 50690132，score 214）；图标取 /kanly/apple-touch-icon.png（HTTP 200）放大至 256×256。 本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-06",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "archlang",
@@ -4550,7 +4717,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "2026-12-06 实测访问 https://playground.archlang.uk（HTTP 200），核对 <title>ArchLang Playground — code to floor plans</title> 与 og:description；页面 JSON-LD 标注 license=MIT、Offer price=0 USD，在线 playground 无付费墙；署名来自页面 author @id（archlang.uk）与 GitHub github.com/ChanMeng666/archlang，Show HN 提交者 chanmeng（HN item 50706368，score 270）；图标取 /brand/archlang-apple-touch.png（HTTP 200）放大至 256×256。 本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-06",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "guitarist-tools",
@@ -4578,7 +4746,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "2026-12-06 实测访问 https://guitarist.tools（HTTP 200），核对 <title>guitarist.tools — Free Open-Source Guitar Practice Studio</title> 与 og:description；页面明示「Local-First & Free Forever / No accounts, no cloud lock-in, no subscriptions」「Not a startup. Just a fun hobby project」，Web 版可直接在浏览器用，免费依据明确；开源仓库 github.com/Guitarist-Tools/guitarist.tools；Show HN 提交者 mgechev（HN item 50735795，score 187），站点页脚/About 未给出作者真名，developerName 留空不编造；图标取 /icon-180.png（HTTP 200）放大至 256×256。 本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-06",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "company"
   },
   {
     "id": "excalideo",
@@ -4606,7 +4775,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "2026-12-06 实测访问 https://excalideo.com（HTTP 200）及 /pricing（HTTP 200），核对 <title>Excalideo — Free video editor for you and your AI agents</title> 与 og:description；定价页明确 Free「€0 forever / Available now / No card, no trial, no watermark」，并列出免费包含 1080p 导出、AI 助手、MCP connector 等，JSON-LD Offer price=0 EUR；署名 Tahirou LM 来自 Product Hunt 上新页 maker @tahirou_lm 的自我介绍「I'm Tahirou, and I built Excalideo」；图标取 /icons/apple-touch-icon.png（HTTP 200）放大至 256×256。 本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-06",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "naksa",
@@ -4634,7 +4804,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "2026-12-06 实测访问 https://naksa.ink（HTTP 200），核对 <title>Naksa — Structured thought, 240Hz ink, and signed documents in one workspace</title> 与 og:description；定价区明示「Personal Studio $0 / forever / Full creative & document studio for individuals」，JSON-LD 含 Offer「Personal Free Forever price=0 USD」与「Teams & Business price=8 USD」，个人免费层明确可用；Product Hunt 页面有零登录白板 app.naksa.ink/whiteboard 与 PDF studio 可直接试用；署名 Shreyas Krishnan 来自 Product Hunt maker @shreyas_krishnan 的发布说明「We built Naksa...」；图标取 /apple-touch-icon.png（HTTP 200）放大至 256×256。 本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-06",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "synth-patch-hero",
@@ -4662,7 +4833,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "2026-12-06 实测访问 https://swarkentin.github.io/synth-patch-hero/（HTTP 200），核对 <title>Synth Patch Hero</title>；页面正文为纯前端互动游戏，无付费墙、无账号、无购买入口，GitHub Pages 静态站免费开放；署名 swarkentin 来自站点 GitHub Pages 用户名与 Show HN 提交者 kaidon 在 HN item 50623232（score 151）评论中对作者的指认，页面内未给出真名，故用可核实的 handle；图标取 apple-touch-icon.png（HTTP 200）放大至 256×256。 本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-06",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "solhub-mxbh9cwm",
@@ -4689,7 +4861,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-06",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "aidropagent-shipping-cost-calculator-mxbo3hub",
@@ -4716,7 +4889,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-06",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "ai-game-makers-mxbpzpd4",
@@ -4743,7 +4917,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-06",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "noises-sampler",
@@ -4770,7 +4945,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "编辑部人工核验：官网页面可读取完整功能说明（CF 对自动化直连返回挑战页，属站点防护而非失效），录音、键盘演奏、分享链接与 live jam 描述一致；noises.stream 另有 soundcheck、metronome 与 open jam。开发者无 SolHub 账号，故不挂开发者主页链接。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-07",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "sidehustle-check",
@@ -4797,7 +4973,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "编辑部人工核验：页面返回 HTTP 200，五题表单、固定规则推荐与结果页均可实际使用；测评不预测收入。作者注明邮箱仅供审核联络、不公开展示，故开发者字段使用团队名、不挂主页链接。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-07",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "dogesms-freesms",
@@ -4823,7 +5000,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "编辑部人工核验：官网 /zh-CN/freesms 可读取完整功能说明，14 个公共号码、按国家浏览、收件箱预览与邮件描述一致；页面明确提示「短信公开、敏感事务请勿使用」；图标取自官网 android-chrome-192x192.png。开发者无 SolHub 账号，故不挂开发者主页链接。本条由 SolHub 编辑部收录，非作者本人提交；投稿中的 Telegram 频道链接未收录。",
     "verifiedAt": "2026-12-08",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "superins-mxf7867u",
@@ -4849,7 +5027,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-08",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "keeptik-mxf78l0p",
@@ -4875,7 +5054,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-08",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "bskydelete-mxf78ws4",
@@ -4901,7 +5081,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-08",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "deletetweets-mxf798ep",
@@ -4927,7 +5108,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-08",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "deletetik-mxf79ji1",
@@ -4953,7 +5135,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-08",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "parmetertech",
@@ -4980,7 +5163,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://parmetertech.com/blog/dli-calculator，核对页面可访问、工具可正常计算、名称与介绍一致后核验通过。",
     "verifiedAt": "2026-12-09",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "pancake-moji-simulator-mxho02m4",
@@ -5005,7 +5189,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-10",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "word-relay-mxho1amt",
@@ -5029,7 +5214,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-10",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "signal-survey-mxho1zh1",
@@ -5053,7 +5239,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-10",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "trench-signal-mxho22g7",
@@ -5077,7 +5264,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-10",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "virtue-compass-mxho25fx",
@@ -5101,7 +5289,8 @@
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-10",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "refund-csv-precheck",
@@ -5128,6 +5317,7 @@
     "verificationStatus": "verified",
     "verificationMethod": "编辑于 2026-12-11 实际访问 https://xiaoma-office-preview-dfb08fb.deed.page/refund.html（HTTP 200），核对页面标题「结算后退款复核 · 买前试用」与免费预检说明（UTF-8、两表合计 300 条内、单文件 1 MB、浏览器内读取、免登录）与提交信息一致后收录；页面图标为空，图标由编辑制作；未做功能实测。",
     "verifiedAt": "2026-12-11",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   }
 ]

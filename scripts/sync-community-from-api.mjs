@@ -42,6 +42,7 @@ const FIELDS = [
   "websiteUrl", "category", "tags",
   "developerName", "developerLogin", "submittedBy", "publishedAt", "launchBatch",
   "verificationStatus", "verificationMethod", "verifiedAt", "isDemo", "kind", "rankPosition",
+  "makerType",
 ];
 
 function normalize(p) {

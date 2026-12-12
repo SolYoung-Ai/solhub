@@ -209,6 +209,8 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
      「全部」时把八个一组全铺出来，等于回到原来的一层平铺，但分组标签还在。 */
   const [group, setGroup] = useState<string>("all");
   const [sort, setSort] = useState<"ranked" | "newest">("ranked");
+  /* 出品方：首页只收独立开发者作品，公司/平台产品（GitHub、Notion 这类）留在这里可查 */
+  const [maker, setMaker] = useState<"all" | "indie" | "company">("all");
   const [query, setQuery] = useState("");
   const urlSynced = useRef(false);
 
@@ -285,6 +287,9 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
 
   const filteredProducts = useMemo(() => {
     let list = kind === "tool" ? [] : ranked;
+    if (maker !== "all") {
+      list = list.filter((p) => (p.makerType || "indie") === maker);
+    }
     if (category !== "all") {
       list = list.filter((p) => p.category === category);
     }
@@ -296,7 +301,7 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
       list = list.filter((p) => matched.has(p.slug));
     }
     return list;
-  }, [ranked, kind, category, query, locale, catalog]);
+  }, [ranked, kind, maker, category, query, locale, catalog]);
 
   const filteredHosted = useMemo(() => {
     if (kind === "site") return [];
@@ -483,18 +488,35 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
             placeholder={usesEnglishCopy(locale) ? "Search by name, description or tag…" : "搜索名称、介绍或标签…"}
             aria-label={usesEnglishCopy(locale) ? "Search products" : "搜索产品"}
           />
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-muted-foreground">{usesEnglishCopy(locale) ? "Sort" : "排序"}</span>
-            <SegmentedControl
-              size="sm"
-              aria-label={usesEnglishCopy(locale) ? "Sort order" : "排序方式"}
-              items={[
-                { value: "ranked", label: usesEnglishCopy(locale) ? "Curated" : "精选顺序" },
-                { value: "newest", label: usesEnglishCopy(locale) ? "Newest" : "最新收录" },
-              ]}
-              value={sort}
-              onValueChange={(v) => setSort(v as "ranked" | "newest")}
-            />
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            {/* 出品方筛选：默认全部；首页只放独立开发者作品，公司产品从这里查 */}
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-muted-foreground">{usesEnglishCopy(locale) ? "Maker" : "出品"}</span>
+              <SegmentedControl
+                size="sm"
+                aria-label={usesEnglishCopy(locale) ? "Who made it" : "出品方"}
+                items={[
+                  { value: "all", label: usesEnglishCopy(locale) ? "All" : "全部" },
+                  { value: "indie", label: usesEnglishCopy(locale) ? "Indie" : "独立开发者" },
+                  { value: "company", label: usesEnglishCopy(locale) ? "Company" : "平台工具" },
+                ]}
+                value={maker}
+                onValueChange={(v) => setMaker(v as "all" | "indie" | "company")}
+              />
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-muted-foreground">{usesEnglishCopy(locale) ? "Sort" : "排序"}</span>
+              <SegmentedControl
+                size="sm"
+                aria-label={usesEnglishCopy(locale) ? "Sort order" : "排序方式"}
+                items={[
+                  { value: "ranked", label: usesEnglishCopy(locale) ? "Curated" : "精选顺序" },
+                  { value: "newest", label: usesEnglishCopy(locale) ? "Newest" : "最新收录" },
+                ]}
+                value={sort}
+                onValueChange={(v) => setSort(v as "ranked" | "newest")}
+              />
+            </div>
           </div>
         </div>
       </div>
@@ -659,6 +681,11 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
                       <span className="badge hidden border-border-strong bg-secondary/60 text-muted-foreground sm:inline-flex">
                         {usesEnglishCopy(locale) ? "Website" : "网站"}
                       </span>
+                      {product.makerType === "company" && (
+                        <span className="badge hidden border-border bg-secondary/60 text-muted-foreground sm:inline-flex">
+                          {usesEnglishCopy(locale) ? "Company" : "平台工具"}
+                        </span>
+                      )}
                       <VerificationBadge status={product.verificationStatus} isDemo={product.isDemo} locale={locale} />
                     </span>
                     <span className="mt-0.5 line-clamp-2 text-[13px] leading-5 text-muted-foreground sm:line-clamp-1">

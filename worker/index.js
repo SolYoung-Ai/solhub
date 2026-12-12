@@ -3982,6 +3982,8 @@ async function handleApiInner(request, env, ctx) {
           verifiedAt: p.verifiedAt || "",
           ...(typeof p.rankPosition === "number" ? { rankPosition: p.rankPosition } : {}),
           ...(p.kind === "site" || p.kind === "tool" ? { kind: p.kind } : {}),
+          /* indie = 独立开发者作品，company = 公司/平台产品（首页只展示 indie） */
+          ...(p.makerType === "indie" || p.makerType === "company" ? { makerType: p.makerType } : {}),
           isDemo: !!p.isDemo,
           /* 提交者用 handle/PID（公开标识），和主页、详情页用的是同一个值 */
           submittedBy: p.submittedBy || "",
