@@ -3619,5 +3619,45 @@
     "developerName": "小码办公自动化",
     "developerLogin": "solhub_editor",
     "isDemo": false
+  },
+  {
+    "slug": "ai-flashcard-maker-from-notes",
+    "name": "AI Flashcard Maker From Notes",
+    "icon": "/icons/ai-flashcard-maker-from-notes.png",
+    "shortDescription": "把讲义、PPT、板书照片或一段录音变成可编辑的闪卡，每张都标回原文行号。",
+    "websiteUrl": "https://aiflashcardmakerfromnotes.com/",
+    "category": "work-flow",
+    "tags": [
+      "闪卡",
+      "学习",
+      "教育",
+      "Anki",
+      "PDF"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-12",
+    "developerName": "AI Flashcard Maker From Notes",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
+  },
+  {
+    "slug": "pte-to-ielts-converter",
+    "name": "PTE to IELTS Converter",
+    "icon": "/icons/pte-to-ielts-converter.png",
+    "shortDescription": "在 PTE、IELTS、TOEFL iBT 与 Duolingo 四套分数之间换算，每个结果都标明来源表与核对日期。",
+    "websiteUrl": "https://ptetoieltsconverter.com/",
+    "category": "util-calc",
+    "tags": [
+      "PTE",
+      "IELTS",
+      "分数换算",
+      "教育",
+      "语言学习"
+    ],
+    "verificationStatus": "verified",
+    "publishedAt": "2026-12-12",
+    "developerName": "PTE to IELTS Converter",
+    "developerLogin": "solhub_editor",
+    "isDemo": false
   }
 ]

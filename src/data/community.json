@@ -5319,5 +5319,63 @@
     "verifiedAt": "2026-12-11",
     "isDemo": false,
     "makerType": "indie"
+  },
+  {
+    "id": "ai-flashcard-maker-from-notes",
+    "slug": "ai-flashcard-maker-from-notes",
+    "name": "AI Flashcard Maker From Notes",
+    "icon": "/icons/ai-flashcard-maker-from-notes.png",
+    "shortDescription": "把讲义、PPT、板书照片或一段录音变成可编辑的闪卡，每张都标回原文行号。",
+    "description": "给要背诵课程材料的学生用。粘贴笔记，或打开文字版 PDF、PPTX、照片、甚至一段课堂录音，工具会在浏览器里抽出问答卡、定义卡和填空卡；每张卡都带着「这条来自笔记第几行」的锚点，改答案前能先核对原文。\n\n生成后可以逐张改措辞、删除或补卡，再用内置的间隔重复过一遍，导出成 CSV（可导入 Quizlet）或 Anki 的 .apkg。导出的是你改过的那一版，不是固定模板。\n\n基础转换（解析、出卡、复习、导出）免费、免注册、不设每日次数，文件只在本机读取、不上传；起音录音转写上限 10 MB。正式上线后的付费部分只针对 AI 润色卡片质量与更快的录音处理，具体价格在官网定价页。适合 13 岁以上，未满 18 岁需监护人同意。站点独立运营，与 Anki、Quizlet 无关联。",
+    "shortDescriptionEn": "Turn lecture notes, PDFs, slides, board photos or a recording into editable flashcards, each anchored to its source line.",
+    "descriptionEn": "For students who need to memorise course material. Paste your notes, or open a text-based PDF, a PPTX deck, a photo of the board or even a short lecture recording, and the tool extracts question, definition and fill-in-the-blank cards in the browser. Every card carries an anchor back to the line of notes it came from, so you can check the wording before trusting the answer.\n\nAfter generating you can reword, delete or add cards, run the built-in spaced-repetition loop, then export the deck you edited (not a fixed template) as CSV for Quizlet or as Anki's .apkg. Recordings are capped at 10 MB.\n\nThe basic converter — parsing, cards, review, export — is free, needs no account, has no daily count and no card limit, and reads files on your device without uploading them. Paid plans, opening at launch, only add AI-written card quality and faster recording processing; prices sit on the site's pricing page. Intended for ages 13+, with guardian permission under 18. The site is independent and not affiliated with Anki or Quizlet.",
+    "websiteUrl": "https://aiflashcardmakerfromnotes.com/",
+    "category": "work-flow",
+    "tags": [
+      "闪卡",
+      "学习",
+      "教育",
+      "Anki",
+      "PDF"
+    ],
+    "developerName": "AI Flashcard Maker From Notes",
+    "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
+    "publishedAt": "2026-12-12",
+    "launchBatch": "Editorial",
+    "verificationStatus": "verified",
+    "verificationMethod": "编辑于 2026-12-12 实际访问 https://aiflashcardmakerfromnotes.com/（HTTP 200），核对页面标题「AI Flashcard Maker From Notes — Free, No Sign-Up」与功能说明（文字版 PDF / PPTX / 照片 / 录音转卡、每张带原文锚点、可编辑、导出 CSV 或 Anki、浏览器内处理不上传、基础版免费免注册）与提交信息一致后收录；图标取自官网 favicon.svg；未做功能实测。",
+    "verifiedAt": "2026-12-12",
+    "isDemo": false,
+    "makerType": "indie"
+  },
+  {
+    "id": "pte-to-ielts-converter",
+    "slug": "pte-to-ielts-converter",
+    "name": "PTE to IELTS Converter",
+    "icon": "/icons/pte-to-ielts-converter.png",
+    "shortDescription": "在 PTE、IELTS、TOEFL iBT 与 Duolingo 四套分数之间换算，每个结果都标明来源表与核对日期。",
+    "description": "给要对照语言成绩申请院校的人用。输入一个 PTE Academic 成绩，就能看到对应的 IELTS 分数段；反过来也行，另外覆盖 TOEFL iBT 的 0–120 区间和 Duolingo English Test 的 10–160。\n\n结果不是猜的：每个换算值下面都跟着它来自哪张官方对照表（例如 Pearson 2021 concordance report）以及这张表最近一次核对的时间（站点标注为 2026-11-29），填表时可以直接照着写。\n\n换算全部在浏览器里完成，输入的成绩不上传；免费、无需账号，也不涉及付款。需要注意院校各自设最低分，结果只作规划参考，递交前仍要按申请学校的要求确认。站点独立运营，与 Pearson、IELTS、ETS、Duolingo 均无关联。",
+    "shortDescriptionEn": "Convert scores across PTE, IELTS, TOEFL iBT and Duolingo, with the source table and check date shown for every result.",
+    "descriptionEn": "For applicants who need to line up English test scores against a school's requirement. Enter a PTE Academic score and see the matching IELTS band, or convert the other way; TOEFL iBT (0–120) and the Duolingo English Test (10–160) are covered too.\n\nNothing is guessed: under each equivalent sits the official concordance table it was read from (for example the Pearson 2021 concordance report) and the date that table was last checked, shown on the site as 2026-11-29, so you can put the number on a form with confidence.\n\nEvery conversion runs in your browser and the score you type never leaves the page. It is free, needs no account and takes no payment. Institutions set their own minimums, so treat each equivalent as indicative for planning and confirm it with the place you are applying to. The site is independent and not affiliated with Pearson, IELTS, ETS or Duolingo.",
+    "websiteUrl": "https://ptetoieltsconverter.com/",
+    "category": "util-calc",
+    "tags": [
+      "PTE",
+      "IELTS",
+      "分数换算",
+      "教育",
+      "语言学习"
+    ],
+    "developerName": "PTE to IELTS Converter",
+    "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
+    "publishedAt": "2026-12-12",
+    "launchBatch": "Editorial",
+    "verificationStatus": "verified",
+    "verificationMethod": "编辑于 2026-12-12 实际访问 https://ptetoieltsconverter.com/（HTTP 200），核对页面标题「PTE to IELTS Converter – Convert PTE, IELTS, TOEFL & DET Scores」与说明（四套分数互转、每个结果显示官方对照表来源与核对日期 2026-11-29、浏览器内计算、免费免注册、独立站点）与提交信息一致后收录；图标取自官网 apple-touch-icon；未做功能实测。",
+    "verifiedAt": "2026-12-12",
+    "isDemo": false,
+    "makerType": "indie"
   }
 ]

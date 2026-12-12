@@ -486,6 +486,12 @@ export const tagEn: Record<string, string> = {
   "页脚": "Footers",
   "页面区块": "Page sections",
   "项目管理": "Project management",
+  /* ---- 学习与考试 ---- */
+  "闪卡": "Flashcards",
+  "学习": "Study",
+  "教育": "Education",
+  "分数换算": "Score conversion",
+  "语言学习": "Language learning",
 };
 
 /** 标签英译：没收录的返回空串，调用方据此决定不渲染 */
