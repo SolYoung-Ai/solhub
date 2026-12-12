@@ -69,7 +69,7 @@ function ProductIcon({ name, src }: { name: string; src?: string }) {
       <img
         src={src}
         alt=""
-        loading="lazy"
+        loading="lazy" decoding="async"
         decoding="async"
         onError={() => setBroken(true)}
         className={`${box} bg-card object-cover`}

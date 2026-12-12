@@ -64,8 +64,11 @@ export default function AdRail({ locale = "zh" }: { locale?: Locale }) {
 
   return (
       <aside className="hidden w-[240px] shrink-0 self-stretch lg:block" aria-label={en ? "Sponsored" : "赞助位"}>
-        {/* 与主页面互不影响的独立滚动区：滚这一栏不会带动页面，滚页面也不会带动它 */}
-        <div className="sticky top-4 flex h-fit max-h-[calc(100dvh-2rem)] flex-col gap-3 overflow-y-auto overscroll-contain pb-2 pr-0.5 [scrollbar-width:thin]">
+        {/* 独立滚动区：内容超高时这一栏自己滚，滚到底再把剩余滚动交给页面。
+            这里**不能加 overscroll-contain** —— 它会让滚轮锁在这一栏里，
+            而赞助卡不满一屏（实测 scrollHeight === clientHeight）时这一栏
+            根本滚不动，结果就是鼠标落在右栏、整页一点不动，看着像卡死。 */}
+        <div className="sticky top-4 flex h-fit max-h-[calc(100dvh-2rem)] flex-col gap-3 overflow-y-auto pb-2 pr-0.5 [scrollbar-width:thin]">
           {ads.map((ad) => {
             /* 赞助卡文字跟着站点语言走：英文/日/韩读 descEn，简繁读中文原稿 */
             const descText = en ? ad.descEn || ad.desc : ad.desc;
@@ -77,7 +80,7 @@ export default function AdRail({ locale = "zh" }: { locale?: Locale }) {
                       <img
                         src={ad.icon}
                         alt=""
-                        loading="lazy"
+                        loading="lazy" decoding="async"
                         className="h-9 w-9 shrink-0 rounded-[10px] border border-border bg-card object-cover"
                       />
                     ) : (

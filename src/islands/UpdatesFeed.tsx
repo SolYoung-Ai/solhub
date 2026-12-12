@@ -41,7 +41,7 @@ function ProductIcon({ icon, name }: { icon?: string; name: string }) {
         alt=""
         width={36}
         height={36}
-        loading="lazy"
+        loading="lazy" decoding="async"
         onError={() => setBroken(true)}
         className="h-9 w-9 shrink-0 rounded-[10px] border border-border bg-secondary object-cover"
       />

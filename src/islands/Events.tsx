@@ -167,7 +167,7 @@ function EventCardView({ event: e, locale }: { event: EventCard; locale: Locale 
           <img
             src={e.cover}
             alt=""
-            loading="lazy"
+            loading="lazy" decoding="async"
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
           />
         ) : (

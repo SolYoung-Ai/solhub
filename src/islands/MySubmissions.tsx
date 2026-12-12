@@ -1062,7 +1062,7 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
                       <img
                         src={f.icon}
                         alt=""
-                        loading="lazy"
+                        loading="lazy" decoding="async"
                         className="h-11 w-11 shrink-0 rounded-[10px] border border-border bg-card object-cover"
                         onError={(e) => {
                           (e.currentTarget as HTMLImageElement).style.display = "none";

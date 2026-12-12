@@ -30,7 +30,7 @@ export default function Avatar({
       <img
         src={src}
         alt=""
-        loading="lazy"
+        loading="lazy" decoding="async"
         decoding="async"
         onError={() => setBroken(true)}
         className={`${className} shrink-0 rounded-full object-cover`}

@@ -248,7 +248,9 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
         className="app-sidebar sticky top-3 z-40 ml-3 hidden h-[calc(100vh-1.5rem)] shrink-0 flex-col overflow-hidden rounded-[18px] border lg:flex lg:w-[76px] xl:w-[244px]"
         aria-label={en ? "Main navigation" : "主导航"}
       >
-        <div className="flex h-full min-h-0 flex-col overflow-y-auto overscroll-contain px-3 py-5 xl:px-4">
+        {/* 不要加 overscroll-contain：侧栏是 h-full 的滚动容器，内容不满时
+            也会把滚轮事件吞下来且不传给页面 —— 鼠标落在左侧导航上，整页就滚不动。 */}
+        <div className="flex h-full min-h-0 flex-col overflow-y-auto px-3 py-5 xl:px-4">
           {/* 头部：Logo 与右侧的「收起导航」按钮同一行（与 logo 持平）；
               收起后 76px 放不下并排，CSS 会把 .side-head 改成竖排，
               按钮落到 logo 正下方再翻成「展开」 */}

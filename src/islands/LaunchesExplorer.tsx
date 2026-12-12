@@ -579,7 +579,7 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
                       <img
                         src={t.logoUrl}
                         alt=""
-                        loading="lazy"
+                        loading="lazy" decoding="async"
                         className="h-10 w-10 shrink-0 rounded-[10px] border border-border object-cover"
                       />
                     ) : (
@@ -667,7 +667,7 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
                     <span className="w-7 shrink-0" aria-hidden="true" />
                   )}
                   {product.icon ? (
-                    <img src={product.icon} alt="" loading="lazy" className="h-10 w-10 shrink-0 rounded-[10px] border border-border bg-card object-cover" />
+                    <img src={product.icon} alt="" loading="lazy" decoding="async" className="h-10 w-10 shrink-0 rounded-[10px] border border-border bg-card object-cover" />
                   ) : (
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-border bg-secondary font-display text-sm font-bold text-foreground/70" aria-hidden="true">
                       {product.name.slice(0, 2).toUpperCase()}

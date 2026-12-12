@@ -385,7 +385,9 @@ html[data-immersive] .play-back-float {
     top: 24px;
     max-height: calc(100dvh - 48px);
     overflow-y: auto;
-    overscroll-behavior: contain;
+    /* 不能用 contain：内容不满一屏时这栏滚不动，滚轮又被锁在这里，
+       鼠标停在右栏整页就不动了。auto 让它在自身滚到底后把滚动交给页面。 */
+    overscroll-behavior: auto;
     padding-right: 4px;
     scrollbar-width: thin;
     scrollbar-color: rgb(16 16 20 / 0.16) transparent;
