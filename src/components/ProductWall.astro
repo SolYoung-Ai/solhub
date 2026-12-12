@@ -1,0 +1,107 @@
+---
+/**
+ * 发现页的产品墙（首页）
+ * =====================
+ *
+ * 一次渲染全部产品，三列铺开，翻到底就是全部，不再「加载更多」分半点。
+ *
+ * 为什么不用 React island：
+ * 190 张卡 hydration 一遍要重新创建 190 棵子树，首屏会闪一次重绘，
+ * 而这里除了「记一次点击」没有任何交互。静态 SSR 出完整 HTML +
+ * 一个事件委托脚本就够了，页面一次到位，滚动到底也不会突然长出东西。
+ *
+ * 排序由调用方给定（index.astro 按收录时间从新到旧），组件不重排。
+ */
+import type { Product } from "@/data/types";
+import { p } from "@/lib/paths";
+import { productCategoryName } from "@/data/product-categories";
+import { productCategoryNameLocalized } from "@/i18n/data";
+import type { Locale } from "@/i18n";
+import { usesEnglishCopy } from "@/i18n";
+
+interface Props {
+  products: Product[];
+  locale?: Locale;
+}
+
+const { products: list, locale = "zh" } = Astro.props;
+const en = usesEnglishCopy(locale);
+
+function shortDesc(x: Product): string {
+  return (en ? x.shortDescriptionEn || x.shortDescription : x.shortDescription) || "";
+}
+
+function initials(name: string): string {
+  return name.trim().slice(0, 2).toUpperCase();
+}
+---
+
+<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+  {
+    list.map((product, i) => (
+      <a
+        href={p(`/products/${product.slug}/`, locale)}
+        data-click={product.slug}
+        class="card group relative flex h-full flex-col p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+      >
+        <div class="flex items-start gap-3">
+          {product.icon ? (
+            <img
+              src={product.icon}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              class="h-11 w-11 shrink-0 rounded-[10px] border border-border bg-card object-cover"
+            />
+          ) : (
+            <span
+              class="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border border-border bg-secondary font-display text-[15px] font-bold text-foreground/70"
+              aria-hidden="true"
+            >
+              {initials(product.name)}
+            </span>
+          )}
+          <div class="min-w-0 flex-1 pr-7">
+            <h3 class="font-display line-clamp-2 text-[15px] font-bold leading-snug text-foreground transition-colors group-hover:text-accent">
+              {product.name}
+            </h3>
+            <p class="mt-0.5 text-[11px] text-muted-foreground">
+              {productCategoryNameLocalized(product.category, productCategoryName(product.category), locale)}
+            </p>
+          </div>
+          <span class="font-display absolute right-4 top-4 flex h-6 w-6 items-center justify-center rounded-[6px] bg-secondary text-[11px] font-bold text-muted-foreground">
+            {i + 1}
+          </span>
+        </div>
+
+        {shortDesc(product) && (
+          <p class="mt-3 line-clamp-2 flex-1 text-[13px] leading-6 text-foreground/75">{shortDesc(product)}</p>
+        )}
+
+        <div class="mt-3 flex items-center justify-between gap-2 pt-1">
+          <span class="inline-flex items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 text-[11px] font-medium text-success">
+            ✓ {en ? "Verified" : "已核验"}
+          </span>
+          <span class="text-[11px] text-muted-foreground">{product.publishedAt?.slice(0, 10)}</span>
+        </div>
+      </a>
+    ))
+  }
+</div>
+
+<script>
+  import { recordClick } from "@/lib/clicks";
+
+  /* 事件委托：整墙只有这一个监听器，比 190 个 onClick 便宜得多；
+     捕获阶段先记再放行，跳转不会被统计阻塞（recordClick 本身不 await）。 */
+  document.addEventListener(
+    "click",
+    (e) => {
+      const el = (e.target as Element | null)?.closest?.("[data-click]");
+      if (!el) return;
+      const slug = el.getAttribute("data-click");
+      if (slug) recordClick(slug);
+    },
+    true,
+  );
+</script>

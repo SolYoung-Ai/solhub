@@ -3,7 +3,7 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 import { siteConfig } from "@/data/site";
 import { products } from "@/data/products";
 import { p } from "@/lib/paths";
-import ProductWall from "@/islands/ProductWall.tsx";
+import ProductWall from "@/components/ProductWall.astro";
 import AdRail from "@/islands/AdRail.tsx";
 import { productCategories } from "@/data/product-categories";
 import { productCategoryNameLocalized } from "@/i18n/data";
@@ -171,9 +171,9 @@ const metaDesc = tr(
           actionHref={p("/launches/", locale)}
           actionLabel={tr(locale, "筛选 / 搜索", "Filter & search", "絞り込み / 検索", "필터 / 검색", "篩選 / 搜尋")}
         />
-        {/* 三列铺满：发现页就是产品目录本身，不再先给 3 个再让人点「查看全部」 */}
+        {/* 全量一次渲染完，翻到底就是全部产品。不要再加分页。 */}
         <div class="mt-5">
-          <ProductWall client:idle initialList={initialList} locale={locale} />
+          <ProductWall products={initialList} locale={locale} />
         </div>
       </div>
       {/* 右侧赞助位：与产品页 / 活动页共用同一个组件，手机端自己隐藏 */}
