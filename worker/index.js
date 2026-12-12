@@ -6675,6 +6675,8 @@ async function handleApiInner(request, env, ctx) {
           id: a.id,
           name: a.name,
           desc: a.desc || "",
+          /* 英文站（含日/韩）用这份；没填就回落中文，不留空卡 */
+          descEn: a.descEn || "",
           icon: a.icon || "",
           url: a.url || "",
           ownerHandle: a.ownerHandle || "",
@@ -6781,6 +6783,8 @@ async function handleApiInner(request, env, ctx) {
       try { body = await request.json(); } catch { return json(request, { error: "invalid json" }, 400); }
       const id = String(body.id || "").trim();
       const desc = String(body.desc || "").trim().slice(0, 90);
+      /* 英文介绍可选：英文站/日韩站读这份，不填就回落中文 */
+      const descEn = body.descEn === undefined ? undefined : String(body.descEn || "").trim().slice(0, 140);
       if (!id) return json(request, { error: "缺少赞助位 id" }, 400);
       if (!desc) return json(request, { error: "介绍不能为空" }, 400);
 
@@ -6789,7 +6793,7 @@ async function handleApiInner(request, env, ctx) {
       if (!slot) return json(request, { error: "这个赞助位不存在或已被清理" }, 404);
       if (slot.owner !== sid) return json(request, { error: "只能管理自己投放的赞助位" }, 403);
 
-      const next = { ...slot, desc };
+      const next = { ...slot, desc, ...(descEn === undefined ? {} : { descEn }) };
       await kvPutJSON(env, ADS_KEY, all.map((a) => (a && a.id === id ? next : a)));
       return json(request, { ok: true, slot: next, message: "介绍已更新" });
     }
@@ -6874,6 +6878,7 @@ async function handleApiInner(request, env, ctx) {
         slug,
         name: product.name,
         desc: product.shortDescription || "",
+        descEn: product.shortDescriptionEn || "",
         icon: absIcon(product.icon),
         url: `${SITE_BASE}/products/${slug}/`,
         owner: sid,

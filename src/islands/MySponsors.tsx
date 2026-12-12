@@ -54,7 +54,7 @@ export default function MySponsors({ locale = "zh" }: Props) {
   /** 待确认的操作：{ id, kind } */
   const [confirm, setConfirm] = useState<{ id: string; kind: "renew" | "offline" | "delete" } | null>(null);
   /** 正在编辑介绍的位置 */
-  const [editing, setEditing] = useState<{ id: string; text: string } | null>(null);
+  const [editing, setEditing] = useState<{ id: string; text: string; textEn: string } | null>(null);
 
   const load = useCallback(async () => {
     const res = await fetchMyAds();
@@ -127,7 +127,8 @@ export default function MySponsors({ locale = "zh" }: Props) {
       return;
     }
     setBusyId(editing.id);
-    const res = await updateAdDesc(editing.id, text);
+    /* 英文留空就存空串：右栏英文站会自动回落中文，不会出现空卡片 */
+    const res = await updateAdDesc(editing.id, text, editing.textEn.trim());
     setBusyId("");
     if (!res.ok) {
       note("warn", res.error || (en ? "Save failed" : "保存失败"));
@@ -275,15 +276,22 @@ export default function MySponsors({ locale = "zh" }: Props) {
                       </span>
                     </div>
                     {isEditing ? (
-                      <div className="mt-2">
+                      <div className="mt-2 space-y-1.5">
                         <textarea
                           value={editing.text}
-                          onChange={(e) => setEditing({ id: slot.id, text: e.target.value.slice(0, 90) })}
+                          onChange={(e) => setEditing({ ...editing, text: e.target.value.slice(0, 90) })}
                           rows={2}
                           className="w-full rounded-[10px] border border-border bg-secondary/40 px-3 py-2 text-[12px] leading-5 text-foreground outline-none focus:border-accent"
                           placeholder={en ? "One line about your product" : "一句话介绍你的产品"}
                         />
-                        <div className="mt-1.5 flex items-center gap-2">
+                        <textarea
+                          value={editing.textEn}
+                          onChange={(e) => setEditing({ ...editing, textEn: e.target.value.slice(0, 140) })}
+                          rows={2}
+                          className="w-full rounded-[10px] border border-border bg-secondary/40 px-3 py-2 text-[12px] leading-5 text-foreground outline-none focus:border-accent"
+                          placeholder={en ? "English description (optional)" : "英文介绍（可选，英文 / 日 / 韩站显示）"}
+                        />
+                        <div className="flex items-center gap-2">
                           <button type="button" onClick={() => void saveDesc()} disabled={isBusy} className="btn btn-accent !h-7 gap-1 px-2.5 text-[12px]">
                             {isBusy ? <Loader2 className="h-3 w-3 animate-spin" /> : <Check className="h-3 w-3" />} {en ? "Save" : "保存"}
                           </button>
@@ -358,7 +366,7 @@ export default function MySponsors({ locale = "zh" }: Props) {
                     </button>
                     <button
                       type="button"
-                      onClick={() => setEditing({ id: slot.id, text: slot.desc || "" })}
+                      onClick={() => setEditing({ id: slot.id, text: slot.desc || "", textEn: slot.descEn || "" })}
                       disabled={isBusy || !!editing || !liveNow}
                       className="btn btn-outline !h-7 gap-1 px-2.5 text-[12px] disabled:opacity-40"
                     >

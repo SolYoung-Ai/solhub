@@ -24,6 +24,8 @@ export interface AdSlot {
   slug: string;
   name: string;
   desc: string;
+  /** 英文介绍：英文/日/韩站显示这份，没填回落中文 desc */
+  descEn?: string;
   icon: string;
   url: string;
   owner?: string;
@@ -70,8 +72,8 @@ export const fetchMyAds = () => call<AdsMineData>("/ads/mine");
 
 export const renewAd = (id: string) => post<{ slot: AdSlot; balance: number; message: string }>("/ads/renew", { id });
 
-export const updateAdDesc = (id: string, desc: string) =>
-  post<{ slot: AdSlot; message: string }>("/ads/update", { id, desc });
+export const updateAdDesc = (id: string, desc: string, descEn?: string) =>
+  post<{ slot: AdSlot; message: string }>("/ads/update", descEn === undefined ? { id, desc } : { id, desc, descEn });
 
 export const offlineAd = (id: string) => post<{ slot: AdSlot; message: string }>("/ads/offline", { id });
 

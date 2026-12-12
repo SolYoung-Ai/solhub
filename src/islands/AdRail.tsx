@@ -22,6 +22,8 @@ interface Ad {
   id: string;
   name: string;
   desc: string;
+  /** 英文介绍：英文 / 日 / 韩站用这份，没填回落 desc */
+  descEn?: string;
   icon: string;
   url: string;
   ownerHandle: string;
@@ -61,44 +63,48 @@ export default function AdRail({ locale = "zh" }: { locale?: Locale }) {
   }, []);
 
   return (
-    <aside className="hidden w-[240px] shrink-0 self-stretch lg:block" aria-label={en ? "Sponsored" : "赞助位"}>
-      {/* 与主页面互不影响的独立滚动区：滚这一栏不会带动页面，滚页面也不会带动它 */}
-      <div className="sticky top-4 flex h-fit max-h-[calc(100dvh-2rem)] flex-col gap-3 overflow-y-auto overscroll-contain pb-2 pr-0.5 [scrollbar-width:thin]">
-        {ads.map((ad) => (
-          <div key={ad.id} className="shrink-0 overflow-hidden rounded-[14px] border border-border bg-card">
-            <div className="px-3.5 pt-3.5">
-              <div className="flex items-start gap-2.5">
-                {ad.icon ? (
-                  <img
-                    src={ad.icon}
-                    alt=""
-                    loading="lazy"
-                    className="h-9 w-9 shrink-0 rounded-[10px] border border-border bg-card object-cover"
-                  />
-                ) : (
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-border bg-secondary text-[13px] font-bold text-foreground/70">
-                    {ad.name.slice(0, 1)}
-                  </span>
-                )}
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-[13px] font-bold text-foreground">{ad.name}</p>
-                  <p className="mt-0.5 line-clamp-2 text-[12px] leading-[1.45] text-muted-foreground">{ad.desc}</p>
+      <aside className="hidden w-[240px] shrink-0 self-stretch lg:block" aria-label={en ? "Sponsored" : "赞助位"}>
+        {/* 与主页面互不影响的独立滚动区：滚这一栏不会带动页面，滚页面也不会带动它 */}
+        <div className="sticky top-4 flex h-fit max-h-[calc(100dvh-2rem)] flex-col gap-3 overflow-y-auto overscroll-contain pb-2 pr-0.5 [scrollbar-width:thin]">
+          {ads.map((ad) => {
+            /* 赞助卡文字跟着站点语言走：英文/日/韩读 descEn，简繁读中文原稿 */
+            const descText = en ? ad.descEn || ad.desc : ad.desc;
+            return (
+              <div key={ad.id} className="shrink-0 overflow-hidden rounded-[14px] border border-border bg-card">
+                <div className="px-3.5 pt-3.5">
+                  <div className="flex items-start gap-2.5">
+                    {ad.icon ? (
+                      <img
+                        src={ad.icon}
+                        alt=""
+                        loading="lazy"
+                        className="h-9 w-9 shrink-0 rounded-[10px] border border-border bg-card object-cover"
+                      />
+                    ) : (
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-border bg-secondary text-[13px] font-bold text-foreground/70">
+                        {ad.name.slice(0, 1)}
+                      </span>
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[13px] font-bold text-foreground">{ad.name}</p>
+                      <p className="mt-0.5 line-clamp-2 text-[12px] leading-[1.45] text-muted-foreground">{descText}</p>
+                    </div>
+                  </div>
+                  <a
+                    href={ad.url}
+                    className="mt-2.5 flex h-7 w-full items-center justify-center gap-1 rounded-[10px] bg-foreground text-[12px] font-medium text-background transition-opacity hover:opacity-85"
+                  >
+                    {en ? "Visit" : "访问"}
+                    <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                  </a>
+                </div>
+                <div className="mt-2.5 flex items-center justify-between border-t border-border px-3.5 py-2 text-[11px] text-muted-foreground">
+                  <span className="rounded-[6px] border border-border px-1 py-px">{en ? "Ad" : "广告"}</span>
+                  {ad.ownerHandle && <span className="truncate">@{ad.ownerHandle}</span>}
                 </div>
               </div>
-              <a
-                href={ad.url}
-                className="mt-2.5 flex h-7 w-full items-center justify-center gap-1 rounded-[10px] bg-foreground text-[12px] font-medium text-background transition-opacity hover:opacity-85"
-              >
-                {en ? "Visit" : "访问"}
-                <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-              </a>
-            </div>
-            <div className="mt-2.5 flex items-center justify-between border-t border-border px-3.5 py-2 text-[11px] text-muted-foreground">
-              <span className="rounded-[6px] border border-border px-1 py-px">{en ? "Ad" : "广告"}</span>
-              {ad.ownerHandle && <span className="truncate">@{ad.ownerHandle}</span>}
-            </div>
-          </div>
-        ))}
+            );
+        })}
 
         {/* 空白赞助卡铺满右栏：只放赞助内容，不混其它内容 */}
         {Array.from({ length: Math.max(0, Math.max(slots, FILL_COUNT) - ads.length) }, (_, i) => (
