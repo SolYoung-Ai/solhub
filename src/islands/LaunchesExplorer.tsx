@@ -689,7 +689,13 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
                       <VerificationBadge status={product.verificationStatus} isDemo={product.isDemo} locale={locale} />
                     </span>
                     <span className="mt-0.5 line-clamp-2 text-[13px] leading-5 text-muted-foreground sm:line-clamp-1">
-                      {productShortDescription(product.slug, product.shortDescription, locale, product.shortDescriptionZh)}
+                      {productShortDescription(
+                        product.slug,
+                        product.shortDescription,
+                        locale,
+                        product.shortDescriptionZh,
+                        product.shortDescriptionEn,
+                      )}
                     </span>
                     <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
                       {/* 手机上形态 badge 下移成一个小图标，避免和长标题挤成三行 */}
@@ -717,7 +723,13 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
                       kind: "product",
                       id: product.slug,
                       name: product.name,
-                      desc: productShortDescription(product.slug, product.shortDescription, locale, product.shortDescriptionZh),
+                      desc: productShortDescription(
+                        product.slug,
+                        product.shortDescription,
+                        locale,
+                        product.shortDescriptionZh,
+                        product.shortDescriptionEn,
+                      ),
                       href: p(`/products/${product.slug}/`, locale),
                       icon: product.icon || "",
                       meta: productCategoryNameLocalized(product.category, productCategoryName(product.category), locale),

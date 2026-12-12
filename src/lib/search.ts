@@ -23,7 +23,7 @@ export function buildSearchIndex(
     kind: "product",
     slug: p.slug,
     name: p.name,
-    description: `${productShortDescription(p.slug, p.shortDescription, locale, p.shortDescriptionZh)} ${productDescription(p.slug, p.description, locale, p.descriptionZh)}`,
+    description: `${productShortDescription(p.slug, p.shortDescription, locale, p.shortDescriptionZh, p.shortDescriptionEn)} ${productDescription(p.slug, p.description, locale, p.descriptionZh, p.descriptionEn)}`,
     category: p.category,
     categoryName: productCategoryNameLocalized(p.category, productCategoryName(p.category), locale),
     tags: p.tags,

@@ -518,15 +518,22 @@ export function productCategoryDescriptionLocalized(slug: string, zhDesc: string
  * 后端补过 shortDescriptionZh / descriptionZh 时用那份译文，
  * 否则中文站会直接把英文原文显示出来（2026-12-09 列表页实测 6 条）。
  * 传 undefined 时行为与以前完全一致，不影响原有调用点。
+ *
+ * 第五参 enFallback 是反方向：产品记录自身带的 shortDescriptionEn / descriptionEn。
+ * 编辑部收录与作者投稿的条目（2026-12 起）英文文案都写在数据里而不是这张字典，
+ * 不传就会被判成「没有英文」而回落中文——英文站整段中文就是这么来的。
  */
 export function productShortDescription(
   slug: string,
   zh: string,
   locale: Locale,
   zhFallback?: string,
+  enFallback?: string,
 ): string {
-  /* 手写稿优先（语气统一），其次模型译稿，最后才是兜底 */
-  if (usesEnglishCopy(locale)) return productShortEn[slug] ?? productShortEnAuto[slug] ?? zh;
+  /* 手写稿优先（语气统一），其次模型译稿，再其次记录自带的英文，最后才是兜底 */
+  if (usesEnglishCopy(locale)) {
+    return productShortEn[slug] ?? productShortEnAuto[slug] ?? (enFallback?.trim() ? enFallback : zh);
+  }
   if (zhFallback && !/[\u4e00-\u9fff]/.test(zh)) return zhFallback;
   return zh;
 }
@@ -536,8 +543,11 @@ export function productDescription(
   zh: string,
   locale: Locale,
   zhFallback?: string,
+  enFallback?: string,
 ): string {
-  if (usesEnglishCopy(locale)) return productDescEn[slug] ?? productDescEnAuto[slug] ?? zh;
+  if (usesEnglishCopy(locale)) {
+    return productDescEn[slug] ?? productDescEnAuto[slug] ?? (enFallback?.trim() ? enFallback : zh);
+  }
   if (zhFallback && !/[\u4e00-\u9fff]/.test(zh)) return zhFallback;
   return zh;
 }

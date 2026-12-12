@@ -55,8 +55,32 @@ const related = rankProducts(products)
   .filter((p) => p.id !== product.id)
   .slice(0, 2);
 
-const shortDesc = productShortDescription(product.slug, product.shortDescription, locale, product.shortDescriptionZh);
-const fullDesc = productDescription(product.slug, product.description, locale, product.descriptionZh);
+const shortDesc = productShortDescription(
+  product.slug,
+  product.shortDescription,
+  locale,
+  product.shortDescriptionZh,
+  product.shortDescriptionEn,
+);
+const fullDesc = productDescription(product.slug, product.description, locale, product.descriptionZh, product.descriptionEn);
+
+/** 英文站的核验方式：编辑记录本身是中文，直接贴上去会在英文页出现整段中文。
+    这里按「访问了哪个站、核对了什么、不代表功能实测」重述一遍，不额外声称做过测试。 */
+const verifiedHost = (() => {
+  try {
+    return new URL(product.websiteUrl).host.replace(/^www\./, "");
+  } catch {
+    return product.websiteUrl;
+  }
+})();
+const methodEn =
+  product.verificationStatus === "verified"
+    ? `An editor visited ${verifiedHost} on ${product.verifiedAt ? formatDateIso(product.verifiedAt) : "the date shown above"} and compared the name and summary on this page with the site, confirming it was reachable at the time. That covers truthfulness and availability only — no functional test was carried out.`
+    : product.verificationMethod;
+
+/** 「未标明」是数据里的占位值，不是名字：英文页原样显示会露出一个中文占位符 */
+const developerLabel =
+  product.developerName === "未标明" && en ? "Not specified" : product.developerName;
 
 /** 开发者主页：只有真的登记了开发者账号才链接。
     社区收录（尤其编辑部收录别人的网站）不能拿 submittedBy 顶替 ——
@@ -212,7 +236,7 @@ const schemaJsonLd = {
               <p class="mt-3 break-words border-t border-border pt-3 text-xs text-muted-foreground [overflow-wrap:anywhere]">
                 {en ? "Verified at" : "核验时间"}：{en ? formatDateIso(product.verifiedAt) : formatDateZh(product.verifiedAt)}
                 <br />
-                {en ? "Method" : "核验方式"}：{product.verificationMethod}
+                {en ? "Method" : "核验方式"}：{en ? methodEn : product.verificationMethod}
               </p>
             )
           }
@@ -233,14 +257,14 @@ const schemaJsonLd = {
                     title={en ? "View developer profile" : "查看开发者主页"}
                     class="group inline-flex items-center gap-1 hover:text-accent hover:underline"
                   >
-                    {product.developerName}
+                    {developerLabel}
                     <ArrowUpRight
                       className="h-3.5 w-3.5 text-muted-foreground transition-colors group-hover:text-accent"
                       aria-hidden="true"
                     />
                   </a>
                 ) : (
-                  product.developerName
+                  developerLabel
                 )
               }
             </dd>
