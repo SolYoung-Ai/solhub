@@ -1,7 +1,6 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import SubmitForm from "@/islands/SubmitForm.tsx";
-import { siteConfig } from "@/data/site";
 import { Check } from "lucide-react";
 import type { Locale } from "@/i18n";
 import { usesEnglishCopy } from "@/i18n";
@@ -124,16 +123,12 @@ const why = en
           <h2 class="text-[13px] font-bold text-foreground">{en ? "Edit or remove" : "修改与删除"}</h2>
           <p class="mt-2 text-[12px] leading-5 text-muted-foreground">
             {en
-              ? "Log in and manage everything from Account → Security. Email submissions: reply to the confirmation mail with the product name."
-              : "登录后在「个人中心」随时改或删。走邮件提交的，直接回复确认邮件并注明产品名称即可。"}
+              ? "Every listing belongs to the account that submitted it — log in and edit or remove it from your account at any time."
+              : "每条收录都挂在提交它的账号名下：登录后在「个人中心」随时改或删。"}
           </p>
           <p class="mt-1.5 text-[12px] leading-5 text-muted-foreground">
             {en ? "Anything illegal or malicious is removed." : "违法违规或夹带恶意指令的内容会被下架。"}
           </p>
-          <a
-            href={`mailto:${siteConfig.submitEmail}`}
-            class="mt-2 inline-block font-mono text-[12px] text-accent hover:underline"
-          >{siteConfig.submitEmail}</a>
         </div>
       </aside>
     </div>

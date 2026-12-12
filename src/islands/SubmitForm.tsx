@@ -13,7 +13,6 @@ import {
   X,
 } from "lucide-react";
 import { productCategories } from "@/data/product-categories";
-import { siteConfig } from "@/data/site";
 import { productCategoryNameLocalized } from "@/i18n/data";
 import { p } from "@/lib/paths";
 import { base } from "@/lib/api-base";
@@ -45,7 +44,6 @@ interface FormState {
   tags: string;
   iconUrl: string;
   developerName: string;
-  contact: string;
 }
 
 const initial: FormState = {
@@ -58,17 +56,18 @@ const initial: FormState = {
   tags: "",
   iconUrl: "",
   developerName: "",
-  contact: "",
 };
 
 type Errors = Partial<Record<keyof FormState, string>> & { htmlFile?: string };
 
 const HOSTED_HTML_MAX = 1024 * 1024; /* 与后端 /hosted/submit 的上限一致 */
+/** 草稿键：登录会整页跳走再回来，表单存在这里才不会白填一遍 */
+const DRAFT_KEY = "solhub:submit-draft";
 
 interface SubmitResult {
   kind: SubmitKind;
   message: string;
-  via: "publish" | "email" | "hosted";
+  via: "publish" | "hosted";
   /** hosted 上传成功后的托管页路径，如 /tools/?id=xxxx */
   path?: string;
   /** 本次实际扣除的积分（超额上架时 >0） */
@@ -223,6 +222,20 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
   };
 
   useEffect(() => {
+    /* 先恢复草稿：从登录页跳回来时，用户刚填的内容应该还在 */
+    try {
+      const raw = window.sessionStorage.getItem(DRAFT_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as { form?: Partial<FormState>; step?: "url" | "form" };
+        if (parsed?.form && typeof parsed.form === "object") {
+          setForm((f) => ({ ...f, ...parsed.form }));
+          if (parsed.step === "form") setStep("form");
+        }
+      }
+    } catch {
+      /* 坏数据或隐私模式：当作没有草稿 */
+    }
+
     void fetchMe().then((u) => {
       setMe(u);
       if (u) {
@@ -251,6 +264,16 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
       setStep("form");
     }
   }, []);
+
+  /* 每次改动都落一次草稿；提交成功后清掉，免得下次回来又是旧内容 */
+  useEffect(() => {
+    try {
+      if (status === "success") window.sessionStorage.removeItem(DRAFT_KEY);
+      else window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ form, step }));
+    } catch {
+      /* 写不进去就退回「不存草稿」，不影响提交 */
+    }
+  }, [form, step, status]);
 
   const isHosted = form.kind === "hosted";
   const needsUrl = !isHosted;
@@ -344,30 +367,21 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
     setShowPreview(true);
   };
 
-  /** 托管工具直接上传；未登录的产品走邮件核验。 */
-  const buildEmail = () => {
-    const kindLabel = isHosted ? (en ? "Hosted Tool" : "托管工具") : (en ? "Product" : "产品");
-    const subject = `[SolHub ${kindLabel} ${en ? "Submission" : "提交"}] ${form.name.trim()}`;
-    const hasUploadedIcon = form.iconUrl.trim().startsWith("data:");
-    const lines = [
-      `${en ? "Submission type" : "提交类型"}：${kindLabel}`,
-      `${isHosted ? (en ? "Tool name" : "工具名称") : (en ? "Product name" : "产品名称")}：${form.name.trim()}`,
-      `${isHosted ? (en ? "Tool homepage URL" : "工具主页 URL") : (en ? "Website URL" : "官网 URL")}：${form.websiteUrl.trim()}`,
-      `${en ? "One-line description" : "一句话介绍"}：${form.shortDescription.trim()}`,
-      `${en ? "Detailed description" : "详细描述"}：${form.description.trim()}`,
-      `${en ? "Category" : "分类"}：${categoryLabel}`,
-      `${en ? "Tags" : "标签"}：${form.tags.trim()}`,
-      form.iconUrl.trim() && !hasUploadedIcon ? `${en ? "Icon URL" : "图标 URL"}：${form.iconUrl.trim()}` : "",
-      `${en ? "Developer / team" : "开发者 / 团队"}：${form.developerName.trim()}`,
-      form.contact.trim() ? `${en ? "Contact" : "联系方式"}：${form.contact.trim()}` : "",
-      me ? `${en ? "Submitted by" : "提交账号"}：${me.displayName || me.login}` : "",
-      hasUploadedIcon ? `\n${en ? "(Please attach the icon image to this email)" : "（请将图标图片文件作为附件添加到本邮件）"}` : "",
-    ].filter(Boolean);
-    const mailto = `mailto:${siteConfig.submitEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join("\n"))}`;
-    return mailto;
-  };
-
   const handleSubmit = async () => {
+    /* 只接受登录提交：产品必须挂在自己账号下，才能后续修改或下架。
+       以前未登录会拼一封 mailto 邮件，2026-12-12 起取消，邮件地址也一并撤掉。 */
+    if (!me) {
+      setStatus("error");
+      setResult({
+        kind: form.kind,
+        via: "publish",
+        message: en
+          ? "Log in to submit. Every listing is tied to the account that published it, so you can edit or remove it later."
+          : "请先登录再提交：每条收录都挂在提交它的账号名下，之后可以自己修改或下架。",
+      });
+      return;
+    }
+
     const e = validate();
     setErrors(e);
     if (Object.values(e).some(Boolean)) return;
@@ -500,20 +514,42 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
       }
     }
 
-    /* 未登录的产品：邮件提交，人工核验后收录 */
-    window.location.href = buildEmail();
-    setStatus("success");
+    /* 兜底：上面的登录判断已经拦过一次，这里只防状态竞态 */
+    setStatus("error");
     setResult({
       kind: "product",
-      via: "email",
+      via: "publish",
       message: en
-        ? "Your email client is opening with all details pre-filled. Send it and we'll review within 24 hours."
-        : "正在打开邮箱，发送邮件即完成提交，我们会在 24 小时内核验。",
+        ? "Please log in first — products are published under your own account."
+        : "请先登录再提交：产品会归到你自己的账号名下。",
     });
   };
 
+  /* 登录后跳回的地址：托管与产品分别回到各自的提交页 */
+  const nextPath = isHosted ? "/submit/?type=hosted" : "/submit/";
+
   return (
     <div className="space-y-4">
+      {/* 只接受登录提交：先把「要登录」讲在第一步之前，别让人填完一整页才被拦 */}
+      {!me && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-border bg-secondary/40 px-4 py-3">
+          <p className="text-[12px] leading-5 text-foreground/80">
+            {isHosted
+              ? (en
+                  ? "Log in to upload — the tool is tied to your account."
+                  : "登录后才能上传托管工具，工具会归到你账号名下。")
+              : (en
+                  ? "Log in to submit — every listing is tied to your account, so you can edit or remove it later."
+                  : "提交前需要先登录：收录会挂在你自己的账号名下，之后可以自己修改或下架。")}
+          </p>
+          <a
+            href={p(`/login/?next=${encodeURIComponent(nextPath)}`, locale)}
+            className="btn btn-accent shrink-0 !h-8 px-3.5 text-xs"
+          >
+            {en ? "Log in" : "登录"}
+          </a>
+        </div>
+      )}
       {/* ---------- 第一步：只问网址 ---------- */}
       {step === "url" && !isHosted && (
         <div className="py-2 sm:py-6">
@@ -569,23 +605,6 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
 
       {step === "form" && (
         <>
-      {/* 未登录：一行提示，不占版面 */}
-      {!me && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-border bg-secondary/40 px-4 py-3">
-          <p className="text-[12px] leading-5 text-foreground/80">
-            {isHosted
-              ? (en ? "Log in to upload — the tool is tied to your account." : "登录后才能上传托管工具，工具会归到你账号名下。")
-              : (en ? "Log in to publish in one click, no email needed." : "登录后提交不用发邮件，直接收录到你账号。")}
-          </p>
-          <a
-            href={p("/login/?next=" + encodeURIComponent("/submit/?type=hosted"), locale)}
-            className="btn btn-accent shrink-0 !h-8 px-3.5 text-xs"
-          >
-            {en ? "Log in" : "登录"}
-          </a>
-        </div>
-      )}
-
       {/* AI 速填：表单第一屏就是它 */}
       {!isHosted && (
         <div className="rounded-[10px] border border-accent/35 bg-accent/[0.06] p-4">
@@ -900,28 +919,22 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
             </Field>
           </div>
 
-          <Field label={en ? "Contact (optional)" : "联系方式（可选）"} hint={en ? "never shown publicly" : "不会公开显示"}>
-            <input
-              type="text"
-              value={form.contact}
-              onChange={(e) => set("contact", e.target.value)}
-              placeholder={en ? "Email / WeChat / X handle" : "邮箱 / 微信 / X 账号"}
-              className="input"
-            />
-          </Field>
-
           <div className="flex flex-wrap items-center gap-3 border-t border-border pt-4">
-            <button type="submit" disabled={status === "submitting" || iconBusy || (!!me && !!quota && quota.emailVerified === false)} className="btn btn-accent !h-10 px-6">
-              {status === "submitting" || iconBusy ? (
-                <><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> {iconBusy ? (en ? "Uploading logo…" : "正在上传图标…") : en ? "Submitting…" : "提交中…"}</>
-              ) : form.kind === "product" && me ? (
-                <>{en ? "Publish now" : "提交并上线"}</>
-              ) : isHosted ? (
-                <>{me ? (en ? "Upload & host" : "上传并托管") : (en ? "Log in to upload" : "登录后上传")}</>
-              ) : (
-                <>{en ? "Submit via email" : "发送邮件提交"}</>
-              )}
-            </button>
+            {!me ? (
+              <a href={p(`/login/?next=${encodeURIComponent(nextPath)}`, locale)} className="btn btn-accent !h-10 px-6">
+                {isHosted ? (en ? "Log in to upload" : "登录后上传") : (en ? "Log in to submit" : "登录后提交")}
+              </a>
+            ) : (
+              <button type="submit" disabled={status === "submitting" || iconBusy || (!!quota && quota.emailVerified === false)} className="btn btn-accent !h-10 px-6">
+                {status === "submitting" || iconBusy ? (
+                  <><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> {iconBusy ? (en ? "Uploading logo…" : "正在上传图标…") : en ? "Submitting…" : "提交中…"}</>
+                ) : isHosted ? (
+                  <>{en ? "Upload & host" : "上传并托管"}</>
+                ) : (
+                  <>{en ? "Publish now" : "提交并上线"}</>
+                )}
+              </button>
+            )}
             <button type="button" onClick={handlePreview} className="text-[12px] font-medium text-muted-foreground hover:text-foreground">
               {en ? "Preview first" : "先预览一下"}
             </button>
