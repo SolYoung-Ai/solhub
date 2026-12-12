@@ -1382,6 +1382,37 @@ html.dark .seg-thumb {
     inset 0 1px 0 rgb(255 255 255 / 0.12);
 }
 
+/* glisse 分段控件里「自己拼」的标签（图标 + 文字、文字 + 计数）
+   glisse 对纯文字标签用 text-box: trim-both cap alphabetic 把行盒裁到字冠
+   到基线（13px 的字只剩 9px 高），再靠这截盒子居中。标签一旦换成 inline-flex，
+   被裁的仍是外层块，内层却还是 1.5 倍行高盒、按基线摆放，整体比轨道中线高
+   3px 上下——图标和文字一起往上顶，看着像贴到了上边缘。
+   这里只对「含元素子节点」的标签关掉裁剪，交给 flex 居中；纯文字标签
+   保持原样，glisse 的字冠居中仍然有效。（:has 在所有现代浏览器可用） */
+.lg-segmented .lg-tab-text:has(> *) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-box-trim: none;
+}
+
+/* 行高收到 1：16px 图标和文字的高度一致，不再被 1.5 倍行高撑高、跟着上移 */
+.lg-segmented .lg-tab-text > * {
+  line-height: 1;
+}
+
+/* 登录页这张卡片里的分段控件：比全局的 md 高一档（36px）、标签 14px。
+   32px + 13px 放在 44px 的输入框与主按钮旁边显得偏小偏紧，加 4px 才压得住；
+   每段 96px，14px 的「Log in / Sign up」也放得下（实测 71px）。 */
+.lg-segmented.auth-tabs {
+  --lg-tab-height: 36px;
+  --lg-tab-width: 96px;
+}
+
+.lg-segmented.auth-tabs :is(.lg-tab, .lg-tab-copy) {
+  font-size: 14px;
+}
+
 /* 广告位（Google AdSense）
    刻意不进毛玻璃体系：广告创意自带底色，叠 blur 只会糊成一团。
    只保留发丝边 + 极浅玻璃底，视觉上像「页面上的一块公告板」。

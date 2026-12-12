@@ -201,17 +201,21 @@ export default function AuthPage({ locale = "zh", next = "" }: { locale?: Locale
         <div className="order-1 lg:order-2">
           <div className="glass-panel rounded-[18px] p-6 sm:p-8">
             {/* Tab 切换：iOS 分段控件（凹槽 + 浮起的玻璃滑块）
-                glisse 的每段是定宽（--lg-tab-width，md 下 84px），滑块和标签层
-                都按这个值算位移。之前传 w-full 让容器撑满，两段仍各占 84px 挤在左边，
-                右边空一截，「注册」看着就像要溢出。这里改成按内容宽度、居中。 */}
+                glisse 的每段是定宽（--lg-tab-width），滑块和标签层都按这个值算
+                位移；传 w-full 只会让两段各占 84px 挤在左边、右边空一截。
+                这里按内容宽度居中，尺寸/字号在 global.css 的 .auth-tabs 里放大
+                一档（36px 高、14px 标签），和 44px 的输入框、主按钮对齐。 */}
             <div className="mb-6 flex justify-center">
               <SegmentedControl
                 size="md"
+                className="auth-tabs"
                 aria-label={en ? "Account action" : "账号操作"}
               items={[
                 {
                   value: "login",
                   label: (
+                    /* 图标 + 文字是自拼的 inline-flex 标签：glisse 的字冠裁剪对它
+                       不适用，居中交给 global.css 里的覆盖（见 .lg-tab-text:has） */
                     <span className="inline-flex items-center gap-1.5">
                       <UserPlus className="h-4 w-4" aria-hidden="true" />
                       {en ? "Log in" : "登录"}
