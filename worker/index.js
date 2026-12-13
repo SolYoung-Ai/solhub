@@ -182,7 +182,13 @@ function readBearerSession(request) {
 /* ---------------- 密码与令牌（WebCrypto） ---------------- */
 
 function toB64(buf) {
-  return btoa(String.fromCharCode(...new Uint8Array(buf)));
+  /* 分块拼接：小程序码 PNG 有 40KB 上下，一次性展开成 4 万个入参会爆调用栈 */
+  const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(bin);
 }
 function fromB64(b64) {
   return Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
@@ -593,6 +599,60 @@ async function kvGetJSON(env, key, fallback, fresh) {
 async function kvPutJSON(env, key, val, opts) {
   /* opts 透传 KV put 选项（expirationTtl 最短 60 秒，小于 60 会被 400 拒绝） */
   await env.PROFILES.put(key, JSON.stringify(val), opts);
+}
+
+/* ---------------- 微信小程序：access_token 与小程序码 ----------------
+   个人主体没有 web-view，小程序码是站外（X / 小红书 / 名片）唯一能
+   「一键进小程序」的入口，所以走服务端生成，不让客户端持有 AppSecret。 */
+
+/** sha1 十六进制。scene 最长 32 字符（slug 最长有 45），用它压成 10 位短码 */
+async function sha1hex(s) {
+  const buf = await crypto.subtle.digest("SHA-1", new TextEncoder().encode(s));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** access_token 缓存进 KV：微信每天有调用上限，且实例间共享一个 token 就行 */
+async function wxAccessToken(env, force) {
+  const key = "wx:mp:token";
+  if (!force) {
+    const hit = await kvGetJSON(env, key, null, true);
+    /* 留 3 分钟余量：KV 读有 30 秒边缘缓存，太贴近过期会拿到刚失效的 token */
+    if (hit && hit.t && hit.exp > Date.now() + 180000) return hit.t;
+  }
+  const qs =
+    "grant_type=client_credential&appid=" +
+    encodeURIComponent(env.WX_MP_APPID || "") +
+    "&secret=" +
+    encodeURIComponent(env.WX_MP_SECRET || "");
+  const r = await fetch("https://api.weixin.qq.com/cgi-bin/token?" + qs);
+  const d = await r.json().catch(() => ({}));
+  if (!d || !d.access_token) throw new Error((d && d.errmsg) || "取 access_token 失败");
+  const exp = Date.now() + (Number(d.expires_in || 7200) - 300) * 1000;
+  await kvPutJSON(env, key, { t: d.access_token, exp });
+  return d.access_token;
+}
+
+/** 生成小程序码。成功回 { buf }，失败回 { errcode, errmsg } */
+async function wxQrCode(env, scene, token, envVersion) {
+  const r = await fetch(
+    "https://api.weixin.qq.com/wxa/getwxacodeunlimit?access_token=" + encodeURIComponent(token),
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        scene,
+        page: "pages/detail/detail",
+        /* 页面还没发布到线上时也要能出码，所以不校验 page 是否存在 */
+        check_path: false,
+        env_version: envVersion,
+        width: 430,
+      }),
+    },
+  );
+  const ct = r.headers.get("content-type") || "";
+  if (ct.indexOf("image") >= 0) return { buf: await r.arrayBuffer() };
+  const d = await r.json().catch(() => ({}));
+  return { errcode: d.errcode, errmsg: d.errmsg || "" };
 }
 
 /* ---------------- 限流（基于 Workers 内置 Cache API） ---------------- */
@@ -5026,6 +5086,83 @@ async function handleApiInner(request, env, ctx) {
       const inm = request.headers.get("If-None-Match") || "";
       if (inm && inm === headers.ETag) return new Response(null, { status: 304, headers });
       return new Response(bytes, { status: 200, headers });
+    }
+
+    /* ---------- 小程序码（/mp/qrcode · /mp/scene） ----------
+       产品码贴到站外，扫码直接进详情页。scene 最长 32 字符，用 sha1 前 10 位做短码，
+       code → slug 的映射写进 KV，扫码进来由 /mp/scene 换回 slug。 */
+    if (url.pathname === "/mp/scene" && request.method === "GET") {
+      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
+      const code = String(url.searchParams.get("code") || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 20);
+      if (!code) return json(request, { error: "缺少 code" }, 400);
+      const slug = await env.PROFILES.get(`mpscene:${code}`);
+      if (!slug) return json(request, { error: "这个码已失效" }, 404);
+      return json(request, { slug });
+    }
+
+    if (url.pathname === "/mp/qrcode" && request.method === "GET") {
+      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
+      const slug = String(url.searchParams.get("slug") || "").trim();
+      if (!/^[a-z0-9-]{1,80}$/.test(slug)) return json(request, { error: "产品标识不合法" }, 400);
+      if (!env.WX_MP_APPID || !env.WX_MP_SECRET) {
+        return json(
+          request,
+          { error: "小程序码还没配置：需要 WX_MP_APPID / WX_MP_SECRET", code: "mp_not_configured" },
+          501,
+        );
+      }
+      const wantEnv = String(url.searchParams.get("env") || "");
+      const envVersion = ["release", "trial", "develop"].includes(wantEnv) ? wantEnv : "release";
+      const force = url.searchParams.get("force") === "1";
+
+      const code = (await sha1hex(slug)).slice(0, 10);
+      const cacheKey = `mpqr:${code}:${envVersion}`;
+      let b64 = force ? "" : await env.PROFILES.get(cacheKey);
+      if (!b64) {
+        let token;
+        try {
+          token = await wxAccessToken(env, false);
+        } catch (e) {
+          return json(request, { error: String((e && e.message) || e) }, 502);
+        }
+        let out = await wxQrCode(env, code, token, envVersion);
+        /* token 被别处刷掉：强刷一次再试 */
+        if (out.errcode === 40001 || out.errcode === 42001 || out.errcode === 40014) {
+          try {
+            token = await wxAccessToken(env, true);
+          } catch (e) {
+            return json(request, { error: String((e && e.message) || e) }, 502);
+          }
+          out = await wxQrCode(env, code, token, envVersion);
+        }
+        if (!out.buf) {
+          return json(
+            request,
+            { error: `微信返回 ${out.errcode || "未知错误"}${out.errmsg ? "：" + out.errmsg : ""}`, code: "wx_error" },
+            502,
+          );
+        }
+        b64 = toB64(new Uint8Array(out.buf));
+        await env.PROFILES.put(cacheKey, b64);
+      }
+      /* 映射每次请求都补一次（幂等）：码在缓存里但映射被清过时不会扫出空页 */
+      await env.PROFILES.put(`mpscene:${code}`, slug);
+
+      let bytes;
+      try {
+        bytes = fromB64(b64);
+      } catch {
+        return json(request, { error: "码数据损坏，试试加 &force=1 重新生成" }, 500);
+      }
+      return new Response(bytes, {
+        status: 200,
+        headers: {
+          ...corsFor(request),
+          "Content-Type": "image/png",
+          "Cache-Control": "public, max-age=604800",
+          "X-Content-Type-Options": "nosniff",
+        },
+      });
     }
 
     /* ---------- 产品更新流（/updates） ----------
