@@ -52,7 +52,7 @@ const initial: FormState = {
   websiteUrl: "",
   shortDescription: "",
   description: "",
-  category: "ai-tools",
+  category: "ai-chat",
   tags: "",
   iconUrl: "",
   developerName: "",
@@ -290,7 +290,7 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
   };
 
   const setKind = (kind: SubmitKind) => {
-    setForm((f) => ({ ...f, kind, category: "ai-tools" }));
+    setForm((f) => ({ ...f, kind, category: "ai-chat" }));
     setErrors({});
     setStatus("idle");
     setShowPreview(false);
