@@ -1,0 +1,83 @@
+# SolHub 目录/发布平台提交作战手册
+
+> 目标域名：**https://solhub.work**（唯一主域）
+> 整理时间：2026-12-15。平台规则会变，提交前以页面当日说明为准。
+> 配套跟踪表：`docs/directory-submissions.csv`
+
+## 一、已经完成的动作
+
+| 平台 | 状态 | 关键链接 |
+| --- | --- | --- |
+| BuildrShip.xyz | **已提交**，进入编辑审核队列，排期 2027-W27（2027-07-05）。可用 `solhub@agent.qq.com` 登录认领。 | 产品页 https://buildrship.xyz/products/solhub ；认领 https://buildrship.xyz/signup |
+| BetaList | **已建草稿**（agent API），需本人打开认领链接、确认邮箱并选套餐后才会进入审核。链接 **2026-12-21 17:51 UTC 过期**。 | 认领 https://betalist.com/claim/iWYTAvaYeCxREckWKPtgUMkJcJZXwFQQ ；状态 https://betalist.com/agent/submissions/iWYTAvaYeCxREckWKPtgUMkJcJZXwFQQ |
+| Another Directory | **已免费上线**。站点已加互链徽章页 `https://solhub.work/partners.html`，API 已确认徽章并返回 `status: live`。 | 上线页 https://another.directory/tools/solhub ；提交文档 https://another.directory/submit.md |
+
+## 二、可直接复用的提交素材
+
+- 主 URL：`https://solhub.work/`
+- Logo：`https://solhub.work/solhub-logo.png`（PNG，242 KB）
+- 封面图：`https://solhub.work/og.jpg`（JPEG，76 KB）
+- 互惠徽章页：`https://solhub.work/partners.html`
+
+**英文短标语（<80 字符）**
+> Discover. Build. Share. Indie product discovery plus a free online toolbox.
+
+**英文简介（120–160 字符，适合多数目录的 summary）**
+> SolHub is a directory of indie products and a free online toolbox. Browse what independent developers are shipping, filter by category, and use practical browser tools without an account. Five languages, no paid rankings.
+
+**英文长描述（300–500 字符，适合 BetaList / BuildrShip / 详情页）**
+> SolHub collects products built by independent developers into one searchable catalogue. Each entry has a category, a short description, a verification note and a link to the official site, so visitors can see what a product does and whether it has been checked. Founders can submit their own product from the submit page. Alongside the directory there are free browser-based tools for text, images, files and everyday calculations. The interface is available in English, Chinese, Japanese, Korean and Traditional Chinese, and ranking positions are never sold.
+
+**中文简介**
+> SolHub 是独立产品发现平台与免费在线工具箱：按分类浏览独立开发者正在做的产品，查看简介、核验说明与官网链接，也能直接使用文本、图片、文件与计算类小工具。支持五种语言，不出售排名。
+
+**通用标签**：`indie makers`、`product discovery`、`online tools`、`developer tools`、`saas directory`
+**推荐分类**：Developer Tools / Productivity / SaaS / Directories（按平台可选分类调整）
+
+⚠️ Another Directory 的审核会拒绝营销腔：不要用 seamless / unlock / revolutionary / cutting-edge / streamline / delve / robust，不要用感叹号、长破折号、emoji、全大写、Markdown 链接。上面的文案已按这个标准写。
+
+## 三、分平台执行清单
+
+### P0 — 已执行或只差本人一步
+1. **BuildrShip.xyz** — 已完成，建议登录认领并补全资料。免费档只有列表；$7.99 档含永久 dofollow 外链和文章。
+31. **BetaList** — 打开认领链接 → 用邮箱确认 → 编辑 → 选套餐付费才进入审核。免费/付费档以页面为准；不认领则 12-21 自动过期。
+32. **Another Directory** — 已完成免费档上线。如后续要去掉徽章依赖并拿 2 条 dofollow，可在其状态页用 $29 升级 Pro（需本人付款）。
+
+### P1 — 建议优先做（有真实流量/外链价值，需本人账号）
+| # | 平台 | 入口 | 条件/费用 | 备注 |
+| --- | --- | --- | --- | --- |
+| 7 | Microlaunch | https://microlaunch.net/ → Sign up | 免费排队；$49 Pro | 30 天展期，约 2300 日访客 |
+| 11 | What Launched Today | https://whatlaunched.today/dashboard/submit | 需登录；免费档有外链 | 付费档 $39.20 / $63.20 起 |
+| 12 | ShipNLaunch | https://www.shipnlaunch.com/submit | 魔法链接登录，免费 | 每周榜，靠社区投票 |
+| 15 | F6S | https://www.f6s.com/ | 需建公司档案 | 偏创业生态，适合背书 |
+| 20 | FoundrList | https://foundrlist.com/agent | 需登录；免费周榜 | 有 AI 助手可代填表单 |
+| 21 | Fazier | https://fazier.com/submit | 免费需在自己站点放回链；Lite $29 / Premium $49 | 回链要求高于一般目录 |
+| 27 | Peerlist | https://peerlist.io/launch | 需账号 | 需浏览器人工操作 |
+| 29 | There's An AI For That | https://theresanaiforthat.com/submit/ | 需审核，AI 类目优先 | SolHub 有 AI 工具，归类要写清 |
+| 30 | SaaSWorthy | https://saasworthy.com/submit-software | 免费/付费 | 有评测体系 |
+| 33 | Tiny Startups | https://www.tinystartups.com/submit | 免费排队约 8 个月；£69 插队 | 明确写着免费档不对 agent 开放 |
+| 37 | Uneed | https://www.uneed.best/submit-a-tool | 免费排队 ≥50 天；$19.99 / $39.99 | 有完整 agent API（`launch.txt`），需邮箱 OTP |
+| 39 | Toolify | https://toolify.ai/submit | 需登录，AI 工具目录 | 需浏览器人工操作 |
+| 43 | ShipX | https://shipx.live/launch | 免费需徽章或给 5 个产品投票 | 每周 15 个免费位 |
+| 44 | BetterLaunch | https://www.betterlaunch.co/submit-your-startup | 免费编辑收录 | 免费档链接可能 nofollow |
+| 45 | ShowMeYourSaaS | https://showmeyoursaas.com/submit/?plan=free | 免费审核 2–3 周；$9 快速 | 免费档也做编辑审核 |
+| 46 | Stackboo | https://stackboo.com/submit | 需登录（Google/GitHub/邮箱） | 每周 AI/SaaS 榜 |
+| 47 | DevHunt | https://devhunt.org/account/tools/new | GitHub/Google 登录 | 免费永久页但链接 nofollow |
+| 48 | Nick Launches | https://nicklaunches.com/submit/ | 需登录，永久列表 + DR77 外链 | 也有 MCP 可开草稿，发布需人工 |
+
+### P2 — 有价值但回报较低 / 偏口碑
+2 Indie Hackers（社区发帖，403 拦截需浏览器）、3 Trustpilot（要先有评价，不适合主动"提交产品"）、5 Crunchbase（`/add-new`，编辑审核）、9 FinancesOnline（`/add-software/`）、10 Devpost（偏黑客松项目）、13 GoodFirms（B2B 口碑，邀请评价为主）、14 Hashnode（写技术文章而非目录收录）、17 AlternativeTo（严格审核，需账号）、18 StackShare（公司技术栈页）、19 Brownbook（`/addurl/` 通用商户目录）、24 SoftwareSuggest（`/add-software`）、25 ToolPilot（`/pages/submit-your-ai-tool`）、28 G2（厂商认领，靠客户评价）、36 Viesearch（`/submit` 表单或 API key）、38 LinkCentre（`/addurl/`，国际商户目录）、41 AltHunt（免费需徽章，$19 去徽章）、26 Startupfa.me（状态不明，先确认站点是否还在运营）。
+
+### P3 — 不建议投入
+4 SubmitSaaS（这是"代提交 140+ 目录"的付费服务，不是收录目标）、8 Reddit r/SaaS（需账号和 karma，只能发真实分享贴）、35 X.com（社交发帖，不是目录）、42 500.tools（Sold Out，$5/月）、50 Upplaunch（返回 402 付费墙，疑似停运）。
+
+### 已失效 / 改版 / 无法访问
+6 aitools.neilpatel.com（已跳转到 Ubersuggest 集成页，不再是 AI 工具目录）、16 tools.launchllama.com（无响应）、22 aidirectori.es（无响应）、23 activesearchresults.com（无响应）、40 magicbox.tools（无响应）、49 productboost.com（无响应）。
+
+## 四、注意事项
+
+- 不要在同一天把 50 个站全塞一遍：新域名短时间大量外链容易被搜索引擎判为链接农场。建议 P1 每天 3–5 个，分批 2–3 周做完。
+- 所有需要邮箱验证的站，统一用 `solhub@agent.qq.com`；不要在各站填个人邮箱。
+- 免费档通常要挂徽章或回链。本站已备 `partners.html`，如再需要，优先复用该页，避免改动首页。
+- 提交后把链接与状态回填到 `docs/directory-submissions.csv`，方便后续查漏。
+- 任何要求付款的选项都不要自动执行，需要你本人确认。
