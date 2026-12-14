@@ -74,14 +74,29 @@
 ### 已失效 / 改版 / 无法访问
 6 aitools.neilpatel.com（已跳转到 Ubersuggest 集成页，不再是 AI 工具目录）、16 tools.launchllama.com（无响应）、22 aidirectori.es（无响应）、23 activesearchresults.com（无响应）、40 magicbox.tools（无响应）、49 productboost.com（无响应）。
 
-## 四、当前阻塞项
+## 四、第二轮进展（Agent 邮箱开通后）
+
+| 平台 | 结果 | 说明 |
+| --- | --- | --- |
+| Fazier | **免费发布已排期** | 页面 https://fazier.com/launches/solhub ；发布日 2027-01-14。已按规则发布 3 条具体评论、在页脚挂徽章（commit `5b5427c`），全程未付款。 |
+| LinkCentre | **已进入免费审核队列** | 状态页 https://secure.linkcentre.com/status/1764214/ ； Computers > Software，队列 #948，预计约 3 天。付费 Fast Track 未选。 |
+| FoundrList | 账号+草稿已建，未发布 | Ghosty 读取 solhub.work 失败且随后提示不可用；Logo 已上传、资料已填，但未能完成排期。可从聊天 ID `f2150795-d8df-4d51-8f5f-fe465af107d6` 继续。 |
+| Uneed | 卡在验证码 | 邮箱验证码请求返回 sent，但收件箱与垃圾箱均无邮件。免费排期 2027-08-31，未付款。 |
+| ShowMeYourSaaS | 未提交 | 表单检测到自动化后禁用免费档，强制 $19 Spotlight；按约定停止。 |
+| BetterLaunch / Stackboo / Microlaunch | 未提交 | Cloudflare / Turnstile 人机校验拦截。 |
+| ShipNLaunch | 未提交 | 魔法链接邮件未送达。 |
+| Viesearch | 未提交 | 拒绝 `agent.qq.com`（判定为一次性邮箱）。 |
+
+本轮创建的账号与密码保存在本地私有文件 `.workbuddy/credentials-directory-submissions.md`，**不在公开仓库中**。
+
+## 五、当前阻塞项
 
 - **Agent 邮箱尚未开通**：`solhub@agent.qq.com` 是本站公示邮箱，但当前会话的邮件工具显示 `not_bound`。因此所有需要邮件验证码/OTP 的流程都无法完成（Uneed 已发出验证码但读不到；Buildrship 认领、BetaList 认领、各站注册同理）。开通路径：WorkBuddy「更多 → 我的邮箱」。开通后可从中断处继续，不必重做已完成的三家。
 - **Viesearch** 直接拒绝 `agent.qq.com`（判定为一次性/禁用邮箱），需要换常用邮箱；其表单本身无验证码。
 - **Uneed 免费档排期**：`GET /api/v1/launch-dates` 当前显示 `free_next_available = 2027-08-31`（260 天后）；Fast-track $19.99 约 2 周、Skip the Waiting Line $39.99 可自选日期。按“只做免费档”的约定未付款。
 - 需要 GitHub/Google 登录的平台（DevHunt、Stackboo 等）和 Reddit/X 无法代办。
 
-## 五、注意事项
+## 六、注意事项
 
 - 不要在同一天把 50 个站全塞一遍：新域名短时间大量外链容易被搜索引擎判为链接农场。建议 P1 每天 3–5 个，分批 2–3 周做完。
 - 所有需要邮箱验证的站，统一用 `solhub@agent.qq.com`；不要在各站填个人邮箱。
