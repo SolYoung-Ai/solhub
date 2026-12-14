@@ -18,6 +18,19 @@ const metaDesc = en
   ? "SolHub products: browse what indie developers are building, filter by category, sort by newest, with transparent verification status."
   : "SolHub 产品列表：浏览独立开发者正在创造的产品，按分类筛选、按最新收录排序，核验状态透明可解释。";
 
+/* LaunchesExplorer 是全站唯一把完整产品对象塞进 React props 的地方。
+ * 192 个产品的 description / descriptionEn 全文约 170KB，而组件只渲染
+ * shortDescription，正文一个字都不显示 —— 这 170KB 纯属白传。
+ * 裁到索引匹配够用的前 110 字（搜索仍能按正文命中），props 从 353KB 降到约 220KB。 */
+const SLIM_DESC = 110;
+const slimDesc = (s?: string) => (!s || s.length <= SLIM_DESC ? s : s.slice(0, SLIM_DESC));
+const launchProducts = products.map((p) => ({
+  ...p,
+  description: slimDesc(p.description),
+  descriptionEn: slimDesc(p.descriptionEn),
+  descriptionZh: slimDesc(p.descriptionZh),
+}));
+
 ---
 
 <BaseLayout
@@ -50,7 +63,7 @@ const metaDesc = en
     <div class="container-page">
       <div class="lg:flex lg:items-stretch lg:gap-6">
         <div class="min-w-0 flex-1">
-          <LaunchesExplorer client:load products={products} locale={locale} />
+          <LaunchesExplorer client:load products={launchProducts} locale={locale} />
         </div>
         <AdRail client:idle locale={locale} />
       </div>
