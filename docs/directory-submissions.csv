@@ -35,7 +35,7 @@
 34,saashub.com,P2,https://saashub.com/submit,是,免费/付费,待提交,"Cloudflare 拦截，需浏览器人工操作"
 35,x.com,P3,https://x.com/,是,免费,发一条即可,"社交发帖，不算目录收录；不要批量私信"
 36,viesearch.com,P2,https://viesearch.com/submit,否,免费,被拒-需换邮箱,"表单无验证码但拒绝 agent.qq.com（判定为一次性邮箱）；用本人常用邮箱重试"
-37,uneed.best,P1,https://www.uneed.best/submit-a-tool,是邮箱OTP,免费排队/$19.99/$39.99,待提交,"DR77；有 agent API，指南 https://www.uneed.best/launch.txt"
+37,uneed.best,P1,https://www.uneed.best/api/v1,是邮箱OTP,免费排队/$19.99/$39.99,卡在验证码,"DR77；已请求验证码但 Agent 邮箱未开通读不到；免费排期 2027-08-31；指南 https://www.uneed.best/launch.txt"
 38,linkcentre.com,P2,https://www.linkcentre.com/addurl/,是,免费,待提交,"需填国家代码；国际商户目录"
 39,toolify.ai,P1,https://toolify.ai/submit,是,免费/付费,待提交,"AI 工具目录；需浏览器人工操作"
 40,magicbox.tools,无效,无响应,否,-,跳过,"域名不可达"

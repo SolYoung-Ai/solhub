@@ -74,7 +74,14 @@
 ### 已失效 / 改版 / 无法访问
 6 aitools.neilpatel.com（已跳转到 Ubersuggest 集成页，不再是 AI 工具目录）、16 tools.launchllama.com（无响应）、22 aidirectori.es（无响应）、23 activesearchresults.com（无响应）、40 magicbox.tools（无响应）、49 productboost.com（无响应）。
 
-## 四、注意事项
+## 四、当前阻塞项
+
+- **Agent 邮箱尚未开通**：`solhub@agent.qq.com` 是本站公示邮箱，但当前会话的邮件工具显示 `not_bound`。因此所有需要邮件验证码/OTP 的流程都无法完成（Uneed 已发出验证码但读不到；Buildrship 认领、BetaList 认领、各站注册同理）。开通路径：WorkBuddy「更多 → 我的邮箱」。开通后可从中断处继续，不必重做已完成的三家。
+- **Viesearch** 直接拒绝 `agent.qq.com`（判定为一次性/禁用邮箱），需要换常用邮箱；其表单本身无验证码。
+- **Uneed 免费档排期**：`GET /api/v1/launch-dates` 当前显示 `free_next_available = 2027-08-31`（260 天后）；Fast-track $19.99 约 2 周、Skip the Waiting Line $39.99 可自选日期。按“只做免费档”的约定未付款。
+- 需要 GitHub/Google 登录的平台（DevHunt、Stackboo 等）和 Reddit/X 无法代办。
+
+## 五、注意事项
 
 - 不要在同一天把 50 个站全塞一遍：新域名短时间大量外链容易被搜索引擎判为链接农场。建议 P1 每天 3–5 个，分批 2–3 周做完。
 - 所有需要邮箱验证的站，统一用 `solhub@agent.qq.com`；不要在各站填个人邮箱。
