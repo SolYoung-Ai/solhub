@@ -9,6 +9,7 @@ import WelcomeDialog from "@/islands/WelcomeDialog.tsx";
 import Footer from "@/components/Footer.astro";
 import InstallHead from "@/components/InstallHead.astro";
 import AdsHead from "@/components/AdsHead.astro";
+import { jsonLd } from "@/lib/jsonld";
 import "../styles/global.css";
 
 interface Props {
@@ -211,7 +212,7 @@ const orgJsonLd = {
         } catch (e) { /* 忽略存储不可用 */ }
       })();
     </script>
-    <script type="application/ld+json" set:html={JSON.stringify(orgJsonLd)} />
+    <script type="application/ld+json" set:html={jsonLd(orgJsonLd)} />
   </head>
   <body class="min-h-dvh">
     {/* 桌面是「左侧栏 + 内容列」的并排结构，手机是单列（顶栏/底栏由 HeaderApp 渲染）。

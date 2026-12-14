@@ -5,6 +5,7 @@ import type { Locale } from "@/i18n";
 import InstallHead from "@/components/InstallHead.astro";
 import "../styles/global.css";
 import { usesEnglishCopy } from "@/i18n";
+import { jsonLd } from "@/lib/jsonld";
 
 interface Props {
   title: string;
@@ -126,7 +127,7 @@ const orgJsonLd = {
         } catch (e) { /* 忽略存储不可用 */ }
       })();
     </script>
-    <script type="application/ld+json" set:html={JSON.stringify(orgJsonLd)} />
+    <script type="application/ld+json" set:html={jsonLd(orgJsonLd)} />
   </head>
   <!-- 个人主页展示布局：无全站侧栏 / 顶栏 / 底栏，纯净展示 -->
   <body class="min-h-dvh">

@@ -20,6 +20,7 @@ import { productCategories } from "@/data/product-categories";
 import { productCatEn } from "@/i18n/data";
 import type { Locale } from "@/i18n";
 import { usesEnglishCopy } from "@/i18n";
+import { jsonLd } from "@/lib/jsonld";
 
 interface Props {
   locale?: Locale;
@@ -323,7 +324,7 @@ const copy = {
 
 </BaseLayout>
 
-<script type="application/json" id="tool-labels" set:html={JSON.stringify({ catNames, copy, toolListUrl: p("/launches/?kind=tool", locale) })}></script>
+<script type="application/json" id="tool-labels" set:html={jsonLd({ catNames, copy, toolListUrl: p("/launches/?kind=tool", locale) })}></script>
 <script is:inline>
   /* 返回按钮：来路是本域（产品列表 / 主页）就退一步，保留用户的筛选与滚动位置；
      直接打开链接（外部来源、无 referrer）则退回产品列表。 */

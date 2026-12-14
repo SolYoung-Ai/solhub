@@ -8,6 +8,7 @@ import { tagLocalized } from "@/data/tags-en";
 import { rankProducts } from "@/lib/ranking";
 import { formatDateIso, formatDateZh } from "@/lib/utils";
 import { p, absoluteUrl } from "@/lib/paths";
+import { jsonLd } from "@/lib/jsonld";
 import Badge from "@/components/Badge.astro";
 import ProductCard from "@/components/ProductCard.astro";
 import AdSlot from "@/components/AdSlot.astro";
@@ -309,7 +310,7 @@ const schemaJsonLd = {
     </div>
   </div>
 
-  <script type="application/ld+json" set:html={JSON.stringify(schemaJsonLd)} />
+  <script type="application/ld+json" set:html={jsonLd(schemaJsonLd)} />
 
 <script>
   /* 收藏 + 点击计数：按钮是 SSR 出来的，这里只接管状态与事件，

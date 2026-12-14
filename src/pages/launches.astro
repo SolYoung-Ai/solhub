@@ -23,7 +23,9 @@ const metaDesc = en
  * shortDescription，正文一个字都不显示 —— 这 170KB 纯属白传。
  * 裁到索引匹配够用的前 110 字（搜索仍能按正文命中），props 从 353KB 降到约 220KB。 */
 const SLIM_DESC = 110;
-const slimDesc = (s?: string) => (!s || s.length <= SLIM_DESC ? s : s.slice(0, SLIM_DESC));
+/* 返回 string 而非 string | undefined：Product.description 是必填字段，
+   空值统一收敛成空串，组件里拿到的类型才与 Product 对齐。 */
+const slimDesc = (s?: string): string => (!s ? "" : s.length <= SLIM_DESC ? s : s.slice(0, SLIM_DESC));
 const launchProducts = products.map((p) => ({
   ...p,
   description: slimDesc(p.description),
