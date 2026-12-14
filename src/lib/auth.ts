@@ -317,6 +317,53 @@ export async function loginEmail(email: string, password: string): Promise<AuthR
   }
 }
 
+/** 我的登录设备（只含创建时间与 UA，**不含**会话凭据本身）。 */
+export interface SessionInfo {
+  createdAt: string;
+  ua: string;
+  current: boolean;
+}
+
+/** 读取登录设备列表。接口不可用时返回 ok:false，调用方隐藏该区块即可。 */
+export async function fetchSessions(): Promise<{ ok: boolean; sessions?: SessionInfo[]; error?: string }> {
+  try {
+    const res = await request(`${base()}/sessions`, { method: "GET" });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) return { ok: false, error: data.error || `读取失败（${res.status}）` };
+    return { ok: true, sessions: Array.isArray(data.sessions) ? data.sessions : [] };
+  } catch {
+    return { ok: false, error: NET_ERROR };
+  }
+}
+
+/** 退出所有设备：服务端把密码版本号 +1 让其它会话失效，当前设备换发新会话。 */
+export async function logoutAll(): Promise<{ ok: boolean; error?: string }> {
+  try {
+    const res = await request(`${base()}/auth/logout-all`, { method: "POST" });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) return { ok: false, error: data.error || `操作失败（${res.status}）` };
+    if (data.token) setAuthToken({ type: "email", token: data.token });
+    return { ok: true };
+  } catch {
+    return { ok: false, error: NET_ERROR };
+  }
+}
+
+/** 导出我的全部数据（返回原始 JSON，由调用方负责下载）。 */
+export async function exportMyData(): Promise<{ ok: boolean; data?: unknown; error?: string }> {
+  try {
+    /* 导出要聚合产品、流水等多份数据，比普通接口慢，超时给宽一些 */
+    const res = await request(`${base()}/account/export`, { method: "GET" }, { timeoutMs: 20000, retries: 1 });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      return { ok: false, error: err.error || `导出失败（${res.status}）` };
+    }
+    return { ok: true, data: await res.json() };
+  } catch {
+    return { ok: false, error: NET_ERROR };
+  }
+}
+
 /** 退出登录（清除会话 Cookie 与本地令牌）。 */
 export async function logout(): Promise<void> {
   try {

@@ -17,6 +17,8 @@ import {
 } from "lucide-react";
 import { loginEmail, registerEmail } from "@/lib/auth";
 import VerifyCodeField from "@/components/VerifyCodeField";
+import PasswordMeter from "@/components/PasswordMeter";
+import { passwordProblem } from "@/lib/password";
 import { p, baseUrl } from "@/lib/paths";
 import { REF_STORE_KEY, resolveInviter } from "@/lib/wallet";
 import type { Locale } from "@/i18n";
@@ -82,8 +84,12 @@ export default function AuthPage({ locale = "zh", next = "" }: { locale?: Locale
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       return en ? "Please enter a valid email address." : "请输入正确的邮箱地址。";
     }
-    if (password.length < 8) {
-      return en ? "Password must be at least 8 characters." : "密码至少 8 位。";
+    /* 注册走统一门槛（与服务端一致）；登录只拦空值 —— 对已有密码讲强度没有意义 */
+    if (mode === "register") {
+      const problem = passwordProblem(password, en);
+      if (problem) return problem;
+    } else if (!password) {
+      return en ? "Please enter your password." : "请输入密码。";
     }
     if (mode === "register" && handle.trim() && !/^[a-z][a-z0-9_]{2,19}$/.test(handle.trim())) {
       return en
@@ -192,8 +198,8 @@ export default function AuthPage({ locale = "zh", next = "" }: { locale?: Locale
           </ul>
           <p className="mt-8 rounded-[18px] border border-border bg-card p-4 text-xs leading-6 text-muted-foreground">
             {en
-              ? "Sessions are stored in secure HttpOnly cookies; passwords are hashed with PBKDF2 (100k iterations). We can never see your password."
-              : "会话保存在安全的 HttpOnly Cookie 中；密码经 PBKDF2（10 万次迭代）加盐哈希存储，任何人（包括我们）都无法查看原文。"}
+              ? "Sessions are stored in secure HttpOnly cookies; passwords are hashed with PBKDF2 (600k iterations). We can never see your password."
+              : "会话保存在安全的 HttpOnly Cookie 中；密码经 PBKDF2（60 万次迭代）加盐哈希存储，任何人（包括我们）都无法查看原文。"}
           </p>
         </div>
 
@@ -378,6 +384,8 @@ export default function AuthPage({ locale = "zh", next = "" }: { locale?: Locale
                     {showPwd ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
+                {/* 只有注册才给强度反馈：登录时对已有密码评头论足没有任何意义 */}
+                {mode !== "login" && <PasswordMeter value={password} en={en} />}
               </label>
 
               {error && (

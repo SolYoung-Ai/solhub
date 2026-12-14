@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { ArrowRight, Check, Gift, Loader2, Lock, Mail, User } from "lucide-react";
 import { loginEmail, registerEmail } from "@/lib/auth";
+import PasswordMeter from "@/components/PasswordMeter";
+import { passwordProblem } from "@/lib/password";
 import { REF_STORE_KEY, resolveInviter } from "@/lib/wallet";
 import { NET_ERROR } from "@/lib/net";
 import type { Locale } from "@/i18n";
@@ -55,8 +57,14 @@ export default function JoinSignup({ locale = "zh" }: Props) {
       setError(en ? "Enter a valid email." : "请输入正确的邮箱。");
       return;
     }
-    if (password.length < 8) {
-      setError(en ? "Password needs at least 8 characters." : "密码至少 8 位。");
+    if (mode === "register") {
+      const problem = passwordProblem(password, en);
+      if (problem) {
+        setError(problem);
+        return;
+      }
+    } else if (!password) {
+      setError(en ? "Enter your password." : "请输入密码。");
       return;
     }
     if (mode === "register" && handle.trim() && !HANDLE_RE.test(handle.trim())) {
@@ -210,6 +218,7 @@ export default function JoinSignup({ locale = "zh" }: Props) {
               autoComplete={mode === "register" ? "new-password" : "current-password"}
             />
           </span>
+          {mode === "register" && <PasswordMeter value={password} en={en} />}
         </label>
 
         {mode === "register" && (

@@ -1,0 +1,220 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import type { Locale } from "@/i18n";
+import { usesEnglishCopy } from "@/i18n";
+
+interface Props {
+  locale?: Locale;
+}
+
+const locale = Astro.props.locale ?? "zh";
+const en = usesEnglishCopy(locale);
+
+const updated = "2026-12-15";
+const contact = "solhub@agent.qq.com";
+
+const metaDesc = en
+  ? "How SolHub protects your account: sign-in email never public, passwords hashed with PBKDF2 (600k iterations), HttpOnly session cookies, visible sign-in devices, one-click sign-out everywhere, data export and self-service deletion. Also what we cannot guarantee."
+  : "SolHub 如何保护你的账号：登录邮箱永不公开、密码经 PBKDF2 60 万次迭代哈希、会话用 HttpOnly Cookie、登录设备可见、可一键退出所有设备、数据可导出可自助注销。也写明我们做不到的部分。";
+
+const copy = en
+  ? {
+      kicker: "Security",
+      title: "Security & data",
+      lede: "What we actually do to protect your account — and where the limits are. Everything below describes the running system, not an intention.",
+      updatedLabel: "Last updated",
+      sections: [
+        {
+          h: "Your sign-in email is never public",
+          p: [
+            "The email you sign in with is used for exactly two things: signing in, and receiving verification codes. It does not appear on your public profile, on product pages, or in any public API response — even if someone calls the public profile endpoint directly, that field comes back empty.",
+            "Changing your email requires proving you can receive mail at the new address first.",
+          ],
+        },
+        {
+          h: "We cannot read your password",
+          p: [
+            "Passwords are stored as PBKDF2-SHA256 hashes with 600,000 iterations and a separate random salt per account. This is one-way: the stored value cannot be turned back into your password, and neither can we.",
+            "Verification happens in memory the moment your password reaches the server. The plaintext is never written anywhere.",
+          ],
+        },
+        {
+          h: "Sessions that scripts cannot reach",
+          p: [
+            "Your session lives in an HttpOnly, Secure cookie. JavaScript on the page cannot read it — so even if an XSS bug ever appeared, it could not steal your session. Sessions expire after 30 days.",
+            "Every write request also checks the origin it came from, so another site cannot ride on your signed-in state.",
+          ],
+        },
+        {
+          h: "You can check, and you can cut it off",
+          p: [
+            "The account page lists every browser that has signed in — browser, operating system, and when. If one looks unfamiliar, press “Sign out other devices”: those browsers will need your password again.",
+            "Changing your password has the same effect. Both actions are self-service; you never need to wait for us.",
+          ],
+        },
+        {
+          h: "You can take it, and you can delete it",
+          p: [
+            "“Export my data” downloads a JSON file with your account details, submitted products, product updates and points history. The file is assembled in your browser — it never passes through a third party.",
+            "“Delete account” removes the account, profile, submitted products and follow relationships after password confirmation. It cannot be undone.",
+            "Favourites are stored only in your own browser's local storage. We do not have a copy on the server, which is why they are not in the export.",
+          ],
+        },
+        {
+          h: "What we do not have",
+          p: [
+            "No third-party analytics scripts — no Google Analytics, no Baidu Tongji, nothing of that kind.",
+            "Ad slots are off by default. When enabled they are placed as ad units only; we run no behavioural profiling of our own.",
+            "No phone number, no ID document, no home address. We do not sell data and do not share personal data with third parties.",
+          ],
+        },
+        {
+          h: "Where the data lives",
+          p: [
+            "Account and product data are stored in Cloudflare KV, on edge nodes outside mainland China. Verification emails go out through a mail service.",
+            "The whole site is served over HTTPS. There is no plaintext entry point.",
+          ],
+        },
+        {
+          h: "Where our limits are",
+          p: [
+            "Cloudflare KV is eventually consistent: after a password change, an old session in a distant datacentre can stay valid for a few tens of seconds.",
+            "We cannot stop you from telling someone your password, and we cannot tell “you on another device” apart from “someone else who has your password”. That is what the device list is for.",
+            "If someone takes over our infrastructure accounts rather than finding a code bug, most of the above stops applying. That is why those accounts use two-factor authentication — and it is also why we are honest that this is a personal project without a 24/7 security team.",
+          ],
+        },
+        {
+          h: "Reporting a problem",
+          p: [
+            `Write to <a href="mailto:${contact}">${contact}</a>. Please do not open a public issue, and do not run destructive tests against production data — bulk registration, API flooding and the like.`,
+            "We reply within 72 hours. Confirmed issues get described here once fixed.",
+          ],
+        },
+      ],
+    }
+  : {
+      kicker: "Security",
+      title: "安全与数据保护",
+      lede: "这里写的是我们实际在做的事，以及做不到的地方。下面每一条都对应当前运行的代码，不是承诺。",
+      updatedLabel: "最后更新",
+      sections: [
+        {
+          h: "登录邮箱永不公开",
+          p: [
+            "你的登录邮箱只用于两件事：登录，以及接收验证码。它不会出现在公开主页、产品页或任何公开接口里——即使有人直接请求公开资料接口，这个字段返回的也是空的。",
+            "换邮箱必须先证明新邮箱能收到验证码，之后旧邮箱才失效。",
+          ],
+        },
+        {
+          h: "密码我们看不到",
+          p: [
+            "密码以 PBKDF2-SHA256 哈希存储，60 万次迭代，每个账号一把独立的随机盐。这个过程不可逆：从存储的值算不回你的密码，我们自己也不行。",
+            "校验在你的密码到达服务端后于内存中当场完成，明文不做任何留存。",
+          ],
+        },
+        {
+          h: "会话放在脚本够不到的地方",
+          p: [
+            "登录凭据是 HttpOnly + Secure 的 Cookie，页面里的 JavaScript 读不到它——所以即使将来出现 XSS 漏洞，也偷不走你的会话。会话 30 天后自动失效。",
+            "所有写操作还会校验请求来源，别的站无法借你的登录态发起操作。",
+          ],
+        },
+        {
+          h: "你能自己查，也能自己断",
+          p: [
+            "账号页会列出每一台登录过的设备：浏览器、系统、登录时间。看到不认识的那一条，点「退出其它所有设备」，那台机器就需要重新输入密码。",
+            "改密码有同样效果。这两件事都不需要联系我们，你自己就能做完。",
+          ],
+        },
+        {
+          h: "你能拿走，也能删掉",
+          p: [
+            "「导出我的数据」把账号资料、你提交的产品、发布的更新、积分流水下载成一份 JSON。文件在你的浏览器里生成，不经过任何第三方。",
+            "「注销账号」在密码确认后删除账号、公开资料、已收录的产品与关注关系，且不可恢复。",
+            "收藏只存在你自己浏览器的本地存储里，服务端没有副本——所以它不在导出范围内。",
+          ],
+        },
+        {
+          h: "我们没有的东西",
+          p: [
+            "没有第三方统计脚本，没有 Google Analytics、百度统计这类东西。",
+            "广告位默认关闭；开启时也只是标准广告单元，不做站内行为画像。",
+            "没有你的手机号、身份证、住址。不卖数据，也不把个人数据共享给第三方。",
+          ],
+        },
+        {
+          h: "数据存在哪",
+          p: [
+            "账号与产品数据存放在 Cloudflare KV，节点在境外。验证码邮件经邮件服务发出。",
+            "全站 HTTPS，不提供明文入口。",
+          ],
+        },
+        {
+          h: "我们的局限，也说清楚",
+          p: [
+            "Cloudflare KV 是最终一致的：改密码之后，极少数远距离机房里的旧会话可能还会多活几十秒。",
+            "我们没法阻止你把密码告诉别人，也无法区分「你在另一台设备登录」和「别人拿着你的密码登录」。设备列表就是为这件事准备的。",
+            "如果攻击者拿到的是我们的基础设施账号（而不是找到代码漏洞），上面这些都保不住。所以那些账号开了两步验证。这也是一个个人项目，没有 7×24 的安全团队——这一点我们不打算含糊过去。",
+          ],
+        },
+        {
+          h: "发现安全问题怎么办",
+          p: [
+            `发邮件到 <a href="mailto:${contact}">${contact}</a>。请不要开公开 issue，也不要对线上数据做破坏性测试（比如批量注册、刷接口）。`,
+            "72 小时内回复。确认的问题修好后会补在这一页。",
+          ],
+        },
+      ],
+    };
+---
+
+<BaseLayout
+  title={en ? "Security" : "安全与数据保护"}
+  description={metaDesc}
+  route="/security/"
+  locale={locale}
+>
+  <section class="border-b border-border bg-secondary/30 py-8 sm:py-10">
+    <div class="container-page">
+      <p class="mb-3 font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-accent">
+        {copy.kicker}
+      </p>
+      <h1 class="font-display text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
+        {copy.title}
+      </h1>
+      <p class="mt-3 max-w-2xl text-[15px] leading-7 text-muted-foreground">
+        {copy.lede}
+      </p>
+      <p class="mt-4 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground/80">
+        {copy.updatedLabel} · {updated}
+      </p>
+    </div>
+  </section>
+
+  <section class="py-12">
+    <div class="container-page prose-solhub max-w-3xl">
+      {
+        copy.sections.map((s) => (
+          <>
+            <h2>{s.h}</h2>
+            {s.p.map((t) => <p set:html={t} />)}
+          </>
+        ))
+      }
+
+      <hr />
+
+      <p class="text-[13px] leading-6 text-muted-foreground">
+        {
+          en
+            ? "Related: the privacy page describes what is collected and why; the account page is where you view devices, export data and delete your account."
+            : "相关：隐私说明写的是收集了什么、为什么；登录设备、导出数据与注销账号都在账号页。"
+        }
+        <br />
+        <a href={en ? "/en/privacy/" : "/privacy/"}>{en ? "Privacy" : "隐私说明"}</a>
+        <span class="mx-1.5 text-muted-foreground/50">·</span>
+        <a href={en ? "/en/account/" : "/account/"}>{en ? "Account" : "账号"}</a>
+      </p>
+    </div>
+  </section>
+</BaseLayout>

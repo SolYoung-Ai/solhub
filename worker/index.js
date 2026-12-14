@@ -229,12 +229,19 @@ async function saveProductIcon(env, dataUrl) {
   return id;
 }
 
-async function hashPassword(password, saltB64) {
+/* PBKDF2 迭代数。
+   2026-12 从 10 万提到 60 万（OWASP 对 PBKDF2-HMAC-SHA256 的现行建议）。
+   存量凭据不强制迁移：验证时按它自己记录的 i 算，通过后顺手用新强度重算写回，
+   用户完全无感。老凭据没有 i 字段，按 LEGACY 处理。 */
+const PBKDF2_ITER = 600000;
+const PBKDF2_ITER_LEGACY = 100000;
+
+async function hashPassword(password, saltB64, iterations) {
   const key = await crypto.subtle.importKey(
     "raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"],
   );
   const bits = await crypto.subtle.deriveBits(
-    { name: "PBKDF2", hash: "SHA-256", iterations: 100000, salt: fromB64(saltB64) },
+    { name: "PBKDF2", hash: "SHA-256", iterations: iterations || PBKDF2_ITER, salt: fromB64(saltB64) },
     key, 256,
   );
   return toB64(bits);
@@ -272,15 +279,16 @@ async function readCredentialKey(env, key) {
 async function readCredentialCandidates(env, email) {
   const out = [];
   const latest = await readCredentialKey(env, `pwnew:${email}`);
-  if (latest && latest.h && latest.s) out.push({ salt: latest.s, hash: latest.h, ver: latest.v || 0 });
+  if (latest && latest.h && latest.s) out.push({ salt: latest.s, hash: latest.h, ver: latest.v || 0, iter: latest.i || 0 });
   const cur = await readCredentialKey(env, `pw:${email}`);
-  if (cur && cur.h && cur.s) out.push({ salt: cur.s, hash: cur.h, ver: cur.v || 0 });
+  if (cur && cur.h && cur.s) out.push({ salt: cur.s, hash: cur.h, ver: cur.v || 0, iter: cur.i || 0 });
   return out;
 }
 
-/** 写密码凭据：只碰 pw:* 与 pwnew:*，绝不改资料记录 */
+/** 写密码凭据：只碰 pw:* 与 pwnew:*，绝不改资料记录。
+    默认带上当前迭代数 i，调用方要保留旧强度（如迁移老凭据）时用 extra.i 覆盖。 */
 async function writeCredential(env, email, salt, hash, ver, extra) {
-  const raw = JSON.stringify({ s: salt, h: hash, v: ver || 0, ...(extra || {}) });
+  const raw = JSON.stringify({ s: salt, h: hash, v: ver || 0, i: PBKDF2_ITER, ...(extra || {}) });
   await env.PROFILES.put(`pw:${email}`, raw);
   await env.PROFILES.put(`pwnew:${email}`, raw);
 }
@@ -292,8 +300,10 @@ async function readCredential(env, email) {
   /* 老账号兜底：凭据还在 user:* 里，迁移到新键（迁移失败也不影响本次验证） */
   const user = await kvGetJSON(env, `user:${email}`, null, true);
   if (user && user.passHash && user.passSalt) {
-    const legacy = { salt: user.passSalt, hash: user.passHash, ver: user.pwdVersion || 0 };
-    await writeCredential(env, email, legacy.salt, legacy.hash, legacy.ver);
+    /* user:* 里的哈希是 10 万次时代的产物，标记成 LEGACY；
+       如果标成当前强度，下次验证就会用错误的迭代数算，账号直接登不进来。 */
+    const legacy = { salt: user.passSalt, hash: user.passHash, ver: user.pwdVersion || 0, iter: 0 };
+    await writeCredential(env, email, legacy.salt, legacy.hash, legacy.ver, { i: PBKDF2_ITER_LEGACY });
     return legacy;
   }
   return null;
@@ -309,8 +319,8 @@ async function verifyCredential(env, email, password) {
   if (!cands.length) {
     const user = await kvGetJSON(env, `user:${email}`, null, true);
     if (user && user.passHash && user.passSalt) {
-      const legacy = { salt: user.passSalt, hash: user.passHash, ver: user.pwdVersion || 0 };
-      await writeCredential(env, email, legacy.salt, legacy.hash, legacy.ver);
+      const legacy = { salt: user.passSalt, hash: user.passHash, ver: user.pwdVersion || 0, iter: 0 };
+      await writeCredential(env, email, legacy.salt, legacy.hash, legacy.ver, { i: PBKDF2_ITER_LEGACY });
       cands.push(legacy);
     }
   }
@@ -320,12 +330,23 @@ async function verifyCredential(env, email, password) {
     /* 两份候选内容相同时（刚改完密码的常态）只算一次 PBKDF2，省一半耗时 */
     if (c.salt === lastSalt) continue;
     lastSalt = c.salt;
-    const hit = await hashPassword(password, c.salt) === c.hash;
-    if (hit && !matched) matched = c;
+    /* 按凭据自己记录的强度验证：老凭据 10 万次，新凭据 60 万次，都对得上 */
+    const iter = c.iter || PBKDF2_ITER_LEGACY;
+    const hit = await hashPassword(password, c.salt, iter) === c.hash;
+    if (hit && !matched) matched = { ...c, iter };
   }
   if (!cands.length) {
-    /* 账号不存在：照样做一次等价的 PBKDF2，抹平耗时差异 */
-    await hashPassword(password, "AAAAAAAAAAAAAAAAAAAAAA==");
+    /* 账号不存在：照样做一次等价的 PBKDF2，抹平耗时差异（用当前强度，与多数账号一致） */
+    await hashPassword(password, "AAAAAAAAAAAAAAAAAAAAAA==", PBKDF2_ITER);
+  }
+  /* 透明升级：验证通过但强度偏低时，换新盐、用当前强度重算写回，下次登录就走 60 万次。
+     ver 保持不变 —— 它管的是「改密让旧会话失效」，升强度不该把用户踢下线。 */
+  if (matched && matched.iter < PBKDF2_ITER) {
+    try {
+      const newSalt = toB64(crypto.getRandomValues(new Uint8Array(16)));
+      const newHash = await hashPassword(password, newSalt, PBKDF2_ITER);
+      await writeCredential(env, email, newSalt, newHash, matched.ver);
+    } catch { /* 升级失败不影响本次登录，下次再试 */ }
   }
   return matched;
 }
@@ -468,9 +489,18 @@ async function createSession(request, env, email, credOverride) {
     pwdVersion: (cred && cred.ver) || 0,
     createdAt: new Date().toISOString(),
   };
-  await env.PROFILES.put(`session:${id}`, JSON.stringify(session), {
-    expirationTtl: SESSION_TTL,
-  });
+  const ua = String((request && request.headers.get("User-Agent")) || "").slice(0, 180);
+  await Promise.all([
+    env.PROFILES.put(`session:${id}`, JSON.stringify(session), {
+      expirationTtl: SESSION_TTL,
+    }),
+    /* 会话索引：session:* 是全局前缀，没法按用户筛，所以每个会话额外写一个
+       带邮箱前缀的索引键，/sessions 才能一次 list 出「我的登录设备」。
+       TTL 与会话一致，过期自动消失，不会积垃圾。 */
+    env.PROFILES.put(`usess:${email}:${id}`, JSON.stringify({ c: session.createdAt, ua }), {
+      expirationTtl: SESSION_TTL,
+    }),
+  ]);
   return {
     cookie: `${SESSION_COOKIE}=${encodeURIComponent(id)}; HttpOnly; Secure; SameSite=None; Path=/; Max-Age=${SESSION_TTL}`,
     token: id,
@@ -3390,8 +3420,8 @@ async function handleApiInner(request, env, ctx) {
       if (!user.passSalt || !user.passHash) {
         /* 新式凭据已搬完，无需再迁移老字段 */
       } else {
-        /* 老账号凭据还在 user:* 里，随记录一起搬 */
-        await writeCredential(env, newEmail, user.passSalt, user.passHash, user.pwdVersion || 0);
+        /* 老账号凭据还在 user:* 里，随记录一起搬；哈希是 10 万次时代的，按 LEGACY 标记 */
+        await writeCredential(env, newEmail, user.passSalt, user.passHash, user.pwdVersion || 0, { i: PBKDF2_ITER_LEGACY });
       }
       /* 别名：让改邮箱前签发的旧会话仍能定位到账号 */
       await env.PROFILES.put(`alias:${oldEmail}`, newEmail);
@@ -3583,6 +3613,12 @@ async function handleApiInner(request, env, ctx) {
       await cacheDrop(env, `pwnew:${email}`);
       if (handle) await cacheDrop(env, `handle:${handle}`);
 
+      /* 6) 登录设备索引：按邮箱前缀全清，否则会留下指向已删账号的孤儿键 */
+      try {
+        const sessKeys = await listKeys(env, `usess:${email}:`, 100);
+        if (sessKeys.length) await Promise.all(sessKeys.map((k) => env.PROFILES.delete(k)));
+      } catch { /* 索引清理失败不影响账号已删除的事实 */ }
+
       dropCreatorsCache();
       return json(request, { ok: true });
     }
@@ -3717,9 +3753,130 @@ async function handleApiInner(request, env, ctx) {
     /* ---------- 退出登录 ---------- */
     if (url.pathname === "/auth/logout" && request.method === "POST") {
       const id = readCookie(request, SESSION_COOKIE) || readBearerSession(request);
-      if (id && env.PROFILES) await env.PROFILES.delete(`session:${id}`);
+      if (id && env.PROFILES) {
+        /* 先读一次拿到 email，好把 usess 索引一起清掉；会话记录坏了也必须能登出，
+           所以解析失败只跳过索引清理，不阻断删除会话。 */
+        const raw = await env.PROFILES.get(`session:${id}`);
+        await env.PROFILES.delete(`session:${id}`);
+        if (raw) {
+          try {
+            const em = JSON.parse(raw).email || "";
+            if (em) await env.PROFILES.delete(`usess:${em}:${id}`);
+          } catch { /* 忽略 */ }
+        }
+      }
       const clear = `${SESSION_COOKIE}=; HttpOnly; Secure; SameSite=None; Path=/; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT`;
       return json(request, { ok: true }, 200, clear);
+    }
+
+    /* ---------- 我的登录设备 ----------
+       只回创建时间与 UA，**不回会话 id** —— id 本身就是 bearer 凭据，
+       发到前端等于把凭据再暴露一次（XSS 可直接偷走）。「当前设备」由服务端
+       比对 cookie 标记，前端不需要知道 id，也就能做到「只能全部退出、不能单独踢掉」。
+       这个限制是有意的：逐个踢需要前端持有某个设备的标识符去调删除接口，
+       而那个标识符只能是 id 或它的可推导摘要，都会扩大泄露面。 */
+    if (url.pathname === "/sessions" && request.method === "GET") {
+      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
+      const identity = await getIdentity(request, env);
+      if (!identity || identity.type !== "email") return json(request, { error: "请先登录" }, 401);
+      const email = identity.user.email;
+      const curId = readCookie(request, SESSION_COOKIE) || readBearerSession(request) || "";
+
+      const keys = await listKeys(env, `usess:${email}:`, 100);
+      const sessions = [];
+      for (const k of keys) {
+        const id = k.slice(`usess:${email}:`.length);
+        const meta = await kvGetJSON(env, k, null, true);
+        sessions.push({
+          createdAt: (meta && meta.c) || "",
+          ua: (meta && meta.ua) || "",
+          current: id === curId,
+        });
+      }
+      /* 新的在前：用户最关心「最近一次是什么时候、什么设备」 */
+      sessions.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+      return json(request, { sessions, count: sessions.length });
+    }
+
+    /* ---------- 退出所有设备 ----------
+       不改盐和哈希（密码没变），只把密码版本号 +1：所有旧会话下次请求就被
+       getSessionUser 的版本比对挡掉。当前这台设备立刻换发新会话，不把自己踢下线。
+       比逐个删 session 键可靠 —— 版本号是一次判定，不用等所有会话都删完。 */
+    if (url.pathname === "/auth/logout-all" && request.method === "POST") {
+      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
+      const identity = await getIdentity(request, env);
+      if (!identity || identity.type !== "email") return json(request, { error: "请先登录" }, 401);
+      const email = identity.user.email;
+      const cred = await readCredential(env, email);
+      if (!cred || !cred.salt || !cred.hash) {
+        return json(request, { error: "该账号没有可用的密码凭据，无法在此退出其它设备" }, 400);
+      }
+      const nextVer = (Number(cred.ver) || 0) + 1;
+      await writeCredential(env, email, cred.salt, cred.hash, nextVer, {
+        i: cred.iter || PBKDF2_ITER_LEGACY,
+      });
+      const { cookie, token } = await createSession(request, env, email, {
+        salt: cred.salt,
+        hash: cred.hash,
+        ver: nextVer,
+      });
+      return json(request, { ok: true, token }, 200, cookie);
+    }
+
+    /* ---------- 导出我的数据（数据可携带权） ----------
+       把账号相关的内容打成一份 JSON 交给用户自己保存：既是「我的数据我能拿走」，
+       也让用户能亲眼确认我们到底存了什么 —— 这比任何承诺都可信。
+       不含：密码盐与哈希（对本人也无用，只会增加泄露面）、会话凭据、他人的数据。
+       收藏是浏览器 localStorage 里的，服务端没有副本，导出里会注明。 */
+    if (url.pathname === "/account/export" && request.method === "GET") {
+      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
+      const identity = await getIdentity(request, env);
+      if (!identity || identity.type !== "email") return json(request, { error: "请先登录" }, 401);
+      const email = identity.user.email;
+      const handle = identity.user.handle || "";
+      const sids = [email, handle].filter(Boolean);
+
+      const [user, community, updates] = await Promise.all([
+        kvGetJSON(env, `user:${email}`, null, true),
+        readCommunity(env),
+        readUpdates(env),
+      ]);
+
+      /* 钱包按 sid 尝试：邮箱账号的 sid 是邮箱，早期记录可能落在 handle 上 */
+      let wallet = null;
+      let ledger = [];
+      for (const sid of sids) {
+        const w = await kvGetJSON(env, walletKey(sid), null, true);
+        if (w) {
+          wallet = w;
+          ledger = (await kvGetJSON(env, ledgerKey(sid), [])) || [];
+          break;
+        }
+      }
+
+      const mine = (Array.isArray(community) ? community : []).filter(
+        (p) => p && (p.submittedBy === handle || p.submittedBy === email),
+      );
+      const myUpdates = (updates || []).filter((u) => u && u.login === handle);
+
+      const account = user ? { ...user } : {};
+      delete account.passHash;
+      delete account.passSalt;
+      delete account.emailPublic;
+
+      return json(request, {
+        exportedAt: new Date().toISOString(),
+        account: { email, handle, ...account },
+        wallet: wallet || null,
+        ledger,
+        products: mine,
+        productUpdates: myUpdates,
+        notes: {
+          favorites: "收藏只保存在你自己的浏览器本地，服务端没有副本，因此不在导出范围内。",
+          sessions: "登录会话是临时凭据，不导出。可在账号页查看登录设备并退出所有设备。",
+          events: "活动报名记录可在「我的活动」页查看；如需完整副本请邮件联系。",
+        },
+      });
     }
 
     /* ---------- 当前用户 ---------- */

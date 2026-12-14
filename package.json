@@ -12,7 +12,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "ads:init": "node scripts/setup-adsense.mjs",
-    "manual": "node scripts/gen-chat-manual.mjs"
+    "manual": "node scripts/gen-chat-manual.mjs",
+    "backup:kv": "node scripts/backup-kv.mjs",
+    "restore:kv": "node scripts/restore-kv.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.0",

@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { ArrowRight, KeyRound, Loader2, Mail, ShieldCheck } from "lucide-react";
 import VerifyCodeField from "@/components/VerifyCodeField";
+import PasswordMeter from "@/components/PasswordMeter";
+import { passwordProblem } from "@/lib/password";
 import { requestPasswordReset, resetPassword } from "@/lib/auth";
 import { p } from "@/lib/paths";
 import type { Locale } from "@/i18n";
@@ -45,8 +47,9 @@ export default function ForgotPassword({ locale = "zh" }: { locale?: Locale }) {
       setError(en ? "Please enter the 6-digit code." : "请输入 6 位验证码。");
       return;
     }
-    if (password.length < 8) {
-      setError(en ? "Password must be at least 8 characters." : "密码至少 8 位。");
+    const problem = passwordProblem(password, en);
+    if (problem) {
+      setError(problem);
       return;
     }
     setBusy(true);
@@ -153,6 +156,7 @@ export default function ForgotPassword({ locale = "zh" }: { locale?: Locale }) {
                   className="input !h-11 !pl-9"
                 />
               </div>
+              <PasswordMeter value={password} en={en} />
             </label>
             <button
               type="button"
