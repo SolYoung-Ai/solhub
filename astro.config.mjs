@@ -44,6 +44,15 @@ export default defineConfig({
   output: "static",
   trailingSlash: "always",
   compressHTML: true,
+  /* 样式全部内联进 <head>。
+   *
+   * 原因：GitHub Pages 在国内没有边缘节点，一个 20KB 的 global.css 实测要
+   * 2.8–3.1s 才返回首字节。HTML 早就到了、样式还没到，浏览器就一直白屏——
+   * 这正是「国内打开很卡」的观感来源。
+   *
+   * 内联后样式随 HTML 一起到达，白屏消失；代价是每页多几 KB（gzip 后约 5KB），
+   * 换掉一次跨洋往返，非常划算。 */
+  build: { inlineStylesheets: "always" },
   integrations: [react(), sitemap({ filter: sitemapFilter })],
   vite: {
     plugins: [tailwindcss()],

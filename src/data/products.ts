@@ -14,9 +14,20 @@ import communityProducts from "./community.json";
  * 4. rankPosition 是人工精选顺序，规则见 src/lib/ranking.ts，与数据分离。
  */
 
-export const products: Product[] = [
-  ...(communityProducts as Product[]),
-];
+/**
+ * 图标换 WebP 缩略图。
+ *
+ * public/icons/ 里是平均 15.6KB 的 256×256 PNG，而卡片最大只显示 44×44 CSS px。
+ * 首页一次铺 106 张，在国内网络（GitHub Pages 无边缘节点）这是几十秒的下载量。
+ * scripts/make-icon-webp.mjs 生成同名 96×96 WebP 到 /icons/w/，这里统一换路径，
+ * 原 PNG 保留作兜底（脚本会校验缺件）。外置图标（后端 /icon/<id>、第三方 webp）不动。
+ */
+function withThumb(p: Product): Product {
+  if (!p.icon || !p.icon.startsWith("/icons/") || !/\.png$/i.test(p.icon)) return p;
+  return { ...p, icon: p.icon.replace("/icons/", "/icons/w/").replace(/\.png$/i, ".webp") };
+}
+
+export const products: Product[] = (communityProducts as Product[]).map(withThumb);
 
 export function getProduct(slug: string): Product | undefined {
   return products.find((p) => p.slug === slug);

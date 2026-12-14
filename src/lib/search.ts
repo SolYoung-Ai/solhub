@@ -14,7 +14,23 @@ import {
  * 全局搜索索引 —— 只索引产品（网站 / 在线工具）与站内托管的 HTML 工具。
  * 首页 Hero、导航搜索、产品列表页共用同一份索引。
  * locale 决定展示文案语言，但索引里同时保留中英文，方便跨语言模糊搜索。
+ *
+ * ⚠️ 体积红线（2026-12-15）：这份索引会作为 props 序列化进**每一个页面**的
+ * HeaderApp island（BaseLayout 全站共用）。此前 description 直接塞完整长描述
+ * + keywords 再塞一遍英文全文，单页膨胀到 231KB —— 首页 HTML 490KB 里一半是它，
+ * 国内网络（GitHub Pages 无边缘节点）要多传十几秒才出首屏。
+ * 现在描述与关键词各自截断，只留「够匹配」的前缀；搜索仍是召回后跳详情页看全文。
+ * 改动本文件后请核对首页构建产物体积，别回到 200KB 以上。
  */
+const DESC_LIMIT = 80;
+const KEYWORD_LIMIT = 100;
+
+function clip(s: string | undefined | null, limit: number): string {
+  if (!s) return "";
+  const t = s.trim();
+  return t.length > limit ? t.slice(0, limit) : t;
+}
+
 export function buildSearchIndex(
   products: Product[],
   locale: Locale = "zh",
@@ -23,16 +39,19 @@ export function buildSearchIndex(
     kind: "product",
     slug: p.slug,
     name: p.name,
-    description: `${productShortDescription(p.slug, p.shortDescription, locale, p.shortDescriptionZh, p.shortDescriptionEn)} ${productDescription(p.slug, p.description, locale, p.descriptionZh, p.descriptionEn)}`,
+    description: clip(
+      `${productShortDescription(p.slug, p.shortDescription, locale, p.shortDescriptionZh, p.shortDescriptionEn)} ${productDescription(p.slug, p.description, locale, p.descriptionZh, p.descriptionEn)}`,
+      DESC_LIMIT,
+    ),
     category: p.category,
     categoryName: productCategoryNameLocalized(p.category, productCategoryName(p.category), locale),
     tags: p.tags,
     keywords: [
       p.developerName,
-      p.shortDescriptionEn ?? "",
-      p.descriptionEn ?? "",
-      usesEnglishCopy(locale) ? p.shortDescription : "",
-      usesEnglishCopy(locale) ? p.description : "",
+      clip(p.shortDescriptionEn, KEYWORD_LIMIT),
+      clip(p.descriptionEn, KEYWORD_LIMIT),
+      usesEnglishCopy(locale) ? clip(p.shortDescription, KEYWORD_LIMIT) : "",
+      usesEnglishCopy(locale) ? clip(p.description, KEYWORD_LIMIT) : "",
     ].filter(Boolean),
     isDemo: p.isDemo,
     href: `/products/${p.slug}/`,

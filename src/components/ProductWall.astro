@@ -49,8 +49,10 @@ function initials(name: string): string {
             <img
               src={product.icon}
               alt=""
-              loading={i < 20 ? "eager" : "lazy"}
-              fetchpriority={i < 20 ? "high" : "auto"}
+              width="44"
+              height="44"
+              loading={i < 6 ? "eager" : "lazy"}
+              fetchpriority={i < 6 ? "high" : "auto"}
               decoding="async"
               class="h-11 w-11 shrink-0 rounded-[10px] border border-border bg-card object-cover"
             />
