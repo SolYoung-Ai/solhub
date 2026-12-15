@@ -3090,6 +3090,8 @@ function paypalUrlWithLogin(baseUrl, login) {
   try {
     const u = new URL(baseUrl);
     u.searchParams.set("custom", login);
+    /* PayPal 付款链接会把 custom 与 invoice 原样带进交易与 webhook，双保险 */
+    u.searchParams.set("invoice", `solhub-${login}`);
     return u.toString();
   } catch {
     return baseUrl;
@@ -3126,6 +3128,151 @@ async function paypalStatus(env, sid) {
     if (g) return { status: "granted", points: g.points, txn };
   }
   return { status: String(order.status || "pending"), points: order.points, price: order.price, currency: order.currency, at: order.at };
+}
+
+/* ---------------- PayPal 自动到账（Webhook 验签） ----------------
+   配置（Worker secret / vars）：
+     PAYPAL_CLIENT_ID / PAYPAL_CLIENT_SECRET  —— 开发者后台 Live App 的 Client ID & Secret
+     PAYPAL_WEBHOOK_ID                        —— Live App 里订阅的 Webhook ID
+     PAYPAL_API_BASE                          —— 可选，默认 https://api-m.paypal.com（沙盒用 api-m.sandbox.paypal.com）
+   PayPal 收到款后 POST /pay/paypal/webhook：
+     1. 用 PAYPAL-TRANSMISSION-* 头调 /v1/notifications/verify-webhook-signature；
+     2. 验签 SUCCESS 后从 event_type 判断：
+        - PAYMENT.CAPTURE.COMPLETED：完整支付，按金额找档位，入账；
+        - PAYMENT.CAPTURE.REFUNDED：退款，按原交易号扣回（不扣成负）。
+     3. custom / custom_id 里带的是 SolHub 登录邮箱；没有时从 payer.email_address 兜底。
+   幂等：pay:pp:granted:<capture_id>，重复事件不会重复加分。 */
+
+function paypalApiBase(env) {
+  return String(env.PAYPAL_API_BASE || "https://api-m.paypal.com").replace(/\/+$/, "");
+}
+
+/** 取 PayPal REST access token（client_credentials）；返回 { token } 或 { error } */
+async function paypalAccessToken(env) {
+  const id = String(env.PAYPAL_CLIENT_ID || "").trim();
+  const secret = String(env.PAYPAL_CLIENT_SECRET || "").trim();
+  if (!id || !secret) return { error: "paypal not configured" };
+  try {
+    const res = await fetch(`${paypalApiBase(env)}/v1/oauth2/token`, {
+      method: "POST",
+      headers: {
+        Authorization: `Basic ${btoa(`${id}:${secret}`)}`,
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      body: "grant_type=client_credentials",
+      signal: AbortSignal.timeout(12000),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.access_token) return { error: `token ${res.status}` };
+    return { token: String(data.access_token) };
+  } catch {
+    return { error: "paypal token failed" };
+  }
+}
+
+/** PayPal 官方验签：把原始请求体原样回传，必须用 raw body（不能 re-serialize） */
+async function paypalVerifyWebhook(env, headers, rawBody) {
+  const webhookId = String(env.PAYPAL_WEBHOOK_ID || "").trim();
+  if (!webhookId) return { ok: false, reason: "no webhook id" };
+  const auth = await paypalAccessToken(env);
+  if (auth.error) return { ok: false, reason: auth.error };
+  const transmissionId = headers.get("paypal-transmission-id") || "";
+  const transmissionTime = headers.get("paypal-transmission-time") || "";
+  const sig = headers.get("paypal-transmission-sig") || "";
+  const certUrl = headers.get("paypal-cert-url") || "";
+  const authAlgo = headers.get("paypal-auth-algo") || "";
+  if (!transmissionId || !transmissionTime || !sig || !certUrl) return { ok: false, reason: "missing headers" };
+  let event = null;
+  try { event = JSON.parse(rawBody); } catch { return { ok: false, reason: "bad json" }; }
+  try {
+    const res = await fetch(`${paypalApiBase(env)}/v1/notifications/verify-webhook-signature`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${auth.token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        auth_algo: authAlgo,
+        cert_url: certUrl,
+        transmission_id: transmissionId,
+        transmission_sig: sig,
+        transmission_time: transmissionTime,
+        webhook_id: webhookId,
+        webhook_event: event,
+      }),
+      signal: AbortSignal.timeout(12000),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || data.verification_status !== "SUCCESS") {
+      return { ok: false, reason: `verify ${data.verification_status || res.status}` };
+    }
+    return { ok: true, event };
+  } catch {
+    return { ok: false, reason: "verify request failed" };
+  }
+}
+
+/** 从 PayPal 事件里找用户邮箱：custom 字段优先，payer.email_address 兜底 */
+function paypalPayerLogin(event) {
+  const res = (event && event.resource) || {};
+  const rawCustom = String(res.custom || res.custom_id || res.invoice_id || "").trim();
+  const custom = rawCustom.replace(/^solhub-/i, "");
+  if (custom && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(custom)) return custom.toLowerCase();
+  const payerEmail = String(
+    (event && event.resource && event.resource.payer && event.resource.payer.email_address) ||
+      (event && event.payer && event.payer.email_address) ||
+      "",
+  ).trim();
+  if (payerEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payerEmail)) return payerEmail.toLowerCase();
+  return "";
+}
+
+/** 按 PayPal 实收金额找积分档位（USD 整数），对不上返回 0 */
+function paypalPointsByAmount(value, currency) {
+  if (String(currency || "USD").toUpperCase() !== "USD") return 0;
+  const amt = Math.round(Number(value) * 100) / 100;
+  for (const pts of PAY_TIER_POINTS) {
+    if (Math.abs(PAYPAL_USD[pts] - amt) < 0.01) return pts;
+  }
+  return 0;
+}
+
+/** 处理 Paypal webhook 事件：返回 { ok, handled, ... } */
+async function paypalHandleEvent(env, event) {
+  const type = String((event && event.event_type) || "");
+  const res = (event && event.resource) || {};
+  const custId = paypalPayerLogin(event);
+  if (!custId) return { ok: true, handled: false, reason: "no payer email" };
+
+  if (type === "PAYMENT.CAPTURE.COMPLETED") {
+    const amount = (res.amount && res.amount.value) || "";
+    const currency = (res.amount && res.amount.currency_code) || "USD";
+    const points = paypalPointsByAmount(amount, currency);
+    if (!points) return { ok: true, handled: false, reason: "amount not mapped" };
+    const txn = String(res.id || event.id || "");
+    if (!txn) return { ok: true, handled: false, reason: "no capture id" };
+    const r = await paypalGrant(env, custId, points, txn, `PayPal 充值 ${points} 积分`);
+    return { ok: true, handled: true, type, login: custId, points, txn, dup: r.dup };
+  }
+
+  if (type === "PAYMENT.CAPTURE.REFUNDED") {
+    /* 退款：按原 capture id 找已入账记录，扣回对应积分（最多扣到 0） */
+    const captureId = String(res.id || "");
+    const g = captureId ? await kvGetJSON(env, `pay:pp:granted:${captureId}`, null, true) : null;
+    if (!g) return { ok: true, handled: false, reason: "no grant record" };
+    const before = await walletSnapshot(env, g.sid);
+    const delta = -Math.min(Math.abs(Number(g.points) || 0), before.balance);
+    if (delta !== 0) {
+      await addPoints(env, g.sid, delta, {
+        type: "refund",
+        note: `PayPal 退款扣回 ${g.points} 积分`,
+        ref: `paypal:refund:${captureId}`,
+      });
+    }
+    return { ok: true, handled: true, type, login: g.sid, points: delta, txn: captureId };
+  }
+
+  return { ok: true, handled: false, reason: `ignored ${type}` };
 }
 
 function paySiteOrigin(env) {
@@ -6494,6 +6641,25 @@ async function handleApiInner(request, env, ctx) {
     }
 
     /* ---------- PayPal：我已付款（登记待确认）+ 查询状态 ---------- */
+    /* PayPal Webhook：自动到账（验签后用 capture id 入账，幂等） */
+    if (url.pathname === "/pay/paypal/webhook" && request.method === "POST") {
+      if (!env.PROFILES) return new Response("storage not configured", { status: 500 });
+      const rawBody = await request.text();
+      const v = await paypalVerifyWebhook(env, request.headers, rawBody);
+      if (!v.ok) {
+        /* 验签失败直接拒绝，绝不入账；返回 400 让 PayPal 知道没收到 */
+        return new Response(JSON.stringify({ ok: false, error: v.reason }), {
+          status: 400,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      const out = await paypalHandleEvent(env, v.event).catch(() => ({ ok: false, handled: false }));
+      return new Response(JSON.stringify(out), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+
     if (url.pathname === "/pay/paypal/claim" && request.method === "POST") {
       if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
       const identity = await getIdentity(request, env);
