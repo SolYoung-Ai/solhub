@@ -15,6 +15,7 @@ import {
   type PayPlan,
 } from "@/lib/wallet";
 import { bestPoints } from "@/lib/recharge";
+import { pointsWorth } from "@/lib/points-worth";
 
 /**
  * 充值积分弹窗（全局复用）
@@ -56,6 +57,8 @@ export default function TopUpDialog({ locale: propLocale }: { locale?: Locale })
   const locale = opts?.locale || propLocale || localeFromDocument();
   const en = usesEnglishCopy(locale);
 
+  const [pick, setPick] = useState<number | null>(null);
+  const [pickMethod, setPickMethod] = useState<"alipay" | "paypal">("alipay");
   const [plans, setPlans] = useState<PayPlan[]>([]);
   const [ppPlans, setPpPlans] = useState<PaypalPlan[]>([]);
   const [loadingPlans, setLoadingPlans] = useState(false);
@@ -89,6 +92,8 @@ export default function TopUpDialog({ locale: propLocale }: { locale?: Locale })
       setAlipayOrder(null);
       setPpOrder(null);
       setPpPending(false);
+      setPick(null);
+      setPickMethod("alipay");
       setOpen(true);
     };
     window.addEventListener(TOPUP_EVENT, onOpen as EventListener);
@@ -264,7 +269,25 @@ export default function TopUpDialog({ locale: propLocale }: { locale?: Locale })
   const need = typeof opts.need === "number" ? opts.need : undefined;
   const shortfall = need !== undefined && typeof have === "number" ? Math.max(0, need - have) : undefined;
 
-  const best = plans.length > 0 ? bestPoints(plans) : 0;
+  const tiers = (() => {
+    const map = new Map<number, { points: number; alipayPrice?: number; paypalPrice?: number }>();
+    for (const p of plans) {
+      const cur = map.get(p.points) || { points: p.points };
+      cur.alipayPrice = p.price;
+      map.set(p.points, cur);
+    }
+    for (const p of ppPlans) {
+      const cur = map.get(p.points) || { points: p.points };
+      cur.paypalPrice = p.price;
+      map.set(p.points, cur);
+    }
+    return [...map.values()].sort((a, b) => a.points - b.points);
+  })();
+  const best = (() => {
+    const withAlipay = tiers.filter((t) => t.alipayPrice !== undefined);
+    return withAlipay.length > 1 ? bestPoints(withAlipay.map((t) => ({ points: t.points, price: t.alipayPrice as number }))) : 0;
+  })();
+  const pickTier = pick !== null ? tiers.find((t) => t.points === pick) : undefined;
 
   return (
     <div
@@ -310,152 +333,194 @@ export default function TopUpDialog({ locale: propLocale }: { locale?: Locale })
         </div>
 
         <div className="max-h-[70vh] overflow-y-auto px-4 py-3.5">
-          {loadingPlans && plans.length === 0 && ppPlans.length === 0 ? (
+          {loadingPlans && tiers.length === 0 ? (
             <div className="flex items-center justify-center gap-2 py-8 text-[12px] text-muted-foreground">
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> {en ? "Loading tiers…" : "正在读取档位…"}
             </div>
-          ) : plans.length === 0 && ppPlans.length === 0 ? (
+          ) : tiers.length === 0 ? (
             <p className="py-6 text-center text-[12px] leading-5 text-muted-foreground">
               {en ? "Top-up isn't available right now — try the redeem code on the wallet page." : "充值通道暂不可用，可到钱包页用兑换码。"}
             </p>
           ) : (
             <>
-              {/* 支付宝 */}
-              {plans.length > 0 && (
-                <div>
-                  <p className="mb-1.5 flex items-center gap-1.5 text-[12px] font-semibold text-foreground">
-                    <Check className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-                    {en ? "Alipay (CNY)" : "支付宝（人民币）"}
-                  </p>
-                  <div className="grid gap-2 sm:grid-cols-3">
-                    {plans.map((t) => {
-                      const busy = alipayBusy === t.points;
-                      const isBest = t.points === best;
-                      return (
-                        <button
-                          key={t.sku}
-                          type="button"
-                          onClick={() => void startAlipay(t.points)}
-                          disabled={alipayBusy > 0}
-                          className="relative flex flex-col items-start rounded-[10px] border border-border bg-secondary/40 px-3 py-2.5 text-left transition-colors hover:border-accent/50 hover:bg-accent/5 disabled:cursor-not-allowed disabled:opacity-60"
-                        >
-                          {isBest && plans.length > 1 && (
-                            <span className="absolute right-1.5 top-1.5 rounded-full bg-accent/12 px-1.5 py-0.5 text-[10px] font-semibold text-accent">
-                              {en ? "Best value" : "最划算"}
-                            </span>
-                          )}
-                          <span className="font-display text-[16px] font-extrabold leading-none text-foreground">{t.points.toLocaleString("en-US")}</span>
-                          <span className="mt-0.5 text-[11px] text-muted-foreground">{en ? "points" : "积分"}</span>
-                          <span className="mt-1 flex items-center gap-1 text-[12px] font-semibold text-accent">
-                            {busy ? <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" /> : null}¥{t.price}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
-              {/* PayPal */}
-              {ppPlans.length > 0 && (
-                <div className={plans.length > 0 ? "mt-3 border-t border-border pt-3" : ""}>
-                  <p className="mb-1.5 flex items-center gap-1.5 text-[12px] font-semibold text-foreground">
-                    <Check className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-                    {en ? "PayPal / Credit Card (USD)" : "PayPal / 信用卡（美元）"}
-                  </p>
-                  <div className="grid gap-2 sm:grid-cols-3">
-                    {ppPlans.map((t) => {
-                      const busy = ppBusy === t.points;
-                      return (
-                        <button
-                          key={`pp-${t.points}`}
-                          type="button"
-                          onClick={() => void startPayPal(t.points)}
-                          disabled={ppBusy > 0}
-                          className="flex flex-col items-start rounded-[10px] border border-border bg-secondary/40 px-3 py-2.5 text-left transition-colors hover:border-accent/50 hover:bg-accent/5 disabled:cursor-not-allowed disabled:opacity-60"
-                        >
-                          <span className="font-display text-[16px] font-extrabold leading-none text-foreground">{t.points.toLocaleString("en-US")}</span>
-                          <span className="mt-0.5 text-[11px] text-muted-foreground">{en ? "points" : "积分"}</span>
-                          <span className="mt-1 flex items-center gap-1 text-[12px] font-semibold text-accent">
-                            {busy ? <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" /> : null}${t.price}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                  <p className="mt-2 text-[11px] leading-4 text-muted-foreground">
-                    {en
-                      ? "Opens PayPal checkout. Points land automatically after payment."
-                      : "点击后打开 PayPal 收款页，付完积分自动到账。"}
-                  </p>
-                </div>
-              )}
-
-              {/* 支付宝付款面板 */}
-              {alipayOrder && (
-                <div className="mt-3 rounded-[12px] border border-accent/30 bg-accent/5 p-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="text-[12px] font-semibold text-foreground">
-                      {alipayOrder.points.toLocaleString("en-US")} {en ? "points" : "积分"} · ¥{alipayOrder.price}
-                    </p>
-                    <button type="button" onClick={() => setAlipayOrder(null)} className="text-[11px] text-muted-foreground hover:text-foreground">
-                      {en ? "Close" : "关闭"}
-                    </button>
-                  </div>
-                  <div className="mt-2 flex flex-col items-center gap-2">
-                    {alipayOrder.qr ? (
-                      <div className="rounded-[10px] border border-border bg-white p-2">
-                        <img src={alipayOrder.qr} alt={en ? "Alipay QR code" : "支付宝付款二维码"} width={168} height={168} className="block h-[168px] w-[168px]" />
-                      </div>
-                    ) : (
-                      <p className="text-center text-[12px] leading-5 text-muted-foreground">
-                        {en ? "Open the link below in Alipay to pay." : "请在支付宝里打开下面的链接完成付款。"}
-                      </p>
-                    )}
-                    <a href={alipayOrder.url} className="btn btn-accent !h-9 w-full gap-1.5 px-3 text-[12px]">
-                      {en ? "Open in Alipay" : "在支付宝中打开"}
-                    </a>
-                    <p className="text-center text-[11px] leading-4 text-muted-foreground">
-                      {en ? "Points land automatically — no need to confirm." : "付款后积分自动到账，不用回来确认。"}
-                    </p>
+              {/* 第 1 步：选积分方案（¥ 与 $ 合并展示，按积分去重；底部带积分换算） */}
+              <p className="mb-2 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                {en ? "1 · Choose a package" : "1 · 选择积分方案"}
+              </p>
+              <div className="grid gap-2 sm:grid-cols-3">
+                {tiers.map((t) => {
+                  const active = pick === t.points;
+                  const isBest = t.points === best;
+                  const w = pointsWorth(t.points);
+                  const worth = en
+                    ? `${w.aiAnalyze} AI analyses · ${w.listing} listings · ${w.chat} chat msgs · ${w.adWeeks}w sponsor · ${w.eventWeeks}w event`
+                    : `${w.aiAnalyze} 次 AI 分析 · ${w.listing} 次上架 · ${w.chat} 条对话 · ${w.adWeeks} 周赞助卡 · ${w.eventWeeks} 周活动`;
+                  return (
                     <button
+                      key={t.points}
                       type="button"
-                      onClick={() => void doCheckAlipay()}
-                      disabled={checkBusy}
-                      className="flex h-8 w-full items-center justify-center gap-1.5 rounded-[10px] border border-border bg-secondary/50 text-[12px] font-medium text-foreground hover:border-accent/50 hover:text-accent disabled:opacity-60"
+                      onClick={() => {
+                        setPick(t.points);
+                        setAlipayOrder(null);
+                        setPpOrder(null);
+                        setMsg(null);
+                      }}
+                      className={`relative flex flex-col items-start rounded-[10px] border px-3 py-2.5 text-left transition-colors ${
+                        active
+                          ? "border-accent bg-accent/10 ring-1 ring-accent"
+                          : "border-border bg-secondary/40 hover:border-accent/50 hover:bg-accent/5"
+                      }`}
                     >
-                      {checkBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />}
-                      {checkBusy ? (en ? "Checking…" : "正在核对…") : en ? "I've paid — check now" : "我已付款，检查一下"}
+                      {isBest && tiers.length > 1 && (
+                        <span className="absolute right-1.5 top-1.5 rounded-full bg-accent/15 px-1.5 py-0.5 text-[10px] font-semibold text-accent">
+                          {en ? "Best value" : "最划算"}
+                        </span>
+                      )}
+                      <span className="font-display text-[16px] font-extrabold leading-none text-foreground">{t.points.toLocaleString("en-US")}</span>
+                      <span className="mt-0.5 text-[11px] text-muted-foreground">{en ? "points" : "积分"}</span>
+                      <span className="mt-1 text-[12px] font-semibold text-accent">
+                        {t.alipayPrice !== undefined ? `¥${t.alipayPrice}` : ""}
+                        {t.alipayPrice !== undefined && t.paypalPrice !== undefined ? <span className="mx-1 text-muted-foreground/60">/</span> : null}
+                        {t.paypalPrice !== undefined ? `$${t.paypalPrice}` : ""}
+                      </span>
+                      <span className="mt-1.5 text-[10px] leading-4 text-muted-foreground">{worth}</span>
                     </button>
-                  </div>
-                </div>
-              )}
+                  );
+                })}
+              </div>
 
-              {/* PayPal 付款面板 */}
-              {ppOrder && (
-                <div className="mt-3 rounded-[12px] border border-accent/30 bg-accent/5 p-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="text-[12px] font-semibold text-foreground">
-                      {ppOrder.points.toLocaleString("en-US")} {en ? "points" : "积分"} · ${ppOrder.price}
-                    </p>
-                    <button type="button" onClick={() => setPpOrder(null)} className="text-[11px] text-muted-foreground hover:text-foreground">
-                      {en ? "Close" : "关闭"}
-                    </button>
-                  </div>
-                  <div className="mt-2.5 flex flex-wrap gap-2">
-                    <a href={ppOrder.url} target="_blank" rel="noopener noreferrer" className="btn btn-accent !h-9 flex-1 gap-1.5 px-3 text-[12px]">
-                      {en ? "Open PayPal checkout" : "打开 PayPal 收款页"}
-                    </a>
-                    <button type="button" onClick={() => void markPayPalPaid()} className="btn btn-outline !h-9 px-3 text-[12px]">
-                      {en ? "I've paid" : "我已付款"}
-                    </button>
-                  </div>
-                  <p className="mt-2 text-[11px] leading-4 text-muted-foreground">
-                    {en
-                      ? "Pay in the checkout window; points land automatically once PayPal confirms."
-                      : "打开收款页完成付款，积分会自动到账。超过 1 分钟没到账再点「我已付款」。"}
+              {/* 第 2 步：选支付方式 → 二维码 / 跳转 */}
+              {pickTier && (
+                <>
+                  <p className="mb-2 mt-3 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                    {en ? "2 · Choose a payment method" : "2 · 选择支付方式"}
                   </p>
-                </div>
+                  <div className="flex flex-wrap gap-2">
+                    {pickTier.alipayPrice !== undefined && (
+                      <button
+                        type="button"
+                        onClick={() => { setPickMethod("alipay"); setPpOrder(null); setMsg(null); }}
+                        className={`flex items-center gap-1.5 rounded-[10px] border px-3.5 py-2 text-[12px] font-medium transition-colors ${
+                          pickMethod === "alipay" ? "border-accent bg-accent/10 text-accent" : "border-border text-muted-foreground hover:border-accent/40 hover:text-foreground"
+                        }`}
+                      >
+                        {en ? "Alipay" : "支付宝"} · ¥{pickTier.alipayPrice}
+                      </button>
+                    )}
+                    {pickTier.paypalPrice !== undefined && (
+                      <button
+                        type="button"
+                        onClick={() => { setPickMethod("paypal"); setAlipayOrder(null); setMsg(null); }}
+                        className={`flex items-center gap-1.5 rounded-[10px] border px-3.5 py-2 text-[12px] font-medium transition-colors ${
+                          pickMethod === "paypal" ? "border-accent bg-accent/10 text-accent" : "border-border text-muted-foreground hover:border-accent/40 hover:text-foreground"
+                        }`}
+                      >
+                        PayPal / {en ? "Credit Card" : "信用卡"} · ${pickTier.paypalPrice}
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="mt-3">
+                    {pickMethod === "alipay" && pickTier.alipayPrice !== undefined && (
+                      <>
+                        {!alipayOrder && (
+                          <button
+                            type="button"
+                            onClick={() => void startAlipay(pickTier.points)}
+                            disabled={alipayBusy > 0}
+                            className="btn btn-accent !h-10 w-full gap-1.5 text-[13px] disabled:opacity-60"
+                          >
+                            {alipayBusy === pickTier.points ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
+                            {alipayBusy === pickTier.points
+                              ? (en ? "Creating order…" : "正在创建订单…")
+                              : en ? `Pay ¥${pickTier.alipayPrice} with Alipay` : `用支付宝支付 ¥${pickTier.alipayPrice}`}
+                          </button>
+                        )}
+                        {alipayOrder && (
+                          <div className="rounded-[12px] border border-accent/30 bg-accent/5 p-3">
+                            <div className="flex items-center justify-between gap-2">
+                              <p className="text-[12px] font-semibold text-foreground">
+                                {alipayOrder.points.toLocaleString("en-US")} {en ? "points" : "积分"} · ¥{alipayOrder.price}
+                              </p>
+                              <button type="button" onClick={() => setAlipayOrder(null)} className="text-[11px] text-muted-foreground hover:text-foreground">
+                                {en ? "Close" : "关闭"}
+                              </button>
+                            </div>
+                            <div className="mt-2 flex flex-col items-center gap-2">
+                              {alipayOrder.qr ? (
+                                <div className="rounded-[10px] border border-border bg-white p-2">
+                                  <img src={alipayOrder.qr} alt={en ? "Alipay QR code" : "支付宝付款二维码"} width={168} height={168} className="block h-[168px] w-[168px]" />
+                                </div>
+                              ) : (
+                                <p className="text-center text-[12px] leading-5 text-muted-foreground">
+                                  {en ? "Open the link below in Alipay to pay." : "请在支付宝里打开下面的链接完成付款。"}
+                                </p>
+                              )}
+                              <a href={alipayOrder.url} className="btn btn-accent !h-9 w-full gap-1.5 px-3 text-[12px]">
+                                {en ? "Open in Alipay" : "在支付宝中打开"}
+                              </a>
+                              <p className="text-center text-[11px] leading-4 text-muted-foreground">
+                                {en ? "Points land automatically — no need to confirm." : "付款后积分自动到账，不用回来确认。"}
+                              </p>
+                              <button
+                                type="button"
+                                onClick={() => void doCheckAlipay()}
+                                disabled={checkBusy}
+                                className="flex h-8 w-full items-center justify-center gap-1.5 rounded-[10px] border border-border bg-secondary/50 text-[12px] font-medium text-foreground hover:border-accent/50 hover:text-accent disabled:opacity-60"
+                              >
+                                {checkBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />}
+                                {checkBusy ? (en ? "Checking…" : "正在核对…") : en ? "I've paid — check now" : "我已付款，检查一下"}
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                      </>
+                    )}
+
+                    {pickMethod === "paypal" && pickTier.paypalPrice !== undefined && (
+                      <>
+                        {!ppOrder && (
+                          <button
+                            type="button"
+                            onClick={() => void startPayPal(pickTier.points)}
+                            disabled={ppBusy > 0}
+                            className="btn btn-accent !h-10 w-full gap-1.5 text-[13px] disabled:opacity-60"
+                          >
+                            {ppBusy === pickTier.points ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
+                            {ppBusy === pickTier.points
+                              ? (en ? "Creating order…" : "正在创建订单…")
+                              : en ? `Pay $${pickTier.paypalPrice} with PayPal` : `用 PayPal 支付 $${pickTier.paypalPrice}`}
+                          </button>
+                        )}
+                        {ppOrder && (
+                          <div className="rounded-[12px] border border-accent/30 bg-accent/5 p-3">
+                            <div className="flex items-center justify-between gap-2">
+                              <p className="text-[12px] font-semibold text-foreground">
+                                {ppOrder.points.toLocaleString("en-US")} {en ? "points" : "积分"} · ${ppOrder.price}
+                              </p>
+                              <button type="button" onClick={() => setPpOrder(null)} className="text-[11px] text-muted-foreground hover:text-foreground">
+                                {en ? "Close" : "关闭"}
+                              </button>
+                            </div>
+                            <div className="mt-2.5 flex flex-wrap gap-2">
+                              <a href={ppOrder.url} target="_blank" rel="noopener noreferrer" className="btn btn-accent !h-9 flex-1 gap-1.5 px-3 text-[12px]">
+                                {en ? "Open PayPal checkout" : "打开 PayPal 收款页"}
+                              </a>
+                              <button type="button" onClick={() => void markPayPalPaid()} className="btn btn-outline !h-9 px-3 text-[12px]">
+                                {en ? "I've paid" : "我已付款"}
+                              </button>
+                            </div>
+                            <p className="mt-2 text-[11px] leading-4 text-muted-foreground">
+                              {en
+                                ? "Pay in the checkout window; points land automatically once PayPal confirms."
+                                : "打开收款页完成付款，积分会自动到账。超过 1 分钟没到账再点「我已付款」。"}
+                            </p>
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </div>
+                </>
               )}
 
               {ppPending && !ppOrder && (
