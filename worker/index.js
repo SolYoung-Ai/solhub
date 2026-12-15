@@ -2959,9 +2959,10 @@ function publicBounty(b, viewerSid) {
 
 
 /* ---------------- 奖励 · 幸运开卡（积分娱乐玩法） ----------------
-   每天前 3 次开普通卡免费，且这 3 次合计至少拿到 200 积分（第 3 次按差额保底）；
-   之后按档位扣积分：普通卡 50 / 银色卡 100 / 金色卡 200。
-   各档中奖率长期期望都低于票价（约 79%~87%），积分主要作为娱乐消耗与回流。
+   每天前 3 次开普通卡免费；之后按档位扣积分：普通卡 50 / 银色卡 100 / 金色卡 200。
+   三档奖池不同：普通卡 10~300（期望返还约 76%）、银色卡 10~500（约 85%）、
+   金色卡 10~800（约 91%），档位越高上限越高、长期期望返还比例也越高，但都低于票价。
+   每日免费 3 次内部仍保留合计 200 积分的暗保底（不对外展示文案）。
    存储：
      reward:daily:v1:<sid> → { day, freeUsed, freeWon, history: [...] }
      rewards:feed:v1       → 最近中奖记录（公开 @handle + 档位 + 积分）
@@ -2970,17 +2971,17 @@ const REWARD_TIERS = {
   normal: {
     key: "normal",
     price: 50,
-    prizes: [[0, 32], [10, 25], [50, 22], [100, 14], [200, 5], [300, 2]],
+    prizes: [[0, 34], [10, 28], [50, 22], [100, 10], [200, 4], [300, 2]],
   },
   silver: {
     key: "silver",
     price: 100,
-    prizes: [[0, 15], [10, 15], [50, 25], [100, 25], [200, 15], [300, 5]],
+    prizes: [[0, 20], [10, 22], [50, 20], [100, 18], [200, 11], [300, 6], [500, 3]],
   },
   gold: {
     key: "gold",
     price: 200,
-    prizes: [[0, 5], [10, 5], [50, 12], [100, 25], [200, 33], [300, 20]],
+    prizes: [[0, 8], [10, 13], [50, 15], [100, 19], [200, 21], [300, 11], [500, 8], [800, 5]],
   },
 };
 const REWARD_FREE_PER_DAY = 3;
@@ -3039,9 +3040,6 @@ function rewardDailyView(state, today) {
     freeUsed: used,
     freeLeft: left,
     freeWon: won,
-    guaranteeMin: REWARD_FREE_MIN,
-    /* 免费次数没用完时才提示还差多少保底；用完后就展示 3 次合计拿了多少 */
-    guaranteeLeft: left > 0 ? Math.max(0, REWARD_FREE_MIN - won) : 0,
     history: fresh || !Array.isArray(state.history) ? [] : state.history,
   };
 }
@@ -6073,7 +6071,7 @@ async function handleApiInner(request, env, ctx) {
         loggedIn: false,
         balance: 0,
         tiers,
-        rules: { freePerDay: REWARD_FREE_PER_DAY, freeMinTotal: REWARD_FREE_MIN },
+        rules: { freePerDay: REWARD_FREE_PER_DAY },
         daily: rewardDailyView(null, today),
         feed,
       };

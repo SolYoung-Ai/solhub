@@ -1,9 +1,10 @@
 /**
  * 奖励 · 幸运开卡（/rewards/）
  *
- * 三档卡片（普通 50 / 银色 100 / 金色 200 积分），每天前 3 次普通卡免费，
- * 且这 3 次合计保底 200 积分。选一张牌翻开：3D 翻牌 + 洗牌动画，
- * 结果与积分全部以 Worker 返回为准，前端不本地算奖也不乐观扣分。
+ * 三档卡片（普通 50 / 银色 100 / 金色 200 积分），每天前 3 次普通卡免费。
+ * 三档奖池各不相同：普通最高 300、银色最高 500、金色最高 800 积分。
+ * 选一张牌翻开：3D 翻牌 + 洗牌动画；结果与积分全部以 Worker 返回为准，
+ * 前端不本地算奖也不乐观扣分。
  */
 
 import { useEffect, useMemo, useState } from "react";
@@ -50,19 +51,19 @@ const TIER_META: Record<
   normal: {
     zh: "普通卡",
     en: "Standard",
-    sub: { zh: "入门试试手气", en: "Start here" },
+    sub: { zh: "最高 300 积分", en: "Up to 300 pts" },
     icon: Gift,
   },
   silver: {
     zh: "银色卡",
     en: "Silver",
-    sub: { zh: "更好的中奖率", en: "Better odds" },
+    sub: { zh: "最高 500 积分", en: "Up to 500 pts" },
     icon: Star,
   },
   gold: {
     zh: "金色卡",
     en: "Gold",
-    sub: { zh: "高额奖励更多", en: "Big prizes" },
+    sub: { zh: "最高 800 积分", en: "Up to 800 pts" },
     icon: Crown,
   },
 };
@@ -125,6 +126,10 @@ export default function RewardCards({ locale = "zh" }: { locale?: Locale }) {
     [state, tier],
   );
   const cost = tierDef?.price ?? (tier === "gold" ? 200 : tier === "silver" ? 100 : 50);
+  const tierMax = useMemo(() => {
+    const list = tierDef?.prizes ?? [];
+    return list.reduce((max, row) => Math.max(max, row.points), 0) || (tier === "gold" ? 800 : tier === "silver" ? 500 : 300);
+  }, [tierDef, tier]);
   const freeLeft = state?.daily.freeLeft ?? 0;
   const nextIsFree = tier === "normal" && freeLeft > 0;
 
@@ -195,13 +200,13 @@ export default function RewardCards({ locale = "zh" }: { locale?: Locale }) {
 
   return (
     <div className="space-y-4">
-      {/* 顶部状态条：每日免费次数 / 保底进度 / 余额 */}
+      {/* 顶部状态条：每日免费次数 / 余额 */}
       <div className="flex flex-wrap items-center gap-2">
         <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-accent/30 bg-accent/[0.07] px-3 text-[12px] font-medium text-accent">
           <Gift className="h-3.5 w-3.5" aria-hidden="true" />
           {en
-            ? `Free today ${Math.max(0, 3 - freeLeft)}/3 · first 3 total at least ${state?.rules.freeMinTotal ?? 200} pts`
-            : `今日免费 ${Math.max(0, 3 - freeLeft)}/3 · 前 3 次合计保底 ${state?.rules.freeMinTotal ?? 200} 积分`}
+            ? `Free today ${Math.max(0, 3 - freeLeft)}/3`
+            : `今日免费 ${Math.max(0, 3 - freeLeft)}/3`}
         </span>
         {state?.loggedIn ? (
           <>
@@ -211,14 +216,6 @@ export default function RewardCards({ locale = "zh" }: { locale?: Locale }) {
               <b className="tabular-nums text-foreground">{state.balance}</b>
               {en ? "pts" : "积分"}
             </span>
-            {freeLeft > 0 && (state.daily.guaranteeLeft > 0) && (
-              <span className="inline-flex h-8 items-center gap-1.5 rounded-full bg-secondary/60 px-3 text-[12px] text-muted-foreground">
-                <Sparkles className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-                {en
-                  ? `Next free draws still guarantee ${state.daily.guaranteeLeft} more pts`
-                  : `剩余免费次数还差 ${state.daily.guaranteeLeft} 积分触发保底`}
-              </span>
-            )}
           </>
         ) : (
           <a href={loginHref} className="inline-flex h-8 items-center gap-1 rounded-full bg-accent px-3.5 text-[12px] font-semibold text-accent-foreground">
@@ -371,7 +368,7 @@ export default function RewardCards({ locale = "zh" }: { locale?: Locale }) {
                                     {result.free && (
                                       <em className="rc-tag rc-tag--free">{en ? "Free draw" : "免费开卡"}</em>
                                     )}
-                                    {result.prize >= 300 && (
+                                    {result.prize >= tierMax && (
                                       <em className="rc-tag rc-tag--top">{en ? "Top prize" : "最高奖"}</em>
                                     )}
                                   </span>
@@ -495,16 +492,14 @@ export default function RewardCards({ locale = "zh" }: { locale?: Locale }) {
               {(en
                 ? [
                     "Pick a tier, then flip one of the three cards to win points immediately.",
-                    "The first 3 standard draws each day are free — together they always pay at least 200 pts.",
-                    "After the free draws: Standard 50, Silver 100, Gold 200 pts per flip.",
-                    "Empty cards are possible; prizes are 10 / 50 / 100 / 200 / 300 pts.",
-                    "Points are credited to your wallet at once. Paid draws are not refunded.",
+                    "The first 3 Standard draws each day are free; after that: Standard 50, Silver 100, Gold 200 pts per flip.",
+                    "Each tier has its own pool — Standard up to 300, Silver up to 500, Gold up to 800 pts. Empty cards are possible.",
+                    "Points are credited or deducted instantly. Paid draws are not refunded.",
                   ]
                 : [
                     "选一个档位，翻开三张牌中的任意一张，积分立刻进钱包。",
-                    "每天前 3 次普通卡免费，这 3 次合计保底 200 积分。",
-                    "免费次数用完后：普通卡 50、银色卡 100、金色卡 200 积分 / 次。",
-                    "可能翻到空卡；奖池为 10 / 50 / 100 / 200 / 300 积分。",
+                    "每天前 3 次普通卡免费；之后普通卡 50、银色卡 100、金色卡 200 积分 / 次。",
+                    "三档奖池不同：普通卡最高 300、银色卡最高 500、金色卡最高 800 积分，都可能翻到空卡。",
                     "开卡即扣积分或奖励积分，付费开卡后不支持退回。",
                   ]
               ).map((line, i) => (
@@ -552,13 +547,6 @@ export default function RewardCards({ locale = "zh" }: { locale?: Locale }) {
                 </div>
               ))}
             </div>
-            {tier === "normal" && freeLeft > 0 && (
-              <p className="mt-2 rounded-[8px] bg-accent/[0.06] px-2.5 py-1.5 text-[11px] leading-4 text-accent">
-                {en
-                  ? "Free draws: the 3rd free flip tops up your total to at least 200 pts."
-                  : "免费次数保底：第 3 次免费会按差额补齐，前 3 次合计至少 200 积分。"}
-              </p>
-            )}
           </section>
 
           {state?.loggedIn && state.daily.history.length > 0 && (

@@ -18,7 +18,8 @@ const helpers = loadRewardHelpers();
 const { REWARD_TIERS, weightedPick, drawRewardPrize, rewardDailyView } = helpers;
 
 describe("幸运开卡 · 奖池与概率", () => {
-  it("三档权重都合计 100，且付费档期望返还均低于票价", () => {
+  it("三档权重都合计 100，期望返还均低于票价且档位越高返还比例越高", () => {
+    const ratios: number[] = [];
     for (const key of ["normal", "silver", "gold"]) {
       const tier = REWARD_TIERS[key];
       const totalWeight = tier.prizes.reduce((s: number, p: number[]) => s + p[1], 0);
@@ -26,13 +27,23 @@ describe("幸运开卡 · 奖池与概率", () => {
       const ev = tier.prizes.reduce((s: number, p: number[]) => s + p[0] * p[1], 0) / 100;
       expect(ev).toBeLessThan(tier.price);
       expect(ev / tier.price).toBeGreaterThan(0.6);
+      ratios.push(ev / tier.price);
     }
+    expect(ratios[0]).toBeLessThan(ratios[1]);
+    expect(ratios[1]).toBeLessThan(ratios[2]);
   });
 
-  it("奖池只包含 0 / 10 / 50 / 100 / 200 / 300", () => {
-    const allowed = [0, 10, 50, 100, 200, 300];
+  it("三档奖池上限不同：普通最高 300、银色最高 500、金色最高 800", () => {
+    const allowed: Record<string, number[]> = {
+      normal: [0, 10, 50, 100, 200, 300],
+      silver: [0, 10, 50, 100, 200, 300, 500],
+      gold: [0, 10, 50, 100, 200, 300, 500, 800],
+    };
+    const maxPrize: Record<string, number> = { normal: 300, silver: 500, gold: 800 };
     for (const key of ["normal", "silver", "gold"]) {
-      for (const [points] of REWARD_TIERS[key].prizes) expect(allowed).toContain(points);
+      for (const [points] of REWARD_TIERS[key].prizes) expect(allowed[key]).toContain(points);
+      const max = Math.max(...REWARD_TIERS[key].prizes.map((p: number[]) => p[0]));
+      expect(max).toBe(maxPrize[key]);
     }
   });
 
@@ -66,22 +77,23 @@ describe("幸运开卡 · 奖池与概率", () => {
 });
 
 describe("幸运开卡 · 每日状态", () => {
-  it("跨天自动清零免费次数与保底进度", () => {
+  it("跨天自动清零免费次数与免费所得", () => {
     const old = { day: "2026-12-15", freeUsed: 3, freeWon: 210, history: [{ id: "a" }] };
     const v = rewardDailyView(old, "2026-12-16");
     expect(v.freeUsed).toBe(0);
     expect(v.freeLeft).toBe(3);
     expect(v.freeWon).toBe(0);
-    expect(v.guaranteeLeft).toBe(200);
     expect(v.history).toEqual([]);
   });
 
-  it("同一天展示已用次数与还差多少保底", () => {
+  it("同一天展示已用次数且不对外暴露保底字段", () => {
     const st = { day: "2026-12-16", freeUsed: 2, freeWon: 60, history: [{ id: "x" }] };
     const v = rewardDailyView(st, "2026-12-16");
     expect(v.freeLeft).toBe(1);
     expect(v.freeWon).toBe(60);
-    expect(v.guaranteeLeft).toBe(140);
     expect(v.history.length).toBe(1);
+    expect("guaranteeLeft" in v).toBe(false);
+    expect("guaranteeMin" in v).toBe(false);
+    expect(JSON.stringify(v)).not.toMatch(/guarantee|保底/);
   });
 });

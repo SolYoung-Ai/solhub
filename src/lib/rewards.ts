@@ -45,8 +45,6 @@ export interface RewardDaily {
   freeUsed: number;
   freeLeft: number;
   freeWon: number;
-  guaranteeMin: number;
-  guaranteeLeft: number;
   history: RewardDraw[];
 }
 
@@ -54,7 +52,7 @@ export interface RewardsState {
   loggedIn: boolean;
   balance: number;
   tiers: RewardTier[];
-  rules: { freePerDay: number; freeMinTotal: number };
+  rules: { freePerDay: number };
   daily: RewardDaily;
   feed: RewardFeedItem[];
 }
@@ -83,15 +81,12 @@ export async function fetchRewards(): Promise<RewardsState> {
     tiers: Array.isArray(data.tiers) ? data.tiers : [],
     rules: {
       freePerDay: Number(data.rules?.freePerDay) || 3,
-      freeMinTotal: Number(data.rules?.freeMinTotal) || 200,
     },
     daily: {
       day: data.daily?.day || "",
       freeUsed: Number(data.daily?.freeUsed) || 0,
       freeLeft: Number(data.daily?.freeLeft) || 0,
       freeWon: Number(data.daily?.freeWon) || 0,
-      guaranteeMin: Number(data.daily?.guaranteeMin) || 200,
-      guaranteeLeft: Number(data.daily?.guaranteeLeft) || 0,
       history: Array.isArray(data.daily?.history) ? data.daily!.history : [],
     },
     feed: Array.isArray(data.feed) ? data.feed : [],
@@ -118,8 +113,6 @@ export async function openReward(tier: RewardTierKey): Promise<RewardOpenResult>
       freeUsed: Number(data.daily?.freeUsed) || 0,
       freeLeft: Number(data.daily?.freeLeft) || 0,
       freeWon: Number(data.daily?.freeWon) || 0,
-      guaranteeMin: Number(data.daily?.guaranteeMin) || 200,
-      guaranteeLeft: Number(data.daily?.guaranteeLeft) || 0,
       history: Array.isArray(data.daily?.history) ? data.daily!.history : [],
     },
     feed: Array.isArray(data.feed) ? data.feed : [],
