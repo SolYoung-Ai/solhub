@@ -19,11 +19,15 @@ import { fetchMe, type AuthUser } from "@/lib/auth";
 import {
   cachedWallet,
   checkRecharge,
+  claimPaypalPaid,
   createRechargeOrder,
+  fetchPaypalStatus,
   fetchPayPlans,
   fetchWallet,
   redeemCode,
   syncRecharge,
+  type PaypalPlan,
+  type PaypalStatus,
   type PayPlan,
   type WalletData,
   type WalletLedgerItem,
@@ -92,6 +96,12 @@ export default function Wallet({ locale = "zh" }: Props) {
   const [payMsg, setPayMsg] = useState<{ tone: "ok" | "warn"; text: string } | null>(null);
   /* 套餐来自支付宝侧（/product），前端不自己定价 */
   const [plans, setPlans] = useState<PayPlan[]>([]);
+  /* PayPal 收款链接档位（美元）：来自 Worker 的 PAYPAL_LINKS */
+  const [ppPlans, setPpPlans] = useState<PaypalPlan[]>([]);
+  const [ppBusy, setPpBusy] = useState(0);
+  const [ppOrder, setPpOrder] = useState<{ points: number; price: number; url: string } | null>(null);
+  const [ppMsg, setPpMsg] = useState<{ tone: "ok" | "warn" | "info"; text: string } | null>(null);
+  const [ppStatus, setPpStatus] = useState<PaypalStatus | null>(null);
   /* 下单成功后打开的付款面板。
      一人付返回的是 alipays:// 深链，不是网页地址：桌面浏览器没有对应 handler，
      直接 location.href 会静默失败（页面不动，看起来一直在转圈）。
@@ -111,7 +121,10 @@ export default function Wallet({ locale = "zh" }: Props) {
     const me = await fetchMe().catch(() => null);
     setUser(me);
     const [res, planRes] = await Promise.all([fetchWallet(), fetchPayPlans().catch(() => null)]);
-    if (planRes && planRes.ok) setPlans(planRes.plans);
+    if (planRes && planRes.ok) {
+      setPlans(planRes.plans);
+      setPpPlans(planRes.paypal || []);
+    }
     if (res.ok) {
       setData(res.data);
       setState("ready");
@@ -123,6 +136,22 @@ export default function Wallet({ locale = "zh" }: Props) {
   useEffect(() => {
     void load();
   }, [load]);
+
+  /* 进钱包时读一次 PayPal 待确认状态（站长确认后显示 pending → granted） */
+  useEffect(() => {
+    if (state !== "ready") return;
+    let alive = true;
+    void fetchPaypalStatus().then((st) => {
+      if (!alive || !st) return;
+      setPpStatus(st);
+      if (st.status === "granted") {
+        setPpOrder(null);
+        setPpMsg({ tone: "ok", text: en ? "PayPal payment confirmed — points credited." : "PayPal 付款已确认，积分已到账。" });
+        void load();
+      }
+    });
+    return () => { alive = false; };
+  }, [state, en, load]);
 
   /* 从支付宝回来（或每次进钱包）对一次账：把已付款但还没入账的额度补进来。
      后端按「支付宝累计发放量 − 已结算水位」补差额，重复跑也不会重复加。 */
@@ -161,6 +190,58 @@ export default function Wallet({ locale = "zh" }: Props) {
       setPayBusy(0);
     }
   };
+
+  /* ---------------- PayPal 付款：打开收款页 → 回来点「我已付款」登记 ---------------- */
+  const startPayPal = async (points: number) => {
+    if (ppBusy) return;
+    setPpBusy(points);
+    setPpMsg(null);
+    setPpStatus(null);
+    try {
+      const res = await createRechargeOrder(points, "paypal");
+      if (!res.ok) {
+        setPpMsg({ tone: "warn", text: res.error });
+        return;
+      }
+      setPpOrder({ points, price: res.price || 0, url: res.url });
+    } finally {
+      setPpBusy(0);
+    }
+  };
+
+  const markPayPalPaid = async () => {
+    if (!ppOrder) return;
+    const r = await claimPaypalPaid(ppOrder.points);
+    if (!r.ok) {
+      setPpMsg({ tone: "warn", text: r.error || "登记失败，请重试" });
+      return;
+    }
+    setPpMsg({
+      tone: "info",
+      text: en
+        ? "Recorded. We'll confirm the payment and credit your points shortly."
+        : "已记录。站长确认到账后积分会自动入账。",
+    });
+    const st = await fetchPaypalStatus().catch(() => null);
+    if (st) setPpStatus(st);
+  };
+
+  /* PayPal 面板打开期间每 8 秒查一次确认状态，站长确认后自动关面板提示到账 */
+  useEffect(() => {
+    if (!ppOrder) return;
+    let alive = true;
+    const id = window.setInterval(async () => {
+      const st = await fetchPaypalStatus().catch(() => null);
+      if (!alive || !st) return;
+      setPpStatus(st);
+      if (st.status === "granted") {
+        setPpOrder(null);
+        setPpMsg({ tone: "ok", text: en ? "PayPal payment confirmed — points credited." : "PayPal 付款已确认，积分已到账。" });
+        void load();
+      }
+    }, 8000);
+    return () => { alive = false; window.clearInterval(id); };
+  }, [ppOrder, en, load]);
 
   /* 面板打开期间轮询对账：扫码付完自动入账，不用手动刷新。
      最多盯 6 分钟（30 分钟有效期的前段），超时就提示用户刷新。 */
@@ -422,17 +503,28 @@ export default function Wallet({ locale = "zh" }: Props) {
             <h2 className="font-display text-[15px] font-bold text-foreground">{en ? "Top up points" : "充值积分"}</h2>
           </div>
           <span className="shrink-0 text-[11px] text-muted-foreground">
-            {en ? "Alipay · auto credit" : "支付宝付款 · 自动到账"}
+            {ppPlans.length > 0
+                ? plans.length > 0
+                  ? en ? "Alipay / PayPal" : "支付宝 / PayPal"
+                  : en ? "PayPal · manual confirm" : "PayPal · 需确认"
+                : en ? "Alipay · auto credit" : "支付宝付款 · 自动到账"}
           </span>
         </div>
         <div className="px-5 py-4">
-          {plans.length === 0 ? (
+          {plans.length === 0 && ppPlans.length === 0 ? (
             <p className="text-[12px] leading-5 text-muted-foreground">
               {en
                 ? "Top-up isn't live yet — existing redeem codes below still work."
                 : "充值通道正在开通中，暂时先用下面的兑换码。"}
             </p>
           ) : (
+            <>
+            {plans.length === 0 && ppPlans.length > 0 && (
+              <p className="mb-2 text-[12px] leading-5 text-muted-foreground">
+                {en ? "Alipay top-up is temporarily unavailable; PayPal / credit card is available below." : "支付宝充值暂不可用，可使用下方 PayPal / 信用卡充值。"}
+              </p>
+            )}
+            {plans.length > 0 && (
             <>
               <div className="grid gap-2 sm:grid-cols-3">
                 {plans.map((t) => {
@@ -470,8 +562,8 @@ export default function Wallet({ locale = "zh" }: Props) {
               </div>
               <p className="mt-2.5 text-[12px] leading-5 text-muted-foreground">
                 {en
-                  ? "Pick a tier and pay with Alipay — points land automatically, no redeem code needed. Points never expire and can't be withdrawn or refunded. USD prices for PayPal / credit card (1,000 pts = $2, 3,000 = $4, 5,000 = $6) are coming soon."
-                  : "选档位用支付宝扫码付款，积分自动到账，不需要兑换码。积分不会过期，也不可提现或退款。PayPal / 信用卡美元档位（1000 积分 $2、3000 积分 $4、5000 积分 $6）即将开放。"}
+                  ? "Pick a tier and pay with Alipay — points land automatically, no redeem code needed. Points never expire and can't be withdrawn or refunded. USD tiers (1,000 pts = $2, 3,000 = $4, 5,000 = $6) are available under PayPal / Credit Card below."
+                  : "选档位用支付宝扫码付款，积分自动到账，不需要兑换码。积分不会过期，也不可提现或退款。美元档位（1000 积分 $2、3000 积分 $4、5000 积分 $6）见下方 PayPal / 信用卡。"}
               </p>
               {!payOrder && (
                 <button
@@ -490,6 +582,100 @@ export default function Wallet({ locale = "zh" }: Props) {
                   {payMsg.text}
                 </p>
               )}
+            </>
+            )}
+
+            {ppPlans.length > 0 && (
+              <div className={plans.length > 0 ? "mt-4 border-t border-border pt-4" : ""}>
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <span className="text-[12px] font-semibold text-foreground">
+                    {en ? "Pay with PayPal / Credit Card (USD)" : "PayPal / 信用卡付款（美元）"}
+                  </span>
+                  <span className="text-[11px] text-muted-foreground">{en ? "International" : "海外用户"}</span>
+                </div>
+                <div className="grid gap-2 sm:grid-cols-3">
+                  {ppPlans.map((t) => {
+                    const busy = ppBusy === t.points;
+                    const disabled = ppBusy > 0;
+                    return (
+                      <button
+                        key={`pp-${t.points}`}
+                        type="button"
+                        onClick={() => void startPayPal(t.points)}
+                        disabled={disabled}
+                        className={`relative flex flex-col items-start rounded-[10px] border px-3.5 py-3 text-left transition-colors ${
+                          disabled
+                            ? "cursor-not-allowed border-border bg-secondary/20 opacity-60"
+                            : "border-border bg-secondary/40 hover:border-accent/50 hover:bg-accent/5"
+                        }`}
+                      >
+                        <span className="font-display text-[17px] font-extrabold leading-none text-foreground">
+                          {fmt(t.points)}
+                        </span>
+                        <span className="mt-0.5 text-[11px] text-muted-foreground">{en ? "points" : "积分"}</span>
+                        <span className="mt-1.5 flex items-center gap-1.5 text-[13px] font-semibold text-accent">
+                          {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : null}
+                          ${t.price}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="mt-2.5 text-[12px] leading-5 text-muted-foreground">
+                  {en
+                    ? "Opens PayPal checkout (Visa, Mastercard, PayPal). After paying, tap “I've paid” so we can confirm and credit your points."
+                    : "点击后跳转 PayPal 收款页（支持信用卡 / PayPal）。付完点「我已付款」，站长确认后积分到账。"}
+                </p>
+                {ppMsg && (
+                  <p className={`mt-1.5 text-[12px] leading-5 ${ppMsg.tone === "ok" ? "text-success" : ppMsg.tone === "warn" ? "text-destructive" : "text-accent"}`}>
+                    {ppMsg.text}
+                  </p>
+                )}
+                {ppStatus && ppStatus.status === "pending" && (
+                  <p className="mt-1.5 text-[12px] leading-5 text-accent">
+                    {en ? `PayPal order ${ppStatus.points || ""} pts recorded — waiting for confirmation.` : `已登记 PayPal 订单${ppStatus.points ? ` ${ppStatus.points} 积分` : ""}，等待确认到账。`}
+                  </p>
+                )}
+                {ppOrder && (
+                  <div className="mt-3 rounded-[12px] border border-accent/30 bg-accent/5 p-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-[12px] font-semibold text-foreground">
+                        {en ? `${fmt(ppOrder.points)} points · $${ppOrder.price}` : `${fmt(ppOrder.points)} 积分 · $${ppOrder.price}`}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setPpOrder(null)}
+                        className="text-[11px] text-muted-foreground hover:text-foreground"
+                      >
+                        {en ? "Close" : "关闭"}
+                      </button>
+                    </div>
+                    <div className="mt-2.5 flex flex-wrap gap-2">
+                      <a
+                        href={ppOrder.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn btn-accent !h-9 flex-1 gap-1.5 px-3 text-[12px]"
+                      >
+                        {en ? "Open PayPal checkout" : "打开 PayPal 收款页"}
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => void markPayPalPaid()}
+                        className="btn btn-outline !h-9 px-3 text-[12px]"
+                      >
+                        {en ? "I've paid" : "我已付款"}
+                      </button>
+                    </div>
+                    <p className="mt-2 text-[11px] leading-4 text-muted-foreground">
+                      {en
+                        ? "Keep this page open; open the checkout, finish payment, then come back and tap “I've paid”."
+                        : "打开收款页完成付款后，回到这里点「我已付款」；站长确认后积分自动到账。"}
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
             </>
           )}
         </div>

@@ -138,7 +138,18 @@ export interface PayPlan {
   name?: string;
 }
 
-export type PayPlansResult = { ok: true; plans: PayPlan[]; capability: string } | { ok: false; error: string };
+/** PayPal 收款链接档位：price 为美元整数，由后端 PAYPAL_LINKS 配置决定 */
+export interface PaypalPlan {
+  points: number;
+  price: number;
+  currency: string;
+  /** 前端不直接拿这个 URL 跳转，先走 /pay/order 拿带 custom 的链接 */
+  url?: string;
+}
+
+export type PayPlansResult =
+  | { ok: true; plans: PayPlan[]; paypal: PaypalPlan[]; capability: string }
+  | { ok: false; error: string };
 
 /**
  * 读支付宝侧已经配好的套餐。
@@ -150,6 +161,7 @@ export async function fetchPayPlans(): Promise<PayPlansResult> {
     const data = (await res.json().catch(() => ({}))) as {
       ok?: boolean;
       plans?: PayPlan[];
+      paypal?: PaypalPlan[];
       capability?: string;
       error?: string;
     };
@@ -157,28 +169,31 @@ export async function fetchPayPlans(): Promise<PayPlansResult> {
     const plans = Array.isArray(data.plans)
       ? data.plans.filter((x) => x && x.sku && Number(x.points) > 0)
       : [];
-    return { ok: true, plans, capability: String(data.capability || "") };
+    const paypal = Array.isArray(data.paypal)
+      ? data.paypal.filter((x) => x && Number(x.points) > 0)
+      : [];
+    return { ok: true, plans, paypal, capability: String(data.capability || "") };
   } catch {
     return { ok: false, error: "网络错误，请稍后重试" };
   }
 }
 
 export type PayOrderResult =
-  | { ok: true; url: string; qr: string; price: number; expire: string }
+  | { ok: true; url: string; qr: string; price: number; expire: string; provider?: string; currency?: string }
   | { ok: false; error: string };
 
 /**
  * 创建一笔充值，返回支付宝购买入口。
  * points 只用于选套餐；实际入账多少由后端按支付宝侧发放量结算，改这个数字没用。
  */
-export async function createRechargeOrder(points: number): Promise<PayOrderResult> {
+export async function createRechargeOrder(points: number, provider: "alipay" | "paypal" = "alipay"): Promise<PayOrderResult> {
   try {
     const res = await request(
       `${base()}/pay/order`,
       {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ points }),
+        body: JSON.stringify({ points, provider }),
       },
       { retries: 0 },
     );
@@ -189,6 +204,8 @@ export async function createRechargeOrder(points: number): Promise<PayOrderResul
       error?: string;
       price?: number;
       expire?: string;
+      provider?: string;
+      currency?: string;
     };
     if (!res.ok || !data.ok || !data.url) return { ok: false, error: data.error || `创建支付入口失败（${res.status}）` };
     return {
@@ -197,6 +214,8 @@ export async function createRechargeOrder(points: number): Promise<PayOrderResul
       qr: data.qr || "",
       price: Number(data.price) || 0,
       expire: data.expire || "",
+      provider: data.provider,
+      currency: data.currency,
     };
   } catch {
     return { ok: false, error: "网络错误，请稍后重试" };
@@ -274,3 +293,45 @@ export async function checkRecharge(): Promise<RechargeCheckResult> {
   }
 }
 
+
+
+/* ---------------- PayPal 充值（收款链接 + 后台确认） ---------------- */
+
+export interface PaypalStatus {
+  status: "none" | "pending" | "granted" | string;
+  points?: number;
+  price?: number;
+  currency?: string;
+  txn?: string;
+  at?: string;
+}
+
+export async function claimPaypalPaid(points: number, txn = ""): Promise<{ ok: boolean; error?: string }> {
+  try {
+    const res = await request(
+      `${base()}/pay/paypal/claim`,
+      {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ points, txn }),
+      },
+      { retries: 0 },
+    );
+    const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+    if (!res.ok || !data.ok) return { ok: false, error: data.error || `登记失败（${res.status}）` };
+    return { ok: true };
+  } catch {
+    return { ok: false, error: "网络错误，请稍后重试" };
+  }
+}
+
+export async function fetchPaypalStatus(): Promise<PaypalStatus | null> {
+  try {
+    const res = await request(`${base()}/pay/paypal/status`, { cache: "no-store" }, { retries: 1 });
+    const data = (await res.json().catch(() => ({}))) as { ok?: boolean } & PaypalStatus;
+    if (!res.ok || !data.ok) return null;
+    return data;
+  } catch {
+    return null;
+  }
+}

@@ -25,6 +25,12 @@ SITE_ORIGIN = "https://solhub.work"
 # 档位 → 支付宝套餐编号（套餐配好后填 JSON，例如 {"1000":"sku_xxx"}）。
 # 留空时由顾客在支付宝页面自选套餐。
 # OPCPAY_SKUS = ""
+# PayPal 个人卖家「付款链接」档位（JSON，键是积分数，值是 PayPal 收款链接）。
+# 在 PayPal 后台（付款链接与按钮）为 $2 / $4 / $6 各建一条，把网址贴进来：
+# PAYPAL_LINKS = {"1000":"https://www.paypal.com/ncp/payment/XXXX","3000":"...","5000":"..."}
+# PayPal 个人卖家「付款链接」档位（JSON，键是积分数，值是 PayPal 收款链接）。
+# 在 PayPal 后台（付款链接与按钮）为 $2 / $4 / $6 各建一条，把网址贴进来：
+# PAYPAL_LINKS = {"1000":"https://www.paypal.com/ncp/payment/XXXX","3000":"...","5000":"..."}
 
 # 定时任务：已随热点功能于 2026-12-10 一并移除（scheduled handler 同时删除）。
 # 将来若再加定时任务，恢复 [triggers] crons 并重新实现 scheduled。

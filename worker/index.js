@@ -3046,6 +3046,88 @@ async function addPoints(env, sid, amount, entry) {
 
 const PAY_TIER_POINTS = [1000, 3000, 5000];
 
+/* ---------------- PayPal 充值（收款链接 / 付款按钮） ----------------
+   PayPal 个人卖家账户（paypal.cn）后台生成「付款链接」，每个档位一条链接。
+   把链接与对应积分写进 Worker 环境变量 PAYPAL_LINKS（JSON）：
+     {"1000":"https://www.paypal.com/ncp/payment/XXXX","3000":"...","5000":"..."}
+   买家在 PayPal 页面付款时可以在备注里留下 SolHub 账号邮箱（custom 字段也能带 login）。
+   由于个人卖家链接没有可靠的服务器回调签名可验，入账走「备注认领 + 后台确认」：
+     1. 付款后钱包页出现「我已付款」 → /pay/paypal/claim 写入待确认记录 pay:pp:<login>；
+     2. 站长在 PayPal 交易记录里看到金额与备注，到 /admin 点「确认到账」→ /admin/paypal/confirm
+        调 addPoints（ref=paypal:<txn>），幂等，不会重复加分；
+     3. 确认前 /pay/paypal/status 会告诉用户「已收到，正在确认」。
+   这样不依赖任何 PayPal API 密钥，也不会因为买家伪造页面请求而白送积分。 */
+const PAYPAL_USD = { 1000: 2, 3000: 4, 5000: 6 };
+
+function paypalLinks(env) {
+  const raw = env.PAYPAL_LINKS;
+  if (!raw) return {};
+  try {
+    const parsed = JSON.parse(String(raw));
+    const out = {};
+    for (const pts of PAY_TIER_POINTS) {
+      const url = parsed && typeof parsed[String(pts)] === "string" ? parsed[String(pts)].trim() : "";
+      if (/^https?:\/\//i.test(url)) out[String(pts)] = url;
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+function paypalPlanList(env) {
+  const links = paypalLinks(env);
+  return PAY_TIER_POINTS.filter((pts) => links[String(pts)]).map((pts) => ({
+    points: pts,
+    price: PAYPAL_USD[pts],
+    currency: "USD",
+    url: links[String(pts)],
+  }));
+}
+
+/** PayPal 付款链接：把 SolHub 登录账号塞进 custom 参数（PayPal 会把 custom 回传给收款方） */
+function paypalUrlWithLogin(baseUrl, login) {
+  try {
+    const u = new URL(baseUrl);
+    u.searchParams.set("custom", login);
+    return u.toString();
+  } catch {
+    return baseUrl;
+  }
+}
+
+/** 幂等：同一个 PayPal 交易号只发一次积分（ref = paypal:<txn>） */
+async function paypalGrant(env, sid, points, txn, note) {
+  const key = `pay:pp:granted:${txn}`;
+  const already = await kvGetJSON(env, key, null, true);
+  if (already) return { dup: true, wallet: await walletSnapshot(env, sid) };
+  const wallet = await addPoints(env, sid, points, {
+    type: "recharge",
+    note: note || `PayPal 充值 ${points} 积分`,
+    ref: `paypal:${txn}`,
+  });
+  await kvPutJSON(env, key, { sid, points, txn, at: new Date().toISOString() }, { expirationTtl: 60 * 60 * 24 * 400 });
+  try { await env.PROFILES.delete(`pay:pp:order:${sid}`); } catch {}
+  return { dup: false, wallet };
+}
+
+function ppPointsFor(points) {
+  const n = Number(points);
+  return PAY_TIER_POINTS.includes(n) ? n : 0;
+}
+
+/** 读取当前账号的 PayPal 订单状态，供 /pay/paypal/status 与 /pay/sync 复用 */
+async function paypalStatus(env, sid) {
+  const order = await kvGetJSON(env, `pay:pp:order:${sid}`, null, true);
+  if (!order) return { status: "none" };
+  const txn = String(order.txn || "").trim();
+  if (txn) {
+    const g = await kvGetJSON(env, `pay:pp:granted:${txn}`, null, true);
+    if (g) return { status: "granted", points: g.points, txn };
+  }
+  return { status: String(order.status || "pending"), points: order.points, price: order.price, currency: order.currency, at: order.at };
+}
+
 function paySiteOrigin(env) {
   return String(env.SITE_ORIGIN || "https://solhub.work").replace(/\/+$/, "");
 }
@@ -6166,6 +6248,23 @@ async function handleApiInner(request, env, ctx) {
     /* ---------- 钱包：管理员手动调整积分 ----------
        用途：支付宝侧退款后把站内积分扣回（负数），或事故补偿（正数）。
        扣减时最多扣到 0，绝不让余额变成负数——否则用户下次充值会被"吃掉"。 */
+    if (url.pathname === "/admin/paypal/confirm" && request.method === "POST") {
+      const gate = await requireAdmin(request, env);
+      if (gate.error) return gate.error;
+      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
+      let body = {};
+      try { body = await request.json(); } catch { body = {}; }
+      const sid = String(body.login || "").trim().toLowerCase();
+      const points = Number(body.points) || 0;
+      const txn = String(body.txn || "").trim().slice(0, 64);
+      if (!sid) return json(request, { error: "login required" }, 400);
+      if (!PAY_TIER_POINTS.includes(points)) return json(request, { error: "bad points" }, 400);
+      if (!txn) return json(request, { error: "txn required" }, 400);
+      const r = await paypalGrant(env, sid, points, txn, `PayPal 充值 ${points} 积分`);
+      await env.PROFILES.delete(`pay:pp:order:${sid}`);
+      return json(request, { ok: true, dup: r.dup, balance: r.wallet.balance });
+    }
+
     if (url.pathname === "/admin/wallet/adjust" && request.method === "POST") {
       const gate = await requireAdmin(request, env);
       if (gate.error) return gate.error;
@@ -6255,16 +6354,22 @@ async function handleApiInner(request, env, ctx) {
 
     /* ---------- 充值：读套餐（价格来自支付宝侧，前端不硬写） ---------- */
     if (url.pathname === "/pay/plans" && request.method === "GET") {
-      if (!payApiKey(env)) return json(request, { ok: false, error: "充值通道正在开通中" }, 503);
+      const ppPlans = paypalPlanList(env);
+      if (!payApiKey(env)) {
+        if (ppPlans.length) return json(request, { ok: true, capability: "ENABLED", plans: [], paypal: ppPlans, reason: "" });
+        return json(request, { ok: false, error: "充值通道正在开通中" }, 503);
+      }
       const p = await payPlans(env);
-      if (!p.ok) return json(request, { ok: false, error: p.error }, 502);
-      return json(request, { ok: true, capability: p.capability, plans: p.plans, reason: p.reason });
+      if (!p.ok) {
+        if (ppPlans.length) return json(request, { ok: true, capability: "ENABLED", plans: [], paypal: ppPlans, reason: p.error });
+        return json(request, { ok: false, error: p.error }, 502);
+      }
+      return json(request, { ok: true, capability: p.capability, plans: p.plans, paypal: ppPlans, reason: p.reason });
     }
 
     /* ---------- 充值：创建购买入口 ---------- */
     if (url.pathname === "/pay/order" && request.method === "POST") {
       if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
-      if (!payApiKey(env)) return json(request, { error: "充值通道正在开通中，请先使用兑换码" }, 503);
       const identity = await getIdentity(request, env);
       if (!identity) return json(request, { error: "请先登录" }, 401);
 
@@ -6276,6 +6381,30 @@ async function handleApiInner(request, env, ctx) {
       }
       const points = Number(body.points) || 0;
       if (!PAY_TIER_POINTS.includes(points)) return json(request, { error: "这个档位不存在" }, 400);
+      const provider = String(body.provider || "alipay").toLowerCase();
+
+      if (provider === "paypal") {
+        const ppPlan = paypalPlanList(env).find((x) => x.points === points);
+        if (!ppPlan) return json(request, { error: "PayPal 充值暂未开放，请稍后再试" }, 503);
+        const sid = identity.login;
+        await kvPutJSON(env, `pay:pp:order:${sid}`, {
+          at: new Date().toISOString(),
+          points: ppPlan.points,
+          price: ppPlan.price,
+          currency: "USD",
+          status: "pending",
+        }, { expirationTtl: 60 * 60 * 24 * 14 });
+        return json(request, {
+          ok: true,
+          provider: "paypal",
+          url: paypalUrlWithLogin(ppPlan.url, sid),
+          price: ppPlan.price,
+          currency: "USD",
+          points: ppPlan.points,
+        });
+      }
+
+      if (!payApiKey(env)) return json(request, { error: "充值通道正在开通中，请先使用兑换码" }, 503);
 
       const p = await payPlans(env);
       if (!p.ok) return json(request, { error: p.error }, 502);
@@ -6328,7 +6457,13 @@ async function handleApiInner(request, env, ctx) {
     /* ---------- 充值：核销并交付 ---------- */
     if (url.pathname === "/pay/sync" && request.method === "POST") {
       if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
-      if (!payApiKey(env)) return json(request, { error: "充值通道正在开通中" }, 503);
+      if (!payApiKey(env)) {
+        const identity0 = await getIdentity(request, env);
+        if (!identity0) return json(request, { error: "请先登录" }, 401);
+        const snap0 = await walletSnapshot(env, identity0.login);
+        const pp = await paypalStatus(env, identity0.login);
+        return json(request, { ok: true, busy: pp.status === "pending", added: 0, balance: snap0.balance, capability: "ENABLED", paypal: pp });
+      }
       const identity = await getIdentity(request, env);
       if (!identity) return json(request, { error: "请先登录" }, 401);
       const sid = identity.login;
@@ -6356,6 +6491,39 @@ async function handleApiInner(request, env, ctx) {
       } finally {
         await env.PROFILES.delete(lockKey);
       }
+    }
+
+    /* ---------- PayPal：我已付款（登记待确认）+ 查询状态 ---------- */
+    if (url.pathname === "/pay/paypal/claim" && request.method === "POST") {
+      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
+      const identity = await getIdentity(request, env);
+      if (!identity) return json(request, { error: "请先登录" }, 401);
+      const sid = identity.login;
+      let body = {};
+      try { body = await request.json(); } catch { body = {}; }
+      const points = Number(body.points) || 0;
+      const txn = String(body.txn || "").trim().slice(0, 64);
+      if (!ppPointsFor(points)) return json(request, { error: "这个档位不存在" }, 400);
+      if (txn && (await kvGetJSON(env, `pay:pp:granted:${txn}`, null, true))) {
+        const snap = await walletSnapshot(env, sid);
+        return json(request, { ok: true, already: true, balance: snap.balance });
+      }
+      await kvPutJSON(env, `pay:pp:order:${sid}`, {
+        at: new Date().toISOString(),
+        points,
+        price: PAYPAL_USD[points] || 0,
+        currency: "USD",
+        txn,
+        status: "pending",
+      }, { expirationTtl: 60 * 60 * 24 * 14 });
+      return json(request, { ok: true, status: "pending", message: "已记录，站长确认付款后积分自动到账" });
+    }
+
+    if (url.pathname === "/pay/paypal/status" && request.method === "GET") {
+      const identity = await getIdentity(request, env);
+      if (!identity) return json(request, { ok: false, error: "请先登录" }, 401);
+      const st = await paypalStatus(env, identity.login);
+      return json(request, { ok: true, ...st });
     }
 
     /* ---------- 充值：用户主动点「我已付款」 ----------

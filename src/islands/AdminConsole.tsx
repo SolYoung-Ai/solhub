@@ -33,6 +33,7 @@ import {
   adminVerifyProduct,
   adminVerifyUser,
   adminWalletAdjust,
+  adminPaypalConfirm,
   setAdminKey,
   unlockAdmin,
   type AdminRedeemCode,
@@ -79,6 +80,11 @@ export default function AdminConsole({ locale = "zh" }: { locale?: Locale }) {
   const [adjLogin, setAdjLogin] = useState("");
   const [adjAmount, setAdjAmount] = useState(-1000);
   const [adjNote, setAdjNote] = useState("");
+  const [ppLogin, setPpLogin] = useState("");
+  const [ppPoints, setPpPoints] = useState(1000);
+  const [ppTxn, setPpTxn] = useState("");
+  const [ppBusy, setPpBusy] = useState(false);
+  const [ppNotice, setPpNotice] = useState("");
   const [adjBusy, setAdjBusy] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -129,6 +135,29 @@ export default function AdminConsole({ locale = "zh" }: { locale?: Locale }) {
     );
     setAdjNote("");
   };
+  const confirmPaypal = async () => {
+    if (ppBusy) return;
+    const login = ppLogin.trim().toLowerCase();
+    const txn = ppTxn.trim();
+    if (!login || !ppPoints || !txn) {
+      setPpNotice("请填写用户邮箱、积分档位和 PayPal 交易号");
+      return;
+    }
+    setPpBusy(true);
+    setPpNotice("");
+    try {
+      const res = await adminPaypalConfirm(login, ppPoints, txn);
+      if (res.status !== "ok" || !res.data) {
+        setPpNotice(res.error || "确认失败");
+        return;
+      }
+      setPpNotice(`已确认 ${login} +${ppPoints} 积分（${res.data.dup ? "重复交易号，已幂等" : "新入账"}），余额 ${res.data.balance}`);
+      setPpTxn("");
+    } finally {
+      setPpBusy(false);
+    }
+  };
+
 
   /** 导出兑换码为 CSV（带 BOM，Excel 直接打开不乱码） */
   const downloadCsv = (rows: AdminRedeemCode[], filename: string) => {
@@ -628,6 +657,48 @@ export default function AdminConsole({ locale = "zh" }: { locale?: Locale }) {
                 {adjBusy ? "提交中…" : adjAmount < 0 ? "扣回积分" : "发放积分"}
               </button>
               <span className="text-[12px] text-muted-foreground">操作人记在明细 ref 里（admin:邮箱）</span>
+            </div>
+          </div>
+
+          <div className="mt-4 rounded-[14px] border border-border bg-card p-4">
+            <p className="text-[13px] font-semibold text-foreground">确认 PayPal 充值到账</p>
+            <p className="mt-0.5 text-[12px] text-muted-foreground">
+              用户在钱包页点「我已付款」后会登记一笔待确认订单；你在 PayPal 交易记录里核对金额与备注后，在这里按交易号确认入账（同一交易号不会重复加分）。
+            </p>
+            <div className="mt-3 grid gap-2 sm:grid-cols-[minmax(0,1fr)_110px_minmax(0,1fr)]">
+              <input
+                value={ppLogin}
+                onChange={(e) => setPpLogin(e.target.value)}
+                placeholder="用户邮箱（登录账号）"
+                className="rounded-[10px] border border-border bg-secondary/40 px-2.5 py-2 text-[12px] outline-none placeholder:text-muted-foreground focus:border-accent"
+              />
+              <select
+                value={ppPoints}
+                onChange={(e) => setPpPoints(Number(e.target.value) || 1000)}
+                className="rounded-[10px] border border-border bg-secondary/40 px-2.5 py-2 text-[12px] outline-none focus:border-accent"
+              >
+                <option value={1000}>$2 → 1000 积分</option>
+                <option value={3000}>$4 → 3000 积分</option>
+                <option value={5000}>$6 → 5000 积分</option>
+              </select>
+              <input
+                value={ppTxn}
+                onChange={(e) => setPpTxn(e.target.value)}
+                placeholder="PayPal 交易号（Transaction ID）"
+                className="rounded-[10px] border border-border bg-secondary/40 px-2.5 py-2 font-mono text-[12px] outline-none placeholder:text-muted-foreground focus:border-accent"
+              />
+            </div>
+            <div className="mt-2.5 flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => void confirmPaypal()}
+                disabled={ppBusy}
+                className="btn btn-accent !h-8 gap-1.5 px-4 text-xs"
+              >
+                {ppBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Wallet className="h-3.5 w-3.5" />}
+                {ppBusy ? "确认中…" : "确认到账并发放积分"}
+              </button>
+              {ppNotice && <span className="text-[12px] text-muted-foreground">{ppNotice}</span>}
             </div>
           </div>
 

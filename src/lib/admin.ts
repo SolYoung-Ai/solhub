@@ -204,3 +204,12 @@ export const adminWalletAdjust = (login: string, amount: number, note: string) =
       body: JSON.stringify({ login, amount, note }),
     },
   );
+
+
+/** PayPal 充值确认：站长核对付款后在后台调用，按交易号幂等入账 */
+export const adminPaypalConfirm = (login: string, points: number, txn: string) =>
+  call<{ ok: boolean; dup: boolean; balance: number }>("/admin/paypal/confirm", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ login, points, txn }),
+  });
