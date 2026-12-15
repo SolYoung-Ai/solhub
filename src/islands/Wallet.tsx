@@ -470,8 +470,8 @@ export default function Wallet({ locale = "zh" }: Props) {
               </div>
               <p className="mt-2.5 text-[12px] leading-5 text-muted-foreground">
                 {en
-                  ? "Pick a tier and scan the Alipay code — points land automatically, no redeem code needed. Points never expire and can't be withdrawn or refunded."
-                  : "选档位用支付宝扫码付款，积分自动到账，不需要兑换码。积分不会过期，也不可提现或退款。"}
+                  ? "Pick a tier and pay with Alipay — points land automatically, no redeem code needed. Points never expire and can't be withdrawn or refunded. USD prices for PayPal / credit card (1,000 pts = $2, 3,000 = $4, 5,000 = $6) are coming soon."
+                  : "选档位用支付宝扫码付款，积分自动到账，不需要兑换码。积分不会过期，也不可提现或退款。PayPal / 信用卡美元档位（1000 积分 $2、3000 积分 $4、5000 积分 $6）即将开放。"}
               </p>
               {!payOrder && (
                 <button

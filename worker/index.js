@@ -2856,7 +2856,7 @@ const FAVS_SEEN_MAX = 8000;
    不需要额外发码流程，也不会因为清缓存换浏览器就变成另一个码。 */
 const INVITE_POINTS = 100;
 /* 广告位：一周一个档，用户用积分买 */
-const AD_PRICE = 300;
+const AD_PRICE = 600;
 const AD_DAYS = 7;
 const ADS_KEY = "ads:slots:v1";
 const ADS_MAX_ACTIVE = 3;
@@ -7040,7 +7040,7 @@ async function handleApiInner(request, env, ctx) {
 
     /* ---------- 广告位（积分购买） ----------
        右栏赞助位读这里：/ads/active 公开、带缓存，页面不用登录也能看到；
-       购买走 /ads/buy，一周固定 300 积分，从钱包里扣，明细记一条 ad。 */
+       购买走 /ads/buy，一周固定 600 积分，从钱包里扣，明细记一条 ad。 */
     if (url.pathname === "/ads/active" && request.method === "GET") {
       if (!env.PROFILES) return json(request, { ads: [] });
       const all = (await kvGetJSON(env, ADS_KEY, [])) || [];

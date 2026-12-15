@@ -71,14 +71,14 @@ const STEPS: Step[] = [
     icon: Sparkles,
     zh: {
       title: "让更多人看到你",
-      body: "SolHub 本身就是聚合站，访客会长期收藏回来逛。想提升曝光，可以用积分买赞助卡，全站右栏展示，每周 300 积分。",
-      chips: ["自带流量", "赞助卡全站展示", "300 积分/周"],
+      body: "SolHub 本身就是聚合站，访客会长期收藏回来逛。想提升曝光，可以用积分买赞助卡，全站右栏展示，每周 600 积分。",
+      chips: ["自带流量", "赞助卡全站展示", "600 积分/周"],
       cta: "了解赞助卡",
     },
     en: {
       title: "Get seen by more people",
-      body: "SolHub is a discovery hub people bookmark and come back to. For extra exposure, use points to put a sponsor card in the site-wide rail — 300 points per week.",
-      chips: ["Built-in audience", "Site-wide rail", "300 pts / week"],
+      body: "SolHub is a discovery hub people bookmark and come back to. For extra exposure, use points to put a sponsor card in the site-wide rail — 600 points per week.",
+      chips: ["Built-in audience", "Site-wide rail", "600 pts / week"],
       cta: "See sponsor cards",
     },
     path: "/ads/",
