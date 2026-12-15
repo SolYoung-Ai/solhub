@@ -748,8 +748,8 @@ export default function Wallet({ locale = "zh" }: Props) {
             </h2>
             <p className="mt-0.5 text-[12px] leading-[18px] text-muted-foreground">
               {en
-                ? `Invite a developer — you both get ${data.invitePoints} points.`
-                : `邀请 1 位开发者，你和 TA 各得 ${data.invitePoints} 积分。`}
+                ? "Share SolHub with another developer."
+                : "把 SolHub 分享给其他开发者。"}
             </p>
           </div>
         </div>
@@ -815,7 +815,7 @@ export default function Wallet({ locale = "zh" }: Props) {
                 <ShieldCheck className="mx-auto h-6 w-6 text-muted-foreground/50" aria-hidden="true" />
                 <p className="mt-2 text-[12px] font-medium text-foreground/70">{en ? "No activity yet" : "还没有积分记录"}</p>
                 <p className="mt-1 text-[12px] text-muted-foreground">
-                  {en ? "Invite your first developer — points will show up here." : "邀请第一位开发者，积分就会出现在这里。"}
+                  {en ? "Top up or redeem a code — activity will show up here." : "充值或兑换积分后，记录会出现在这里。"}
                 </p>
               </div>
             ) : (

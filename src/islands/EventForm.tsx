@@ -4,6 +4,7 @@ import { ArrowLeft, GripVertical, Loader2, Plus, Sparkles, Trash2 } from "lucide
 import { p } from "@/lib/paths";
 import type { Locale } from "@/i18n";
 import { fetchMe, type AuthUser } from "@/lib/auth";
+import { openTopUp } from "@/lib/topup";
 import { fetchWallet } from "@/lib/wallet";
 import {
   aiDraftEvent,
@@ -128,11 +129,13 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
     const plan = EVENT_PLANS.find((p) => p.days === days);
     if (!plan) return setError(en ? "Choose a duration" : "请选择活动时长");
     if (!eventId && !user?.isAdmin && balance !== null && balance < plan.price) {
-      return setError(
+      setError(
         en
           ? `Not enough points: ${plan.price} needed, ${balance} available.`
           : `积分不够：${plan.days} 天的活动需要 ${plan.price} 积分，当前 ${balance}。`,
       );
+      openTopUp({ need: plan.price, have: balance, reason: en ? "Publishing an event" : "发布活动", locale });
+      return;
     }
     const bad = fields.find((f) => !f.label.trim());
     if (bad) return setError(en ? "Every form field needs a label" : "每个报名字段都要有名称");
@@ -441,9 +444,13 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
               {balance !== null && balance < (EVENT_PLANS.find((x) => x.days === days)?.price || 0) && (
                 <>
                   <span className="mx-1.5 opacity-40">·</span>
-                  <a href={p("/wallet/", locale)} className="text-accent hover:underline">
-                    {en ? "Top up in wallet" : "去钱包兑换"}
-                  </a>
+                  <button
+                    type="button"
+                    onClick={() => openTopUp({ need: EVENT_PLANS.find((x) => x.days === days)?.price || 0, have: balance, reason: en ? "Publishing an event" : "发布活动", locale })}
+                    className="text-accent hover:underline"
+                  >
+                    {en ? "Top up points" : "充值积分"}
+                  </button>
                 </>
               )}
             </p>

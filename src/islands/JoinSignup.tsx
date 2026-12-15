@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowRight, Check, Gift, Loader2, Lock, Mail, User } from "lucide-react";
+import { ArrowRight, Check, Loader2, Lock, Mail, User } from "lucide-react";
 import { loginEmail, registerEmail } from "@/lib/auth";
 import PasswordMeter from "@/components/PasswordMeter";
 import { passwordProblem } from "@/lib/password";
@@ -12,8 +12,8 @@ import { usesEnglishCopy } from "@/i18n";
  * 邀请落地页的注册卡
  * ------------------
  * 被邀请人从 ?ref= 进来，这里只做两件事：
- * 1. 用一块显眼的奖励区讲清「谁邀请你 + 你得到什么」（注册即 100 积分）；
- * 2. 让注册路径尽量短，成功后直接落到 /wallet/，积分余额就摆在眼前。
+ * 1. 注册即用；若带邀请码进来，轻量提一句「谁邀请了你」；
+ * 2. 让注册路径尽量短，成功后直接落到 /wallet/。
  */
 
 interface Props {
@@ -100,55 +100,30 @@ export default function JoinSignup({ locale = "zh" }: Props) {
 
   return (
     <div className="rounded-[18px] border border-border bg-card p-4 shadow-[0_18px_40px_-32px_rgba(60,30,10,.55)] sm:p-5">
-      {/* 奖励区：这块要一眼看完「谁邀请我 + 我能拿多少」 */}
+      {/* 仅带邀请码进来时才显示「谁邀请你」，不再展示注册送积分 */}
       {mode === "register" ? (
-        <div className="rounded-[14px] border border-accent/25 bg-accent/[0.07] p-3">
-          <div className="flex items-start gap-3">
-            {inviter ? (
-              inviter.avatar ? (
-                <img
-                  src={inviter.avatar}
-                  alt=""
-                  width={34}
-                  height={34}
-                  className="h-[34px] w-[34px] shrink-0 rounded-full border border-border object-cover"
-                />
-              ) : (
-                <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full bg-accent/15 font-display text-[13px] font-bold text-accent">
-                  {(inviter.name || inviter.login).slice(0, 1).toUpperCase()}
-                </span>
-              )
+        inviter ? (
+          <div className="mb-1 flex items-center gap-2.5 rounded-[14px] border border-border bg-secondary/40 px-3 py-2.5">
+            {inviter.avatar ? (
+              <img
+                src={inviter.avatar}
+                alt=""
+                width={28}
+                height={28}
+                className="h-7 w-7 shrink-0 rounded-full border border-border object-cover"
+              />
             ) : (
-              <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full bg-accent/15 text-accent">
-                <Gift className="h-4 w-4" aria-hidden="true" />
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent/15 font-display text-[12px] font-bold text-accent">
+                {(inviter.name || inviter.login).slice(0, 1).toUpperCase()}
               </span>
             )}
-            <div className="min-w-0 flex-1">
-              <p className="text-[12px] font-semibold leading-snug text-foreground">
-                {inviter
-                  ? en
-                    ? `${inviterName} invited you to SolHub`
-                    : `${inviterName} 邀请你加入 SolHub`
-                  : en
-                    ? "New here? Start with 100 points"
-                    : "新用户注册，先拿 100 积分"}
-              </p>
-              <p className="mt-1 text-[11px] leading-[1.6] text-muted-foreground">
-                {inviter
-                  ? en
-                    ? `${inviterHandle ? inviterHandle + " · " : ""}Sign up and you both get 100 points.`
-                    : `${inviterHandle ? inviterHandle + " · " : ""}注册成功，你俩各得 100 积分。`
-                  : en
-                    ? "Credited to your balance the moment the account is created."
-                    : "账号建好自动到账，可直接用来上架产品。"}
-              </p>
-            </div>
-            <div className="shrink-0 text-right">
-              <span className="font-display text-[19px] font-extrabold leading-none text-accent">+100</span>
-              <span className="mt-0.5 block text-[11px] font-medium text-accent/75">{en ? "points" : "积分"}</span>
-            </div>
+            <p className="min-w-0 flex-1 text-[12px] leading-snug text-muted-foreground">
+              {en
+                ? `${inviterName}${inviterHandle ? " (@" + inviterHandle + ")" : ""} invited you to SolHub.`
+                : `${inviterName}${inviterHandle ? "（@" + inviterHandle + "）" : ""} 邀请你加入 SolHub。`}
+            </p>
           </div>
-        </div>
+        ) : null
       ) : (
         <div className="rounded-[14px] border border-border bg-secondary/40 px-3 py-2.5">
           <p className="text-[12px] font-semibold text-foreground">{en ? "Welcome back" : "欢迎回来"}</p>
@@ -264,8 +239,8 @@ export default function JoinSignup({ locale = "zh" }: Props) {
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
           {mode === "register"
             ? en
-              ? "Sign up and claim 100 points"
-              : "注册并领取 100 积分"
+              ? "Create account"
+              : "注册账号"
             : en
               ? "Sign in"
               : "登录"}
@@ -275,7 +250,7 @@ export default function JoinSignup({ locale = "zh" }: Props) {
 
       {mode === "register" && (
         <ul className="mt-3 space-y-1">
-          {[en ? "Points land before you post anything" : "不用先发布，积分直接到账", en ? "First 5 products are free" : "前 5 个产品免费上架"].map(
+          {[en ? "First 5 products are free" : "前 5 个产品免费上架", en ? "Real links go live on submit" : "提交即上线"].map(
             (t) => (
               <li key={t} className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
                 <Check className="h-3 w-3 shrink-0 text-success" aria-hidden="true" />

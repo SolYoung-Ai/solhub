@@ -101,11 +101,11 @@ const perks = [
 ---
 
 <BaseLayout
-  title={en ? "Join SolHub" : "加入 SolHub · 注册得 100 积分"}
+  title={en ? "Join SolHub" : "加入 SolHub"}
   description={
     en
-      ? "A product catalog and online toolbox for indie developers in China and Asia-Pacific: sign up for 100 points, list your first 5 products free, go live on submit, and earn the verified badge."
-      : "面向中国与亚太独立开发者的产品目录与在线工具箱：注册即得 100 积分，前 5 个产品免费上架、提交即上线、验证邮箱点亮认证徽章。"
+      ? "A product catalog and online toolbox for indie developers in China and Asia-Pacific: list your first 5 products free, go live on submit, and earn the verified badge."
+      : "面向中国与亚太独立开发者的产品目录与在线工具箱：前 5 个产品免费上架、提交即上线、验证邮箱点亮认证徽章。"
   }
   route="/join/"
   locale={locale}
@@ -206,13 +206,13 @@ const perks = [
             <div class="flex items-center gap-2">
               <Gift className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
               <p class="text-[12px] font-semibold text-foreground">
-                {en ? "What 100 points buys" : "100 积分能换什么"}
+                {en ? "What points buy" : "积分能换什么"}
               </p>
             </div>
             <p class="mt-1.5 text-[12px] leading-[1.75] text-muted-foreground">
               {en
-                ? "One paid listing after your first five, two AI writing runs, or a third of a week in the sponsor rail. Points never expire."
-                : "第 6 个产品的一次上架名额、两次 AI 分析，或者赞助位 1 周的三分之一。积分不会过期。"}
+                ? "Points cover listings after your first five, AI writing, and sponsor-rail slots. Top up anytime from the wallet. Points never expire."
+                : "可兑换第 6 个起的产品上架、AI 分析次数与赞助位。积分不够时可在钱包直接充值，积分不会过期。"}
             </p>
           </div>
 

@@ -13,6 +13,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { fetchMe, type AuthUser } from "@/lib/auth";
+import { openTopUp } from "@/lib/topup";
 import { p } from "@/lib/paths";
 import { copyText } from "@/lib/utils";
 import { fetchChatQuota, streamChat, type ChatProduct, type ChatTurn } from "@/lib/chat";
@@ -435,6 +436,9 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
       setTurns((cur) => cur.filter((m) => !(m.id === aid && !m.content)));
       setErr(res.error || (en ? "Something went wrong. Try again." : "没成功，再试一次。"));
       setErrCode(res.code);
+      if (res.code === "insufficient_points") {
+        openTopUp({ need: 10, have: quota.balance, reason: en ? "Assistant reply" : "助理对话", locale });
+      }
     }
   };
 
@@ -763,9 +767,13 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
               </a>
             )}
             {errCode === "insufficient_points" && (
-              <a href={p("/wallet/", locale)} className="ml-2 font-medium underline">
-                {en ? "Top up points" : "去充值积分"}
-              </a>
+              <button
+                type="button"
+                onClick={() => openTopUp({ need: 10, have: quota.balance, reason: en ? "Assistant reply" : "助理对话", locale })}
+                className="ml-2 font-medium underline"
+              >
+                {en ? "Top up points" : "充值积分"}
+              </button>
             )}
           </div>
         )}

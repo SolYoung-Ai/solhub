@@ -246,18 +246,18 @@ export default function AuthPage({ locale = "zh", next = "" }: { locale?: Locale
             />
             </div>
 
-            {/* 带着邀请码来的：注册即给邀请人 +100，说清楚不要让人以为要给钱 */}
+            {/* 带着邀请码来的：只提一句谁邀请，不再用「送积分」做卖点 */}
             {mode === "register" && inviteRef && (
-              <div id="invite-banner" className="flex items-start gap-2 rounded-[10px] border border-accent/25 bg-accent/5 px-3 py-2.5 text-[12px] leading-5 text-foreground/80">
-                <span className="mt-0.5 text-accent" aria-hidden="true">✦</span>
+              <div id="invite-banner" className="flex items-start gap-2 rounded-[10px] border border-border bg-secondary/40 px-3 py-2.5 text-[12px] leading-5 text-muted-foreground">
+                <span className="text-accent" aria-hidden="true">✦</span>
                 <span>
                   {inviter
                     ? en
-                      ? `${inviter.name} (@${inviter.login}) invited you — you both get 100 points after signing up.`
-                      : `${inviter.name}（@${inviter.login}）邀请你加入，注册成功后你和 TA 各得 100 积分。`
+                      ? `Invited by ${inviter.name} (@${inviter.login}).`
+                      : `${inviter.name}（@${inviter.login}）邀请你加入。`
                     : en
-                      ? `Invite code ${inviteRef} applied — you and the inviter both get 100 points.`
-                      : `已带入邀请码 ${inviteRef}，注册成功后你和邀请人各得 100 积分。`}
+                      ? `Invite code ${inviteRef} applied.`
+                      : `已带入邀请码 ${inviteRef}。`}
                 </span>
               </div>
             )}

@@ -3,6 +3,7 @@ import { ArrowUpRight, Check, Coins, Loader2, Megaphone, Sparkles } from "lucide
 import { request } from "@/lib/net";
 import { base } from "@/lib/api-base";
 import { p } from "@/lib/paths";
+import { openTopUp } from "@/lib/topup";
 import type { Locale } from "@/i18n";
 import { usesEnglishCopy } from "@/i18n";
 
@@ -95,6 +96,9 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
       const json = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; balance?: number };
       if (!res.ok || !json.ok) {
         setMsg({ tone: "warn", text: json.error || (en ? "Purchase failed." : "购买失败，请稍后重试。") });
+        if (res.status === 402 || /积分不够|积分不足|not enough/i.test(json.error || "")) {
+          openTopUp({ need: data?.price, have: typeof json.balance === "number" ? json.balance : data?.balance, reason: en ? "Sponsored slot" : "投放赞助位", locale });
+        }
         return;
       }
       setMsg({
@@ -171,14 +175,20 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
       </div>
 
       {!enough && (
-        <p className="mt-3 rounded-[10px] border border-warning/30 bg-warning/10 px-3.5 py-2.5 text-[12px] leading-5 text-warning">
-          {en
-            ? `You need ${data.price - data.balance} more points. Invite developers — you both get 100 points.`
-            : `还差 ${data.price - data.balance} 积分。去邀请开发者：你和被邀请的人都各得 100 积分。`}
-          <a href={p("/wallet/", locale)} className="ml-1 underline underline-offset-2">
-            {en ? "Open wallet" : "打开钱包"}
-          </a>
-        </p>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-warning/30 bg-warning/10 px-3.5 py-2.5 text-[12px] leading-5 text-warning">
+          <span>
+            {en
+              ? `You need ${data.price - data.balance} more points (balance ${data.balance.toLocaleString("en-US")}).`
+              : `还差 ${data.price - data.balance} 积分（当前 ${data.balance.toLocaleString("en-US")}）。`}
+          </span>
+          <button
+            type="button"
+            onClick={() => openTopUp({ need: data.price, have: data.balance, reason: en ? "Sponsored slot" : "投放赞助位", locale })}
+            className="shrink-0 rounded-full border border-warning/50 px-2.5 py-1 text-[11px] font-medium text-warning hover:bg-warning/10"
+          >
+            {en ? "Top up points" : "充值积分"}
+          </button>
+        </div>
       )}
 
       {/* 选产品 */}

@@ -18,6 +18,7 @@ import { p } from "@/lib/paths";
 import { base } from "@/lib/api-base";
 import { isValidHttpUrl } from "@/lib/utils";
 import { request } from "@/lib/net";
+import { openTopUp } from "@/lib/topup";
 import { fetchMe, type AuthUser } from "@/lib/auth";
 import { Message } from "@/components/tool-ui";
 import { analyzeSite, takeBrief, type SiteBrief } from "@/lib/site-brief";
@@ -416,6 +417,12 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
           });
           if (data.code === "insufficient_points" && quota) {
             setQuota({ ...quota, balance: typeof data.balance === "number" ? data.balance : quota.balance });
+            openTopUp({
+              need: typeof data.need === "number" ? data.need : quota.price || 100,
+              have: typeof data.balance === "number" ? data.balance : quota.balance,
+              reason: en ? "Listing a product" : "发布产品",
+              locale,
+            });
           }
           return;
         }
@@ -494,6 +501,14 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
             message: data.error || data.message || `上传失败（${res.status}）`,
             insufficient: data.code === "insufficient_points",
           });
+          if (data.code === "insufficient_points") {
+            openTopUp({
+              need: typeof data.need === "number" ? data.need : quota?.price || 100,
+              have: typeof data.balance === "number" ? data.balance : quota?.balance,
+              reason: en ? "Uploading a hosted tool" : "上传托管工具",
+              locale,
+            });
+          }
           return;
         }
         clearHtmlFile();
@@ -1012,9 +1027,13 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
         <div className="space-y-2.5">
           <Message tone="error">{result.message}</Message>
           {result.insufficient && (
-            <a href={p("/wallet/", locale)} className="btn btn-accent !h-9 px-4 text-xs">
-              {en ? "Get points in wallet" : "去钱包兑换积分"} <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-            </a>
+            <button
+              type="button"
+              onClick={() => openTopUp({ need: 100, have: quota?.balance, reason: en ? "Listing a product" : "发布产品", locale })}
+              className="btn btn-accent !h-9 px-4 text-xs"
+            >
+              {en ? "Top up points" : "充值积分"}
+            </button>
           )}
         </div>
       )}

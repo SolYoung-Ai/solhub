@@ -14,7 +14,7 @@ const locale: Locale = Astro.props.locale ?? "zh";
   title={usesEnglishCopy(locale) ? "My wallet · SolHub" : "我的钱包 · SolHub"}
   description={
     usesEnglishCopy(locale)
-      ? "Your SolHub points, invite code and referral rewards — spend points on listings past your free quota or on sponsored slots."
+      ? "Your SolHub points: top up, balance and activity — spend points on listings past your free quota or on sponsored slots."
       : "SolHub 积分钱包：余额、可用积分、邀请码与邀请奖励，可用于免费额度外的产品上架与赞助位。"
   }
   route="/wallet/"
@@ -27,8 +27,8 @@ const locale: Locale = Astro.props.locale ?? "zh";
       </h1>
       <p class="mt-1 text-[13px] text-muted-foreground">
         {usesEnglishCopy(locale)
-          ? "Earn points by inviting developers or redeeming codes — spend them on extra listings or sponsored slots."
-          : "邀请开发者、兑换码都能攒积分，积分可用于上架更多产品或投放赞助位。"}
+          ? "Top up points with Alipay or PayPal — spend them on extra listings, events or sponsored slots."
+          : "用支付宝或 PayPal 充值积分，可用于上架更多产品、发布活动或投放赞助位。"}
       </p>
     </div>
     <Wallet client:load locale={locale} />

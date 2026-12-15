@@ -22,6 +22,7 @@ import {
   type AdsMineData,
 } from "@/lib/sponsors";
 import { p } from "@/lib/paths";
+import { openTopUp } from "@/lib/topup";
 import type { Locale } from "@/i18n";
 import { usesEnglishCopy } from "@/i18n";
 
@@ -87,6 +88,9 @@ export default function MySponsors({ locale = "zh" }: Props) {
     setBusyId("");
     if (!res.ok) {
       note("warn", res.error || (en ? "Renew failed" : "续费失败"));
+      if (/积分|point|balance|余额/i.test(res.error || "")) {
+        openTopUp({ need: data?.price, have: data?.balance, reason: en ? "Renewing a sponsored slot" : "续费赞助位", locale });
+      }
       return;
     }
     note("ok", en ? "Renewed for another week." : `已续费 ${data?.days ?? 7} 天`);
