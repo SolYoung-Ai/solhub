@@ -206,11 +206,11 @@ const metaDesc = tr(
         <p class="relative mx-auto mt-3 max-w-xl text-sm leading-6 text-muted-foreground sm:text-[15px]">
           {tr(
             locale,
-            "做了网站或在线工具？提交到 SolHub，让更多人发现它。网站链接可访问即自动收录；自包含 HTML 工具可直接上传，在本站沙箱内运行。",
-            "Built a website or an online tool? Submit it to SolHub and let more people find it. Website links are published instantly once they open; self-contained HTML tools can run in our sandbox.",
-            "作ったサイトやツールを SolHub に投稿して、より多くの人に見つけてもらいましょう。リンクは開ければ自動収録、自己完結型 HTML は当サイトのサンドボックスで実行できます。",
-            "만든 사이트나 도구를 SolHub 에 등록해 더 많은 사람이 발견하게 하세요. 링크는 열리면 자동 수록되고, 자체 완결형 HTML 은 이 사이트 샌드박스에서 실행됩니다.",
-            "做了網站或線上工具？提交到 SolHub，讓更多人發現它。網站連結可連線即自動收錄；自包含 HTML 工具可直接上傳，在本站沙箱內執行。",
+            "做了网站或在线工具？提交到 SolHub，让更多人发现它。网站链接可访问即自动收录。",
+            "Built a website or an online tool? Submit it to SolHub and let more people find it. Website links are published instantly once they open.",
+            "作ったサイトやツールを SolHub に投稿して、より多くの人に見つけてもらいましょう。リンクは開ければ自動収録されます。",
+            "만든 사이트나 도구를 SolHub 에 등록해 더 많은 사람이 발견하게 하세요. 링크는 열리면 자동 수록됩니다.",
+            "做了網站或線上工具？提交到 SolHub，讓更多人發現它。網站連結可連線即自動收錄。",
           )}
         </p>
         <p class="relative mx-auto mt-3 inline-flex items-center gap-2 rounded-full border border-accent/25 bg-accent/5 px-3.5 py-1.5 text-[13px] font-medium text-foreground/80">
@@ -231,9 +231,6 @@ const metaDesc = tr(
           <a href={p("/submit/", locale)} class="btn btn-accent !h-10 px-6">
             {tr(locale, "发射你的产品", "Launch a Product", "プロダクトを公開", "프로덕트 런칭", "發射你的產品")}
             <span aria-hidden="true">→</span>
-          </a>
-          <a href={p("/submit/?type=hosted", locale)} class="btn btn-outline !h-10 px-5">
-            {tr(locale, "上传在线工具", "Upload a hosted tool", "ホスト型ツールをアップロード", "호스팅 도구 업로드", "上傳線上工具")}
           </a>
         </div>
       </div>

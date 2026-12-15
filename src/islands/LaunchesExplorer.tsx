@@ -1,5 +1,5 @@
 import { memo, useMemo, useRef, useState, useEffect, useCallback } from "react";
-import { AppWindow, ArrowRight, Bookmark, Globe, LayoutGrid, ShieldCheck } from "lucide-react";
+import { ArrowRight, Bookmark, Globe, ShieldCheck } from "lucide-react";
 import type { Product } from "@/data/types";
 import { rankProducts } from "@/lib/ranking";
 import {
@@ -12,7 +12,6 @@ import { formatDateIso } from "@/lib/utils";
 import { p } from "@/lib/paths";
 import { buildSearchIndex, searchIndex } from "@/lib/search";
 import { cx } from "@/lib/utils";
-import { fetchHostedTools, type HostedTool } from "@/lib/hosted";
 import { fetchLiveCommunity } from "@/lib/community";
 import { fetchClicks, type ClickMap } from "@/lib/clicks";
 import { isFavorite, toggleFavorite, subscribeFavorites, type FavItem, type FavKind } from "@/lib/favorites";
@@ -30,9 +29,6 @@ interface Props {
   products: Product[];
   locale?: Locale;
 }
-
-/** 一级筛选：网站 / 工具（工具 = 目录里的在线工具 + 站内托管的 HTML 工具） */
-type KindFilter = "all" | "site" | "tool";
 
 function VerificationBadge({ status, isDemo, locale }: { status: Product["verificationStatus"]; isDemo: boolean; locale: Locale }) {
   const cfg = {
@@ -234,127 +230,19 @@ const ProductRow = memo(function ProductRow({
   );
 });
 
-/** 站内托管工具（沙箱运行） */
-const HostedRow = memo(function HostedRow({
-  tool,
-  order,
-  showOrder,
-  favCount,
-  locale,
-  onBump,
-}: RowSharedProps & { tool: HostedTool; order: number | null; showOrder: boolean }) {
-  const en = usesEnglishCopy(locale);
-  return (
-    <li className="group relative flex items-center transition-colors hover:bg-secondary/40">
-      {/* 铺满整行的透明链接：内容层 pointer-events-none 把点击让出来，
-          这样收藏按钮才能独立收到点击，而点行内任何其他地方都进详情 */}
-      <a
-        href={p(`/tools/?id=${tool.id}`, locale)}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={tool.name}
-        className="absolute inset-0 z-0"
-      />
-      <div className="pointer-events-none relative z-10 flex min-w-0 flex-1 items-center gap-4 py-4 pl-4 sm:pl-5">
-        {showOrder && order !== null ? (
-          <span
-            className="font-display min-w-7 shrink-0 px-0.5 text-center text-base font-bold text-muted-foreground/50"
-            aria-label={`${en ? "Rank" : "第"} ${order} ${en ? "" : "名"}`}
-          >
-            #{order}
-          </span>
-        ) : (
-          <span className="w-7 shrink-0" aria-hidden="true" />
-        )}
-        {tool.logoUrl ? (
-          <img
-            src={tool.logoUrl}
-            alt=""
-            loading="lazy" decoding="async"
-            className="h-10 w-10 shrink-0 rounded-[10px] border border-border object-cover"
-          />
-        ) : (
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-border bg-secondary text-foreground/60" aria-hidden="true">
-            <AppWindow className="h-4 w-4" />
-          </span>
-        )}
-        <span className="min-w-0 flex-1">
-          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="font-display text-[15px] font-bold text-foreground group-hover:text-accent">{tool.name}</span>
-            {/* 与目录产品同一套标签：形态（灰）+ 分类（灰）+ 核验状态，不给托管工具搞特殊样式 */}
-            <span className="badge hidden border-border-strong bg-secondary/60 text-muted-foreground sm:inline-flex">
-              {en ? "Tool" : "工具"}
-            </span>
-            <span className="badge inline-flex items-center gap-1 border-success/30 bg-success/10 text-success">
-              <ShieldCheck className="h-3 w-3" aria-hidden="true" />
-              Verified
-            </span>
-          </span>
-          {tool.description && (
-            <span className="mt-0.5 line-clamp-2 text-[13px] leading-5 text-muted-foreground sm:line-clamp-1">{tool.description}</span>
-          )}
-          <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
-            {/* 手机上形态 badge 下移成一个小图标，避免和标题挤成三行 */}
-            <AppWindow className="h-3 w-3 shrink-0 sm:hidden" aria-hidden="true" />
-            <span className="font-medium text-foreground/60">
-              {productCategoryNameLocalized(tool.category, productCategoryName(tool.category), locale)}
-            </span>
-            {tool.tags
-              .map((tag) => tagLocalized(tag, locale))
-              .filter(Boolean)
-              .slice(0, 3)
-              .map((tag, i) => (
-                <span key={tag} className={i >= 2 ? "hidden sm:inline" : undefined}>#{tag}</span>
-              ))}
-            <span>{en ? `Added ${formatDateIso(tool.createdAt)}` : `收录于 ${formatDateIso(tool.createdAt)}`}</span>
-          </span>
-        </span>
-      </div>
-      <div className="relative z-20 flex shrink-0 items-center gap-1.5 py-4 pr-2.5 pl-1.5 sm:pr-4 sm:pl-2">
-        <FavButton
-          kind="tool"
-          id={tool.id}
-          count={favCount}
-          locale={locale}
-          onCount={(delta) => onBump(tool.id, delta)}
-          item={{
-            kind: "tool",
-            id: tool.id,
-            name: tool.name,
-            desc: tool.description || "",
-            href: p(`/tools/?id=${tool.id}`, locale),
-            icon: tool.logoUrl || "",
-            meta: productCategoryNameLocalized(tool.category, productCategoryName(tool.category), locale),
-          }}
-        />
-        <ArrowRight className="hidden h-4 w-4 text-muted-foreground/50 transition-all duration-150 group-hover:translate-x-0.5 group-hover:text-accent sm:block" aria-hidden="true" />
-      </div>
-    </li>
-  );
-});
-
 export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
 
   /* 社区那部分产品以云端实时数据为准：静态构建里的 community.json 可能是旧的
      （用户删了但仓库没同步成功 → 列表还挂着已删除的产品）。接口失败就退回构建期数据。 */
   const [liveCommunity, setLiveCommunity] = useState<Product[] | null>(null);
-  /* 计数要等社区与托管工具都拉完再显示：构建期产物里的数字（121）
-     和运行时真值（136）差一截，先显示再跳变比不显示更难看。 */
-  const [communityReady, setCommunityReady] = useState(false);
   useEffect(() => {
-    if (!products.some((p) => p.submittedBy)) {
-      setCommunityReady(true);
-      return;
-    }
+    if (!products.some((p) => p.submittedBy)) return;
     let alive = true;
     fetchLiveCommunity()
       .then((list) => {
         if (alive && list) setLiveCommunity(list);
       })
-      .catch(() => {})
-      .finally(() => {
-        if (alive) setCommunityReady(true);
-      });
+      .catch(() => {});
     return () => {
       alive = false;
     };
@@ -401,29 +289,10 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
     return Array.from(set);
   }, [catalog]);
 
-  /* 公开托管工具：客户端拉取（接口异常就当作没有，不影响静态列表） */
-  const [hosted, setHosted] = useState<HostedTool[]>([]);
-  /* 工具数是客户端拉的，服务端产物里一定是 0。加载完之前不显示数字 ——
-     否则英文页首屏会写着「Tools 0」，看着像工具全没了。 */
-  const [hostedReady, setHostedReady] = useState(false);
-  useEffect(() => {
-    let alive = true;
-    fetchHostedTools().then((list) => {
-      if (alive) {
-        setHosted(list);
-        setHostedReady(true);
-      }
-    });
-    return () => {
-      alive = false;
-    };
-  }, []);
-
-  const [kind, setKind] = useState<KindFilter>("all");
-  const [category, setCategory] = useState<string>("all");
-  /* 一级分组：选中后二级条只显示该组下的分类。
-     「全部」时把八个一组全铺出来，等于回到原来的一层平铺，但分组标签还在。 */
+  /* 方向分组：选中后二级条只显示该组下的分类。
+     「全部方向」时把八个一组全铺出来，等于回到原来的一层平铺，但分组标签还在。 */
   const [group, setGroup] = useState<string>("all");
+  const [category, setCategory] = useState<string>("all");
   const [sort, setSort] = useState<"ranked" | "newest">("ranked");
   /* 出品方：首页只收独立开发者作品，公司/平台产品（GitHub、Notion 这类）留在这里可查 */
   const [maker, setMaker] = useState<"all" | "indie" | "company">("all");
@@ -436,11 +305,9 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
     const params = new URLSearchParams(window.location.search);
     const q = params.get("q");
     if (q) setQuery(q);
-    const k = params.get("kind");
-    if (k === "site" || k === "tool") setKind(k);
   }, []);
 
-  /* 关键词 / 形态变化时写回地址栏，方便分享。首次渲染跳过，避免地址栏闪动。 */
+  /* 关键词变化时写回地址栏，方便分享。首次渲染跳过，避免地址栏闪动。 */
   useEffect(() => {
     if (!urlSynced.current) {
       urlSynced.current = true;
@@ -450,18 +317,11 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
     const q = query.trim();
     if (q) url.searchParams.set("q", q);
     else url.searchParams.delete("q");
-    if (kind === "all") url.searchParams.delete("kind");
-    else url.searchParams.set("kind", kind);
     window.history.replaceState(null, "", url.toString());
-  }, [query, kind]);
+  }, [query]);
 
-  /* 分类 chips：产品分类 + 托管工具实际用到的分类，按 productCategories 顺序排 */
-  /* 有产品的分类集合（含托管工具带来的分类） */
-  const visibleCats = useMemo(() => {
-    const set = new Set(categories);
-    hosted.forEach((t) => set.add(t.category));
-    return set;
-  }, [categories, hosted]);
+  /* 有产品的分类集合 */
+  const visibleCats = useMemo(() => new Set(categories), [categories]);
 
   /* 一级分组条：只显示「下面还有产品」的组，没有产品的组不占位置 */
   const groupTabs = useMemo(() => {
@@ -494,17 +354,13 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
     if (category !== "all" && groupOfCategory(category) !== next) setCategory("all");
   };
 
-  /* 口径（2026-11-20 用户定）：目录收录的一律算「网站」（外链），
-     「工具」只指用户上传、站内沙箱运行的 HTML 工具。 */
-  const kindCounts = useMemo(
-    () => ({ site: ranked.length, tool: hosted.length, all: ranked.length + hosted.length }),
-    [ranked, hosted],
-  );
-
   const filteredProducts = useMemo(() => {
-    let list = kind === "tool" ? [] : ranked;
+    let list = ranked;
     if (maker !== "all") {
       list = list.filter((p) => (p.makerType || "indie") === maker);
+    }
+    if (group !== "all") {
+      list = list.filter((p) => groupOfCategory(p.category) === group);
     }
     if (category !== "all") {
       list = list.filter((p) => p.category === category);
@@ -516,48 +372,14 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
       );
       list = list.filter((p) => matched.has(p.slug));
     }
-    return list;
-  }, [ranked, kind, maker, category, query, locale, catalog]);
-
-  const filteredHosted = useMemo(() => {
-    if (kind === "site") return [];
-    const q = query.trim().toLowerCase();
-    return hosted
-      .filter((t) => (category === "all" ? true : t.category === category))
-      .filter((t) =>
-        !q ? true : `${t.name} ${t.description} ${t.tags.join(" ")}`.toLowerCase().includes(q),
-      )
-      .slice()
-      /* 工具与产品同一套口径：先按点击量，再按收录时间 */
-      .sort((a, b) => {
-        const ca = Number(clicks[`tool-${a.id}`]) || 0;
-        const cb = Number(clicks[`tool-${b.id}`]) || 0;
-        if (ca !== cb) return cb - ca;
-        return String(b.createdAt).localeCompare(String(a.createdAt));
-      });
-  }, [hosted, kind, category, query, clicks]);
-
-  /* 列表行：产品 + 托管工具合并，按排序规则排列 */
-  const rows = useMemo(() => {
-    const prodRows = filteredProducts.map((p) => ({ type: "product" as const, p, order: null as number | null }));
-    /* 托管工具没有目录排名，序号接在目录产品之后，保证列表编号连续好看 */
-    const hostedRows = filteredHosted.map((t, i) => ({
-      type: "hosted" as const,
-      t,
-      order: (ranked.length + i + 1) as number | null,
-    }));
     if (sort === "newest") {
-      return [...prodRows, ...hostedRows].sort((a, b) => {
-        const da = a.type === "product" ? a.p.publishedAt : a.t.createdAt;
-        const db = b.type === "product" ? b.p.publishedAt : b.t.createdAt;
-        return new Date(db).getTime() - new Date(da).getTime();
-      });
+      list = list.slice().sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime());
     }
-    return [...prodRows, ...hostedRows];
-  }, [filteredProducts, filteredHosted, sort, ranked]);
+    return list;
+  }, [ranked, maker, group, category, query, locale, catalog, sort]);
 
-  const shown = rows;
-  const total = rows.length;
+  const shown = filteredProducts;
+  const total = shown.length;
   /* 排名查找原来是每行一次 ranked.findIndex，194 行就是 194×194 次比较，
      而且每次重渲染都重来一遍。改成一次性建表。 */
   const rankMap = useMemo(() => {
@@ -566,12 +388,19 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
     return map;
   }, [ranked]);
 
-  const countsReady = hostedReady && communityReady;
-  const kindTabs: { key: KindFilter; label: string; count: number; icon: typeof Globe }[] = [
-    { key: "all", label: usesEnglishCopy(locale) ? "All" : "全部", count: kindCounts.all, icon: LayoutGrid },
-    { key: "site", label: usesEnglishCopy(locale) ? "Sites" : "网站", count: kindCounts.site, icon: Globe },
-    { key: "tool", label: usesEnglishCopy(locale) ? "Tools" : "工具", count: kindCounts.tool, icon: AppWindow },
-  ];
+  /* 方向分段：全部方向 + 有产品的方向组（组内数字 = 该方向下的分类数） */
+  const directionTabs = useMemo(
+    () => [
+      { slug: "all", label: usesEnglishCopy(locale) ? "All" : "全部方向", count: visibleCats.size, description: "" },
+      ...groupTabs.map((g) => ({
+        slug: g.slug,
+        label: usesEnglishCopy(locale) ? g.nameEn : g.name,
+        count: g.count,
+        description: g.description,
+      })),
+    ],
+    [groupTabs, locale, visibleCats.size],
+  );
 
   return (
     <div>
@@ -593,24 +422,23 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
         </div>
       )}
 
-      {/* 一级筛选：网站 / 工具。
-         不用 glisse 的分段控件：它把每段写死成 84px，英文标签加计数会顶到胶囊边。
-         这里按内容自适应；数字单独做成小 chip，和文字之间留出固定呼吸位，
-         选中态的白色胶囊始终完整包住内容。窄屏整条横滑，不挤压文字。 */}
+      {/* 方向分段：全部方向 + 各方向（原来的「全部 / 网站 / 工具」分段已移除，
+          这里由方向分类接替，沿用同款胶囊分段设计）。 */}
       <div
         role="tablist"
-        aria-label={usesEnglishCopy(locale) ? "Content type" : "内容类型"}
+        aria-label={usesEnglishCopy(locale) ? "Direction" : "方向"}
         className="mb-3 flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-border bg-secondary/45 p-1 [scrollbar-width:none] sm:w-fit [&::-webkit-scrollbar]:hidden"
       >
-        {kindTabs.map(({ key, label, count }) => {
-          const active = kind === key;
+        {directionTabs.map((t) => {
+          const active = group === t.slug;
           return (
             <button
-              key={key}
+              key={t.slug}
               type="button"
               role="tab"
               aria-selected={active}
-              onClick={() => setKind(key)}
+              onClick={() => pickGroup(t.slug)}
+              title={t.description}
               className={cx(
                 "inline-flex h-8 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 text-[13px] font-medium transition-colors sm:px-3.5",
                 active
@@ -618,19 +446,15 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
-              {label}
-              {/* 工具数还没拉到就不显示：All 与 Tools 都含工具，SSR 时会是
-                  「All 123 / Tools 0」这种会跳变的假数字 */}
-              {countsReady ? (
-                <span
-                  className={cx(
-                    "rounded-full px-1.5 py-0.5 text-[11px] font-semibold tabular-nums",
-                    active ? "bg-foreground/[0.07] text-foreground/70" : "bg-foreground/[0.045] text-muted-foreground/80",
-                  )}
-                >
-                  {count}
-                </span>
-              ) : null}
+              {t.label}
+              <span
+                className={cx(
+                  "rounded-full px-1.5 py-0.5 text-[11px] font-semibold tabular-nums",
+                  active ? "bg-foreground/[0.07] text-foreground/70" : "bg-foreground/[0.045] text-muted-foreground/80",
+                )}
+              >
+                {t.count}
+              </span>
             </button>
           );
         })}
@@ -638,43 +462,6 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
 
       {/* 筛选与排序工具条 */}
       <div className="flex flex-col gap-3">
-        {/* 一级分组：8 个方向，先定大方向再细挑。视觉上比二级弱一档（无边框、字重更轻），
-            避免两层胶囊长得一样、看不出哪层在上。 */}
-        <div className="chips-scroll -mx-4 flex flex-nowrap items-center gap-1 overflow-x-auto px-4 pb-0.5 [&>*]:shrink-0 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
-          <button
-            type="button"
-            onClick={() => pickGroup("all")}
-            aria-pressed={group === "all"}
-            className={cx(
-              "inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[12px] font-medium transition-colors",
-              group === "all" ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {usesEnglishCopy(locale) ? "Everything" : "全部方向"}
-          </button>
-          {groupTabs.map((g) => {
-            const active = group === g.slug;
-            return (
-              <button
-                key={g.slug}
-                type="button"
-                onClick={() => pickGroup(g.slug)}
-                aria-pressed={active}
-                title={g.description}
-                className={cx(
-                  "inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[12px] font-medium transition-colors",
-                  active ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {usesEnglishCopy(locale) ? g.nameEn : g.name}
-                <span className={cx("text-[11px] tabular-nums", active ? "text-background/70" : "text-muted-foreground/70")}>
-                  {g.count}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
         {/* 二级分类：选中一级后只列该组的分类，数量少一半以上，一眼能扫完。
             手机仍是单行横滑，避免吃掉首屏。 */}
         <div className="chips-scroll -mx-4 flex flex-nowrap items-center gap-1.5 overflow-x-auto px-4 pb-0.5 [&>*]:shrink-0 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
@@ -747,75 +534,30 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
       <div className="mt-6">
         {shown.length === 0 && (
           <div className="card p-10 text-center">
-            {kind === "tool" && kindCounts.tool === 0 ? (
-              <>
-                <p className="text-sm text-foreground/70">
-                  {usesEnglishCopy(locale) ? "No hosted tools yet." : "暂时没有托管的工具。"}
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {usesEnglishCopy(locale)
-                    ? "You can upload a self-contained HTML tool and it will appear here."
-                    : "上传一个自包含的 HTML 工具，就会出现在这里。"}
-                </p>
-                <a href={p("/submit/?kind=hosted", locale)} className="btn btn-accent mt-4 !h-9 px-4 text-xs">
-                  {usesEnglishCopy(locale) ? "Upload a tool" : "上传工具"}
-                </a>
-              </>
-            ) : (
-              <>
-                <p className="text-sm text-foreground/70">{usesEnglishCopy(locale) ? "Nothing matches your criteria." : "没有符合条件的内容。"}</p>
-                <p className="mt-1 text-xs text-muted-foreground">{usesEnglishCopy(locale) ? "Try adjusting the category, keywords or sort order." : "试试调整分类、关键词或排序方式。"}</p>
-              </>
-            )}
+            <p className="text-sm text-foreground/70">{usesEnglishCopy(locale) ? "Nothing matches your criteria." : "没有符合条件的内容。"}</p>
+            <p className="mt-1 text-xs text-muted-foreground">{usesEnglishCopy(locale) ? "Try adjusting the category, keywords or sort order." : "试试调整分类、关键词或排序方式。"}</p>
           </div>
         )}
 
         <ul className="divide-y divide-border rounded-[10px] border border-border bg-card">
-          {shown.map((row) =>
-            row.type === "hosted" ? (
-              <HostedRow
-                key={`hosted-${row.t.id}`}
-                tool={row.t}
-                order={row.order}
-                showOrder={sort === "ranked"}
-                favCount={favs[row.t.id] || 0}
-                locale={locale}
-                onBump={bumpFav}
-              />
-            ) : (
-              <ProductRow
-                key={row.p.id}
-                product={row.p}
-                rank={sort === "ranked" ? rankMap.get(row.p.id) ?? null : null}
-                favCount={favs[row.p.slug] || 0}
-                locale={locale}
-                onBump={bumpFav}
-              />
-            ),
-          )}
-
+          {shown.map((p) => (
+            <ProductRow
+              key={p.id}
+              product={p}
+              rank={sort === "ranked" ? rankMap.get(p.id) ?? null : null}
+              favCount={favs[p.slug] || 0}
+              locale={locale}
+              onBump={bumpFav}
+            />
+          ))}
         </ul>
       </div>
 
-      <div className="mt-4 flex flex-col items-center gap-1.5">
-        <p className="text-center text-xs text-muted-foreground">
-          {/* 筛了某一类时先说当前结果，再给全站总数，避免「共 1 个 · 9 个网站」这种自相矛盾 */}
-          {kind === "all"
-            ? usesEnglishCopy(locale)
-              ? `${total} listed · ${kindCounts.site} websites · ${kindCounts.tool} tools · verification reflects actual SolHub checks`
-              : `共 ${total} 个 · ${kindCounts.site} 个网站 · ${kindCounts.tool} 个工具 · 核验状态以 SolHub 实际核验为准`
-            : usesEnglishCopy(locale)
-              ? `${total} ${kind === "site" ? "websites" : "tools"} · ${kindCounts.all} in total · verification reflects actual SolHub checks`
-              : `共 ${total} 个${kind === "site" ? "网站" : "工具"} · 全站共 ${kindCounts.all} 个 · 核验状态以 SolHub 实际核验为准`}
-        </p>
-        <a
-          href={p("/submit/?type=hosted", locale)}
-          className="inline-flex items-center gap-1 text-[12px] text-muted-foreground underline-offset-2 hover:text-accent hover:underline"
-        >
-          {usesEnglishCopy(locale) ? "Upload your own HTML tool" : "上传自己的 HTML 工具"}
-          <ArrowRight className="h-3 w-3" aria-hidden="true" />
-        </a>
-      </div>
+      <p className="mt-4 text-center text-xs text-muted-foreground">
+        {usesEnglishCopy(locale)
+          ? `${total} listed · verification reflects actual SolHub checks`
+          : `共 ${total} 个 · 核验状态以 SolHub 实际核验为准`}
+      </p>
     </div>
   );
 }

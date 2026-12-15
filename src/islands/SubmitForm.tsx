@@ -3,12 +3,9 @@ import {
   CheckCircle2,
   Coins,
   ExternalLink,
-  FileCode2,
   ImagePlus,
   Loader2,
   MailWarning,
-  Package,
-  UploadCloud,
   WandSparkles,
   X,
 } from "lucide-react";
@@ -27,16 +24,10 @@ import type { Locale } from "@/i18n";
 import { usesEnglishCopy } from "@/i18n";
 
 /**
- * 提交表单的两种互不冲突的类型：
- *   product  —— 网站 / SaaS / 在线工具（外链），登录后走 /publish 自动收录到产品目录
- *   hosted   —— 自包含 HTML 工具，登录后页面上传 HTML，存后端并立即生成托管链接
- *
- * 两者都会自动出现在「产品」页的同一个列表里（不再分网站 / 在线工具）。
+ * 提交表单：网站 / SaaS / 在线工具（外链），登录后走 /publish 自动收录到产品目录。
+ * HTML 托管工具已下线，不再支持上传 HTML 文件。
  */
-type SubmitKind = "product" | "hosted";
-
 interface FormState {
-  kind: SubmitKind;
   name: string;
   websiteUrl: string;
   shortDescription: string;
@@ -48,7 +39,6 @@ interface FormState {
 }
 
 const initial: FormState = {
-  kind: "product",
   name: "",
   websiteUrl: "",
   shortDescription: "",
@@ -59,18 +49,13 @@ const initial: FormState = {
   developerName: "",
 };
 
-type Errors = Partial<Record<keyof FormState, string>> & { htmlFile?: string };
+type Errors = Partial<Record<keyof FormState, string>>;
 
-const HOSTED_HTML_MAX = 1024 * 1024; /* 与后端 /hosted/submit 的上限一致 */
 /** 草稿键：登录会整页跳走再回来，表单存在这里才不会白填一遍 */
 const DRAFT_KEY = "solhub:submit-draft";
 
 interface SubmitResult {
-  kind: SubmitKind;
   message: string;
-  via: "publish" | "hosted";
-  /** hosted 上传成功后的托管页路径，如 /tools/?id=xxxx */
-  path?: string;
   /** 本次实际扣除的积分（超额上架时 >0） */
   charged?: number;
   /** 积分不足：引导去钱包 */
@@ -92,21 +77,7 @@ interface QuotaInfo {
 
 export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
   const en = usesEnglishCopy(locale);
-  const [form, setForm] = useState<FormState>(() => {
-    /* ?kind=hosted 直接落在「托管 HTML 工具」那一栏：
-       工具列表的空态按钮、个人中心的「去上传工具」都指向这里，
-       否则点进去看到的是「提交产品」表单，用户会以为自己走错了。 */
-    try {
-      const params = new URLSearchParams(window.location.search);
-      /* 两个参数名历史上都出现过（?type=hosted 在「我的提交」空态里，
-         ?kind=hosted 给工具列表空态用），都认 */
-      const kind = params.get("kind") || params.get("type");
-      if (kind === "hosted") return { ...initial, kind: "hosted" as SubmitKind };
-    } catch {
-      /* 取不到参数就用默认值 */
-    }
-    return initial;
-  });
+  const [form, setForm] = useState<FormState>(initial);
   const [errors, setErrors] = useState<Errors>({});
   const [showPreview, setShowPreview] = useState(false);
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
@@ -114,9 +85,6 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
   const [me, setMe] = useState<AuthUser | null>(null);
   const [quota, setQuota] = useState<QuotaInfo | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const htmlInputRef = useRef<HTMLInputElement>(null);
-  const [htmlMeta, setHtmlMeta] = useState<{ name: string; size: number } | null>(null);
-  const [htmlContent, setHtmlContent] = useState("");
   /* AI 分析：只补空白字段，用户已经写过的内容一律不动 */
   const [aiBusy, setAiBusy] = useState(false);
   const [aiMsg, setAiMsg] = useState<{ tone: "ok" | "warn"; text: string } | null>(null);
@@ -246,17 +214,6 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
           .catch(() => { /* 配额拉取失败不影响表单使用 */ });
       }
     });
-    /* 静态站读不到 query，只能在 island 挂载后从地址栏取 */
-    try {
-      const type = new URLSearchParams(window.location.search).get("type");
-      if (type === "hosted" || type === "product") {
-        setForm((f) => ({ ...f, kind: type }));
-        /* 托管工具没有「分析官网」这一步（它是要传 HTML 文件），直接进表单 */
-        if (type === "hosted") setStep("form");
-      }
-    } catch {
-      /* 地址栏解析失败时保持默认选项卡 */
-    }
     /* 从「AI 分析」页带过来的结果：预填空白字段，读完即删。
        带了结果就不用再问一遍网址——用户刚在分析页填过，直接进第二步。 */
     const carried = takeBrief();
@@ -276,9 +233,6 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
     }
   }, [form, step, status]);
 
-  const isHosted = form.kind === "hosted";
-  const needsUrl = !isHosted;
-
   const categoryLabel = useMemo(() => {
     const c = productCategories.find((x) => x.slug === form.category);
     return productCategoryNameLocalized(form.category, c?.name ?? form.category, locale);
@@ -290,58 +244,14 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
     setStatus("idle");
   };
 
-  const setKind = (kind: SubmitKind) => {
-    setForm((f) => ({ ...f, kind, category: "ai-chat" }));
-    setErrors({});
-    setStatus("idle");
-    setShowPreview(false);
-    setResult(null);
-  };
-
-  /** 读取用户选择的 HTML 文件（前端先做类型/大小校验，后端还有一道） */
-  const handleHtmlFile = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = ""; /* 允许重选同一个文件 */
-    if (!file) return;
-    if (!/\.html?$/i.test(file.name)) {
-      setErrors((er) => ({ ...er, htmlFile: en ? "Please choose an .html file." : "请选择 .html 文件。" }));
-      return;
-    }
-    if (file.size > HOSTED_HTML_MAX) {
-      setErrors((er) => ({ ...er, htmlFile: en ? "File is over the 1MB limit." : "文件超过 1MB 上限，请精简后重试。" }));
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = () => {
-      setHtmlContent(String(reader.result || ""));
-      setHtmlMeta({ name: file.name, size: file.size });
-      setErrors((er) => ({ ...er, htmlFile: undefined }));
-      setStatus("idle");
-    };
-    reader.onerror = () => {
-      setErrors((er) => ({ ...er, htmlFile: en ? "Failed to read the file." : "文件读取失败，请重试。" }));
-    };
-    reader.readAsText(file);
-  };
-
-  const clearHtmlFile = () => {
-    setHtmlContent("");
-    setHtmlMeta(null);
-    if (htmlInputRef.current) htmlInputRef.current.value = "";
-  };
-
   const validate = (): Errors => {
     const e: Errors = {};
     if (!form.name.trim()) e.name = en ? "Please enter a name." : "请输入名称。";
     else if (form.name.trim().length > 80) e.name = en ? "Name must be under 80 characters." : "名称请控制在 80 字以内。";
 
-    if (needsUrl) {
-      if (!form.websiteUrl.trim()) {
-        e.websiteUrl = en ? "Please enter the product website URL." : "请输入产品官网 URL。";
-      } else if (!isValidHttpUrl(form.websiteUrl.trim())) {
-        e.websiteUrl = en ? "URL must start with http:// or https://." : "URL 需以 http:// 或 https:// 开头。";
-      }
-    } else if (form.websiteUrl.trim() && !isValidHttpUrl(form.websiteUrl.trim())) {
+    if (!form.websiteUrl.trim()) {
+      e.websiteUrl = en ? "Please enter the product website URL." : "请输入产品官网 URL。";
+    } else if (!isValidHttpUrl(form.websiteUrl.trim())) {
       e.websiteUrl = en ? "URL must start with http:// or https://." : "URL 需以 http:// 或 https:// 开头。";
     }
 
@@ -374,8 +284,6 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
     if (!me) {
       setStatus("error");
       setResult({
-        kind: form.kind,
-        via: "publish",
         message: en
           ? "Log in to submit. Every listing is tied to the account that published it, so you can edit or remove it later."
           : "请先登录再提交：每条收录都挂在提交它的账号名下，之后可以自己修改或下架。",
@@ -387,8 +295,8 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
     setErrors(e);
     if (Object.values(e).some(Boolean)) return;
 
-    /* 产品 + 已登录：自动收录到产品目录（链接可达性由后端检测） */
-    if (form.kind === "product" && me) {
+    /* 已登录：自动收录到产品目录（链接可达性由后端检测） */
+    {
       setStatus("submitting");
       try {
         const iconUrl = await resolveIcon();
@@ -410,8 +318,6 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
         if (!res.ok) {
           setStatus("error");
           setResult({
-            kind: "product",
-            via: "publish",
             message: data.error || `提交失败（${res.status}）`,
             insufficient: data.code === "insufficient_points",
           });
@@ -444,8 +350,6 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
             : "发布成功！产品已自动收录上线（网站约 2 分钟内刷新展示）。可以在「个人中心」随时编辑或删除。");
         setStatus("success");
         setResult({
-          kind: "product",
-          via: "publish",
           charged,
           message: charged > 0
             ? `${baseMessage} ${en ? `${charged} points were deducted for this listing.` : `本次上架已扣除 ${charged} 积分。`}`
@@ -454,77 +358,7 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
         return;
       } catch {
         setStatus("error");
-        setResult({ kind: "product", via: "publish", message: en ? "Network error. Please retry." : "网络错误，请稍后重试。" });
-        return;
-      }
-    }
-
-    /* 托管工具：登录后直接上传 HTML，后端存储并立即生成托管链接。 */
-    if (isHosted) {
-      if (!me) {
-        setStatus("error");
-        setResult({
-          kind: "hosted",
-          via: "hosted",
-          message: en
-            ? "Please log in first — hosted tools belong to your account so you can manage or delete them."
-            : "请先登录再上传托管工具：工具会归属到你的账号，方便后续管理或删除。",
-        });
-        return;
-      }
-      if (!htmlContent.trim()) {
-        setErrors((er) => ({ ...er, htmlFile: en ? "Choose an .html file first." : "请先选择 .html 文件。" }));
-        return;
-      }
-      setStatus("submitting");
-      try {
-        const iconUrl = await resolveIcon();
-        const res = await request(`${base()}/hosted/submit`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            name: form.name.trim(),
-            description: form.shortDescription.trim(),
-            category: form.category,
-            tags: form.tags.split(/[,，]/).map((t) => t.trim()).filter(Boolean),
-            websiteUrl: form.websiteUrl.trim(),
-            icon: iconUrl || "",
-            html: htmlContent,
-          }),
-        }, { retries: 0 });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          setStatus("error");
-          setResult({
-            kind: "hosted",
-            via: "hosted",
-            message: data.error || data.message || `上传失败（${res.status}）`,
-            insufficient: data.code === "insufficient_points",
-          });
-          if (data.code === "insufficient_points") {
-            openTopUp({
-              need: typeof data.need === "number" ? data.need : quota?.price || 100,
-              have: typeof data.balance === "number" ? data.balance : quota?.balance,
-              reason: en ? "Uploading a hosted tool" : "上传托管工具",
-              locale,
-            });
-          }
-          return;
-        }
-        clearHtmlFile();
-        setStatus("success");
-        setResult({
-          kind: "hosted",
-          via: "hosted",
-          path: data.path || `/tools/?id=${data.id}`,
-          message: en
-            ? "Hosted! Your tool is live and now listed under Products → Online tools. The sandboxed link works immediately and can be shared anywhere."
-            : "托管成功！工具已立即上线，并出现在「产品」列表里；沙箱链接可以随时打开和分享。",
-        });
-        return;
-      } catch {
-        setStatus("error");
-        setResult({ kind: "hosted", via: "hosted", message: en ? "Network error. Please retry." : "网络错误，请稍后重试。" });
+        setResult({ message: en ? "Network error. Please retry." : "网络错误，请稍后重试。" });
         return;
       }
     }
@@ -532,16 +366,14 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
     /* 兜底：上面的登录判断已经拦过一次，这里只防状态竞态 */
     setStatus("error");
     setResult({
-      kind: "product",
-      via: "publish",
       message: en
         ? "Please log in first — products are published under your own account."
         : "请先登录再提交：产品会归到你自己的账号名下。",
     });
   };
 
-  /* 登录后跳回的地址：托管与产品分别回到各自的提交页 */
-  const nextPath = isHosted ? "/submit/?type=hosted" : "/submit/";
+  /* 登录后跳回提交页 */
+  const nextPath = "/submit/";
 
   return (
     <div className="space-y-4">
@@ -549,13 +381,9 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
       {!me && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-border bg-secondary/40 px-4 py-3">
           <p className="text-[12px] leading-5 text-foreground/80">
-            {isHosted
-              ? (en
-                  ? "Log in to upload — the tool is tied to your account."
-                  : "登录后才能上传托管工具，工具会归到你账号名下。")
-              : (en
-                  ? "Log in to submit — every listing is tied to your account, so you can edit or remove it later."
-                  : "提交前需要先登录：收录会挂在你自己的账号名下，之后可以自己修改或下架。")}
+            {en
+              ? "Log in to submit — every listing is tied to your account, so you can edit or remove it later."
+              : "提交前需要先登录：收录会挂在你自己的账号名下，之后可以自己修改或下架。"}
           </p>
           <a
             href={p(`/login/?next=${encodeURIComponent(nextPath)}`, locale)}
@@ -566,7 +394,7 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
         </div>
       )}
       {/* ---------- 第一步：只问网址 ---------- */}
-      {step === "url" && !isHosted && (
+      {step === "url" && (
         <div className="py-2 sm:py-6">
           <h2 className="font-display text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
             {en ? "Submit your product" : "添加你的产品"}
@@ -621,8 +449,7 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
       {step === "form" && (
         <>
       {/* AI 速填：表单第一屏就是它 */}
-      {!isHosted && (
-        <div className="rounded-[10px] border border-accent/35 bg-accent/[0.06] p-4">
+      <div className="rounded-[10px] border border-accent/35 bg-accent/[0.06] p-4">
           <div className="flex items-start gap-2.5">
             <WandSparkles className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
             <div className="min-w-0">
@@ -680,8 +507,7 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
               {en ? "Only the URL is required — everything below stays editable." : "只填网址就够了，下面的内容都能改。"}
             </p>
           )}
-        </div>
-      )}
+      </div>
 
       {/* 额度：一行，不是一整块 */}
       {me && quota && (
@@ -727,24 +553,6 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
         </div>
       )}
 
-      {/* 类型切换 */}
-      <div role="tablist" aria-label={en ? "Submission type" : "提交类型"} className="grid gap-2 sm:grid-cols-2">
-        <TypeTab
-          active={form.kind === "product"}
-          onClick={() => setKind("product")}
-          icon={<Package className="h-4 w-4" aria-hidden="true" />}
-          title={en ? "Website / online tool" : "网站 / 在线工具"}
-          desc={en ? "External link, live once it opens" : "外链产品，能打开就上线"}
-        />
-        <TypeTab
-          active={isHosted}
-          onClick={() => setKind("hosted")}
-          icon={<FileCode2 className="h-4 w-4" aria-hidden="true" />}
-          title={en ? "Hosted HTML tool" : "托管 HTML 工具"}
-          desc={en ? "Upload one file, runs in sandbox" : "上传单个文件，沙箱运行"}
-        />
-      </div>
-
       <div ref={formRef} className="scroll-mt-6">
         <form
           className="space-y-4"
@@ -756,7 +564,7 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
         >
           <div className="grid gap-4 sm:grid-cols-2">
             <Field
-              label={form.kind === "product" ? (en ? "Product name" : "产品名称") : (en ? "Tool name" : "工具名称")}
+              label={en ? "Product name" : "产品名称"}
               required
               error={errors.name}
             >
@@ -764,14 +572,14 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
                 type="text"
                 value={form.name}
                 onChange={(e) => set("name", e.target.value)}
-                placeholder={form.kind === "product" ? (en ? "e.g. SolHub" : "例如：SolHub") : (en ? "e.g. Markdown editor" : "例如：Markdown 编辑器")}
+                placeholder={en ? "e.g. SolHub" : "例如：SolHub"}
                 className="input"
                 aria-required="true"
               />
             </Field>
             <Field
-              label={needsUrl ? (en ? "Website URL" : "官网链接") : (en ? "Tool homepage (optional)" : "工具主页（可选）")}
-              required={needsUrl}
+              label={en ? "Website URL" : "官网链接"}
+              required
               error={errors.websiteUrl}
             >
               <input
@@ -780,48 +588,10 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
                 onChange={(e) => set("websiteUrl", e.target.value)}
                 placeholder="https://example.com"
                 className="input font-mono sm:!text-[13px]"
-                aria-required={needsUrl}
+                aria-required
               />
             </Field>
           </div>
-
-          {isHosted && (
-            <Field
-              label={en ? "HTML file" : "HTML 文件"}
-              required
-              error={errors.htmlFile}
-              hint={en ? "≤1MB, self-contained" : "≤1MB，样式与脚本内联"}
-            >
-              <div className="flex flex-wrap items-center gap-3 rounded-[10px] border border-dashed border-border-strong bg-secondary/40 p-3.5">
-                <label className="btn btn-outline shrink-0 cursor-pointer !h-9">
-                  <UploadCloud className="h-4 w-4" aria-hidden="true" />
-                  {htmlMeta ? (en ? "Replace file" : "重新选择") : en ? "Choose .html" : "选择 .html"}
-                  <input
-                    ref={htmlInputRef}
-                    type="file"
-                    accept=".html,.htm,text/html"
-                    className="hidden"
-                    onChange={handleHtmlFile}
-                  />
-                </label>
-                {htmlMeta ? (
-                  <div className="min-w-0 flex-1 text-[13px]">
-                    <p className="truncate font-medium text-foreground">{htmlMeta.name}</p>
-                    <p className="text-muted-foreground">{(htmlMeta.size / 1024).toFixed(1)} KB</p>
-                  </div>
-                ) : (
-                  <p className="min-w-0 flex-1 text-[12px] leading-5 text-muted-foreground">
-                    {en ? "Runs in a sandboxed iframe — no access to SolHub cookies." : "在沙箱 iframe 内运行，访问不到 SolHub 的 Cookie。"}
-                  </p>
-                )}
-                {htmlMeta && (
-                  <button type="button" onClick={clearHtmlFile} className="btn btn-outline shrink-0 !h-8 px-3 text-xs">
-                    {en ? "Remove" : "移除"}
-                  </button>
-                )}
-              </div>
-            </Field>
-          )}
 
           <Field
             label={en ? "One-line intro" : "一句话介绍"}
@@ -937,14 +707,12 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
           <div className="flex flex-wrap items-center gap-3 border-t border-border pt-4">
             {!me ? (
               <a href={p(`/login/?next=${encodeURIComponent(nextPath)}`, locale)} className="btn btn-accent !h-10 px-6">
-                {isHosted ? (en ? "Log in to upload" : "登录后上传") : (en ? "Log in to submit" : "登录后提交")}
+                {en ? "Log in to submit" : "登录后提交"}
               </a>
             ) : (
               <button type="submit" disabled={status === "submitting" || iconBusy || (!!quota && quota.emailVerified === false)} className="btn btn-accent !h-10 px-6">
                 {status === "submitting" || iconBusy ? (
                   <><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> {iconBusy ? (en ? "Uploading logo…" : "正在上传图标…") : en ? "Submitting…" : "提交中…"}</>
-                ) : isHosted ? (
-                  <>{en ? "Upload & host" : "上传并托管"}</>
                 ) : (
                   <>{en ? "Publish now" : "提交并上线"}</>
                 )}
@@ -969,7 +737,7 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
           </p>
           <dl className="grid gap-x-6 gap-y-2 text-[12px] sm:grid-cols-2">
             <PreviewRow label={en ? "Name" : "名称"} value={form.name} />
-            <PreviewRow label="URL" value={form.websiteUrl || (isHosted ? (en ? "(hosted here)" : "（本站托管）") : "")} />
+            <PreviewRow label="URL" value={form.websiteUrl} />
             <PreviewRow label={en ? "Category" : "分类"} value={categoryLabel} />
             <PreviewRow label={en ? "Tags" : "标签"} value={form.tags} />
             <PreviewRow label={en ? "Developer" : "开发者"} value={form.developerName} />
@@ -1000,21 +768,10 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
             </p>
           )}
           <div className="mt-3 flex flex-wrap gap-2">
-            {result.via === "hosted" && result.path ? (
-              <>
-                <a href={p(result.path, locale)} className="btn btn-accent !h-8 px-3 text-xs">
-                  {en ? "Open your tool" : "打开托管页"} <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
-                <a href={p("/launches/?kind=tool", locale)} className="btn btn-outline !h-8 px-3 text-xs">
-                  {en ? "See it under Tools" : "在产品页看工具"}
-                </a>
-              </>
-            ) : (
-              <a href={p("/launches/", locale)} className="btn btn-accent !h-8 px-3 text-xs">
-                {en ? "View products" : "查看产品"} <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-              </a>
-            )}
-            {result.via === "publish" && me && (
+            <a href={p("/launches/", locale)} className="btn btn-accent !h-8 px-3 text-xs">
+              {en ? "View products" : "查看产品"} <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+            {me && (
               <a href={p("/my-submissions/", locale)} className="btn btn-outline !h-8 px-3 text-xs">
                 {en ? "My account" : "个人中心"}
               </a>
@@ -1040,40 +797,6 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
         </>
       )}
     </div>
-  );
-}
-
-function TypeTab({
-  active,
-  onClick,
-  icon,
-  title,
-  desc,
-}: {
-  active: boolean;
-  onClick: () => void;
-  icon: ReactNode;
-  title: string;
-  desc: string;
-}) {
-  return (
-    <button
-      type="button"
-      role="tab"
-      aria-selected={active}
-      onClick={onClick}
-      className={`flex flex-col items-start gap-1 rounded-[10px] border p-3.5 text-left transition-colors ${
-        active
-          ? "border-accent/50 bg-accent/5"
-          : "border-border bg-card hover:border-border-strong"
-      }`}
-    >
-      <span className={`flex items-center gap-2 text-sm font-bold ${active ? "text-accent" : "text-foreground"}`}>
-        {icon}
-        {title}
-      </span>
-      <span className="text-xs text-muted-foreground">{desc}</span>
-    </button>
   );
 }
 

@@ -30,15 +30,15 @@ const COPY: Record<string, { zh: Identity; en: Identity }> = {
       bio: "Curation only — not the makers. A hand-picked set of sites and open-source projects we think are worth a look.",
     },
   },
-  /* 官方号：站方自己的产品与托管工具（工具已下线，账号保留） */
+  /* 官方号：站方自己的产品（HTML 托管工具已下线，账号保留） */
   solhub: {
     zh: {
       name: "SolHub 官方",
-      bio: "SolHub 的官方账号：官方产品与在线工具都放在这里。",
+      bio: "SolHub 的官方账号：官方自研产品都放在这里。",
     },
     en: {
       name: "SolHub Official",
-      bio: "The official SolHub account: first-party products and hosted tools live here.",
+      bio: "The official SolHub account: first-party products live here.",
     },
   },
 };
