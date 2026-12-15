@@ -414,8 +414,8 @@ export default function Wallet({ locale = "zh" }: Props) {
         <h1 className="mt-4 font-display text-xl font-extrabold text-foreground">{en ? "Sign in to open your wallet" : "登录后查看我的钱包"}</h1>
         <p className="mx-auto mt-2 max-w-sm text-[13px] leading-6 text-muted-foreground">
           {en
-            ? "Your points, invite code and referral rewards live with your SolHub account."
-            : "积分、邀请码和邀请奖励都跟着 SolHub 账号走，登录后即可查看。"}
+            ? "Your points, balance and activity live with your SolHub account."
+            : "积分、余额与明细都跟着 SolHub 账号走，登录后即可查看。"}
         </p>
         <a href={p(`/login/?next=/wallet/`, locale)} className="btn btn-accent mt-5 !h-10 px-5 text-sm">
           {en ? "Sign in" : "去登录"}
