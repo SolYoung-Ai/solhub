@@ -144,7 +144,7 @@ export const zh: Dict = {
   "home.subtitle2": "让每一个好想法更快落地。",
   "home.exploreProducts": "探索产品",
   "home.exploreTools": "探索工具",
-  "home.weekEyebrow": "本周 · 亚太精选",
+  "home.weekEyebrow": "本周 · 编辑精选",
   "home.weekTitle": "本周精选产品",
   "home.weekDesc": "近期值得关注的产品。排序为核验优先 · 按点击量排名，完整规则见产品页。",
   "home.weekMore": "查看全部产品",
@@ -268,7 +268,7 @@ export const zh: Dict = {
   // 关于页
   "about.eyebrow": "关于",
   "about.title": "关于 SolHub",
-  "about.subtitle": "发现 · 构建 · 分享 —— 一个来自中国、聚焦中国与亚太地区的产品发现平台与在线工具箱。",
+  "about.subtitle": "发现 · 构建 · 分享 —— 产品发现平台与在线工具箱。",
   "about.whyTitle": "我们为什么做 SolHub",
   "about.why1": "独立开发者在产品发布后，常常缺少一个可信、克制的曝光渠道：大平台信息过载、排序规则不透明、工具站充斥着「只有卡片没有功能」的摆设。SolHub 想提供一个不一样的选择——排序规则透明可解释，核验状态真实，工具全部能实际使用。",
   "about.principlesTitle": "核心原则",
@@ -288,7 +288,7 @@ export const zh: Dict = {
   "about.r1": "自动域名核验：Meta Tag / DNS TXT 核验需要后端验证服务，当前为人工核验。",
   "about.r2": "全局投票 / 收藏 / 评论 / 账号系统：需要真实用户体系；本地收藏目前保存在当前浏览器。",
   "about.teamTitle": "关于我们",
-  "about.team1": "SolHub 由 SolYoung（独立开发者宋杨）在中国构建与维护，与 SolYoung Studio 属于同一品牌体系。我们相信：真正有价值的产品和工具，值得被发现。",
+  "about.team1": "SolHub 由 SolYoung（独立开发者宋杨）构建与维护，与 SolYoung Studio 属于同一品牌体系。我们相信：真正有价值的产品和工具，值得被发现。",
   "about.submitCta": "提交你的产品",
   "about.verified": "已核验",
   "about.pending": "待核验",
@@ -306,7 +306,7 @@ export const zh: Dict = {
   "footer.about": "关于 SolHub",
   "footer.privacy": "隐私说明",
   "footer.github": "GitHub 项目",
-  "footer.copyright": "© {year} SolHub · 由 SolYoung 在中国构建",
+  "footer.copyright": "© {year} SolHub · built by SolYoung",
 
   // 404
   "404.title": "页面不存在",
@@ -411,7 +411,7 @@ export const en: Dict = {
   "home.subtitle2": "to bring every good idea to life faster.",
   "home.exploreProducts": "Explore Products",
   "home.exploreTools": "Explore Tools",
-  "home.weekEyebrow": "This Week · Asia-Pacific Picks",
+  "home.weekEyebrow": "This Week · Editor's Picks",
   "home.weekTitle": "This Week's Products",
   "home.weekDesc": "Products worth watching. Ordered by verification first, then real clicks; full rules on the Products page.",
   "home.weekMore": "View all products",
@@ -535,7 +535,7 @@ export const en: Dict = {
   // About
   "about.eyebrow": "About",
   "about.title": "About SolHub",
-  "about.subtitle": "Discover. Build. Share. — a product-discovery platform and online toolbox built in China, focused on China and Asia-Pacific.",
+  "about.subtitle": "Discover. Build. Share. — a product-discovery platform and online toolbox.",
   "about.whyTitle": "Why we built SolHub",
   "about.why1": "After shipping, indie developers often lack a trustworthy, restrained channel for exposure: big platforms are noisy, rankings are opaque, and tool directories are full of cards without actual functionality. SolHub is a different option — transparent ranking rules, honest verification, and tools that actually work.",
   "about.principlesTitle": "Core principles",
@@ -573,7 +573,7 @@ export const en: Dict = {
   "footer.about": "About SolHub",
   "footer.privacy": "Privacy",
   "footer.github": "GitHub project",
-  "footer.copyright": "© {year} SolHub · Built in China by SolYoung",
+  "footer.copyright": "© {year} SolHub · built by SolYoung",
 
   // 404
   "404.title": "Page not found",

@@ -63,8 +63,8 @@ const ogImage = absoluteUrl("/og.jpg", "zh");
 const searchIndex = buildSearchIndex(products, locale);
 const currentRoute = stripBase(Astro.url.pathname);
 
-/* 站点定位：来自中国，聚焦中国与亚太地区。结构化数据里把来源地、服务地区与语言
-   写清楚，搜索与 AI 摘要读到的是同一套定位，而不是「又一个全球目录」。 */
+/* 结构化数据：只给搜索引擎/AI 摘要读的机器信息（不渲染在页面上）。
+   站内页面文案不再反复强调地区定位，对外投放时再提。 */
 const orgJsonLd = {
   "@context": "https://schema.org",
   "@type": "WebSite",

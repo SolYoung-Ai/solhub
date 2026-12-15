@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "SolHub · 来自中国的独立产品发现平台",
+  "name": "SolHub · 独立产品发现平台",
   "short_name": "SolHub",
-  "description": "SolHub 是一个来自中国、聚焦中国与亚太地区的独立产品发现平台与在线工具箱：发现独立开发者的作品，使用免费在线工具。",
+  "description": "SolHub 是一个独立产品发现平台与在线工具箱：发现独立开发者的作品，使用免费在线工具。",
   "lang": "zh-CN",
   "dir": "ltr",
   "start_url": "/?from=app",

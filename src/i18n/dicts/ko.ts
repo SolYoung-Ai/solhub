@@ -195,7 +195,7 @@ export const ko: Record<string, string> = {
   // 소개
   "about.eyebrow": "소개",
   "about.title": "SolHub 소개",
-  "about.subtitle": "발견 · 구축 · 공유 — 중국에서 시작해 중국과 아시아태평양 지역에 집중하는 프로덕트 발견 플랫폼이자 온라인 도구함입니다.",
+  "about.subtitle": "발견 · 구축 · 공유 — 프로덕트 발견 플랫폼이자 온라인 도구함입니다.",
   "about.whyTitle": "SolHub 를 만드는 이유",
   "about.why1": "인디 개발자는 프로덕트를 공개한 뒤 믿을 수 있고 절제된 노출 채널을 갖기 어렵습니다. 대형 플랫폼은 정보가 넘치고 정렬 규칙도 불투명하며, 도구 사이트는 「카드만 있고 기능은 없는」 장식으로 가득합니다. SolHub 는 다른 선택을 제공하려 합니다. 정렬 규칙은 투명하고 설명 가능하며, 인증 상태는 진짜이고, 도구는 모두 실제로 쓸 수 있습니다.",
   "about.principlesTitle": "핵심 원칙",
@@ -215,7 +215,7 @@ export const ko: Record<string, string> = {
   "about.r1": "도메인 자동 인증: Meta 태그·DNS TXT 인증에는 백엔드 검증 서비스가 필요해 현재는 사람이 인증합니다.",
   "about.r2": "전체 투표·즐겨찾기·댓글·계정 시스템: 실제 사용자 기반이 필요합니다. 로컬 즐겨찾기는 현재 브라우저에 저장됩니다.",
   "about.teamTitle": "운영",
-  "about.team1": "SolHub 는 SolYoung(인디 개발자 宋杨)이 중국에서 구축하고 운영하며 SolYoung Studio 와 같은 브랜드 체계에 속합니다. 우리는 정말 가치 있는 프로덕트와 도구는 발견될 가치가 있다고 믿습니다.",
+  "about.team1": "SolHub 는 SolYoung(인디 개발자 宋杨)이 구축하고 운영하며 SolYoung Studio 와 같은 브랜드 체계에 속합니다. 우리는 정말 가치 있는 프로덕트와 도구는 발견될 가치가 있다고 믿습니다.",
   "about.submitCta": "프로덕트 등록",
   "about.verified": "인증됨",
   "about.pending": "인증 대기",
@@ -233,7 +233,7 @@ export const ko: Record<string, string> = {
   "footer.about": "SolHub 소개",
   "footer.privacy": "개인정보 처리방침",
   "footer.github": "GitHub 프로젝트",
-  "footer.copyright": "© {year} SolHub · 중국에서 SolYoung 이 제작",
+  "footer.copyright": "© {year} SolHub · built by SolYoung",
 
   // 404
   "404.title": "페이지를 찾을 수 없습니다",

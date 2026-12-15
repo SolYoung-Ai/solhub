@@ -216,7 +216,7 @@ export const zhTw: Record<string, string> = {
   "about.r1": "自動網域驗證：Meta Tag／DNS TXT 驗證需要後端驗證服務，目前為人工驗證。",
   "about.r2": "全站投票／收藏／留言／帳號系統：需要真實使用者體系；本機收藏目前保存在目前瀏覽器。",
   "about.teamTitle": "關於我們",
-  "about.team1": "SolHub 由 SolYoung（獨立開發者宋楊）在中國打造與維護，與 SolYoung Studio 屬於同一品牌體系。我們相信：真正有價值的產品與工具，值得被看見。",
+  "about.team1": "SolHub 由 SolYoung（獨立開發者宋楊）打造與維護，與 SolYoung Studio 屬於同一品牌體系。我們相信：真正有價值的產品與工具，值得被看見。",
   "about.submitCta": "提交你的產品",
   "about.verified": "已驗證",
   "about.pending": "待驗證",
@@ -234,7 +234,7 @@ export const zhTw: Record<string, string> = {
   "footer.about": "關於 SolHub",
   "footer.privacy": "隱私說明",
   "footer.github": "GitHub 專案",
-  "footer.copyright": "© {year} SolHub · 由 SolYoung 在中國打造",
+  "footer.copyright": "© {year} SolHub · built by SolYoung",
 
   // 404
   "404.title": "找不到頁面",

@@ -14,13 +14,13 @@ const en = usesEnglishCopy(locale);
 
 const RULES_EN: { title: string; detail: string }[] = [
   { title: "Verified first", detail: "Products that passed actual verification rank before pending and unverified ones." },
-  { title: "Asia-Pacific picks", detail: "The catalog focuses on products and online tools from indie makers across China and Asia-Pacific; SolHub editors keep an explicit curated order (rankPosition) that applies when click counts tie." },
+  { title: "Editor's picks", detail: "SolHub editors keep an explicit curated order (rankPosition) of indie products and online tools; it applies when click counts tie." },
   { title: "Ranked by clicks", detail: "Within the same verification tier, items are ordered by real clicks: opening the website or entering a tool counts once per visitor per 10 minutes. No paid placements." },
 ];
 
 const metaDesc = en
-  ? "SolHub is a product discovery platform and online toolbox built in China, focused on China and Asia-Pacific: transparent rankings, real verification, and tools that run locally — making independent creation more efficient."
-  : "SolHub 是一个来自中国、聚焦中国与亚太地区的产品发现平台与在线工具箱：透明排名、真实核验、本地运行的工具，让独立创作更高效。";
+  ? "SolHub is a product discovery platform and online toolbox: transparent rankings, real verification, and tools that run locally — making independent creation more efficient."
+  : "SolHub 是一个产品发现平台与在线工具箱：透明排名、真实核验、本地运行的工具，让独立创作更高效。";
 ---
 
 <BaseLayout
@@ -39,26 +39,14 @@ const metaDesc = en
       </h1>
       <p class="mt-3 max-w-2xl text-[15px] leading-7 text-muted-foreground">
         {en
-          ? "Discover. Build. Share. — a product discovery platform and online toolbox built in China, focused on China and Asia-Pacific."
-          : "Discover. Build. Share. —— 一个来自中国、聚焦中国与亚太地区的产品发现平台与在线工具箱。"}
+          ? "Discover. Build. Share. — a product discovery platform and online toolbox."
+          : "Discover. Build. Share. —— 一个产品发现平台与在线工具箱。"}
       </p>
     </div>
   </section>
 
   <section class="py-12">
     <div class="container-page prose-solhub max-w-3xl">
-      <h2>{en ? "Built in China, for China and Asia-Pacific" : "来自中国，服务中国与亚太"}</h2>
-      <p>
-        {en
-          ? "SolHub is built and maintained in China by independent developer Song Yang. We focus first on indie makers across China and Asia-Pacific — products and online tools made here often circulate through Chinese-language communities first, and do not always show up in English-language directories. SolHub publishes in Simplified Chinese, Traditional Chinese, English, Japanese and Korean, so developers and users in the region can find them in a language they already read."
-          : "SolHub 由独立开发者宋杨在中国构建与维护，优先关注中国与亚太地区的独立开发者——这里做出的产品和在线工具，往往先在中文社区里流通，未必会出现在英文目录中。站点提供简体中文、繁体中文、英文、日文、韩文五种语言，让这一地区的开发者与使用者能用自己习惯的语言找到它们。"}
-      </p>
-      <p>
-        {en
-          ? "We do not invent user numbers or coverage claims. Every product, verification status and ranking factor on this site can be traced; the catalog grows one real submission at a time."
-          : "我们不编造用户规模或覆盖数据：站内的每一个产品、核验状态与排序依据都可以追溯，目录靠一个个真实提交慢慢长出来。"}
-      </p>
-
       <h2>{en ? "Why we built SolHub" : "我们为什么做 SolHub"}</h2>
       <p>
         {en
@@ -123,23 +111,23 @@ const metaDesc = en
       <h2>{en ? "About us" : "关于我们"}</h2>
       <p>
         {en ? (
-          <>SolHub is built and maintained in China by <a href="https://solyoung.top" target="_blank" rel="noopener noreferrer">SolYoung</a> (indie creator Song Yang), part of the same brand family as SolYoung Studio. We believe truly valuable products and tools deserve to be discovered.</>
+          <>SolHub is built and maintained by <a href="https://solyoung.top" target="_blank" rel="noopener noreferrer">SolYoung</a> (indie creator Song Yang), part of the same brand family as SolYoung Studio. We believe truly valuable products and tools deserve to be discovered.</>
         ) : (
-          <>SolHub 由 <a href="https://solyoung.top" target="_blank" rel="noopener noreferrer">SolYoung</a>（独立开发者宋杨）在中国构建与维护，与 SolYoung Studio 属于同一品牌体系。我们相信：真正有价值的产品和工具，值得被发现。</>
+          <>SolHub 由 <a href="https://solyoung.top" target="_blank" rel="noopener noreferrer">SolYoung</a>（独立开发者宋杨）构建与维护，与 SolYoung Studio 属于同一品牌体系。我们相信：真正有价值的产品和工具，值得被发现。</>
         )}
       </p>
 
-      <!-- 招募中国与亚太开发者 -->
+      <!-- 招募开发者 -->
       <div class="card mt-6 flex flex-col gap-4 border-accent/25 p-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h3 class="font-display text-lg font-bold text-foreground">
-            {en ? "We're recruiting developers across China and Asia-Pacific" : "招募中国与亚太开发者"}
+            {en ? "We're recruiting developers" : "招募开发者"}
           </h3>
           <p class="mt-1.5 text-[15px] leading-6 text-muted-foreground">
             {
               en
-                ? "Bring your product to a transparent, honest stage and get discovered by developers and users across China and Asia-Pacific."
-                : "把你的产品带到一个透明、真实的舞台，被中国与亚太的开发者与使用者发现。"
+                ? "Bring your product to a transparent, honest stage and get discovered by developers and users."
+                : "把你的产品带到一个透明、真实的舞台，被开发者与使用者发现。"
             }
           </p>
         </div>

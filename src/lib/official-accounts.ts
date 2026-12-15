@@ -19,15 +19,15 @@ export interface Identity {
 }
 
 const COPY: Record<string, { zh: Identity; en: Identity }> = {
-  /* 编辑部：代收录中国与亚太值得一看的网站与开源项目，不代表作者身份 */
+  /* 编辑部：代收录值得一看的网站与开源项目，不代表作者身份 */
   solhub_editor: {
     zh: {
       name: "SolHub 编辑部",
-      bio: "只做收录，不代表作者身份：这里放的是我们在中国与亚太找到、值得一看的网站与开源项目。",
+      bio: "只做收录，不代表作者身份：这里放的是我们找到、值得一看的网站与开源项目。",
     },
     en: {
       name: "SolHub Editorial",
-      bio: "Curation only — not the makers. A hand-picked set of sites and open-source projects from China and Asia-Pacific that we think are worth a look.",
+      bio: "Curation only — not the makers. A hand-picked set of sites and open-source projects we think are worth a look.",
     },
   },
   /* 官方号：站方自己的产品与托管工具（工具已下线，账号保留） */

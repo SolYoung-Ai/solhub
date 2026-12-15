@@ -8,7 +8,7 @@ import type { ClickMap } from "@/lib/clicks";
  * 1. 核验状态权重：verified(0) > pending(1) > unverified(2)；
  * 2. 同一核验等级内**按点击量倒序**（口径见 /stats/click：只有「访问官网 /
  *    全屏使用」这类真实点击才计数，同一访客 10 分钟只计一次）；
- * 3. 点击量相同（刚收录、还没人点过）时按 rankPosition（亚太精选顺序）；
+ * 3. 点击量相同（刚收录、还没人点过）时按 rankPosition（编辑精选顺序）；
  * 4. 最后按 publishedAt（收录时间）倒序兜底，保证列表稳定不跳动。
  *
  * 演示数据永远排最后。
@@ -48,8 +48,8 @@ export const rankingRules: { title: string; detail: string }[] = [
     detail: "已通过实际核验（Verified）的产品排在待核验与未核验之前。核验只代表链接真实可达，不是质量背书。",
   },
   {
-    title: "亚太精选",
-    detail: "收录范围聚焦中国与亚太地区独立开发者的产品与在线工具，由 SolHub 编辑维护精选批次；点击量持平时按精选顺序排列。",
+    title: "编辑精选",
+    detail: "由 SolHub 编辑维护精选批次，收录独立开发者的产品与在线工具；点击量持平时按精选顺序排列。",
   },
   {
     title: "按点击量排名",
