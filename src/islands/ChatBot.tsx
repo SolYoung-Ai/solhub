@@ -8,6 +8,7 @@ import {
   History,
   Loader2,
   LogIn,
+  MessageSquare,
   Plus,
   Square,
   Trash2,
@@ -576,19 +577,19 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
     );
   }
 
-  /* 不描边、不圆角、不填底色：对话页就该是一整屏界面。画个卡片框再把四周留白一挤，
-     页面显得又小又闷；去掉后内容直接铺在页面上，视觉面积大一圈。 */
+  /* 豆包式对话页：整屏居中窄列，空态大标题 + 纵向推荐问题胶囊，底部大圆角输入卡片。
+     不描边、不圆角大卡片，保证内容直接铺在页面上，视觉面积最大。 */
   return (
     <div className="chat-card flex min-h-[420px] flex-1 flex-col overflow-hidden">
-      {/* 顶部：产品上下文 + 新对话。手机上换行但都在一屏内 */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-border pb-2.5">
+      {/* 头部工具条：产品上下文 + 历史 / 新对话（轻量，不带重边框） */}
+      <div className="flex flex-wrap items-center gap-2 pb-2">
         <div className="relative inline-flex min-w-0 items-center">
           <select
             value={focus}
             onChange={(e) => setFocus(e.target.value)}
             disabled={busy || !products.length}
             aria-label={en ? "Talk about a product" : "选一个产品来聊"}
-            className="h-8 max-w-[240px] appearance-none rounded-[10px] border border-border bg-secondary/40 py-0 pl-2.5 pr-7 text-[12px] text-foreground outline-none transition-colors focus:border-accent disabled:opacity-60"
+            className="h-8 max-w-[240px] appearance-none rounded-full border border-border bg-secondary/30 py-0 pl-3 pr-7 text-[12px] text-foreground outline-none transition-colors focus:border-accent disabled:opacity-60"
           >
             <option value="">{en ? "No product attached" : "不指定产品"}</option>
             {products.map((x) => (
@@ -607,18 +608,18 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
             onClick={() => setHistoryOpen((v) => !v)}
             aria-expanded={historyOpen}
             aria-haspopup="menu"
-            className="btn btn-outline relative z-30 !h-8 gap-1 px-2.5 text-[12px]"
+            className="inline-flex h-8 items-center gap-1 rounded-full border border-border bg-transparent px-3 text-[12px] text-muted-foreground transition-colors hover:border-accent/40 hover:text-foreground"
           >
             <History className="h-3.5 w-3.5" aria-hidden="true" />
             <span className="hidden sm:inline">{en ? "History" : "历史"}</span>
-            <span className="tabular-nums text-muted-foreground">{convs.length}</span>
+            <span className="tabular-nums text-muted-foreground/70">{convs.length}</span>
           </button>
 
           <button
             type="button"
             onClick={newConv}
             disabled={busy || !turns.some((m) => m.content)}
-            className="btn btn-outline relative z-30 !h-8 gap-1 px-2.5 text-[12px] disabled:opacity-40"
+            className="inline-flex h-8 items-center gap-1 rounded-full border border-border bg-transparent px-3 text-[12px] text-muted-foreground transition-colors hover:border-accent/40 hover:text-foreground disabled:opacity-40"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             {en ? "New" : "新对话"}
@@ -628,7 +629,7 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
             <>
               {/* 点面板外面任意处收起；面板本身 z 更高，不会误触 */}
               <div className="fixed inset-0 z-20" onClick={() => setHistoryOpen(false)} aria-hidden="true" />
-              <div className="absolute right-0 top-full z-30 mt-1.5 w-[min(84vw,272px)] overflow-hidden rounded-[10px] border border-border bg-card shadow-[0_18px_40px_-16px_rgb(0_0_0/0.35)]">
+              <div className="absolute right-0 top-full z-30 mt-1.5 w-[min(84vw,272px)] overflow-hidden rounded-[14px] border border-border bg-card shadow-[0_18px_40px_-16px_rgb(0_0_0/0.35)]">
                 <p className="border-b border-border px-3 py-1.5 text-[11px] font-medium text-muted-foreground">
                   {en ? "Recent chats · saved in this browser" : "最近的对话 · 只存在这台设备"}
                 </p>
@@ -674,7 +675,7 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
         </div>
       </div>
 
-      {/* 消息区。min-h-0：flex 子项默认 min-height:auto，长对话会把整张卡片顶高、把输入框推到屏幕外 */}
+      {/* 消息区：居中窄列 */}
       <div
         ref={listRef}
         onScroll={() => {
@@ -682,20 +683,74 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
           if (!el) return;
           stickRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
         }}
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-4"
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-2"
       >
-        {!turns.length ? (
-          <div className="flex h-full flex-col items-center justify-center px-2 text-center">
-            <img src={p("/solhub-mark.png")} alt="" width={44} height={44} className="h-11 w-11" />
-            <p className="mt-3 font-display text-[15px] font-bold text-foreground">
-              {en ? "What can I help you with?" : "有什么我能帮你的？"}
-            </p>
-            <p className="mt-1 max-w-sm text-[12px] leading-6 text-muted-foreground">
-              {en
-                ? "I can review your site, write your copy, explain the rules and check your points — just ask."
-                : "看站点、写文案、查规则、算积分——直接说，我来帮你。"}
-            </p>
-            <div className="mt-4 grid w-full max-w-md gap-2 sm:grid-cols-2">
+        <div className="mx-auto flex w-full max-w-[760px] flex-col">
+          {!turns.length ? (
+            /* 空态：大标题居中，下面推荐问题（豆包式） */
+            <div className="flex flex-1 flex-col items-center justify-center px-2 pb-4 pt-10 text-center sm:pt-16">
+              <img src={p("/solhub-mark.png")} alt="" width={40} height={40} className="h-10 w-10" />
+              <p className="mt-4 font-display text-[22px] font-bold tracking-tight text-foreground sm:text-[26px]">
+                {en ? "What can I help you with?" : "有什么我能帮你的吗？"}
+              </p>
+              <p className="mt-2 max-w-md text-[12px] leading-6 text-muted-foreground">
+                {en
+                  ? "Review your site, write your copy, explain the rules and check your points — just ask."
+                  : "看站点、写文案、查规则、算积分——直接说，我来帮你。"}
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-6">
+              {turns.map((m) =>
+                m.role === "user" ? (
+                  <div key={m.id} className="flex justify-end">
+                    <div className="max-w-[82%] whitespace-pre-wrap break-words rounded-[16px] rounded-br-[6px] bg-accent px-4 py-2.5 text-[13px] leading-[1.7] text-white">
+                      {m.content}
+                    </div>
+                  </div>
+                ) : (
+                  <div key={m.id} className="flex gap-3">
+                    <img
+                      src={p("/solhub-mark.png")}
+                      alt=""
+                      width={26}
+                      height={26}
+                      className="mt-0.5 h-[26px] w-[26px] shrink-0 rounded-full"
+                    />
+                    <div className="min-w-0 flex-1">
+                      {m.content ? (
+                        <RichText text={m.content} />
+                      ) : (
+                        <span className="inline-flex items-center gap-1.5 text-[12px] text-muted-foreground">
+                          <Loader2 className="h-3 w-3 animate-spin" />
+                          {en ? "Thinking…" : "思考中…"}
+                        </span>
+                      )}
+                      {!!m.content && !busy && (
+                        <button
+                          type="button"
+                          onClick={() => void copy(m.content, m.id)}
+                          className="mt-1.5 inline-flex items-center gap-1 rounded-full px-1.5 py-1 text-[11px] text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                        >
+                          {copied === m.id ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+                          {copied === m.id ? (en ? "Copied" : "已复制") : en ? "Copy" : "复制"}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ),
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* 底部：推荐问题胶囊 + 大圆角输入卡片（豆包式） */}
+      <div className="mx-auto w-full max-w-[760px] pb-1">
+        {!turns.length && (
+          <div className="mb-3">
+            <p className="mb-2 text-[11px] text-muted-foreground/80">{en ? "Try asking" : "试着问问"}</p>
+            <div className="flex flex-wrap gap-2">
               {suggestions.map((s) => (
                 <button
                   key={s.t}
@@ -704,62 +759,17 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
                     if (s.slug) setFocus(s.slug);
                     void send(s.t);
                   }}
-                  className="rounded-[10px] border border-border bg-secondary/30 px-3 py-2.5 text-left text-[12px] leading-5 text-foreground/90 transition-colors hover:border-accent/40 hover:bg-secondary/60"
+                  className="max-w-full truncate rounded-full border border-border bg-card px-3.5 py-1.5 text-left text-[12px] leading-5 text-foreground/90 transition-colors hover:border-accent/40 hover:bg-secondary/50"
                 >
                   {s.t}
                 </button>
               ))}
             </div>
           </div>
-        ) : (
-          <div className="space-y-4">
-            {turns.map((m) =>
-              m.role === "user" ? (
-                <div key={m.id} className="flex justify-end">
-                  <div className="max-w-[85%] whitespace-pre-wrap break-words rounded-[14px] rounded-br-[6px] bg-accent px-3.5 py-2.5 text-[13px] leading-[1.7] text-white">
-                    {m.content}
-                  </div>
-                </div>
-              ) : (
-                <div key={m.id} className="flex gap-2.5">
-                  <img
-                    src={p("/solhub-mark.png")}
-                    alt=""
-                    width={24}
-                    height={24}
-                    className="mt-0.5 h-6 w-6 shrink-0"
-                  />
-                  <div className="min-w-0 flex-1">
-                    {m.content ? (
-                      <RichText text={m.content} />
-                    ) : (
-                      <span className="inline-flex items-center gap-1.5 text-[12px] text-muted-foreground">
-                        <Loader2 className="h-3 w-3 animate-spin" />
-                        {en ? "Thinking…" : "思考中…"}
-                      </span>
-                    )}
-                    {!!m.content && !busy && (
-                      <button
-                        type="button"
-                        onClick={() => void copy(m.content, m.id)}
-                        className="mt-1 inline-flex items-center gap-1 rounded-[10px] px-1.5 py-1 text-[11px] text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-                      >
-                        {copied === m.id ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-                        {copied === m.id ? (en ? "Copied" : "已复制") : en ? "Copy" : "复制"}
-                      </button>
-                    )}
-                  </div>
-                </div>
-              ),
-            )}
-          </div>
         )}
-      </div>
 
-      {/* 输入区 */}
-      <div className="border-t border-border pt-3">
         {err && (
-          <div className="mb-2 rounded-[10px] border border-destructive/30 bg-destructive/5 px-3 py-2 text-[12px] leading-5 text-destructive">
+          <div className="mb-2 rounded-[12px] border border-destructive/30 bg-destructive/5 px-3 py-2 text-[12px] leading-5 text-destructive">
             {err}
             {errCode === "login" && (
               <a href={loginHref} className="ml-2 font-medium underline">
@@ -778,7 +788,8 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
           </div>
         )}
 
-        <div className="flex items-end gap-2">
+        {/* 输入卡片：大圆角 + 柔和投影；textarea 在上，发送按钮在右下 */}
+        <div className="rounded-[26px] border border-border bg-card p-2.5 shadow-[0_10px_40px_-24px_rgb(60_30_10/0.4)] transition-colors focus-within:border-accent/50">
           <textarea
             ref={taRef}
             value={draft}
@@ -792,38 +803,49 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
             rows={1}
             placeholder={
               en
-                ? "Ask me anything — site rules, your copy, where to post…"
-                : "让我帮你解决：写文案、看站点、查规则、算积分…"
+                ? "Message or ask anything — site rules, your copy…"
+                : "发消息，或问点什么……"
             }
-            className="max-h-[150px] min-h-[46px] w-full resize-none rounded-[10px] border border-border bg-secondary/40 px-3 py-2.5 text-[13px] leading-6 outline-none transition-colors placeholder:text-muted-foreground focus:border-accent"
+            className="max-h-[150px] min-h-[40px] w-full resize-none bg-transparent px-2.5 py-2 text-[13.5px] leading-6 text-foreground outline-none placeholder:text-muted-foreground/70"
           />
-          {busy ? (
-            <button
-              type="button"
-              onClick={() => {
-                stopRef.current = true;
-                setBusy(false);
-              }}
-              className="btn btn-outline !h-10 shrink-0 gap-1 px-3 text-[12px]"
-            >
-              <Square className="h-3.5 w-3.5" aria-hidden="true" />
-              {en ? "Stop" : "停止"}
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => void send()}
-              disabled={!draft.trim()}
-              className="btn btn-accent !h-11 !w-11 shrink-0 disabled:opacity-40"
-              aria-label={en ? "Send" : "发送"}
-            >
-              {/* 44px 的圆钮里塞 20px 图标显得空，箭头放到 26px 并加粗，视觉重心才落得住 */}
-              <ArrowUp className="h-[26px] w-[26px]" strokeWidth={2.9} aria-hidden="true" />
-            </button>
-          )}
+          <div className="mt-1 flex items-center justify-between gap-2 px-1.5 pb-0.5">
+            <span className="flex min-w-0 items-center gap-1.5 truncate text-[11px] text-muted-foreground">
+              <MessageSquare className="h-3 w-3 shrink-0" aria-hidden="true" />
+              <span className="truncate">
+                {en
+                  ? `Docs & site rules only · can't publish for you`
+                  : `只读站内手册与你的数据 · 不能替你发布`}
+              </span>
+            </span>
+            <div className="flex shrink-0 items-center gap-1.5">
+              {busy ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    stopRef.current = true;
+                    setBusy(false);
+                  }}
+                  className="inline-flex h-9 items-center gap-1 rounded-full border border-border bg-card px-3 text-[12px] text-foreground transition-colors hover:border-accent/40"
+                >
+                  <Square className="h-3.5 w-3.5" aria-hidden="true" />
+                  {en ? "Stop" : "停止"}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => void send()}
+                  disabled={!draft.trim()}
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-accent text-white transition-opacity disabled:opacity-35"
+                  aria-label={en ? "Send" : "发送"}
+                >
+                  <ArrowUp className="h-[18px] w-[18px]" strokeWidth={2.6} aria-hidden="true" />
+                </button>
+              )}
+            </div>
+          </div>
         </div>
 
-        <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] leading-5 text-muted-foreground">
+        <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-0.5 px-1 text-[11px] leading-5 text-muted-foreground">
           <span className="inline-flex items-center gap-1">
             <Coins className="h-3 w-3" aria-hidden="true" />
             {outOfFree
