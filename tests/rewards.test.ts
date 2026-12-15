@@ -1,0 +1,87 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+/** 从 worker/index.js 抽出奖励模块的纯函数与常量（与 launchpad.test.ts 同一手法） */
+function loadRewardHelpers() {
+  const src = readFileSync(join(__dirname, "..", "worker", "index.js"), "utf8");
+  const start = src.indexOf("const REWARD_TIERS = {");
+  const end = src.indexOf("/** 全量构建一次名录", start);
+  if (start < 0 || end < 0) throw new Error("reward helpers not found");
+  const chunk = src.slice(start, end);
+  return new Function(
+    `${chunk}; return { REWARD_TIERS, REWARD_FREE_PER_DAY, REWARD_FREE_MIN, weightedPick, drawRewardPrize, rewardDailyView };`,
+  )() as Record<string, any>;
+}
+
+const helpers = loadRewardHelpers();
+const { REWARD_TIERS, weightedPick, drawRewardPrize, rewardDailyView } = helpers;
+
+describe("幸运开卡 · 奖池与概率", () => {
+  it("三档权重都合计 100，且付费档期望返还均低于票价", () => {
+    for (const key of ["normal", "silver", "gold"]) {
+      const tier = REWARD_TIERS[key];
+      const totalWeight = tier.prizes.reduce((s: number, p: number[]) => s + p[1], 0);
+      expect(totalWeight).toBe(100);
+      const ev = tier.prizes.reduce((s: number, p: number[]) => s + p[0] * p[1], 0) / 100;
+      expect(ev).toBeLessThan(tier.price);
+      expect(ev / tier.price).toBeGreaterThan(0.6);
+    }
+  });
+
+  it("奖池只包含 0 / 10 / 50 / 100 / 200 / 300", () => {
+    const allowed = [0, 10, 50, 100, 200, 300];
+    for (const key of ["normal", "silver", "gold"]) {
+      for (const [points] of REWARD_TIERS[key].prizes) expect(allowed).toContain(points);
+    }
+  });
+
+  it("weightedPick 按 rand 落在对应权重区间", () => {
+    const prizes = [[0, 50], [10, 30], [200, 20]];
+    expect(weightedPick(prizes, 0)).toBe(0);
+    expect(weightedPick(prizes, 0.49)).toBe(0);
+    expect(weightedPick(prizes, 0.5)).toBe(10);
+    expect(weightedPick(prizes, 0.79)).toBe(10);
+    expect(weightedPick(prizes, 0.8)).toBe(200);
+    expect(weightedPick(prizes, 0.9999)).toBe(200);
+  });
+
+  it("保底 forcedMin 只从 ≥ 差额的奖项里抽", () => {
+    expect(drawRewardPrize("normal", { forcedMin: 200, rand: 0 })).toBe(200);
+    expect(drawRewardPrize("normal", { forcedMin: 190, rand: 0 })).toBe(200);
+    expect(drawRewardPrize("normal", { forcedMin: 100, rand: 0 })).toBe(100);
+    expect(drawRewardPrize("normal", { forcedMin: 10, rand: 0 })).toBe(10);
+    expect(drawRewardPrize("normal", { forcedMin: 0, rand: 0 })).toBe(0);
+  });
+
+  it("免费三次最差情况也能补到合计 200", () => {
+    /* 前两次 rand=0 都是空卡，第三次差额 200 → 至少 200 */
+    let won = 0;
+    won += drawRewardPrize("normal", { rand: 0 });
+    won += drawRewardPrize("normal", { rand: 0 });
+    expect(won).toBe(0);
+    won += drawRewardPrize("normal", { forcedMin: 200 - won, rand: 0 });
+    expect(won).toBeGreaterThanOrEqual(200);
+  });
+});
+
+describe("幸运开卡 · 每日状态", () => {
+  it("跨天自动清零免费次数与保底进度", () => {
+    const old = { day: "2026-12-15", freeUsed: 3, freeWon: 210, history: [{ id: "a" }] };
+    const v = rewardDailyView(old, "2026-12-16");
+    expect(v.freeUsed).toBe(0);
+    expect(v.freeLeft).toBe(3);
+    expect(v.freeWon).toBe(0);
+    expect(v.guaranteeLeft).toBe(200);
+    expect(v.history).toEqual([]);
+  });
+
+  it("同一天展示已用次数与还差多少保底", () => {
+    const st = { day: "2026-12-16", freeUsed: 2, freeWon: 60, history: [{ id: "x" }] };
+    const v = rewardDailyView(st, "2026-12-16");
+    expect(v.freeLeft).toBe(1);
+    expect(v.freeWon).toBe(60);
+    expect(v.guaranteeLeft).toBe(140);
+    expect(v.history.length).toBe(1);
+  });
+});

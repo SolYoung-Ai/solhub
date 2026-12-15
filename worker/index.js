@@ -2957,6 +2957,95 @@ function publicBounty(b, viewerSid) {
 }
 
 
+
+/* ---------------- 奖励 · 幸运开卡（积分娱乐玩法） ----------------
+   每天前 3 次开普通卡免费，且这 3 次合计至少拿到 200 积分（第 3 次按差额保底）；
+   之后按档位扣积分：普通卡 50 / 银色卡 100 / 金色卡 200。
+   各档中奖率长期期望都低于票价（约 79%~87%），积分主要作为娱乐消耗与回流。
+   存储：
+     reward:daily:v1:<sid> → { day, freeUsed, freeWon, history: [...] }
+     rewards:feed:v1       → 最近中奖记录（公开 @handle + 档位 + 积分）
+*/
+const REWARD_TIERS = {
+  normal: {
+    key: "normal",
+    price: 50,
+    prizes: [[0, 32], [10, 25], [50, 22], [100, 14], [200, 5], [300, 2]],
+  },
+  silver: {
+    key: "silver",
+    price: 100,
+    prizes: [[0, 15], [10, 15], [50, 25], [100, 25], [200, 15], [300, 5]],
+  },
+  gold: {
+    key: "gold",
+    price: 200,
+    prizes: [[0, 5], [10, 5], [50, 12], [100, 25], [200, 33], [300, 20]],
+  },
+};
+const REWARD_FREE_PER_DAY = 3;
+const REWARD_FREE_MIN = 200;
+const REWARD_DAILY_KEY = "reward:daily:v1:";
+const REWARD_FEED_KEY = "rewards:feed:v1";
+const REWARD_FEED_KEEP = 30;
+const REWARD_HISTORY_KEEP = 30;
+
+function rewardTierLabel(tier) {
+  if (tier === "gold") return "金色卡";
+  if (tier === "silver") return "银色卡";
+  return "普通卡";
+}
+
+function rewardTierOf(key) {
+  return Object.prototype.hasOwnProperty.call(REWARD_TIERS, key) ? REWARD_TIERS[key] : null;
+}
+
+/** 按权重抽奖：rand ∈ [0,1)，返回积分值（0 = 空卡） */
+function weightedPick(prizes, rand) {
+  const list = Array.isArray(prizes) ? prizes : [];
+  if (!list.length) return 0;
+  const r = Math.min(0.999999, Math.max(0, Number(rand) || 0));
+  const total = list.reduce((sum, item) => sum + Math.max(0, Number(item[1]) || 0), 0);
+  if (total <= 0) return Number(list[0][0]) || 0;
+  const target = r * total;
+  let acc = 0;
+  for (const item of list) {
+    acc += Math.max(0, Number(item[1]) || 0);
+    if (target < acc) return Number(item[0]) || 0;
+  }
+  return Number(list[list.length - 1][0]) || 0;
+}
+
+/** 抽一次奖励。forcedMin > 0 时只在 ≥ forcedMin 的奖项里按原权重抽（每日第 3 次免费保底用） */
+function drawRewardPrize(tierKey, opts) {
+  const def = rewardTierOf(tierKey) || REWARD_TIERS.normal;
+  const o = opts || {};
+  const rand = o.rand == null ? Math.random() : o.rand;
+  const min = Number(o.forcedMin) || 0;
+  if (min > 0) {
+    const eligible = def.prizes.filter((item) => Number(item[0]) >= min);
+    if (eligible.length) return weightedPick(eligible, rand);
+  }
+  return weightedPick(def.prizes, rand);
+}
+
+function rewardDailyView(state, today) {
+  const fresh = !state || state.day !== today;
+  const used = fresh ? 0 : Math.min(REWARD_FREE_PER_DAY, Math.max(0, Number(state.freeUsed) || 0));
+  const won = fresh ? 0 : Math.max(0, Number(state.freeWon) || 0);
+  const left = Math.max(0, REWARD_FREE_PER_DAY - used);
+  return {
+    day: today,
+    freeUsed: used,
+    freeLeft: left,
+    freeWon: won,
+    guaranteeMin: REWARD_FREE_MIN,
+    /* 免费次数没用完时才提示还差多少保底；用完后就展示 3 次合计拿了多少 */
+    guaranteeLeft: left > 0 ? Math.max(0, REWARD_FREE_MIN - won) : 0,
+    history: fresh || !Array.isArray(state.history) ? [] : state.history,
+  };
+}
+
 /** 全量构建一次名录（含封禁过滤）。只在缓存过期时执行。 */
 async function buildCreatorsList(env, imgBase) {
   const [emailKeys, ghKeys, community, index, hostedIndex] = await Promise.all([
@@ -5964,6 +6053,137 @@ async function handleApiInner(request, env, ctx) {
         ref: entry.id,
       });
       return json(request, { ok: true, boost: { id: entry.id, slug, name: product.name, hours, startAt: entry.startAt, endAt: entry.endAt }, balance: wallet.balance });
+    }
+
+
+    /* ---------- 奖励 · 幸运开卡：状态 / 规则 ---------- */
+    if (url.pathname === "/rewards" && request.method === "GET") {
+      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
+      const now = Date.now();
+      const today = updateDayKey(now);
+      const feedRaw = await kvGetJSON(env, REWARD_FEED_KEY, []);
+      const feed = (Array.isArray(feedRaw) ? feedRaw : []).filter((f) => f && Number(f.prize) > 0).slice(0, 12);
+      const tiers = Object.values(REWARD_TIERS).map((t) => ({
+        key: t.key,
+        price: t.price,
+        prizes: t.prizes.map(([points, weight]) => ({ points, weight })),
+      }));
+      const base = {
+        ok: true,
+        loggedIn: false,
+        balance: 0,
+        tiers,
+        rules: { freePerDay: REWARD_FREE_PER_DAY, freeMinTotal: REWARD_FREE_MIN },
+        daily: rewardDailyView(null, today),
+        feed,
+      };
+      try {
+        const identity = await getIdentity(request, env);
+        if (!identity) return json(request, base);
+        const actor = await actorOf(env, identity);
+        const [state, snap] = await Promise.all([
+          kvGetJSON(env, REWARD_DAILY_KEY + actor.sid, null, true),
+          walletSnapshot(env, actor.sid),
+        ]);
+        return json(request, {
+          ...base,
+          loggedIn: true,
+          balance: snap.balance,
+          daily: rewardDailyView(state, today),
+        });
+      } catch {
+        return json(request, base);
+      }
+    }
+
+    /* ---------- 奖励 · 幸运开卡：开一次 ---------- */
+    if (url.pathname === "/rewards/open" && request.method === "POST") {
+      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
+      const identity = await getIdentity(request, env);
+      if (!identity) return json(request, { error: "请先登录再开卡" }, 401);
+      let body = {};
+      try { body = await request.json(); } catch { return json(request, { error: "invalid json" }, 400); }
+      const tierDef = rewardTierOf(String(body.tier || "normal"));
+      if (!tierDef) return json(request, { error: "没有这个档位的卡片" }, 400);
+      const actor = await actorOf(env, identity);
+      const now = Date.now();
+      const today = updateDayKey(now);
+      const stateKey = REWARD_DAILY_KEY + actor.sid;
+      const saved = await kvGetJSON(env, stateKey, null, true);
+      const state = saved && saved.day === today
+        ? { day: today, freeUsed: Number(saved.freeUsed) || 0, freeWon: Number(saved.freeWon) || 0, history: Array.isArray(saved.history) ? saved.history : [] }
+        : { day: today, freeUsed: 0, freeWon: 0, history: [] };
+
+      const isFree = tierDef.key === "normal" && state.freeUsed < REWARD_FREE_PER_DAY;
+      const cost = isFree ? 0 : tierDef.price;
+      if (!isFree) {
+        const snap = await walletSnapshot(env, actor.sid);
+        if (snap.balance < cost) {
+          return json(request, {
+            error: `积分不够：${rewardTierLabel(tierDef.key)}需要 ${cost} 积分，当前 ${snap.balance}`,
+            balance: snap.balance,
+            need: cost,
+          }, 402);
+        }
+      }
+
+      let prize;
+      if (isFree) {
+        const isLastFree = state.freeUsed === REWARD_FREE_PER_DAY - 1;
+        const need = Math.max(0, REWARD_FREE_MIN - state.freeWon);
+        prize = drawRewardPrize("normal", { forcedMin: isLastFree ? need : 0 });
+        /* 极端兜底：第 3 次无论如何补到 200 合计 */
+        if (isLastFree && state.freeWon + prize < REWARD_FREE_MIN) {
+          prize = REWARD_FREE_MIN - state.freeWon;
+        }
+        state.freeUsed += 1;
+        state.freeWon += prize;
+      } else {
+        prize = drawRewardPrize(tierDef.key, {});
+      }
+
+      const drawId = newId();
+      const at = new Date(now).toISOString();
+      const entry = { id: drawId, tier: tierDef.key, prize, free: isFree, cost, at };
+      state.history = [entry, ...state.history].slice(0, REWARD_HISTORY_KEEP);
+      await kvPutJSON(env, stateKey, state);
+
+      if (cost > 0) {
+        await addPoints(env, actor.sid, -cost, {
+          type: "reward_open",
+          note: `开卡 · ${rewardTierLabel(tierDef.key)}`,
+          ref: drawId,
+        });
+      }
+      if (prize > 0) {
+        await addPoints(env, actor.sid, prize, {
+          type: "reward_prize",
+          note: isFree ? "每日免费开卡奖励" : `开卡中奖 · ${rewardTierLabel(tierDef.key)}`,
+          ref: drawId,
+        });
+      }
+      const snapAfter = await walletSnapshot(env, actor.sid);
+
+      /* 公开中奖流：只放有奖的记录（handle 本身就是公开身份） */
+      let feed = [];
+      if (prize > 0) {
+        const feedRaw = await kvGetJSON(env, REWARD_FEED_KEY, []);
+        const list = Array.isArray(feedRaw) ? feedRaw : [];
+        feed = [{ id: drawId, handle: actor.handle, tier: tierDef.key, prize, free: isFree, at }, ...list].slice(0, REWARD_FEED_KEEP);
+        await kvPutJSON(env, REWARD_FEED_KEY, feed);
+        feed = feed.slice(0, 12);
+      } else {
+        const feedRaw = await kvGetJSON(env, REWARD_FEED_KEY, []);
+        feed = (Array.isArray(feedRaw) ? feedRaw : []).filter((f) => f && Number(f.prize) > 0).slice(0, 12);
+      }
+
+      return json(request, {
+        ok: true,
+        draw: entry,
+        balance: snapAfter.balance,
+        daily: rewardDailyView(state, today),
+        feed,
+      });
     }
 
     /* ---------- 每周擂台：当前期榜单 + 上一期冠军 ---------- */

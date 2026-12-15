@@ -31,6 +31,7 @@ export const ja: Record<string, string> = {
   "nav.discover": "発見",
   "nav.launches": "プロダクト",
   "nav.events": "イベント",
+  "nav.rewards": "リワード",
   "nav.world": "ワールド",
   "nav.developers": "開発者",
   "nav.analyze": "アシスタント",

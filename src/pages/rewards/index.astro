@@ -1,0 +1,49 @@
+---
+/**
+ * 奖励（/rewards/）—— 积分娱乐玩法：幸运开卡
+ *
+ * 每天前 3 次普通卡免费，且 3 次合计保底 200 积分；
+ * 之后普通卡 50 / 银色卡 100 / 金色卡 200 积分各开一次。
+ * 抽奖与积分结算都在 Worker 的 /rewards/open 里完成。
+ */
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import RewardCards from "@/islands/RewardCards.tsx";
+import type { Locale } from "@/i18n";
+import { usesEnglishCopy } from "@/i18n";
+
+interface Props {
+  locale?: Locale;
+}
+const locale: Locale = Astro.props.locale ?? "zh";
+const en = usesEnglishCopy(locale);
+---
+
+<BaseLayout
+  title={en ? "Rewards · SolHub" : "奖励 · SolHub"}
+  description={
+    en
+      ? "Lucky cards: 3 free draws every day with at least 200 points in total, then flip Standard (50), Silver (100) or Gold (200) cards for 10–300 points. A points mini-game for fun."
+      : "幸运开卡：每天前 3 次免费，合计保底 200 积分；之后可选普通卡 50、银色卡 100、金色卡 200 积分各开一次，最高翻出 300 积分。积分娱乐玩法。"
+  }
+  route="/rewards/"
+  locale={locale}
+>
+  <section class="py-5 sm:py-7">
+    <div class="container-page mx-auto max-w-5xl">
+      <div class="mb-4">
+        <p class="mb-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-accent">
+          Rewards
+        </p>
+        <h1 class="font-display text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
+          {en ? "Lucky Cards" : "幸运开卡"}
+        </h1>
+        <p class="mt-1 max-w-2xl text-[13px] leading-6 text-muted-foreground">
+          {en
+            ? "Three cards, pick one to flip. The first 3 Standard draws each day are free and guaranteed to pay at least 200 points in total. After that, pick Standard / Silver / Gold and win 10–300 points."
+            : "三张卡选一张翻开。每天前 3 次普通卡免费，且这 3 次合计保底 200 积分；之后可换普通卡、银色卡、金色卡，开出 10～300 积分或空卡。纯积分娱乐，积分当场进钱包。"}
+        </p>
+      </div>
+      <RewardCards client:load locale={locale} />
+    </div>
+  </section>
+</BaseLayout>

@@ -77,6 +77,8 @@ function ledgerLabel(type: string, en: boolean): string {
   if (type === "ad") return en ? "Ad slot" : "广告位";
   if (type === "redeem") return en ? "Redeem code" : "兑换码";
   if (type === "spend") return en ? "Spend" : "积分消费";
+  if (type === "reward_open") return en ? "Card draw" : "开卡消耗";
+  if (type === "reward_prize") return en ? "Card prize" : "开卡奖励";
   return en ? "Points" : "积分变动";
 }
 

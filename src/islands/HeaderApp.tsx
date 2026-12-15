@@ -6,6 +6,7 @@ import {
   ChevronsRight,
   Compass,
   CircleHelp,
+  Gift,
   Globe,
   Languages,
   LogOut,
@@ -157,6 +158,8 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
     /* 开发者（2026-12-08 晚）：名录并回「世界」第三栏 —— 十来人撑不起一级入口，
        导航收回 6 格，手机底栏不用横滑。/developers/ 仍作为独立落地页存在。 */
     { label: translate(dict, "nav.events"), path: "/events/", icon: CalendarDays, match: (r) => r.startsWith("/events/") },
+    /* 奖励（2026-12-16）：紧跟在「活动」下面，积分娱乐玩法（幸运开卡） */
+    { label: translate(dict, "nav.rewards"), path: "/rewards/", icon: Gift, match: (r) => r.startsWith("/rewards/") },
     /* AI：分析和对话共用一格（2026-12-09 起加对话）。两栏在页内切换，
        导航仍是 6 格 —— 第 7 格会让手机底栏变成横向滚动条。 */
     { label: translate(dict, "nav.analyze"), path: "/chat/", icon: Bot, match: (r) => r.startsWith("/chat/") || r.startsWith("/analyze/") },
@@ -459,9 +462,8 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
       </header>
 
       {/* ==================== 手机：底部标签栏 ==================== */}
-      {/* 与桌面侧栏同一份 NAV、同一个顺序（发现 → 产品 → 世界 → 活动 → 分析 → MCP）。
-          共 6 格，390px 下刚好放得下；更窄的屏仍可横滑，
-          当前栏目由上面的 effect 自动滚进可视区。 */}
+      {/* 与桌面侧栏同一份 NAV、同一个顺序（发现 → 产品 → 世界 → 活动 → 奖励 → 分析 → MCP）。
+          7 格等分；当前栏目由上面的 effect 自动滚进可视区。 */}
       <nav
         ref={tabbarRef}
         className="app-tabbar fixed z-40 lg:hidden"
