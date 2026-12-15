@@ -23,13 +23,13 @@
 > Discover. Build. Share. Indie product discovery plus a free online toolbox.
 
 **英文简介（120–160 字符，适合多数目录的 summary）**
-> SolHub is a directory of indie products and a free online toolbox. Browse what independent developers are shipping, filter by category, and use practical browser tools without an account. Five languages, no paid rankings.
+> SolHub is a directory of indie products and a free online toolbox. Browse what independent developers are shipping, filter by category, and use practical browser tools without an account. Five languages, transparent organic rankings, and clearly labeled points-based boosts.
 
 **英文长描述（300–500 字符，适合 BetaList / BuildrShip / 详情页）**
 > SolHub collects products built by independent developers into one searchable catalogue. Each entry has a category, a short description, a verification note and a link to the official site, so visitors can see what a product does and whether it has been checked. Founders can submit their own product from the submit page. Alongside the directory there are free browser-based tools for text, images, files and everyday calculations. The interface is available in English, Chinese, Japanese, Korean and Traditional Chinese, and ranking positions are never sold.
 
 **中文简介**
-> SolHub 是独立产品发现平台与免费在线工具箱：按分类浏览独立开发者正在做的产品，查看简介、核验说明与官网链接，也能直接使用文本、图片、文件与计算类小工具。支持五种语言，不出售排名。
+> SolHub 是独立产品发现平台与免费在线工具箱：按分类浏览独立开发者正在做的产品，查看简介、核验说明与官网链接，也能直接使用文本、图片、文件与计算类小工具。支持五种语言，排名规则透明，付费助推会明确标注。
 
 **通用标签**：`indie makers`、`product discovery`、`online tools`、`developer tools`、`saas directory`
 **推荐分类**：Developer Tools / Productivity / SaaS / Directories（按平台可选分类调整）
