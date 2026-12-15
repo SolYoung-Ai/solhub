@@ -137,7 +137,7 @@ export default function Wallet({ locale = "zh" }: Props) {
     void load();
   }, [load]);
 
-  /* 进钱包时读一次 PayPal 待确认状态（站长确认后显示 pending → granted） */
+  /* 进钱包时读一次 PayPal 订单状态（付款完成后由 Webhook 自动入账，granted 即到账） */
   useEffect(() => {
     if (state !== "ready") return;
     let alive = true;
@@ -191,7 +191,7 @@ export default function Wallet({ locale = "zh" }: Props) {
     }
   };
 
-  /* ---------------- PayPal 付款：打开收款页 → 回来点「我已付款」登记 ---------------- */
+  /* ---------------- PayPal 付款：打开收款页 → 付完由 Webhook 自动入账 ---------------- */
   const startPayPal = async (points: number) => {
     if (ppBusy) return;
     setPpBusy(points);
@@ -220,13 +220,13 @@ export default function Wallet({ locale = "zh" }: Props) {
       tone: "info",
       text: en
         ? "Recorded. We'll confirm the payment and credit your points shortly."
-        : "已记录。站长确认到账后积分会自动入账。",
+        : "已记录。PayPal 付款确认后积分会自动到账，通常几秒内。",
     });
     const st = await fetchPaypalStatus().catch(() => null);
     if (st) setPpStatus(st);
   };
 
-  /* PayPal 面板打开期间每 8 秒查一次确认状态，站长确认后自动关面板提示到账 */
+  /* PayPal 面板打开期间每 5 秒查一次，Webhook 自动入账后自动关面板提示到账 */
   useEffect(() => {
     if (!ppOrder) return;
     let alive = true;
@@ -239,7 +239,7 @@ export default function Wallet({ locale = "zh" }: Props) {
         setPpMsg({ tone: "ok", text: en ? "PayPal payment confirmed — points credited." : "PayPal 付款已确认，积分已到账。" });
         void load();
       }
-    }, 8000);
+    }, 5000);
     return () => { alive = false; window.clearInterval(id); };
   }, [ppOrder, en, load]);
 
@@ -624,7 +624,7 @@ export default function Wallet({ locale = "zh" }: Props) {
                 <p className="mt-2.5 text-[12px] leading-5 text-muted-foreground">
                   {en
                     ? "Opens PayPal checkout (Visa, Mastercard, PayPal). After paying, tap “I've paid” so we can confirm and credit your points."
-                    : "点击后跳转 PayPal 收款页（支持信用卡 / PayPal）。付完点「我已付款」，站长确认后积分到账。"}
+                    : "点击后跳转 PayPal 收款页（支持信用卡 / PayPal）。付完积分自动到账，无需手动确认。"}
                 </p>
                 {ppMsg && (
                   <p className={`mt-1.5 text-[12px] leading-5 ${ppMsg.tone === "ok" ? "text-success" : ppMsg.tone === "warn" ? "text-destructive" : "text-accent"}`}>
@@ -633,7 +633,7 @@ export default function Wallet({ locale = "zh" }: Props) {
                 )}
                 {ppStatus && ppStatus.status === "pending" && (
                   <p className="mt-1.5 text-[12px] leading-5 text-accent">
-                    {en ? `PayPal order ${ppStatus.points || ""} pts recorded — waiting for confirmation.` : `已登记 PayPal 订单${ppStatus.points ? ` ${ppStatus.points} 积分` : ""}，等待确认到账。`}
+                    {en ? `PayPal order ${ppStatus.points || ""} pts — waiting for PayPal confirmation.` : `PayPal 订单${ppStatus.points ? ` ${ppStatus.points} 积分` : ""} 已登记，等待 PayPal 确认中…`}
                   </p>
                 )}
                 {ppOrder && (
@@ -664,13 +664,13 @@ export default function Wallet({ locale = "zh" }: Props) {
                         onClick={() => void markPayPalPaid()}
                         className="btn btn-outline !h-9 px-3 text-[12px]"
                       >
-                        {en ? "I've paid" : "我已付款"}
+                        {en ? "I've paid" : "我已付款（未自动到账时点）"}
                       </button>
                     </div>
                     <p className="mt-2 text-[11px] leading-4 text-muted-foreground">
                       {en
                         ? "Keep this page open; open the checkout, finish payment, then come back and tap “I've paid”."
-                        : "打开收款页完成付款后，回到这里点「我已付款」；站长确认后积分自动到账。"}
+                        : "打开收款页完成付款即可，积分会自动到账。超过 1 分钟没到账再点「我已付款」。"}
                     </p>
                   </div>
                 )}
