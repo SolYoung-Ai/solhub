@@ -9,6 +9,7 @@ import { productCategories } from "@/data/product-categories";
 import { productCategoryNameLocalized } from "@/i18n/data";
 import SectionHeading from "@/components/SectionHeading.astro";
 import HeroSearch from "@/islands/HeroSearch.tsx";
+import HomeBuilders from "@/islands/HomeBuilders.tsx";
 import Typewriter from "@/islands/Typewriter.tsx";
 import type { Locale } from "@/i18n";
 import { usesEnglishCopy, tr } from "@/i18n";
@@ -104,6 +105,8 @@ const metaDesc = tr(
           "SolHub · 發現 · 打造 · 分享",
         )}
       </p>
+      {/* 开发者墙：五颗星 + 按开发者名录排名排序的头像 + 人数，整行跳 /developers/ */}
+      <HomeBuilders client:load locale={locale} fallbackCount={totalDevelopers} />
       {/* 语义上用 h1：这是首页唯一的一句主标题，爬虫与读屏都靠它判断页面主题。
           字号/行高全部由 class 固定，换成 h1 不会改变视觉大小。 */}
       <h1
