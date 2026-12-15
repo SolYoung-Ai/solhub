@@ -2859,7 +2859,7 @@ const INVITE_POINTS = 100;
 const AD_PRICE = 600;
 const AD_DAYS = 7;
 const ADS_KEY = "ads:slots:v1";
-const ADS_MAX_ACTIVE = 3;
+const ADS_MAX_ACTIVE = 5;
 
 /* ---------------- 上架配额（前 N 个免费，超出每个收积分） ----------------
    口径：每个账号名下「当前在架」的产品数（社区提交 + 托管工具），

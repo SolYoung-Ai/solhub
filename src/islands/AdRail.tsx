@@ -15,8 +15,9 @@ import { usesEnglishCopy } from "@/i18n";
  * 手机端整块隐藏（广告不该占手机首屏）。
  */
 
-/** 至少铺 6 张卡：后端只有 3 个可购买位，多出来的是招商空位，不是可售位。 */
-const FILL_COUNT = 6;
+/** 右栏固定 5 张卡（含已投放的）：后端最多 5 个在投位，剩下用招商空位补满，
+ *  每张卡尺寸统一、不出现第 6 张半截卡。 */
+const FILL_COUNT = 5;
 
 interface Ad {
   id: string;
@@ -34,7 +35,7 @@ export default function AdRail({ locale = "zh" }: { locale?: Locale }) {
   const [ads, setAds] = useState<Ad[]>([]);
   const [price, setPrice] = useState(600);
   const [days, setDays] = useState(7);
-  const [slots, setSlots] = useState(3);
+  const [slots, setSlots] = useState(5);
 
   useEffect(() => {
     let alive = true;
@@ -68,40 +69,40 @@ export default function AdRail({ locale = "zh" }: { locale?: Locale }) {
             这里**不能加 overscroll-contain** —— 它会让滚轮锁在这一栏里，
             而赞助卡不满一屏（实测 scrollHeight === clientHeight）时这一栏
             根本滚不动，结果就是鼠标落在右栏、整页一点不动，看着像卡死。 */}
-        <div className="sticky top-4 flex h-fit max-h-[calc(100dvh-2rem)] flex-col gap-3 overflow-y-auto pb-2 pr-0.5 [scrollbar-width:thin]">
-          {ads.map((ad) => {
+        <div className="sticky top-4 flex h-fit max-h-[calc(100dvh-2rem)] flex-col gap-2.5 overflow-y-auto pb-2 pr-0.5 [scrollbar-width:thin]">
+          {ads.slice(0, FILL_COUNT).map((ad) => {
             /* 赞助卡文字跟着站点语言走：英文/日/韩读 descEn，简繁读中文原稿 */
             const descText = en ? ad.descEn || ad.desc : ad.desc;
             return (
-              <div key={ad.id} className="shrink-0 overflow-hidden rounded-[14px] border border-border bg-card">
-                <div className="px-3.5 pt-3.5">
-                  <div className="flex items-start gap-2.5">
+              <div key={ad.id} className="flex shrink-0 flex-col overflow-hidden rounded-[14px] border border-border bg-card">
+                <div className="px-3 pb-2.5 pt-3">
+                  <div className="flex items-start gap-2">
                     {ad.icon ? (
                       <img
                         src={ad.icon}
                         alt=""
                         loading="lazy" decoding="async"
-                        className="h-9 w-9 shrink-0 rounded-[10px] border border-border bg-card object-cover"
+                        className="h-8 w-8 shrink-0 rounded-[9px] border border-border bg-card object-cover"
                       />
                     ) : (
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-border bg-secondary text-[13px] font-bold text-foreground/70">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] border border-border bg-secondary text-[12px] font-bold text-foreground/70">
                         {ad.name.slice(0, 1)}
                       </span>
                     )}
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[13px] font-bold text-foreground">{ad.name}</p>
-                      <p className="mt-0.5 line-clamp-2 text-[12px] leading-[1.45] text-muted-foreground">{descText}</p>
+                      <p className="truncate text-[12.5px] font-bold leading-[1.3] text-foreground">{ad.name}</p>
+                      <p className="mt-0.5 line-clamp-2 text-[11.5px] leading-[1.4] text-muted-foreground">{descText}</p>
                     </div>
                   </div>
                   <a
                     href={ad.url}
-                    className="mt-2.5 flex h-7 w-full items-center justify-center gap-1 rounded-[10px] bg-foreground text-[12px] font-medium text-background transition-opacity hover:opacity-85"
+                    className="mt-2 flex h-[26px] w-full items-center justify-center gap-1 rounded-[9px] bg-foreground text-[11.5px] font-medium text-background transition-opacity hover:opacity-85"
                   >
                     {en ? "Visit" : "访问"}
                     <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
                   </a>
                 </div>
-                <div className="mt-2.5 flex items-center justify-between border-t border-border px-3.5 py-2 text-[11px] text-muted-foreground">
+                <div className="mt-auto flex items-center justify-between border-t border-border px-3 py-1.5 text-[10.5px] text-muted-foreground">
                   <span className="rounded-[6px] border border-border px-1 py-px">{en ? "Ad" : "广告"}</span>
                   {ad.ownerHandle && <span className="truncate">@{ad.ownerHandle}</span>}
                 </div>
@@ -110,25 +111,25 @@ export default function AdRail({ locale = "zh" }: { locale?: Locale }) {
         })}
 
         {/* 空白赞助卡铺满右栏：只放赞助内容，不混其它内容 */}
-        {Array.from({ length: Math.max(0, Math.max(slots, FILL_COUNT) - ads.length) }, (_, i) => (
+        {Array.from({ length: Math.max(0, FILL_COUNT - ads.length) }, (_, i) => (
           <a
             key={`slot-${i}`}
             href={p("/ads/", locale)}
-            className="block shrink-0 rounded-[14px] border border-dashed border-border bg-card/60 px-3.5 py-3.5 transition-colors hover:border-accent/50"
+            className="block shrink-0 rounded-[14px] border border-dashed border-border bg-card/60 px-3 py-3 transition-colors hover:border-accent/50"
           >
-            <span className="flex h-7 w-7 items-center justify-center rounded-[10px] border border-dashed border-border text-muted-foreground">
+            <span className="flex h-7 w-7 items-center justify-center rounded-[9px] border border-dashed border-border text-muted-foreground">
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             </span>
-            <p className="mt-2 flex items-center gap-1 text-[12px] font-semibold text-foreground">
+            <p className="mt-1.5 flex items-center gap-1 text-[12px] font-semibold leading-[1.3] text-foreground">
               {en ? "Your product here" : "你的产品在这里"}
               <Sparkles className="h-3 w-3 text-accent" aria-hidden="true" />
             </p>
-            <p className="mt-1 text-[11px] leading-[1.5] text-muted-foreground">
+            <p className="mt-0.5 text-[11px] leading-[1.45] text-muted-foreground">
               {en
                 ? `${price} points per ${days} days · shown across the whole site.`
                 : `每周 ${price} 积分 · 全站赞助位同时展示。`}
             </p>
-            <span className="mt-2 inline-flex items-center gap-0.5 text-[11px] text-accent">
+            <span className="mt-1.5 inline-flex items-center gap-0.5 text-[11px] text-accent">
               {en ? "Get this slot" : "购买这个位置"}
               <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
             </span>
