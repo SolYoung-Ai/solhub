@@ -63,20 +63,27 @@ export default function AdRail({ locale = "zh" }: { locale?: Locale }) {
     };
   }, []);
 
+  /* 短页面（如世界页空态）主栏还没一屏高：aside 保底一屏高，把整行撑开，
+     右栏六张卡才能真正铺满一屏，不会压在页脚上。 */
   return (
-      <aside className="hidden w-[240px] shrink-0 self-stretch lg:block" aria-label={en ? "Sponsored" : "赞助位"}>
+      <aside
+        className="hidden w-[240px] shrink-0 self-stretch lg:flex lg:min-h-[calc(100dvh-2rem)] lg:flex-col"
+        aria-label={en ? "Sponsored" : "赞助位"}
+      >
         {/* 独立滚动区：内容超高时这一栏自己滚，滚到底再把剩余滚动交给页面。
             这里**不能加 overscroll-contain** —— 它会让滚轮锁在这一栏里，
             而赞助卡不满一屏（实测 scrollHeight === clientHeight）时这一栏
             根本滚不动，结果就是鼠标落在右栏、整页一点不动，看着像卡死。 */}
-        <div className="sticky top-4 flex h-fit max-h-[calc(100dvh-2rem)] flex-col gap-2 overflow-y-auto pb-2 pr-0.5 [scrollbar-width:thin]">
+        {/* 高度锁定一屏：6 张卡在 6 等分行里均分高度，右栏从头到脚填满、底部不留空白；
+            视口太矮时行高按内容保底，超出部分在这一栏内滚动。 */}
+        <div className="sticky top-4 grid h-[calc(100dvh-2rem)] auto-rows-[minmax(max-content,1fr)] grid-cols-1 gap-2 overflow-y-auto pb-2 pr-0.5 [scrollbar-width:thin]">
           {ads.slice(0, FILL_COUNT).map((ad) => {
             /* 赞助卡文字跟着站点语言走：英文/日/韩读 descEn，简繁读中文原稿 */
             const descText = en ? ad.descEn || ad.desc : ad.desc;
             return (
-              <div key={ad.id} className="flex shrink-0 flex-col overflow-hidden rounded-[13px] border border-border bg-card">
-                <div className="px-3 pb-2 pt-2.5">
-                  <div className="flex items-start gap-2">
+              <div key={ad.id} className="flex flex-col overflow-hidden rounded-[13px] border border-border bg-card">
+                <div className="flex flex-1 flex-col px-3 pb-2 pt-2.5">
+                  <div className="mb-1.5 flex items-start gap-2">
                     {ad.icon ? (
                       <img
                         src={ad.icon}
@@ -96,7 +103,7 @@ export default function AdRail({ locale = "zh" }: { locale?: Locale }) {
                   </div>
                   <a
                     href={ad.url}
-                    className="mt-1.5 flex h-6 w-full items-center justify-center gap-1 rounded-[8px] bg-foreground text-[11px] font-medium text-background transition-opacity hover:opacity-85"
+                    className="mt-auto flex h-6 w-full items-center justify-center gap-1 rounded-[8px] bg-foreground text-[11px] font-medium text-background transition-opacity hover:opacity-85"
                   >
                     {en ? "Visit" : "访问"}
                     <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
@@ -115,7 +122,7 @@ export default function AdRail({ locale = "zh" }: { locale?: Locale }) {
           <a
             key={`slot-${i}`}
             href={p("/ads/", locale)}
-            className="block shrink-0 rounded-[13px] border border-dashed border-border bg-card/60 px-2.5 py-2.5 transition-colors hover:border-accent/50"
+            className="flex flex-col justify-center rounded-[13px] border border-dashed border-border bg-card/60 px-2.5 py-2.5 transition-colors hover:border-accent/50"
           >
             <span className="flex h-6 w-6 items-center justify-center rounded-[8px] border border-dashed border-border text-muted-foreground">
               <Plus className="h-3 w-3" aria-hidden="true" />
