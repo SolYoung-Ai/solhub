@@ -74,14 +74,15 @@ export default function AdRail({ locale = "zh" }: { locale?: Locale }) {
             这里**不能加 overscroll-contain** —— 它会让滚轮锁在这一栏里，
             而赞助卡不满一屏（实测 scrollHeight === clientHeight）时这一栏
             根本滚不动，结果就是鼠标落在右栏、整页一点不动，看着像卡死。 */}
-        {/* 高度锁定一屏：6 张卡在 6 等分行里均分高度，右栏从头到脚填满、底部不留空白；
-            视口太矮时行高按内容保底，超出部分在这一栏内滚动。 */}
-        <div className="sticky top-4 grid h-[calc(100dvh-2rem)] auto-rows-[minmax(max-content,1fr)] grid-cols-1 gap-2 overflow-y-auto pb-2 pr-0.5 [scrollbar-width:thin]">
+        {/* 固定 6 行等高（每行最低 122px，正好容纳一张广告卡的全部内容）：
+            不管这行是已投广告还是「你的产品在这里」，高度都完全一样；
+            视口够高时 6 行均分一屏、底部不留白，视口太矮时这一栏内部滚动，卡片不变形。 */}
+        <div className="sticky top-4 grid h-[calc(100dvh-2rem)] grid-cols-1 grid-rows-[repeat(6,minmax(122px,1fr))] gap-2 overflow-y-auto pr-0.5 [scrollbar-width:thin]">
           {ads.slice(0, FILL_COUNT).map((ad) => {
             /* 赞助卡文字跟着站点语言走：英文/日/韩读 descEn，简繁读中文原稿 */
             const descText = en ? ad.descEn || ad.desc : ad.desc;
             return (
-              <div key={ad.id} className="flex flex-col overflow-hidden rounded-[13px] border border-border bg-card">
+              <div key={ad.id} className="flex h-full min-h-0 flex-col overflow-hidden rounded-[13px] border border-border bg-card">
                 <div className="flex flex-1 flex-col px-3 pb-2 pt-2.5">
                   <div className="mb-1.5 flex items-start gap-2">
                     {ad.icon ? (
@@ -117,29 +118,40 @@ export default function AdRail({ locale = "zh" }: { locale?: Locale }) {
             );
         })}
 
-        {/* 空白赞助卡铺满右栏：只放赞助内容，不混其它内容 */}
+        {/* 空白赞助卡铺满右栏：结构与尺寸跟广告卡完全一致（图标位 + 标题 + 两行说明 + 按钮 + 底栏），
+            同一行里无论有没有卖掉，高度都由网格行固定，不会一张大一张小。 */}
         {Array.from({ length: Math.max(0, FILL_COUNT - ads.length) }, (_, i) => (
           <a
             key={`slot-${i}`}
             href={p("/ads/", locale)}
-            className="flex flex-col justify-center rounded-[13px] border border-dashed border-border bg-card/60 px-2.5 py-2.5 transition-colors hover:border-accent/50"
+            className="group flex h-full min-h-0 flex-col overflow-hidden rounded-[13px] border border-dashed border-border bg-card/60 transition-colors hover:border-accent/50"
           >
-            <span className="flex h-6 w-6 items-center justify-center rounded-[8px] border border-dashed border-border text-muted-foreground">
-              <Plus className="h-3 w-3" aria-hidden="true" />
-            </span>
-            <p className="mt-1 flex items-center gap-1 text-[11.5px] font-semibold leading-[1.25] text-foreground">
-              {en ? "Your product here" : "你的产品在这里"}
-              <Sparkles className="h-3 w-3 text-accent" aria-hidden="true" />
-            </p>
-            <p className="mt-0.5 line-clamp-1 text-[10.5px] leading-[1.4] text-muted-foreground">
-              {en
-                ? `${price} pts / ${days} days · site-wide`
-                : `每周 ${price} 积分 · 全站展示`}
-            </p>
-            <span className="mt-1 inline-flex items-center gap-0.5 text-[10.5px] text-accent">
-              {en ? "Get this slot" : "购买这个位置"}
-              <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-            </span>
+            <div className="flex flex-1 flex-col px-3 pb-2 pt-2.5">
+              <div className="mb-1.5 flex items-start gap-2">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] border border-dashed border-border text-muted-foreground">
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="flex items-center gap-1 truncate text-[12.5px] font-bold leading-[1.3] text-foreground">
+                    {en ? "Your product here" : "你的产品在这里"}
+                    <Sparkles className="h-3 w-3 shrink-0 text-accent" aria-hidden="true" />
+                  </p>
+                  <p className="mt-0.5 line-clamp-2 text-[11.5px] leading-[1.4] text-muted-foreground">
+                    {en
+                      ? `${price} pts / ${days} days · site-wide`
+                      : `每周 ${price} 积分 · 全站展示`}
+                  </p>
+                </div>
+              </div>
+              <span className="mt-auto flex h-6 w-full items-center justify-center gap-1 rounded-[8px] bg-accent/10 text-[11px] font-medium text-accent transition-colors group-hover:bg-accent/15">
+                {en ? "Get this slot" : "购买这个位置"}
+                <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+              </span>
+            </div>
+            <div className="mt-auto flex items-center justify-between border-t border-dashed border-border px-3 py-1 text-[10px] text-muted-foreground">
+              <span className="rounded-[6px] border border-border px-1 py-px">{en ? "Ad" : "广告"}</span>
+              <span className="truncate">{en ? "Available" : "待售"}</span>
+            </div>
           </a>
         ))}
       </div>
