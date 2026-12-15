@@ -43,7 +43,7 @@ export const ko: Record<string, string> = {
   "nav.login": "로그인",
   "nav.search": "사이트·도구·키워드 검색",
   "nav.searchPlaceholder": "사이트·도구·키워드 검색…",
-  "nav.submit": "프로덕트 등록",
+  "nav.submit": "프로덕트 런칭",
   "nav.menuOpen": "메뉴 열기",
   "nav.menuClose": "메뉴 닫기",
   "nav.mobileNav": "모바일 내비게이션",
@@ -90,7 +90,7 @@ export const ko: Record<string, string> = {
   "home.communityTitle": "커뮤니티 최신 등록",
   "home.ctaTitle": "사이트나 소프트웨어, AI 도구를 만드셨나요?",
   "home.ctaDesc": "SolHub 에 등록해 더 많은 개발자와 사용자가 발견할 수 있게 하세요. 등록하면 커뮤니티 목록에 자동 공개됩니다. 자체 완결형 HTML 을 업로드하면 이 사이트의 샌드박스에서 바로 실행됩니다.",
-  "home.ctaButton": "프로덕트 등록",
+  "home.ctaButton": "프로덕트 런칭",
 
   // 프로덕트 목록
   "launches.eyebrow": "프로덕트",

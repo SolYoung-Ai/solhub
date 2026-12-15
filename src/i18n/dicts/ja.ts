@@ -43,7 +43,7 @@ export const ja: Record<string, string> = {
   "nav.login": "ログイン",
   "nav.search": "サイト・ツール・キーワードを検索",
   "nav.searchPlaceholder": "サイト・ツール・キーワードを検索…",
-  "nav.submit": "プロダクトを投稿",
+  "nav.submit": "プロダクトを公開",
   "nav.menuOpen": "メニューを開く",
   "nav.menuClose": "メニューを閉じる",
   "nav.mobileNav": "モバイルナビ",
@@ -90,7 +90,7 @@ export const ja: Record<string, string> = {
   "home.communityTitle": "コミュニティの最新投稿",
   "home.ctaTitle": "サイトやソフトウェア、AI ツールを作りましたか？",
   "home.ctaDesc": "SolHub に投稿して、より多くの開発者とユーザーに見つけてもらいましょう。投稿すると自動でコミュニティ一覧に公開されます。自己完結型の HTML をアップロードすれば、本サイトのサンドボックス内で直接動作します。",
-  "home.ctaButton": "プロダクトを投稿",
+  "home.ctaButton": "プロダクトを公開",
 
   // プロダクト一覧
   "launches.eyebrow": "プロダクト",

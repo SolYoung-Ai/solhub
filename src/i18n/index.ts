@@ -116,7 +116,7 @@ export const zh: Dict = {
   "nav.login": "登录",
   "nav.search": "搜索网站、在线工具与关键词",
   "nav.searchPlaceholder": "搜索网站、工具或关键词…",
-  "nav.submit": "提交产品",
+  "nav.submit": "发射产品",
   "nav.menuOpen": "打开菜单",
   "nav.menuClose": "关闭菜单",
   "nav.mobileNav": "移动端导航",
@@ -163,7 +163,7 @@ export const zh: Dict = {
   "home.communityTitle": "社区最新提交",
   "home.ctaTitle": "自己做了一款网站、软件或 AI 工具？",
   "home.ctaDesc": "把它提交到 SolHub，让更多独立开发者与使用者发现它。提交即自动公开到社区列表；也可以上传自包含 HTML，让工具直接在本站沙箱内运行。",
-  "home.ctaButton": "提交产品",
+  "home.ctaButton": "发射产品",
 
   // 产品页
   "launches.eyebrow": "产品",
@@ -383,7 +383,7 @@ export const en: Dict = {
   "nav.login": "Log in",
   "nav.search": "Search websites, tools & keywords",
   "nav.searchPlaceholder": "Search websites, tools or keywords…",
-  "nav.submit": "Submit a Product",
+  "nav.submit": "Launch a Product",
   "nav.menuOpen": "Open menu",
   "nav.menuClose": "Close menu",
   "nav.mobileNav": "Mobile navigation",
@@ -430,7 +430,7 @@ export const en: Dict = {
   "home.communityTitle": "Latest Community Submissions",
   "home.ctaTitle": "Built a website, app or AI tool?",
   "home.ctaDesc": "Submit it to SolHub so more developers and users can discover it. Submissions go public instantly; or upload a self-contained HTML tool to run right here in a sandbox.",
-  "home.ctaButton": "Submit a Product",
+  "home.ctaButton": "Launch a Product",
 
   // Launches
   "launches.eyebrow": "Products",

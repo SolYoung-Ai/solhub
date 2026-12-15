@@ -2750,6 +2750,212 @@ async function productForUpdate(env, slug, login) {
   };
 }
 
+/* ---------------- 世界 · 发射台 / 每周擂台 / 悬赏 ----------------
+   产品作者来 SolHub 是为了「上新、被看见、拿流量」，所以世界页不再等作者
+   手动发更新：发射台直接由已收录产品自动组成时间流，积分只用来买曝光
+   （助推）与机会（擂台报名、悬赏反馈）。
+
+   存储（全部 KV 单键读改写，和 updates / ads 同一套模式）：
+     launch:boosts:v1  → [{ id, slug, owner, ownerHandle, startAt, hours, endAt }]
+     arena:weeks:v1    → { "YYYY-MM-DD": { key, startAt, endAt, entries, settled, winner } }
+     bounties:v1       → [{ id, owner, ownerHandle, title, desc, unit, slots,
+                            remaining, status, expiresAt, replies: [...] }]
+   周赛按北京时间（UTC+8）周一 00:00 切周；结算用 arena:paid:<week> 幂等，
+   悬赏过期退款用 bounty:refunded:<id> 幂等。 */
+
+const LAUNCH_BOOST_KEY = "launch:boosts:v1";
+const LAUNCH_BOOST_PRICES = { 12: 200, 48: 500 };
+const LAUNCH_BOOST_COOLDOWN_MS = 72 * 3600 * 1000;
+const LAUNCH_BOOST_DAILY_MAX = 20;
+const LAUNCH_BOOST_KEEP = 200;
+
+const ARENA_KEY = "arena:weeks:v1";
+const ARENA_ENTRY_FEE = 100;
+const ARENA_PRIZE = 500;
+const ARENA_KEEP_WEEKS = 8;
+const ARENA_TZ_OFFSET = 8 * 3600 * 1000;
+const ARENA_WEEK_MS = 7 * 24 * 3600 * 1000;
+
+const BOUNTY_KEY = "bounties:v1";
+const BOUNTY_UNITS = [50, 100, 200];
+const BOUNTY_MAX_SLOTS = 5;
+const BOUNTY_TTL_MS = 14 * 24 * 3600 * 1000;
+const BOUNTY_FEE_RATE = 0.1;
+const BOUNTY_KEEP = 100;
+const BOUNTY_TEXT_MAX = 600;
+
+/** 当前时间属于哪一期擂台：北京时间周一 00:00 开期，下周一 00:00 截止 */
+function arenaWeekOf(ts) {
+  const t = Number.isFinite(Number(ts)) ? Number(ts) : Date.now();
+  const day = 24 * 3600 * 1000;
+  const local = t + ARENA_TZ_OFFSET;
+  const localMidnight = Math.floor(local / day) * day;
+  const dow = new Date(localMidnight).getUTCDay(); /* 0=周日 */
+  const sinceMon = (dow + 6) % 7;
+  const startLocal = localMidnight - sinceMon * day;
+  const startMs = startLocal - ARENA_TZ_OFFSET;
+  return {
+    key: new Date(startLocal).toISOString().slice(0, 10),
+    startMs,
+    endMs: startMs + ARENA_WEEK_MS,
+    startAt: new Date(startMs).toISOString(),
+    endAt: new Date(startMs + ARENA_WEEK_MS).toISOString(),
+  };
+}
+
+/** 悬赏被采纳后反馈者到手积分（平台留 10% 服务费，向下取整） */
+function bountyPayout(unit) {
+  return Math.floor((Number(unit) || 0) * (1 - BOUNTY_FEE_RATE));
+}
+
+/** 发射台排序：正在助推的排最前（新买的靠前），其余按收录时间从新到旧 */
+function sortLaunchItems(items) {
+  return [...items].sort((a, b) => {
+    const ab = a.boost && a.boost.endAt ? Date.parse(a.boost.startAt || a.boost.endAt) : 0;
+    const bb = b.boost && b.boost.endAt ? Date.parse(b.boost.startAt || b.boost.endAt) : 0;
+    if (!!ab !== !!bb) return bb ? 1 : -1;
+    if (ab !== bb) return bb - ab;
+    const da = String(a.publishedAt || "");
+    const db = String(b.publishedAt || "");
+    if (da !== db) return db.localeCompare(da);
+    return (b.order || 0) - (a.order || 0);
+  });
+}
+
+async function readBoosts(env) {
+  const list = await kvGetJSON(env, LAUNCH_BOOST_KEY, []);
+  return Array.isArray(list) ? list.filter((b) => b && b.slug && b.endAt) : [];
+}
+
+async function readArenaWeeks(env) {
+  const rec = await kvGetJSON(env, ARENA_KEY, {});
+  return rec && typeof rec === "object" && !Array.isArray(rec) ? rec : {};
+}
+
+function pruneArenaWeeks(weeks) {
+  const keys = Object.keys(weeks).sort().reverse();
+  if (keys.length <= ARENA_KEEP_WEEKS) return weeks;
+  const out = {};
+  for (const k of keys.slice(0, ARENA_KEEP_WEEKS)) out[k] = weeks[k];
+  return out;
+}
+
+async function readBounties(env) {
+  const list = await kvGetJSON(env, BOUNTY_KEY, []);
+  return Array.isArray(list) ? list.filter((b) => b && typeof b.id === "string") : [];
+}
+
+async function readFavCounts(env) {
+  const rec = await kvGetJSON(env, FAVS_KEY, null);
+  return rec && typeof rec === "object" && rec.c && typeof rec.c === "object" ? rec.c : {};
+}
+
+/** 当前登录者的公开身份（sid 只用于存储与扣费，绝不直接回给前端） */
+async function actorOf(env, identity) {
+  const sid = identity.sid || identity.login;
+  const u = await kvGetJSON(env, `user:${sid}`, null, true);
+  const handle = (u && u.handle) || handleFromEmail(sid);
+  return { sid, handle, name: (u && u.displayName) || handle };
+}
+
+/** 我名下的可展示产品（社区提交 / 目录归属 / 本人认领），只取独立产品（与首页口径一致） */
+async function myProductsFor(env, identity) {
+  const sid = identity.sid || identity.login;
+  const [community, index, user] = await Promise.all([
+    readCommunity(env),
+    readProductIndex(env),
+    kvGetJSON(env, `user:${sid}`, null, true),
+  ]);
+  const pid = await pidOf(env, sid);
+  const owners = new Set([sid, identity.login, pid].filter(Boolean));
+  const claimed = new Set(claimedSlugsOf(user));
+  const map = new Map();
+  for (const p of [...community, ...index]) {
+    if (!p || !p.slug || map.has(p.slug) || p.makerType === "company") continue;
+    const mine = owners.has(p.developerLogin) || owners.has(p.submittedBy) || claimed.has(p.slug);
+    if (mine) map.set(p.slug, { slug: p.slug, name: p.name || p.slug, icon: absIcon(p.icon), desc: p.shortDescription || "" });
+  }
+  return [...map.values()];
+}
+
+/** 结算已结束的擂台：本周新增收藏最高者得 ARENA_PRIZE 积分（按周幂等） */
+async function settleArenaWeeks(env, weeks, nowTs) {
+  const now = Number.isFinite(nowTs) ? nowTs : Date.now();
+  let changed = false;
+  const favs = await readFavCounts(env);
+  for (const wk of Object.values(weeks)) {
+    if (!wk || !wk.key || wk.settled) continue;
+    if (Date.parse(wk.endAt) > now) continue;
+    const entries = Array.isArray(wk.entries) ? wk.entries : [];
+    let best = null;
+    for (const e of entries) {
+      const favsNow = Number(favs[e.slug]) || 0;
+      const delta = Math.max(0, favsNow - (Number(e.favsBase) || 0));
+      if (!best || delta > best.delta || (delta === best.delta && favsNow > best.favs)) {
+        best = { ...e, favs: favsNow, delta };
+      }
+    }
+    const paidKey = `arena:paid:${wk.key}`;
+    const already = await kvGetJSON(env, paidKey, null);
+    if (best && best.delta > 0 && best.owner && !already) {
+      await addPoints(env, best.owner, ARENA_PRIZE, {
+        type: "arena_prize",
+        note: `每周擂台冠军奖励 · ${best.name || best.slug}`,
+        ref: wk.key,
+      });
+      await kvPutJSON(env, paidKey, { at: new Date(now).toISOString(), slug: best.slug, owner: best.owner, points: ARENA_PRIZE });
+      wk.winner = {
+        slug: best.slug,
+        name: best.name || best.slug,
+        icon: best.icon || "",
+        ownerHandle: best.ownerHandle || "",
+        favs: best.favs,
+        delta: best.delta,
+        prize: ARENA_PRIZE,
+        paidAt: new Date(now).toISOString(),
+      };
+    } else if (wk.winner === undefined) {
+      wk.winner = null;
+    }
+    wk.settled = true;
+    changed = true;
+  }
+  return changed;
+}
+
+/** 悬赏输出前去掉发布者/回复者的内部账号，只留公开 handle 与昵称 */
+function publicBounty(b, viewerSid) {
+  return {
+    id: b.id,
+    title: b.title || "",
+    desc: b.desc || "",
+    productSlug: b.productSlug || "",
+    productName: b.productName || "",
+    productIcon: b.productIcon || "",
+    unit: Number(b.unit) || 0,
+    unitPayout: bountyPayout(b.unit),
+    slots: Number(b.slots) || 0,
+    remaining: Number(b.remaining) || 0,
+    status: b.status || "open",
+    createdAt: b.createdAt || "",
+    expiresAt: b.expiresAt || "",
+    closedAt: b.closedAt || "",
+    ownerHandle: b.ownerHandle || "",
+    ownerName: b.ownerName || b.ownerHandle || "",
+    mine: !!(viewerSid && b.owner === viewerSid),
+    replies: (Array.isArray(b.replies) ? b.replies : []).map((r) => ({
+      id: r.id,
+      userHandle: r.userHandle || "",
+      userName: r.userName || r.userHandle || "",
+      text: r.text || "",
+      createdAt: r.createdAt || "",
+      accepted: !!r.accepted,
+      acceptedAt: r.acceptedAt || "",
+      payout: Number(r.payout) || 0,
+    })),
+  };
+}
+
 
 /** 全量构建一次名录（含封禁过滤）。只在缓存过期时执行。 */
 async function buildCreatorsList(env, imgBase) {
@@ -5550,6 +5756,572 @@ async function handleApiInner(request, env, ctx) {
           "X-Content-Type-Options": "nosniff",
         },
       });
+    }
+
+
+    /* ---------- 世界 · 发射台（/launchpad） ----------
+       不需要作者手动发内容：已收录的独立产品按收录时间自动组成时间流，
+       正在助推的产品排最前并带「助推」标。 */
+    if (url.pathname === "/launchpad" && request.method === "GET") {
+      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
+      const limit = Math.min(Math.max(1, Number(url.searchParams.get("limit") || 24) || 24), 40);
+      const offset = Math.min(Math.max(0, Number(url.searchParams.get("offset") || 0) || 0), 1000);
+      const [community, index, boosts, favs] = await Promise.all([
+        readCommunity(env),
+        readProductIndex(env),
+        readBoosts(env),
+        readFavCounts(env),
+      ]);
+      const now = Date.now();
+      const active = new Map();
+      for (const b of boosts) {
+        const end = Date.parse(b.endAt);
+        if (!(end > now)) continue;
+        const prev = active.get(b.slug);
+        if (!prev || Date.parse(b.startAt || 0) > Date.parse(prev.startAt || 0)) active.set(b.slug, b);
+      }
+      /* 合并去重：以社区数据为主，目录补充；只保留独立产品 */
+      const seen = new Set();
+      const raw = [];
+      const merged = [...community, ...index];
+      merged.forEach((p, i) => {
+        if (!p || !p.slug || seen.has(p.slug) || p.makerType === "company") return;
+        seen.add(p.slug);
+        raw.push({ p, order: i });
+      });
+
+      /* 登录后顺便标出「哪些是我名下的产品」，前端据此显示「助推」入口 */
+      let identity = null;
+      let claimed = new Set();
+      let myHandle = "";
+      try {
+        identity = await getIdentity(request, env);
+        if (identity) {
+          const sid = identity.sid || identity.login;
+          const [user, pid] = await Promise.all([
+            kvGetJSON(env, `user:${sid}`, null, true),
+            pidOf(env, sid),
+          ]);
+          myHandle = (user && user.handle) || handleFromEmail(sid);
+          const owners = new Set([sid, identity.login, pid, myHandle].filter(Boolean));
+          const owns = (p) => owners.has(p.developerLogin) || owners.has(p.submittedBy) || claimed.has(p.slug);
+          claimed = new Set(claimedSlugsOf(user));
+          const itemsAll = raw.map(({ p, order }) => {
+            const b = active.get(p.slug) || null;
+            return {
+              slug: p.slug,
+              name: p.name || p.slug,
+              icon: absIcon(p.icon),
+              desc: p.shortDescription || "",
+              descEn: p.shortDescriptionEn || "",
+              category: p.category || "",
+              developerName: p.developerName || "",
+              developerHandle: p.developerLogin || p.submittedBy || "",
+              publishedAt: String(p.publishedAt || "").slice(0, 10),
+              favs: Number(favs[p.slug]) || 0,
+              boost: b ? { hours: Number(b.hours) || 0, startAt: b.startAt || "", endAt: b.endAt || "" } : null,
+              mine: owns(p),
+              order,
+            };
+          });
+          const sorted = sortLaunchItems(itemsAll);
+          const page = sorted.slice(offset, offset + limit).map(({ order: _o, ...rest }) => rest);
+          return json(request, {
+            ok: true,
+            total: sorted.length,
+            hasMore: offset + page.length < sorted.length,
+            items: page,
+            boostOptions: [
+              { hours: 12, price: LAUNCH_BOOST_PRICES[12] },
+              { hours: 48, price: LAUNCH_BOOST_PRICES[48] },
+            ],
+            cooldownHours: Math.round(LAUNCH_BOOST_COOLDOWN_MS / 3600000),
+            loggedIn: true,
+          });
+        }
+      } catch { /* 未登录或会话异常时按访客返回公开内容 */ }
+
+      const itemsAll = raw.map(({ p, order }) => {
+        const b = active.get(p.slug) || null;
+        return {
+          slug: p.slug,
+          name: p.name || p.slug,
+          icon: absIcon(p.icon),
+          desc: p.shortDescription || "",
+          descEn: p.shortDescriptionEn || "",
+          category: p.category || "",
+          developerName: p.developerName || "",
+          developerHandle: p.developerLogin || p.submittedBy || "",
+          publishedAt: String(p.publishedAt || "").slice(0, 10),
+          favs: Number(favs[p.slug]) || 0,
+          boost: b ? { hours: Number(b.hours) || 0, startAt: b.startAt || "", endAt: b.endAt || "" } : null,
+          mine: false,
+          order,
+        };
+      });
+      const sorted = sortLaunchItems(itemsAll);
+      const page = sorted.slice(offset, offset + limit).map(({ order: _o, ...rest }) => rest);
+      return json(request, {
+        ok: true,
+        total: sorted.length,
+        hasMore: offset + page.length < sorted.length,
+        items: page,
+        boostOptions: [
+          { hours: 12, price: LAUNCH_BOOST_PRICES[12] },
+          { hours: 48, price: LAUNCH_BOOST_PRICES[48] },
+        ],
+        cooldownHours: Math.round(LAUNCH_BOOST_COOLDOWN_MS / 3600000),
+        loggedIn: false,
+      });
+    }
+
+    /* ---------- 助推：我的产品与余额 ---------- */
+    if (url.pathname === "/boost/mine" && request.method === "GET") {
+      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
+      const identity = await getIdentity(request, env);
+      if (!identity) return json(request, { error: "请先登录" }, 401);
+      const actor = await actorOf(env, identity);
+      const [products, boosts, snap] = await Promise.all([
+        myProductsFor(env, identity),
+        readBoosts(env),
+        walletSnapshot(env, actor.sid),
+      ]);
+      const now = Date.now();
+      const mine = boosts.filter((b) => b.owner === actor.sid).map((b) => ({
+        id: b.id,
+        slug: b.slug,
+        name: b.name || b.slug,
+        hours: Number(b.hours) || 0,
+        startAt: b.startAt || "",
+        endAt: b.endAt || "",
+        live: Date.parse(b.endAt) > now,
+      }));
+      return json(request, {
+        ok: true,
+        balance: snap.balance,
+        available: snap.available,
+        products,
+        boosts: mine,
+        options: [
+          { hours: 12, price: LAUNCH_BOOST_PRICES[12] },
+          { hours: 48, price: LAUNCH_BOOST_PRICES[48] },
+        ],
+        cooldownHours: Math.round(LAUNCH_BOOST_COOLDOWN_MS / 3600000),
+      });
+    }
+
+    /* ---------- 助推：购买 ---------- */
+    if (url.pathname === "/boost/buy" && request.method === "POST") {
+      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
+      const identity = await getIdentity(request, env);
+      if (!identity) return json(request, { error: "请先登录" }, 401);
+      const actor = await actorOf(env, identity);
+      let body = {};
+      try { body = await request.json(); } catch { return json(request, { error: "invalid json" }, 400); }
+      const slug = String(body.slug || "").trim().slice(0, 80);
+      const hours = Number(body.hours);
+      const price = LAUNCH_BOOST_PRICES[hours];
+      if (!slug) return json(request, { error: "请选择要助推的产品" }, 400);
+      if (!price) return json(request, { error: "助推时长不对" }, 400);
+      const mine = await myProductsFor(env, identity);
+      const product = mine.find((p) => p.slug === slug);
+      if (!product) return json(request, { error: "只能助推你自己名下的独立产品" }, 403);
+      const boosts = await readBoosts(env);
+      const now = Date.now();
+      const same = boosts.filter((b) => b.slug === slug).sort((a, b) => Date.parse(b.startAt || 0) - Date.parse(a.startAt || 0))[0];
+      if (same && Date.parse(same.endAt) > now) {
+        return json(request, { error: "这个产品正在助推中，结束后再来" }, 400);
+      }
+      if (same && Date.parse(same.endAt) + LAUNCH_BOOST_COOLDOWN_MS > now) {
+        const leftH = Math.ceil((Date.parse(same.endAt) + LAUNCH_BOOST_COOLDOWN_MS - now) / 3600000);
+        return json(request, { error: `同一个产品助推后冷却 ${Math.round(LAUNCH_BOOST_COOLDOWN_MS / 3600000)} 小时，还要等约 ${leftH} 小时` }, 429);
+      }
+      const today = updateDayKey(now);
+      const todayCount = boosts.filter((b) => updateDayKey(Date.parse(b.startAt || 0)) === today).length;
+      if (todayCount >= LAUNCH_BOOST_DAILY_MAX) {
+        return json(request, { error: "今天助推名额已满，明天再来" }, 429);
+      }
+      const snap = await walletSnapshot(env, actor.sid);
+      if (snap.balance < price) {
+        return json(request, { error: `积分不够：助推需要 ${price} 积分，当前 ${snap.balance}`, balance: snap.balance, need: price }, 402);
+      }
+      const entry = {
+        id: newId(),
+        slug,
+        name: product.name,
+        owner: actor.sid,
+        ownerHandle: actor.handle,
+        hours,
+        startAt: new Date(now).toISOString(),
+        endAt: new Date(now + hours * 3600 * 1000).toISOString(),
+        createdAt: new Date(now).toISOString(),
+      };
+      const next = [entry, ...boosts].slice(0, LAUNCH_BOOST_KEEP);
+      await kvPutJSON(env, LAUNCH_BOOST_KEY, next);
+      const wallet = await addPoints(env, actor.sid, -price, {
+        type: "boost",
+        note: `发射台助推 · ${product.name}（${hours} 小时）`,
+        ref: entry.id,
+      });
+      return json(request, { ok: true, boost: { id: entry.id, slug, name: product.name, hours, startAt: entry.startAt, endAt: entry.endAt }, balance: wallet.balance });
+    }
+
+    /* ---------- 每周擂台：当前期榜单 + 上一期冠军 ---------- */
+    if (url.pathname === "/arena" && request.method === "GET") {
+      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
+      const now = Date.now();
+      const week = arenaWeekOf(now);
+      let weeks = await readArenaWeeks(env);
+      const changed = await settleArenaWeeks(env, weeks, now);
+      if (changed) {
+        weeks = pruneArenaWeeks(weeks);
+        await kvPutJSON(env, ARENA_KEY, weeks);
+      }
+      const cur = weeks[week.key] || { key: week.key, startAt: week.startAt, endAt: week.endAt, entries: [] };
+      const entriesRaw = Array.isArray(cur.entries) ? cur.entries : [];
+      const favs = await readFavCounts(env);
+      const entries = entriesRaw
+        .map((e) => {
+          const favsNow = Number(favs[e.slug]) || 0;
+          const delta = Math.max(0, favsNow - (Number(e.favsBase) || 0));
+          return {
+            id: e.id,
+            slug: e.slug,
+            name: e.name || e.slug,
+            icon: e.icon || "",
+            ownerHandle: e.ownerHandle || "",
+            favs: favsNow,
+            delta,
+            joinedAt: e.joinedAt || "",
+          };
+        })
+        .sort((a, b) => b.delta - a.delta || b.favs - a.favs || String(a.joinedAt).localeCompare(String(b.joinedAt)));
+
+      const history = Object.values(weeks)
+        .filter((w) => w && w.winner && w.key !== week.key)
+        .sort((a, b) => Date.parse(b.endAt || 0) - Date.parse(a.endAt || 0))
+        .slice(0, 4)
+        .map((w) => ({
+          weekKey: w.key,
+          endAt: w.endAt || "",
+          winner: {
+            slug: w.winner.slug,
+            name: w.winner.name,
+            icon: w.winner.icon || "",
+            ownerHandle: w.winner.ownerHandle || "",
+            favs: Number(w.winner.favs) || 0,
+            delta: Number(w.winner.delta) || 0,
+          },
+          prize: ARENA_PRIZE,
+        }));
+
+      let me = null;
+      try {
+        const identity = await getIdentity(request, env);
+        if (identity) {
+          const actor = await actorOf(env, identity);
+          const [snap, products] = await Promise.all([walletSnapshot(env, actor.sid), myProductsFor(env, identity)]);
+          const enteredSlugs = entriesRaw.filter((e) => e.owner === actor.sid).map((e) => e.slug);
+          me = { handle: actor.handle, balance: snap.balance, available: snap.available, products, enteredSlugs };
+        }
+      } catch { /* 访客返回公开榜单 */ }
+
+      return json(request, {
+        ok: true,
+        week: { key: week.key, startAt: week.startAt, endAt: week.endAt },
+        entryFee: ARENA_ENTRY_FEE,
+        prize: ARENA_PRIZE,
+        entries,
+        history,
+        me,
+      });
+    }
+
+    /* ---------- 每周擂台：报名（100 积分，每个产品每周一次） ---------- */
+    if (url.pathname === "/arena/join" && request.method === "POST") {
+      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
+      const identity = await getIdentity(request, env);
+      if (!identity) return json(request, { error: "请先登录" }, 401);
+      const actor = await actorOf(env, identity);
+      let body = {};
+      try { body = await request.json(); } catch { return json(request, { error: "invalid json" }, 400); }
+      const slug = String(body.slug || "").trim().slice(0, 80);
+      if (!slug) return json(request, { error: "请选择参赛产品" }, 400);
+      const mine = await myProductsFor(env, identity);
+      const product = mine.find((p) => p.slug === slug);
+      if (!product) return json(request, { error: "只能报名你自己名下的独立产品" }, 403);
+
+      const now = Date.now();
+      const week = arenaWeekOf(now);
+      let weeks = await readArenaWeeks(env);
+      if (await settleArenaWeeks(env, weeks, now)) await kvPutJSON(env, ARENA_KEY, pruneArenaWeeks(weeks));
+      const cur = weeks[week.key] || { key: week.key, startAt: week.startAt, endAt: week.endAt, entries: [] };
+      if (!Array.isArray(cur.entries)) cur.entries = [];
+      if (cur.entries.some((e) => e.slug === slug)) {
+        return json(request, { error: "这个产品本周已经参赛了" }, 409);
+      }
+      const snap = await walletSnapshot(env, actor.sid);
+      if (snap.balance < ARENA_ENTRY_FEE) {
+        return json(request, { error: `积分不够：报名需要 ${ARENA_ENTRY_FEE} 积分，当前 ${snap.balance}`, balance: snap.balance, need: ARENA_ENTRY_FEE }, 402);
+      }
+      const favs = await readFavCounts(env);
+      const entry = {
+        id: newId(),
+        slug,
+        name: product.name,
+        icon: product.icon,
+        owner: actor.sid,
+        ownerHandle: actor.handle,
+        joinedAt: new Date(now).toISOString(),
+        favsBase: Number(favs[slug]) || 0,
+      };
+      cur.entries.push(entry);
+      weeks[week.key] = cur;
+      await kvPutJSON(env, ARENA_KEY, pruneArenaWeeks(weeks));
+      const wallet = await addPoints(env, actor.sid, -ARENA_ENTRY_FEE, {
+        type: "arena_entry",
+        note: `报名每周擂台 · ${product.name}`,
+        ref: week.key,
+      });
+      return json(request, {
+        ok: true,
+        balance: wallet.balance,
+        week: { key: week.key, startAt: week.startAt, endAt: week.endAt },
+        entry: { slug, name: product.name, icon: product.icon, joinedAt: entry.joinedAt },
+      });
+    }
+
+    /* ---------- 悬赏：列表（自动结算过期退款） ---------- */
+    if (url.pathname === "/bounties" && request.method === "GET") {
+      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
+      const now = Date.now();
+      let list = await readBounties(env);
+      let changed = false;
+      for (const b of list) {
+        if (b.status !== "open") continue;
+        if (!(Date.parse(b.expiresAt) <= now)) continue;
+        const remaining = Math.max(0, Number(b.remaining) || 0);
+        const refund = remaining * (Number(b.unit) || 0);
+        const markKey = `bounty:refunded:${b.id}`;
+        const marked = await kvGetJSON(env, markKey, null);
+        if (refund > 0 && b.owner && !marked) {
+          await addPoints(env, b.owner, refund, {
+            type: "bounty_refund",
+            note: `悬赏到期未发放退款 · ${b.title || b.id}`,
+            ref: b.id,
+          });
+          await kvPutJSON(env, markKey, { at: new Date(now).toISOString(), amount: refund });
+        }
+        b.status = "expired";
+        b.remaining = 0;
+        b.closedAt = new Date(now).toISOString();
+        changed = true;
+      }
+      if (changed) await kvPutJSON(env, BOUNTY_KEY, list);
+
+      let viewer = "";
+      let me = null;
+      try {
+        const identity = await getIdentity(request, env);
+        if (identity) {
+          const actor = await actorOf(env, identity);
+          viewer = actor.sid;
+          const [snap, products] = await Promise.all([walletSnapshot(env, actor.sid), myProductsFor(env, identity)]);
+          me = { handle: actor.handle, balance: snap.balance, available: snap.available, products };
+        }
+      } catch { /* 访客 */ }
+
+      const items = list
+        .map((b) => publicBounty(b, viewer))
+        .sort((a, b) => {
+          const openDiff = (b.status === "open" ? 1 : 0) - (a.status === "open" ? 1 : 0);
+          if (openDiff) return openDiff;
+          return String(b.createdAt).localeCompare(String(a.createdAt));
+        })
+        .slice(0, BOUNTY_KEEP);
+      return json(request, {
+        ok: true,
+        items,
+        me,
+        rules: {
+          units: BOUNTY_UNITS,
+          maxSlots: BOUNTY_MAX_SLOTS,
+          feeRate: BOUNTY_FEE_RATE,
+          ttlDays: Math.round(BOUNTY_TTL_MS / 86400000),
+        },
+      });
+    }
+
+    /* ---------- 悬赏：发布（积分先托管，采纳后发给反馈者） ---------- */
+    if (url.pathname === "/bounties/create" && request.method === "POST") {
+      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
+      const identity = await getIdentity(request, env);
+      if (!identity) return json(request, { error: "请先登录" }, 401);
+      const actor = await actorOf(env, identity);
+      let body = {};
+      try { body = await request.json(); } catch { return json(request, { error: "invalid json" }, 400); }
+      const title = String(body.title || "").replace(/\s+/g, " ").trim().slice(0, 60);
+      const desc = String(body.desc || "").replace(/\r/g, "").trim().slice(0, 500);
+      const productSlug = String(body.productSlug || "").trim().slice(0, 80);
+      const unit = Number(body.unit);
+      const slots = Number(body.slots);
+      if (title.length < 4) return json(request, { error: "标题至少 4 个字" }, 400);
+      if (desc.length < 10) return json(request, { error: "说明至少 10 个字，说清想要什么反馈" }, 400);
+      if (!BOUNTY_UNITS.includes(unit)) return json(request, { error: "每条反馈的悬赏金额不对" }, 400);
+      if (!Number.isInteger(slots) || slots < 1 || slots > BOUNTY_MAX_SLOTS) {
+        return json(request, { error: `名额需为 1-${BOUNTY_MAX_SLOTS} 的整数` }, 400);
+      }
+      let product = null;
+      if (productSlug) {
+        const mine = await myProductsFor(env, identity);
+        product = mine.find((p) => p.slug === productSlug) || null;
+        if (!product) return json(request, { error: "只能关联你自己名下的独立产品" }, 403);
+      }
+      const total = unit * slots;
+      const snap = await walletSnapshot(env, actor.sid);
+      if (snap.balance < total) {
+        return json(request, { error: `积分不够：发布需要托管 ${total} 积分，当前 ${snap.balance}`, balance: snap.balance, need: total }, 402);
+      }
+      const now = Date.now();
+      const rec = {
+        id: newId(),
+        owner: actor.sid,
+        ownerHandle: actor.handle,
+        ownerName: actor.name,
+        title,
+        desc,
+        productSlug: product ? product.slug : "",
+        productName: product ? product.name : "",
+        productIcon: product ? product.icon : "",
+        unit,
+        unitPayout: bountyPayout(unit),
+        slots,
+        remaining: slots,
+        status: "open",
+        createdAt: new Date(now).toISOString(),
+        expiresAt: new Date(now + BOUNTY_TTL_MS).toISOString(),
+        replies: [],
+      };
+      const list = await readBounties(env);
+      await kvPutJSON(env, BOUNTY_KEY, [rec, ...list].slice(0, BOUNTY_KEEP));
+      const wallet = await addPoints(env, actor.sid, -total, {
+        type: "bounty_escrow",
+        note: `发布悬赏托管 · ${title}（${unit} × ${slots}）`,
+        ref: rec.id,
+      });
+      return json(request, { ok: true, bounty: publicBounty(rec, actor.sid), balance: wallet.balance });
+    }
+
+    /* ---------- 悬赏：提交反馈 ---------- */
+    if (url.pathname === "/bounties/reply" && request.method === "POST") {
+      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
+      const identity = await getIdentity(request, env);
+      if (!identity) return json(request, { error: "登录后才能提交反馈" }, 401);
+      const actor = await actorOf(env, identity);
+      let body = {};
+      try { body = await request.json(); } catch { return json(request, { error: "invalid json" }, 400); }
+      const id = String(body.id || "").trim();
+      const text = String(body.text || "").replace(/\r/g, "").trim().slice(0, BOUNTY_TEXT_MAX);
+      if (!id) return json(request, { error: "缺少悬赏 id" }, 400);
+      if (text.length < 10) return json(request, { error: "反馈至少 10 个字" }, 400);
+      if (/https?:\/\//i.test(text)) return json(request, { error: "反馈正文不放外链" }, 400);
+      const list = await readBounties(env);
+      const b = list.find((x) => x.id === id);
+      if (!b) return json(request, { error: "悬赏不存在" }, 404);
+      if (b.status !== "open" || Date.parse(b.expiresAt) <= Date.now()) {
+        return json(request, { error: "这个悬赏已经结束" }, 400);
+      }
+      if (b.owner === actor.sid) return json(request, { error: "不能给自己的悬赏写反馈" }, 400);
+      if (!Array.isArray(b.replies)) b.replies = [];
+      if (b.replies.some((r) => r.user === actor.sid)) {
+        return json(request, { error: "你已经提交过反馈了" }, 400);
+      }
+      if (b.replies.length >= 50) return json(request, { error: "这个悬赏的反馈已经满了" }, 429);
+      const now = Date.now();
+      b.replies.push({
+        id: newId(),
+        user: actor.sid,
+        userHandle: actor.handle,
+        userName: actor.name,
+        text,
+        createdAt: new Date(now).toISOString(),
+        accepted: false,
+      });
+      await kvPutJSON(env, BOUNTY_KEY, list);
+      return json(request, { ok: true, bounty: publicBounty(b, actor.sid) });
+    }
+
+    /* ---------- 悬赏：采纳反馈并发放积分（托管池里扣，平台留 10%） ---------- */
+    if (url.pathname === "/bounties/accept" && request.method === "POST") {
+      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
+      const identity = await getIdentity(request, env);
+      if (!identity) return json(request, { error: "请先登录" }, 401);
+      const actor = await actorOf(env, identity);
+      let body = {};
+      try { body = await request.json(); } catch { return json(request, { error: "invalid json" }, 400); }
+      const id = String(body.id || "").trim();
+      const replyId = String(body.replyId || "").trim();
+      const list = await readBounties(env);
+      const b = list.find((x) => x.id === id);
+      if (!b) return json(request, { error: "悬赏不存在" }, 404);
+      if (b.owner !== actor.sid && !isAdminLogin(env, actor.sid)) {
+        return json(request, { error: "只有悬赏发布者能采纳反馈" }, 403);
+      }
+      if (b.status !== "open") return json(request, { error: "这个悬赏已经结束" }, 400);
+      const reply = (Array.isArray(b.replies) ? b.replies : []).find((r) => r.id === replyId);
+      if (!reply) return json(request, { error: "这条反馈不存在" }, 404);
+      if (reply.accepted) return json(request, { error: "这条反馈已经采纳过了" }, 400);
+      if ((Number(b.remaining) || 0) <= 0) return json(request, { error: "悬赏名额已经用完" }, 400);
+      const payout = bountyPayout(b.unit);
+      if (payout <= 0) return json(request, { error: "悬赏金额无效" }, 400);
+      const now = Date.now();
+      reply.accepted = true;
+      reply.acceptedAt = new Date(now).toISOString();
+      reply.payout = payout;
+      b.remaining = Math.max(0, Number(b.remaining) - 1);
+      if (b.remaining === 0) {
+        b.status = "done";
+        b.closedAt = new Date(now).toISOString();
+      }
+      await kvPutJSON(env, BOUNTY_KEY, list);
+      await addPoints(env, reply.user, payout, {
+        type: "bounty_reward",
+        note: `悬赏反馈被采纳 · ${b.title || b.id}`,
+        ref: b.id,
+      });
+      return json(request, { ok: true, payout, remaining: b.remaining, status: b.status, bounty: publicBounty(b, actor.sid) });
+    }
+
+    /* ---------- 悬赏：提前关闭并退回剩余托管积分 ---------- */
+    if (url.pathname === "/bounties/close" && request.method === "POST") {
+      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
+      const identity = await getIdentity(request, env);
+      if (!identity) return json(request, { error: "请先登录" }, 401);
+      const actor = await actorOf(env, identity);
+      let body = {};
+      try { body = await request.json(); } catch { return json(request, { error: "invalid json" }, 400); }
+      const id = String(body.id || "").trim();
+      const list = await readBounties(env);
+      const b = list.find((x) => x.id === id);
+      if (!b) return json(request, { error: "悬赏不存在" }, 404);
+      if (b.owner !== actor.sid) return json(request, { error: "只能关闭自己的悬赏" }, 403);
+      if (b.status !== "open") return json(request, { error: "这个悬赏已经结束" }, 400);
+      const remaining = Math.max(0, Number(b.remaining) || 0);
+      const refund = remaining * (Number(b.unit) || 0);
+      b.status = "closed";
+      b.remaining = 0;
+      b.closedAt = new Date().toISOString();
+      await kvPutJSON(env, BOUNTY_KEY, list);
+      let balance;
+      if (refund > 0) {
+        const wallet = await addPoints(env, actor.sid, refund, {
+          type: "bounty_refund",
+          note: `关闭悬赏退回剩余托管 · ${b.title || b.id}`,
+          ref: b.id,
+        });
+        balance = wallet.balance;
+      }
+      return json(request, { ok: true, refund, balance, bounty: publicBounty(b, actor.sid) });
     }
 
     /* ---------- 产品更新流（/updates） ----------

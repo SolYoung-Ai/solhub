@@ -108,12 +108,17 @@ const copy = en
           },
           {
             k: "Points & wallet",
-            v: "Your point balance and ledger (invite rewards, redeemed codes, Alipay top-ups, spending on events and sponsored slots), top-up order records (tier, amount, Alipay order id, points credited), the invite code derived from your account, and who invited you.",
+            v: "Your point balance and ledger (invite rewards, redeemed codes, Alipay top-ups, and spending on events, sponsored slots, boosts, arena entries and bounties/refunds), top-up order records (tier, amount, Alipay order id, points credited), the invite code derived from your account, and who invited you.",
             pub: false,
           },
           {
             k: "Sponsored slots",
             v: "Which product you placed, the slot's start and end time, and the points paid. The slot card itself (product name, icon, tagline, your @handle) is public while it runs.",
+            pub: false,
+          },
+          {
+            k: "Launchpad, arena & bounties",
+            v: "Boost orders (product, duration, start/end time, points paid), weekly arena entries (product, join time, favorites baseline, rank), and bounties you post or answer (title, description, reward per accepted reply, feedback text, accept/close/refund records). Bounty escrow deducts points when posted and pays the reviewer when you accept; unused escrow is refunded on close or expiry. Public pages show only product info, your @handle and the feedback text — never your email or internal account id.",
             pub: false,
           },
           {
@@ -239,6 +244,7 @@ const copy = en
           "Your follow relationships (who you follow, who follows you).",
           "Products you submitted or claimed, with their public fields, icon and Verified mark (uploaded icons live in KV, served as /icon/<id>).",
           "Product updates you post from “My products” are public: the text (up to 200 characters), the product it belongs to, your public name and the publish time. They are stored in our KV store and you can delete your own updates at any time.",
+          "Boosted products are marked as Boosted in the launchpad with their boost duration. Weekly arena entries show the product, your @handle, new/total favorites and rank. Open bounties show the title, description, reward, remaining slots and all submitted feedback (with your public name/handle); accepted replies show the payout. Closed/expired bounties stay visible as history.",
           "Account identifier: your public ID is a username (handle) like @solyoung, shown in your profile URL and submission records. Your email is never used as a public identifier.",
           "Your sign-in email is never public: it is used only for sign-in and verification, and never appears on public profiles, posts or search results.",
           "Product submissions are committed to a public repository, which includes the submitter's public username.",
@@ -371,12 +377,17 @@ const copy = en
           },
           {
             k: "积分与钱包",
-            v: "积分余额与收支明细（邀请奖励、兑换码、支付宝充值、PayPal 充值、活动与赞助位消费）、充值订单记录（档位、金额、支付宝订单号或 PayPal 交易号、入账积分）、按账号生成的邀请码，以及邀请你的人。",
+            v: "积分余额与收支明细（邀请奖励、兑换码、支付宝充值、PayPal 充值、活动、赞助位、助推、擂台报名、悬赏托管与发放/退款）、充值订单记录（档位、金额、支付宝订单号或 PayPal 交易号、入账积分）、按账号生成的邀请码，以及邀请你的人。",
             pub: false,
           },
           {
             k: "赞助位",
             v: "你投放的产品、位的起止时间与支付的积分。投放期间，卡片本身（产品名、图标、介绍、你的 @用户名）是公开的。",
+            pub: false,
+          },
+          {
+            k: "发射台、擂台与悬赏",
+            v: "助推订单（产品、时长、起止时间、支付积分）、擂台报名记录（产品、报名时间、收藏基线、排名），以及你发布或回答的悬赏（标题、说明、单条悬赏与名额、反馈正文、采纳/关闭/退款记录）。发布悬赏时先扣除托管积分，采纳反馈时发给反馈者，关闭或到期时退回剩余托管；公开页面只展示产品信息、你的 @用户名与反馈正文，不会展示邮箱或内部账号标识。",
             pub: false,
           },
           {
@@ -507,6 +518,7 @@ const copy = en
           "你的关注关系（关注了谁、谁关注你）。",
           "你提交或认领的产品，以及它们的公开字段、图标与 Verified 标记（上传的图标存在 KV，公开地址形如 /icon/<id>）。",
           "你在「我的产品」里发布的产品更新是公开的：正文（最多 200 字）、所属产品、你的公开名称与发布时间。它们存在我们的 KV 存储里，你可以随时删除自己发的更新。",
+          "助推中的产品会在发射台顶部高亮并标注助推时长；擂台报名会公开产品名、你的 @用户名、本周新增/总收藏与排名；悬赏会公开标题、说明、悬赏金额、剩余名额与全部反馈正文（含反馈者的公开昵称与 @用户名），被采纳的反馈会标注已发放的积分；已关闭或过期的悬赏作为历史保留展示。",
           "账号标识：你的公开标识是一个用户名（handle），例如 @solyoung，会出现在个人主页地址与产品提交记录里。邮箱绝不会作为公开标识。",
           "登录邮箱永不公开：它只用于登录与验证，不会出现在公开主页、帖子或搜索结果里。",
           "产品提交会提交进公开仓库，其中包含提交者的公开用户名。",
