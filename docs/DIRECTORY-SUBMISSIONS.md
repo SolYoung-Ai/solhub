@@ -93,7 +93,9 @@
 
 | 平台 | 结果 | 说明 |
 | --- | --- | --- |
+| WhatLaunched | **免费发布已提交，待审核** | 邮箱注册+验证成功；选 $0 Free Launch（含 lifetime dofollow backlink），填 Developer Tools 分类、标语、描述、标签，上传 Logo 与截图，排期 **2027-10-11**。产品页 https://whatlaunched.today/launch/solhub （Pending review，通过前 404）。账号密码见本地凭据文件。未付款。 |
 | Tiny Startups | **草稿已建，待创始人审批** | 5 步表单全部填完（URL、英文标语、Developer Tools 分类、3 条功能、国家 China、来源）。免费档为审批制，需创始人本人点审批链接选择免费排队（约 8 个月）或 £69 加速；链接已发到 `solhub@agent.qq.com`，也保存在本地凭据文件，**14 天内有效（约 2026-12-29）**。未付款。 |
+| Nick Launches | 未提交 | 支持邮箱注册，但表单带 Cloudflare Turnstile 隐形校验，自动化环境无法生成 token（提示 couldn't verify your request）。需本人浏览器注册；MCP 可开草稿但发布仍需人工。 |
 | DevHunt | 未提交 | 支持邮箱魔法链接登录，但 Cloudflare Turnstile 校验在自动化环境未通过。需本人浏览器登录。 |
 | AltHunt | 未提交 | 提交入口是首页菜单的 `/new`（不是 `/submit`），打开后要求 Google 登录，无邮箱选项。需本人操作。 |
 | WhatLaunched | 未提交 | 登录弹窗在自动化环境反复无法渲染。需本人登录后在 dashboard 提交。 |
