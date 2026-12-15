@@ -64,6 +64,8 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
   const tabRefs = useRef<(HTMLAnchorElement | null)[]>([]);
   const [thumb, setThumb] = useState<{ x: number; w: number } | null>(null);
   const dict = getDict(locale);
+  /* 新手引导问号只在首页（route === "/"）显示，其它页面不占位 */
+  const isHome = currentRoute === "/";
   const en = usesEnglishCopy(locale);
 
   /* 侧栏选中胶囊的几何：不用「每个行自己一个背景」，而是让一枚胶囊在行之间滑动。
@@ -399,7 +401,7 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
 
       {/* 桌面：视口右上角浮动的新手引导入口。手机端顶栏已有一个，
           这里用 lg 断点二选一，避免同屏出现两个问号。 */}
-      <GuideButton en={en} floating />
+      <GuideButton en={en} floating show={isHome} />
 
       {/* ==================== 手机：顶栏 ==================== */}
       <header className="app-topbar sticky top-0 z-40 flex h-[52px] items-center gap-2 px-3 lg:hidden">
@@ -421,7 +423,7 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
           {/* 手机顶栏只放三个常驻控件：搜索 / 主题 / 语言（+ 头像或登录）。
               安装引导不在顶栏 —— 页面上不再给它位置，用户用浏览器自带的
               「安装应用」也能装。 */}
-          <GuideButton en={en} />
+          <GuideButton en={en} show={isHome} />
           <ThemeButton en={en} />
           {!noEn && <LangMenu locale={locale} currentRoute={currentRoute} placement="down" />}
 
@@ -598,7 +600,8 @@ function IconButton({
 
 /** 新手引导回看入口：发事件让全站的 WelcomeDialog 打开，不改 localStorage。
  *  floating=true 时是桌面视口右上角的悬浮圆钮（手机顶栏已有一个，lg 断点二选一）。 */
-function GuideButton({ en = false, floating = false }: { en?: boolean; floating?: boolean }) {
+function GuideButton({ en = false, floating = false, show = true }: { en?: boolean; floating?: boolean; show?: boolean }) {
+  if (!show) return null;
   const label = en ? "Quick guide" : "新手引导";
   return (
     <button

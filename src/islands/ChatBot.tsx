@@ -1,21 +1,26 @@
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowUp,
+  BadgeDollarSign,
   CalendarDays,
   Check,
   ChevronDown,
   Coins,
   Copy,
   History,
+  ListChecks,
   Loader2,
   LogIn,
   Megaphone,
-  MessageSquare,
   PenLine,
   Plus,
   Radar,
+  Search,
+  Sparkles,
   Square,
   Trash2,
+  TrendingUp,
+  X,
 } from "lucide-react";
 import { fetchMe, type AuthUser } from "@/lib/auth";
 import { openTopUp } from "@/lib/topup";
@@ -40,6 +45,25 @@ interface Msg {
   id: string;
   role: "user" | "assistant";
   content: string;
+}
+
+/** 技能弹窗里的一项输入 */
+interface SkillField {
+  key: string;
+  label: string;
+  placeholder?: string;
+  required: boolean;
+  type: "text" | "url" | "chips" | "product";
+  options?: string[];
+}
+/** 一条技能：点功能 chip 打开弹窗收集参数，确认后组装成提问发给助理 */
+interface SkillDef {
+  id: string;
+  label: string;
+  icon: typeof Radar;
+  desc: string;
+  fields: SkillField[];
+  build: (v: Record<string, string>) => string;
 }
 
 /** 落盘的形态（不带 id，恢复时重新生成，避免 key 冲突） */
@@ -251,6 +275,9 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
   const [convs, setConvs] = useState<Conv[]>([]);
   const [convId, setConvId] = useState("");
   const [historyOpen, setHistoryOpen] = useState(false);
+  /* 技能弹窗：null 关闭；否则是当前技能 id */
+  const [skillId, setSkillId] = useState<string | null>(null);
+  const [skillVals, setSkillVals] = useState<Record<string, string>>({});
 
   const listRef = useRef<HTMLDivElement | null>(null);
   const taRef = useRef<HTMLTextAreaElement | null>(null);
@@ -548,23 +575,376 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
         { t: en ? "How do points and quotas work?" : "积分和额度是怎么算的？", slug: "" },
       ];
 
-  /* 功能 chips：豆包底部「视频生成 / 图片生成 / 帮我写作…」的对应物，
-     每条都映射到助理真正能做的一件事，点了直接发对应提问。 */
-  const quickActions = en
+  /* 技能（豆包式功能 chips 的进化版）：点击先弹窗收集参数，确认后再发给助理。
+     每条技能都有自己的必填输入；用户可以补一句再发。所有提问都是站内真实可做的事。 */
+  const SKILLS: SkillDef[] = en
     ? [
-        { label: "Site review", icon: Radar, prompt: "Review my site — what should I fix first?" },
-        { label: "Marketing copy", icon: Megaphone, prompt: "Write marketing copy for my product for X and Product Hunt." },
-        { label: "Copywriting", icon: PenLine, prompt: "Help me write a one-line intro and a short product description." },
-        { label: "Points & rules", icon: Coins, prompt: "How do points and quotas work? How many do I have?" },
-        { label: "Events", icon: CalendarDays, prompt: "How do I host an event on SolHub?" },
+        {
+          id: "site-review",
+          label: "AI site review",
+          icon: Radar,
+          desc: "Paste a URL and get a positioning, clarity and conversion review.",
+          fields: [
+            { key: "url", label: "Website URL", placeholder: "https://your.site", required: true, type: "url" },
+            { key: "goal", label: "What do you want fixed first? (optional)", placeholder: "e.g. hero copy, pricing clarity…", required: false, type: "text" },
+          ],
+          build: (v) => `Review this site: ${v.url}${v.goal ? `\nFocus on: ${v.goal}` : ""}`,
+        },
+        {
+          id: "marketing-copy",
+          label: "AI marketing copy",
+          icon: Megaphone,
+          desc: "Ready-to-post copy for X, Product Hunt, Reddit or your newsletter.",
+          fields: [
+            { key: "product", label: "Product name", placeholder: "e.g. MyOS", required: true, type: "text" },
+            { key: "oneLiner", label: "What it does (one line)", placeholder: "e.g. a tiny privacy-first habit tracker", required: true, type: "text" },
+            { key: "channel", label: "Channel", placeholder: "X / Product Hunt / Reddit / newsletter", required: false, type: "chips", options: ["X", "Product Hunt", "Reddit", "Newsletter"] },
+          ],
+          build: (v) =>
+            `Write a ${v.channel || "X"} launch post for "${v.product}" — ${v.oneLiner}. Keep it punchy, include a hook, 3 benefits and a CTA.`,
+        },
+        {
+          id: "copywriting",
+          label: "Copywriting",
+          icon: PenLine,
+          desc: "One-liner, short description and tagline options for your product.",
+          fields: [
+            { key: "product", label: "Product name", placeholder: "e.g. MyOS", required: true, type: "text" },
+            { key: "what", label: "What does it do?", placeholder: "one sentence is enough", required: true, type: "text" },
+            { key: "tone", label: "Tone (optional)", placeholder: "e.g. calm, playful, technical", required: false, type: "text" },
+          ],
+          build: (v) =>
+            `Write copy for "${v.product}": ${v.what}.${v.tone ? ` Tone: ${v.tone}.` : ""} Give 3 one-liners + a 40-word description.`,
+        },
+        {
+          id: "event",
+          label: "Host an event",
+          icon: CalendarDays,
+          desc: "Plan a meetup, contest or recruitment — title, format, eligibility, timeline.",
+          fields: [
+            { key: "topic", label: "Event topic", placeholder: "e.g. AI 独立开发线上分享", required: true, type: "text" },
+            { key: "format", label: "Format", placeholder: "online / offline / hybrid", required: false, type: "chips", options: ["Online", "Offline", "Hybrid"] },
+          ],
+          build: (v) =>
+            `Help me plan a SolHub event: "${v.topic}"${v.format ? ` (${v.format})` : ""}. Draft the title, summary, eligibility and a 7-day timeline.`,
+        },
+        {
+          id: "points",
+          label: "Points & rules",
+          icon: Coins,
+          desc: "How points work, what they pay for and how many you have.",
+          fields: [
+            { key: "question", label: "What do you want to know?", placeholder: "e.g. how many points do I have?", required: false, type: "text" },
+          ],
+          build: (v) => v.question || "How do points and quotas work? How many points do I have?",
+        },
+        {
+          id: "product-advice",
+          label: "Product advice",
+          icon: Sparkles,
+          desc: "Ask for positioning, pricing or a feature roadmap for your product.",
+          fields: [
+            { key: "product", label: "Product (pick one)", placeholder: "pick from your products", required: false, type: "product" },
+            { key: "question", label: "What do you want to figure out?", placeholder: "e.g. positioning, pricing, what to ship next", required: true, type: "text" },
+          ],
+          build: (v) =>
+            `Give me product advice${v.product ? ` for ${v.product}` : ""}: ${v.question}. Be specific and practical.`,
+        },
+        {
+          id: "seo",
+          label: "SEO & keywords",
+          icon: Search,
+          desc: "Title, meta description and keywords for your product page.",
+          fields: [
+            { key: "product", label: "Product name", placeholder: "e.g. MyOS", required: true, type: "text" },
+            { key: "what", label: "What it does", placeholder: "short sentence", required: true, type: "text" },
+          ],
+          build: (v) => `Write SEO title (≤60 chars), meta description (≤155 chars) and 8 keywords for "${v.product}" — ${v.what}.`,
+        },
+        {
+          id: "launch-checklist",
+          label: "Launch checklist",
+          icon: ListChecks,
+          desc: "A step-by-step checklist to get your product listed and promoted.",
+          fields: [
+            { key: "product", label: "Product name", placeholder: "e.g. MyOS", required: true, type: "text" },
+            { key: "stage", label: "Current stage", placeholder: "not listed yet / listed, want traffic", required: false, type: "chips", options: ["Not listed", "Listed, need traffic", "Growing"] },
+          ],
+          build: (v) =>
+            `Give me a launch checklist for "${v.product}"${v.stage ? ` (stage: ${v.stage})` : ""} on SolHub: listing, verification, sponsor slot, events, posts.`,
+        },
+        {
+          id: "competitor",
+          label: "Competitor scan",
+          icon: TrendingUp,
+          desc: "Compare your product with 2–3 competitors and suggest differentiation.",
+          fields: [
+            { key: "product", label: "Your product", placeholder: "e.g. MyOS", required: true, type: "text" },
+            { key: "competitors", label: "Competitors (optional)", placeholder: "e.g. A, B", required: false, type: "text" },
+          ],
+          build: (v) => `Compare "${v.product}"${v.competitors ? ` with ${v.competitors}` : ""} and suggest 3 ways to differentiate.`,
+        },
+        {
+          id: "pricing",
+          label: "Pricing help",
+          icon: BadgeDollarSign,
+          desc: "Sanity-check your pricing tiers and packaging.",
+          fields: [
+            { key: "product", label: "Product name", placeholder: "e.g. MyOS", required: true, type: "text" },
+            { key: "current", label: "Current pricing (optional)", placeholder: "e.g. $9/mo, free tier, $49 lifetime", required: false, type: "text" },
+          ],
+          build: (v) => `Review pricing for "${v.product}"${v.current ? ` — currently: ${v.current}` : ""}. Suggest tiers and what to include.`,
+        },
       ]
     : [
-        { label: "AI 分析网站", icon: Radar, prompt: "贴一个网址，帮我看看这个产品怎么样" },
-        { label: "AI 营销文案", icon: Megaphone, prompt: "帮我写一条适合发在 X 和 Product Hunt 的推广文案" },
-        { label: "帮我写作", icon: PenLine, prompt: "帮我写一句话介绍和一段产品简介" },
-        { label: "积分规则", icon: Coins, prompt: "积分和额度是怎么算的？我还有多少积分？" },
-        { label: "发活动", icon: CalendarDays, prompt: "怎么在 SolHub 发起一场活动？" },
+        {
+          id: "site-review",
+          label: "AI 分析网站",
+          icon: Radar,
+          desc: "输入网址，给你定位、表达和转化上的具体建议。",
+          fields: [
+            { key: "url", label: "网站网址", placeholder: "https://你的网站", required: true, type: "url" },
+            { key: "goal", label: "最想先改什么？（可选）", placeholder: "例如：首屏文案、定价表达…", required: false, type: "text" },
+          ],
+          build: (v) => `帮我分析这个网站：${v.url}${v.goal ? `\n重点看：${v.goal}` : ""}`,
+        },
+        {
+          id: "marketing-copy",
+          label: "AI 营销文案",
+          icon: Megaphone,
+          desc: "生成可直接发在 X、Product Hunt、小红书等平台的推广文案。",
+          fields: [
+            { key: "product", label: "产品名称", placeholder: "例如：MyOS", required: true, type: "text" },
+            { key: "oneLiner", label: "一句话说明它是什么", placeholder: "例如：一个隐私优先的小习惯打卡工具", required: true, type: "text" },
+            { key: "channel", label: "发在哪（可选）", placeholder: "选一个平台", required: false, type: "chips", options: ["X", "Product Hunt", "小红书", "公众号"] },
+          ],
+          build: (v) =>
+            `帮我写一条发在${v.channel || "X"}的推广文案，产品是「${v.product}」——${v.oneLiner}。要有钩子、3 个卖点和一句行动号召。`,
+        },
+        {
+          id: "copywriting",
+          label: "帮我写作",
+          icon: PenLine,
+          desc: "一句话介绍、产品简介、Tagline，一次给多个版本。",
+          fields: [
+            { key: "product", label: "产品名称", placeholder: "例如：MyOS", required: true, type: "text" },
+            { key: "what", label: "它是做什么的", placeholder: "一句话就行", required: true, type: "text" },
+            { key: "tone", label: "想要的语气（可选）", placeholder: "例如：克制、有趣、技术感", required: false, type: "text" },
+          ],
+          build: (v) =>
+            `帮我给「${v.product}」写文案：${v.what}。${v.tone ? `语气：${v.tone}。` : ""}给我 3 条一句话介绍 + 一段 40 字左右的简介。`,
+        },
+        {
+          id: "event",
+          label: "发活动",
+          icon: CalendarDays,
+          desc: "策划一场招募、比赛或分享会：标题、形式、报名条件、时间线。",
+          fields: [
+            { key: "topic", label: "活动主题", placeholder: "例如：AI 独立开发线上分享", required: true, type: "text" },
+            { key: "format", label: "活动形式（可选）", placeholder: "选一个", required: false, type: "chips", options: ["线上", "线下", "线上+线下"] },
+          ],
+          build: (v) =>
+            `帮我在 SolHub 策划一场活动：「${v.topic}」${v.format ? `（${v.format}）` : ""}。给我拟标题、简介、报名条件和 7 天时间线。`,
+        },
+        {
+          id: "points",
+          label: "积分规则",
+          icon: Coins,
+          desc: "积分怎么算、能干嘛、我现在有多少。",
+          fields: [
+            { key: "question", label: "你想问什么？（可选）", placeholder: "例如：我现在有多少积分？", required: false, type: "text" },
+          ],
+          build: (v) => v.question || "积分和额度是怎么算的？我现在有多少积分？",
+        },
+        {
+          id: "product-advice",
+          label: "产品诊断",
+          icon: Sparkles,
+          desc: "定位、定价、下一步做什么，针对你自己的产品给建议。",
+          fields: [
+            { key: "product", label: "选一个产品（可选）", placeholder: "从我的产品里选", required: false, type: "product" },
+            { key: "question", label: "你最想解决什么？", placeholder: "例如：定位、定价、下一步做什么", required: true, type: "text" },
+          ],
+          build: (v) => `帮我做产品诊断${v.product ? `：${v.product}` : ""}。问题：${v.question}。请给具体可执行的建议。`,
+        },
+        {
+          id: "seo",
+          label: "SEO 关键词",
+          icon: Search,
+          desc: "给产品页写标题、描述和关键词。",
+          fields: [
+            { key: "product", label: "产品名称", placeholder: "例如：MyOS", required: true, type: "text" },
+            { key: "what", label: "它是做什么的", placeholder: "一句话", required: true, type: "text" },
+          ],
+          build: (v) => `帮「${v.product}」写 SEO 标题（≤60 字）、描述（≤155 字）和 8 个关键词。它是什么：${v.what}。`,
+        },
+        {
+          id: "launch-checklist",
+          label: "上架清单",
+          icon: ListChecks,
+          desc: "从收录到推广的一步步操作清单。",
+          fields: [
+            { key: "product", label: "产品名称", placeholder: "例如：MyOS", required: true, type: "text" },
+            { key: "stage", label: "目前阶段（可选）", placeholder: "选一个", required: false, type: "chips", options: ["还没上架", "已上架缺流量", "正在增长"] },
+          ],
+          build: (v) => `给「${v.product}」一份 SolHub 上架与推广清单${v.stage ? `（目前${v.stage}）` : ""}：收录、认证、赞助位、活动、发帖。`,
+        },
+        {
+          id: "competitor",
+          label: "竞品对比",
+          icon: TrendingUp,
+          desc: "和竞品比一比，找出差异化方向。",
+          fields: [
+            { key: "product", label: "你的产品", placeholder: "例如：MyOS", required: true, type: "text" },
+            { key: "competitors", label: "竞品（可选）", placeholder: "例如：A、B", required: false, type: "text" },
+          ],
+          build: (v) => `帮我对比「${v.product}」${v.competitors ? `和 ${v.competitors}` : ""}，给出 3 个差异化方向。`,
+        },
+        {
+          id: "pricing",
+          label: "定价参考",
+          icon: BadgeDollarSign,
+          desc: "看看你的定价档位和包装是否合理。",
+          fields: [
+            { key: "product", label: "产品名称", placeholder: "例如：MyOS", required: true, type: "text" },
+            { key: "current", label: "现在的定价（可选）", placeholder: "例如：$9/月、免费版、$49 买断", required: false, type: "text" },
+          ],
+          build: (v) => `帮我评估「${v.product}」的定价${v.current ? `（现在：${v.current}）` : ""}，建议档位和每档包含什么。`,
+        },
       ];
+
+  const skillInsert = (sk: SkillDef, value: Record<string, string>) => {
+    if (sk.fields.some((f) => f.type === "product") && value.product) setFocus(value.product);
+    const text = sk.build(value);
+    void send(text);
+  };
+
+  const activeSkill = skillId ? SKILLS.find((x) => x.id === skillId) : null;
+
+  /* 技能弹窗：在对话页内渲染，收集参数后调用 skillInsert 发送 */
+  const skillDialog = activeSkill ? (
+    <div
+      className="fixed inset-0 z-[95] flex items-center justify-center bg-black/50 px-4 py-6"
+      role="dialog"
+      aria-modal="true"
+      aria-label={activeSkill.label}
+      onClick={() => setSkillId(null)}
+    >
+      <div
+        className="w-full max-w-[420px] overflow-hidden rounded-[18px] border border-border bg-card shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-start justify-between gap-2 border-b border-border px-4 py-3">
+          <div className="flex min-w-0 items-start gap-2">
+            <activeSkill.icon className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+            <div className="min-w-0">
+              <p className="font-display text-[14px] font-bold text-foreground">{activeSkill.label}</p>
+              <p className="mt-0.5 text-[11.5px] leading-4 text-muted-foreground">{activeSkill.desc}</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setSkillId(null)}
+            aria-label={en ? "Close" : "关闭"}
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+        <div className="max-h-[60vh] overflow-y-auto px-4 py-3.5">
+          <div className="space-y-3">
+            {activeSkill.fields.map((f) => {
+              const val = skillVals[f.key] || "";
+              const missing = f.required && !val.trim();
+              return (
+                <div key={f.key}>
+                  <label className="mb-1 flex items-center gap-1 text-[12px] font-medium text-foreground">
+                    {f.label}
+                    {f.required && <span className="text-accent">*</span>}
+                  </label>
+                  {f.type === "chips" && f.options ? (
+                    <div className="flex flex-wrap gap-1.5">
+                      {f.options.map((opt) => (
+                        <button
+                          key={opt}
+                          type="button"
+                          onClick={() => setSkillVals((v) => ({ ...v, [f.key]: v[f.key] === opt ? "" : opt }))}
+                          className={`rounded-full border px-3 py-1 text-[11.5px] transition-colors ${
+                            val === opt
+                              ? "border-accent bg-accent/10 text-accent"
+                              : "border-border bg-secondary/40 text-muted-foreground hover:border-accent/40 hover:text-foreground"
+                          }`}
+                        >
+                          {opt}
+                        </button>
+                      ))}
+                    </div>
+                  ) : f.type === "product" && products.length ? (
+                    <div className="relative">
+                      <select
+                        value={val}
+                        onChange={(e) => setSkillVals((v) => ({ ...v, [f.key]: e.target.value }))}
+                        className="input h-9 w-full text-[12.5px]"
+                      >
+                        <option value="">{en ? "No product attached" : "不指定产品"}</option>
+                        {products.map((x) => (
+                          <option key={x.slug} value={x.slug}>{x.name}</option>
+                        ))}
+                      </select>
+                    </div>
+                  ) : (
+                    <input
+                      type={f.type === "url" ? "url" : "text"}
+                      value={val}
+                      onChange={(e) => setSkillVals((v) => ({ ...v, [f.key]: e.target.value }))}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+                          e.preventDefault();
+                          const need = activeSkill.fields.find((x) => x.required && !(skillVals[x.key] || "").trim());
+                          if (need) return;
+                          setSkillId(null);
+                          skillInsert(activeSkill, skillVals);
+                        }
+                      }}
+                      placeholder={f.placeholder}
+                      autoFocus={f.required}
+                      className={`input h-9 w-full text-[12.5px] ${missing ? "" : ""}`}
+                    />
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+        <div className="flex items-center justify-between gap-2 border-t border-border px-4 py-2.5">
+          <p className="text-[11px] leading-4 text-muted-foreground">
+            {en ? "Fill in and the assistant will handle the rest." : "填好后点发送，助理会直接处理。"}
+          </p>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setSkillId(null)}
+              className="inline-flex h-9 items-center rounded-[10px] px-3 text-[12px] text-muted-foreground hover:bg-secondary hover:text-foreground"
+            >
+              {en ? "Cancel" : "取消"}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const need = activeSkill.fields.find((x) => x.required && !(skillVals[x.key] || "").trim());
+                if (need) return;
+                setSkillId(null);
+                skillInsert(activeSkill, skillVals);
+              }}
+              className="inline-flex h-9 items-center gap-1.5 rounded-[10px] bg-foreground px-3.5 text-[12px] font-medium text-background disabled:opacity-40"
+            >
+              {en ? "Send" : "发送"}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  ) : null;
 
   if (!loaded) {
     return (
@@ -697,7 +1077,7 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
         </div>
       </div>
 
-      {/* 消息区：居中窄列 */}
+      {/* 消息区：居中窄列。上方留出一点空气，避免对话贴顶 */}
       <div
         ref={listRef}
         onScroll={() => {
@@ -705,7 +1085,7 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
           if (!el) return;
           stickRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
         }}
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-2"
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-4 pt-4 sm:pt-6"
       >
         <div className="mx-auto flex w-full max-w-[760px] flex-col">
           {!turns.length ? (
@@ -767,8 +1147,8 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
         </div>
       </div>
 
-      {/* 底部：推荐问题胶囊 + 大圆角输入卡片（豆包式） */}
-      <div className="mx-auto w-full max-w-[760px] pb-1">
+      {/* 底部：推荐问题胶囊 + 大圆角输入卡片（豆包式）。mt-auto 让整块贴底、对话内容自然在上方 */}
+      <div className="mx-auto mt-auto w-full max-w-[760px] pb-1">
         {!turns.length && (
           <div className="mb-3">
             <p className="mb-2 text-[11px] text-muted-foreground/80">{en ? "Try asking" : "试着问问"}</p>
@@ -830,15 +1210,7 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
             }
             className="max-h-[150px] min-h-[40px] w-full resize-none bg-transparent px-2.5 py-2 text-[13.5px] leading-6 text-foreground outline-none placeholder:text-muted-foreground/70"
           />
-          <div className="mt-1 flex items-center justify-between gap-2 px-1.5 pb-0.5">
-            <span className="flex min-w-0 items-center gap-1.5 truncate text-[11px] text-muted-foreground">
-              <MessageSquare className="h-3 w-3 shrink-0" aria-hidden="true" />
-              <span className="truncate">
-                {en
-                  ? `Docs & site rules only · can't publish for you`
-                  : `只读站内手册与你的数据 · 不能替你发布`}
-              </span>
-            </span>
+          <div className="mt-1 flex items-center justify-end gap-2 px-1.5 pb-0.5">
             <div className="flex shrink-0 items-center gap-1.5">
               {busy ? (
                 <button
@@ -869,11 +1241,16 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
 
         {/* 功能 chips：豆包式一行快捷入口，映射为站内真实可用的功能 */}
         <div className="mt-2.5 flex flex-wrap items-center gap-1.5 px-1">
-          {quickActions.map((q) => (
+          {SKILLS.map((q) => (
             <button
-              key={q.label}
+              key={q.id}
               type="button"
-              onClick={() => void send(q.prompt)}
+              onClick={() => {
+                setSkillId(q.id);
+                setSkillVals({});
+                setErr(null);
+                setErrCode(undefined);
+              }}
               className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11.5px] text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
             >
               <q.icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -882,22 +1259,18 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
           ))}
         </div>
 
-        <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-0.5 px-1 text-[11px] leading-5 text-muted-foreground">
-          <span className="inline-flex items-center gap-1">
-            <Coins className="h-3 w-3" aria-hidden="true" />
-            {outOfFree
-              ? en
-                ? `Free quota used up · ${quota.price} points per message`
-                : `免费额度已用完 · 每条 ${quota.price} 积分`
-              : en
-                ? `${quota.freeLeft} free left today, then ${quota.price} points`
-                : `今天还剩 ${quota.freeLeft} 条免费，之后 ${quota.price} 积分/条`}
-          </span>
-          <span className="text-muted-foreground/70">
-            {en ? "It cannot publish or edit anything for you." : "它不能替你发布或修改任何内容。"}
-          </span>
+        {/* 额度说明：放到最底部、极小极淡，存在感最低 */}
+        <p className="mt-3 text-center text-[10px] leading-4 text-muted-foreground/50">
+          {outOfFree
+            ? en
+              ? `Free quota used up · ${quota.price} pts/message`
+              : `今日免费额度已用完 · ${quota.price} 积分/条`
+            : en
+              ? `${quota.freeLeft} free left today, then ${quota.price} pts/message`
+              : `今日还剩 ${quota.freeLeft} 条免费 · 之后 ${quota.price} 积分/条`}
         </p>
       </div>
+      {skillDialog}
     </div>
   );
 }
