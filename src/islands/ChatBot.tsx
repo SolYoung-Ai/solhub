@@ -982,7 +982,7 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
   /* 豆包式对话页：整屏居中窄列，空态大标题 + 纵向推荐问题胶囊，底部大圆角输入卡片。
      不描边、不圆角大卡片，保证内容直接铺在页面上，视觉面积最大。 */
   return (
-    <div className="chat-card flex min-h-[420px] flex-1 flex-col overflow-hidden">
+    <div className="chat-card flex min-h-0 flex-1 flex-col overflow-hidden">
       {/* 头部工具条：产品上下文 + 历史 / 新对话（轻量，不带重边框） */}
       <div className="flex flex-wrap items-center gap-2 pb-2">
         <div className="relative inline-flex min-w-0 items-center">

@@ -208,21 +208,20 @@ html.theme-wipe body {
 }
 
 /* ---------- 对话页（/chat/） ---------- */
-/* 卡片要撑满内容列，但不能只靠 flex-1：内容列的父级用的是 min-height（自适应、没有上限），
-   对话一长 flex-1 就没有「剩余空间」可分，卡片会被内容顶高、输入框被推出屏幕。
-   所以给一个视口上限：手机扣顶栏 52 + 底栏 82 + 页签与间距 68；桌面扣页签、间距与页脚。 */
-.chat-card {
-  /* 手机：顶栏 52 + 底栏 82 + 页签与间距 68 + 卡片下留白 16 */
-  max-height: calc(100dvh - 218px - env(safe-area-inset-bottom, 0px));
+/* 对话是一整屏应用：把内容列锁成视口高度，卡片用 flex-1 吃满剩余空间，
+   输入框（mt-auto）永远贴在屏幕底部，不会悬在半空。 */
+html:has(.chat-card) .app-content {
+  height: calc(100dvh - 52px - env(safe-area-inset-top, 0px));
+  overflow: hidden;
 }
 @media (min-width: 1024px) {
-  .chat-card {
-    max-height: calc(100dvh - 165px);
+  html:has(.chat-card) .app-content {
+    height: 100dvh;
   }
 }
-/* 手机上对话就该是一整屏：页脚会把页面顶出 60 多像素，出现无意义的整页滚动。
-   用 html:has(.chat-card) 而不是 .app-content:has(...)：页脚是 .app-content 的子元素，
-   :has() 只看后代，写在 .app-content 上永远匹配不到自己。 */
+.chat-card {
+  min-height: 0;
+}
 /* 对话页页脚一律收掉：顶部一条线 + 底部简介会打断整屏对话感（豆包式对话页无页脚） */
 html:has(.chat-card) footer {
   display: none;
