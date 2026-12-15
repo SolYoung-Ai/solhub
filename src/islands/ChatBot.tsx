@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowUp,
+  CalendarDays,
   Check,
   ChevronDown,
   Coins,
@@ -8,8 +9,11 @@ import {
   History,
   Loader2,
   LogIn,
+  Megaphone,
   MessageSquare,
+  PenLine,
   Plus,
+  Radar,
   Square,
   Trash2,
 } from "lucide-react";
@@ -544,6 +548,24 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
         { t: en ? "How do points and quotas work?" : "积分和额度是怎么算的？", slug: "" },
       ];
 
+  /* 功能 chips：豆包底部「视频生成 / 图片生成 / 帮我写作…」的对应物，
+     每条都映射到助理真正能做的一件事，点了直接发对应提问。 */
+  const quickActions = en
+    ? [
+        { label: "Site review", icon: Radar, prompt: "Review my site — what should I fix first?" },
+        { label: "Marketing copy", icon: Megaphone, prompt: "Write marketing copy for my product for X and Product Hunt." },
+        { label: "Copywriting", icon: PenLine, prompt: "Help me write a one-line intro and a short product description." },
+        { label: "Points & rules", icon: Coins, prompt: "How do points and quotas work? How many do I have?" },
+        { label: "Events", icon: CalendarDays, prompt: "How do I host an event on SolHub?" },
+      ]
+    : [
+        { label: "AI 分析网站", icon: Radar, prompt: "贴一个网址，帮我看看这个产品怎么样" },
+        { label: "AI 营销文案", icon: Megaphone, prompt: "帮我写一条适合发在 X 和 Product Hunt 的推广文案" },
+        { label: "帮我写作", icon: PenLine, prompt: "帮我写一句话介绍和一段产品简介" },
+        { label: "积分规则", icon: Coins, prompt: "积分和额度是怎么算的？我还有多少积分？" },
+        { label: "发活动", icon: CalendarDays, prompt: "怎么在 SolHub 发起一场活动？" },
+      ];
+
   if (!loaded) {
     return (
       <div className="flex min-h-[420px] flex-1 items-center justify-center">
@@ -555,7 +577,7 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
   if (!me) {
     return (
       <section className="p-6 sm:p-8">
-        <img src={p("/solhub-mark.png")} alt="" width={40} height={40} className="h-10 w-10" />
+        <img src={p("/solhub-mark-neutral.png")} alt="" width={40} height={40} className="h-10 w-10" />
         <h2 className="mt-3 font-display text-[17px] font-bold text-foreground">
           {en ? "Sign in to start a conversation" : "登录后就能开始对话"}
         </h2>
@@ -589,7 +611,7 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
             onChange={(e) => setFocus(e.target.value)}
             disabled={busy || !products.length}
             aria-label={en ? "Talk about a product" : "选一个产品来聊"}
-            className="h-8 max-w-[240px] appearance-none rounded-full border border-border bg-secondary/30 py-0 pl-3 pr-7 text-[12px] text-foreground outline-none transition-colors focus:border-accent disabled:opacity-60"
+            className="h-8 max-w-[240px] appearance-none rounded-full bg-secondary/60 py-0 pl-3 pr-7 text-[12px] text-foreground outline-none transition-colors focus:bg-secondary disabled:opacity-60"
           >
             <option value="">{en ? "No product attached" : "不指定产品"}</option>
             {products.map((x) => (
@@ -608,7 +630,7 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
             onClick={() => setHistoryOpen((v) => !v)}
             aria-expanded={historyOpen}
             aria-haspopup="menu"
-            className="inline-flex h-8 items-center gap-1 rounded-full border border-border bg-transparent px-3 text-[12px] text-muted-foreground transition-colors hover:border-accent/40 hover:text-foreground"
+            className="inline-flex h-8 items-center gap-1 rounded-full bg-secondary/60 px-3 text-[12px] text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
           >
             <History className="h-3.5 w-3.5" aria-hidden="true" />
             <span className="hidden sm:inline">{en ? "History" : "历史"}</span>
@@ -619,7 +641,7 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
             type="button"
             onClick={newConv}
             disabled={busy || !turns.some((m) => m.content)}
-            className="inline-flex h-8 items-center gap-1 rounded-full border border-border bg-transparent px-3 text-[12px] text-muted-foreground transition-colors hover:border-accent/40 hover:text-foreground disabled:opacity-40"
+            className="inline-flex h-8 items-center gap-1 rounded-full bg-secondary/60 px-3 text-[12px] text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground disabled:opacity-40"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             {en ? "New" : "新对话"}
@@ -704,18 +726,18 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
               {turns.map((m) =>
                 m.role === "user" ? (
                   <div key={m.id} className="flex justify-end">
-                    <div className="max-w-[82%] whitespace-pre-wrap break-words rounded-[16px] rounded-br-[6px] bg-accent px-4 py-2.5 text-[13px] leading-[1.7] text-white">
+                    <div className="max-w-[82%] whitespace-pre-wrap break-words rounded-[18px] bg-secondary px-4 py-2.5 text-[13px] leading-[1.7] text-foreground">
                       {m.content}
                     </div>
                   </div>
                 ) : (
                   <div key={m.id} className="flex gap-3">
                     <img
-                      src={p("/solhub-mark.png")}
+                      src={p("/solhub-mark-neutral.png")}
                       alt=""
                       width={26}
                       height={26}
-                      className="mt-0.5 h-[26px] w-[26px] shrink-0 rounded-full"
+                      className="mt-0.5 h-[26px] w-[26px] shrink-0 rounded-full opacity-80"
                     />
                     <div className="min-w-0 flex-1">
                       {m.content ? (
@@ -789,7 +811,7 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
         )}
 
         {/* 输入卡片：大圆角 + 柔和投影；textarea 在上，发送按钮在右下 */}
-        <div className="rounded-[26px] border border-border bg-card p-2.5 shadow-[0_10px_40px_-24px_rgb(60_30_10/0.4)] transition-colors focus-within:border-accent/50">
+        <div className="rounded-[26px] bg-card p-2.5 shadow-[0_6px_28px_-16px_rgb(15_23_42/0.18),0_1px_2px_rgb(15_23_42/0.04)] ring-1 ring-black/[0.04] transition-shadow focus-within:shadow-[0_8px_32px_-14px_rgb(15_23_42/0.22),0_1px_2px_rgb(15_23_42/0.05)] focus-within:ring-black/[0.07]">
           <textarea
             ref={taRef}
             value={draft}
@@ -835,7 +857,7 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
                   type="button"
                   onClick={() => void send()}
                   disabled={!draft.trim()}
-                  className="flex h-9 w-9 items-center justify-center rounded-full bg-accent text-white transition-opacity disabled:opacity-35"
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-foreground text-background transition-opacity hover:opacity-90 disabled:opacity-25"
                   aria-label={en ? "Send" : "发送"}
                 >
                   <ArrowUp className="h-[18px] w-[18px]" strokeWidth={2.6} aria-hidden="true" />
@@ -843,6 +865,21 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
               )}
             </div>
           </div>
+        </div>
+
+        {/* 功能 chips：豆包式一行快捷入口，映射为站内真实可用的功能 */}
+        <div className="mt-2.5 flex flex-wrap items-center gap-1.5 px-1">
+          {quickActions.map((q) => (
+            <button
+              key={q.label}
+              type="button"
+              onClick={() => void send(q.prompt)}
+              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11.5px] text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+            >
+              <q.icon className="h-3.5 w-3.5" aria-hidden="true" />
+              {q.label}
+            </button>
+          ))}
         </div>
 
         <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-0.5 px-1 text-[11px] leading-5 text-muted-foreground">

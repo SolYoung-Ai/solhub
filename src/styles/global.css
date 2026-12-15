@@ -223,10 +223,9 @@ html.theme-wipe body {
 /* 手机上对话就该是一整屏：页脚会把页面顶出 60 多像素，出现无意义的整页滚动。
    用 html:has(.chat-card) 而不是 .app-content:has(...)：页脚是 .app-content 的子元素，
    :has() 只看后代，写在 .app-content 上永远匹配不到自己。 */
-@media (max-width: 1023px) {
-  html:has(.chat-card) footer {
-    display: none;
-  }
+/* 对话页页脚一律收掉：顶部一条线 + 底部简介会打断整屏对话感（豆包式对话页无页脚） */
+html:has(.chat-card) footer {
+  display: none;
 }
 
 /* ---------- 全屏工具运行页（/tools/play/） ---------- */
