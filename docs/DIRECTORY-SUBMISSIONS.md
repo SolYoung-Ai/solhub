@@ -89,14 +89,29 @@
 
 本轮创建的账号与密码保存在本地私有文件 `.workbuddy/credentials-directory-submissions.md`，**不在公开仓库中**。
 
-## 五、当前阻塞项
+## 五、第三轮进展（2026-12-15）
 
-- **Agent 邮箱尚未开通**：`solhub@agent.qq.com` 是本站公示邮箱，但当前会话的邮件工具显示 `not_bound`。因此所有需要邮件验证码/OTP 的流程都无法完成（Uneed 已发出验证码但读不到；Buildrship 认领、BetaList 认领、各站注册同理）。开通路径：WorkBuddy「更多 → 我的邮箱」。开通后可从中断处继续，不必重做已完成的三家。
+| 平台 | 结果 | 说明 |
+| --- | --- | --- |
+| Tiny Startups | **草稿已建，待创始人审批** | 5 步表单全部填完（URL、英文标语、Developer Tools 分类、3 条功能、国家 China、来源）。免费档为审批制，需创始人本人点审批链接选择免费排队（约 8 个月）或 £69 加速；链接已发到 `solhub@agent.qq.com`，也保存在本地凭据文件，**14 天内有效（约 2026-12-29）**。未付款。 |
+| DevHunt | 未提交 | 支持邮箱魔法链接登录，但 Cloudflare Turnstile 校验在自动化环境未通过。需本人浏览器登录。 |
+| AltHunt | 未提交 | 提交入口是首页菜单的 `/new`（不是 `/submit`），打开后要求 Google 登录，无邮箱选项。需本人操作。 |
+| WhatLaunched | 未提交 | 登录弹窗在自动化环境反复无法渲染。需本人登录后在 dashboard 提交。 |
+| ShipX | 未提交 | curl 与浏览器均返回 403 Forbidden，本环境无法访问该站。 |
+| ToolPilot | 未提交 | 免费档强制要求站点挂其徽章；当前页面只有邮箱订阅入口，没有产品详情表单，需先加徽章再邮件确认。 |
+| 其余 13 家 | 未提交 | thresanaiforthat / saasworthy / brownbook / alternativeto / peerlist / crunchbase / financesonline / softwaresuggest / saashub / f6s / toolify / microlaunch 等，均被 Cloudflare/人机校验或 429 限流拦截，自动化环境无法绕过。 |
+
+本轮**没有任何付款**，也没有改动首页；`partners.html` 仅含既有的 Another Directory 与 Fazier 徽章。
+
+## 六、当前阻塞项
+
+- **Agent 邮箱已开通并可用**（`solhub@agent.qq.com` 已授权，可收验证码/魔法链接）。但 Uneed、ShipNLaunch 的邮件发出后始终未实际送达（收件箱与垃圾箱均无），无法完成这两家。
+- **必须本人完成的审批/认领**：BetaList（12-21 过期，需确认邮箱并选套餐）、Tiny Startups（约 12-29 过期，需创始人点审批链接）。链接都在本地凭据文件里。
 - **Viesearch** 直接拒绝 `agent.qq.com`（判定为一次性/禁用邮箱），需要换常用邮箱；其表单本身无验证码。
 - **Uneed 免费档排期**：`GET /api/v1/launch-dates` 当前显示 `free_next_available = 2027-08-31`（260 天后）；Fast-track $19.99 约 2 周、Skip the Waiting Line $39.99 可自选日期。按“只做免费档”的约定未付款。
-- 需要 GitHub/Google 登录的平台（DevHunt、Stackboo 等）和 Reddit/X 无法代办。
+- 需要 GitHub/Google 登录的平台（DevHunt、AltHunt、Stackboo 等）和 Reddit/X 无法代办。
 
-## 六、注意事项
+## 七、注意事项
 
 - 不要在同一天把 50 个站全塞一遍：新域名短时间大量外链容易被搜索引擎判为链接农场。建议 P1 每天 3–5 个，分批 2–3 周做完。
 - 所有需要邮箱验证的站，统一用 `solhub@agent.qq.com`；不要在各站填个人邮箱。
