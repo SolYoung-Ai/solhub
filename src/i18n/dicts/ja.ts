@@ -71,7 +71,7 @@ export const ja: Record<string, string> = {
   "home.subtitle2": "すべての良いアイデアを、より速く形に。",
   "home.exploreProducts": "プロダクトを見る",
   "home.exploreTools": "ツールを見る",
-  "home.weekEyebrow": "今週 · 世界の注目",
+  "home.weekEyebrow": "今週 · アジア太平洋の注目",
   "home.weekTitle": "今週の注目プロダクト",
   "home.weekDesc": "最近注目されているプロダクト。並び順は認証優先・実クリック数順です。詳しいルールはプロダクトページへ。",
   "home.weekMore": "すべてのプロダクト",
@@ -195,7 +195,7 @@ export const ja: Record<string, string> = {
   // 概要
   "about.eyebrow": "概要",
   "about.title": "SolHub について",
-  "about.subtitle": "発見 · 構築 · 共有 —— インディー開発者がつくり、インディー開発者のためにある、プロダクト発見プラットフォームとオンラインツールボックス。",
+  "about.subtitle": "発見 · 構築 · 共有 —— 中国発、中国とアジア太平洋地域に焦点を当てたプロダクト発見プラットフォームとオンラインツールボックス。",
   "about.whyTitle": "なぜ SolHub をつくるのか",
   "about.why1": "インディー開発者は、プロダクトを公開した後に信頼でき、控えめな露出の場をしばしば持てません。大手プラットフォームは情報過多で並び順のルールも不透明、ツールサイトは「カードだけで機能がない」飾りで溢れています。SolHub は別の選択肢を提供したいと考えています——並び順のルールは透明で説明可能、認証状態は本物、ツールはすべて実際に使える。",
   "about.principlesTitle": "基本原則",
@@ -215,7 +215,7 @@ export const ja: Record<string, string> = {
   "about.r1": "ドメインの自動認証：Meta タグ／DNS TXT 認証にはバックエンドの検証サービスが必要で、現在は人による認証です。",
   "about.r2": "グローバル投票／お気に入り／コメント／アカウントシステム：実際のユーザー基盤が必要です。ローカルのお気に入りは現在のブラウザに保存されます。",
   "about.teamTitle": "運営について",
-  "about.team1": "SolHub は SolYoung（インディー開発者 宋杨）が構築・運営しており、SolYoung Studio と同じブランド体系に属します。私たちは、本当に価値のあるプロダクトとツールは発見される価値があると信じています。",
+  "about.team1": "SolHub は SolYoung（インディー開発者 宋杨）が中国で構築・運営しており、SolYoung Studio と同じブランド体系に属します。私たちは、本当に価値のあるプロダクトとツールは発見される価値があると信じています。",
   "about.submitCta": "プロダクトを投稿",
   "about.verified": "認証済み",
   "about.pending": "認証待ち",
@@ -233,7 +233,7 @@ export const ja: Record<string, string> = {
   "footer.about": "SolHub について",
   "footer.privacy": "プライバシー",
   "footer.github": "GitHub プロジェクト",
-  "footer.copyright": "© {year} SolHub · built by SolYoung",
+  "footer.copyright": "© {year} SolHub · SolYoung が中国で製作",
 
   // 404
   "404.title": "ページが見つかりません",

@@ -548,9 +548,9 @@ export default function Wallet({ locale = "zh" }: Props) {
       </section>
       </div>
 
-      {/* ==================== 右栏：全球创作者计划 + 积分明细（可独立滚动） ==================== */}
+      {/* ==================== 右栏：开发者计划 + 积分明细（可独立滚动） ==================== */}
       <div className="wallet-rail min-w-0">
-      {/* ---------------- 全球创作者计划 ---------------- */}
+      {/* ---------------- 开发者计划 ---------------- */}
       <section className="overflow-hidden rounded-[14px] border border-border bg-card">
         <div className="flex items-start gap-2.5 border-b border-border bg-secondary/30 px-4 py-3.5">
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-accent/12 text-accent">

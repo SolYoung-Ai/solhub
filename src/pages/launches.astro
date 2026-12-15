@@ -15,8 +15,8 @@ const locale = Astro.props.locale ?? "zh";
 const en = usesEnglishCopy(locale);
 
 const metaDesc = en
-  ? "SolHub products: browse what indie developers are building, filter by category, sort by newest, with transparent verification status."
-  : "SolHub 产品列表：浏览独立开发者正在创造的产品，按分类筛选、按最新收录排序，核验状态透明可解释。";
+  ? "SolHub products: browse what indie developers in China and Asia-Pacific are building, filter by category, sort by newest, with transparent verification status."
+  : "SolHub 产品列表：浏览中国与亚太独立开发者正在创造的产品，按分类筛选、按最新收录排序，核验状态透明可解释。";
 
 /* LaunchesExplorer 是全站唯一把完整产品对象塞进 React props 的地方。
  * 192 个产品的 description / descriptionEn 全文约 170KB，而组件只渲染
@@ -51,7 +51,7 @@ const launchProducts = products.map((p) => ({
           {en ? "Verified first" : "核验优先"}
         </span>
         <span class="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] text-muted-foreground">
-          {en ? "Global picks" : "全球精选"}
+          {en ? "Asia-Pacific picks" : "亚太精选"}
         </span>
         <span class="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] text-muted-foreground">
           {en ? "Ranked by clicks" : "按点击量排名"}

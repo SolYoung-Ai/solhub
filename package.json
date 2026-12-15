@@ -2,7 +2,7 @@
   "name": "solhub",
   "type": "module",
   "version": "1.0.0",
-  "description": "SolHub — Discover. Build. Share. 独立产品发现平台与在线工具箱",
+  "description": "SolHub — 来自中国、聚焦中国与亚太的独立产品发现平台与在线工具箱",
   "private": true,
   "scripts": {
     "dev": "astro dev",

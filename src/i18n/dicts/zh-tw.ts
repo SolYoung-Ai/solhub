@@ -72,7 +72,7 @@ export const zhTw: Record<string, string> = {
   "home.subtitle2": "讓每一個好想法更快實現。",
   "home.exploreProducts": "探索產品",
   "home.exploreTools": "探索工具",
-  "home.weekEyebrow": "本週 · 全球精選",
+  "home.weekEyebrow": "本週 · 亞太精選",
   "home.weekTitle": "本週精選產品",
   "home.weekDesc": "近期值得關注的產品。排序為驗證優先 · 依實際點擊數排名，完整規則見產品頁。",
   "home.weekMore": "查看全部產品",
@@ -196,7 +196,7 @@ export const zhTw: Record<string, string> = {
   // 關於頁
   "about.eyebrow": "關於",
   "about.title": "關於 SolHub",
-  "about.subtitle": "探索 · 打造 · 分享 —— 一個由獨立開發者打造、為獨立開發者服務的產品探索平台與線上工具箱。",
+  "about.subtitle": "探索 · 打造 · 分享 —— 一個來自中國、聚焦中國與亞太地區的產品探索平台與線上工具箱。",
   "about.whyTitle": "我們為什麼做 SolHub",
   "about.why1": "獨立開發者在產品發佈後，常常缺少一個可信、克制的曝光管道：大平台資訊過載、排序規則不透明、工具站充斥著「只有卡片沒有功能」的擺設。SolHub 想提供一個不一樣的選擇——排序規則透明可解釋，驗證狀態真實，工具全部能實際使用。",
   "about.principlesTitle": "核心原則",
@@ -216,7 +216,7 @@ export const zhTw: Record<string, string> = {
   "about.r1": "自動網域驗證：Meta Tag／DNS TXT 驗證需要後端驗證服務，目前為人工驗證。",
   "about.r2": "全站投票／收藏／留言／帳號系統：需要真實使用者體系；本機收藏目前保存在目前瀏覽器。",
   "about.teamTitle": "關於我們",
-  "about.team1": "SolHub 由 SolYoung（獨立開發者宋楊）打造與維護，與 SolYoung Studio 屬於同一品牌體系。我們相信：真正有價值的產品與工具，值得被看見。",
+  "about.team1": "SolHub 由 SolYoung（獨立開發者宋楊）在中國打造與維護，與 SolYoung Studio 屬於同一品牌體系。我們相信：真正有價值的產品與工具，值得被看見。",
   "about.submitCta": "提交你的產品",
   "about.verified": "已驗證",
   "about.pending": "待驗證",
@@ -234,7 +234,7 @@ export const zhTw: Record<string, string> = {
   "footer.about": "關於 SolHub",
   "footer.privacy": "隱私說明",
   "footer.github": "GitHub 專案",
-  "footer.copyright": "© {year} SolHub · built by SolYoung",
+  "footer.copyright": "© {year} SolHub · 由 SolYoung 在中國打造",
 
   // 404
   "404.title": "找不到頁面",

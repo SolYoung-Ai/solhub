@@ -62,6 +62,8 @@ const ogImage = absoluteUrl("/og.jpg", "zh");
 const searchIndex = buildSearchIndex(products, locale);
 const currentRoute = stripBase(Astro.url.pathname);
 
+/* 站点定位：来自中国，聚焦中国与亚太地区。结构化数据里把来源地、服务地区与语言
+   写清楚，搜索与 AI 摘要读到的是同一套定位，而不是「又一个全球目录」。 */
 const orgJsonLd = {
   "@context": "https://schema.org",
   "@type": "WebSite",
@@ -69,6 +71,17 @@ const orgJsonLd = {
   url: absoluteUrl("/", locale),
   description: usesEnglishCopy(locale) ? siteConfig.descriptionEn : siteConfig.description,
   inLanguage: usesEnglishCopy(locale) ? "en" : "zh-CN",
+  publisher: {
+    "@type": "Organization",
+    name: siteConfig.name,
+    url: absoluteUrl("/", "zh"),
+    foundingLocation: { "@type": "Place", name: siteConfig.origin },
+    areaServed: [
+      { "@type": "Place", name: siteConfig.origin },
+      { "@type": "Place", name: siteConfig.region },
+    ],
+    availableLanguage: LOCALES.map((l) => l.htmlLang),
+  },
 };
 ---
 

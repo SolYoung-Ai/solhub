@@ -74,11 +74,11 @@ const metaTitle = tr(
 );
 const metaDesc = tr(
   locale,
-  "值得被发现的产品，值得被使用的工具。SolHub 是独立产品发现平台与在线工具箱：探索独立开发者正在创造的产品，使用简单、实用、免费的在线工具，让独立创作更高效。",
-  "Products worth discovering, tools worth using. SolHub is an indie-product discovery platform and free online toolbox: explore what indie developers are building and use simple, practical, free tools.",
-  "発見される価値のあるプロダクト、使われる価値のあるツール。SolHub はインディープロダクトの発見プラットフォームであり、無料のオンラインツールボックスです。",
-  "발견될 가치가 있는 프로덕트, 쓰일 가치가 있는 도구. SolHub 는 인디 프로덕트 발견 플랫폼이자 무료 온라인 도구함입니다.",
-  "值得被看見的產品，值得被使用的工具。SolHub 是獨立產品探索平台與線上工具箱：探索獨立開發者正在打造的產品，使用簡單、實用、免費的線上工具，讓獨立創作更有效率。",
+  "值得被发现的产品，值得被使用的工具。SolHub 是一个来自中国、聚焦中国与亚太地区的独立产品发现平台与在线工具箱：探索独立开发者正在创造的产品，使用简单、实用、免费的在线工具，让独立创作更高效。",
+  "Products worth discovering, tools worth using. SolHub is an indie-product discovery platform and free online toolbox built in China and focused on China and Asia-Pacific: explore what indie developers are building and use simple, practical, free tools.",
+  "発見される価値のあるプロダクト、使われる価値のあるツール。SolHub は中国発、中国とアジア太平洋地域に焦点を当てたインディープロダクトの発見プラットフォームであり、無料のオンラインツールボックスです。",
+  "발견될 가치가 있는 프로덕트, 쓰일 가치가 있는 도구. SolHub 는 중국에서 시작해 중국과 아시아태평양 지역에 집중하는 인디 프로덕트 발견 플랫폼이자 무료 온라인 도구함입니다.",
+  "值得被看見的產品，值得被使用的工具。SolHub 是來自中國、聚焦中國與亞太地區的獨立產品探索平台與線上工具箱：探索獨立開發者正在打造的產品，使用簡單、實用、免費的線上工具，讓獨立創作更有效率。",
 );
 
 ---
@@ -95,7 +95,14 @@ const metaDesc = tr(
       {/* 手机上 10px + 0.22em 字间距的整句约 400px 宽，360~390 的视口会被这句话撑出
           横向滚动条（整页右侧被切）。手机上收窄字距并允许折行，sm 以上恢复原样。 */}
       <p class="mb-2 font-mono text-[11px] font-semibold uppercase leading-6 tracking-[0.12em] text-accent sm:mb-4 sm:text-[11px] sm:tracking-[0.22em]">
-        SolHub · Discover · Build · Share
+        {tr(
+          locale,
+          "SolHub · 来自中国 · 聚焦亚太",
+          "SolHub · Built in China · Focused on Asia-Pacific",
+          "SolHub · 中国発 · アジア太平洋にフォーカス",
+          "SolHub · 중국에서 시작 · 아시아태평양 중심",
+          "SolHub · 來自中國 · 聚焦亞太",
+        )}
       </p>
       {/* 语义上用 h1：这是首页唯一的一句主标题，爬虫与读屏都靠它判断页面主题。
           字号/行高全部由 class 固定，换成 h1 不会改变视觉大小。 */}
@@ -109,11 +116,11 @@ const metaDesc = tr(
           client:load
           lines={tr(
               locale,
-              "探索独立开发者正在创造的产品和使用简单、实用、免费的在线工具::让每一个好想法更快落地。",
-              "Explore products indie developers are building, use simple, practical, free online tools, ::and ship every good idea faster.",
-              "インディー開発者がつくるプロダクトを探し、シンプルで実用的な無料ツールを使い、::すべての良いアイデアをより速く形に。",
-              "인디 개발자가 만드는 프로덕트를 둘러보고, 단순하고 실용적인 무료 도구를 사용해,::모든 좋은 아이디어를 더 빠르게 현실로.",
-              "探索獨立開發者正在打造的產品，使用簡單、實用、免費的線上工具，::讓每一個好想法更快實現。",
+              "发现中国与亚太独立开发者创造的产品，使用简单、实用、免费的在线工具::让每一个好想法更快落地。",
+              "Explore products from indie developers in China and Asia-Pacific, use simple, practical, free online tools, ::and ship every good idea faster.",
+              "中国とアジア太平洋のインディー開発者がつくるプロダクトを探し、シンプルで実用的な無料ツールを使い、::すべての良いアイデアをより速く形に。",
+              "중국과 아시아태평양 인디 개발자가 만드는 프로덕트를 둘러보고, 단순하고 실용적인 무료 도구를 사용해,::모든 좋은 아이디어를 더 빠르게 현실로.",
+              "發現中國與亞太獨立開發者打造的產品，使用簡單、實用、免費的線上工具，::讓每一個好想法更快實現。",
             )
               .split("::")}
           speed={en ? 10 : 14}
@@ -167,11 +174,11 @@ const metaDesc = tr(
           title={tr(locale, "全部产品 · 最新收录", "All products, newest first", "すべてのプロダクト · 新着順", "모든 프로덕트 · 최신 등록 순", "全部產品 · 最新收錄")}
           description={tr(
             locale,
-            `${initialList.length} 个独立开发者产品，按收录时间从新到旧排列。核验优先，不设付费位；公司产品在产品页单独可查。`,
-            `${initialList.length} products from indie developers, newest additions first. Verified first; no paid placement. Company products are listed on the products page.`,
-            `${initialList.length} 件のインディープロダクトを収録日の新しい順に並べています。認証優先、有料枠はありません。企業プロダクトはプロダクトページで確認できます。`,
-            `${initialList.length}개의 인디 프로덕트를 최신 등록 순으로 정렬했습니다. 인증 우선, 유료 자리는 없습니다. 기업 프로덕트는 프로덕트 페이지에서 볼 수 있습니다.`,
-            `${initialList.length} 個獨立開發者產品，依收錄時間由新到舊排列。驗證優先，不設付費位；公司產品在產品頁單獨可查。`,
+            `${totalProducts} 个独立开发者产品，聚焦中国与亚太，按收录时间从新到旧排列。核验优先，不设付费位；公司产品在产品页单独可查。`,
+            `${totalProducts} indie-developer products, with a focus on China and Asia-Pacific, newest additions first. Verified first; no paid placement. Company products are listed on the products page.`,
+            `${totalProducts} 件のインディープロダクトを、中国とアジア太平洋地域に焦点を当てて収録日の新しい順に並べています。認証優先、有料枠はありません。企業プロダクトはプロダクトページで確認できます。`,
+            `${totalProducts}개의 인디 프로덕트를 중국과 아시아태평양 지역에 초점을 맞춰 최신 등록 순으로 정렬했습니다. 인증 우선, 유료 자리는 없습니다. 기업 프로덕트는 프로덕트 페이지에서 볼 수 있습니다.`,
+            `${totalProducts} 個獨立開發者產品，聚焦中國與亞太，依收錄時間由新到舊排列。驗證優先，不設付費位；公司產品在產品頁單獨可查。`,
           )}
           actionHref={p("/launches/", locale)}
           actionLabel={tr(locale, "筛选 / 搜索", "Filter & search", "絞り込み / 検索", "필터 / 검색", "篩選 / 搜尋")}

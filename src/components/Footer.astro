@@ -14,7 +14,7 @@ const dict = getDict(locale);
 /* 页脚入口：收在「关于」下拉里（桌面与手机共用同一份数据）。
  * 顺序固定：开发者文档 → 隐私说明 → 安全与数据 → 帮助与反馈。
  * 「关于」页仍保留在站内（/about/），只是不再占菜单位；GitHub 仓库入口已移除。
- * 全球招募（/join/）与「安装到桌面 App」已从菜单撤下：前者入口在「关于」页，后者不再对外露出。 */
+ * 中国与亚太开发者招募（/join/）与「安装到桌面 App」已从菜单撤下：前者入口在「关于」页，后者不再对外露出。 */
 type MenuLink = { label: string; href: string; external?: boolean };
 
 const menuLinks: MenuLink[] = [
