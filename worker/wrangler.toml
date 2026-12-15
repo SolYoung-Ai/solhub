@@ -27,7 +27,7 @@ SITE_ORIGIN = "https://solhub.work"
 # OPCPAY_SKUS = ""
 # PayPal 个人卖家「付款链接」档位（JSON，键是积分数，值是 PayPal 收款链接）。
 # 在 PayPal 后台（付款链接与按钮）为 $2 / $4 / $6 各建一条，把网址贴进来：
-# PAYPAL_LINKS = {"1000":"https://www.paypal.com/ncp/payment/XXXX","3000":"...","5000":"..."}
+PAYPAL_LINKS = '{"1000":"https://www.paypal.com/ncp/payment/MNVNXQYAQDN4E","3000":"https://www.paypal.com/ncp/payment/DYV2F5JZEEPT4","5000":"https://www.paypal.com/ncp/payment/4QH8FEAWLU6Y8"}'
 # PayPal 个人卖家「付款链接」档位（JSON，键是积分数，值是 PayPal 收款链接）。
 # 在 PayPal 后台（付款链接与按钮）为 $2 / $4 / $6 各建一条，把网址贴进来：
 # PAYPAL_LINKS = {"1000":"https://www.paypal.com/ncp/payment/XXXX","3000":"...","5000":"..."}
