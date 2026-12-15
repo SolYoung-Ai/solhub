@@ -228,7 +228,7 @@ export default function RewardCards({ locale = "zh" }: { locale?: Locale }) {
         )}
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_296px]">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_296px] lg:items-start">
         {/* ============ 主玩法区 ============ */}
         <section className="reward-panel overflow-hidden">
           {/* 档位选择 */}
