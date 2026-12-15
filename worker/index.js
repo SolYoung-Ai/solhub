@@ -3241,22 +3241,9 @@ function paypalPointsByAmount(value, currency) {
 async function paypalHandleEvent(env, event) {
   const type = String((event && event.event_type) || "");
   const res = (event && event.resource) || {};
-  const custId = paypalPayerLogin(event);
-  if (!custId) return { ok: true, handled: false, reason: "no payer email" };
 
-  if (type === "PAYMENT.CAPTURE.COMPLETED") {
-    const amount = (res.amount && res.amount.value) || "";
-    const currency = (res.amount && res.amount.currency_code) || "USD";
-    const points = paypalPointsByAmount(amount, currency);
-    if (!points) return { ok: true, handled: false, reason: "amount not mapped" };
-    const txn = String(res.id || event.id || "");
-    if (!txn) return { ok: true, handled: false, reason: "no capture id" };
-    const r = await paypalGrant(env, custId, points, txn, `PayPal 充值 ${points} 积分`);
-    return { ok: true, handled: true, type, login: custId, points, txn, dup: r.dup };
-  }
-
+  /* 退款事件只带原 capture id，没有买家邮箱：先按 capture id 找回原入账记录再扣回 */
   if (type === "PAYMENT.CAPTURE.REFUNDED") {
-    /* 退款：按原 capture id 找已入账记录，扣回对应积分（最多扣到 0） */
     const captureId = String(res.id || "");
     const g = captureId ? await kvGetJSON(env, `pay:pp:granted:${captureId}`, null, true) : null;
     if (!g) return { ok: true, handled: false, reason: "no grant record" };
@@ -3270,6 +3257,20 @@ async function paypalHandleEvent(env, event) {
       });
     }
     return { ok: true, handled: true, type, login: g.sid, points: delta, txn: captureId };
+  }
+
+  const custId = paypalPayerLogin(event);
+  if (!custId) return { ok: true, handled: false, reason: "no payer email" };
+
+  if (type === "PAYMENT.CAPTURE.COMPLETED") {
+    const amount = (res.amount && res.amount.value) || "";
+    const currency = (res.amount && res.amount.currency_code) || "USD";
+    const points = paypalPointsByAmount(amount, currency);
+    if (!points) return { ok: true, handled: false, reason: "amount not mapped" };
+    const txn = String(res.id || event.id || "");
+    if (!txn) return { ok: true, handled: false, reason: "no capture id" };
+    const r = await paypalGrant(env, custId, points, txn, `PayPal 充值 ${points} 积分`);
+    return { ok: true, handled: true, type, login: custId, points, txn, dup: r.dup };
   }
 
   return { ok: true, handled: false, reason: `ignored ${type}` };
