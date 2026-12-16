@@ -163,3 +163,23 @@
 | 其他可选（需人机验证或需账号）：SaaSRow、sleeklaunch、1ai.tools、SaaSHub、Dang.ai、Twelve Tools、Future Tools、AI Valley、Sitejabber/GoodFirms 等 | 待人工 | 多为账号 + 验证码，或回链要求。 |
 
 本轮发现的高价值 agent 入口（以后可复用）：AZN8（`/AGENTS.md` + `/api/v1/schema` + MCP `/mcp`）、built.indie（`llms.txt`，POST URL 即上线）、RankRoot MCP、LaunchSignal REST/MCP、NeuronFeed API、PostLaunchKit API、Not Human Search API、Wever Labs API；另 AZN8 的 `https://azn8.com/agent-directories.json?agent_friendly=1&status=live` 收录 184 个已人工验证可用的免费目录（可按 `no_account/no_captcha/no_badge/instant/api` 过滤），是本轮与后续的输入清单。
+
+## 十、第六轮（2026-12-16 深夜）：AZN8 目录清单里剩余 22 家免账号/不要徽章站
+
+| 站点 | 结果 | 说明 |
+| --- | --- | --- |
+| DevElif | **已上线（dofollow）** | `POST https://develif.com/api/submit`（无账号，JSON：url/email/name/description/category=Developer Tools）→ 即时发布；页面 https://develif.com/s/solhub 。回链是 dofollow；重复提交返回 409「already listed」。 |
+| TuringLinks | **已上线** | 无账号，`POST https://turinglinks.com/submit` 表单（字段 url，注意避开蜜罐字段 website）→ 302 到 https://turinglinks.com/link/3554/solhub-independent-product-discovery-and-tool-repository |
+| PromoteIndex | **已上线** | `POST https://promoteindex.com/api/v1/projects`，无账号；带 X-Agent-Name；`builtWith` 需选内置值（填了 human），`heardAbout.source` 必填；晚上接口会返回 digital_queue（需等约 5 分钟用 X-Queue-Ticket 重试），深夜重试直接 201。页面 https://promoteindex.com/p/solhub ；目前外链 rel=nofollow ugc，满 3/5 票或挂 badge 才 dofollow。 |
+| DowseAI | 站点下线 | `/submit` 返回 410。 |
+| AIToolBunch | 403 拦截 | 提交页 Cloudflare 403，需人工浏览器。 |
+| add-page.com | 403 拦截 | 同上。 |
+| AgentScout | 需验证码 | 提交页含 Turnstile。 |
+| TechIndex / The Fresh Bake | 需验证码 | 均为 Turnstile。 |
+| IndApp | 需验证码 | 表单含 reCAPTCHA。 |
+| get-seen.live | JS Server Action | 表单提交走 Next.js Server Action（`40cf86ae…`），自动化构造载荷返回 500（digest），需人工浏览器。 |
+| Goldseat.lol | 不可达 | 首页连接超时。 |
+| Stackdrop | 未提交 | 提交要付 $9 hold（审核后部分退），非免费。 |
+| DigitalDany / VouchDex / Zearches / MeWebLink / Nextora Insights / AI Catalog / AI SaaS Radar / TheLeaderboard / AppRater | 未继续 | 页面为客户端渲染表单（表单字段/接口在打包 JS 里）；Nextora/IndApp 用 Supabase RPC，其余需浏览器自动化触发或逐站逆向，耗时且单家价值低，留待人工或后续批量处理。 |
+
+第六轮后，AZN8 的 184 个「已人工验证可免费收录」目录中，已由我们自动完成的累计 11 家（上线 7 家：AZN8、built.indie、RankRoot 排期、Wever Labs、PromoteIndex、DevElif、TuringLinks；审核中 4 家：NeuronFeed、PostLaunchKit、LaunchSignal、Not Human Search，另 Launching.best 待邮件确认）。
