@@ -142,3 +142,24 @@
 | RandomSaaS | 不可达（403 Forbidden） | — |
 
 本轮新增可复用经验：`tools.launchllama.co` 免费档需完成「给 5 个工具投票 + 提交 1 条社区反馈 + 访问 1 个工具官网」才可加入标准队列（预计 2027-05-10）；PeerPush 的直接 REST API 需要免费 API Key，但 MCP `https://peerpush.com/api/mcp` 的 `peerpush_create_product` 无需 Key 就能创建产品草稿。
+
+## 九、第五轮进展（2026-12-16 晚，agent 通道推广）
+
+> 方向：只做支持 API / MCP 自动提交、免费、且不要求挂徽章的站（用户明确不挂徽章）。全程未付款。
+
+| 平台 | 结果 | 链接 / 说明 |
+| --- | --- | --- |
+| AZN8 | **已上线（dofollow）** | 通过 `POST /api/v1/agents/register` 注册 → 邮箱验证 → 登录生成 API key → `POST /api/v1/listings`，status=live。产品页 https://azn8.com/listing/solhub 。无徽章要求，无验证码。 |
+| built.indie | **已上线** | 无需账号，`POST https://built.indie.pit.world/api/v1/products` `{"url":"https://solhub.work/","maker_name":"SolHub"}`，即时 live。页面 https://built.indie.pit.world/p/solhub ；认领/编辑：https://built.indie.pit.world/p/solhub/claim |
+| RankRoot | **已确认，排期 2027-01-13** | 经 MCP `submit_launch` → 邮箱确认链接已点；页面 https://getrankroot.com/launches/solhub 。免费档按 upvote 排名；挂回链可换 7 天 Priority（未挂）。 |
+| Wever Labs Agent Directory | **已发布（listed）** | `POST https://weverlabs.com/api/directory/submit`，status=published。资料页 https://weverlabs.com/directory/listings/dir_976cc6fac7165663b519cf3b039cc2483aeaf8ddf6646e4405f863387778c426/ |
+| NeuronFeed | **已提交，待审核（约 48h）** | `POST https://neuronfeed.com/api/submit`，无账号；回执「Thanks! We will review and email you within 48 hours.」 |
+| PostLaunchKit | **已提交，pending_review** | `POST https://postlaunchkit.com/api/v1/submit`，id `a2c7e81b-320c-4878-8424-75d2a115f7c3`；默认 nofollow（挂徽章才 dofollow，未挂）。状态查询 `GET /api/v1/submissions/<id>`。 |
+| LaunchSignal | **已提交，pending** | `POST https://launchsignal.ai/api/v1/products`，slug `solhub`；人工审核后上线 https://launchsignal.ai/l/solhub 。外链 ugc nofollow（未挂回链）。 |
+| Not Human Search | **已提交抓取** | `POST https://nothumansearch.ai/api/v1/submit` `{"url":"https://solhub.work/"}`，返回 submitted for crawling；适合给 AI agent 发现用。 |
+| Launching.best | **已提交，等邮件确认** | `POST https://launching.best/api/agent/launch` → 202 awaiting_confirmation，id 1085；确认邮件尚未到达 agent 邮箱（可能延迟或被拦），超时需重提。状态 URL 含 key，存本地凭据文件。 |
+| Makeroo | 被拦 | `POST https://makeroo.app/api/listings` 返回 `turnstile_failed`（403），需人工浏览器。 |
+| TopSAAS | 未提交 | 无 llms 提交通道；前端脚本抓取超时，未找到 API。 |
+| 其他可选（需人机验证或需账号）：SaaSRow、sleeklaunch、1ai.tools、SaaSHub、Dang.ai、Twelve Tools、Future Tools、AI Valley、Sitejabber/GoodFirms 等 | 待人工 | 多为账号 + 验证码，或回链要求。 |
+
+本轮发现的高价值 agent 入口（以后可复用）：AZN8（`/AGENTS.md` + `/api/v1/schema` + MCP `/mcp`）、built.indie（`llms.txt`，POST URL 即上线）、RankRoot MCP、LaunchSignal REST/MCP、NeuronFeed API、PostLaunchKit API、Not Human Search API、Wever Labs API；另 AZN8 的 `https://azn8.com/agent-directories.json?agent_friendly=1&status=live` 收录 184 个已人工验证可用的免费目录（可按 `no_account/no_captcha/no_badge/instant/api` 过滤），是本轮与后续的输入清单。
