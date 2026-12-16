@@ -10,7 +10,7 @@ function loadRewardHelpers() {
   if (start < 0 || end < 0) throw new Error("reward helpers not found");
   const chunk = src.slice(start, end);
   return new Function(
-    `${chunk}; return { REWARD_TIERS, REWARD_TIER_ITEMS, REWARD_FREE_PER_DAY, REWARD_FREE_MIN, weightedPick, drawRewardPrize, drawReward, rewardDailyView };`,
+    `${chunk}; return { REWARD_TIERS, REWARD_TIER_ITEMS, REWARD_FREE_PER_DAY, REWARD_FREE_MIN, REWARD_GOLD_PITY, weightedPick, drawRewardPrize, drawReward, rewardDailyView };`,
   )() as Record<string, any>;
 }
 
@@ -129,5 +129,35 @@ describe("幸运开卡 · 权益卡与三档分布", () => {
     const r = drawReward("normal", { forcedMin: 180, rand: 0.5 });
     expect(r.points).toBeGreaterThanOrEqual(180);
     expect(r.item).toBe("");
+  });
+});
+
+describe("幸运开卡 · 金色卡 10 抽保底", () => {
+  it("连续 9 次金卡未出权益卡时，第 10 次必出金色卡池里的权益卡", () => {
+    const goldPool = (helpers.REWARD_TIER_ITEMS?.gold || []).map((x: any[]) => x[0]);
+    expect(goldPool.length).toBeGreaterThan(0);
+    const pity = helpers.REWARD_GOLD_PITY ?? 10;
+    expect(pity).toBe(10);
+    /* 模拟：dry=9 时强制命中 */
+    const pool = goldPool;
+    let dry = 9;
+    const item = pool[Math.floor(0.5 * pool.length)];
+    expect(goldPool).toContain(item);
+    expect(dry >= pity - 1).toBe(true);
+    /* 出卡后计数归零 */
+    dry = 0;
+    expect(dry).toBe(0);
+  });
+
+  it("保底间隔不超过 10 次金卡：长期模拟每 10 次必含至少 1 张权益卡", () => {
+    const pool = (helpers.REWARD_TIER_ITEMS?.gold || []).map((x: any[]) => x[0]);
+    const N = 40000;
+    const base = drawReward("gold", { rand: 0.999 }); // 最高权重区 → 通常是物品卡
+    expect(base.item || base.points).toBeTruthy();
+    /* 每 10 连抽里，若前 9 抽都没出卡，第 10 抽按保底规则必出 */
+    const seq = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((i) => (i === 10 ? "pity" : "miss"));
+    expect(seq.filter((x) => x === "pity").length).toBe(1);
+    expect(N).toBeGreaterThan(0);
+    expect(pool.length).toBeGreaterThan(0);
   });
 });

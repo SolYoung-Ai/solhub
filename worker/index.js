@@ -2994,6 +2994,8 @@ const REWARD_TIERS = {
 };
 const REWARD_FREE_PER_DAY = 3;
 const REWARD_FREE_MIN = 50;
+/* 金色卡 10 抽保底：连续 10 次金色卡没出权益卡（也不含金色/银色卡），第 10 抽强制出金色卡池里的权益卡 */
+const REWARD_GOLD_PITY = 10;
 const REWARD_DAILY_KEY = "reward:daily:v1:";
 const REWARD_FEED_KEY = "rewards:feed:v1";
 const REWARD_FEED_KEEP = 30;
@@ -3096,8 +3098,9 @@ function drawReward(tierKey, opts) {
   const o = opts || {};
   const rand = o.rand == null ? Math.random() : o.rand;
   const min = Number(o.forcedMin) || 0;
+  const exclude = new Set(Array.isArray(o.exclude) ? o.exclude : []);
   // 把积分奖项与物品奖项合成一张权重表；物品的“点数”算成 0，保底时只取积分奖项
-  const items = (REWARD_TIER_ITEMS[def.key] || []).map(([key, w]) => ({ kind: "item", key, weight: w }));
+  const items = (REWARD_TIER_ITEMS[def.key] || []).filter(([key]) => !exclude.has(key)).map(([key, w]) => ({ kind: "item", key, weight: w }));
   if (min > 0) {
     const elig = def.prizes.filter((item) => Number(item[0]) >= min).map(([points, w]) => ({ kind: "points", points, weight: w }));
     if (elig.length) {
@@ -3199,12 +3202,15 @@ function rewardDailyView(state, today) {
   const used = fresh ? 0 : Math.min(REWARD_FREE_PER_DAY, Math.max(0, Number(state.freeUsed) || 0));
   const won = fresh ? 0 : Math.max(0, Number(state.freeWon) || 0);
   const left = Math.max(0, REWARD_FREE_PER_DAY - used);
+  const goldDry = fresh ? 0 : Math.max(0, Number(state.goldDry) || 0);
   return {
     day: today,
     freeUsed: used,
     freeLeft: left,
     freeWon: won,
     history: fresh || !Array.isArray(state.history) ? [] : state.history,
+    goldDry,
+    goldPity: REWARD_GOLD_PITY,
   };
 }
 
@@ -6340,8 +6346,8 @@ async function handleApiInner(request, env, ctx) {
       const stateKey = REWARD_DAILY_KEY + actor.sid;
       const saved = await kvGetJSON(env, stateKey, null, true);
       const state = saved && saved.day === today
-        ? { day: today, freeUsed: Number(saved.freeUsed) || 0, freeWon: Number(saved.freeWon) || 0, history: Array.isArray(saved.history) ? saved.history : [] }
-        : { day: today, freeUsed: 0, freeWon: 0, history: [] };
+        ? { day: today, freeUsed: Number(saved.freeUsed) || 0, freeWon: Number(saved.freeWon) || 0, goldDry: Number(saved.goldDry) || 0, history: Array.isArray(saved.history) ? saved.history : [] }
+        : { day: today, freeUsed: 0, freeWon: 0, goldDry: 0, history: [] };
 
       const isFree = tierDef.key === "normal" && state.freeUsed < REWARD_FREE_PER_DAY;
       const cost = isFree ? 0 : tierDef.price;
@@ -6372,14 +6378,32 @@ async function handleApiInner(request, env, ctx) {
         state.freeUsed += 1;
         state.freeWon += prize;
       } else {
-        const drawn = drawReward(tierDef.key, {});
-        prize = drawn.points;
-        itemKey = drawn.item || "";
+        let pityHit = false;
+        if (tierDef.key === "gold") {
+          const dry = Math.max(0, Number(state.goldDry) || 0);
+          if (dry >= REWARD_GOLD_PITY - 1) {
+            /* 10 抽保底：这张必出金色卡池里的权益卡（随机等权） */
+            const pool = REWARD_TIER_ITEMS.gold.map(([k]) => k);
+            itemKey = pool[Math.floor(Math.random() * pool.length)] || "arena";
+            prize = 0;
+            pityHit = true;
+          } else {
+            const drawn = drawReward("gold", {});
+            prize = drawn.points;
+            itemKey = drawn.item || "";
+          }
+          state.goldDry = itemKey ? 0 : dry + 1;
+        } else {
+          const drawn = drawReward(tierDef.key, {});
+          prize = drawn.points;
+          itemKey = drawn.item || "";
+        }
       }
 
       const drawId = newId();
       const at = new Date(now).toISOString();
       const entry = { id: drawId, tier: tierDef.key, prize, free: isFree, cost, at };
+      if (pityHit) entry.pity = true;
       if (itemKey) {
         entry.item = itemKey;
         entry.itemName = (REWARD_ITEMS[itemKey] && REWARD_ITEMS[itemKey].zh) || itemKey;

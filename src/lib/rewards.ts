@@ -78,6 +78,9 @@ export interface RewardDaily {
   freeUsed: number;
   freeLeft: number;
   freeWon: number;
+  /** 金色卡连续未出权益卡的次数（10 抽保底用） */
+  goldDry?: number;
+  goldPity?: number;
   history: RewardDraw[];
 }
 

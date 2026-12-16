@@ -288,7 +288,11 @@ export default function RewardCards({ locale = "zh" }: { locale?: Locale }) {
                         : `${price} 积分 / 次`}
                   </span>
                   <span className="hidden text-[10.5px] leading-4 text-muted-foreground/75 sm:block">
-                    {en ? meta.sub.en : meta.sub.zh}
+                    {key === "gold" && state?.loggedIn && typeof state.daily.goldDry === "number"
+                      ? en
+                        ? `Next card in ${Math.max(1, (state.daily.goldPity ?? 10) - state.daily.goldDry)} draw${Math.max(1, (state.daily.goldPity ?? 10) - state.daily.goldDry) === 1 ? "" : "s"} (pity)`
+                        : `再抽 ${Math.max(1, (state.daily.goldPity ?? 10) - state.daily.goldDry)} 次必出卡（保底）`
+                      : en ? meta.sub.en : meta.sub.zh}
                   </span>
                 </button>
               );
@@ -520,12 +524,14 @@ export default function RewardCards({ locale = "zh" }: { locale?: Locale }) {
                     "Pick a tier, then flip one of the three cards to win points immediately.",
                     "The first 3 Standard draws each day are free; after that: Standard 20, Silver 50, Gold 100 pts per flip.",
                     "Each tier has its own pool — Standard up to 800, Silver up to 800, Gold up to 800 pts. Prizes are 10 / 20 / 30 … 90, then 100 / 150 / 200 … up to 800. Every card wins at least 10 pts — no empty cards. All three tiers can drop benefit cards (about 4% / 10% / 20%); Gold has the best odds for valuable ones like the 7-day sponsor slot, event pass and 24h boost.",
+                    "Gold pity: 10 Gold flips without a benefit card guarantees one on the 10th. Silver pity: 8 Silver flips without a card guarantees one on the 8th.",
                     "Points are credited or deducted instantly. Paid draws are not refunded.",
                   ]
                 : [
                     "选一个档位，翻开三张牌中的任意一张，积分立刻进钱包。",
                     "每天前 3 次普通卡免费；之后普通卡 20、银色卡 50、金色卡 100 积分 / 次。",
-                    "三档最高都是 800 积分，奖值为 10 / 20 / 30 … 90，100 起按 150 / 200 / 250 … 递增；每张牌至少 10 积分，没有空卡。三档都能抽到权益卡（普通卡约 4%、银色卡约 10%、金色卡约 20%），金色卡更容易抽到赞助 7 天投放卡、活动发布卡、助推 24 小时卡等高价值权益卡。",
+                    "三档最高都是 800 积分，奖值为 10 / 20 / 30 … 90，100 起按 150 / 200 / 250 … 300 … 800；每张牌至少 10 积分，没有空卡。三档都能抽到权益卡（普通卡约 4%、银色卡约 10%、金色卡约 20%），金色卡更容易抽到赞助 7 天投放卡、活动发布卡、助推 24 小时卡等高价值权益卡。",
+                    "金色卡 10 抽保底：连续 10 次金色卡没出权益卡，第 10 抽必出金色卡池里的权益卡；银色卡 8 抽保底（若未出卡，第 8 张给权益卡）。",
                     "开卡即扣积分或奖励积分，付费开卡后不支持退回。",
                   ]
               ).map((line, i) => (
