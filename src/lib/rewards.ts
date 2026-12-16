@@ -29,6 +29,36 @@ export interface RewardDraw {
   free: boolean;
   cost: number;
   at: string;
+  /** 权益卡 key（抽到站内权益时） */
+  item?: string;
+  /** 权益卡中文名（前端展示时优先用 item） */
+  itemName?: string;
+  /** 权益卡折算价值（积分） */
+  itemValue?: number;
+}
+
+export interface RewardItemDef {
+  key: string;
+  name: string;
+  nameEn: string;
+  desc: string;
+  descEn: string;
+  cost: number;
+}
+
+export interface RewardCard {
+  id: string;
+  item: string;
+  at: string;
+  from?: string;
+  used: boolean;
+  usedAt?: string;
+  note?: string;
+}
+
+export interface RewardInventory {
+  cards: RewardCard[];
+  history: { id: string; item: string; at: string; note?: string; kind?: string }[];
 }
 
 export interface RewardFeedItem {
@@ -38,6 +68,7 @@ export interface RewardFeedItem {
   prize: number;
   free?: boolean;
   at: string;
+  itemName?: string;
 }
 
 export interface RewardDaily {
@@ -55,6 +86,8 @@ export interface RewardsState {
   rules: { freePerDay: number };
   daily: RewardDaily;
   feed: RewardFeedItem[];
+  items: RewardItemDef[];
+  inventory: RewardInventory;
 }
 
 export interface RewardOpenResult {
@@ -62,6 +95,7 @@ export interface RewardOpenResult {
   balance: number;
   daily: RewardDaily;
   feed: RewardFeedItem[];
+  inventory: RewardInventory;
 }
 
 async function readJson<T>(res: Response, fallbackMsg: string): Promise<T> {
@@ -90,6 +124,11 @@ export async function fetchRewards(): Promise<RewardsState> {
       history: Array.isArray(data.daily?.history) ? data.daily!.history : [],
     },
     feed: Array.isArray(data.feed) ? data.feed : [],
+    items: Array.isArray(data.items) ? data.items : [],
+    inventory: {
+      cards: Array.isArray(data.inventory?.cards) ? data.inventory!.cards : [],
+      history: Array.isArray(data.inventory?.history) ? data.inventory!.history : [],
+    },
   };
 }
 
@@ -116,6 +155,10 @@ export async function openReward(tier: RewardTierKey): Promise<RewardOpenResult>
       history: Array.isArray(data.daily?.history) ? data.daily!.history : [],
     },
     feed: Array.isArray(data.feed) ? data.feed : [],
+    inventory: {
+      cards: Array.isArray(data.inventory?.cards) ? data.inventory!.cards : [],
+      history: Array.isArray(data.inventory?.history) ? data.inventory!.history : [],
+    },
   };
 }
 

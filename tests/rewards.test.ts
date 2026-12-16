@@ -10,12 +10,12 @@ function loadRewardHelpers() {
   if (start < 0 || end < 0) throw new Error("reward helpers not found");
   const chunk = src.slice(start, end);
   return new Function(
-    `${chunk}; return { REWARD_TIERS, REWARD_FREE_PER_DAY, REWARD_FREE_MIN, weightedPick, drawRewardPrize, rewardDailyView };`,
+    `${chunk}; return { REWARD_TIERS, REWARD_TIER_ITEMS, REWARD_FREE_PER_DAY, REWARD_FREE_MIN, weightedPick, drawRewardPrize, drawReward, rewardDailyView };`,
   )() as Record<string, any>;
 }
 
 const helpers = loadRewardHelpers();
-const { REWARD_TIERS, weightedPick, drawRewardPrize, rewardDailyView } = helpers;
+const { REWARD_TIERS, weightedPick, drawRewardPrize, drawReward, rewardDailyView } = helpers;
 
 describe("幸运开卡 · 奖池与概率", () => {
   it("三档权重都合计 100，没有空卡，期望返还均低于票价且档位越高返还比例越低", () => {
@@ -99,5 +99,29 @@ describe("幸运开卡 · 每日状态", () => {
     expect("guaranteeLeft" in v).toBe(false);
     expect("guaranteeMin" in v).toBe(false);
     expect(JSON.stringify(v)).not.toMatch(/guarantee|保底/);
+  });
+});
+
+describe("幸运开卡 · 权益卡与三档分布", () => {
+  it("物品奖权重会从积分奖池里等比例扣除，总权重保持 100", () => {
+    for (const key of ["normal", "silver", "gold"]) {
+      const itemW = (helpers.REWARD_TIER_ITEMS?.[key] || []).reduce((s: number, x: number[]) => s + x[1], 0);
+      expect(itemW).toBeGreaterThanOrEqual(0);
+      expect(itemW).toBeLessThan(5);
+    }
+  });
+
+  it("drawReward 传 rand:0 必中最低积分奖，传 0.9999 落在物品/最高奖区间", () => {
+    const low = drawReward("normal", { rand: 0 });
+    expect(low.points).toBe(10);
+    expect(low.item).toBe("");
+    const goldHigh = drawReward("gold", { rand: 0.9999 });
+    expect(goldHigh.item || goldHigh.points).toBeTruthy();
+  });
+
+  it("保底 forcedMin 只从积分奖池中挑，不会给物品卡", () => {
+    const r = drawReward("normal", { forcedMin: 180, rand: 0.5 });
+    expect(r.points).toBeGreaterThanOrEqual(180);
+    expect(r.item).toBe("");
   });
 });

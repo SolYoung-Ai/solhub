@@ -245,6 +245,8 @@ export interface EventPayload {
   contactEmail: string;
   submit?: boolean;
   featured?: boolean;
+  /** 发射次卡（抵扣 500 积分） */
+  cardId?: string;
 }
 
 export function createEvent(payload: EventPayload) {
@@ -293,6 +295,7 @@ export type EventAiResult =
 export async function aiDraftEvent(
   brief: string,
   locale: Locale = "zh",
+  cardId?: string,
 ): Promise<EventAiResult> {
   try {
     const res = await request(
@@ -300,7 +303,7 @@ export async function aiDraftEvent(
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ brief, locale }),
+        body: JSON.stringify({ brief, locale, ...(cardId ? { cardId } : {}) }),
       },
       /* 模型写 400 字介绍，给足 60 秒 */
       { retries: 0, timeoutMs: 60000 },

@@ -94,13 +94,13 @@ export async function fetchBoostMine(): Promise<BoostMine> {
   return readJson<BoostMine>(res, "读取助推信息失败");
 }
 
-export async function buyBoost(slug: string, hours: number): Promise<{ balance: number; boost: LaunchBoostInfo & { id: string; slug: string; name: string } }> {
+export async function buyBoost(slug: string, hours: number, cardId?: string): Promise<{ balance: number; boost: LaunchBoostInfo & { id: string; slug: string; name: string } }> {
   const res = await request(
     `${base()}/boost/buy`,
     {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ slug, hours }),
+      body: JSON.stringify({ slug, hours, ...(cardId ? { cardId } : {}) }),
     },
     { retries: 0 },
   );
@@ -152,13 +152,13 @@ export async function fetchArena(): Promise<ArenaData> {
   return readJson<ArenaData>(res, "读取擂台失败");
 }
 
-export async function joinArena(slug: string): Promise<{ balance: number }> {
+export async function joinArena(slug: string, cardId?: string): Promise<{ balance: number }> {
   const res = await request(
     `${base()}/arena/join`,
     {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ slug }),
+      body: JSON.stringify({ slug, ...(cardId ? { cardId } : {}) }),
     },
     { retries: 0 },
   );
@@ -214,6 +214,7 @@ export async function createBounty(input: {
   productSlug?: string;
   unit: number;
   slots: number;
+  cardId?: string;
 }): Promise<{ balance: number; bounty: BountyItem }> {
   const res = await request(
     `${base()}/bounties/create`,

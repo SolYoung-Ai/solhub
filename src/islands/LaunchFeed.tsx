@@ -1,3 +1,4 @@
+import { fetchRewards, type RewardCard } from "@/lib/rewards";
 import { useCallback, useEffect, useState } from "react";
 import {
   ArrowUpRight,
@@ -48,6 +49,8 @@ export default function LaunchFeed({
   const [boostHours, setBoostHours] = useState(12);
   const [boostBusy, setBoostBusy] = useState(false);
   const [boostMsg, setBoostMsg] = useState<{ tone: "ok" | "warn"; text: string } | null>(null);
+  const [boostCards, setBoostCards] = useState<RewardCard[]>([]);
+  const [useBoostCard, setUseBoostCard] = useState(false);
 
   const load = useCallback(async () => {
     setState("loading");
@@ -85,6 +88,7 @@ export default function LaunchFeed({
   const openBoost = async (presetSlug = "") => {
     setBoostOpen(true);
     setBoostMsg(null);
+    setUseBoostCard(false);
     setBoostState("loading");
     if (presetSlug) setBoostSlug(presetSlug);
     try {
@@ -93,6 +97,10 @@ export default function LaunchFeed({
       setBoostState("ready");
       if (presetSlug && data.products.some((x) => x.slug === presetSlug)) setBoostSlug(presetSlug);
       else if (!data.products.some((x) => x.slug === boostSlug)) setBoostSlug(data.products[0]?.slug || "");
+      const rw = await fetchRewards().catch(() => null);
+      const cards = (rw?.inventory?.cards || []).filter((c) => c.item === "boost24" && !c.used);
+      setBoostCards(cards);
+      if (!cards.length) setUseBoostCard(false);
     } catch (err) {
       if (err instanceof MarketError && err.status === 401) setBoostState("guest");
       else setBoostState("error");
@@ -106,13 +114,18 @@ export default function LaunchFeed({
     setBoostBusy(true);
     setBoostMsg(null);
     try {
-      await buyBoost(boostSlug, opt.hours);
+      await buyBoost(boostSlug, useBoostCard ? 24 : opt.hours, useBoostCard ? boostCards[0]?.id : undefined);
       setBoostMsg({
         tone: "ok",
-        text: en
-          ? `Boosted! It now sits at the top of the launchpad for ${opt.hours}h.`
-          : `助推成功，已经在发射台顶部展示 ${opt.hours} 小时。`,
+        text: useBoostCard
+          ? en
+            ? "Boosted for 24h with your boost card — no points deducted."
+            : "已用助推 24 小时卡完成助推（未扣积分），产品在发射台顶部展示 24 小时。"
+          : en
+            ? `Boosted! It now sits at the top of the launchpad for ${opt.hours}h.`
+            : `助推成功，已经在发射台顶部展示 ${opt.hours} 小时。`,
       });
+      setUseBoostCard(false);
       const fresh = await fetchBoostMine().catch(() => null);
       if (fresh) {
         setBoostData(fresh);
@@ -155,7 +168,8 @@ export default function LaunchFeed({
   const pickedOpt = options.find((o) => o.hours === boostHours) || options[0];
   const balance = boostData?.balance ?? 0;
   const pickedLive = !!boostData?.boosts.some((b) => b.slug === boostSlug && b.live);
-  const enough = !!pickedOpt && balance >= pickedOpt.price;
+  const hasBoostCard = boostCards.length > 0;
+  const enough = (!!pickedOpt && balance >= pickedOpt.price) || (useBoostCard && hasBoostCard);
 
   if (state === "loading") {
     return (
@@ -480,13 +494,21 @@ export default function LaunchFeed({
                       {en ? "Boost duration" : "助推时长"}
                     </p>
                     <div className="mt-2 grid grid-cols-2 gap-2">
-                      {options.map((opt) => {
+                      {(hasBoostCard ? [...options, { hours: 24, price: 0 }] : options).map((opt) => {
                         const on = boostHours === opt.hours;
                         return (
                           <button
                             key={opt.hours}
                             type="button"
-                            onClick={() => setBoostHours(opt.hours)}
+                            onClick={() => {
+                              if (opt.hours === 24) {
+                                setBoostHours(24);
+                                setUseBoostCard(true);
+                              } else {
+                                setUseBoostCard(false);
+                                setBoostHours(opt.hours);
+                              }
+                            }}
                             className={`rounded-[12px] border px-3 py-2.5 text-left transition-colors ${
                               on ? "border-accent/60 bg-accent/5" : "border-border hover:bg-secondary/40"
                             }`}
@@ -496,13 +518,41 @@ export default function LaunchFeed({
                               <span className="ml-0.5 text-[11px] font-medium text-muted-foreground">{en ? "h" : " 小时"}</span>
                             </span>
                             <span className="mt-0.5 inline-flex items-center gap-1 text-[11.5px] text-muted-foreground">
-                              <Coins className="h-3 w-3 text-accent" aria-hidden="true" />
-                              {opt.price} {en ? "pts" : "积分"}
+                              {opt.hours === 24 ? (
+                                <>
+                                  <Sparkles className="h-3 w-3 text-accent" aria-hidden="true" />
+                                  {en ? "Boost card" : "助推卡"}
+                                </>
+                              ) : (
+                                <>
+                                  <Coins className="h-3 w-3 text-accent" aria-hidden="true" />
+                                  {opt.price} {en ? "pts" : "积分"}
+                                </>
+                              )}
                             </span>
                           </button>
                         );
                       })}
                     </div>
+
+                    {hasBoostCard && (
+                      <label className="mt-3 flex cursor-pointer items-start gap-2 rounded-[10px] border border-accent/40 bg-accent/[0.05] px-3 py-2 text-[12px]">
+                        <input
+                          type="checkbox"
+                          checked={useBoostCard}
+                          onChange={(e) => setUseBoostCard(e.target.checked)}
+                          className="mt-0.5 h-3.5 w-3.5 accent-[var(--accent)]"
+                        />
+                        <span className="min-w-0">
+                          <span className="block font-semibold text-foreground">
+                            {en ? `Use a 24h boost card (you have ${boostCards.length})` : `使用助推 24 小时卡（你有 ${boostCards.length} 张）`}
+                          </span>
+                          <span className="block text-[11px] text-muted-foreground">
+                            {en ? "24h boost with no points deducted." : "直接抵扣 24 小时助推，不扣积分。"} · <a className="text-accent hover:underline" href="/rewards/#my-rewards">{en ? "My rewards" : "我的奖励"}</a>
+                          </span>
+                        </span>
+                      </label>
+                    )}
 
                     {pickedOpt && !enough && (
                       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-warning/30 bg-warning/10 px-3 py-2 text-[11.5px] text-warning">
@@ -545,13 +595,17 @@ export default function LaunchFeed({
                       className="btn btn-accent mt-4 !h-10 w-full gap-1.5 text-[13px] disabled:opacity-50"
                     >
                       {boostBusy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Flame className="h-4 w-4" aria-hidden="true" />}
-                      {pickedOpt
+                      {useBoostCard && hasBoostCard
                         ? en
-                          ? `Boost ${pickedOpt.hours}h · ${pickedOpt.price} points`
-                          : `助推 ${pickedOpt.hours} 小时 · 扣 ${pickedOpt.price} 积分`
-                        : en
-                          ? "Boost"
-                          : "助推"}
+                          ? "Boost 24h with card · free"
+                          : "使用助推卡 · 24 小时免积分"
+                        : pickedOpt
+                          ? en
+                            ? `Boost ${pickedOpt.hours}h · ${pickedOpt.price} points`
+                            : `助推 ${pickedOpt.hours} 小时 · 扣 ${pickedOpt.price} 积分`
+                          : en
+                            ? "Boost"
+                            : "助推"}
                     </button>
                     <p className="mt-2 text-center text-[10.5px] text-muted-foreground">
                       {en

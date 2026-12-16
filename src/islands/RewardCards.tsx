@@ -132,6 +132,10 @@ export default function RewardCards({ locale = "zh" }: { locale?: Locale }) {
     return list.reduce((max, row) => Math.max(max, row.points), 0) || 800;
   }, [tierDef, tier]);
   const freeLeft = state?.daily.freeLeft ?? 0;
+  const itemLabel = (key: string) => {
+    const def = state?.items?.find((it) => it.key === key);
+    return { zh: def?.name || key, en: def?.nameEn || key };
+  };
   const nextIsFree = tier === "normal" && freeLeft > 0;
 
   const resetRound = () => {
@@ -217,6 +221,16 @@ export default function RewardCards({ locale = "zh" }: { locale?: Locale }) {
               <b className="tabular-nums text-foreground">{state.balance}</b>
               {en ? "pts" : "积分"}
             </span>
+            <a
+              href="#my-rewards"
+              className="inline-flex h-8 items-center gap-1.5 rounded-full border border-accent/40 bg-accent/[0.06] px-3 text-[12px] font-medium text-accent hover:bg-accent/10"
+            >
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              {en ? "My rewards" : "我的奖励"}
+              <span className="tabular-nums">
+                {state.inventory?.cards?.filter((c) => !c.used).length ?? 0}
+              </span>
+            </a>
           </>
         ) : (
           <a href={loginHref} className="inline-flex h-8 items-center gap-1 rounded-full bg-accent px-3.5 text-[12px] font-semibold text-accent-foreground">
@@ -333,7 +347,7 @@ export default function RewardCards({ locale = "zh" }: { locale?: Locale }) {
                         <div className="rc-face rc-front">
                           {faceUp && result ? (
                             <div className={cx("rc-front-inner", result.prize === 0 && "is-empty")}>
-                              {result.prize > 0 ? (
+                              {result.prize > 0 || result.item ? (
                                 <>
                                   {result.prize >= 100 && (
                                     <span className="rc-confetti" aria-hidden="true">
@@ -361,10 +375,16 @@ export default function RewardCards({ locale = "zh" }: { locale?: Locale }) {
                                     )}
                                   </span>
                                   <span className="rc-front-label">{en ? "You won" : "恭喜开出"}</span>
-                                  <span className="rc-front-prize">
-                                    +{result.prize}
-                                    <small>{en ? "pts" : "积分"}</small>
-                                  </span>
+                                  {result.item ? (
+                                    <span className="rc-front-prize">
+                                      {itemLabel(result.item).en ? (en ? itemLabel(result.item).en : itemLabel(result.item).zh) : result.item}
+                                    </span>
+                                  ) : (
+                                    <span className="rc-front-prize">
+                                      +{result.prize}
+                                      <small>{en ? "pts" : "积分"}</small>
+                                    </span>
+                                  )}
                                   <span className="rc-front-tags">
                                     {result.free && (
                                       <em className="rc-tag rc-tag--free">{en ? "Free draw" : "免费开卡"}</em>
@@ -433,18 +453,22 @@ export default function RewardCards({ locale = "zh" }: { locale?: Locale }) {
                 <div
                   className={cx(
                     "rc-result",
-                    result.prize > 0 ? `rc-result--win rc-result--${result.tier}` : "rc-result--empty",
+                    result.prize > 0 || result.item ? `rc-result--win rc-result--${result.tier}` : "rc-result--empty",
                   )}
                 >
                   <div className="min-w-0 flex-1">
                     <p className="rc-result-title">
-                      {result.prize > 0
+                      {result.item
                         ? en
-                          ? `+${result.prize} pts added to your wallet`
-                          : `+${result.prize} 积分已存入钱包`
-                        : en
-                          ? "Empty card this time"
-                          : "这次是空卡"}
+                          ? `Won ${itemLabel(result.item).en} — in "My rewards"`
+                          : `抽中权益卡：${itemLabel(result.item).zh}，已放入「我的奖励」`
+                        : result.prize > 0
+                          ? en
+                            ? `+${result.prize} pts added to your wallet`
+                            : `+${result.prize} 积分已存入钱包`
+                          : en
+                            ? "Empty card this time"
+                            : "这次是空卡"}
                     </p>
                     <p className="rc-result-sub">
                       {result.free
@@ -480,6 +504,70 @@ export default function RewardCards({ locale = "zh" }: { locale?: Locale }) {
               )}
             </div>
           </div>
+        </section>
+
+        {/* ============ 我的奖励：抽到的权益卡，随时使用 ============ */}
+        <section id="my-rewards" className="reward-panel p-4 lg:col-span-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="flex items-center gap-1.5 text-[13px] font-bold text-foreground">
+              <Sparkles className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+              {en ? "My rewards" : "我的奖励"}
+            </h2>
+            <span className="text-[11.5px] text-muted-foreground">
+              {en
+                ? `${state?.inventory?.cards?.filter((c) => !c.used).length ?? 0} card(s) available — use them on the page where the benefit applies`
+                : `共 ${state?.inventory?.cards?.filter((c) => !c.used).length ?? 0} 张可用，在对应功能页选择“使用权益卡”即可抵扣`}
+            </span>
+          </div>
+          {!state?.loggedIn ? (
+            <p className="mt-2 text-[12px] text-muted-foreground">
+              {en ? "Sign in to see the benefit cards you won." : "登录后查看你抽到的权益卡。"}
+            </p>
+          ) : (state.inventory?.cards?.length ?? 0) === 0 ? (
+            <p className="mt-2 text-[12px] leading-5 text-muted-foreground">
+              {en
+                ? "No benefit cards yet. Silver and Gold draws can drop Arena passes, 24h boosts, sponsor slots and more."
+                : "还没有权益卡。银色卡和金色卡有机会抽到擂台报名卡、助推 24 小时卡、赞助投放卡、悬赏次卡、发射次卡。"}
+            </p>
+          ) : (
+            <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+              {(state.inventory?.cards ?? []).map((c) => {
+                const label = itemLabel(c.item);
+                const def = state?.items?.find((it) => it.key === c.item);
+                return (
+                  <li
+                    key={c.id}
+                    className={cx(
+                      "flex items-start justify-between gap-2 rounded-[10px] border px-3 py-2",
+                      c.used ? "border-border bg-secondary/30 opacity-70" : "border-accent/30 bg-accent/[0.04]",
+                    )}
+                  >
+                    <div className="min-w-0">
+                      <p className="flex items-center gap-1.5 text-[12.5px] font-bold text-foreground">
+                        {en ? label.en : label.zh}
+                        <span className="rounded-full bg-secondary px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground">
+                          {def ? (en ? `worth ${def.cost} pts` : `价值 ${def.cost} 积分`) : ""}
+                        </span>
+                      </p>
+                      <p className="mt-0.5 text-[11px] leading-4 text-muted-foreground">
+                        {en ? def?.descEn || def?.desc || "" : def?.desc || ""}
+                      </p>
+                      {c.used && (
+                        <p className="mt-0.5 text-[10.5px] text-muted-foreground/70">
+                          {en ? "Used" : "已使用"} · {timeText(c.usedAt || c.at, en)}
+                        </p>
+                      )}
+                    </div>
+                    {!c.used && (
+                      <span className="shrink-0 rounded-full bg-accent/10 px-2 py-0.5 text-[10.5px] font-semibold text-accent">
+                        {en ? "Unused" : "未使用"}
+                      </span>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </section>
 
         {/* ============ 侧栏：规则 / 概率 / 记录 ============ */}
@@ -572,7 +660,7 @@ export default function RewardCards({ locale = "zh" }: { locale?: Locale }) {
                           h.prize > 0 ? "text-accent" : "text-muted-foreground",
                         )}
                       >
-                        {h.prize > 0 ? `+${h.prize}` : en ? "Empty" : "空"}
+                        {h.item ? (en ? itemLabel(h.item).en : itemLabel(h.item).zh) : h.prize > 0 ? `+${h.prize}` : en ? "Empty" : "空"}
                       </span>
                       <span className="w-9 text-right text-[10.5px] tabular-nums text-muted-foreground/70">
                         {timeText(h.at, en)}
@@ -599,7 +687,7 @@ export default function RewardCards({ locale = "zh" }: { locale?: Locale }) {
                       </span>
                     </span>
                     <span className="shrink-0 font-semibold tabular-nums text-accent">
-                      +{f.prize}
+                      {f.itemName ? (en ? f.itemName : f.itemName) : `+${f.prize}`}
                     </span>
                   </li>
                 ))}

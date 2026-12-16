@@ -5,6 +5,7 @@ import { p } from "@/lib/paths";
 import type { Locale } from "@/i18n";
 import { fetchMe, type AuthUser } from "@/lib/auth";
 import { openTopUp } from "@/lib/topup";
+import { fetchRewards, type RewardCard } from "@/lib/rewards";
 import { fetchWallet } from "@/lib/wallet";
 import {
   aiDraftEvent,
@@ -72,6 +73,8 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
   /* AI 起草：用户几句口语 → 填进空字段，已有内容不覆盖（除非他点「覆盖」） */
   const [brief, setBrief] = useState("");
   const [aiBusy, setAiBusy] = useState(false);
+  const [launchCards, setLaunchCards] = useState<RewardCard[]>([]);
+  const [useLaunchCard, setUseLaunchCard] = useState(false);
   const [aiErr, setAiErr] = useState("");
   const [aiDraft, setAiDraft] = useState<EventAiDraft | null>(null);
   const [aiMeta, setAiMeta] = useState("");
@@ -128,7 +131,9 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
     if (title.trim().length < 4) return setError(en ? "Title needs at least 4 characters" : "标题至少 4 个字");
     const plan = EVENT_PLANS.find((p) => p.days === days);
     if (!plan) return setError(en ? "Choose a duration" : "请选择活动时长");
-    if (!eventId && !user?.isAdmin && balance !== null && balance < plan.price) {
+    const cardOff = !eventId && !user?.isAdmin && useLaunchCard && launchCards[0] ? 500 : 0;
+    const due = Math.max(0, plan.price - cardOff);
+    if (!eventId && !user?.isAdmin && balance !== null && balance < due) {
       setError(
         en
           ? `Not enough points: ${plan.price} needed, ${balance} available.`
@@ -156,6 +161,7 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
       location: location.trim(),
       contactEmail: contactEmail.trim(),
       submit: !asDraft,
+      ...(!eventId && cardOff > 0 ? { cardId: launchCards[0].id } : {}),
     };
 
     setBusy(true);
@@ -202,6 +208,13 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
     setAiSkipped(skipped);
   }
 
+  useEffect(() => {
+    if (eventId) return;
+    fetchRewards()
+      .then((d) => setLaunchCards((d.inventory?.cards || []).filter((c) => c.item === "launch" && !c.used)))
+      .catch(() => {});
+  }, [eventId]);
+
   async function draftWithAi(overwrite = false) {
     setAiErr("");
     if (brief.replace(/\s/g, "").length < 8) {
@@ -213,7 +226,7 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
       return;
     }
     setAiBusy(true);
-    const res = await aiDraftEvent(brief.trim(), en ? "en" : "zh");
+    const res = await aiDraftEvent(brief.trim(), en ? "en" : "zh", useLaunchCard && launchCards[0] ? launchCards[0].id : undefined);
     setAiBusy(false);
     if (!res.ok) {
       setAiErr(res.error);
@@ -598,6 +611,25 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
             placeholder={en ? "What happens, who should join, how it works…" : "活动内容、参与方式、你能得到什么…"}
           />
         </Field>
+
+        {!eventId && !user?.isAdmin && launchCards.length > 0 && (
+          <label className="flex cursor-pointer items-start gap-2 rounded-[10px] border border-accent/40 bg-accent/[0.05] px-3 py-2 text-[12px]">
+            <input
+              type="checkbox"
+              checked={useLaunchCard}
+              onChange={(e) => setUseLaunchCard(e.target.checked)}
+              className="mt-0.5 h-3.5 w-3.5 accent-[var(--accent)]"
+            />
+            <span className="min-w-0">
+              <span className="block font-semibold text-foreground">
+                {en ? `Use a launch pass (you have ${launchCards.length})` : `使用发射次卡（你有 ${launchCards.length} 张）`}
+              </span>
+              <span className="block text-[11px] text-muted-foreground">
+                {en ? "Offsets 500 points of the event fee (7-day events are free)." : "抵扣 500 积分活动发布费，7 天档免费发布；更长档补差价。"} · <a className="text-accent hover:underline" href="/rewards/#my-rewards">{en ? "My rewards" : "我的奖励"}</a>
+              </span>
+            </span>
+          </label>
+        )}
 
         {error && <p className="rounded-[10px] bg-destructive/10 px-3 py-2 text-[12px] text-destructive">{error}</p>}
 
