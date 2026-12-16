@@ -129,7 +129,7 @@ export default function RewardCards({ locale = "zh" }: { locale?: Locale }) {
   const cost = tierDef?.price ?? (tier === "gold" ? 200 : tier === "silver" ? 100 : 50);
   const tierMax = useMemo(() => {
     const list = tierDef?.prizes ?? [];
-    return list.reduce((max, row) => Math.max(max, row.points), 0) || (tier === "gold" ? 800 : tier === "silver" ? 300 : 200);
+    return list.reduce((max, row) => Math.max(max, row.points), 0) || 800;
   }, [tierDef, tier]);
   const freeLeft = state?.daily.freeLeft ?? 0;
   const nextIsFree = tier === "normal" && freeLeft > 0;
@@ -494,13 +494,13 @@ export default function RewardCards({ locale = "zh" }: { locale?: Locale }) {
                 ? [
                     "Pick a tier, then flip one of the three cards to win points immediately.",
                     "The first 3 Standard draws each day are free; after that: Standard 50, Silver 100, Gold 200 pts per flip.",
-                    "Each tier has its own pool — Standard up to 200, Silver up to 300, Gold up to 800 pts. Prizes are 10 / 20 / 30 … 90, then 100 / 150 / 200 … up to 800. Empty cards are possible.",
+                    "Each tier has its own pool — Standard up to 800, Silver up to 800, Gold up to 800 pts. Prizes are 10 / 20 / 30 … 90, then 100 / 150 / 200 … up to 800. Every card wins at least 10 pts — no empty cards.",
                     "Points are credited or deducted instantly. Paid draws are not refunded.",
                   ]
                 : [
                     "选一个档位，翻开三张牌中的任意一张，积分立刻进钱包。",
                     "每天前 3 次普通卡免费；之后普通卡 50、银色卡 100、金色卡 200 积分 / 次。",
-                    "三档奖池不同：普通卡最高 200、银色卡最高 300、金色卡最高 800 积分；奖值为 10 / 20 / 30 … 90，100 起按 150 / 200 / 250 … 递增，都可能翻到空卡。",
+                    "三档奖池不同：普通卡最高 800、银色卡最高 800、金色卡最高 800 积分；奖值为 10 / 20 / 30 … 90，100 起按 150 / 200 / 250 … 递增，每张牌至少 10 积分，没有空卡。",
                     "开卡即扣积分或奖励积分，付费开卡后不支持退回。",
                   ]
               ).map((line, i) => (

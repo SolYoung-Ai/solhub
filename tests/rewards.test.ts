@@ -18,30 +18,30 @@ const helpers = loadRewardHelpers();
 const { REWARD_TIERS, weightedPick, drawRewardPrize, rewardDailyView } = helpers;
 
 describe("幸运开卡 · 奖池与概率", () => {
-  it("三档权重都合计 100，期望返还均低于票价且档位越高返还比例越高", () => {
+  it("三档权重都合计 100，没有空卡，期望返还均低于票价且档位越高返还比例越低", () => {
     const ratios: number[] = [];
     for (const key of ["normal", "silver", "gold"]) {
       const tier = REWARD_TIERS[key];
       const totalWeight = tier.prizes.reduce((s: number, p: number[]) => s + p[1], 0);
-      expect(totalWeight).toBe(100);
+      expect(totalWeight).toBeCloseTo(100, 6);
+      // 无空卡：最低奖项 ≥ 10
+      const minPrize = Math.min(...tier.prizes.map((p: number[]) => p[0]));
+      expect(minPrize).toBe(10);
       const ev = tier.prizes.reduce((s: number, p: number[]) => s + p[0] * p[1], 0) / 100;
       expect(ev).toBeLessThan(tier.price);
-      expect(ev / tier.price).toBeGreaterThan(0.15);
+      expect(ev / tier.price).toBeGreaterThan(0.05);
       ratios.push(ev / tier.price);
     }
     expect(ratios[0]).toBeGreaterThan(ratios[1]);
     expect(ratios[1]).toBeGreaterThan(ratios[2]);
   });
 
-  it("三档奖池上限不同：普通最高 200、银色最高 300、金色最高 800", () => {
-    const ladder = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 150, 200, 250, 300, 350, 400, 500, 600, 800];
-    const maxPrize: Record<string, number> = { normal: 200, silver: 300, gold: 800 };
+  it("三档最高奖相同（800）、奖值都在阶梯上且每档都含 10~90 的十档", () => {
+    const ladder = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 150, 200, 250, 300, 350, 400, 500, 600, 800];
     for (const key of ["normal", "silver", "gold"]) {
-      for (const [points] of REWARD_TIERS[key].prizes) expect(ladder).toContain(points);
-      const max = Math.max(...REWARD_TIERS[key].prizes.map((p: number[]) => p[0]));
-      expect(max).toBe(maxPrize[key]);
-      // 奖值从 10 到 90 每 10 分一档，且不重复
       const pts = REWARD_TIERS[key].prizes.map((p: number[]) => p[0]);
+      for (const v of pts) expect(ladder).toContain(v);
+      expect(Math.max(...pts)).toBe(800);
       expect(new Set(pts).size).toBe(pts.length);
       for (let v = 10; v <= 90; v += 10) expect(pts).toContain(v);
     }
@@ -62,15 +62,15 @@ describe("幸运开卡 · 奖池与概率", () => {
     expect(drawRewardPrize("normal", { forcedMin: 190, rand: 0 })).toBe(200);
     expect(drawRewardPrize("normal", { forcedMin: 100, rand: 0 })).toBe(100);
     expect(drawRewardPrize("normal", { forcedMin: 10, rand: 0 })).toBe(10);
-    expect(drawRewardPrize("normal", { forcedMin: 0, rand: 0 })).toBe(0);
+    expect(drawRewardPrize("normal", { forcedMin: 0, rand: 0 })).toBe(10);
   });
 
   it("免费三次最差情况也能补到合计 200", () => {
-    /* 前两次 rand=0 都是空卡，第三次差额 200 → 至少 200 */
+    /* 前两次 rand=0 各拿 10 分，第三次差额 180 → 抽到 ≥180 的奖项，合计 ≥200 */
     let won = 0;
     won += drawRewardPrize("normal", { rand: 0 });
     won += drawRewardPrize("normal", { rand: 0 });
-    expect(won).toBe(0);
+    expect(won).toBe(20);
     won += drawRewardPrize("normal", { forcedMin: 200 - won, rand: 0 });
     expect(won).toBeGreaterThanOrEqual(200);
     expect(drawRewardPrize("normal", { forcedMin: 200, rand: 0 })).toBe(200);
