@@ -93,6 +93,18 @@ export default function MyRewards({ locale = "zh" }: { locale?: Locale }) {
   }, []);
 
   const itemDef = (key: string) => items.find((it) => it.key === key);
+  /** 权益卡在哪个功能页使用（点「使用」直接跳过去） */
+  const useHref = (item: string): string => {
+    switch (item) {
+      case "arena": return p("/world/?tab=arena", locale);
+      case "boost24": return p("/world/?boost=1", locale);
+      case "bounty": return p("/world/?tab=bounty", locale);
+      case "ad7": return p("/ads/", locale);
+      case "launch":
+      case "event": return p("/events/create/", locale);
+      default: return p("/rewards/", locale);
+    }
+  };
   const label = (key: string) => {
     const d = itemDef(key);
     return { zh: d?.name || key, en: d?.nameEn || key };
@@ -232,7 +244,7 @@ export default function MyRewards({ locale = "zh" }: { locale?: Locale }) {
           <p className="mt-3 text-[12px] leading-5 text-muted-foreground">
             {en
               ? "No benefit cards yet. Silver and Gold draws can drop Arena passes, 24h boosts, sponsor slots and more."
-              : "还没有权益卡。银色卡和金色卡有机会抽到擂台报名卡、助推 24 小时卡、赞助投放卡、悬赏次卡、发射次卡。"}
+              : "还没有权益卡。银色卡和金色卡有机会抽到擂台报名卡、发射次卡、AI 对话 10 次卡、助推 24 小时卡、悬赏次卡、赞助 7 天投放卡、活动发布卡。"}
           </p>
         ) : (
           <div className="mt-3 space-y-5">
@@ -289,15 +301,22 @@ export default function MyRewards({ locale = "zh" }: { locale?: Locale }) {
                           </div>
                         ) : (
                           <div className="flex shrink-0 flex-col items-end gap-1">
-                            {c.item === "ai10" && (
+                            {c.item === "ai10" ? (
                               <button
                                 type="button"
                                 onClick={() => void activateCard(c)}
                                 disabled={busyId === c.id}
                                 className="btn btn-accent !h-8 px-2.5 text-[11.5px]"
                               >
-                                {busyId === c.id ? <Loader2 className="h-3 w-3 animate-spin" /> : en ? "Activate" : "启用"}
+                                {busyId === c.id ? <Loader2 className="h-3 w-3 animate-spin" /> : en ? "Use" : "使用"}
                               </button>
+                            ) : (
+                              <a
+                                href={useHref(c.item)}
+                                className="btn btn-accent !h-8 px-2.5 text-[11.5px]"
+                              >
+                                {en ? "Use" : "使用"}
+                              </a>
                             )}
                             <button
                               type="button"

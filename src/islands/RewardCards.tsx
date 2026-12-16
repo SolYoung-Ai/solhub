@@ -95,6 +95,7 @@ const TIER_ITEMS: Record<RewardTierKey, string[]> = {
   silver: ["arena", "launch", "ai10", "boost24", "ad7"],
   gold: ["arena", "launch", "ai10", "boost24", "bounty", "ad7", "event"],
 };
+const ALL_ITEM_KEYS = ["arena", "launch", "ai10", "boost24", "bounty", "ad7", "event"];
 function itemsForTier(tier: RewardTierKey): [string][] {
   return (TIER_ITEMS[tier] || []).map((k) => [k] as [string]);
 }
@@ -552,63 +553,59 @@ export default function RewardCards({ locale = "zh" }: { locale?: Locale }) {
             <p className="mt-3 text-[11.5px] font-semibold text-muted-foreground">
               {en ? "Points prizes" : "积分奖励"}
             </p>
-            <div className="mt-1.5 grid grid-cols-4 gap-1.5 sm:grid-cols-6 lg:grid-cols-9">
-              {(tierDef?.prizes ?? []).map((row) => (
-                <div
-                  key={`${row.points}-${row.weight}`}
-                  className={cx(
-                    "rounded-[9px] border px-2 py-1.5 text-center",
-                    row.points >= cost * 2 ? "border-accent/40 bg-accent/[0.05]" : "border-border bg-card",
-                  )}
-                >
-                  <p
-                    className={cx(
-                      "text-[12px] font-bold tabular-nums",
-                      row.points >= cost * 2 ? "text-accent" : "text-foreground",
-                    )}
-                  >
-                    {row.points}
-                    <span className="ml-0.5 text-[10px] font-medium text-muted-foreground">{en ? "pts" : "分"}</span>
-                  </p>
-                </div>
-              ))}
+            <div className="mt-1.5 flex items-center gap-3 rounded-[10px] border border-border bg-card px-3 py-2">
+              <span className="font-display text-[15px] font-extrabold tabular-nums text-foreground">10 – 800</span>
+              <span className="text-[11.5px] text-muted-foreground">
+                {en ? "points per card · at least 10 pts every time, no empty cards" : "积分 / 张 · 每张至少 10 积分，没有空卡"}
+              </span>
             </div>
 
             <p className="mt-3.5 text-[11.5px] font-semibold text-muted-foreground">
               {en ? "Benefit cards" : "权益卡奖励"}
             </p>
             {(() => {
-              const tierItems = itemsForTier(tier);
-              return tierItems.length > 0 ? (
+              const tierSet = new Set(itemsForTier(tier).map(([k]) => k));
+              const allItems = state?.items?.length
+                ? state.items
+                : ALL_ITEM_KEYS.map((key) => ({ key, name: key, nameEn: key, desc: "", descEn: "", cost: 0 }));
+              return (
                 <div className="mt-1.5 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                  {tierItems.map(([key]) => {
-                    const it = state?.items?.find((x) => x.key === key);
+                  {allItems.map((it) => {
+                    const inTier = tierSet.has(it.key);
                     return (
-                      <div key={key} className="flex items-start gap-2 rounded-[10px] border border-accent/30 bg-accent/[0.04] px-3 py-2">
-                        <Gift className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
+                      <div
+                        key={it.key}
+                        className={cx(
+                          "flex items-start gap-2 rounded-[10px] border px-3 py-2",
+                          inTier ? "border-accent/30 bg-accent/[0.04]" : "border-border bg-secondary/20 opacity-60",
+                        )}
+                      >
+                        <Gift
+                          className={cx("mt-0.5 h-3.5 w-3.5 shrink-0", inTier ? "text-accent" : "text-muted-foreground")}
+                          aria-hidden="true"
+                        />
                         <div className="min-w-0">
                           <p className="flex flex-wrap items-center gap-1.5 text-[12px] font-bold text-foreground">
-                            {en ? it?.nameEn || key : it?.name || key}
-                            {it && (
+                            {en ? it.nameEn : it.name}
+                            {it.cost > 0 && (
                               <span className="rounded-full bg-secondary px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground">
                                 {en ? `worth ${it.cost} pts` : `价值 ${it.cost} 积分`}
                               </span>
                             )}
+                            {!inTier && (
+                              <span className="rounded-full bg-secondary px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground">
+                                {en ? "higher tiers" : "更高档可出"}
+                              </span>
+                            )}
                           </p>
                           <p className="mt-0.5 text-[11px] leading-4 text-muted-foreground">
-                            {en ? it?.descEn || it?.desc || "" : it?.desc || ""}
+                            {en ? it.descEn || it.desc : it.desc}
                           </p>
                         </div>
                       </div>
                     );
                   })}
                 </div>
-              ) : (
-                <p className="mt-1.5 text-[11.5px] leading-5 text-muted-foreground">
-                  {en
-                    ? "Standard cards only pay points — Silver and Gold can also drop benefit cards (Arena pass, 24h boost, sponsor slot, bounty card, launch pass)."
-                    : "普通卡只出积分；银色卡和金色卡有机会掉权益卡（擂台报名卡、发射次卡、AI 对话 10 次卡、助推 24 小时卡、悬赏次卡、赞助 7 天投放卡、活动发布卡）。"}
-                </p>
               );
             })()}
           </section>

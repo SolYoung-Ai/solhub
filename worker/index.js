@@ -3040,17 +3040,17 @@ async function marketRead(env) {
 
 /* ---------------- 奖励 · 站内权益卡（抽到的时机奖品，可在「我的奖励」随时使用） ----------------
    权益成本（积分）：擂台报名卡 100、助推 24 小时卡 300（12h 200 / 48h 500 折中）、
-   赞助 7 天投放卡 600、悬赏次卡 200（悬赏最低托管）、发射次卡 100（AI 起草一次）。
+   赞助 7 天投放卡 600、悬赏次卡 200（悬赏最低托管）、发射次卡 500（发布活动 7 天档）、AI 对话 10 次卡 100、活动发布卡 1000（发布活动 15 天档）。
    三档奖池里的权益权重都很低：普通卡不含 600，银色卡含最高 600 的权益但 0.2% 以下，
    金色卡含全部权益且各自 ≤0.5%，整体对返还率影响 <4 个点。 */
 const REWARD_ITEMS = {
   arena: { key: "arena", zh: "擂台报名卡", en: "Arena pass", cost: 100, descZh: "免费报名一次每周新品擂台", descEn: "Free entry to the weekly Arena" },
-  launch: { key: "launch", zh: "发射次卡", en: "Launch pass", cost: 100, descZh: "AI 起草活动一次 / 活动发布抵扣 500 积分", descEn: "One AI event draft or offsets 500 pts of an event fee" },
+  launch: { key: "launch", zh: "发射次卡", en: "Launch pass", cost: 500, descZh: "发布活动抵 500 积分", descEn: "Offsets 500 pts of an event fee" },
   ai10: { key: "ai10", zh: "AI 对话 10 次卡", en: "10 AI chats", cost: 100, descZh: "抵扣助理 10 次对话（每次 10 积分）", descEn: "Offsets 10 assistant chats (10 pts each)" },
   boost24: { key: "boost24", zh: "助推 24 小时卡", en: "24h boost", cost: 300, descZh: "任一独立产品助推 24 小时", descEn: "24h launchpad boost for one product" },
   bounty: { key: "bounty", zh: "悬赏次卡", en: "Bounty card", cost: 200, descZh: "发布一笔悬赏抵扣 200 积分托管", descEn: "Offsets 200 pts of a bounty escrow" },
   ad7: { key: "ad7", zh: "赞助 7 天投放卡", en: "7-day sponsor slot", cost: 600, descZh: "任一产品投放首页赞助位 7 天", descEn: "7-day homepage sponsor slot" },
-  event: { key: "event", zh: "活动发布卡", en: "Event pass", cost: 1000, descZh: "免费发布一次 7 天活动（或抵扣 500 积分）", descEn: "Free 7-day event or offsets 500 pts" },
+  event: { key: "event", zh: "活动发布卡", en: "Event pass", cost: 1000, descZh: "发布活动抵 1000 积分", descEn: "Offsets 1000 pts of an event fee" },
 };
 /** 每个档位附带的权益卡权重：金卡 ~9% 会掉卡，银卡 ~4%，普通卡不掉；低值卡（擂台/发射/AI 对话）为主，赞助/活动卡最稀有 */
 const REWARD_TIER_ITEMS = {
@@ -7364,58 +7364,30 @@ async function handleApiInner(request, env, ctx) {
 
       let charged = 0;
       let balance = null;
-      let usedLaunchCard = false;
       if (freeLeft <= 0 && price > 0) {
-        /* 发射次卡：抵扣一次 AI 起草活动（等价 50 积分） */
-        let card = null;
-        if (body.cardId) {
-          const inv = await rewardInventoryRead(env, sid);
-          card = inv.cards.find((c) => c && c.id === body.cardId && c.item === "launch" && !c.used) || null;
-          if (!card) {
-            return json(request, { error: "这张发射次卡不可用（已使用或不存在）" }, 400);
-          }
+        const snap = await walletSnapshot(env, sid);
+        balance = snap.balance;
+        if (balance < price) {
+          return json(request, {
+            error: `今天的 ${freeLimit} 次免费额度用完了，继续用需要 ${price} 积分（当前 ${balance} 积分）。`,
+            code: "insufficient_points",
+            freeLeft: 0,
+            price,
+            balance,
+            remaining: 0,
+          }, 402);
         }
-        if (card) {
-          const inv = await rewardInventoryRead(env, sid);
-          const hit = inv.cards.find((c) => c && c.id === card.id && c.item === "launch" && !c.used);
-          if (!hit) return json(request, { error: "这张发射次卡不可用（已使用或不存在）" }, 400);
-          hit.used = true;
-          hit.usedAt = new Date().toISOString();
-          hit.note = "AI 起草活动";
-          inv.history = [{ id: hit.id, item: hit.item, at: hit.usedAt, note: hit.note, kind: "use" }, ...(Array.isArray(inv.history) ? inv.history : [])].slice(0, REWARD_INVENTORY_HISTORY);
-          await rewardInventoryWrite(env, sid, inv);
-          usedLaunchCard = true;
-          balance = (await walletSnapshot(env, sid)).balance;
-        } else {
-          const snap = await walletSnapshot(env, sid);
-          balance = snap.balance;
-          if (balance < price) {
-            return json(request, {
-              error: `今天的 ${freeLimit} 次免费额度用完了，继续用需要 ${price} 积分（当前 ${balance} 积分）。`,
-              code: "insufficient_points",
-              freeLeft: 0,
-              price,
-              balance,
-              remaining: 0,
-            }, 402);
-          }
-          await addPoints(env, sid, -price, {
-            type: "spend",
-            note: "AI 起草活动".slice(0, 60),
-            ref: `ai-evt:${cacheKey.slice(-12)}`,
-          });
-          charged = price;
-          balance -= price;
-        }
+        await addPoints(env, sid, -price, {
+          type: "spend",
+          note: "AI 起草活动".slice(0, 60),
+          ref: `ai-evt:${cacheKey.slice(-12)}`,
+        });
+        charged = price;
+        balance -= price;
       }
 
       const ai = await deepseekChat(env, eventAiPrompt(brief, lang), 1400);
       if (ai.error) {
-        if (usedLaunchCard) {
-          const inv2 = await rewardInventoryRead(env, sid);
-          const c2 = inv2.cards.find((c) => c && c.item === "launch" && c.used && c.note === "AI 起草活动");
-          if (c2) { c2.used = false; c2.usedAt = ""; c2.note = ""; await rewardInventoryWrite(env, sid, inv2); }
-        }
         if (charged > 0) {
           await addPoints(env, sid, charged, {
             type: "refund",
@@ -7428,11 +7400,6 @@ async function handleApiInner(request, env, ctx) {
 
       const data = normalizeEventBrief(ai.data);
       if (!data.title && !data.description) {
-        if (usedLaunchCard) {
-          const inv2 = await rewardInventoryRead(env, sid);
-          const c2 = inv2.cards.find((c) => c && c.item === "launch" && c.used && c.note === "AI 起草活动");
-          if (c2) { c2.used = false; c2.usedAt = ""; c2.note = ""; await rewardInventoryWrite(env, sid, inv2); }
-        }
         if (charged > 0) {
           await addPoints(env, sid, charged, {
             type: "refund",

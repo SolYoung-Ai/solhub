@@ -227,7 +227,7 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
       return;
     }
     setAiBusy(true);
-    const res = await aiDraftEvent(brief.trim(), en ? "en" : "zh", useLaunchCard && launchCards[0] ? launchCards[0].id : undefined);
+    const res = await aiDraftEvent(brief.trim(), en ? "en" : "zh");
     setAiBusy(false);
     if (!res.ok) {
       setAiErr(res.error);

@@ -85,6 +85,18 @@ export default function LaunchFeed({
     }
   };
 
+  /* 从「我的奖励」点助推卡的使用 → /world/?boost=1 自动打开助推弹窗 */
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const q = new URLSearchParams(window.location.search);
+    if (q.get("boost") !== "1") return;
+    q.delete("boost");
+    const next = `${window.location.pathname}${q.toString() ? `?${q.toString()}` : ""}${window.location.hash}`;
+    window.history.replaceState(null, "", next);
+    void openBoost();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const openBoost = async (presetSlug = "") => {
     setBoostOpen(true);
     setBoostMsg(null);
