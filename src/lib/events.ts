@@ -245,7 +245,7 @@ export interface EventPayload {
   contactEmail: string;
   submit?: boolean;
   featured?: boolean;
-  /** 发射次卡（抵扣 500 积分） */
+  /** 活动发布卡（抵扣 1000 积分） */
   cardId?: string;
 }
 

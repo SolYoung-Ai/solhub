@@ -131,8 +131,8 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
     if (title.trim().length < 4) return setError(en ? "Title needs at least 4 characters" : "标题至少 4 个字");
     const plan = EVENT_PLANS.find((p) => p.days === days);
     if (!plan) return setError(en ? "Choose a duration" : "请选择活动时长");
-    const pickedCard = launchCards.find((c) => c.item === "event") || launchCards.find((c) => c.item === "launch");
-    const cardOff = !eventId && !user?.isAdmin && useLaunchCard && pickedCard ? (pickedCard.item === "event" ? 1000 : 500) : 0;
+    const pickedCard = launchCards.find((c) => c.item === "event");
+    const cardOff = !eventId && !user?.isAdmin && useLaunchCard && pickedCard ? 1000 : 0;
     const due = Math.max(0, plan.price - cardOff);
     if (!eventId && !user?.isAdmin && balance !== null && balance < due) {
       setError(
@@ -212,7 +212,7 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
   useEffect(() => {
     if (eventId) return;
     fetchRewards()
-      .then((d) => setLaunchCards((d.inventory?.cards || []).filter((c) => (c.item === "launch" || c.item === "event") && !c.used)))
+      .then((d) => setLaunchCards((d.inventory?.cards || []).filter((c) => c.item === "event" && !c.used)))
       .catch(() => {});
   }, [eventId]);
 
@@ -623,19 +623,12 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
             />
             <span className="min-w-0">
               <span className="block font-semibold text-foreground">
-                {(() => {
-                  const ev = launchCards.find((c) => c.item === "event");
-                  return ev
-                    ? en
-                      ? `Use an Event pass (you have ${launchCards.filter((c) => c.item === "event").length})`
-                      : `使用活动发布卡（你有 ${launchCards.filter((c) => c.item === "event").length} 张，抵 1000 积分）`
-                    : en
-                      ? `Use a launch pass (you have ${launchCards.length})`
-                      : `使用发射次卡（你有 ${launchCards.length} 张，抵 500 积分）`;
-                })()}
+{en
+                  ? `Use an Event pass (you have ${launchCards.length})`
+                  : `使用活动发布卡（你有 ${launchCards.length} 张，抵 1000 积分）`}
               </span>
               <span className="block text-[11px] text-muted-foreground">
-                {en ? "Offsets the event fee (7-day events are free with a launch pass)." : "抵扣活动发布费，7 天档用发射次卡即免费，15 天档用活动发布卡即免费；更长档补差价。"} · <a className="text-accent hover:underline" href="/rewards/?tab=mine">{en ? "My rewards" : "我的奖励"}</a>
+                {en ? "Offsets up to 1000 pts of the event fee — a 15-day event is free." : "抵扣活动发布费 1000 积分，15 天档活动免费发布；更长档位补差价。"} · <a className="text-accent hover:underline" href="/rewards/?tab=mine">{en ? "My rewards" : "我的奖励"}</a>
               </span>
             </span>
           </label>

@@ -3035,17 +3035,17 @@ async function marketRead(env) {
 
 /* ---------------- 奖励 · 站内权益卡（抽到的时机奖品，可在「我的奖励」随时使用） ----------------
    权益成本（积分）：擂台报名卡 100、助推 24 小时卡 300（12h 200 / 48h 500 折中）、
-   赞助 7 天投放卡 600、悬赏次卡 200（悬赏最低托管）、发射次卡 500（发布活动 7 天档）、AI 对话 10 次卡 100、活动发布卡 1000（发布活动 15 天档）。
+   赞助 7 天投放卡 600、悬赏次卡 200（悬赏最低托管）、发布卡 100（发布产品抵 100 积分上架费）、AI 对话 10 次卡 100、活动发布卡 1000（发布活动抵 1000）。
    三档奖池里的权益权重都很低：普通卡不含 600，银色卡含最高 600 的权益但 0.2% 以下，
    金色卡含全部权益且各自 ≤0.5%，整体对返还率影响 <4 个点。 */
 const REWARD_ITEMS = {
   arena: { key: "arena", zh: "擂台报名卡", en: "Arena pass", cost: 100, descZh: "免费报名一次每周新品擂台", descEn: "Free entry to the weekly Arena" },
-  launch: { key: "launch", zh: "发射次卡", en: "Launch pass", cost: 500, descZh: "发布活动抵 500 积分", descEn: "Offsets 500 pts of an event fee" },
+  launch: { key: "launch", zh: "发布卡", en: "Publish pass", cost: 100, descZh: "发布一个产品抵 100 积分上架费", descEn: "Offsets 100 pts of a product listing fee" },
   ai10: { key: "ai10", zh: "AI 对话 10 次卡", en: "10 AI chats", cost: 100, descZh: "抵扣助理 10 次对话（每次 10 积分）", descEn: "Offsets 10 assistant chats (10 pts each)" },
   boost24: { key: "boost24", zh: "助推 24 小时卡", en: "24h boost", cost: 300, descZh: "任一独立产品助推 24 小时", descEn: "24h launchpad boost for one product" },
   bounty: { key: "bounty", zh: "悬赏次卡", en: "Bounty card", cost: 200, descZh: "发布一笔悬赏抵扣 200 积分托管", descEn: "Offsets 200 pts of a bounty escrow" },
   ad7: { key: "ad7", zh: "赞助 7 天投放卡", en: "7-day sponsor slot", cost: 600, descZh: "任一产品投放首页赞助位 7 天", descEn: "7-day homepage sponsor slot" },
-  event: { key: "event", zh: "活动发布卡", en: "Event pass", cost: 1000, descZh: "发布活动抵 1000 积分", descEn: "Offsets 1000 pts of an event fee" },
+  event: { key: "event", zh: "活动发布卡", en: "Event pass", cost: 1000, descZh: "发布一次活动抵 1000 积分", descEn: "Offsets 1000 pts of an event fee" },
 };
 /** 每个档位附带的权益卡权重：金卡 ~9% 会掉卡，银卡 ~4%，普通卡不掉；低值卡（擂台/发射/AI 对话）为主，赞助/活动卡最稀有 */
 const REWARD_TIER_ITEMS = {
@@ -5469,15 +5469,29 @@ async function handleApiInner(request, env, ctx) {
       const who = await displayOf(env, identity);
 
       /* 上架配额：校验和扣费都放在去重之后，失败/重复的提交不收费。
-         余额不足直接返回 402，前端据此引导去钱包兑换。 */
+         余额不足直接返回 402，前端据此引导去钱包兑换。
+         发布卡（launch）：发布产品时抵扣 100 积分上架费，只需在超出免费额度（需要扣 100 积分）时有用。 */
+      let publishCardId = "";
+      if (data.cardId) {
+        const inv0 = await rewardInventoryRead(env, identity.login);
+        const c0 = inv0.cards.find((c) => c && c.id === data.cardId && !c.used && c.item === "launch");
+        if (!c0) return json(request, { error: "这张发布卡不可用（已使用或不存在）" }, 400);
+        publishCardId = c0.id;
+      }
       const quota = await submitQuotaCheck(env, identity.login, who.login);
-      if (quota.insufficient) {
+      const publishDue = Math.max(0, quota.charge - (publishCardId ? 100 : 0));
+      if (quota.insufficient && publishDue > 0) {
         return json(request, {
           error: quota.reason,
           code: "insufficient_points",
           balance: quota.balance,
-          need: quota.charge,
+          need: publishDue,
         }, 402);
+      }
+      if (quota.insufficient && publishDue === 0) {
+        /* 余额不足但发布卡可以全额抵扣：视为通过 */
+        quota.charge = 0;
+        quota.insufficient = false;
       }
 
       /* 图标：外链原样存；表单上传的 data URL 转存成 /icon/<id> 短链接
@@ -5515,13 +5529,28 @@ async function handleApiInner(request, env, ctx) {
          扣费在写 KV 之前完成，保证「收录上线」与「积分已扣」一致。 */
       let charged = 0;
       let balanceAfter = null;
-      if (quota.charge > 0) {
-        const w = await addPoints(env, identity.login, -quota.charge, {
+      let usedPublishCard = false;
+      if (publishCardId) {
+        /* 持卡即消耗（无论配额档位是否要扣分）；抵扣额度 = max(0, charge - 100) → 超出部分仍需补分 */
+        const inv1 = await rewardInventoryRead(env, identity.login);
+        const hit = inv1.cards.find((c) => c && c.id === publishCardId && c.item === "launch" && !c.used);
+        if (hit) {
+          hit.used = true;
+          hit.usedAt = new Date().toISOString();
+          hit.note = `发布产品 · ${name}`;
+          inv1.history = [{ id: hit.id, item: hit.item, at: hit.usedAt, note: hit.note, kind: "use" }, ...(Array.isArray(inv1.history) ? inv1.history : [])].slice(0, REWARD_INVENTORY_HISTORY);
+          await rewardInventoryWrite(env, identity.login, inv1);
+          usedPublishCard = true;
+        }
+      }
+      const chargeNow = publishCardId && usedPublishCard ? Math.max(0, quota.charge - 100) : quota.charge;
+      if (chargeNow > 0) {
+        const w = await addPoints(env, identity.login, -chargeNow, {
           type: "spend",
-          note: `产品上架（超出前 ${FREE_PRODUCT_QUOTA} 个免费额度）· ${name}`,
+          note: `产品上架（超出前 ${FREE_PRODUCT_QUOTA} 个免费额度）${usedPublishCard ? " · 发布卡抵 100" : ""} · ${name}`,
           ref: slug,
         });
-        charged = quota.charge;
+        charged = chargeNow;
         balanceAfter = w.balance;
       }
 
@@ -5550,6 +5579,7 @@ async function handleApiInner(request, env, ctx) {
         verifiedGranted,
         charged,
         balanceAfter,
+        usedCard: usedPublishCard || undefined,
         freeQuota: FREE_PRODUCT_QUOTA,
         message: verifiedGranted
           ? `链接检测通过，产品已收录上线；邮箱已验证且名下满 ${VERIFIED_BADGE_WORKS} 个作品，黄V已自动点亮`
@@ -8331,15 +8361,15 @@ async function handleApiInner(request, env, ctx) {
 
       /* 直接提交审核就先确认余额：避免「活动建好了、扣分失败」留下半成品。
          草稿不收费，提交审核时再扣（见 submit 分支）。
-         权益卡：发射次卡抵 500（7 天档全额）；活动发布卡抵 1000（15 天档全额）。更长档位补差额。 */
+         权益卡：活动发布卡抵 1000。更长档位补差额。 */
       let cardItemKey = "";
       let cardValue = 0;
       if (body.cardId && fee > 0 && submit) {
         const inv0 = await rewardInventoryRead(env, sid);
-        const c0 = inv0.cards.find((c) => c && c.id === body.cardId && !c.used && (c.item === "launch" || c.item === "event"));
-        if (!c0) return json(request, { error: "这张权益卡不可用（已使用或不存在）" }, 400);
+        const c0 = inv0.cards.find((c) => c && c.id === body.cardId && !c.used && c.item === "event");
+        if (!c0) return json(request, { error: "这张活动发布卡不可用（已使用或不存在）" }, 400);
         cardItemKey = c0.item;
-        cardValue = c0.item === "event" ? 1000 : 500;
+        cardValue = 1000;
       }
       const useLaunchCard = cardItemKey !== "";
       if (fee > 0 && submit) {
@@ -8416,7 +8446,7 @@ async function handleApiInner(request, env, ctx) {
         const wallet = paid > 0
           ? await addPoints(env, sid, -paid, {
               type: "event",
-              note: `发起活动 · ${ev.title}（${days} 天）${useLaunchCard ? ` · ${cardItemKey === "event" ? "活动发布卡抵 1000" : "发射次卡抵 500"}` : ""}`,
+              note: `发起活动 · ${ev.title}（${days} 天）${useLaunchCard ? " · 活动发布卡抵 1000" : ""}`,
               ref: id,
             })
           : await walletSnapshot(env, sid);
@@ -8526,12 +8556,12 @@ async function handleApiInner(request, env, ctx) {
         const fee = ownerIsAdmin ? 0 : EVENT_DURATIONS[days] || 0;
         if (fee > 0 && !(Number(ev.paidPoints) > 0)) {
           let cardUse = null;
-          let cardVal = 500;
+          let cardVal = 1000;
           if (body.cardId) {
             const inv = await rewardInventoryRead(env, ev.owner);
-            cardUse = inv.cards.find((c) => c && c.id === body.cardId && !c.used && (c.item === "launch" || c.item === "event")) || null;
-            if (!cardUse) return json(request, { error: "这张权益卡不可用（已使用或不存在）" }, 400);
-            cardVal = cardUse.item === "event" ? 1000 : 500;
+            cardUse = inv.cards.find((c) => c && c.id === body.cardId && !c.used && c.item === "event") || null;
+            if (!cardUse) return json(request, { error: "这张活动发布卡不可用（已使用或不存在）" }, 400);
+            cardVal = 1000;
             const snap0 = await walletSnapshot(env, ev.owner);
             const due = Math.max(0, fee - cardVal);
             if (snap0.balance < due) {
@@ -8546,7 +8576,7 @@ async function handleApiInner(request, env, ctx) {
             if (remain > 0) {
               await addPoints(env, ev.owner, -remain, {
                 type: "event",
-                note: `发起活动 · ${ev.title}（${days} 天 · ${cardVal === 1000 ? "活动发布卡抵 1000" : "发射次卡抵 500"}）`,
+                note: `发起活动 · ${ev.title}（${days} 天 · 活动发布卡抵 1000）`,
                 ref: ev.id,
               });
             }

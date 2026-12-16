@@ -100,7 +100,7 @@ export default function MyRewards({ locale = "zh" }: { locale?: Locale }) {
       case "boost24": return p("/world/?boost=1", locale);
       case "bounty": return p("/world/?tab=bounty", locale);
       case "ad7": return p("/ads/", locale);
-      case "launch":
+      case "launch": return p("/submit/", locale);
       case "event": return p("/events/create/", locale);
       default: return p("/rewards/", locale);
     }
@@ -244,7 +244,7 @@ export default function MyRewards({ locale = "zh" }: { locale?: Locale }) {
           <p className="mt-3 text-[12px] leading-5 text-muted-foreground">
             {en
               ? "No benefit cards yet. Silver and Gold draws can drop Arena passes, 24h boosts, sponsor slots and more."
-              : "还没有权益卡。银色卡和金色卡有机会抽到擂台报名卡、发射次卡、AI 对话 10 次卡、助推 24 小时卡、悬赏次卡、赞助 7 天投放卡、活动发布卡。"}
+              : "还没有权益卡。普通卡、银色卡、金色卡都有机会抽到权益卡：擂台报名卡、发布卡、AI 对话 10 次卡、助推 24 小时卡、悬赏次卡、赞助 7 天投放卡、活动发布卡。"}
           </p>
         ) : (
           <div className="mt-3 space-y-5">

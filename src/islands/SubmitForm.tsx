@@ -13,6 +13,7 @@ import { productCategories } from "@/data/product-categories";
 import { productCategoryNameLocalized } from "@/i18n/data";
 import { p } from "@/lib/paths";
 import { base } from "@/lib/api-base";
+import { fetchRewards, type RewardCard } from "@/lib/rewards";
 import { isValidHttpUrl } from "@/lib/utils";
 import { request } from "@/lib/net";
 import { openTopUp } from "@/lib/topup";
@@ -84,6 +85,9 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
   const [result, setResult] = useState<SubmitResult | null>(null);
   const [me, setMe] = useState<AuthUser | null>(null);
   const [quota, setQuota] = useState<QuotaInfo | null>(null);
+  /* 发布卡（抽到的权益卡）：超出免费额度时抵扣 100 积分上架费 */
+  const [publishCards, setPublishCards] = useState<RewardCard[]>([]);
+  const [usePublishCard, setUsePublishCard] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   /* AI 分析：只补空白字段，用户已经写过的内容一律不动 */
   const [aiBusy, setAiBusy] = useState(false);
@@ -208,6 +212,13 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
     void fetchMe().then((u) => {
       setMe(u);
       if (u) {
+        void fetchRewards()
+          .then((d) => {
+            const cards = (d.inventory?.cards || []).filter((c) => c.item === "launch" && !c.used);
+            setPublishCards(cards);
+            if (!cards.length) setUsePublishCard(false);
+          })
+          .catch(() => {});
         void request(`${base()}/quota`, {}, { retries: 0 })
           .then((r) => (r.ok ? r.json() : null))
           .then((d) => { if (d && d.ok) setQuota(d as QuotaInfo); })
@@ -312,6 +323,7 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
             tags: form.tags.split(/[,，]/).map((t) => t.trim()).filter(Boolean),
             iconUrl: iconUrl || undefined,
             developerName: form.developerName.trim(),
+            ...(usePublishCard && publishCards[0] ? { cardId: publishCards[0].id } : {}),
           }),
         }, { retries: 0 });
         const data = await res.json().catch(() => ({}));
@@ -353,7 +365,9 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
           charged,
           message: charged > 0
             ? `${baseMessage} ${en ? `${charged} points were deducted for this listing.` : `本次上架已扣除 ${charged} 积分。`}`
-            : baseMessage,
+            : data.usedCard
+              ? `${baseMessage} ${en ? "Your Publish pass covered the listing fee." : "已用发布卡抵扣上架费。"}`
+              : baseMessage,
         });
         return;
       } catch {
@@ -535,6 +549,26 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
             </>
           )}
         </div>
+      )}
+
+      {/* 发布卡：发布产品时抵扣 100 积分上架费（超出免费额度后才用得上） */}
+      {me && publishCards.length > 0 && (
+        <label className="flex cursor-pointer items-start gap-2 rounded-[10px] border border-accent/40 bg-accent/[0.05] px-3 py-2 text-[12px]">
+          <input
+            type="checkbox"
+            checked={usePublishCard}
+            onChange={(e) => setUsePublishCard(e.target.checked)}
+            className="mt-0.5 h-3.5 w-3.5 accent-[var(--accent)]"
+          />
+          <span className="min-w-0">
+            <span className="block font-semibold text-foreground">
+              {en ? `Use a Publish pass (you have ${publishCards.length})` : `使用发布卡（你有 ${publishCards.length} 张，价值 100 积分）`}
+            </span>
+            <span className="block text-[11px] text-muted-foreground">
+              {en ? "Covers 100 pts of the listing fee when the free slots run out." : "超出 5 个免费名额后，上架抵扣 100 积分；免费名额内也会消耗，建议免费名额用完再用。"} · <a className="text-accent hover:underline" href="/rewards/?tab=mine">{en ? "My rewards" : "我的奖励"}</a>
+            </span>
+          </span>
+        </label>
       )}
 
       {/* 邮箱没验证：直接拦住提交，别让人填完一整页才被服务端退回来 */}
