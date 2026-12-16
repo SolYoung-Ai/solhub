@@ -6297,7 +6297,7 @@ async function handleApiInner(request, env, ctx) {
         loggedIn: false,
         balance: 0,
         tiers,
-        rules: { freePerDay: REWARD_FREE_PER_DAY },
+        rules: { freePerDay: REWARD_FREE_PER_DAY, goldPity: REWARD_GOLD_PITY },
         daily: rewardDailyView(null, today),
         feed,
         items: Object.values(REWARD_ITEMS).map((it) => ({
