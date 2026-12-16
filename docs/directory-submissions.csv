@@ -1,51 +1,57 @@
 ﻿序号,平台,优先级,提交入口,需登录,费用,状态,备注
-1,BuildrShip.xyz,P0,https://buildrship.xyz/submit,否,免费/$7.99/$29,已提交-待审核,"排期2027-W27；产品页 https://buildrship.xyz/products/solhub；用 solhub@agent.qq.com 认领"
-2,IndieHackers.com,P2,https://www.indiehackers.com/,是,免费,待提交,"社区分享而非目录；本机访问被 Cloudflare 拦截，需浏览器人工操作"
-3,Trustpilot.com,P2,https://www.trustpilot.com/claim-business,是,免费,不建议主动提交,"以真实客户评价为基础；没有评价前提交无意义"
-4,SubmitSaaS.com,P3,https://submitsaas.com/,是,付费服务,不提交,"代提交 140+ 目录的付费服务，不是收录目标；其目录清单可参考"
-5,Crunchbase.com,P2,https://www.crunchbase.com/add-new,是,免费,待提交,"需登录并接受编辑审核"
-6,aitools.neilpatel.com,无效,已跳转至 Ubersuggest 集成页,否,-,跳过,"不再是 AI 工具目录"
-7,microlaunch.net,P1,https://microlaunch.net/,是,免费排队/$49,待提交,"30 天展期；约 2300 日访客"
-8,reddit.com/r/SaaS,P3,https://www.reddit.com/r/SaaS/submit/,是,免费,仅真实分享,"需账号和 karma；不要广告式群发"
-9,financesonline.com,P2,https://financesonline.com/add-software/,是,免费/付费,待提交,"Cloudflare 拦截，需浏览器人工操作"
-10,devpost.com,P2,https://devpost.com/,是,免费,低优先,"偏黑客松项目，与产品发现平台定位不完全一致"
-11,whatlaunched.today,P1,https://whatlaunched.today/dashboard/submit,是,免费/$39.20起,已提交-待审核,"已用 agent 邮箱注册并验证；免费档（$0，含 lifetime dofollow backlink）已提交，Pending review，排期 2027-10-11；页面 https://whatlaunched.today/launch/solhub（审核通过前404）"
-12,Shipnlaunch.com,P1,https://www.shipnlaunch.com/submit,是,免费,待提交,"魔法链接登录；每周社区投票榜"
-13,goodfirms.com,P2,https://www.goodfirms.co/,是,免费/付费,待提交,"B2B 口碑平台，以邀请客户评价为主"
-14,hashnode.com,P2,https://hashnode.com/new,是,免费,改写文章,"写技术/产品故事文章，不是目录提交"
-15,f6s.com,P1,https://www.f6s.com/,是,免费,待提交,"建立公司档案，创业生态背书"
-16,tools.launchllama.com,无效,无响应,否,-,跳过,"域名不可达"
-17,alternativeto.net,P2,https://alternativeto.net/submit/,是,免费,待提交,"审核严格；需写清与同类产品的区别"
-18,stackshare.io,P2,https://stackshare.io/,是,免费,待提交,"公司技术栈页；本站访问被安全校验拦截"
-19,brownbook.net,P2,https://www.brownbook.net/addurl/,是,免费,待提交,"通用商户目录，曝光一般"
-20,Foundrlist.com,P1,https://foundrlist.com/agent,是,免费/付费,草稿未完成,"账号已验证、资料与Logo已填；Ghosty 读取站点失败且不可用，未发布；chat f2150795-d8df-4d51-8f5f-fe465af107d6"
-21,fazier.com,P1,https://fazier.com/submit,是,免费/$29/$49,已排期,"https://fazier.com/launches/solhub；免费发布 2027-01-14；已发3条评论并挂页脚徽章"
-22,aidirectori.es,无效,无响应,否,-,跳过,"域名不可达"
-23,activesearchresults.com,无效,无响应,否,-,跳过,"域名不可达"
-24,softwaresuggest.com,P2,https://softwaresuggest.com/add-software,是,免费/付费,待提交,"Cloudflare 拦截，需浏览器人工操作"
-25,toolpilot.ai,P2,https://www.toolpilot.ai/pages/submit-your-ai-tool,是,免费需徽章,待提交,"免费档强制要求站点挂其徽章；当前表单只有邮箱订阅入口，无产品详情字段；需先加徽章再邮件确认"
-26,startupfa.me,P2,待确认,是,?,待核实,"站点返回 429，先确认是否仍在运营"
-27,peerlist.io,P1,https://peerlist.io/launch,是,免费,待提交,"需浏览器人工操作"
-28,g2.com,P2,https://www.g2.com/products/new,是,免费,待提交,"厂商认领，主要靠客户评价积累"
-29,theresanaiforthat.com,P1,https://theresanaiforthat.com/submit/,是,免费/付费,待提交,"AI 类目优先；写清免费在线工具部分"
-30,saasworthy.com,P1,https://saasworthy.com/submit-software,是,免费/付费,待提交,"有评测体系"
-31,betalist.com,P0,https://betalist.com/agent/submissions,需本人认领,付费后才审核,已建草稿,"认领链接 https://betalist.com/claim/iWYTAvaYeCxREckWKPtgUMkJcJZXwFQQ ；2026-12-21 过期"
-32,another.directory,P0,https://another.directory/api/submissions,否,免费需徽章/$29,已上线,"https://another.directory/tools/solhub；徽章页 https://solhub.work/partners.html；$29 可升级 Pro 去徽章加 dofollow"
-33,tinystartups.co,P1,https://www.tinystartups.com/submit,是,免费排队约8个月/£69,草稿待本人认领,"草稿已建（URL/标语/分类/功能/国家均已填），需创始人点审批链接确认：见凭据文件 approve 链接，14天有效（约2026-12-29）；链接已发 solhub@agent.qq.com"
-34,saashub.com,P2,https://saashub.com/submit,是,免费/付费,待提交,"Cloudflare 拦截，需浏览器人工操作"
-35,x.com,P3,https://x.com/,是,免费,发一条即可,"社交发帖，不算目录收录；不要批量私信"
-36,viesearch.com,P2,https://viesearch.com/submit,否,免费,被拒-需换邮箱,"表单无验证码但拒绝 agent.qq.com（判定为一次性邮箱）；用本人常用邮箱重试"
-37,uneed.best,P1,https://www.uneed.best/api/v1,是邮箱OTP,免费排队/$19.99/$39.99,卡在验证码,"DR77；邮箱开通后重发请求仍无邮件到达；免费排期 2027-08-31；指南 https://www.uneed.best/launch.txt"
-38,linkcentre.com,P2,https://www.linkcentre.com/addurl/,是,免费,审核队列中,"https://secure.linkcentre.com/status/1764214/ ；Computers>Software，#948，预计约3天；未选 £30 Fast Track"
-39,toolify.ai,P1,https://toolify.ai/submit,是,免费/付费,待提交,"AI 工具目录；需浏览器人工操作"
-40,magicbox.tools,无效,无响应,否,-,跳过,"域名不可达"
-41,althunt.io,P2,https://althunt.io/new,是,免费需徽章/$19,卡在登录,"提交入口是首页菜单里的 /new（非 /submit）；打开后要求 Google 登录，无邮箱选项，需本人操作"
-42,500.tools,P3,https://500.tools/submit,是,$1首月后$5/月,不提交,"页面显示 Sold Out"
-43,shipx.live,P1,https://shipx.live/launch,是,免费需徽章或投票/$付费,卡在访问,"curl 与浏览器均被 403 Forbidden 拦截，本环境无法访问；需本人网络环境操作"
-44,betterlaunch.co,P1,https://www.betterlaunch.co/submit-your-startup,是,免费,待提交,"免费编辑收录；免费档链接可能 nofollow"
-45,showmeyoursaas.com,P1,https://showmeyoursaas.com/submit/?plan=free,是,免费/$9,未提交,"检测到自动化后禁用免费档并强制 $19 Spotlight；按免费约定停止"
-46,stackboo.com,P1,https://stackboo.com/submit,是,免费,待提交,"Google/GitHub/邮箱登录；每周 AI/SaaS 榜"
-47,devhunt.org,P1,https://devhunt.org/account/tools/new,是,免费,卡在验证,"有邮箱魔法链接登录但 Cloudflare Turnstile 校验未通过（勾选后提示等待验证完成）；需本人操作"
-48,Nicklaunches.com,P1,https://nicklaunches.com/submit/new/,是,免费,卡在验证,"有邮箱注册，但 Cloudflare Turnstile 隐形校验在自动化环境未生成 token，注册失败；需本人浏览器操作；MCP 可开草稿但发布仍需人工"
-49,productboost.com,无效,无响应,否,-,跳过,"域名不可达"
-50,upplaunch.com,P3,https://upplaunch.com/,是,疑似付费墙,不提交,"HTTP 402，疑似停运或强付费墙"
+1,BuildrShip.xyz,P0,https://buildrship.xyz/submit,否,已提交-待审核,免费/$7.99/$29,排期2027-W27；产品页 https://buildrship.xyz/products/solhub；用 solhub@agent.qq.com 认领
+2,IndieHackers.com,P2,https://www.indiehackers.com/,是,免费,待提交-需账号,403 拦截；社区分享
+3,Trustpilot.com,P2,https://www.trustpilot.com/claim-business,是,不建议主动提交,免费,以真实客户评价为基础；没有评价前提交无意义
+4,SubmitSaaS.com,P3,https://submitsaas.com/,是,不提交,付费服务,代提交 140+ 目录的付费服务，不是收录目标；其目录清单可参考
+5,Crunchbase.com,P2,https://www.crunchbase.com/add-new,是,免费,待提交-需登录,需登录并接受编辑审核
+6,aitools.neilpatel.com,无效,已跳转至 Ubersuggest 集成页,否,跳过,-,不再是 AI 工具目录
+7,microlaunch.net,P1,https://microlaunch.net/,是,免费排队/$49,待提交-Cloudflare拦截,首页为 Cloudflare 质询
+8,reddit.com/r/SaaS,P3,https://www.reddit.com/r/SaaS/submit/,是,仅真实分享,免费,需账号和 karma；不要广告式群发
+9,financesonline.com,P2,https://financesonline.com/add-software/,是,待提交,免费/付费,Cloudflare 拦截，需浏览器人工操作
+10,devpost.com,P2,https://devpost.com/,是,低优先,免费,偏黑客松项目，与产品发现平台定位不完全一致
+11,whatlaunched.today,P1,https://whatlaunched.today/dashboard/submit,是,免费/$39.20起,已提交-待审核,已用 agent 邮箱注册并验证；免费档（$0，含 lifetime dofollow backlink）已提交，Pending review，排期 2027-10-11；页面 https://whatlaunched.today/launch/solhub（审核通过前404）
+12,Shipnlaunch.com,P1,https://www.shipnlaunch.com/submit,是,免费,待提交-邮件限流,魔法链接已登录成功但 Supabase 邮件限流；首次提交停在第一步；需本人登录重填
+13,goodfirms.com,P2,https://www.goodfirms.co/,是,待提交,免费/付费,B2B 口碑平台，以邀请客户评价为主
+14,hashnode.com,P2,https://hashnode.com/new,是,改写文章,免费,写技术/产品故事文章，不是目录提交
+15,f6s.com,P1,https://www.f6s.com/,是,待提交,免费,建立公司档案，创业生态背书
+16,tools.launchllama.com,无效,无响应,否,跳过,-,域名不可达
+17,alternativeto.net,P2,https://alternativeto.net/submit/,是,免费,待提交-403拦截,需账号
+18,stackshare.io,P2,https://stackshare.io/,是,待提交,免费,公司技术栈页；本站访问被安全校验拦截
+19,brownbook.net,P2,https://www.brownbook.net/addurl/,是,待提交,免费,通用商户目录，曝光一般
+20,Foundrlist.com,P1,https://foundrlist.com/agent,是,草稿未完成,免费/付费,账号已验证、资料与Logo已填；Ghosty 读取站点失败且不可用，未发布；chat f2150795-d8df-4d51-8f5f-fe465af107d6
+21,fazier.com,P1,https://fazier.com/submit,是,已排期,免费/$29/$49,https://fazier.com/launches/solhub；免费发布 2027-01-14；已发3条评论并挂页脚徽章
+22,aidirectori.es,无效,无响应,否,跳过,-,域名不可达
+23,activesearchresults.com,无效,无响应,否,跳过,-,域名不可达
+24,softwaresuggest.com,P2,https://softwaresuggest.com/add-software,是,待提交,免费/付费,Cloudflare 拦截，需浏览器人工操作
+25,toolpilot.ai,P2,https://www.toolpilot.ai/pages/submit-your-ai-tool,是,待提交,免费需徽章,免费档强制要求站点挂其徽章；当前表单只有邮箱订阅入口，无产品详情字段；需先加徽章再邮件确认
+26,startupfa.me,P2,待确认,是,待核实,?,站点返回 429，先确认是否仍在运营
+27,peerlist.io,P1,https://peerlist.io/launch,是,免费,待提交-需账号,403 拦截
+28,g2.com,P2,https://www.g2.com/products/new,是,待提交,免费,厂商认领，主要靠客户评价积累
+29,theresanaiforthat.com,P1,https://theresanaiforthat.com/submit/,是,免费/付费,待提交-403拦截,AI 类目优先；需账号
+30,saasworthy.com,P1,https://saasworthy.com/submit-software,是,待提交,免费/付费,有评测体系
+31,betalist.com,P0,https://betalist.com/agent/submissions,需本人认领,已建草稿,付费后才审核,认领链接 https://betalist.com/claim/iWYTAvaYeCxREckWKPtgUMkJcJZXwFQQ ；2026-12-21 过期
+32,another.directory,P0,https://another.directory/api/submissions,否,已上线,免费需徽章/$29,https://another.directory/tools/solhub；徽章页 https://solhub.work/partners.html；$29 可升级 Pro 去徽章加 dofollow
+33,tinystartups.co,P1,https://www.tinystartups.com/submit,是,草稿待本人认领,免费排队约8个月/£69,草稿已建（URL/标语/分类/功能/国家均已填），需创始人点审批链接确认：见凭据文件 approve 链接，14天有效（约2026-12-29）；链接已发 solhub@agent.qq.com
+34,saashub.com,P2,https://saashub.com/submit,是,待提交,免费/付费,Cloudflare 拦截，需浏览器人工操作
+35,x.com,P3,https://x.com/,是,发一条即可,不提交,社交发帖非目录
+36,viesearch.com,P2,https://viesearch.com/submit,否,被拒-需换邮箱,免费,表单无验证码但拒绝 agent.qq.com（判定为一次性邮箱）；用本人常用邮箱重试
+37,uneed.best,P1,https://www.uneed.best/api/v1,是邮箱OTP,卡在验证码,免费排队/$19.99/$39.99,DR77；邮箱开通后重发请求仍无邮件到达；免费排期 2027-08-31；指南 https://www.uneed.best/launch.txt
+38,linkcentre.com,P2,https://www.linkcentre.com/addurl/,是,审核队列中,免费,https://secure.linkcentre.com/status/1764214/ ；Computers>Software，#948，预计约3天；未选 £30 Fast Track
+39,toolify.ai,P1,https://toolify.ai/submit,是,待提交,免费/付费,AI 工具目录；需浏览器人工操作
+40,magicbox.tools,无效,无响应,否,跳过,-,域名不可达
+41,althunt.io,P2,https://althunt.io/new,是,卡在登录,免费需徽章/$19,提交入口是首页菜单里的 /new（非 /submit）；打开后要求 Google 登录，无邮箱选项，需本人操作
+42,500.tools,P3,https://500.tools/submit,是,不提交,$1首月后$5/月,页面显示 Sold Out
+43,shipx.live,P1,https://shipx.live/launch,是,卡在访问,免费需徽章或投票/$付费,curl 与浏览器均被 403 Forbidden 拦截，本环境无法访问；需本人网络环境操作
+44,betterlaunch.co,P1,https://www.betterlaunch.co/submit-your-startup,是,免费,待提交-需本人登录,提交页需 Clerk 登录；自动化注册输入框禁用；已建账号密码见本地凭据文件
+45,showmeyoursaas.com,P1,https://showmeyoursaas.com/submit/?plan=free,是,未提交,免费/$9,检测到自动化后禁用免费档并强制 $19 Spotlight；按免费约定停止
+46,stackboo.com,P1,https://stackboo.com/submit,是,免费,待提交-Turnstile拦截,提交页 307 跳转，需登录
+47,devhunt.org,P1,https://devhunt.org/account/tools/new,是,卡在验证,免费,有邮箱魔法链接登录但 Cloudflare Turnstile 校验未通过（勾选后提示等待验证完成）；需本人操作
+48,Nicklaunches.com,P1,https://nicklaunches.com/submit/new/,是,卡在验证,免费,有邮箱注册，但 Cloudflare Turnstile 隐形校验在自动化环境未生成 token，注册失败；需本人浏览器操作；MCP 可开草稿但发布仍需人工
+49,productboost.com,无效,无响应,否,跳过,-,域名不可达
+50,upplaunch.com,P3,https://upplaunch.com/,是,不提交,疑似付费墙,HTTP 402，疑似停运或强付费墙
+51,peerpush.com,P1,https://peerpush.com/claim/ppc_ee03056e-9831-4f83-b622-0d697ee3b571.DUU49lMm4MYr840SJjx0HxPHDWAta_x3tHZL6yhB0U4,否,免费/付费,草稿已创建-待认领,MCP peerpush_create_product 创建 id cmxpthxl507hz072fcvg4p8jo（ready，2027-01-15 过期）；认领链接保存在本地凭据文件；认领后选套餐发布
+52,startupslab.site,P2,https://startupslab.site/submit-product,否,免费/$6/$29,待提交-按钮校验受阻,Generate Launch Listing 在自动化环境始终 disabled；需本人浏览器
+53,dropyoururl.app,P2,https://dropyoururl.app/,是?,免费/$4.25起,待提交-需交互入口,首页无表单，/drop 404；浏览器自动化卡死
+54,dev.to,P2,https://dev.to/enter,是,免费,待提交-需账号,需写文章
+55,launchllama.co,P1,https://tools.launchllama.co/submit,是,免费,已提交-审核队列,免费档已加入标准队列 #2322，预计 2027-05-10 上线；https://tools.launchllama.co/products/solhub ；未挂徽章暂无 dofollow
+56,news.ycombinator.com,P2,https://news.ycombinator.com/submit,是,免费,受网络限制,Show HN 需账号；本机不可直连

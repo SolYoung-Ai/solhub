@@ -120,3 +120,25 @@
 - 免费档通常要挂徽章或回链。本站已备 `partners.html`，如再需要，优先复用该页，避免改动首页。
 - 提交后把链接与状态回填到 `docs/directory-submissions.csv`，方便后续查漏。
 - 任何要求付款的选项都不要自动执行，需要你本人确认。
+
+## 八、第四轮进展（2026-12-16）
+
+> 本轮逐一探测用户给出的 30 个站点（Crunchbase、WhatLaunched、Hacker News、Starter Story、Launch Llama Tools、AlternativeTo、Product Hunt、BetterLaunch、TopSAAS、Indie Hackers、Microlaunch、Stackboo、SoftwareSuggest、dropyoururl、BetaList、SoftwareAdvice、Reddit、Fazier、AppSumo、Startups Lab、ShipNLaunch、X、Peerlist、DEV、PeerPush、There's An AI For That、Capterra、RandomSaaS、Uneed、Discord）。
+> 全程未付款。
+
+| 平台 | 本轮结果 | 说明 |
+| --- | --- | --- |
+| Launch Llama Tools | **免费档已提交并进入审核队列** | 账户已知，重置密码后登录；完成草稿资料（3 个分类、3 条特性、X 账号）、给社区 5 个工具投票 + 对 PatchMother 留评并访问其官网，加入免费标准队列（#2,322，预计 2027-05-10 审核后上线）。产品页 https://tools.launchllama.co/products/solhub 。未挂 Launch Llama 徽章，因此暂不享 dofollow。 |
+| PeerPush | **草稿已创建（未认领）** | 经 PeerPush MCP `peerpush_create_product` 创建产品 `cmxpthxl507hz072fcvg4p8jo`（status=ready，2027-01-15 过期），需要本人打开 claimUrl 登录认领后选套餐才会公开。认领链接保存在本地凭据文件。 |
+| SaaSCity | **已上线**（子站自动收录） | 邮件通知 `SolHub is now live on SaaSCity`（2026-12-16 07:13 UTC），无需操作。 |
+| BetterLaunch | 仍未提交 | 提交页需 Clerk 登录；注册（create 态）输入框被禁用，无法用邮箱完成，需本人浏览器登录（Google 或已注册密码）。 |
+| Startups Lab | 仍未提交 | 表单第一步「Generate Launch Listing」按钮始终 disabled（自动化环境未能触发校验状态），需本人浏览器提交。 |
+| ShipNLaunch | 仍未提交 | 魔法链接登录成功但 Supabase 邮件 1 小时限流（email rate limit exceeded）导致再次登录被拦；首次提交停在第一步（Logo 上传成功，点继续后表单被清空/未前进）。需本人登录后在 /submit 重填。 |
+| dropyoururl | 未提交 | 首页无可见提交表单，`/drop` 为 404，需从首页交互入口进入；浏览器自动化在该站反复卡死，未继续。 |
+| Microlaunch / PeerPush 网页 / Product Hunt / AlternativeTo / There's An AI For That / Indie Hackers / Reddit / X / Capterra / SoftwareAdvice / SoftwareSuggest / Peerlist / Stackboo 提交页 | 被 Cloudflare/Turnstile 或登录拦截 | 自动化环境无法绕过，需本人浏览器 + 账号。 |
+| Crunchbase / WhatLaunched / BetaList / Uneed / Fazier / WhatLaunched | 状态未变 | Crunchbase 需登录；WhatLaunched 已提交待审核；BetaList 草稿待本人认领（12-21 到期）；Uneed 排队 2027-08-31 且卡邮箱验证码；Fazier 已排期 2027-01-14。 |
+| Hacker News / Discord | 不可达或仅社区 | HN 本环境不可直连（需账号提交 Show HN）；Discord 仅 `discord.com/servers`，需账号加入服务器发帖。 |
+| Starter Story / DEV / AppSumo / TopSAAS | 非目录直提 | Starter Story 是访谈数据库，无自助收录；DEV 需账号写文；AppSumo 需账号提交 deal；TopSAAS 需到其站内查看提交入口（未找到自助表单）。 |
+| RandomSaaS | 不可达（403 Forbidden） | — |
+
+本轮新增可复用经验：`tools.launchllama.co` 免费档需完成「给 5 个工具投票 + 提交 1 条社区反馈 + 访问 1 个工具官网」才可加入标准队列（预计 2027-05-10）；PeerPush 的直接 REST API 需要免费 API Key，但 MCP `https://peerpush.com/api/mcp` 的 `peerpush_create_product` 无需 Key 就能创建产品草稿。
