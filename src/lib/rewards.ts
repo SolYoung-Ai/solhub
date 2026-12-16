@@ -54,6 +54,8 @@ export interface RewardCard {
   used: boolean;
   usedAt?: string;
   note?: string;
+  /** 市场状态：空 = 正常；selling = 已上架出售中 */
+  market?: string;
 }
 
 export interface RewardInventory {
@@ -167,3 +169,73 @@ export const TIER_LABELS: Record<RewardTierKey, { zh: string; en: string }> = {
   silver: { zh: "银色卡", en: "Silver" },
   gold: { zh: "金色卡", en: "Gold" },
 };
+
+/* ---------------- 权益卡市场 ---------------- */
+export interface MarketListing {
+  id: string;
+  item: string;
+  itemName: string;
+  itemNameEn: string;
+  itemCost: number;
+  desc: string;
+  descEn: string;
+  price: number;
+  seller: string;
+  status: "open" | "sold" | "unlisted";
+  createdAt: string;
+  soldAt?: string;
+  isMine?: boolean;
+}
+
+export interface MarketData {
+  items: MarketListing[];
+  mine: MarketListing[] | null;
+}
+
+export async function fetchMarket(): Promise<MarketData> {
+  const res = await request(`${base()}/rewards/market`, { cache: "no-store" }, { retries: 1 });
+  const data = await readJson<Partial<MarketData>>(res, "加载市场失败");
+  return {
+    items: Array.isArray(data.items) ? data.items : [],
+    mine: Array.isArray(data.mine) ? data.mine : null,
+  };
+}
+
+export async function listCardForSale(cardId: string, price: number): Promise<{ listing: MarketListing; balance: number }> {
+  const res = await request(
+    `${base()}/rewards/market/list`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ cardId, price }),
+    },
+    { retries: 0 },
+  );
+  return readJson(res, "上架失败");
+}
+
+export async function unlistMarket(id: string): Promise<{ listing: MarketListing }> {
+  const res = await request(
+    `${base()}/rewards/market/unlist`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id }),
+    },
+    { retries: 0 },
+  );
+  return readJson(res, "下架失败");
+}
+
+export async function buyMarket(id: string): Promise<{ listing: MarketListing; balance: number }> {
+  const res = await request(
+    `${base()}/rewards/market/buy`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id }),
+    },
+    { retries: 0 },
+  );
+  return readJson(res, "购买失败");
+}

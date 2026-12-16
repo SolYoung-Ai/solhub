@@ -274,7 +274,7 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
               {en ? `Use a 7-day sponsor card (you have ${adCards.length})` : `使用赞助 7 天投放卡（你有 ${adCards.length} 张）`}
             </span>
             <span className="block text-[11px] text-muted-foreground">
-              {en ? "Free 7-day slot — no points deducted." : "投放 7 天不扣积分，卡会即时标记为已使用。"} · <a className="text-accent hover:underline" href="/rewards/#my-rewards">{en ? "My rewards" : "我的奖励"}</a>
+              {en ? "Free 7-day slot — no points deducted." : "投放 7 天不扣积分，卡会即时标记为已使用。"} · <a className="text-accent hover:underline" href="/rewards/?tab=mine">{en ? "My rewards" : "我的奖励"}</a>
             </span>
           </span>
         </label>

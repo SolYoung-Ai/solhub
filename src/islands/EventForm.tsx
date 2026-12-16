@@ -625,7 +625,7 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
                 {en ? `Use a launch pass (you have ${launchCards.length})` : `使用发射次卡（你有 ${launchCards.length} 张）`}
               </span>
               <span className="block text-[11px] text-muted-foreground">
-                {en ? "Offsets 500 points of the event fee (7-day events are free)." : "抵扣 500 积分活动发布费，7 天档免费发布；更长档补差价。"} · <a className="text-accent hover:underline" href="/rewards/#my-rewards">{en ? "My rewards" : "我的奖励"}</a>
+                {en ? "Offsets 500 points of the event fee (7-day events are free)." : "抵扣 500 积分活动发布费，7 天档免费发布；更长档补差价。"} · <a className="text-accent hover:underline" href="/rewards/?tab=mine">{en ? "My rewards" : "我的奖励"}</a>
               </span>
             </span>
           </label>

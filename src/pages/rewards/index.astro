@@ -7,9 +7,11 @@
  * 抽奖与积分结算都在 Worker 的 /rewards/open 里完成。
  */
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import RewardCards from "@/islands/RewardCards.tsx";
+import RewardsHub from "@/islands/RewardsHub.tsx";
+import AdRail from "@/islands/AdRail.tsx";
 import type { Locale } from "@/i18n";
 import { usesEnglishCopy } from "@/i18n";
+import { p } from "@/lib/paths";
 
 interface Props {
   locale?: Locale;
@@ -28,19 +30,40 @@ const en = usesEnglishCopy(locale);
   route="/rewards/"
   locale={locale}
 >
-  <section class="py-5 sm:py-7">
-    <div class="container-page mx-auto max-w-5xl">
-      <div class="mb-4">
+  {/* 与 /launches/、/events/ 同一套页头：标题 + 胶囊 + 底部分界线 */}
+  <section class="border-b border-border bg-secondary/30 py-6 sm:py-8">
+    <div class="container-page">
+      <div class="flex flex-wrap items-center gap-2">
         <h1 class="font-display text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
-          {en ? "Lucky Cards" : "幸运开卡"}
+          {en ? "Rewards" : "奖励"}
         </h1>
-        <p class="mt-1 max-w-2xl text-[13px] leading-6 text-muted-foreground">
-          {en
-            ? "Three cards, pick one to flip. The first 3 Standard draws each day are free. After that, Standard (50 pts), Silver (100 pts) and Gold (200 pts) each pay up to 800 pts, with at least 10 pts every time. A pure points mini-game — prizes land in your wallet instantly."
-            : "三张卡选一张翻开。每天前 3 次普通卡免费；之后可选普通卡 50、银色卡 100、金色卡 200 积分，三档最高都是 800 积分，每张牌至少 10 积分，没有空卡。纯积分娱乐，积分当场进钱包。"}
-        </p>
+        <span class="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] text-muted-foreground">{en ? "Lucky cards" : "幸运开卡"}</span>
+        <span class="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] text-muted-foreground">{en ? "Market" : "权益卡市场"}</span>
+        <span class="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] text-muted-foreground">{en ? "My rewards" : "我的奖励"}</span>
+        <a
+          href={p("/rewards/?tab=mine", locale)}
+          class="ml-auto inline-flex h-8 items-center gap-1 rounded-full border border-border bg-card px-3 text-[12px] font-medium text-foreground/80 transition-colors hover:border-foreground/25 hover:text-foreground lg:mr-11"
+        >
+          <span class="text-[15px] leading-none">+</span>
+          {en ? "Sell a card" : "出售权益卡"}
+        </a>
       </div>
-      <RewardCards client:load locale={locale} />
+      <p class="mt-2 max-w-2xl text-[13px] leading-6 text-muted-foreground">
+        {en
+          ? "Flip cards for points and benefit cards, sell or buy benefit cards in the market with points. Every card wins at least 10 pts — no empty cards."
+          : "开卡抽积分与权益卡；抽到的权益卡可在市场自由买卖，也可以在上架前随时使用。每张牌至少 10 积分，没有空卡。"}
+      </p>
+    </div>
+  </section>
+
+  <section class="pt-6 pb-8 sm:pt-8 sm:pb-12">
+    <div class="container-page">
+      <div class="lg:flex lg:items-stretch lg:gap-6">
+        <div class="min-w-0 flex-1">
+          <RewardsHub client:load locale={locale} />
+        </div>
+        <AdRail client:idle locale={locale} />
+      </div>
     </div>
   </section>
 </BaseLayout>

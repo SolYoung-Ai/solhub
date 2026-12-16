@@ -221,16 +221,6 @@ export default function RewardCards({ locale = "zh" }: { locale?: Locale }) {
               <b className="tabular-nums text-foreground">{state.balance}</b>
               {en ? "pts" : "积分"}
             </span>
-            <a
-              href="#my-rewards"
-              className="inline-flex h-8 items-center gap-1.5 rounded-full border border-accent/40 bg-accent/[0.06] px-3 text-[12px] font-medium text-accent hover:bg-accent/10"
-            >
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              {en ? "My rewards" : "我的奖励"}
-              <span className="tabular-nums">
-                {state.inventory?.cards?.filter((c) => !c.used).length ?? 0}
-              </span>
-            </a>
           </>
         ) : (
           <a href={loginHref} className="inline-flex h-8 items-center gap-1 rounded-full bg-accent px-3.5 text-[12px] font-semibold text-accent-foreground">
@@ -504,70 +494,6 @@ export default function RewardCards({ locale = "zh" }: { locale?: Locale }) {
               )}
             </div>
           </div>
-        </section>
-
-        {/* ============ 我的奖励：抽到的权益卡，随时使用 ============ */}
-        <section id="my-rewards" className="reward-panel p-4 lg:col-span-2">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="flex items-center gap-1.5 text-[13px] font-bold text-foreground">
-              <Sparkles className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-              {en ? "My rewards" : "我的奖励"}
-            </h2>
-            <span className="text-[11.5px] text-muted-foreground">
-              {en
-                ? `${state?.inventory?.cards?.filter((c) => !c.used).length ?? 0} card(s) available — use them on the page where the benefit applies`
-                : `共 ${state?.inventory?.cards?.filter((c) => !c.used).length ?? 0} 张可用，在对应功能页选择“使用权益卡”即可抵扣`}
-            </span>
-          </div>
-          {!state?.loggedIn ? (
-            <p className="mt-2 text-[12px] text-muted-foreground">
-              {en ? "Sign in to see the benefit cards you won." : "登录后查看你抽到的权益卡。"}
-            </p>
-          ) : (state.inventory?.cards?.length ?? 0) === 0 ? (
-            <p className="mt-2 text-[12px] leading-5 text-muted-foreground">
-              {en
-                ? "No benefit cards yet. Silver and Gold draws can drop Arena passes, 24h boosts, sponsor slots and more."
-                : "还没有权益卡。银色卡和金色卡有机会抽到擂台报名卡、助推 24 小时卡、赞助投放卡、悬赏次卡、发射次卡。"}
-            </p>
-          ) : (
-            <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-              {(state.inventory?.cards ?? []).map((c) => {
-                const label = itemLabel(c.item);
-                const def = state?.items?.find((it) => it.key === c.item);
-                return (
-                  <li
-                    key={c.id}
-                    className={cx(
-                      "flex items-start justify-between gap-2 rounded-[10px] border px-3 py-2",
-                      c.used ? "border-border bg-secondary/30 opacity-70" : "border-accent/30 bg-accent/[0.04]",
-                    )}
-                  >
-                    <div className="min-w-0">
-                      <p className="flex items-center gap-1.5 text-[12.5px] font-bold text-foreground">
-                        {en ? label.en : label.zh}
-                        <span className="rounded-full bg-secondary px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground">
-                          {def ? (en ? `worth ${def.cost} pts` : `价值 ${def.cost} 积分`) : ""}
-                        </span>
-                      </p>
-                      <p className="mt-0.5 text-[11px] leading-4 text-muted-foreground">
-                        {en ? def?.descEn || def?.desc || "" : def?.desc || ""}
-                      </p>
-                      {c.used && (
-                        <p className="mt-0.5 text-[10.5px] text-muted-foreground/70">
-                          {en ? "Used" : "已使用"} · {timeText(c.usedAt || c.at, en)}
-                        </p>
-                      )}
-                    </div>
-                    {!c.used && (
-                      <span className="shrink-0 rounded-full bg-accent/10 px-2 py-0.5 text-[10.5px] font-semibold text-accent">
-                        {en ? "Unused" : "未使用"}
-                      </span>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          )}
         </section>
 
         {/* ============ 侧栏：规则 / 概率 / 记录 ============ */}

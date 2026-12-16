@@ -366,7 +366,7 @@ export default function ArenaPanel({ locale = "zh" }: { locale?: Locale }) {
                     {en ? ")" : " 张）"}
                   </span>
                   <span className="block text-[11px] text-muted-foreground">
-                    {en ? "Free entry — no 100 points deducted." : "报名不扣积分，卡会即时标记为已使用。"} · <a className="text-accent hover:underline" href="/rewards/#my-rewards">{en ? "My rewards" : "我的奖励"}</a>
+                    {en ? "Free entry — no 100 points deducted." : "报名不扣积分，卡会即时标记为已使用。"} · <a className="text-accent hover:underline" href="/rewards/?tab=mine">{en ? "My rewards" : "我的奖励"}</a>
                   </span>
                 </span>
               </label>

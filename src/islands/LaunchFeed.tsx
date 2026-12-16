@@ -548,7 +548,7 @@ export default function LaunchFeed({
                             {en ? `Use a 24h boost card (you have ${boostCards.length})` : `使用助推 24 小时卡（你有 ${boostCards.length} 张）`}
                           </span>
                           <span className="block text-[11px] text-muted-foreground">
-                            {en ? "24h boost with no points deducted." : "直接抵扣 24 小时助推，不扣积分。"} · <a className="text-accent hover:underline" href="/rewards/#my-rewards">{en ? "My rewards" : "我的奖励"}</a>
+                            {en ? "24h boost with no points deducted." : "直接抵扣 24 小时助推，不扣积分。"} · <a className="text-accent hover:underline" href="/rewards/?tab=mine">{en ? "My rewards" : "我的奖励"}</a>
                           </span>
                         </span>
                       </label>
