@@ -537,7 +537,7 @@ export default function RewardCards({ locale = "zh" }: { locale?: Locale }) {
                       "text-[12.5px] font-bold tabular-nums",
                       row.points === 0
                         ? "text-muted-foreground"
-                        : row.points >= price * 2
+                        : row.points >= cost * 2
                           ? "text-accent"
                           : "text-foreground",
                     )}
