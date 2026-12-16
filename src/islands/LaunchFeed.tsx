@@ -25,7 +25,7 @@ const PAGE = 24;
  * 世界 · 发射台
  *
  * 已收录的独立产品自动组成时间流（不需要作者手动发更新）；
- * 作者可以用积分「助推」自己的产品：12 小时 200 积分 / 48 小时 500 积分，
+ * 作者可以用积分「助推」自己的产品：24 小时 300 积分 / 48 小时 500 积分 / 72 小时 700 积分，
  * 助推期间排在流最前并带高亮标；同一产品结束后冷却 72 小时。
  */
 export default function LaunchFeed({
@@ -46,7 +46,7 @@ export default function LaunchFeed({
   const [boostState, setBoostState] = useState<"idle" | "loading" | "ready" | "guest" | "error">("idle");
   const [boostData, setBoostData] = useState<BoostMine | null>(null);
   const [boostSlug, setBoostSlug] = useState("");
-  const [boostHours, setBoostHours] = useState(12);
+  const [boostHours, setBoostHours] = useState(24);
   const [boostBusy, setBoostBusy] = useState(false);
   const [boostMsg, setBoostMsg] = useState<{ tone: "ok" | "warn"; text: string } | null>(null);
   const [boostCards, setBoostCards] = useState<RewardCard[]>([]);
@@ -164,7 +164,7 @@ export default function LaunchFeed({
     };
   }, [boostOpen]);
 
-  const options = boostData?.options?.length ? boostData.options : (page?.boostOptions || [{ hours: 12, price: 200 }, { hours: 48, price: 500 }]);
+  const options = boostData?.options?.length ? boostData.options : (page?.boostOptions || [{ hours: 24, price: 300 }, { hours: 48, price: 500 }, { hours: 72, price: 700 }]);
   const pickedOpt = options.find((o) => o.hours === boostHours) || options[0];
   const balance = boostData?.balance ?? 0;
   const pickedLive = !!boostData?.boosts.some((b) => b.slug === boostSlug && b.live);
@@ -493,35 +493,31 @@ export default function LaunchFeed({
                     <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                       {en ? "Boost duration" : "助推时长"}
                     </p>
-                    <div className="mt-2 grid grid-cols-2 gap-2">
-                      {(hasBoostCard ? [...options, { hours: 24, price: 0 }] : options).map((opt) => {
+                    <div className="mt-2 grid grid-cols-3 gap-2">
+                      {options.map((opt) => {
                         const on = boostHours === opt.hours;
+                        const cardOn = useBoostCard && hasBoostCard && opt.hours === 24;
                         return (
                           <button
                             key={opt.hours}
                             type="button"
                             onClick={() => {
-                              if (opt.hours === 24) {
-                                setBoostHours(24);
-                                setUseBoostCard(true);
-                              } else {
-                                setUseBoostCard(false);
-                                setBoostHours(opt.hours);
-                              }
+                              setBoostHours(opt.hours);
+                              setUseBoostCard(hasBoostCard && opt.hours === 24);
                             }}
                             className={`rounded-[12px] border px-3 py-2.5 text-left transition-colors ${
                               on ? "border-accent/60 bg-accent/5" : "border-border hover:bg-secondary/40"
-                            }`}
+                            } ${cardOn ? "ring-1 ring-accent/40" : ""}`}
                           >
                             <span className="block font-display text-[15px] font-extrabold text-foreground">
                               {opt.hours}
                               <span className="ml-0.5 text-[11px] font-medium text-muted-foreground">{en ? "h" : " 小时"}</span>
                             </span>
                             <span className="mt-0.5 inline-flex items-center gap-1 text-[11.5px] text-muted-foreground">
-                              {opt.hours === 24 ? (
+                              {opt.hours === 24 && hasBoostCard ? (
                                 <>
                                   <Sparkles className="h-3 w-3 text-accent" aria-hidden="true" />
-                                  {en ? "Boost card" : "助推卡"}
+                                  {en ? "Boost card / 300 pts" : "助推卡 / 300 积分"}
                                 </>
                               ) : (
                                 <>
@@ -535,7 +531,7 @@ export default function LaunchFeed({
                       })}
                     </div>
 
-                    {hasBoostCard && (
+                    {hasBoostCard && boostHours === 24 && (
                       <label className="mt-3 flex cursor-pointer items-start gap-2 rounded-[10px] border border-accent/40 bg-accent/[0.05] px-3 py-2 text-[12px]">
                         <input
                           type="checkbox"

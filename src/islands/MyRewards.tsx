@@ -20,6 +20,8 @@ import {
   type RewardCard,
   type RewardItemDef,
 } from "@/lib/rewards";
+import { request } from "@/lib/net";
+import { base } from "@/lib/api-base";
 import type { Locale } from "@/i18n";
 import { usesEnglishCopy } from "@/i18n";
 
@@ -115,6 +117,38 @@ export default function MyRewards({ locale = "zh" }: { locale?: Locale }) {
     setPrice(String(Math.round((d?.cost || 200) * 0.6)));
     setError(null);
     setNotice(null);
+  };
+
+  const activateCard = async (card: RewardCard) => {
+    setBusyId(card.id);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await request(
+        `${base()}/rewards/activate`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ cardId: card.id }),
+        },
+        { retries: 0 },
+      );
+      const j = (await res.json().catch(() => ({}))) as { ok?: boolean; left?: number; error?: string };
+      if (!res.ok || !j.ok) {
+        setError(j.error || (en ? "Could not activate this card." : "启用失败，请稍后重试。"));
+        return;
+      }
+      setNotice(
+        en
+          ? `Activated — ${j.left} AI chats available now.`
+          : `已启用，当前共有 ${j.left} 次 AI 对话可用。`,
+      );
+      await load();
+    } catch {
+      setError(en ? "Could not activate this card." : "启用失败，请稍后重试。");
+    } finally {
+      setBusyId(null);
+    }
   };
 
   const submitSell = async (card: RewardCard) => {
@@ -254,14 +288,26 @@ export default function MyRewards({ locale = "zh" }: { locale?: Locale }) {
                             </div>
                           </div>
                         ) : (
-                          <button
-                            type="button"
-                            onClick={() => startSell(c)}
-                            className="inline-flex h-8 shrink-0 items-center gap-1 rounded-[9px] border border-border bg-card px-2.5 text-[11.5px] font-medium text-foreground/80 transition-colors hover:border-accent/50 hover:text-foreground"
-                          >
-                            <Tag className="h-3 w-3" aria-hidden="true" />
-                            {en ? "Sell" : "出售"}
-                          </button>
+                          <div className="flex shrink-0 flex-col items-end gap-1">
+                            {c.item === "ai10" && (
+                              <button
+                                type="button"
+                                onClick={() => void activateCard(c)}
+                                disabled={busyId === c.id}
+                                className="btn btn-accent !h-8 px-2.5 text-[11.5px]"
+                              >
+                                {busyId === c.id ? <Loader2 className="h-3 w-3 animate-spin" /> : en ? "Activate" : "启用"}
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => startSell(c)}
+                              className="inline-flex h-8 shrink-0 items-center gap-1 rounded-[9px] border border-border bg-card px-2.5 text-[11.5px] font-medium text-foreground/80 transition-colors hover:border-accent/50 hover:text-foreground"
+                            >
+                              <Tag className="h-3 w-3" aria-hidden="true" />
+                              {en ? "Sell" : "出售"}
+                            </button>
+                          </div>
                         )}
                       </div>
                     </li>

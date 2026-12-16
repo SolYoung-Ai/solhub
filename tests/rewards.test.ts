@@ -22,8 +22,11 @@ describe("幸运开卡 · 奖池与概率", () => {
     const ratios: number[] = [];
     for (const key of ["normal", "silver", "gold"]) {
       const tier = REWARD_TIERS[key];
+      /* 积分权重表与物品权重表各自独立配置：积分表合计恒为 100（物品权重的缩放由 drawReward 负责） */
       const totalWeight = tier.prizes.reduce((s: number, p: number[]) => s + p[1], 0);
       expect(totalWeight).toBeCloseTo(100, 6);
+      const itemWeight = (helpers.REWARD_TIER_ITEMS?.[key] || []).reduce((s: number, x: number[]) => s + x[1], 0);
+      expect(itemWeight).toBeLessThan(10);
       // 无空卡：最低奖项 ≥ 10
       const minPrize = Math.min(...tier.prizes.map((p: number[]) => p[0]));
       expect(minPrize).toBe(10);
@@ -107,7 +110,7 @@ describe("幸运开卡 · 权益卡与三档分布", () => {
     for (const key of ["normal", "silver", "gold"]) {
       const itemW = (helpers.REWARD_TIER_ITEMS?.[key] || []).reduce((s: number, x: number[]) => s + x[1], 0);
       expect(itemW).toBeGreaterThanOrEqual(0);
-      expect(itemW).toBeLessThan(5);
+      expect(itemW).toBeLessThan(10);
     }
   });
 

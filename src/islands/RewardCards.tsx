@@ -92,8 +92,8 @@ const CONFETTI = Array.from({ length: 18 }, (_, i) => {
 /** 各档位可能掉落的权益卡 key（与 worker 的 REWARD_TIER_ITEMS 保持一致） */
 const TIER_ITEMS: Record<RewardTierKey, string[]> = {
   normal: [],
-  silver: ["arena", "launch", "boost24"],
-  gold: ["arena", "boost24", "ad7", "bounty", "launch"],
+  silver: ["arena", "launch", "ai10", "boost24", "ad7"],
+  gold: ["arena", "launch", "ai10", "boost24", "bounty", "ad7", "event"],
 };
 function itemsForTier(tier: RewardTierKey): [string][] {
   return (TIER_ITEMS[tier] || []).map((k) => [k] as [string]);
@@ -524,7 +524,7 @@ export default function RewardCards({ locale = "zh" }: { locale?: Locale }) {
                 : [
                     "选一个档位，翻开三张牌中的任意一张，积分立刻进钱包。",
                     "每天前 3 次普通卡免费；之后普通卡 50、银色卡 100、金色卡 200 积分 / 次。",
-                    "三档奖池不同：三档最高都是 800 积分，奖值为 10 / 20 / 30 … 90，100 起按 150 / 200 / 250 … 递增；每张牌至少 10 积分，没有空卡。",
+                    "三档奖池不同：三档最高都是 800 积分，奖值为 10 / 20 / 30 … 90，100 起按 150 / 200 / 250 … 递增；每张牌至少 10 积分，没有空卡。银卡和金色卡还能抽到权益卡（擂台报名卡、发射次卡、AI 对话 10 次卡、助推 24 小时卡、悬赏次卡、赞助 7 天投放卡、活动发布卡）。",
                     "开卡即扣积分或奖励积分，付费开卡后不支持退回。",
                   ]
               ).map((line, i) => (
@@ -607,7 +607,7 @@ export default function RewardCards({ locale = "zh" }: { locale?: Locale }) {
                 <p className="mt-1.5 text-[11.5px] leading-5 text-muted-foreground">
                   {en
                     ? "Standard cards only pay points — Silver and Gold can also drop benefit cards (Arena pass, 24h boost, sponsor slot, bounty card, launch pass)."
-                    : "普通卡只出积分；银色卡和金色卡有机会掉权益卡（擂台报名卡、助推 24 小时卡、赞助投放卡、悬赏次卡、发射次卡）。"}
+                    : "普通卡只出积分；银色卡和金色卡有机会掉权益卡（擂台报名卡、发射次卡、AI 对话 10 次卡、助推 24 小时卡、悬赏次卡、赞助 7 天投放卡、活动发布卡）。"}
                 </p>
               );
             })()}
