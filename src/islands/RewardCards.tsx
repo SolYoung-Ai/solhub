@@ -88,6 +88,17 @@ const CONFETTI = Array.from({ length: 18 }, (_, i) => {
   };
 });
 
+
+/** 各档位可能掉落的权益卡 key（与 worker 的 REWARD_TIER_ITEMS 保持一致） */
+const TIER_ITEMS: Record<RewardTierKey, string[]> = {
+  normal: [],
+  silver: ["arena", "launch", "boost24"],
+  gold: ["arena", "boost24", "ad7", "bounty", "launch"],
+};
+function itemsForTier(tier: RewardTierKey): [string][] {
+  return (TIER_ITEMS[tier] || []).map((k) => [k] as [string]);
+}
+
 export default function RewardCards({ locale = "zh" }: { locale?: Locale }) {
   const en = usesEnglishCopy(locale);
   const loginHref = p(`/login/?next=${encodeURIComponent("/rewards/")}`, locale);
@@ -230,8 +241,8 @@ export default function RewardCards({ locale = "zh" }: { locale?: Locale }) {
         )}
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_296px] lg:items-start">
-        {/* ============ 主玩法区 ============ */}
+      {/* ============ 主玩法区 ============ */}
+      <div className="space-y-5">
         <section className="reward-panel overflow-hidden">
           {/* 档位选择 */}
           <div className="grid grid-cols-3 gap-2 border-b border-border px-3 py-3 sm:gap-3 sm:px-4">
@@ -496,14 +507,13 @@ export default function RewardCards({ locale = "zh" }: { locale?: Locale }) {
           </div>
         </section>
 
-        {/* ============ 侧栏：规则 / 概率 / 记录 ============ */}
-        <aside className="space-y-4">
-          <section className="reward-panel p-4">
+          {/* ============ 玩法规则（整宽，放在抽奖下方） ============ */}
+          <section className="reward-panel p-4 sm:p-5">
             <h2 className="flex items-center gap-1.5 text-[13px] font-bold text-foreground">
               <Sparkles className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
               {en ? "How it works" : "玩法规则"}
             </h2>
-            <ul className="mt-2.5 space-y-1.5 text-[12px] leading-5 text-muted-foreground">
+            <ul className="mt-2.5 grid gap-1.5 text-[12px] leading-5 text-muted-foreground sm:grid-cols-2 sm:gap-x-6">
               {(en
                 ? [
                     "Pick a tier, then flip one of the three cards to win points immediately.",
@@ -514,7 +524,7 @@ export default function RewardCards({ locale = "zh" }: { locale?: Locale }) {
                 : [
                     "选一个档位，翻开三张牌中的任意一张，积分立刻进钱包。",
                     "每天前 3 次普通卡免费；之后普通卡 50、银色卡 100、金色卡 200 积分 / 次。",
-                    "三档奖池不同：普通卡最高 800、银色卡最高 800、金色卡最高 800 积分；奖值为 10 / 20 / 30 … 90，100 起按 150 / 200 / 250 … 递增，每张牌至少 10 积分，没有空卡。",
+                    "三档奖池不同：三档最高都是 800 积分，奖值为 10 / 20 / 30 … 90，100 起按 150 / 200 / 250 … 递增；每张牌至少 10 积分，没有空卡。",
                     "开卡即扣积分或奖励积分，付费开卡后不支持退回。",
                   ]
               ).map((line, i) => (
@@ -526,105 +536,146 @@ export default function RewardCards({ locale = "zh" }: { locale?: Locale }) {
             </ul>
           </section>
 
-          <section className="reward-panel p-4">
-            <h2 className="text-[13px] font-bold text-foreground">
-              {en ? `${TIER_META[tier].en} odds` : `${TIER_META[tier].zh}中奖率`}
-            </h2>
-            <p className="mt-0.5 text-[11px] text-muted-foreground">
-              {en
-                ? `Costs ${cost} pts per flip (free while daily quota lasts)`
-                : `每次 ${cost} 积分（每日免费次数内不扣）`}
+          {/* ============ 奖励展示（整宽，放在规则下方）：当前档位的积分奖池 + 权益卡奖池 ============ */}
+          <section className="reward-panel p-4 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-[13px] font-bold text-foreground">
+                {en ? `${TIER_META[tier].en} rewards` : `${TIER_META[tier].zh}奖励`}
+              </h2>
+              <span className="text-[11px] text-muted-foreground">
+                {en
+                  ? `Costs ${cost} pts per flip (free while daily quota lasts)`
+                  : `每次 ${cost} 积分（每日免费次数内不扣）`}
+              </span>
+            </div>
+
+            <p className="mt-3 text-[11.5px] font-semibold text-muted-foreground">
+              {en ? "Points prizes" : "积分奖励"}
             </p>
-            <div className="mt-2.5 grid grid-cols-3 gap-1.5">
+            <div className="mt-1.5 grid grid-cols-4 gap-1.5 sm:grid-cols-6 lg:grid-cols-9">
               {(tierDef?.prizes ?? []).map((row) => (
                 <div
                   key={`${row.points}-${row.weight}`}
                   className={cx(
                     "rounded-[9px] border px-2 py-1.5 text-center",
-                    row.points === 0
-                      ? "border-border bg-secondary/40"
-                      : "border-border bg-card",
+                    row.points >= cost * 2 ? "border-accent/40 bg-accent/[0.05]" : "border-border bg-card",
                   )}
                 >
                   <p
                     className={cx(
-                      "text-[12.5px] font-bold tabular-nums",
-                      row.points === 0
-                        ? "text-muted-foreground"
-                        : row.points >= cost * 2
-                          ? "text-accent"
-                          : "text-foreground",
+                      "text-[12px] font-bold tabular-nums",
+                      row.points >= cost * 2 ? "text-accent" : "text-foreground",
                     )}
                   >
-                    {row.points === 0 ? (en ? "Empty" : "空卡") : `${row.points}${en ? "" : " 分"}`}
+                    {row.points}
+                    <span className="ml-0.5 text-[10px] font-medium text-muted-foreground">{en ? "pts" : "分"}</span>
                   </p>
-                  <p className="text-[10.5px] tabular-nums text-muted-foreground">{row.weight}%</p>
                 </div>
               ))}
             </div>
+
+            <p className="mt-3.5 text-[11.5px] font-semibold text-muted-foreground">
+              {en ? "Benefit cards" : "权益卡奖励"}
+            </p>
+            {(() => {
+              const tierItems = itemsForTier(tier);
+              return tierItems.length > 0 ? (
+                <div className="mt-1.5 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                  {tierItems.map(([key]) => {
+                    const it = state?.items?.find((x) => x.key === key);
+                    return (
+                      <div key={key} className="flex items-start gap-2 rounded-[10px] border border-accent/30 bg-accent/[0.04] px-3 py-2">
+                        <Gift className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
+                        <div className="min-w-0">
+                          <p className="flex flex-wrap items-center gap-1.5 text-[12px] font-bold text-foreground">
+                            {en ? it?.nameEn || key : it?.name || key}
+                            {it && (
+                              <span className="rounded-full bg-secondary px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground">
+                                {en ? `worth ${it.cost} pts` : `价值 ${it.cost} 积分`}
+                              </span>
+                            )}
+                          </p>
+                          <p className="mt-0.5 text-[11px] leading-4 text-muted-foreground">
+                            {en ? it?.descEn || it?.desc || "" : it?.desc || ""}
+                          </p>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <p className="mt-1.5 text-[11.5px] leading-5 text-muted-foreground">
+                  {en
+                    ? "Standard cards only pay points — Silver and Gold can also drop benefit cards (Arena pass, 24h boost, sponsor slot, bounty card, launch pass)."
+                    : "普通卡只出积分；银色卡和金色卡有机会掉权益卡（擂台报名卡、助推 24 小时卡、赞助投放卡、悬赏次卡、发射次卡）。"}
+                </p>
+              );
+            })()}
           </section>
 
-          {state?.loggedIn && state.daily.history.length > 0 && (
-            <section className="reward-panel p-4">
-              <h2 className="flex items-center gap-1.5 text-[13px] font-bold text-foreground">
-                <Clock className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
-                {en ? "My draws today" : "我的今日记录"}
-              </h2>
-              <ul className="mt-2 divide-y divide-border/70">
-                {state.daily.history.slice(0, 8).map((h) => (
-                  <li key={h.id} className="flex items-center justify-between gap-2 py-1.5 text-[12px]">
-                    <span className="flex min-w-0 items-center gap-1.5 text-muted-foreground">
-                      <span className="truncate">
-                        {en ? TIER_LABELS[h.tier].en : TIER_LABELS[h.tier].zh}
-                        {h.free ? (en ? " · free" : " · 免费") : ` · −${h.cost}`}
+          {/* ============ 我的今日记录 / 最近开出（同一排） ============ */}
+          <div className="grid gap-4 md:grid-cols-2">
+            {state?.loggedIn && state.daily.history.length > 0 && (
+              <section className="reward-panel p-4">
+                <h2 className="flex items-center gap-1.5 text-[13px] font-bold text-foreground">
+                  <Clock className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
+                  {en ? "My draws today" : "我的今日记录"}
+                </h2>
+                <ul className="mt-2 divide-y divide-border/70">
+                  {state.daily.history.slice(0, 8).map((h) => (
+                    <li key={h.id} className="flex items-center justify-between gap-2 py-1.5 text-[12px]">
+                      <span className="flex min-w-0 items-center gap-1.5 text-muted-foreground">
+                        <span className="truncate">
+                          {en ? TIER_LABELS[h.tier].en : TIER_LABELS[h.tier].zh}
+                          {h.free ? (en ? " · free" : " · 免费") : ` · −${h.cost}`}
+                        </span>
                       </span>
-                    </span>
-                    <span className="flex shrink-0 items-center gap-2">
-                      <span
-                        className={cx(
-                          "font-semibold tabular-nums",
-                          h.prize > 0 ? "text-accent" : "text-muted-foreground",
-                        )}
-                      >
-                        {h.item ? (en ? itemLabel(h.item).en : itemLabel(h.item).zh) : h.prize > 0 ? `+${h.prize}` : en ? "Empty" : "空"}
+                      <span className="flex shrink-0 items-center gap-2">
+                        <span
+                          className={cx(
+                            "font-semibold tabular-nums",
+                            h.prize > 0 || h.item ? "text-accent" : "text-muted-foreground",
+                          )}
+                        >
+                          {h.item ? (en ? itemLabel(h.item).en : itemLabel(h.item).zh) : h.prize > 0 ? `+${h.prize}` : en ? "Empty" : "空"}
+                        </span>
+                        <span className="w-9 text-right text-[10.5px] tabular-nums text-muted-foreground/70">
+                          {timeText(h.at, en)}
+                        </span>
                       </span>
-                      <span className="w-9 text-right text-[10.5px] tabular-nums text-muted-foreground/70">
-                        {timeText(h.at, en)}
-                      </span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          <section className="reward-panel p-4">
-            <h2 className="text-[13px] font-bold text-foreground">
-              {en ? "Recent wins" : "最近开出"}
-            </h2>
-            {state?.feed && state.feed.length > 0 ? (
-              <ul className="mt-2 space-y-1.5">
-                {state.feed.slice(0, 8).map((f) => (
-                  <li key={f.id} className="flex items-center justify-between gap-2 text-[12px]">
-                    <span className="min-w-0 truncate text-muted-foreground">
-                      @{f.handle || (en ? "builder" : "开发者")}
-                      <span className="ml-1.5 text-muted-foreground/60">
-                        {en ? TIER_LABELS[f.tier].en : TIER_LABELS[f.tier].zh}
-                      </span>
-                    </span>
-                    <span className="shrink-0 font-semibold tabular-nums text-accent">
-                      {f.itemName ? (en ? f.itemName : f.itemName) : `+${f.prize}`}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="mt-1.5 text-[11.5px] leading-5 text-muted-foreground">
-                {en ? "No wins recorded yet — be the first." : "还没有中奖记录，来开出第一条。"}
-              </p>
+                    </li>
+                  ))}
+                </ul>
+              </section>
             )}
-          </section>
-        </aside>
+
+            <section className="reward-panel p-4">
+              <h2 className="text-[13px] font-bold text-foreground">
+                {en ? "Recent wins" : "最近开出"}
+              </h2>
+              {state?.feed && state.feed.length > 0 ? (
+                <ul className="mt-2 space-y-1.5">
+                  {state.feed.slice(0, 8).map((f) => (
+                    <li key={f.id} className="flex items-center justify-between gap-2 text-[12px]">
+                      <span className="min-w-0 truncate text-muted-foreground">
+                        @{f.handle || (en ? "builder" : "开发者")}
+                        <span className="ml-1.5 text-muted-foreground/60">
+                          {en ? TIER_LABELS[f.tier].en : TIER_LABELS[f.tier].zh}
+                        </span>
+                      </span>
+                      <span className="shrink-0 font-semibold tabular-nums text-accent">
+                        {f.itemName ? f.itemName : `+${f.prize}`}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-1.5 text-[11.5px] leading-5 text-muted-foreground">
+                  {en ? "No wins recorded yet — be the first." : "还没有中奖记录，来开出第一条。"}
+                </p>
+              )}
+            </section>
+          </div>
       </div>
     </div>
   );
