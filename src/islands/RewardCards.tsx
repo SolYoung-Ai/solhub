@@ -2,7 +2,8 @@
  * 奖励 · 幸运开卡（/rewards/）
  *
  * 三档卡片（普通 50 / 银色 100 / 金色 200 积分），每天前 3 次普通卡免费。
- * 三档奖池各不相同：普通最高 300、银色最高 500、金色最高 800 积分。
+ * 三档奖池各不相同：普通最高 200、银色最高 300、金色最高 800 积分。
+ * 奖品档位：10/20/30/40/50/60/70/80/90，100 起 150/200/250/300/350/400/500/600/800。
  * 选一张牌翻开：3D 翻牌 + 洗牌动画；结果与积分全部以 Worker 返回为准，
  * 前端不本地算奖也不乐观扣分。
  */
@@ -51,13 +52,13 @@ const TIER_META: Record<
   normal: {
     zh: "普通卡",
     en: "Standard",
-    sub: { zh: "最高 300 积分", en: "Up to 300 pts" },
+    sub: { zh: "最高 200 积分", en: "Up to 200 pts" },
     icon: Gift,
   },
   silver: {
     zh: "银色卡",
     en: "Silver",
-    sub: { zh: "最高 500 积分", en: "Up to 500 pts" },
+    sub: { zh: "最高 300 积分", en: "Up to 300 pts" },
     icon: Star,
   },
   gold: {
@@ -128,7 +129,7 @@ export default function RewardCards({ locale = "zh" }: { locale?: Locale }) {
   const cost = tierDef?.price ?? (tier === "gold" ? 200 : tier === "silver" ? 100 : 50);
   const tierMax = useMemo(() => {
     const list = tierDef?.prizes ?? [];
-    return list.reduce((max, row) => Math.max(max, row.points), 0) || (tier === "gold" ? 800 : tier === "silver" ? 500 : 300);
+    return list.reduce((max, row) => Math.max(max, row.points), 0) || (tier === "gold" ? 800 : tier === "silver" ? 300 : 200);
   }, [tierDef, tier]);
   const freeLeft = state?.daily.freeLeft ?? 0;
   const nextIsFree = tier === "normal" && freeLeft > 0;
@@ -353,7 +354,7 @@ export default function RewardCards({ locale = "zh" }: { locale?: Locale }) {
                                     </span>
                                   )}
                                   <span className="rc-front-icon">
-                                    {result.prize >= 200 ? (
+                                    {result.prize >= cost * 2 ? (
                                       <Trophy aria-hidden="true" />
                                     ) : (
                                       <Coins aria-hidden="true" />
@@ -493,13 +494,13 @@ export default function RewardCards({ locale = "zh" }: { locale?: Locale }) {
                 ? [
                     "Pick a tier, then flip one of the three cards to win points immediately.",
                     "The first 3 Standard draws each day are free; after that: Standard 50, Silver 100, Gold 200 pts per flip.",
-                    "Each tier has its own pool — Standard up to 300, Silver up to 500, Gold up to 800 pts. Empty cards are possible.",
+                    "Each tier has its own pool — Standard up to 200, Silver up to 300, Gold up to 800 pts. Prizes are 10 / 20 / 30 … 90, then 100 / 150 / 200 … up to 800. Empty cards are possible.",
                     "Points are credited or deducted instantly. Paid draws are not refunded.",
                   ]
                 : [
                     "选一个档位，翻开三张牌中的任意一张，积分立刻进钱包。",
                     "每天前 3 次普通卡免费；之后普通卡 50、银色卡 100、金色卡 200 积分 / 次。",
-                    "三档奖池不同：普通卡最高 300、银色卡最高 500、金色卡最高 800 积分，都可能翻到空卡。",
+                    "三档奖池不同：普通卡最高 200、银色卡最高 300、金色卡最高 800 积分；奖值为 10 / 20 / 30 … 90，100 起按 150 / 200 / 250 … 递增，都可能翻到空卡。",
                     "开卡即扣积分或奖励积分，付费开卡后不支持退回。",
                   ]
               ).map((line, i) => (
@@ -523,7 +524,7 @@ export default function RewardCards({ locale = "zh" }: { locale?: Locale }) {
             <div className="mt-2.5 grid grid-cols-3 gap-1.5">
               {(tierDef?.prizes ?? []).map((row) => (
                 <div
-                  key={row.points}
+                  key={`${row.points}-${row.weight}`}
                   className={cx(
                     "rounded-[9px] border px-2 py-1.5 text-center",
                     row.points === 0
@@ -536,7 +537,7 @@ export default function RewardCards({ locale = "zh" }: { locale?: Locale }) {
                       "text-[12.5px] font-bold tabular-nums",
                       row.points === 0
                         ? "text-muted-foreground"
-                        : row.points >= 200
+                        : row.points >= price * 2
                           ? "text-accent"
                           : "text-foreground",
                     )}

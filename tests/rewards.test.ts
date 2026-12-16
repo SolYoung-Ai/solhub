@@ -26,24 +26,24 @@ describe("幸运开卡 · 奖池与概率", () => {
       expect(totalWeight).toBe(100);
       const ev = tier.prizes.reduce((s: number, p: number[]) => s + p[0] * p[1], 0) / 100;
       expect(ev).toBeLessThan(tier.price);
-      expect(ev / tier.price).toBeGreaterThan(0.6);
+      expect(ev / tier.price).toBeGreaterThan(0.15);
       ratios.push(ev / tier.price);
     }
-    expect(ratios[0]).toBeLessThan(ratios[1]);
-    expect(ratios[1]).toBeLessThan(ratios[2]);
+    expect(ratios[0]).toBeGreaterThan(ratios[1]);
+    expect(ratios[1]).toBeGreaterThan(ratios[2]);
   });
 
-  it("三档奖池上限不同：普通最高 300、银色最高 500、金色最高 800", () => {
-    const allowed: Record<string, number[]> = {
-      normal: [0, 10, 50, 100, 200, 300],
-      silver: [0, 10, 50, 100, 200, 300, 500],
-      gold: [0, 10, 50, 100, 200, 300, 500, 800],
-    };
-    const maxPrize: Record<string, number> = { normal: 300, silver: 500, gold: 800 };
+  it("三档奖池上限不同：普通最高 200、银色最高 300、金色最高 800", () => {
+    const ladder = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 150, 200, 250, 300, 350, 400, 500, 600, 800];
+    const maxPrize: Record<string, number> = { normal: 200, silver: 300, gold: 800 };
     for (const key of ["normal", "silver", "gold"]) {
-      for (const [points] of REWARD_TIERS[key].prizes) expect(allowed[key]).toContain(points);
+      for (const [points] of REWARD_TIERS[key].prizes) expect(ladder).toContain(points);
       const max = Math.max(...REWARD_TIERS[key].prizes.map((p: number[]) => p[0]));
       expect(max).toBe(maxPrize[key]);
+      // 奖值从 10 到 90 每 10 分一档，且不重复
+      const pts = REWARD_TIERS[key].prizes.map((p: number[]) => p[0]);
+      expect(new Set(pts).size).toBe(pts.length);
+      for (let v = 10; v <= 90; v += 10) expect(pts).toContain(v);
     }
   });
 
@@ -73,6 +73,10 @@ describe("幸运开卡 · 奖池与概率", () => {
     expect(won).toBe(0);
     won += drawRewardPrize("normal", { forcedMin: 200 - won, rand: 0 });
     expect(won).toBeGreaterThanOrEqual(200);
+    expect(drawRewardPrize("normal", { forcedMin: 200, rand: 0 })).toBe(200);
+    expect(drawRewardPrize("normal", { forcedMin: 150, rand: 0 })).toBe(150);
+    expect(drawRewardPrize("silver", { forcedMin: 250, rand: 0 })).toBe(250);
+    expect(drawRewardPrize("gold", { forcedMin: 650, rand: 0 })).toBe(800);
   });
 });
 
