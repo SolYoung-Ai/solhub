@@ -72,19 +72,6 @@ export default function RewardsHub({ locale = "zh" }: { locale?: Locale }) {
             onValueChange={(v) => pick(v as Tab)}
           />
         </div>
-        <span className="text-[11px] text-muted-foreground">
-          {tab === "cards"
-            ? en
-              ? "Flip cards for points and benefit cards"
-              : "开卡抽积分与权益卡"
-            : tab === "market"
-              ? en
-                ? "Buy and sell benefit cards with points"
-                : "用积分买卖用户抽到的权益卡"
-              : en
-                ? "Your benefit cards — use them or sell them"
-                : "你抽到 / 买到的权益卡：可使用，也可出售"}
-        </span>
       </div>
 
       {tab === "cards" && <RewardCards locale={locale} />}
