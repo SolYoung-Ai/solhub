@@ -55,3 +55,36 @@
 54,dev.to,P2,https://dev.to/enter,是,免费,待提交-需账号,需写文章
 55,launchllama.co,P1,https://tools.launchllama.co/submit,是,免费,已提交-审核队列,免费档已加入标准队列 #2322，预计 2027-05-10 上线；https://tools.launchllama.co/products/solhub ；未挂徽章暂无 dofollow
 56,news.ycombinator.com,P2,https://news.ycombinator.com/submit,是,免费,受网络限制,Show HN 需账号；本机不可直连
+57,saascubes.com,P1,https://saascubes.com/submit,否,免费/付费,草稿已创建,API POST api.saascubes.com/api/listings 草稿 id cmxqdz5t0002do70198exwtem；免费档需首页 badge，draftUrl 在本地凭据文件
+58,starterbest.com,P2,https://starterbest.com/submit,是,免费/付费,已提交-待回链徽章,"邮箱验证登录后提交（Status: Submitting, Free）；需首页挂 Starter Best 徽章并 Verify"
+59,hotools.com,P1,https://hotools.com/submit,是,免费/$5,已注册未提交,免费档需首页挂 HoTools 链接并 Verify
+60,theonestartup.com,P2,https://theonestartup.com/auth/register,是,免费/付费,待提交-需注册,与 starterbest 同模板；免费档需回链
+61,startuptostartup.com,P3,https://startuptostartup.com/auth/register,是,免费/付费,待提交-需注册,同上
+62,launched.tools,P1,https://launched.tools/submit,是,免费,待提交-需Turnstile,需注册+Turnstile，免费档需挂 badge
+63,twelve.tools,P0,https://twelve.tools/submit,否,免费/付费,待提交-需回链,免费档需首页 backlink
+64,firstlook.tools,P2,https://firstlook.tools/submit,否,免费/$15.99,待提交-免费名额满,每天 3 个免费名额，满时需等次日；表单已可自动填
+65,launchtory.com,P1,https://launchtory.com/projects/new,否,免费/$19,待提交-动态表单,粘贴 URL 后表单重渲染；需回链
+66,launchpadly.co,P1,https://launchpadly.co/submit,是,免费,待提交-需登录,需 founder 账号
+67,productsfarm.com,P2,https://productsfarm.com/submit,是,免费,待提交-需登录,
+68,webspot.app,P3,https://webspot.app/submit,是,免费,待提交-需登录,
+69,webprojectlist.com,P3,https://webprojectlist.com/,是,免费,不能提交,/add 410 Gone
+70,makeitla.st,P3,https://makeitla.st/submit,是,免费,待提交-需登录,仅 Google/魔法链接
+71,yo.directory,P1,https://yo.directory/submit,是,付费为主,待提交-需账号,
+72,forpressrelease.com,P3,https://forpressrelease.com/,是,付费,不适合,新闻稿发布站
+73,bizmaker.org,P3,https://bizmaker.org/,是,免费,不适用,企业名录需账号+reCAPTCHA
+74,shiporsleep.com,P2,https://shiporsleep.com/,?,?,未找到提交页,/submit 404
+75,launchstall.com,P2,https://launchstall.com/launch,?,?,未找到提交页,/submit 404
+76,dailypings.com,P2,https://dailypings.com/,?,?,Cloudflare拦截,首页 403
+77,turbo0.com,P1,https://turbo0.com/submit,是,免费(需回链)/付费,无法访问,llms 说明需登录+选套餐+免费档回链
+78,realrank.lol,P2,https://www.realrank.lol/submit,否,免费,环境不稳定,免账号免费；本机连接被重置
+79,superlaunchlist.com,P3,https://superlaunchlist.com/submit,是,免费,待提交-需登录,
+80,600.tools,P3,https://600.tools/submit,是,免费,待提交-需登录,
+81,antdirectory.com,P3,https://antdirectory.com/submit,是,免费,待提交-需登录,
+82,featuredtool.com,P3,https://featuredtool.com/submit,是,免费,待提交-需登录,
+83,newtool.site,P2,https://newtool.site/submit,是,免费(需回链)/付费,待提交-需登录,submit.md：需 signed-in account + badge
+84,saaslineup.com,P1,https://saaslineup.com/submit/,否,免费(需徽章)/$19,待提交-站点限流,无账号无CAPTCHA，但 POST 返回 Please wait a moment
+85,thedevtoolsdir.com,P1,https://thedevtoolsdir.com/submit/,否,免费(需徽章)/$19,待提交-站点限流,同 saaslineup 模板
+86,themicrosaasdir.com,P2,https://themicrosaasdir.com/submit/,否,免费(需徽章)/$19,待提交-站点限流,同 saaslineup 模板
+87,junkstartups.com,P3,https://junkstartups.com/submit,否,免费,环境不稳定,两步向导；连接被重置
+88,tooldirs.com,P1,https://tooldirs.com/submit,否,免费,环境不稳定,与 firstlook 同模板；连接被重置
+89,thehackstack.com,P2,https://thehackstack.com/add-product,是,?,待提交-需登录,需注册（未提供邮箱注册）

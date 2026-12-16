@@ -183,3 +183,42 @@
 | DigitalDany / VouchDex / Zearches / MeWebLink / Nextora Insights / AI Catalog / AI SaaS Radar / TheLeaderboard / AppRater | 未继续 | 页面为客户端渲染表单（表单字段/接口在打包 JS 里）；Nextora/IndApp 用 Supabase RPC，其余需浏览器自动化触发或逐站逆向，耗时且单家价值低，留待人工或后续批量处理。 |
 
 第六轮后，AZN8 的 184 个「已人工验证可免费收录」目录中，已由我们自动完成的累计 11 家（上线 7 家：AZN8、built.indie、RankRoot 排期、Wever Labs、PromoteIndex、DevElif、TuringLinks；审核中 4 家：NeuronFeed、PostLaunchKit、LaunchSignal、Not Human Search，另 Launching.best 待邮件确认）。
+
+## 十一、第七轮（2026-12-17 凌晨）：用户给出的 38 个 DR 列表逐一探测
+
+> 方法：curl 抓首页/提交页/llms.txt，再用本机 Chrome（playwright-core）渲染提交页、识别表单与验证码。全程未付款。
+
+| 站点 (DR) | 结果 | 说明 |
+| --- | --- | --- |
+| saascubes.com (40) | **草稿已创建** | 公开 API：`POST https://api.saascubes.com/api/listings`（字段 name/shortDesc/longDesc/url/email/category(分类名)/letter/plan）→ 201，id cmxqdz5t0002do70198exwtem，status=draft。免费档需在首页挂 SaaS Cubes badge 才上线；draftUrl 见本地凭据文件。ai-generate 自动填充接口多次 failed（分析失败）。 |
+| starterbest.com (28) | **已提交，待回链徽章** | 邮箱注册验证后，浏览器填表（分类 Work & Productivity + AI、tag business、上传图标与封面）提交 → 进入第 2 步 Payment，Status: Submitting，Plan Free。要首页挂 Starter Best 徽章并点 Verify 才进入审核。 |
+| hotools.com (41) | 已注册登录（未提交） | 邮箱验证 + 登录成功 → /submit 免费档需首页挂 HoTools 链接并 Verify，未挂故未提交。 |
+| theonestartup.com (25) / startuptostartup.com (16) | 登录站点，同模板 | /auth/register 可用邮箱注册，提交页结构与 starterbest 同（Steps 1-2-3，免费档需回链徽章）。未继续。 |
+| thehackstack.com (28) | 登录站点 | /add-product 等登录；注册页未见邮箱注册（需 Google）。未继续。 |
+| launched.tools (64) | 需注册+Turnstile | 提交页要求创建账号（Google 或邮箱 6 位验证码）+ Cloudflare Turnstile，且需嵌入 launched.tools badge 才上线（免费档）。 |
+| twelve.tools (76) | 免费档需回链 | 免费 $0 需在首页/页脚放 backlink（dofollow）。未挂故未提交；无表单入口（先选计划）。 |
+| firstlook.tools (38) | 免费名额满 | 表单填写完（AI 分类、Free、Web、上传 Logo）后进入第 2 步，显示「Today's 3 Free Slots Full — Resets in ~6h55m」，免费档每天 3 个名额；付费 $15.99 起。 |
+| launchtory.com (66) | 动态表单，未提交 | 粘贴 URL 后表单重渲染（name 字段带特殊字符），自动化填表超时；免费档需回链。 |
+| launchpadly.co (54) | 需登录 | 提交页要登录（founder account）。 |
+| productsfarm.com (46) | 需登录 | /submit 存在；免费档需 badge/邮箱验证。 |
+| webspot.app (15) | 需登录 | /submit 跳登录页（Google/GitHub/邮箱）。 |
+| webprojectlist.com (26) | 410 | /add 返回 410 Gone；首页需 Sign Up。 |
+| makeitla.st (13) | 需登录（Google/魔法链接） | /submit 跳 sign in。 |
+| linkcentre.com (70) | 老式目录 | /addurl/ 只有 URL 输入，提交后进入付费/审核流；未提交。 |
+| yo.directory (60) | 需付费/登录 | /submit 是 pricing 页（付费 Featured），提交需账号。 |
+| forpressrelease.com (44) | 不适用 | 新闻稿发布站（付费），非产品目录。 |
+| bizmaker.org (53) | 不适用 | 登录型企业名录（需账号+reCAPTCHA）。 |
+| shiporsleep.com (48) | 未找到提交页 | 首页只有 /launches；/submit 404。 |
+| launchstall.com (35) | 未找到提交页 | 列表页有 /launch；/submit 404（需从站内入口）。 |
+| dailypings.com (42) | Cloudflare 拦截 | 首页 403。 |
+| turbo0.com (53) | 无法访问 | curl 000；llms.txt 说明需登录+选套餐，免费档需回链 + 两周审核。 |
+| realrank.lol (33) | 不稳定 | 多次连接被重置（ERR_CONNECTION_CLOSED）；提交页免账号、免费，但此环境无法稳定访问。 |
+| superlaunchlist.com (29)、600.tools (27)、antdirectory.com (37)、featuredtool.com (43) | 需登录 | /submit 均跳登录页（Google/GitHub/邮箱密码）。 |
+| newtool.site (28) | 需登录+回链 | submit.md：需 signed-in account；免费档需 NewTool badge（90 天审核）。 |
+| saaslineup.com (21) / thedevtoolsdir.com (17) / themicrosaasdir.com (12) | 表单被限流 | 同模板（Django，无账号无 CAPTCHA）；POST /submit/ 返回 `submission: Please wait a moment and try again.`（站点级防刷），多次重试（curl 与真实浏览器）均未通过。 |
+| junkstartups.com (12) | 环境不稳定 | 提交页为两步向导（第一步 URL/Name/Tagline/分类/定价）；浏览器多次 ERR_CONNECTION_CLOSED，未能完成。 |
+| tooldirs.com (57) | 环境不稳定 | 提交页与 firstlook 同模板（Next.js）；curl/浏览器常被重置，未完成。 |
+| webspot.app | 需登录 | 同上。 |
+| thedevtoolsdir.com / themicrosaasdir.com | 同上 saaslineup | 同模板同限流。 |
+
+本轮可复用经验：① 大量 Next.js 目录站共用「Mkdirs」模板（hotools/starterbest/theonestartup/startuptostartup/featuredtool/600.tools/antdirectory/superlaunchlist/webspot），注册用 name/email/password → 邮件验证 → 登录 → /submit；免费档普遍要回链徽章（都是 dofollow 交换）。② saascubes 有公开 REST API 可直接创建 listing。③ 本机网络对部分域名（tooldirs/realrank/junkstartups）大量重置，纯 curl/浏览器探测成功率低。
