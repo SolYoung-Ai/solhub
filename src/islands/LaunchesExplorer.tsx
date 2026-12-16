@@ -125,7 +125,7 @@ function FavButton({
 
 interface RowSharedProps {
   locale: Locale;
-  /** 是否在助推有效期内（产品名后显示小火苗） */
+  /** 是否在助推有效期内（收藏按钮左侧显示小火苗） */
   boosted?: boolean;
   /** 该行的公开收藏数。父组件只把这个数字传进来，不是整张 map —— 否则任何一行数字变化都会让 194 行全部失效 */
   favCount: number;
@@ -183,15 +183,6 @@ const ProductRow = memo(function ProductRow({
             <span className="font-display text-[15px] font-bold text-foreground group-hover:text-accent">
               {product.name}
             </span>
-            {boosted && (
-              <span
-                className="inline-flex items-center text-accent"
-                title={en ? "Boosted — sorted by remaining time" : "助推中 · 按剩余时间靠前"}
-                aria-label={en ? "Boosted" : "助推中"}
-              >
-                <Flame className="h-3.5 w-3.5" aria-hidden="true" />
-              </span>
-            )}
             <span className="badge hidden border-border-strong bg-secondary/60 text-muted-foreground sm:inline-flex">
               {en ? "Website" : "网站"}
             </span>
@@ -220,6 +211,15 @@ const ProductRow = memo(function ProductRow({
         </span>
       </div>
       <div className="relative z-20 flex shrink-0 items-center gap-1.5 py-4 pr-2.5 pl-1.5 sm:pr-4 sm:pl-2">
+        {boosted && (
+          <span
+            className="inline-flex shrink-0 items-center text-accent"
+            title={en ? "Boosted — sorted by remaining time" : "助推中 · 按剩余时间靠前"}
+            aria-label={en ? "Boosted" : "助推中"}
+          >
+            <Flame className="h-3.5 w-3.5" aria-hidden="true" />
+          </span>
+        )}
         <FavButton
           kind="product"
           id={product.slug}
