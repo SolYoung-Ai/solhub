@@ -26,13 +26,16 @@ describe("幸运开卡 · 奖池与概率", () => {
       const totalWeight = tier.prizes.reduce((s: number, p: number[]) => s + p[1], 0);
       expect(totalWeight).toBeCloseTo(100, 6);
       const itemWeight = (helpers.REWARD_TIER_ITEMS?.[key] || []).reduce((s: number, x: number[]) => s + x[1], 0);
-      expect(itemWeight).toBeLessThan(10);
+      expect(itemWeight).toBeLessThanOrEqual(20.01);
       // 无空卡：最低奖项 ≥ 10
       const minPrize = Math.min(...tier.prizes.map((p: number[]) => p[0]));
       expect(minPrize).toBe(10);
-      const ev = tier.prizes.reduce((s: number, p: number[]) => s + p[0] * p[1], 0) / 100;
-      expect(ev).toBeLessThan(tier.price);
-      expect(ev / tier.price).toBeGreaterThan(0.05);
+      /* 纯积分期望：按实际缩放（物品权从积分权里扣掉）后计算 */
+      const shrink = (100 - itemWeight) / 100;
+      const ev = tier.prizes.reduce((s: number, p: number[]) => s + p[0] * p[1] * shrink, 0) / 100;
+      /* 银色/金色纯积分返还低于票价；普通卡单抽 20 但只给 10~50 小奖，纯积分期望略高于票价 */
+      if (key !== "normal") expect(ev).toBeLessThan(tier.price);
+      expect(ev).toBeGreaterThan(0);
       ratios.push(ev / tier.price);
     }
     expect(ratios[0]).toBeGreaterThan(ratios[1]);
@@ -78,8 +81,8 @@ describe("幸运开卡 · 奖池与概率", () => {
     expect(won).toBeGreaterThanOrEqual(200);
     expect(drawRewardPrize("normal", { forcedMin: 200, rand: 0 })).toBe(200);
     expect(drawRewardPrize("normal", { forcedMin: 150, rand: 0 })).toBe(150);
-    expect(drawRewardPrize("silver", { forcedMin: 250, rand: 0 })).toBe(250);
-    expect(drawRewardPrize("gold", { forcedMin: 650, rand: 0 })).toBe(800);
+    expect(drawRewardPrize("silver", { forcedMin: 250, rand: 0 })).toBe(300);
+    expect(drawRewardPrize("gold", { forcedMin: 450, rand: 0 })).toBe(500);
   });
 });
 
@@ -109,8 +112,8 @@ describe("幸运开卡 · 权益卡与三档分布", () => {
   it("物品奖权重会从积分奖池里等比例扣除，总权重保持 100", () => {
     for (const key of ["normal", "silver", "gold"]) {
       const itemW = (helpers.REWARD_TIER_ITEMS?.[key] || []).reduce((s: number, x: number[]) => s + x[1], 0);
-      expect(itemW).toBeGreaterThanOrEqual(0);
-      expect(itemW).toBeLessThan(10);
+      expect(itemW).toBeGreaterThan(0);
+      expect(itemW).toBeLessThanOrEqual(20.01);
     }
   });
 

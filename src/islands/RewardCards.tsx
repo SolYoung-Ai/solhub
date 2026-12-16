@@ -1,7 +1,7 @@
 /**
  * 奖励 · 幸运开卡（/rewards/）
  *
- * 三档卡片（普通 50 / 银色 100 / 金色 200 积分），每天前 3 次普通卡免费。
+ * 三档卡片（普通 20 / 银色 50 / 金色 100 积分），每天前 3 次普通卡免费。
  * 三档奖池各不相同：普通最高 200、银色最高 300、金色最高 800 积分。
  * 奖品档位：10/20/30/40/50/60/70/80/90，100 起 150/200/250/300/350/400/500/600/800。
  * 选一张牌翻开：3D 翻牌 + 洗牌动画；结果与积分全部以 Worker 返回为准，
@@ -52,19 +52,19 @@ const TIER_META: Record<
   normal: {
     zh: "普通卡",
     en: "Standard",
-    sub: { zh: "最高 200 积分", en: "Up to 200 pts" },
+    sub: { zh: "最高 800 积分", en: "Up to 800 pts" },
     icon: Gift,
   },
   silver: {
     zh: "银色卡",
     en: "Silver",
-    sub: { zh: "最高 300 积分", en: "Up to 300 pts" },
+    sub: { zh: "更容易出权益卡", en: "Better card odds" },
     icon: Star,
   },
   gold: {
     zh: "金色卡",
     en: "Gold",
-    sub: { zh: "最高 800 积分", en: "Up to 800 pts" },
+    sub: { zh: "高值权益卡概率最高", en: "Best benefit cards" },
     icon: Crown,
   },
 };
@@ -91,8 +91,8 @@ const CONFETTI = Array.from({ length: 18 }, (_, i) => {
 
 /** 各档位可能掉落的权益卡 key（与 worker 的 REWARD_TIER_ITEMS 保持一致） */
 const TIER_ITEMS: Record<RewardTierKey, string[]> = {
-  normal: [],
-  silver: ["arena", "launch", "ai10", "boost24", "ad7"],
+  normal: ["arena", "ai10", "launch"],
+  silver: ["arena", "launch", "ai10", "boost24", "bounty", "ad7", "event"],
   gold: ["arena", "launch", "ai10", "boost24", "bounty", "ad7", "event"],
 };
 const ALL_ITEM_KEYS = ["arena", "launch", "ai10", "boost24", "bounty", "ad7", "event"];
@@ -250,7 +250,7 @@ export default function RewardCards({ locale = "zh" }: { locale?: Locale }) {
             {TIER_ORDER.map((key) => {
               const meta = TIER_META[key];
               const def = state?.tiers.find((t) => t.key === key);
-              const price = def?.price ?? (key === "gold" ? 200 : key === "silver" ? 100 : 50);
+              const price = def?.price ?? (key === "gold" ? 100 : key === "silver" ? 50 : 20);
               const active = tier === key;
               const isFreeNow = key === "normal" && freeLeft > 0;
               const Icon = meta.icon;
@@ -518,14 +518,14 @@ export default function RewardCards({ locale = "zh" }: { locale?: Locale }) {
               {(en
                 ? [
                     "Pick a tier, then flip one of the three cards to win points immediately.",
-                    "The first 3 Standard draws each day are free; after that: Standard 50, Silver 100, Gold 200 pts per flip.",
-                    "Each tier has its own pool — Standard up to 800, Silver up to 800, Gold up to 800 pts. Prizes are 10 / 20 / 30 … 90, then 100 / 150 / 200 … up to 800. Every card wins at least 10 pts — no empty cards.",
+                    "The first 3 Standard draws each day are free; after that: Standard 20, Silver 50, Gold 100 pts per flip.",
+                    "Each tier has its own pool — Standard up to 800, Silver up to 800, Gold up to 800 pts. Prizes are 10 / 20 / 30 … 90, then 100 / 150 / 200 … up to 800. Every card wins at least 10 pts — no empty cards. All three tiers can drop benefit cards (about 4% / 10% / 20%); Gold has the best odds for valuable ones like the 7-day sponsor slot, event pass and 24h boost.",
                     "Points are credited or deducted instantly. Paid draws are not refunded.",
                   ]
                 : [
                     "选一个档位，翻开三张牌中的任意一张，积分立刻进钱包。",
-                    "每天前 3 次普通卡免费；之后普通卡 50、银色卡 100、金色卡 200 积分 / 次。",
-                    "三档奖池不同：三档最高都是 800 积分，奖值为 10 / 20 / 30 … 90，100 起按 150 / 200 / 250 … 递增；每张牌至少 10 积分，没有空卡。银卡和金色卡还能抽到权益卡（擂台报名卡、发射次卡、AI 对话 10 次卡、助推 24 小时卡、悬赏次卡、赞助 7 天投放卡、活动发布卡）。",
+                    "每天前 3 次普通卡免费；之后普通卡 20、银色卡 50、金色卡 100 积分 / 次。",
+                    "三档最高都是 800 积分，奖值为 10 / 20 / 30 … 90，100 起按 150 / 200 / 250 … 递增；每张牌至少 10 积分，没有空卡。三档都能抽到权益卡（普通卡约 4%、银色卡约 10%、金色卡约 20%），金色卡更容易抽到赞助 7 天投放卡、活动发布卡、助推 24 小时卡等高价值权益卡。",
                     "开卡即扣积分或奖励积分，付费开卡后不支持退回。",
                   ]
               ).map((line, i) => (

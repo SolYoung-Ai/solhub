@@ -2,7 +2,7 @@
 /**
  * 奖励（/rewards/）—— 积分娱乐玩法：幸运开卡
  *
- * 每天前 3 次普通卡免费；之后普通卡 50 / 银色卡 100 / 金色卡 200 积分各开一次。
+ * 每天前 3 次普通卡免费；之后普通卡 20 / 银色卡 50 / 金色卡 100 积分各开一次。
  * 三档奖池不同：三档最高都是 800 积分，最低 10 积分（没有空卡）。
  * 抽奖与积分结算都在 Worker 的 /rewards/open 里完成。
  */
@@ -24,8 +24,8 @@ const en = usesEnglishCopy(locale);
   title={en ? "Rewards · SolHub" : "奖励 · SolHub"}
   description={
     en
-      ? "Lucky cards: 3 free Standard draws every day. Standard, Silver and Gold pay up to 800 pts; after the free draws they cost 50 / 100 / 200 pts. A points mini-game for fun."
-      : "幸运开卡：每天前 3 次普通卡免费；三档奖池不同，最高 800 积分，之后每次 50 / 100 / 200 积分。纯积分娱乐玩法。"
+      ? "Lucky cards: 3 free Standard draws every day. Standard, Silver and Gold pay up to 800 pts; after the free draws they cost 20 / 50 / 100 pts. A points mini-game for fun."
+      : "幸运开卡：每天前 3 次普通卡免费；三档奖池不同，最高 800 积分，之后每次 20 / 50 / 100 积分。纯积分娱乐玩法。"
   }
   route="/rewards/"
   locale={locale}
