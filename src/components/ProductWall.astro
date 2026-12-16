@@ -36,12 +36,13 @@ function initials(name: string): string {
 }
 ---
 
-<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-product-wall>
   {
     list.map((product, i) => (
       <a
         href={p(`/products/${product.slug}/`, locale)}
         data-click={product.slug}
+        data-wall-item={product.slug}
         class="card group relative flex h-full flex-col p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
       >
         <div class="flex items-start gap-3">
@@ -65,8 +66,16 @@ function initials(name: string): string {
             </span>
           )}
           <div class="min-w-0 flex-1 pr-7">
-            <h3 class="font-display line-clamp-2 text-[15px] font-bold leading-snug text-foreground transition-colors group-hover:text-accent">
-              {product.name}
+            <h3 class="font-display flex items-start gap-1 text-[15px] font-bold leading-snug text-foreground transition-colors group-hover:text-accent">
+              <span class="line-clamp-2">{product.name}</span>
+              <span
+                class="hidden h-[15px] w-[15px] shrink-0 items-center justify-center leading-none text-accent"
+                data-boost-flame={product.slug}
+                title={en ? "Boosted — pinned to top" : "助推中 · 置顶展示"}
+                aria-label={en ? "Boosted" : "助推中"}
+              >
+                <svg viewBox="0 0 24 24" class="h-[14px] w-[14px]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" /></svg>
+              </span>
             </h3>
             <p class="mt-0.5 text-[11px] text-muted-foreground">
               {productCategoryNameLocalized(product.category, productCategoryName(product.category), locale)}
@@ -94,6 +103,42 @@ function initials(name: string): string {
 
 <script>
   import { recordClick } from "@/lib/clicks";
+  import { base } from "@/lib/api-base";
+
+  /* 助推置顶：/stats/clicks 同时返回有效助推 { slug: { endAt, hours } }。
+     有效助推的产品挪到产品墙最前面（剩余时间越长越靠前），并点亮名字后的火苗；
+     其余保持构建期的收录时间顺序。 */
+  (async () => {
+    const grid = document.querySelector("[data-product-wall]") as HTMLElement | null;
+    if (!grid) return;
+    try {
+      const res = await fetch(`${base()}/stats/clicks`, { cache: "no-store" });
+      if (!res.ok) return;
+      const data = (await res.json()) as { boosts?: Record<string, { endAt?: number }> };
+      const boosts = data && data.boosts && typeof data.boosts === "object" ? data.boosts : {};
+      const now = Date.now();
+      const items = Array.from(grid.querySelectorAll<HTMLElement>("[data-wall-item]"));
+      const boosted: { el: HTMLElement; endAt: number }[] = [];
+      for (const el of items) {
+        const slug = el.getAttribute("data-wall-item") || "";
+        const rec = boosts[slug];
+        const endAt = rec && Number(rec.endAt) > now ? Number(rec.endAt) : 0;
+        if (!endAt) continue;
+        boosted.push({ el, endAt });
+        const flame = el.querySelector<HTMLElement>(`[data-boost-flame="${slug}"]`);
+        if (flame) flame.classList.remove("hidden");
+      }
+      if (!boosted.length) return;
+      boosted.sort((a, b) => b.endAt - a.endAt);
+      /* 按剩余时间倒序插到最前面 */
+      const first = grid.firstElementChild;
+      for (let i = boosted.length - 1; i >= 0; i--) {
+        grid.insertBefore(boosted[i].el, first);
+      }
+    } catch {
+      /* 拿不到就保持默认顺序 */
+    }
+  })();
 
   /* 事件委托：整墙只有这一个监听器，比 190 个 onClick 便宜得多；
      捕获阶段先记再放行，跳转不会被统计阻塞（recordClick 本身不 await）。 */
