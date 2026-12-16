@@ -1,10 +1,11 @@
 import type { Product } from "@/data/types";
-import type { ClickMap } from "@/lib/clicks";
+import type { ClickMap, BoostMap } from "@/lib/clicks";
 
 /**
  * SolHub 产品排序规则 —— 与数据分离，页面只消费排序结果与规则说明。
  *
- * 规则（透明、可解释，不含任何随机分数；助推只作用于世界页发射台，见 /boost/buy）：
+ * 规则（透明、可解释，不含任何随机分数；助推见 /boost/buy）：
+ * 0. 有效助推的产品排最前，按剩余时间（endAt）倒序，带小火苗标志；
  * 1. 核验状态权重：verified(0) > pending(1) > unverified(2)；
  * 2. 同一核验等级内**按点击量倒序**（口径见 /stats/click：只有「访问官网 /
  *    全屏使用」这类真实点击才计数，同一访客 10 分钟只计一次）；
@@ -13,20 +14,31 @@ import type { ClickMap } from "@/lib/clicks";
  *
  * 演示数据永远排最后。
  */
-export function rankProducts(list: Product[], clicks?: ClickMap): Product[] {
+export function rankProducts(list: Product[], clicks?: ClickMap, boosts?: BoostMap): Product[] {
   const c = clicks || {};
-  return [...list].sort((a, b) => {
-    const demo = Number(a.isDemo) - Number(b.isDemo);
+  const b = boosts || {};
+  const now = Date.now();
+  const boostEnd = (slug: string) => {
+    const rec = b[slug];
+    return rec && Number(rec.endAt) > now ? Number(rec.endAt) : 0;
+  };
+  return [...list].sort((a, bb) => {
+    const demo = Number(a.isDemo) - Number(bb.isDemo);
     if (demo !== 0) return demo;
-    const v = verificationWeight(a.verificationStatus) - verificationWeight(b.verificationStatus);
+    /* 助推优先：有效助推的产品排在最前，剩余时间越长越靠上 */
+    const ba = boostEnd(a.slug);
+    const bbb = boostEnd(bb.slug);
+    if ((ba > 0) !== (bbb > 0)) return ba > 0 ? -1 : 1;
+    if (ba !== bbb) return bbb - ba;
+    const v = verificationWeight(a.verificationStatus) - verificationWeight(bb.verificationStatus);
     if (v !== 0) return v;
     const ca = Number(c[a.slug]) || 0;
-    const cb = Number(c[b.slug]) || 0;
+    const cb = Number(c[bb.slug]) || 0;
     if (ca !== cb) return cb - ca;
     const ra = a.rankPosition ?? Number.MAX_SAFE_INTEGER;
-    const rb = b.rankPosition ?? Number.MAX_SAFE_INTEGER;
+    const rb = bb.rankPosition ?? Number.MAX_SAFE_INTEGER;
     if (ra !== rb) return ra - rb;
-    return new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime();
+    return new Date(bb.publishedAt).getTime() - new Date(a.publishedAt).getTime();
   });
 }
 
@@ -53,6 +65,6 @@ export const rankingRules: { title: string; detail: string }[] = [
   },
   {
     title: "按点击量排名",
-    detail: "同核验等级内按真实点击量排序：打开官网、进入工具都计一次，同一访客 10 分钟内只计一次。如需额外曝光，可用积分购买发射台助推（标注「助推」并暂时置顶），不影响这里的点击排序。",
+    detail: "其他产品在同核验等级内按真实点击量排序：打开官网、进入工具都计一次，同一访客 10 分钟内只计一次。用积分「助推」的产品（带小火苗标志）会排到最前，剩余时间越长越靠上。",
   },
 ];

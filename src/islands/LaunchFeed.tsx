@@ -26,7 +26,7 @@ const PAGE = 24;
  *
  * 已收录的独立产品自动组成时间流（不需要作者手动发更新）；
  * 作者可以用积分「助推」自己的产品：24 小时 300 积分 / 48 小时 500 积分 / 72 小时 700 积分，
- * 助推期间排在流最前并带高亮标；同一产品结束后冷却 72 小时。
+ * 助推期间排在流最前并带高亮标；同一产品助推中可续费（时长顺延），没有冷却。
  */
 export default function LaunchFeed({
   locale = "zh",
@@ -114,16 +114,25 @@ export default function LaunchFeed({
     setBoostBusy(true);
     setBoostMsg(null);
     try {
+      const wasLive = pickedLive;
       await buyBoost(boostSlug, useBoostCard ? 24 : opt.hours, useBoostCard ? boostCards[0]?.id : undefined);
       setBoostMsg({
         tone: "ok",
-        text: useBoostCard
-          ? en
-            ? "Boosted for 24h with your boost card — no points deducted."
-            : "已用助推 24 小时卡完成助推（未扣积分），产品在发射台顶部展示 24 小时。"
-          : en
-            ? `Boosted! It now sits at the top of the launchpad for ${opt.hours}h.`
-            : `助推成功，已经在发射台顶部展示 ${opt.hours} 小时。`,
+        text: wasLive
+          ? useBoostCard
+            ? en
+              ? "Renewed for 24h with your boost card — end time extended."
+              : "已用助推 24 小时卡续费，到期时间顺延 24 小时。"
+            : en
+              ? `Renewed! End time extended by ${opt.hours}h.`
+              : `续费成功，到期时间已顺延 ${opt.hours} 小时。`
+          : useBoostCard
+            ? en
+              ? "Boosted for 24h with your boost card — no points deducted."
+              : "已用助推 24 小时卡完成助推（未扣积分），产品在发射台顶部展示 24 小时。"
+            : en
+              ? `Boosted! It now sits at the top of the launchpad for ${opt.hours}h.`
+              : `助推成功，已经在发射台顶部展示 ${opt.hours} 小时。`,
       });
       setUseBoostCard(false);
       const fresh = await fetchBoostMine().catch(() => null);
@@ -384,7 +393,7 @@ export default function LaunchFeed({
                 <p className="mt-0.5 text-[11.5px] text-muted-foreground">
                   {en
                     ? "Pins your product to the top of the launchpad with a Boosted badge."
-                    : "让产品排在发射台最前并带「助推」标，结束后冷却 72 小时。"}
+                    : "让产品排在发射台最前并带「助推」标；助推中可续费顺延时长，无需等待冷却。"}
                 </p>
               </div>
               <button
@@ -461,7 +470,6 @@ export default function LaunchFeed({
                           <button
                             key={prod.slug}
                             type="button"
-                            disabled={!!live}
                             onClick={() => setBoostSlug(prod.slug)}
                             className={`flex w-full items-center gap-2.5 rounded-[10px] border px-2.5 py-2 text-left transition-colors ${
                               on ? "border-accent/60 bg-accent/5" : "border-border hover:bg-secondary/40"
@@ -474,6 +482,7 @@ export default function LaunchFeed({
                                 <span className="block text-[10.5px] text-accent">
                                   {en ? "Boost live until " : "助推中，至 "}
                                   {new Date(live.endAt).toLocaleString(en ? "en-US" : "zh-CN", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}
+                                  {en ? " · pick to renew" : " · 可选它续费"}
                                 </span>
                               )}
                             </span>
@@ -587,26 +596,30 @@ export default function LaunchFeed({
                     <button
                       type="button"
                       onClick={() => void submitBoost()}
-                      disabled={!boostSlug || boostBusy || !pickedOpt || !enough || pickedLive}
+                      disabled={!boostSlug || boostBusy || !pickedOpt || !enough}
                       className="btn btn-accent mt-4 !h-10 w-full gap-1.5 text-[13px] disabled:opacity-50"
                     >
                       {boostBusy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Flame className="h-4 w-4" aria-hidden="true" />}
                       {useBoostCard && hasBoostCard
                         ? en
-                          ? "Boost 24h with card · free"
-                          : "使用助推卡 · 24 小时免积分"
+                          ? `Renew 24h with card · free`
+                          : "使用助推卡 · 续费 24 小时免积分"
                         : pickedOpt
-                          ? en
-                            ? `Boost ${pickedOpt.hours}h · ${pickedOpt.price} points`
-                            : `助推 ${pickedOpt.hours} 小时 · 扣 ${pickedOpt.price} 积分`
+                          ? pickedLive
+                            ? en
+                              ? `Renew ${pickedOpt.hours}h · ${pickedOpt.price} points`
+                              : `续费 ${pickedOpt.hours} 小时 · 扣 ${pickedOpt.price} 积分`
+                            : en
+                              ? `Boost ${pickedOpt.hours}h · ${pickedOpt.price} points`
+                              : `助推 ${pickedOpt.hours} 小时 · 扣 ${pickedOpt.price} 积分`
                           : en
                             ? "Boost"
                             : "助推"}
                     </button>
                     <p className="mt-2 text-center text-[10.5px] text-muted-foreground">
                       {en
-                        ? `Each product cools down ${boostData.cooldownHours}h after a boost ends. Points are not refunded.`
-                        : `同一产品助推结束后冷却 ${boostData.cooldownHours} 小时，助推开始后积分不退。`}
+                        ? "Renewing while boosted extends the current end time. Points are not refunded."
+                        : "助推中续费会顺延到期时间；助推开始后积分不退。"}
                     </p>
                   </>
                 )}

@@ -15,6 +15,9 @@
 import { base } from "@/lib/api-base";
 
 export type ClickMap = Record<string, number>;
+export interface BoostMap {
+  [slug: string]: { endAt: number; hours: number };
+}
 
 const CACHE_KEY = "solhub:clicks:v1";
 const VISITOR_KEY = "solhub:vid:v1";
@@ -69,7 +72,7 @@ export async function fetchClicks(): Promise<ClickMap> {
   try {
     const res = await fetch(`${base()}/stats/clicks`, { cache: "no-store" });
     if (!res.ok) return memory ? memory.map : {};
-    const data = (await res.json()) as { clicks?: unknown };
+    const data = (await res.json()) as { clicks?: unknown; boosts?: unknown };
     const map = validMap(data.clicks);
     memory = { at: now, map };
     try {
@@ -108,5 +111,53 @@ export function recordClick(slug: string): void {
     }
   } catch {
     /* 统计失败不影响跳转 */
+  }
+}
+
+
+/* ---------------- 产品页助推（有效期内的 boosted 产品） ----------------
+   与点击量同一个接口 /stats/clicks（同一响应带 boosts 字段），单独缓存 60 秒。 */
+const BOOST_CACHE_KEY = "solhub:boosts:v1";
+const BOOST_CACHE_MS = 60 * 1000;
+let boostMemory: { at: number; map: BoostMap } | null = null;
+
+function validBoosts(v: unknown): BoostMap {
+  const out: BoostMap = {};
+  if (!v || typeof v !== "object") return out;
+  for (const [k, n] of Object.entries(v as Record<string, unknown>)) {
+    const rec = n as { endAt?: number; hours?: number } | null;
+    const end = Number(rec && rec.endAt);
+    if (typeof k === "string" && k && Number.isFinite(end) && end > 0) {
+      out[k] = { endAt: end, hours: Number(rec && rec.hours) || 0 };
+    }
+  }
+  return out;
+}
+
+export async function fetchBoosts(): Promise<BoostMap> {
+  const now = Date.now();
+  if (boostMemory && now - boostMemory.at < BOOST_CACHE_MS) return boostMemory.map;
+  try {
+    const cached = sessionStorage.getItem(BOOST_CACHE_KEY);
+    if (cached) {
+      const parsed = JSON.parse(cached) as { at?: number; map?: unknown };
+      if (parsed && typeof parsed.at === "number" && now - parsed.at < BOOST_CACHE_MS) {
+        boostMemory = { at: parsed.at, map: validBoosts(parsed.map) };
+        return boostMemory.map;
+      }
+    }
+  } catch { /* 忽略 */ }
+  try {
+    const res = await fetch(`${base()}/stats/clicks`, { cache: "no-store" });
+    if (!res.ok) return boostMemory ? boostMemory.map : {};
+    const data = (await res.json()) as { boosts?: unknown };
+    const map = validBoosts(data.boosts);
+    boostMemory = { at: now, map };
+    try {
+      sessionStorage.setItem(BOOST_CACHE_KEY, JSON.stringify({ at: now, map }));
+    } catch { /* 忽略 */ }
+    return map;
+  } catch {
+    return boostMemory ? boostMemory.map : {};
   }
 }

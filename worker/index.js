@@ -6188,31 +6188,29 @@ async function handleApiInner(request, env, ctx) {
       if (!product) return json(request, { error: "只能助推你自己名下的独立产品" }, 403);
       const boosts = await readBoosts(env);
       const now = Date.now();
-      const same = boosts.filter((b) => b.slug === slug).sort((a, b) => Date.parse(b.startAt || 0) - Date.parse(a.startAt || 0))[0];
-      if (same && Date.parse(same.endAt) > now) {
-        return json(request, { error: "这个产品正在助推中，结束后再来" }, 400);
-      }
-      if (same && Date.parse(same.endAt) + LAUNCH_BOOST_COOLDOWN_MS > now) {
-        const leftH = Math.ceil((Date.parse(same.endAt) + LAUNCH_BOOST_COOLDOWN_MS - now) / 3600000);
-        return json(request, { error: `同一个产品助推后冷却 ${Math.round(LAUNCH_BOOST_COOLDOWN_MS / 3600000)} 小时，还要等约 ${leftH} 小时` }, 429);
-      }
+      /* 2026-12-16：取消助推冷却与"助推中不能再买"限制 —— 助推中可以续费（在原到期时间上顺延），
+         结束后可立即再次助推。每个产品只保留一条有效助推记录（续费直接更新 endAt / hours）。 */
+      const active = boosts.find((b) => b.slug === slug && Date.parse(b.endAt) > now) || null;
       const today = updateDayKey(now);
       const todayCount = boosts.filter((b) => updateDayKey(Date.parse(b.startAt || 0)) === today).length;
       if (todayCount >= LAUNCH_BOOST_DAILY_MAX) {
         return json(request, { error: "今天助推名额已满，明天再来" }, 429);
       }
+      const baseEnd = active && Number.isFinite(Date.parse(active.endAt)) ? Date.parse(active.endAt) : now;
       const entry = {
-        id: newId(),
+        id: active && active.id ? active.id : newId(),
         slug,
         name: product.name,
         owner: actor.sid,
         ownerHandle: actor.handle,
-        hours,
-        startAt: new Date(now).toISOString(),
-        endAt: new Date(now + hours * 3600 * 1000).toISOString(),
-        createdAt: new Date(now).toISOString(),
+        hours: (active ? Math.max(0, Math.round((baseEnd - now) / 3600000)) : 0) + hours,
+        startAt: active && active.startAt ? active.startAt : new Date(now).toISOString(),
+        endAt: new Date(baseEnd + hours * 3600 * 1000).toISOString(),
+        createdAt: active && active.createdAt ? active.createdAt : new Date(now).toISOString(),
+        renewedAt: active ? new Date(now).toISOString() : "",
       };
-      const next = [entry, ...boosts].slice(0, LAUNCH_BOOST_KEEP);
+      /* 同一产品只保留最新一条记录：续费替换原记录 */
+      const next = [entry, ...boosts.filter((b) => b.slug !== slug)].slice(0, LAUNCH_BOOST_KEEP);
       /* 助推 24 小时卡：仅当请求 hours=24 且带有效卡时直接抵扣，不扣积分。
          非 24 小时保持原价（12h 200 / 48h 500）；24h 没有单卖，只能靠权益卡。 */
       let usedCard = false;
@@ -6241,7 +6239,13 @@ async function handleApiInner(request, env, ctx) {
             note: `发射台助推 · ${product.name}（${hours} 小时）`,
             ref: entry.id,
           });
-      return json(request, { ok: true, usedCard: usedCard || undefined, boost: { id: entry.id, slug, name: product.name, hours, startAt: entry.startAt, endAt: entry.endAt }, balance: wallet.balance });
+      return json(request, {
+        ok: true,
+        usedCard: usedCard || undefined,
+        renewed: !!active,
+        boost: { id: entry.id, slug, name: product.name, hours: entry.hours, startAt: entry.startAt, endAt: entry.endAt },
+        balance: wallet.balance,
+      });
     }
 
 
@@ -7134,10 +7138,20 @@ async function handleApiInner(request, env, ctx) {
        去重与计数写在同一个键里（一次写，不依赖进程内 Cache）：d 里放「目标 + IP 摘要」的最近点击时间，
        10 分钟内重复点击直接返回 counted:false。IP 不落库，只存摘要。 */
     if (url.pathname === "/stats/clicks" && request.method === "GET") {
-      if (!env.PROFILES) return json(request, { clicks: {} });
-      const rec = await kvGetJSON(env, CLICKS_KEY, null);
+      if (!env.PROFILES) return json(request, { clicks: {}, boosts: {} });
+      const [rec, boostList] = await Promise.all([kvGetJSON(env, CLICKS_KEY, null), readBoosts(env)]);
       const counts = rec && typeof rec === "object" && rec.c && typeof rec.c === "object" ? rec.c : {};
-      return json(request, { clicks: counts });
+      /* 有效助推：产品页据此把助推产品按剩余时长排在最前并显示小火苗 */
+      const nowMs = Date.now();
+      const boostsMap = {};
+      for (const b of boostList) {
+        if (!b || !b.slug) continue;
+        const end = Date.parse(b.endAt);
+        if (!(end > nowMs)) continue;
+        const prev = boostsMap[b.slug];
+        if (!prev || Number(prev.endAt) < end) boostsMap[b.slug] = { endAt: end, hours: Number(b.hours) || 0 };
+      }
+      return json(request, { clicks: counts, boosts: boostsMap });
     }
 
     if (url.pathname === "/stats/click" && request.method === "POST") {

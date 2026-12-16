@@ -63,3 +63,33 @@ describe("Ranking", () => {
     }
   });
 });
+
+
+describe("Ranking · 助推优先", () => {
+  it("有效助推的产品排在最前，剩余时间越长越靠上；其余仍按点击量", () => {
+    const now = Date.now();
+    const list = [
+      makeProduct({ id: "c", slug: "c", verificationStatus: "verified" }),
+      makeProduct({ id: "b", slug: "b", verificationStatus: "verified" }),
+      makeProduct({ id: "a", slug: "a", verificationStatus: "verified" }),
+      makeProduct({ id: "d", slug: "d", verificationStatus: "verified" }),
+    ];
+    const clicks = { c: 100, b: 50, a: 10, d: 5 };
+    const boosts = {
+      d: { endAt: now + 10 * 3600 * 1000, hours: 24 },
+      a: { endAt: now + 30 * 3600 * 1000, hours: 72 },
+    };
+    const ranked = rankProducts(list, clicks, boosts);
+    expect(ranked.map((x) => x.slug)).toEqual(["a", "d", "c", "b"]);
+  });
+
+  it("助推过期的产品不再置顶", () => {
+    const past = Date.now() - 3600 * 1000;
+    const list = [
+      makeProduct({ id: "a", slug: "a", verificationStatus: "verified" }),
+      makeProduct({ id: "b", slug: "b", verificationStatus: "verified" }),
+    ];
+    const ranked = rankProducts(list, { a: 1, b: 9 }, { a: { endAt: past, hours: 24 } });
+    expect(ranked.map((x) => x.slug)).toEqual(["b", "a"]);
+  });
+});

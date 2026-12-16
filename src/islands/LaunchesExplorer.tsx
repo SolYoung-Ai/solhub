@@ -1,5 +1,5 @@
 import { memo, useMemo, useRef, useState, useEffect, useCallback } from "react";
-import { ArrowRight, Bookmark, Globe, ShieldCheck } from "lucide-react";
+import { ArrowRight, Bookmark, Flame, Globe, ShieldCheck } from "lucide-react";
 import type { Product } from "@/data/types";
 import { rankProducts } from "@/lib/ranking";
 import {
@@ -13,7 +13,7 @@ import { p } from "@/lib/paths";
 import { buildSearchIndex, searchIndex } from "@/lib/search";
 import { cx } from "@/lib/utils";
 import { fetchLiveCommunity } from "@/lib/community";
-import { fetchClicks, type ClickMap } from "@/lib/clicks";
+import { fetchBoosts, fetchClicks, type BoostMap, type ClickMap } from "@/lib/clicks";
 import { isFavorite, toggleFavorite, subscribeFavorites, type FavItem, type FavKind } from "@/lib/favorites";
 import { fetchFavs, bumpLocal, reportFav, type FavCountMap } from "@/lib/favs";
 import type { Locale } from "@/i18n";
@@ -125,6 +125,8 @@ function FavButton({
 
 interface RowSharedProps {
   locale: Locale;
+  /** 是否在助推有效期内（产品名后显示小火苗） */
+  boosted?: boolean;
   /** 该行的公开收藏数。父组件只把这个数字传进来，不是整张 map —— 否则任何一行数字变化都会让 194 行全部失效 */
   favCount: number;
   /** 收藏增减。父组件的 bumpFav 是 useCallback 稳住的，不能在这里现造闭包 */
@@ -138,6 +140,7 @@ const ProductRow = memo(function ProductRow({
   favCount,
   locale,
   onBump,
+  boosted,
 }: RowSharedProps & { product: Product; rank: number | null }) {
   const en = usesEnglishCopy(locale);
   const desc = productShortDescription(
@@ -180,6 +183,15 @@ const ProductRow = memo(function ProductRow({
             <span className="font-display text-[15px] font-bold text-foreground group-hover:text-accent">
               {product.name}
             </span>
+            {boosted && (
+              <span
+                className="inline-flex items-center text-accent"
+                title={en ? "Boosted — sorted by remaining time" : "助推中 · 按剩余时间靠前"}
+                aria-label={en ? "Boosted" : "助推中"}
+              >
+                <Flame className="h-3.5 w-3.5" aria-hidden="true" />
+              </span>
+            )}
             <span className="badge hidden border-border-strong bg-secondary/60 text-muted-foreground sm:inline-flex">
               {en ? "Website" : "网站"}
             </span>
@@ -250,10 +262,15 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
 
   /* 点击量：排序第二优先级（核验等级之后），拿不到就退回精选顺序 */
   const [clicks, setClicks] = useState<ClickMap>({});
+  /* 助推：有效期内按剩余时间排最前，卡片名后带小火苗 */
+  const [boosts, setBoosts] = useState<BoostMap>({});
   useEffect(() => {
     let alive = true;
     fetchClicks().then((map) => {
       if (alive) setClicks(map);
+    });
+    fetchBoosts().then((map) => {
+      if (alive) setBoosts(map);
     });
     return () => {
       alive = false;
@@ -283,7 +300,7 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
     return [...products.filter((p) => !p.submittedBy), ...liveCommunity];
   }, [products, liveCommunity]);
 
-  const ranked = useMemo(() => rankProducts(catalog, clicks), [catalog, clicks]);
+  const ranked = useMemo(() => rankProducts(catalog, clicks, boosts), [catalog, clicks, boosts]);
   const categories = useMemo(() => {
     const set = new Set(catalog.map((p) => p.category));
     return Array.from(set);
@@ -373,7 +390,18 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
       list = list.filter((p) => matched.has(p.slug));
     }
     if (sort === "newest") {
-      list = list.slice().sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime());
+      const now = Date.now();
+      const bEnd = (slug: string) => {
+        const rec = boosts[slug];
+        return rec && rec.endAt > now ? rec.endAt : 0;
+      };
+      list = list.slice().sort((a, b) => {
+        const ba = bEnd(a.slug);
+        const bb = bEnd(b.slug);
+        if ((ba > 0) !== (bb > 0)) return ba > 0 ? -1 : 1;
+        if (ba !== bb) return bb - ba;
+        return new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime();
+      });
     }
     return list;
   }, [ranked, maker, group, category, query, locale, catalog, sort]);
@@ -548,6 +576,7 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
               favCount={favs[p.slug] || 0}
               locale={locale}
               onBump={bumpFav}
+              boosted={!!(() => { const b = boosts[p.slug]; return b && b.endAt > Date.now(); })()}
             />
           ))}
         </ul>
