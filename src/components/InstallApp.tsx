@@ -199,10 +199,6 @@ export default function InstallApp({
               {/* 头部 */}
               <div className="flex shrink-0 items-start justify-between gap-3 px-5 pt-5">
                 <div className="min-w-0">
-                  <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-accent">
-                    <MonitorDown className="h-3 w-3" aria-hidden="true" />
-                    {en ? "Desktop app" : "桌面应用"}
-                  </p>
                   <h2
                     id="install-title"
                     className="mt-1 font-display text-[19px] font-extrabold leading-tight tracking-tight text-foreground"

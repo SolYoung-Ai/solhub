@@ -203,9 +203,6 @@ export default function WelcomeDialog({ locale = "zh" }: { locale?: Locale }) {
             {/* 右上角：语言切换 + 页码 + 关闭。三者排成一行，
                 不再用 absolute 定位关闭按钮（会压住页码）。 */}
             <div className="mb-5 flex items-center justify-between gap-3">
-              <span className="min-w-0 truncate font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
-                SolHub · {en ? "Quick guide" : "新手引导"}
-              </span>
               <div className="flex shrink-0 items-center gap-1.5">
                 <button
                   type="button"

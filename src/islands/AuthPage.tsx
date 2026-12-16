@@ -175,9 +175,6 @@ export default function AuthPage({ locale = "zh", next = "" }: { locale?: Locale
       <div className="mx-auto grid w-full max-w-4xl items-stretch gap-8 lg:grid-cols-[1fr_400px] lg:gap-12">
         {/* 左侧：登录后能做什么 */}
         <div className="order-2 lg:order-1">
-          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-accent">
-            {en ? "SolHub Account" : "SolHub 账号"}
-          </p>
           {/* text-balance：这行中文在 1440 宽下会把「一切」拆成 一 / 切 两行，
               末尾落一个孤字；balance 让两行长度接近，看着才不别扭 */}
           <h1 className="mt-2 text-balance font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">

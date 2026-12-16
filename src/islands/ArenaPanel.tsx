@@ -124,10 +124,7 @@ export default function ArenaPanel({ locale = "zh" }: { locale?: Locale }) {
       <section className="card p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0 max-w-xl">
-            <p className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-accent">
-              <Trophy className="h-3.5 w-3.5" aria-hidden="true" /> {en ? "Weekly Arena" : "每周擂台"}
-            </p>
-            <h2 className="mt-1.5 font-display text-lg font-extrabold tracking-tight text-foreground sm:text-xl">
+            <h2 className="font-display text-lg font-extrabold tracking-tight text-foreground sm:text-xl">
               {en ? "Most new favorites this week wins 500 points" : "本周新增收藏最高的产品，拿走 500 积分"}
             </h2>
             <p className="mt-1.5 text-[13px] leading-6 text-muted-foreground">
@@ -211,9 +208,6 @@ export default function ArenaPanel({ locale = "zh" }: { locale?: Locale }) {
         <section className="flex flex-wrap items-center gap-3 rounded-[14px] border border-accent/25 bg-accent/[0.04] px-4 py-3">
           <Crown className="h-5 w-5 shrink-0 text-accent" aria-hidden="true" />
           <div className="min-w-0 flex-1">
-            <p className="text-[10.5px] font-semibold uppercase tracking-[0.12em] text-accent">
-              {en ? `Last winner · ${lastWinner.weekKey}` : `上期冠军 · ${lastWinner.weekKey}`}
-            </p>
             <div className="mt-1 flex flex-wrap items-center gap-2">
               <ListingIcon icon={lastWinner.winner.icon} name={lastWinner.winner.name} size="h-7 w-7 text-[11px]" />
               <a href={p(`/products/${lastWinner.winner.slug}/`, locale)} className="text-[13px] font-bold text-foreground hover:text-accent">

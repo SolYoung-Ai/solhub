@@ -217,10 +217,7 @@ export default function BountyBoard({ locale = "zh" }: { locale?: Locale }) {
       <section className="card p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0 max-w-xl">
-            <p className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-accent">
-              <Gift className="h-3.5 w-3.5" aria-hidden="true" /> {en ? "Bounties" : "悬赏"}
-            </p>
-            <h2 className="mt-1.5 font-display text-lg font-extrabold tracking-tight text-foreground sm:text-xl">
+            <h2 className="font-display text-lg font-extrabold tracking-tight text-foreground sm:text-xl">
               {en ? "Pay points for real feedback" : "用积分换真实反馈"}
             </h2>
             <p className="mt-1.5 text-[13px] leading-6 text-muted-foreground">
