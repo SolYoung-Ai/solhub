@@ -3,10 +3,11 @@ import type { Locale } from "@/i18n";
 
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import AuthPage from "@/islands/AuthPage.tsx";
-
-const next = Astro.url.searchParams.get("next") ?? "";
+import { safeNextPath } from "@/lib/paths";
 
 const locale: Locale = Astro.props.locale ?? "zh";
+const rawNext = Astro.url.searchParams.get("next") ?? "";
+const next = rawNext ? safeNextPath(rawNext, locale, Astro.url.origin) : "";
 ---
 
 <BaseLayout

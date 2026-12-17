@@ -42,3 +42,12 @@ PAYPAL_LINKS = '{"1000":"https://www.paypal.com/ncp/payment/MNVNXQYAQDN4E","3000
 [[kv_namespaces]]
 binding = "PROFILES"
 id = "bad8c625ab4846eb97b71b7166a3fab0"
+
+# 全局唯一账务对象：钱包、支付幂等与兑换码必须使用同一个事务边界。
+[[durable_objects.bindings]]
+name = "BILLING"
+class_name = "SolHubBilling"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["SolHubBilling"]

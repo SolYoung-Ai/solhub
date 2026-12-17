@@ -6,6 +6,7 @@ import InstallHead from "@/components/InstallHead.astro";
 import "../styles/global.css";
 import { usesEnglishCopy } from "@/i18n";
 import { jsonLd } from "@/lib/jsonld";
+import { CONTENT_SECURITY_POLICY, REFERRER_POLICY, PERMISSIONS_POLICY } from "@/lib/security";
 
 interface Props {
   title: string;
@@ -51,6 +52,10 @@ const orgJsonLd = {
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#ffffff" />
     <meta name="generator" content={Astro.generator} />
+    <meta http-equiv="Content-Security-Policy" content={CONTENT_SECURITY_POLICY} />
+    <meta name="referrer" content={REFERRER_POLICY} />
+    <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+    <meta http-equiv="Permissions-Policy" content={PERMISSIONS_POLICY} />
 
     <title>{pageTitle}</title>
     <meta name="description" content={description} />

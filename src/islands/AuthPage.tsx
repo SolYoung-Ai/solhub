@@ -19,7 +19,7 @@ import { loginEmail, registerEmail } from "@/lib/auth";
 import VerifyCodeField from "@/components/VerifyCodeField";
 import PasswordMeter from "@/components/PasswordMeter";
 import { passwordProblem } from "@/lib/password";
-import { p, baseUrl } from "@/lib/paths";
+import { p, safeNextPath } from "@/lib/paths";
 import { REF_STORE_KEY, resolveInviter } from "@/lib/wallet";
 import type { Locale } from "@/i18n";
 import { SegmentedControl } from "glisse";
@@ -50,32 +50,26 @@ export default function AuthPage({ locale = "zh", next = "" }: { locale?: Locale
   useEffect(() => {
     if (typeof window === "undefined") return;
     const q = new URLSearchParams(window.location.search).get("next");
-    if (q && q.startsWith("/") && !q.startsWith("//")) {
+    if (q) {
+      const safe = safeNextPath(q, locale, window.location.origin);
+      if (safe !== p("/my-submissions/", locale)) {
+        window.sessionStorage.setItem("solhub:next", safe);
+      }
       const url = new URL(window.location.href);
       url.searchParams.delete("next");
-      window.history.replaceState(null, "", url.pathname + url.search);
-      window.sessionStorage.setItem("solhub:next", q);
+      window.history.replaceState(null, "", url.pathname + url.search + url.hash);
     }
   }, []);
 
   /**
-   * 登录后的回跳地址。
-   *
-   * next 有两种写法：不带语言前缀的路由（/world/），或已经带前缀的完整地址
-   * （英文站传上来的 /en/account/）。后者如果直接丢给 p()，会被拼成
-   * /en/en/account/ —— 一个不存在的地址。所以先把 base 与 /en 前缀剥掉，
-   * 再交给 p() 重新加上当前语言前缀。
+   * 登录后的回跳地址：统一交给 safeNextPath 做同源校验，
+   * 兼容不带/带语言前缀的写法，并保留合法查询参数与锚点。
    */
   const safeNext = (): string => {
     try {
       const raw = (window.sessionStorage.getItem("solhub:next") || next || "").trim();
       window.sessionStorage.removeItem("solhub:next");
-      if (!raw.startsWith("/") || raw.startsWith("//")) return p("/my-submissions/", locale);
-      const base = baseUrl();
-      let route = raw;
-      if (base !== "/" && route.startsWith(base)) route = "/" + route.slice(base.length);
-      route = route.replace(/^\/en(?=\/|$)/, "") || "/";
-      return p(route, locale);
+      return safeNextPath(raw, locale, window.location.origin);
     } catch { /* ignore */ }
     return p("/my-submissions/", locale);
   };

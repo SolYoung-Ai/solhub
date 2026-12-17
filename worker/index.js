@@ -50,6 +50,7 @@
  */
 
 import { handleMcp } from "./mcp.js";
+export { SolHubBilling } from "./billing.js";
 /* 站内手册：由 scripts/gen-chat-manual.mjs 从 help.astro 抽取生成，别手改 */
 import { CHAT_MANUAL } from "./manual.js";
 
@@ -88,6 +89,33 @@ function redirect(request, url, extraHeaders) {
   return new Response(null, {
     status: 302,
     headers: { Location: url, ...corsFor(request), ...(extraHeaders || {}) },
+  });
+}
+
+/** 统一给 Worker 响应补安全头；已有专用 CSP 的媒体/托管页不覆盖。 */
+const WORKER_SECURITY_HEADERS = {
+  "X-Content-Type-Options": "nosniff",
+  "X-Frame-Options": "DENY",
+  "Referrer-Policy": "no-referrer",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+  "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+};
+function withSecurityHeaders(response) {
+  if (!response || response.status === 101) return response;
+  const headers = new Headers(response.headers);
+  for (const [key, value] of Object.entries(WORKER_SECURITY_HEADERS)) {
+    if (!headers.has(key)) headers.set(key, value);
+  }
+  if (!headers.has("Content-Security-Policy")) {
+    headers.set("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'");
+  }
+  if (response.status === 204 || response.status === 304) {
+    return new Response(null, { status: response.status, headers });
+  }
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
   });
 }
 
@@ -412,6 +440,7 @@ async function ensureUserHandle(env, email, user) {
   fresh.handle = handle;
   await env.PROFILES.put(`user:${email}`, JSON.stringify(fresh));
   await cacheWrite(env, `user:${email}`, JSON.stringify(fresh));
+  if (isUid(fresh.uid)) await writeUidRecord(env, fresh.uid, { email, handle });
   return handle;
 }
 
@@ -427,10 +456,13 @@ async function pidOf(env, sid) {
 async function sidOf(env, pidOrSid) {
   const id = String(pidOrSid || "").trim();
   if (!id) return "";
-  if (isEmailLogin(id)) return id.toLowerCase();
+  if (isEmailLogin(id)) {
+    const email = id.toLowerCase();
+    return (await resolveCurrentEmail(env, email)) || email;
+  }
   const raw = id.replace(/^@+/, "");
   const owner = await env.PROFILES.get(`handle:${raw.toLowerCase()}`, { cacheTtl: 30 });
-  if (owner) return owner;
+  if (owner) return (await resolveCurrentEmail(env, owner)) || owner;
   /* GitHub 账号：用户名本身就是公开标识，保持原样 */
   return raw;
 }
@@ -472,6 +504,140 @@ async function publicUser(env, pidOrSid) {
   };
 }
 
+/* ---------------- 稳定账号 UUID 与历史标识 ----------------
+   邮箱和 handle 都可以变更，只能用于登录与展示，不能再作为资产所有权真源。
+   user:<email>.uid 与 uid:<uuid> 双向绑定；后者永久保存历史邮箱和 handle。 */
+const UID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+function isUid(value) {
+  return UID_RE.test(String(value || "").trim());
+}
+function identityUid(identity) {
+  const uid = String((identity && (identity.uid || identity.user?.uid)) || "").trim().toLowerCase();
+  return isUid(uid) ? uid : "";
+}
+/** 存量账号没有 uid 时按邮箱确定性派生，避免多机房并发首次访问生成不同 UUID 导致钱包分裂。 */
+async function deriveLegacyUid(email) {
+  const digest = new Uint8Array(
+    await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`solhub:uid:${String(email || "").toLowerCase()}`)),
+  ).slice(0, 16);
+  digest[6] = (digest[6] & 0x0f) | 0x50;
+  digest[8] = (digest[8] & 0x3f) | 0x80;
+  const hex = [...digest].map((b) => b.toString(16).padStart(2, "0")).join("");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20, 32)}`;
+}
+async function writeUidRecord(env, uid, value) {
+  if (!isUid(uid)) throw new Error("invalid account uid");
+  const key = `uid:${uid.toLowerCase()}`;
+  const prev = (await kvGetJSON(env, key, {}, true)) || {};
+  const email = String(value.email || prev.email || "").trim().toLowerCase();
+  const handle = normalizeHandle(value.handle || prev.handle || "");
+  const legacyEmails = [...new Set([...(prev.legacyEmails || []), ...(value.legacyEmails || [])]
+    .map((v) => String(v || "").trim().toLowerCase()).filter((v) => EMAIL_RE.test(v) && v !== email))];
+  const legacyHandles = [...new Set([...(prev.legacyHandles || []), ...(value.legacyHandles || [])]
+    .map(normalizeHandle).filter((v) => HANDLE_RE.test(v) && v !== handle))];
+  const next = { uid: uid.toLowerCase(), email, handle, legacyEmails, legacyHandles };
+  await kvPutJSON(env, key, next);
+  return next;
+}
+async function ensureUserUid(env, email, user) {
+  const login = String(email || "").trim().toLowerCase();
+  const fresh = await kvGetJSON(env, `user:${login}`, null, true);
+  const rec = fresh || user;
+  if (!login || !rec) return "";
+  let uid = String(rec.uid || user?.uid || "").trim().toLowerCase();
+  if (uid && !isUid(uid)) throw new Error("invalid account uid");
+  if (!uid) uid = await deriveLegacyUid(login);
+  const mapped = await kvGetJSON(env, `uid:${uid}`, null, true);
+  if (mapped && mapped.email && mapped.email !== login) throw new Error("account uid conflict");
+  if (fresh && String(fresh.uid || "") !== uid) {
+    fresh.uid = uid;
+    await kvPutJSON(env, `user:${login}`, fresh);
+  }
+  if (!mapped || mapped.email !== login || normalizeHandle(mapped.handle || "") !== normalizeHandle(rec.handle || "")) {
+    await writeUidRecord(env, uid, { email: login, handle: rec.handle || "" });
+  }
+  return uid;
+}
+/** 可变的历史邮箱 / handle 只在解析时换成 UID；显式 UID 不匹配时绝不回退。 */
+async function resolveAccountUid(env, value) {
+  const raw = String(value || "").trim();
+  if (!raw) return "";
+  if (isUid(raw)) {
+    const uid = raw.toLowerCase();
+    return (await kvGetJSON(env, `uid:${uid}`, null, true)) ? uid : "";
+  }
+  let email = "";
+  if (isEmailLogin(raw)) {
+    email = await resolveCurrentEmail(env, raw);
+  } else {
+    const mapped = await env.PROFILES.get(`handle:${normalizeHandle(raw)}`, { cacheTtl: 30 });
+    if (mapped) email = await resolveCurrentEmail(env, mapped);
+  }
+  if (!email) return "";
+  const user = await kvGetJSON(env, `user:${email}`, null, true);
+  return user ? ensureUserUid(env, email, user) : "";
+}
+async function ownerMatches(env, value, identity) {
+  const uid = identityUid(identity);
+  if (!uid || !value) return false;
+  const raw = String(value).trim();
+  if (isUid(raw)) return raw.toLowerCase() === uid;
+  return (await resolveAccountUid(env, raw)) === uid;
+}
+async function communityProductOwnedBy(env, product, identity) {
+  if (!product) return false;
+  if (isUid(product.ownerUid)) return String(product.ownerUid).toLowerCase() === identityUid(identity);
+  return ownerMatches(env, product.submittedBy, identity);
+}
+async function productOwnedBy(env, product, identity) {
+  if (!product) return false;
+  const uid = identityUid(identity);
+  if (!uid) return false;
+  if (isUid(product.ownerUid) || isUid(product.developerUid)) {
+    return [product.ownerUid, product.developerUid]
+      .some((value) => isUid(value) && String(value).toLowerCase() === uid);
+  }
+  return (await ownerMatches(env, product.submittedBy, identity))
+    || (await ownerMatches(env, product.developerLogin, identity));
+}
+/** 通用资源归属：新记录写 ownerUid/sellerUid 后只认 UID；老记录才回退解析历史标识。 */
+async function recordOwnedBy(env, record, identity, uidKeys, legacyKeys) {
+  if (!record) return false;
+  const uid = identityUid(identity);
+  if (!uid) return false;
+  const explicit = (uidKeys || ["ownerUid"]).filter((key) => isUid(record[key]));
+  if (explicit.length) {
+    return explicit.some((key) => String(record[key]).toLowerCase() === uid);
+  }
+  for (const key of legacyKeys || ["owner", "ownerHandle"]) {
+    if (record[key] && await ownerMatches(env, record[key], identity)) return true;
+  }
+  return false;
+}
+async function productsOfIdentity(env, community, identity) {
+  const out = [];
+  for (const product of community) {
+    if (await communityProductOwnedBy(env, product, identity)) out.push(toCard(product));
+  }
+  return out;
+}
+async function claimedSlugsForIdentity(env, index, identity, user) {
+  const owned = [];
+  for (const product of index) {
+    if (product && product.slug && await productOwnedBy(env, product, identity)) owned.push(product.slug);
+  }
+  return [...new Set([...owned, ...claimedSlugsOf(user)])];
+}
+async function emailInUse(env, email) {
+  const login = String(email || "").trim().toLowerCase();
+  if (!login) return false;
+  const [user, alias] = await Promise.all([
+    env.PROFILES.get(`user:${login}`, { cacheTtl: 30 }),
+    env.PROFILES.get(`alias:${login}`, { cacheTtl: 30 }),
+  ]);
+  return !!(user || alias);
+}
+
 /* ---------------- 邮箱用户与会话（KV） ---------------- */
 
 async function createSession(request, env, email, credOverride) {
@@ -483,7 +649,10 @@ async function createSession(request, env, email, credOverride) {
      避免这里再读一次 KV 拿到边缘缓存里的旧版本号（会导致新会话一建立就失效）。 */
   const rec = await kvGetJSON(env, `user:${email}`, null, true);
   const cred = credOverride || (await readCredential(env, email));
+  const uid = await ensureUserUid(env, email, rec);
+  if (!uid) throw new Error("user not found");
   const session = {
+    uid,
     email,
     handle: (rec && rec.handle) || "",
     pwdVersion: (cred && cred.ver) || 0,
@@ -514,26 +683,25 @@ async function getSessionUser(request, env) {
   if (!raw) return null;
   try {
     const s = JSON.parse(raw);
-    let email = s.email || "";
-    /* 优先用 handle 反查当前邮箱：用户改过邮箱时映射已更新，这里自动跟着走 */
-    if (s.handle) {
-      const mapped = await env.PROFILES.get(`handle:${s.handle}`, { cacheTtl: 30 });
-      if (mapped) email = mapped;
+    let email = "";
+    if (isUid(s.uid)) {
+      /* 新会话只认 UID → 当前邮箱。handle 是可改展示名，永远没有身份裁决权。 */
+      const mapping = await kvGetJSON(env, `uid:${String(s.uid).toLowerCase()}`, null, true);
+      if (!mapping || !mapping.email) return null;
+      email = mapping.email;
+    } else {
+      /* 老会话没有 UID：只沿 email alias 链迁移，绝不拿 handle 覆盖 email。 */
+      email = await resolveCurrentEmail(env, s.email || "");
     }
-    let userRaw = email ? await env.PROFILES.get(`user:${email}`, { cacheTtl: 30 }) : null;
-    /* 兜底：老会话只记了邮箱，改邮箱后走 alias 链找回 */
-    let hops = 0;
-    while (!userRaw && email && hops < 3) {
-      const alias = await env.PROFILES.get(`alias:${email}`, { cacheTtl: 30 });
-      if (!alias) break;
-      email = alias;
-      userRaw = await env.PROFILES.get(`user:${email}`, { cacheTtl: 30 });
-      hops += 1;
-    }
+    if (!email) return null;
+    const userRaw = await env.PROFILES.get(`user:${email}`, { cacheTtl: 30 });
     if (!userRaw) return null;
     /* 被封禁的账号立即掉线（按匿名处理） */
     if (await env.PROFILES.get(`ban:${email}`)) return null;
     const user = JSON.parse(userRaw);
+    if (user.email && String(user.email).toLowerCase() !== email) return null;
+    if (s.uid && user.uid && String(user.uid).toLowerCase() !== String(s.uid).toLowerCase()) return null;
+    const uid = isUid(s.uid) ? String(s.uid).toLowerCase() : await ensureUserUid(env, email, user);
     /* 密码被重置过：旧会话一律失效。
        密码版本号以 pw:* 为准（改密码只写那个键，不会碰资料记录）；
        老账号还没有 pw:* 时，回落到 user:* 里的版本号。
@@ -558,6 +726,7 @@ async function getSessionUser(request, env) {
     }
     if (uv > sv) return null;
     return {
+      uid,
       email: user.email,
       handle: user.handle || "",
       displayName: user.displayName || "",
@@ -583,7 +752,7 @@ async function getSessionUser(request, env) {
 
 async function getIdentity(request, env) {
   const session = await getSessionUser(request, env);
-  if (session) return { type: "email", login: session.email, user: session };
+  if (session) return { type: "email", uid: session.uid, login: session.email, user: session };
   return null;
 }
 
@@ -1556,7 +1725,13 @@ async function chatUserContext(env, sid, focusSlug) {
     walletSnapshot(env, sid),
     kvGetJSON(env, EVENTS_KEY, [], true),
   ]);
-  const claimed = mergeProducts(productsOf(community, pid), allClaimedSlugs(index, pid, mine), index);
+  const uid = mine ? await ensureUserUid(env, sid, mine) : await resolveAccountUid(env, sid);
+  const identity = { type: "email", uid, login: sid, user: { ...(mine || {}), uid, handle: pid || (mine && mine.handle) || "", email: sid } };
+  const claimed = mergeProducts(
+    await productsOfIdentity(env, community, identity),
+    await claimedSlugsForIdentity(env, index, identity, mine),
+    index,
+  );
   const visible = claimed.filter((p) => p && p.slug);
 
   const lines = [];
@@ -1573,7 +1748,10 @@ async function chatUserContext(env, sid, focusSlug) {
 
   /* 只带当前关注的那一个的正文，避免把 8 个产品的长描述全塞进上下文 */
   if (focusSlug) {
-    const raw = community.find((p) => p.slug === focusSlug && (p.submittedBy === pid || p.submittedBy === sid));
+    let raw = null;
+    for (const p of community) {
+      if (p && p.slug === focusSlug && await communityProductOwnedBy(env, p, identity)) { raw = p; break; }
+    }
     if (raw) {
       lines.push("");
       lines.push(`用户当前选中要聊的产品：${raw.name}（/${"products"}/${raw.slug}/）`);
@@ -1934,12 +2112,18 @@ async function takeVCode(env, purpose, email, input) {
  */
 async function resolveCurrentEmail(env, email) {
   let cur = String(email || "").trim().toLowerCase();
-  for (let i = 0; i < 3; i++) {
-    if (!cur) return "";
-    if (await env.PROFILES.get(`user:${cur}`, { cacheTtl: 30 })) return cur;
+  const seen = new Set();
+  for (let i = 0; i < 8; i++) {
+    if (!cur || seen.has(cur)) return "";
+    seen.add(cur);
+    /* alias 优先于 user：即使历史上旧邮箱曾被重新注册，也不能覆盖原账号迁移链。 */
     const alias = await env.PROFILES.get(`alias:${cur}`, { cacheTtl: 30 });
-    if (!alias) return "";
-    cur = alias;
+    if (alias) {
+      cur = String(alias).trim().toLowerCase();
+      continue;
+    }
+    if (await env.PROFILES.get(`user:${cur}`, { cacheTtl: 30 })) return cur;
+    return "";
   }
   return "";
 }
@@ -1962,42 +2146,32 @@ function isDevRequest(request, env) {
 }
 
 /**
- * 占用一次发码配额（KV，全局权威计数）。
- *
+ * 占用一次发码配额（账务 DO 原子计数，跨机房强一致）。
  * 先占后发：并发下不会超发。发信失败时用 releaseVCodeQuota 退回。
- * 计数是「读-改-写」，KV 最终一致下偶尔会丢一两次增量 —— 对限额而言，
- * 丢增量意味着最多多放行几封，量级远小于预算本身，可以接受。
+ * 调用方必须先完成冷却/窗口/IP 校验，避免被拒绝的匿名请求空耗全站额度。
  */
 async function claimVCodeQuota(env) {
   const today = new Date().toISOString().slice(0, 10);
-  const q = (await kvGetJSON(env, "vcode:quota", null, true)) || {};
-  const day = q.d === today ? (q.day || 0) : 0;   // 跨天自动归零
-  const total = q.total || 0;
-  if (day >= dailyBudget(env)) {
-    return { ok: false, error: "今日验证码发送额度已用尽，请明天再试" };
+  try {
+    const result = await billingCall(env, "vcodeClaim", {
+      day: today,
+      dailyBudget: dailyBudget(env),
+      totalBudget: totalBudget(env),
+    });
+    return { ok: true, day: today, dayUsed: result.day, total: result.total };
+  } catch (error) {
+    if (error instanceof BillingRequestError && /^VCODE_(DAILY|TOTAL)_LIMIT$/.test(error.code)) {
+      return { ok: false, status: 429, error: error.message };
+    }
+    return { ok: false, status: 503, error: "验证码服务暂时不可用，请稍后重试" };
   }
-  if (total >= totalBudget(env)) {
-    return { ok: false, error: "免费发信额度即将用尽，验证码发送已暂停，请联系管理员" };
-  }
-  await env.PROFILES.put(
-    "vcode:quota",
-    JSON.stringify({ d: today, day: day + 1, total: total + 1 }),
-    { expirationTtl: 31536000 }, // 1 年不清理
-  );
-  return { ok: true };
 }
 
 /** 退回一次配额（发信失败时调用，避免临时故障白白吃掉当天额度） */
-async function releaseVCodeQuota(env) {
-  const today = new Date().toISOString().slice(0, 10);
-  const q = (await kvGetJSON(env, "vcode:quota", null, true)) || {};
-  const day = q.d === today ? Math.max(0, (q.day || 0) - 1) : 0;
-  const total = Math.max(0, (q.total || 0) - 1);
-  await env.PROFILES.put(
-    "vcode:quota",
-    JSON.stringify({ d: today, day, total }),
-    { expirationTtl: 31536000 },
-  );
+async function releaseVCodeQuota(env, day) {
+  try {
+    await billingCall(env, "vcodeRelease", { day: day || new Date().toISOString().slice(0, 10) });
+  } catch { /* 退回失败不阻塞错误响应，等待人工对账 */ }
 }
 
 /**
@@ -2026,17 +2200,8 @@ async function issueCode(request, env, purpose, target) {
     return { status: 429, body: { error: "今日验证码发送额度已用尽，请明天再试" } };
   }
 
-  /* 2) 全站每日 / 累计配额（KV 权威计数，全球收敛）
-        阿里云侧没有「每日发送量上限」可设，账号级地板是 500 封/天，
-        所以费用能不能压到 0 取决于这两行数。
-        注意：配额在干跑模式下同样生效 —— 联调时可用 DM_DAILY_BUDGET 调小来验证阈值。 */
-  const claim = await claimVCodeQuota(env);
-  if (!claim.ok) {
-    return { status: 429, body: { error: claim.error } };
-  }
-  let quotaClaimed = true;
-
-  /* 3) 元数据：冷却 / 窗口次数（实时读：冷却窗口要能立刻生效） */
+  /* 2) 元数据：冷却 / 窗口次数（实时读：冷却窗口要能立刻生效）
+        必须在占用配额之前校验，否则匿名重复请求会只消耗配额却不发信。 */
   const meta = (await kvGetJSON(env, metaKey, null, true)) || {};
   if (meta.w && now - meta.w < VCODE_COOLDOWN * 1000) {
     return { status: 429, body: { error: `请 ${retryAfterSec(meta.w, VCODE_COOLDOWN)} 秒后再获取验证码` } };
@@ -2045,11 +2210,20 @@ async function issueCode(request, env, purpose, target) {
     return { status: 429, body: { error: `同一邮箱 10 分钟内最多获取 ${VCODE_WINDOW_MAX} 次验证码，请 ${retryAfterSec(meta.w || now, VCODE_TTL)} 秒后再试` } };
   }
 
-  /* 4) 同一 IP 每小时最多 10 次（Cache：机房内粗粒度兜底，跨机房不共享，仅作辅助） */
+  /* 3) 同一 IP 每小时最多 10 次（Cache：机房内粗粒度兜底，跨机房不共享，仅作辅助） */
   const ipKey = `vcode:ip:${clientIp(request).replace(/[^a-zA-Z0-9.:_-]/g, "")}`;
   const ip = await rateLimitPeek(ipKey);
   if (!devMode && ip.count >= 10) {
     return { status: 429, body: { error: `发码过于频繁，请 ${retryAfterSec(ip.startedAt, 3600)} 秒后再试` } };
+  }
+
+  /* 4) 全站每日 / 累计配额（DO 原子计数，全球强一致）
+        阿里云侧没有「每日发送量上限」可设，账号级地板是 500 封/天，
+        所以费用能不能压到 0 取决于这两个数。
+        注意：配额在干跑模式下同样生效 —— 联调时可用 DM_DAILY_BUDGET 调小来验证阈值。 */
+  const claim = await claimVCodeQuota(env);
+  if (!claim.ok) {
+    return { status: claim.status || 429, body: { error: claim.error } };
   }
 
   /* 5) 落码：一枚码一个键，天然并存、互不覆盖 */
@@ -2057,14 +2231,6 @@ async function issueCode(request, env, purpose, target) {
   await env.PROFILES.put(vcodeKey(purpose, target, code), JSON.stringify({ t: now }), {
     expirationTtl: VCODE_TTL,
   });
-  /* 6) 更新元数据：冷却起点 + 窗口次数，并清零猜错次数与锁定
-        （重新发码 = 用户自救，给回新的 5 次机会） */
-  await env.PROFILES.put(metaKey, JSON.stringify({
-    w: now,
-    s: (meta.s || 0) + 1,
-    n: 0,
-    l: 0,
-  }), { expirationTtl: VCODE_TTL });
 
   const sent = await sendMail(env, {
     to: target,
@@ -2075,12 +2241,21 @@ async function issueCode(request, env, purpose, target) {
   if (!sent.ok) {
     /* 发信失败：撤掉这枚码 + 退回配额，让用户可以立即重试 */
     await env.PROFILES.delete(vcodeKey(purpose, target, code));
-    if (quotaClaimed) await releaseVCodeQuota(env);
+    await releaseVCodeQuota(env, claim.day);
     if (sent.quota) {
       return { status: 429, body: { error: "验证码服务暂时受限，请稍后再试" } };
     }
     return { status: 502, body: { error: sent.error } };
   }
+  /* 6) 发信成功后才记录冷却与窗口次数：失败时不锁用户，也避免无效占用窗口 */
+  try {
+    await env.PROFILES.put(metaKey, JSON.stringify({
+      w: now,
+      s: (meta.s || 0) + 1,
+      n: 0,
+      l: 0,
+    }), { expirationTtl: VCODE_TTL });
+  } catch { /* 冷却元数据写失败不影响已发出的验证码 */ }
   await rateLimitHit(ipKey, 3600);
   /* 干跑模式：只有在同时提供正确的联调密钥时才回传验证码。
      生产环境不设 DM_DRY_RUN，因此这条路径根本不存在。 */
@@ -2234,6 +2409,9 @@ async function findEvent(env, idOrSlug) {
  */
 async function isEventOwner(env, ev, identity) {
   if (!ev || !identity) return false;
+  if (identityUid(identity)) {
+    return recordOwnedBy(env, ev, identity, ["ownerUid"], ["owner", "ownerHandle"]);
+  }
   const sid = identity.login;
   if (ev.owner && ev.owner === sid) return true;
   if (!ev.ownerHandle) return false;
@@ -2723,7 +2901,8 @@ function updateDayKey(ts) {
 }
 
 /** 产品归属：目录条目（developerLogin）/ 社区提交（submittedBy）/ 本人认领（productSlugs） */
-async function productForUpdate(env, slug, login) {
+async function productForUpdate(env, slug, identity) {
+  const login = identity.login;
   const [community, index, user] = await Promise.all([
     readCommunity(env),
     readProductIndex(env),
@@ -2733,12 +2912,8 @@ async function productForUpdate(env, slug, login) {
     community.find((p) => p && p.slug === slug) || index.find((p) => p && p.slug === slug);
   if (!entry) return null;
 
-  const pid = await pidOf(env, login);
-  const owners = new Set(
-    [entry.developerLogin, entry.submittedBy].filter(Boolean).map((v) => String(v)),
-  );
   const claimed = claimedSlugsOf(user);
-  const mine = owners.has(login) || (!!pid && owners.has(pid)) || claimed.includes(slug);
+  const mine = (await productOwnedBy(env, entry, identity)) || claimed.includes(slug);
 
   return {
     slug,
@@ -2855,7 +3030,7 @@ async function actorOf(env, identity) {
   const sid = identity.sid || identity.login;
   const u = await kvGetJSON(env, `user:${sid}`, null, true);
   const handle = (u && u.handle) || handleFromEmail(sid);
-  return { sid, handle, name: (u && u.displayName) || handle };
+  return { uid: identityUid(identity), sid, handle, name: (u && u.displayName) || handle };
 }
 
 /** 我名下的可展示产品（社区提交 / 目录归属 / 本人认领），只取独立产品（与首页口径一致） */
@@ -2866,13 +3041,11 @@ async function myProductsFor(env, identity) {
     readProductIndex(env),
     kvGetJSON(env, `user:${sid}`, null, true),
   ]);
-  const pid = await pidOf(env, sid);
-  const owners = new Set([sid, identity.login, pid].filter(Boolean));
   const claimed = new Set(claimedSlugsOf(user));
   const map = new Map();
   for (const p of [...community, ...index]) {
     if (!p || !p.slug || map.has(p.slug) || p.makerType === "company") continue;
-    const mine = owners.has(p.developerLogin) || owners.has(p.submittedBy) || claimed.has(p.slug);
+    const mine = (await productOwnedBy(env, p, identity)) || claimed.has(p.slug);
     if (mine) map.set(p.slug, { slug: p.slug, name: p.name || p.slug, icon: absIcon(p.icon), desc: p.shortDescription || "" });
   }
   return [...map.values()];
@@ -2898,12 +3071,13 @@ async function settleArenaWeeks(env, weeks, nowTs) {
     const paidKey = `arena:paid:${wk.key}`;
     const already = await kvGetJSON(env, paidKey, null);
     if (best && best.delta > 0 && best.owner && !already) {
-      await addPoints(env, best.owner, ARENA_PRIZE, {
+      const payoutTarget = best.ownerUid || best.owner;
+      await addPoints(env, payoutTarget, ARENA_PRIZE, {
         type: "arena_prize",
         note: `每周擂台冠军奖励 · ${best.name || best.slug}`,
         ref: wk.key,
       });
-      await kvPutJSON(env, paidKey, { at: new Date(now).toISOString(), slug: best.slug, owner: best.owner, points: ARENA_PRIZE });
+      await kvPutJSON(env, paidKey, { at: new Date(now).toISOString(), slug: best.slug, owner: payoutTarget, points: ARENA_PRIZE });
       wk.winner = {
         slug: best.slug,
         name: best.name || best.slug,
@@ -2924,7 +3098,7 @@ async function settleArenaWeeks(env, weeks, nowTs) {
 }
 
 /** 悬赏输出前去掉发布者/回复者的内部账号，只留公开 handle 与昵称 */
-function publicBounty(b, viewerSid) {
+function publicBounty(b, viewerSid, viewerUid) {
   return {
     id: b.id,
     title: b.title || "",
@@ -2942,7 +3116,7 @@ function publicBounty(b, viewerSid) {
     closedAt: b.closedAt || "",
     ownerHandle: b.ownerHandle || "",
     ownerName: b.ownerName || b.ownerHandle || "",
-    mine: !!(viewerSid && b.owner === viewerSid),
+    mine: !!(viewerSid && ((viewerUid && isUid(b.ownerUid) && String(b.ownerUid).toLowerCase() === viewerUid) || b.owner === viewerSid)),
     replies: (Array.isArray(b.replies) ? b.replies : []).map((r) => ({
       id: r.id,
       userHandle: r.userHandle || "",
@@ -3341,7 +3515,21 @@ async function ownedProductCount(env, sid, handle) {
     readCommunity(env),
     kvGetJSON(env, `hosted:user:${sid}`, []) || [],
   ]);
-  const communityCount = community.filter((p) => p && p.submittedBy === handle).length;
+  let identity = null;
+  if (isEmailLogin(sid)) {
+    const email = (await resolveCurrentEmail(env, sid)) || sid;
+    const user = await kvGetJSON(env, `user:${email}`, null, true);
+    const uid = user ? await ensureUserUid(env, email, user) : "";
+    identity = { type: "email", uid, login: email, user: { ...(user || {}), handle: handle || user?.handle || "" } };
+  }
+  let communityCount = 0;
+  if (identity) {
+    for (const p of community) {
+      if (await communityProductOwnedBy(env, p, identity)) communityCount += 1;
+    }
+  } else {
+    communityCount = community.filter((p) => p && p.submittedBy === handle).length;
+  }
   const hostedCount = Array.isArray(hosted) ? hosted.length : 0;
   return { total: communityCount + hostedCount, communityCount, hostedCount };
 }
@@ -3468,33 +3656,104 @@ async function refCodeOf(env, sid) {
   return "";
 }
 
+class BillingRequestError extends Error {
+  constructor(status, code, message) {
+    super(message);
+    this.status = status;
+    this.code = code;
+  }
+}
+
+/** 全局唯一账务对象：钱包、流水、支付幂等与兑换码在一个 transaction 内提交。 */
+async function billingCall(env, action, payload) {
+  if (!env.BILLING) throw new BillingRequestError(503, "BILLING_NOT_CONFIGURED", "账务服务尚未配置");
+  const id = env.BILLING.idFromName("global");
+  const res = await env.BILLING.get(id).fetch("https://billing.internal/", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action, ...(payload || {}) }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.ok) {
+    throw new BillingRequestError(res.status, String(data.code || "BILLING_ERROR"), String(data.error || "账务操作失败"));
+  }
+  return data;
+}
+
+/** 把当前/历史邮箱和 handle 汇总到 UID，并只读导入旧 KV 钱包。 */
+async function billingAccount(env, sid) {
+  const raw = String(sid || "").trim();
+  let email = "";
+  let uid = "";
+  if (isUid(raw)) {
+    uid = raw.toLowerCase();
+    const mapped = await kvGetJSON(env, `uid:${uid}`, null, true);
+    email = String(mapped?.email || "").toLowerCase();
+  } else if (isEmailLogin(raw)) {
+    email = await resolveCurrentEmail(env, raw);
+  } else if (raw) {
+    const mapped = await env.PROFILES.get(`handle:${normalizeHandle(raw)}`, { cacheTtl: 30 });
+    if (mapped) email = await resolveCurrentEmail(env, mapped);
+  }
+  const user = email ? await kvGetJSON(env, `user:${email}`, null, true) : null;
+  if (!user) throw new BillingRequestError(404, "ACCOUNT_NOT_FOUND", "支付目标账号不存在");
+  uid = await ensureUserUid(env, email, user);
+  const mapping = (await kvGetJSON(env, `uid:${uid}`, {}, true)) || {};
+  const sids = [...new Set([
+    raw,
+    email,
+    user.handle,
+    ...(mapping.legacyEmails || []),
+    ...(mapping.legacyHandles || []),
+  ].map((v) => String(v || "").trim()).filter((v) => v && !isUid(v)))];
+  const sources = await Promise.all(sids.map(async (legacySid) => {
+    const [wallet, ledger] = await Promise.all([
+      kvGetJSON(env, walletKey(legacySid), null, true),
+      kvGetJSON(env, ledgerKey(legacySid), [], true),
+    ]);
+    return { sid: legacySid, wallet, ledger: Array.isArray(ledger) ? ledger : [] };
+  }));
+  return { uid, email, legacy: { sources } };
+}
+
+async function billingFor(env, sid, action, payload) {
+  const account = await billingAccount(env, sid);
+  return billingCall(env, action, { ...(payload || {}), uid: account.uid, legacy: account.legacy });
+}
+
+function publicWallet(wallet) {
+  const w = wallet || {};
+  const balance = Number(w.balance) || 0;
+  return {
+    balance,
+    available: Math.max(0, balance),
+    spent: Number(w.spent) || 0,
+    earned: Number(w.earned) || 0,
+  };
+}
+
 /** 钱包快照：balance 当前余额，available 可用（预留给冻结/提现），earned 累计获得 */
 async function walletSnapshot(env, sid) {
-  const w = (await kvGetJSON(env, walletKey(sid), null, true)) || {};
-  const balance = Number(w.balance) || 0;
-  const spent = Number(w.spent) || 0;
-  const earned = Number(w.earned) || balance;
-  /* 目前没有冻结/提现，可用即余额；spent 先留着，接入消费后从 available 里扣 */
-  return { balance, available: Math.max(0, balance), spent, earned };
+  const result = await billingFor(env, sid, "snapshot");
+  return publicWallet(result.wallet);
+}
+
+async function walletDetail(env, sid) {
+  const result = await billingFor(env, sid, "snapshot");
+  return { wallet: publicWallet(result.wallet), ledger: Array.isArray(result.ledger) ? result.ledger : [] };
 }
 
 /** 加/减积分并写一条明细。amount 为负数时是消费。 */
-async function addPoints(env, sid, amount, entry) {
-  const w = (await kvGetJSON(env, walletKey(sid), null, true)) || {};
-  const delta = Number(amount) || 0;
-  const balance = (Number(w.balance) || 0) + delta;
-  const earned = (Number(w.earned) || 0) + Math.max(0, delta);
-  const next = { balance, spent: Number(w.spent) || 0, earned, updatedAt: new Date().toISOString() };
-  await kvPutJSON(env, walletKey(sid), next);
-  const ledger = (await kvGetJSON(env, ledgerKey(sid), [])) || [];
-  ledger.unshift({
-    id: newId(),
-    at: next.updatedAt,
-    amount: delta,
-    ...entry,
+async function addPoints(env, sid, amount, entry, options) {
+  const cleanEntry = { ...(entry || {}) };
+  delete cleanEntry.opId;
+  const result = await billingFor(env, sid, "adjust", {
+    amount: Number(amount) || 0,
+    entry: cleanEntry,
+    opId: String(options?.opId || entry?.opId || ""),
+    clamp: !!options?.clamp,
   });
-  await kvPutJSON(env, ledgerKey(sid), ledger.slice(0, LEDGER_MAX));
-  return next;
+  return publicWallet(result.wallet);
 }
 
 /* ---------------- 支付宝充值（一人付 / OPCPay） ----------------
@@ -3561,19 +3820,29 @@ function paypalUrlWithLogin(baseUrl, login) {
   }
 }
 
-/** 幂等：同一个 PayPal 交易号只发一次积分（ref = paypal:<txn>） */
+/** 幂等：同一个 PayPal 交易号只发一次积分，交易与钱包在 DO 内原子提交。 */
 async function paypalGrant(env, sid, points, txn, note) {
-  const key = `pay:pp:granted:${txn}`;
-  const already = await kvGetJSON(env, key, null, true);
-  if (already) return { dup: true, wallet: await walletSnapshot(env, sid) };
-  const wallet = await addPoints(env, sid, points, {
-    type: "recharge",
-    note: note || `PayPal 充值 ${points} 积分`,
-    ref: `paypal:${txn}`,
+  const account = await billingAccount(env, sid);
+  let legacyGrant = await kvGetJSON(env, `pay:pp:granted:${txn}`, null, true);
+  if (legacyGrant) {
+    const legacyUid = await resolveAccountUid(env, legacyGrant.uid || legacyGrant.sid);
+    if (legacyUid !== account.uid) {
+      throw new BillingRequestError(409, "PAYMENT_CONFLICT", "PayPal 交易已绑定其它账号");
+    }
+    legacyGrant = { ...legacyGrant, uid: account.uid, sid: account.uid };
+  }
+  const result = await billingCall(env, "paypalGrant", {
+    uid: account.uid,
+    legacy: account.legacy,
+    legacyGrant,
+    points,
+    txn,
+    note,
   });
-  await kvPutJSON(env, key, { sid, points, txn, at: new Date().toISOString() }, { expirationTtl: 60 * 60 * 24 * 400 });
-  try { await env.PROFILES.delete(`pay:pp:order:${sid}`); } catch {}
-  return { dup: false, wallet };
+  for (const login of new Set([String(sid || ""), account.email])) {
+    if (login) await env.PROFILES.delete(`pay:pp:order:${login}`).catch(() => {});
+  }
+  return { dup: result.dup, wallet: publicWallet(result.wallet) };
 }
 
 function ppPointsFor(points) {
@@ -3587,8 +3856,18 @@ async function paypalStatus(env, sid) {
   if (!order) return { status: "none" };
   const txn = String(order.txn || "").trim();
   if (txn) {
-    const g = await kvGetJSON(env, `pay:pp:granted:${txn}`, null, true);
-    if (g) return { status: "granted", points: g.points, txn };
+    const account = await billingAccount(env, sid);
+    const state = await billingCall(env, "paypalState", {
+      uid: account.uid,
+      legacy: account.legacy,
+      txn,
+    });
+    let grant = state.grant;
+    if (!grant) {
+      const legacy = await kvGetJSON(env, `pay:pp:granted:${txn}`, null, true);
+      if (legacy && (await resolveAccountUid(env, legacy.uid || legacy.sid)) === account.uid) grant = legacy;
+    }
+    if (grant) return { status: "granted", points: grant.points, txn };
   }
   return { status: String(order.status || "pending"), points: order.points, price: order.price, currency: order.currency, at: order.at };
 }
@@ -3680,6 +3959,7 @@ function paypalPayerLogin(event) {
   const res = (event && event.resource) || {};
   const rawCustom = String(res.custom || res.custom_id || res.invoice_id || "").trim();
   const custom = rawCustom.replace(/^solhub-/i, "");
+  if (isUid(custom)) return custom.toLowerCase();
   if (custom && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(custom)) return custom.toLowerCase();
   const payerEmail = String(
     (event && event.resource && event.resource.payer && event.resource.payer.email_address) ||
@@ -3705,27 +3985,39 @@ async function paypalHandleEvent(env, event) {
   const type = String((event && event.event_type) || "");
   const res = (event && event.resource) || {};
 
-  /* 退款事件只带原 capture id，没有买家邮箱：先按 capture id 找回原入账记录再扣回 */
+  /* 退款事件只带原 capture id：DO 内同时核对原入账、扣回余额并写退款幂等标记。 */
   if (type === "PAYMENT.CAPTURE.REFUNDED") {
     const captureId = String(res.id || "");
-    const g = captureId ? await kvGetJSON(env, `pay:pp:granted:${captureId}`, null, true) : null;
-    if (!g) return { ok: true, handled: false, reason: "no grant record" };
-    const before = await walletSnapshot(env, g.sid);
-    const delta = -Math.min(Math.abs(Number(g.points) || 0), before.balance);
-    if (delta !== 0) {
-      await addPoints(env, g.sid, delta, {
-        type: "refund",
-        note: `PayPal 退款扣回 ${g.points} 积分`,
-        ref: `paypal:refund:${captureId}`,
-      });
+    if (!captureId) return { ok: true, handled: false, reason: "no capture id" };
+    const legacy = await kvGetJSON(env, `pay:pp:granted:${captureId}`, null, true);
+    let account = null;
+    let legacyGrant = null;
+    if (legacy) {
+      account = await billingAccount(env, legacy.uid || legacy.sid);
+      legacyGrant = { ...legacy, uid: account.uid, sid: account.uid };
     }
-    return { ok: true, handled: true, type, login: g.sid, points: delta, txn: captureId };
+    const result = await billingCall(env, "paypalRefund", {
+      captureId,
+      ...(account ? { uid: account.uid, legacy: account.legacy, legacyGrant } : {}),
+    });
+    return {
+      ok: true,
+      handled: result.handled,
+      type,
+      ...(account ? { login: account.email } : {}),
+      points: result.points || 0,
+      txn: captureId,
+      dup: !!result.dup,
+      ...(result.handled ? {} : { reason: "no grant record" }),
+    };
   }
 
   const custId = paypalPayerLogin(event);
   if (!custId) return { ok: true, handled: false, reason: "no payer email" };
 
   if (type === "PAYMENT.CAPTURE.COMPLETED") {
+    const targetUid = await resolveAccountUid(env, custId);
+    if (!targetUid) return { ok: true, handled: false, reason: "account not found" };
     const amount = (res.amount && res.amount.value) || "";
     const currency = (res.amount && res.amount.currency_code) || "USD";
     const points = paypalPointsByAmount(amount, currency);
@@ -3810,17 +4102,20 @@ async function payPlans(env) {
  * pending 状态机：consume（已发核销请求，结果未知）→ deliver（核销已确认，待交付）。
  */
 async function paySettle(env, sid) {
+  const account = await billingAccount(env, sid);
   const pendKey = `pay:pending:${sid}`;
-  const pend = await kvGetJSON(env, pendKey, null, true);
+  const legacyPending = await kvGetJSON(env, pendKey, null, true);
+  const call = (action, payload) => billingCall(env, action, {
+    ...(payload || {}),
+    uid: account.uid,
+    legacy: account.legacy,
+  });
+  const state = await call("opcpayState", { legacyPending });
+  const pend = state.pending;
 
   const deliver = async (amount, idem) => {
-    const w = await addPoints(env, sid, amount, {
-      type: "recharge",
-      note: `支付宝充值 ${amount} 积分`,
-      ref: `opcpay:${idem}`,
-    });
-    await env.PROFILES.delete(pendKey);
-    return w;
+    const result = await call("opcpayDeliver", { amount, idem });
+    return publicWallet(result.wallet);
   };
 
   /* 上次核销已确认但没交付：只补交付，绝不重新扣一次 */
@@ -3838,13 +4133,13 @@ async function paySettle(env, sid) {
       return { added: Number(pend.amount) || 0, balance: w.balance };
     }
     if (st === "FAILED") {
-      await env.PROFILES.delete(pendKey);
+      await call("opcpayFail", { idem: pend.idem });
       return { added: 0, error: q.data.message || "上一次核销失败，已作废" };
     }
     return { added: 0, busy: true };
   }
 
-  /* 正常路径：查余额 → 正式核销 → 交付 */
+  /* 正常路径：查余额 → 在 DO 占住核销编号 → 外部核销 → 原子交付 */
   const acc = await opcpayFetch(env, "/access", { user_id: sid, amount: 1 });
   if (!acc.ok) return { added: 0, error: acc.error };
   const remaining = Math.floor(Number(acc.data.remaining) || 0);
@@ -3852,7 +4147,8 @@ async function paySettle(env, sid) {
   if (remaining <= 0) return { added: 0, balance: null, capability };
 
   const idem = `sync-${sid}-${Date.now().toString(36)}-${newId()}`;
-  await kvPutJSON(env, pendKey, { stage: "consume", idem, amount: remaining, at: new Date().toISOString() });
+  const begun = await call("opcpayBegin", { idem, amount: remaining });
+  if (!begun.created) return { added: 0, busy: true, capability };
 
   const c = await opcpayFetch(env, "/consume", {
     user_id: sid,
@@ -3868,10 +4164,10 @@ async function paySettle(env, sid) {
     return { added: remaining, balance: w.balance, capability };
   }
   if (st === "FAILED") {
-    await env.PROFILES.delete(pendKey);
+    await call("opcpayFail", { idem });
     return { added: 0, error: c.data.message || "核销失败" };
   }
-  /* UNKNOWN / PROCESSING：保留 pending，下次按原编号恢复 */
+  /* UNKNOWN / PROCESSING：保留 DO pending，下次按原编号恢复 */
   return { added: 0, busy: true, capability };
 }
 
@@ -3987,6 +4283,9 @@ async function handleApi(request, env, ctx) {
       console.error("[api] unhandled:", msg);
       /* 参数类错误（典型：KV expirationTtl 低于 60 秒）不能被归成「额度用尽」，
          否则前端拿到的是误导性文案，排查方向会被带偏。 */
+      if (err instanceof BillingRequestError) {
+        return json(request, { ok: false, error: err.message, code: err.code }, err.status);
+      }
       const badArg = /invalid|must be at least|bad request|\b400\b/i.test(msg);
       const quota = !badArg && /exceeded|429|too many|write limit|quota ?exceeded/i.test(msg);
       if (badArg) {
@@ -4041,11 +4340,11 @@ async function handleApiInner(request, env, ctx) {
         if (purpose === "verify") target = identity.user.email;
         if (purpose === "change") {
           if (email === identity.user.email) return json(request, { error: "新邮箱与当前邮箱相同" }, 400);
-          if (await env.PROFILES.get(`user:${email}`, { cacheTtl: 30 })) return json(request, { error: "该邮箱已被注册" }, 409);
+          if (await emailInUse(env, email)) return json(request, { error: "该邮箱已被注册或曾绑定其它账号" }, 409);
         }
       }
-      if (purpose === "register" && (await env.PROFILES.get(`user:${email}`, { cacheTtl: 30 }))) {
-        return json(request, { error: "该邮箱已注册，请直接登录" }, 409);
+      if (purpose === "register" && (await emailInUse(env, email))) {
+        return json(request, { error: "该邮箱已注册或属于历史账号，请直接登录或找回密码" }, 409);
       }
       const out = await issueCode(request, env, purpose, target);
       return json(request, out.body, out.status);
@@ -4086,13 +4385,15 @@ async function handleApiInner(request, env, ctx) {
       const oldEmail = identity.user.email;
       if (!EMAIL_RE.test(newEmail)) return json(request, { error: "邮箱格式不正确" }, 400);
       if (newEmail === oldEmail) return json(request, { error: "新邮箱与当前邮箱相同" }, 400);
-      if (await env.PROFILES.get(`user:${newEmail}`, { cacheTtl: 30 })) return json(request, { error: "该邮箱已被注册" }, 409);
+      if (await emailInUse(env, newEmail)) return json(request, { error: "该邮箱已被注册或曾绑定其它账号" }, 409);
       const v = await takeVCode(env, "change", newEmail, code);
       if (!v.ok) return json(request, { error: v.error }, 400);
 
       const oldKey = `user:${oldEmail}`;
       const user = await kvGetJSON(env, oldKey, null, true);
       if (!user) return json(request, { error: "用户不存在" }, 404);
+      const uid = await ensureUserUid(env, oldEmail, user);
+      user.uid = uid;
       user.email = newEmail;
       user.emailVerified = true;
       delete user.emailPublic; /* 邮箱一律不公开；老记录里若留着这个字段顺手抹掉 */
@@ -4116,9 +4417,24 @@ async function handleApiInner(request, env, ctx) {
         /* 老账号凭据还在 user:* 里，随记录一起搬；哈希是 10 万次时代的，按 LEGACY 标记 */
         await writeCredential(env, newEmail, user.passSalt, user.passHash, user.pwdVersion || 0, { i: PBKDF2_ITER_LEGACY });
       }
-      /* 别名：让改邮箱前签发的旧会话仍能定位到账号 */
+      /* 旧邮箱永久保留为 alias，不能再注册成新账号接管历史 SID 资产。 */
       await env.PROFILES.put(`alias:${oldEmail}`, newEmail);
-      if (user.handle) await env.PROFILES.put(`handle:${user.handle}`, newEmail);
+      /* 仍按邮箱命名的用户侧清单一起搬迁，避免托管额度/订单/背包在换邮箱后“消失”。 */
+      for (const prefix of ["hosted:user", "pay:pp:order", "pay:order", "rewards:inv:v1", "rewards:ai10", "rewards:activation"]) {
+        const moved = await env.PROFILES.get(`${prefix}:${oldEmail}`);
+        if (!moved) continue;
+        await env.PROFILES.put(`${prefix}:${newEmail}`, moved);
+        await env.PROFILES.delete(`${prefix}:${oldEmail}`);
+      }
+      const uidMapping = await writeUidRecord(env, uid, {
+        email: newEmail,
+        handle: user.handle || "",
+        legacyEmails: [oldEmail],
+        legacyHandles: [user.handle || ""],
+      });
+      for (const historicalHandle of new Set([user.handle, ...uidMapping.legacyHandles].filter(Boolean))) {
+        await env.PROFILES.put(`handle:${historicalHandle}`, newEmail);
+      }
       /* 头像外置键是按邮箱（SID）命名的，改邮箱时必须一起搬，否则头像会突然消失 */
       const movedAvatar = await env.PROFILES.get(avatarKey(oldEmail));
       if (movedAvatar) {
@@ -4296,7 +4612,6 @@ async function handleApiInner(request, env, ctx) {
         env.PROFILES.delete(`followers:${email}`),
         env.PROFILES.delete(`ban:${email}`),
         env.PROFILES.delete(avatarKey(email)),
-        handle ? env.PROFILES.delete(`handle:${handle}`) : null,
         handle ? env.PROFILES.delete(`ban:${handle}`) : null,
         handle ? env.PROFILES.delete(`profile:${handle}`) : null,
       ].filter(Boolean));
@@ -4343,8 +4658,8 @@ async function handleApiInner(request, env, ctx) {
       }
 
       const key = `user:${email}`;
-      if (await env.PROFILES.get(key, { cacheTtl: 30 })) {
-        return json(request, { error: "该邮箱已注册，请直接登录" }, 409);
+      if (await emailInUse(env, email)) {
+        return json(request, { error: "该邮箱已注册或属于历史账号，请直接登录或找回密码" }, 409);
       }
       if (wanted && (await env.PROFILES.get(`handle:${wanted}`, { cacheTtl: 30 }))) {
         return json(request, { error: "该用户名已被使用，换一个试试" }, 409);
@@ -4367,11 +4682,14 @@ async function handleApiInner(request, env, ctx) {
       const salt = toB64(crypto.getRandomValues(new Uint8Array(16)));
       const passHash = await hashPassword(password, salt);
       const handle = await allocateHandle(env, email, wanted);
+      const uid = crypto.randomUUID();
       await env.PROFILES.put(key, JSON.stringify({
+        uid,
         email, handle, displayName,
         emailVerified,
         createdAt: new Date().toISOString(),
       }));
+      await writeUidRecord(env, uid, { email, handle });
       /* 密码凭据单独存一个键：改密码时只写它，不会把资料字段覆盖掉 */
       await writeCredential(env, email, salt, passHash, 0);
       await rateLimitHit(regKey, 3600);
@@ -4535,22 +4853,17 @@ async function handleApiInner(request, env, ctx) {
         readUpdates(env),
       ]);
 
-      /* 钱包按 sid 尝试：邮箱账号的 sid 是邮箱，早期记录可能落在 handle 上 */
-      let wallet = null;
-      let ledger = [];
-      for (const sid of sids) {
-        const w = await kvGetJSON(env, walletKey(sid), null, true);
-        if (w) {
-          wallet = w;
-          ledger = (await kvGetJSON(env, ledgerKey(sid), [])) || [];
-          break;
-        }
-      }
+      /* 钱包与流水都由同一 UID 账务 DO 返回，旧 KV 仅在首次访问时只读导入。 */
+      const { wallet, ledger } = await walletDetail(env, email);
 
-      const mine = (Array.isArray(community) ? community : []).filter(
-        (p) => p && (p.submittedBy === handle || p.submittedBy === email),
-      );
-      const myUpdates = (updates || []).filter((u) => u && u.login === handle);
+      const mine = [];
+      for (const p of (Array.isArray(community) ? community : [])) {
+        if (await communityProductOwnedBy(env, p, identity)) mine.push(p);
+      }
+      const myUpdates = [];
+      for (const u of (updates || [])) {
+        if (u && u.login && await ownerMatches(env, u.ownerUid || u.login, identity)) myUpdates.push(u);
+      }
 
       const account = user ? { ...user } : {};
       delete account.passHash;
@@ -4690,7 +5003,12 @@ async function handleApiInner(request, env, ctx) {
             }
             if (RESERVED_HANDLES.has(wanted)) return json(request, { error: "该用户名不可用" }, 409);
             const owner = await env.PROFILES.get(`handle:${wanted}`, { cacheTtl: 30 });
-            if (owner && owner !== identity.user.email) return json(request, { error: "该用户名已被使用，换一个试试" }, 409);
+            if (owner && owner !== identity.user.email) {
+              const ownerUid = await resolveAccountUid(env, owner);
+              if (!ownerUid || ownerUid !== identityUid(identity)) {
+                return json(request, { error: "该用户名已被使用，换一个试试" }, 409);
+              }
+            }
             nextHandle = wanted;
           }
         }
@@ -4705,8 +5023,13 @@ async function handleApiInner(request, env, ctx) {
           delete user.emailPublic;
           if (nextHandle) {
             const prevHandle = normalizeHandle(user.handle || "");
-            if (prevHandle) await env.PROFILES.delete(`handle:${prevHandle}`);
+            /* 历史 handle 永久映射到本账号，不能释放给后来的用户接管旧资源。 */
             await env.PROFILES.put(`handle:${nextHandle}`, user.email);
+            await writeUidRecord(env, identityUid(identity), {
+              email: user.email,
+              handle: nextHandle,
+              legacyHandles: [prevHandle],
+            });
             user.handle = nextHandle;
           }
           if (!user.handle) user.handle = await allocateHandle(env, user.email, "");
@@ -4866,6 +5189,7 @@ async function handleApiInner(request, env, ctx) {
         tags,
         websiteUrl,
         owner: identity.login,
+        ownerUid: admin ? "" : identityUid(identity),
         /* 公开归属标识：邮箱账号记 handle，GitHub 账号记用户名 —— 主页按它聚合作品，
            因此索引里可以带 ownerPid，但绝不会带邮箱本身。 */
         ownerPid,
@@ -5370,7 +5694,10 @@ async function handleApiInner(request, env, ctx) {
         if (!identity) return json(request, { error: "请先登录" }, 401);
         const rec = await kvGetJSON(env, `hosted:tool:${m[1]}`, null);
         if (!rec) return json(request, { ok: false, error: "工具不存在" }, 404);
-        if (rec.owner !== identity.login) return json(request, { ok: false, error: "只能删除自己上传的工具" }, 403);
+        const owned = rec.ownerUid
+          ? String(rec.ownerUid).toLowerCase() === identityUid(identity)
+          : await ownerMatches(env, rec.owner, identity);
+        if (!owned) return json(request, { ok: false, error: "只能删除自己上传的工具" }, 403);
         await env.PROFILES.delete(`hosted:tool:${m[1]}`);
         const listKey = `hosted:user:${identity.login}`;
         const mine = ((await kvGetJSON(env, listKey, [])) || []).filter((t) => t.id !== m[1]);
@@ -5528,6 +5855,7 @@ async function handleApiInner(request, env, ctx) {
         verifiedAt: new Date().toISOString().slice(0, 10),
         isDemo: false,
         submittedBy: who.login,
+        ownerUid: identityUid(identity),
       };
       community.push(newProduct);
 
@@ -5603,9 +5931,10 @@ async function handleApiInner(request, env, ctx) {
         readProductIndex(env),
         kvGetJSON(env, `user:${identity.login}`, null),
       ]);
+      const communityProducts = await productsOfIdentity(env, community, identity);
       const claimed = mergeProducts(
-        productsOf(community, myPid),
-        allClaimedSlugs(index, myPid, mine),
+        communityProducts,
+        await claimedSlugsForIdentity(env, index, identity, mine),
         index,
       );
       return json(request, { products: claimed });
@@ -5619,9 +5948,13 @@ async function handleApiInner(request, env, ctx) {
 
       const community = await readCommunity(env);
       const myPid = await pidOf(env, identity.login);
-      const idx = community.findIndex(
-        (p) => p.slug === slug && (p.submittedBy === myPid || p.submittedBy === identity.login),
-      );
+      let idx = -1;
+      for (let i = 0; i < community.length; i++) {
+        if (community[i].slug === slug && await communityProductOwnedBy(env, community[i], identity)) {
+          idx = i;
+          break;
+        }
+      }
       if (idx === -1) return json(request, { error: "产品不存在或不是你的" }, 404);
 
       if (request.method === "DELETE") {
@@ -5755,7 +6088,6 @@ async function handleApiInner(request, env, ctx) {
             env.PROFILES.delete(`pwnew:${login}`),
             env.PROFILES.delete(`ban:${login}`),
             pid && pid !== login ? env.PROFILES.delete(`ban:${pid}`) : null,
-            pid && pid !== login ? env.PROFILES.delete(`handle:${pid}`) : null,
             env.PROFILES.delete(`following:${login}`),
             env.PROFILES.delete(`followers:${login}`),
           ].filter(Boolean));
@@ -6085,14 +6417,13 @@ async function handleApiInner(request, env, ctx) {
         identity = await getIdentity(request, env);
         if (identity) {
           const sid = identity.sid || identity.login;
-          const [user, pid] = await Promise.all([
-            kvGetJSON(env, `user:${sid}`, null, true),
-            pidOf(env, sid),
-          ]);
-          myHandle = (user && user.handle) || handleFromEmail(sid);
-          const owners = new Set([sid, identity.login, pid, myHandle].filter(Boolean));
-          const owns = (p) => owners.has(p.developerLogin) || owners.has(p.submittedBy) || claimed.has(p.slug);
-          claimed = new Set(claimedSlugsOf(user));
+          const user = await kvGetJSON(env, `user:${sid}`, null, true);
+          const claimed = new Set(claimedSlugsOf(user));
+          const mineSlugs = new Set();
+          for (const { p } of raw) {
+            if (claimed.has(p.slug) || await productOwnedBy(env, p, identity)) mineSlugs.add(p.slug);
+          }
+          const owns = (p) => mineSlugs.has(p.slug);
           const itemsAll = raw.map(({ p, order }) => {
             const b = active.get(p.slug) || null;
             return {
@@ -6176,15 +6507,19 @@ async function handleApiInner(request, env, ctx) {
         walletSnapshot(env, actor.sid),
       ]);
       const now = Date.now();
-      const mine = boosts.filter((b) => b.owner === actor.sid).map((b) => ({
-        id: b.id,
-        slug: b.slug,
-        name: b.name || b.slug,
-        hours: Number(b.hours) || 0,
-        startAt: b.startAt || "",
-        endAt: b.endAt || "",
-        live: Date.parse(b.endAt) > now,
-      }));
+      const mine = [];
+      for (const b of boosts) {
+        if (!(await recordOwnedBy(env, b, identity, ["ownerUid"], ["owner", "ownerHandle"]))) continue;
+        mine.push({
+          id: b.id,
+          slug: b.slug,
+          name: b.name || b.slug,
+          hours: Number(b.hours) || 0,
+          startAt: b.startAt || "",
+          endAt: b.endAt || "",
+          live: Date.parse(b.endAt) > now,
+        });
+      }
       return json(request, {
         ok: true,
         balance: snap.balance,
@@ -6233,6 +6568,7 @@ async function handleApiInner(request, env, ctx) {
         slug,
         name: product.name,
         owner: actor.sid,
+        ownerUid: actor.uid,
         ownerHandle: actor.handle,
         hours: (active ? Math.max(0, Math.round((baseEnd - now) / 3600000)) : 0) + hours,
         startAt: active && active.startAt ? active.startAt : new Date(now).toISOString(),
@@ -6364,6 +6700,7 @@ async function handleApiInner(request, env, ctx) {
 
       let prize = 0;
       let itemKey = "";
+      let pityHit = false;
       if (isFree) {
         const isLastFree = state.freeUsed === REWARD_FREE_PER_DAY - 1;
         const need = Math.max(0, REWARD_FREE_MIN - state.freeWon);
@@ -6378,7 +6715,6 @@ async function handleApiInner(request, env, ctx) {
         state.freeUsed += 1;
         state.freeWon += prize;
       } else {
-        let pityHit = false;
         if (tierDef.key === "gold") {
           const dry = Math.max(0, Number(state.goldDry) || 0);
           if (dry >= REWARD_GOLD_PITY - 1) {
@@ -6496,10 +6832,14 @@ async function handleApiInner(request, env, ctx) {
         const identity = await getIdentity(request, env);
         if (identity) {
           const actor = await actorOf(env, identity);
-          mine = rows
-            .filter((r) => r && (r.seller === actor.sid || r.sellerHandle === actor.handle))
-            .map((r) => ({ ...publicMarketRow(r), isMine: true }))
-            .slice(0, 50);
+          const mineRows = [];
+          for (const r of rows) {
+            if (!r) continue;
+            if (await recordOwnedBy(env, r, identity, ["sellerUid"], ["seller", "sellerHandle"])) {
+              mineRows.push({ ...publicMarketRow(r), isMine: true });
+            }
+          }
+          mine = mineRows.slice(0, 50);
         }
       } catch { /* 访客 */ }
       return json(request, { ok: true, items: open, mine });
@@ -6538,6 +6878,7 @@ async function handleApiInner(request, env, ctx) {
         id: newId(),
         cardId,
         seller: actor.sid,
+        sellerUid: actor.uid,
         sellerHandle: actor.handle,
         item: card.item,
         price,
@@ -6560,7 +6901,9 @@ async function handleApiInner(request, env, ctx) {
       const rows = await marketRead(env);
       const row = rows.find((r) => r && r.id === id);
       if (!row) return json(request, { error: "挂牌不存在" }, 404);
-      if (row.seller !== actor.sid) return json(request, { error: "只能下架自己的挂牌" }, 403);
+      if (!(await recordOwnedBy(env, row, identity, ["sellerUid"], ["seller", "sellerHandle"]))) {
+        return json(request, { error: "只能下架自己的挂牌" }, 403);
+      }
       if (row.status !== "open") return json(request, { error: "这个挂牌已经不在售" }, 409);
       row.status = "unlisted";
       row.unlistedAt = new Date().toISOString();
@@ -6592,7 +6935,9 @@ async function handleApiInner(request, env, ctx) {
       const row = rows.find((r) => r && r.id === id);
       if (!row) return json(request, { error: "挂牌不存在" }, 404);
       if (row.status !== "open") return json(request, { error: "这个挂牌已经售出或下架" }, 409);
-      if (row.seller === actor.sid) return json(request, { error: "不能购买自己上架的卡" }, 400);
+      if (await recordOwnedBy(env, row, identity, ["sellerUid"], ["seller", "sellerHandle"])) {
+        return json(request, { error: "不能购买自己上架的卡" }, 400);
+      }
       const price = Number(row.price) || 0;
       const snap = await walletSnapshot(env, actor.sid);
       if (snap.balance < price) {
@@ -6604,7 +6949,7 @@ async function handleApiInner(request, env, ctx) {
         note: `购买权益卡 · ${rewardItemOf(row.item)?.zh || row.item}`,
         ref: row.id,
       });
-      await addPoints(env, row.seller, price, {
+      await addPoints(env, row.sellerUid || row.seller, price, {
         type: "reward_market_sell",
         note: `出售权益卡 · ${rewardItemOf(row.item)?.zh || row.item}`,
         ref: row.id,
@@ -6687,7 +7032,10 @@ async function handleApiInner(request, env, ctx) {
         if (identity) {
           const actor = await actorOf(env, identity);
           const [snap, products] = await Promise.all([walletSnapshot(env, actor.sid), myProductsFor(env, identity)]);
-          const enteredSlugs = entriesRaw.filter((e) => e.owner === actor.sid).map((e) => e.slug);
+          const enteredSlugs = [];
+          for (const e of entriesRaw) {
+            if (await recordOwnedBy(env, e, identity, ["ownerUid"], ["owner", "ownerHandle"])) enteredSlugs.push(e.slug);
+          }
           me = { handle: actor.handle, balance: snap.balance, available: snap.available, products, enteredSlugs };
         }
       } catch { /* 访客返回公开榜单 */ }
@@ -6737,6 +7085,7 @@ async function handleApiInner(request, env, ctx) {
         name: product.name,
         icon: product.icon,
         owner: actor.sid,
+        ownerUid: actor.uid,
         ownerHandle: actor.handle,
         joinedAt: new Date(now).toISOString(),
         favsBase: Number(favs[slug]) || 0,
@@ -6787,7 +7136,7 @@ async function handleApiInner(request, env, ctx) {
         const markKey = `bounty:refunded:${b.id}`;
         const marked = await kvGetJSON(env, markKey, null);
         if (refund > 0 && b.owner && !marked) {
-          await addPoints(env, b.owner, refund, {
+          await addPoints(env, b.ownerUid || b.owner, refund, {
             type: "bounty_refund",
             note: `悬赏到期未发放退款 · ${b.title || b.id}`,
             ref: b.id,
@@ -6802,19 +7151,21 @@ async function handleApiInner(request, env, ctx) {
       if (changed) await kvPutJSON(env, BOUNTY_KEY, list);
 
       let viewer = "";
+      let viewerUid = "";
       let me = null;
       try {
         const identity = await getIdentity(request, env);
         if (identity) {
           const actor = await actorOf(env, identity);
           viewer = actor.sid;
+          viewerUid = actor.uid;
           const [snap, products] = await Promise.all([walletSnapshot(env, actor.sid), myProductsFor(env, identity)]);
           me = { handle: actor.handle, balance: snap.balance, available: snap.available, products };
         }
       } catch { /* 访客 */ }
 
       const items = list
-        .map((b) => publicBounty(b, viewer))
+        .map((b) => publicBounty(b, viewer, viewerUid))
         .sort((a, b) => {
           const openDiff = (b.status === "open" ? 1 : 0) - (a.status === "open" ? 1 : 0);
           if (openDiff) return openDiff;
@@ -6889,6 +7240,7 @@ async function handleApiInner(request, env, ctx) {
       const rec = {
         id: newId(),
         owner: actor.sid,
+        ownerUid: actor.uid,
         ownerHandle: actor.handle,
         ownerName: actor.name,
         title,
@@ -6914,7 +7266,7 @@ async function handleApiInner(request, env, ctx) {
             ref: rec.id,
           })
         : await walletSnapshot(env, actor.sid);
-      return json(request, { ok: true, bounty: publicBounty(rec, actor.sid), balance: wallet.balance, usedCard: usedCard || undefined });
+      return json(request, { ok: true, bounty: publicBounty(rec, actor.sid, actor.uid), balance: wallet.balance, usedCard: usedCard || undefined });
     }
 
     /* ---------- 悬赏：提交反馈 ---------- */
@@ -6936,9 +7288,19 @@ async function handleApiInner(request, env, ctx) {
       if (b.status !== "open" || Date.parse(b.expiresAt) <= Date.now()) {
         return json(request, { error: "这个悬赏已经结束" }, 400);
       }
-      if (b.owner === actor.sid) return json(request, { error: "不能给自己的悬赏写反馈" }, 400);
+      if (await recordOwnedBy(env, b, identity, ["ownerUid"], ["owner", "ownerHandle"])) {
+        return json(request, { error: "不能给自己的悬赏写反馈" }, 400);
+      }
       if (!Array.isArray(b.replies)) b.replies = [];
-      if (b.replies.some((r) => r.user === actor.sid)) {
+      let alreadyReplied = false;
+      for (const r of b.replies) {
+        if (!r) continue;
+        if (r.userUid ? String(r.userUid).toLowerCase() === actor.uid : await ownerMatches(env, r.user, identity)) {
+          alreadyReplied = true;
+          break;
+        }
+      }
+      if (alreadyReplied) {
         return json(request, { error: "你已经提交过反馈了" }, 400);
       }
       if (b.replies.length >= 50) return json(request, { error: "这个悬赏的反馈已经满了" }, 429);
@@ -6946,6 +7308,7 @@ async function handleApiInner(request, env, ctx) {
       b.replies.push({
         id: newId(),
         user: actor.sid,
+        userUid: actor.uid,
         userHandle: actor.handle,
         userName: actor.name,
         text,
@@ -6953,7 +7316,7 @@ async function handleApiInner(request, env, ctx) {
         accepted: false,
       });
       await kvPutJSON(env, BOUNTY_KEY, list);
-      return json(request, { ok: true, bounty: publicBounty(b, actor.sid) });
+      return json(request, { ok: true, bounty: publicBounty(b, actor.sid, actor.uid) });
     }
 
     /* ---------- 悬赏：采纳反馈并发放积分（托管池里扣，平台留 10%） ---------- */
@@ -6969,7 +7332,7 @@ async function handleApiInner(request, env, ctx) {
       const list = await readBounties(env);
       const b = list.find((x) => x.id === id);
       if (!b) return json(request, { error: "悬赏不存在" }, 404);
-      if (b.owner !== actor.sid && !isAdminLogin(env, actor.sid)) {
+      if (!(await recordOwnedBy(env, b, identity, ["ownerUid"], ["owner", "ownerHandle"])) && !isAdminLogin(env, actor.sid)) {
         return json(request, { error: "只有悬赏发布者能采纳反馈" }, 403);
       }
       if (b.status !== "open") return json(request, { error: "这个悬赏已经结束" }, 400);
@@ -6989,12 +7352,12 @@ async function handleApiInner(request, env, ctx) {
         b.closedAt = new Date(now).toISOString();
       }
       await kvPutJSON(env, BOUNTY_KEY, list);
-      await addPoints(env, reply.user, payout, {
+      await addPoints(env, reply.userUid || reply.user, payout, {
         type: "bounty_reward",
         note: `悬赏反馈被采纳 · ${b.title || b.id}`,
         ref: b.id,
       });
-      return json(request, { ok: true, payout, remaining: b.remaining, status: b.status, bounty: publicBounty(b, actor.sid) });
+      return json(request, { ok: true, payout, remaining: b.remaining, status: b.status, bounty: publicBounty(b, actor.sid, actor.uid) });
     }
 
     /* ---------- 悬赏：提前关闭并退回剩余托管积分 ---------- */
@@ -7009,7 +7372,9 @@ async function handleApiInner(request, env, ctx) {
       const list = await readBounties(env);
       const b = list.find((x) => x.id === id);
       if (!b) return json(request, { error: "悬赏不存在" }, 404);
-      if (b.owner !== actor.sid) return json(request, { error: "只能关闭自己的悬赏" }, 403);
+      if (!(await recordOwnedBy(env, b, identity, ["ownerUid"], ["owner", "ownerHandle"]))) {
+        return json(request, { error: "只能关闭自己的悬赏" }, 403);
+      }
       if (b.status !== "open") return json(request, { error: "这个悬赏已经结束" }, 400);
       const remaining = Math.max(0, Number(b.remaining) || 0);
       const refund = remaining * (Number(b.unit) || 0);
@@ -7026,7 +7391,7 @@ async function handleApiInner(request, env, ctx) {
         });
         balance = wallet.balance;
       }
-      return json(request, { ok: true, refund, balance, bounty: publicBounty(b, actor.sid) });
+      return json(request, { ok: true, refund, balance, bounty: publicBounty(b, actor.sid, actor.uid) });
     }
 
     /* ---------- 产品更新流（/updates） ----------
@@ -7043,8 +7408,17 @@ async function handleApiInner(request, env, ctx) {
       const all = await readUpdates(env);
       let filtered = slug ? all.filter((u) => u.slug === slug) : all;
       if (who) {
-        const sid = await sidOf(env, who);
-        filtered = filtered.filter((u) => u.login === sid || u.login === who);
+        const targetUid = await resolveAccountUid(env, who);
+        const targetSid = await sidOf(env, who);
+        const matched = [];
+        for (const u of filtered) {
+          if (!u) continue;
+          const entryUid = isUid(u.ownerUid)
+            ? String(u.ownerUid).toLowerCase()
+            : await resolveAccountUid(env, u.login);
+          if ((targetUid && entryUid === targetUid) || u.login === targetSid || u.login === who) matched.push(u);
+        }
+        filtered = matched;
       }
       /* 出库前把作者身份换成公开 handle：entry.login 存的是 SID（邮箱账号就是邮箱地址），
          原样返回等于把作者邮箱公开给任何人 —— 2026-12-09 被外部扫描邮件点出来过。
@@ -7052,11 +7426,18 @@ async function handleApiInner(request, env, ctx) {
       const items = await Promise.all(
         filtered.slice(offset, offset + limit).map(async (u) => {
           let pub = u.login || "";
+          let email = u.login || "";
           try {
-            const user = await kvGetJSON(env, `user:${u.login}`, null, true);
-            pub = (user && user.handle) || String(u.login || "").split("@")[0];
+            if (isUid(u.ownerUid)) {
+              const mapped = await kvGetJSON(env, `uid:${String(u.ownerUid).toLowerCase()}`, null, true);
+              if (mapped && mapped.email) email = mapped.email;
+            } else if (isEmailLogin(email)) {
+              email = (await resolveCurrentEmail(env, email)) || email;
+            }
+            const user = await kvGetJSON(env, `user:${email}`, null, true);
+            pub = (user && user.handle) || String(email || "").split("@")[0];
           } catch {
-            pub = String(u.login || "").split("@")[0];
+            pub = String(email || "").split("@")[0];
           }
           /* login 一律不回；loginId 只给前端判断「这条是不是我发的」 */
           const { login: _drop, ...rest } = u;
@@ -7094,7 +7475,7 @@ async function handleApiInner(request, env, ctx) {
         return json(request, { error: "更新里不放链接，产品页已有官网入口" }, 400);
       }
 
-      const product = await productForUpdate(env, slug, identity.login);
+      const product = await productForUpdate(env, slug, identity);
       if (!product) return json(request, { error: "产品不存在" }, 404);
       if (!product.mine && !isAdminLogin(env, identity.login)) {
         return json(request, { error: "只有产品作者能发更新" }, 403);
@@ -7104,7 +7485,9 @@ async function handleApiInner(request, env, ctx) {
       const now = Date.now();
       const today = updateDayKey(now);
       const todayCount = list.filter(
-        (u) => u.login === identity.login && updateDayKey(Date.parse(u.createdAt)) === today,
+        (u) => (isUid(u.ownerUid)
+          ? String(u.ownerUid).toLowerCase() === identityUid(identity)
+          : u.login === identity.login) && updateDayKey(Date.parse(u.createdAt)) === today,
       ).length;
       if (todayCount >= UPDATES_PER_DAY) {
         return json(request, { error: `一天最多发 ${UPDATES_PER_DAY} 条更新` }, 429);
@@ -7121,6 +7504,7 @@ async function handleApiInner(request, env, ctx) {
         icon: product.icon,
         websiteUrl: product.websiteUrl,
         login: identity.login,
+        ownerUid: identityUid(identity),
         developerName: product.developerName,
         text,
         createdAt: new Date(now).toISOString(),
@@ -7138,7 +7522,7 @@ async function handleApiInner(request, env, ctx) {
       const list = await readUpdates(env);
       const entry = list.find((u) => u.id === id);
       if (!entry) return json(request, { error: "更新不存在" }, 404);
-      if (entry.login !== identity.login && !isAdminLogin(env, identity.login)) {
+      if (!(await recordOwnedBy(env, entry, identity, ["ownerUid"], ["login"])) && !isAdminLogin(env, identity.login)) {
         return json(request, { error: "只能删除自己发的更新" }, 403);
       }
       await kvPutJSON(env, UPDATES_KEY, list.filter((u) => u.id !== id));
@@ -7326,13 +7710,13 @@ async function handleApiInner(request, env, ctx) {
       const created = [];
       for (let i = 0; i < count; i++) {
         let code = makeRedeemCode();
-        /* 撞码概率极低，但还是校验一下；最多重试 5 次 */
+        /* 撞码概率极低，但还是同时检查旧 KV 与本批次；DO 会再做全局原子校验。 */
         for (let t = 0; t < 5; t++) {
           const exists = await kvGetJSON(env, redeemKey(code), null, true);
-          if (!exists) break;
+          if (!exists && !created.some((item) => item.code === code)) break;
           code = makeRedeemCode();
         }
-        const rec = {
+        created.push({
           code,
           points,
           createdAt: new Date().toISOString(),
@@ -7340,21 +7724,20 @@ async function handleApiInner(request, env, ctx) {
           used: false,
           usedBy: "",
           usedAt: "",
-        };
-        await kvPutJSON(env, redeemKey(code), rec);
-        created.push(rec);
+        });
       }
-      const index = (await kvGetJSON(env, REDEEM_INDEX, [])) || [];
-      await kvPutJSON(env, REDEEM_INDEX, [...created, ...index].slice(0, REDEEM_INDEX_MAX));
-      return json(request, { ok: true, codes: created });
+      const legacyRecords = (await kvGetJSON(env, REDEEM_INDEX, [])) || [];
+      const result = await billingCall(env, "redeemCreate", { records: created, legacyRecords });
+      return json(request, { ok: true, codes: result.codes });
     }
 
     /* ---------- 兑换码：后台列表 ---------- */
     if (url.pathname === "/admin/redeem/list" && request.method === "GET") {
       const gate = await requireAdmin(request, env);
       if (gate.error) return gate.error;
-      const list = (await kvGetJSON(env, REDEEM_INDEX, [])) || [];
-      return json(request, { ok: true, total: list.length, codes: list });
+      const legacyRecords = (await kvGetJSON(env, REDEEM_INDEX, [])) || [];
+      const result = await billingCall(env, "redeemList", { legacyRecords });
+      return json(request, { ok: true, total: result.codes.length, codes: result.codes });
     }
 
     /* ---------- 活动 AI 起草：几句口语 → 表单字段 ----------
@@ -7938,21 +8321,22 @@ async function handleApiInner(request, env, ctx) {
         return json(request, { error: "积分变动需为 ±1 至 ±100000 的整数" }, 400);
       }
 
-      const account = await kvGetJSON(env, `user:${login}`, null, true);
+      const currentEmail = await resolveCurrentEmail(env, login);
+      const account = currentEmail ? await kvGetJSON(env, `user:${currentEmail}`, null, true) : null;
       if (!account) return json(request, { error: "没找到这个账号，检查邮箱是否输错" }, 404);
 
-      const before = await walletSnapshot(env, login);
+      const before = await walletSnapshot(env, currentEmail);
       /* 负数只能扣掉现有余额，余额不会被扣成负值 */
       const delta = raw < 0 ? -Math.min(-raw, before.balance) : raw;
       if (delta === 0) {
         return json(request, { ok: false, error: `该账号余额为 0，没有可扣回的积分`, balance: 0 }, 409);
       }
       const operator = (gate.identity && (gate.identity.login || (gate.identity.user && gate.identity.user.email))) || "admin";
-      const next = await addPoints(env, login, delta, {
+      const next = await addPoints(env, currentEmail, delta, {
         type: raw < 0 ? "refund" : "grant",
         note: note || (raw < 0 ? "管理员扣回积分" : "管理员补偿积分"),
         ref: `admin:${operator}`,
-      });
+      }, { clamp: true });
       return json(request, {
         ok: true,
         balance: next.balance,
@@ -7975,37 +8359,24 @@ async function handleApiInner(request, env, ctx) {
       if (!code) return json(request, { error: "请输入兑换码" }, 400);
       if (!REDEEM_CODE_RE.test(code)) return json(request, { error: "兑换码格式不对，应形如 SHUB-XXXX-XXXX" }, 400);
 
-      const rec = await kvGetJSON(env, redeemKey(code), null, true);
-      if (!rec) return json(request, { error: "兑换码不存在，请检查是否输错" }, 404);
-      if (rec.used) {
-        /* 不告诉尝试者「谁用过」：那是别人的账号信息，没理由泄露给下一个试码的人 */
-        return json(request, { error: "这个兑换码已经被使用过", used: true }, 409);
+      const legacyCode = await kvGetJSON(env, redeemKey(code), null, true);
+      try {
+        const result = await billingFor(env, sid, "redeem", { code, legacyCode });
+        return json(request, {
+          ok: true,
+          points: result.points,
+          balance: result.wallet.balance,
+          message: `兑换成功，+${result.points} 积分已到账`,
+        });
+      } catch (error) {
+        if (error instanceof BillingRequestError && error.code === "REDEEM_NOT_FOUND") {
+          return json(request, { error: "兑换码不存在，请检查是否输错" }, 404);
+        }
+        if (error instanceof BillingRequestError && error.code === "REDEEM_USED") {
+          return json(request, { error: "这个兑换码已经被使用过", used: true }, 409);
+        }
+        throw error;
       }
-
-      /* 先占位再发分：KV 没有 CAS，并发下仍有极小概率双发，
-         但 used 一旦写回，后续请求都会被挡住。 */
-      const now = new Date().toISOString();
-      const next = { ...rec, used: true, usedBy: sid, usedAt: now };
-      await kvPutJSON(env, redeemKey(code), next);
-
-      const index = (await kvGetJSON(env, REDEEM_INDEX, [])) || [];
-      await kvPutJSON(
-        env,
-        REDEEM_INDEX,
-        index.map((it) => (it.code === code ? next : it)),
-      );
-
-      const wallet = await addPoints(env, sid, rec.points, {
-        type: "redeem",
-        note: `兑换码 ${code}`,
-        ref: code,
-      });
-      return json(request, {
-        ok: true,
-        points: rec.points,
-        balance: wallet.balance,
-        message: `兑换成功，+${rec.points} 积分已到账`,
-      });
     }
 
     /* ---------- 充值：读套餐（价格来自支付宝侧，前端不硬写） ---------- */
@@ -8053,7 +8424,7 @@ async function handleApiInner(request, env, ctx) {
         return json(request, {
           ok: true,
           provider: "paypal",
-          url: paypalUrlWithLogin(ppPlan.url, sid),
+          url: paypalUrlWithLogin(ppPlan.url, identityUid(identity)),
           price: ppPlan.price,
           currency: "USD",
           points: ppPlan.points,
@@ -8322,37 +8693,45 @@ async function handleApiInner(request, env, ctx) {
       const identity = await getIdentity(request, env);
       if (!identity) return json(request, { error: "请先登录" }, 401);
       const sid = identity.login;
+      const uid = identityUid(identity);
       const all = ((await kvGetJSON(env, EVENTS_KEY, [])) || []).slice(0, 120);
       const now = Date.now();
-      /* 归属判断要兼容三种历史写法：
-         ① owner = SID（当前写入）；
-         ② 只有 ownerHandle（2026-12-08 那版创建逻辑没写 owner，
-            结果作者本人在「我的活动」里看不到自己的活动）；
-         ③ GitHub 账号的 owner 存的是用户名，需要按 ownerHandle 比。 */
-      const self = await kvGetJSON(env, `user:${sid}`, null, true);
+      /* 归属判断兼容历史写法；有 UID 的账号优先按 UID 解析，旧数据才回退 ownerHandle。 */
+      const self = uid ? null : await kvGetJSON(env, `user:${sid}`, null, true);
       const myHandle = (self && self.handle) || identity.user.handle || handleFromEmail(sid);
-      const mineOwner = (e) =>
-        !!e && (e.owner === sid || (e.ownerHandle && e.ownerHandle === myHandle));
-      const created = all
-        .filter(mineOwner)
+      const ownedEvents = [];
+      for (const e of all) {
+        if (!e) continue;
+        const mineOwner = uid
+          ? await recordOwnedBy(env, e, identity, ["ownerUid"], ["owner", "ownerHandle"])
+          : (e.owner === sid || (e.ownerHandle && e.ownerHandle === myHandle));
+        if (mineOwner) ownedEvents.push(e);
+      }
+      const created = ownedEvents
         .map((e) => ({ ...eventIndexEntry(e), state: eventState(e, now), signupOpen: eventSignupOpen(e, now) }));
 
       /* 并行读报名表：串行 60 次会逼近体验版 3 秒超时 */
       const raws = await kvGetMany(env, all.map((e) => eventRegsKey(e.id)));
       const joined = [];
-      raws.forEach((raw, i) => {
-        if (!raw) return;
+      for (let i = 0; i < raws.length; i++) {
         let regs = [];
-        try { regs = JSON.parse(raw); } catch { return; }
-        if (!Array.isArray(regs)) return;
-        const mine = regs.find((r) => r && r.sid === sid && r.status !== "cancelled");
-        if (!mine) return;
+        try { regs = raws[i] ? JSON.parse(raws[i]) : []; } catch { continue; }
+        if (!Array.isArray(regs)) continue;
+        let mine = null;
+        for (const r of regs) {
+          if (!r || r.status === "cancelled") continue;
+          const isMine = r.userUid
+            ? String(r.userUid).toLowerCase() === uid
+            : await ownerMatches(env, r.sid, identity);
+          if (isMine) { mine = r; break; }
+        }
+        if (!mine) continue;
         const e = all[i];
         joined.push({
           event: { ...eventIndexEntry(e), state: eventState(e, now) },
           reg: { id: mine.id, status: mine.status, at: mine.at },
         });
-      });
+      }
       return json(request, { ok: true, created, joined });
     }
 
@@ -8419,6 +8798,7 @@ async function handleApiInner(request, env, ctx) {
         tags: Array.isArray(body.tags) ? body.tags.map((t) => String(t).trim()).filter(Boolean).slice(0, 6) : [],
         ownerType: admin ? "official" : "user",
         owner: sid,
+        ownerUid: identityUid(identity),
         ownerHandle: handle,
         ownerName: name,
         durationDays: days,
@@ -8494,8 +8874,15 @@ async function handleApiInner(request, env, ctx) {
 
       const now = Date.now();
       const regs = (await kvGetJSON(env, eventRegsKey(ev.id), [])) || [];
-      const mine = sid ? regs.find((r) => r && r.sid === sid && r.status !== "cancelled") : null;
-      const { owner, ...pub } = ev;
+      let mine = null;
+      for (const r of regs) {
+        if (!r || r.status === "cancelled") continue;
+        const isMine = r.userUid
+          ? String(r.userUid).toLowerCase() === identityUid(identity)
+          : await ownerMatches(env, r.sid, identity);
+        if (isMine) { mine = r; break; }
+      }
+      const { owner, ownerUid: _ownerUid, ...pub } = ev;
       return json(request, {
         ok: true,
         event: {
@@ -8586,7 +8973,7 @@ async function handleApiInner(request, env, ctx) {
             cardUse = inv.cards.find((c) => c && c.id === body.cardId && !c.used && c.item === "event") || null;
             if (!cardUse) return json(request, { error: "这张活动发布卡不可用（已使用或不存在）" }, 400);
             cardVal = 1000;
-            const snap0 = await walletSnapshot(env, ev.owner);
+            const snap0 = await walletSnapshot(env, ev.ownerUid || ev.owner);
             const due = Math.max(0, fee - cardVal);
             if (snap0.balance < due) {
               return json(request, { error: `积分不够：${days} 天的活动需要 ${fee} 积分（已用权益卡抵 ${cardVal}），当前 ${snap0.balance}`, balance: snap0.balance, need: due }, 402);
@@ -8598,18 +8985,18 @@ async function handleApiInner(request, env, ctx) {
             await rewardInventoryWrite(env, ev.owner, inv);
             const remain = Math.max(0, fee - cardVal);
             if (remain > 0) {
-              await addPoints(env, ev.owner, -remain, {
+              await addPoints(env, ev.ownerUid || ev.owner, -remain, {
                 type: "event",
                 note: `发起活动 · ${ev.title}（${days} 天 · 活动发布卡抵 1000）`,
                 ref: ev.id,
               });
             }
           } else {
-            const snap = await walletSnapshot(env, ev.owner);
+            const snap = await walletSnapshot(env, ev.ownerUid || ev.owner);
             if (snap.balance < fee) {
               return json(request, { error: `积分不够：${days} 天的活动需要 ${fee} 积分，当前 ${snap.balance}`, balance: snap.balance, need: fee }, 402);
             }
-            await addPoints(env, ev.owner, -fee, {
+            await addPoints(env, ev.ownerUid || ev.owner, -fee, {
               type: "event",
               note: `发起活动 · ${ev.title}（${days} 天）`,
               ref: ev.id,
@@ -8671,12 +9058,16 @@ async function handleApiInner(request, env, ctx) {
       const elig = ev.eligibility || {};
       const [community, index] = await Promise.all([readCommunity(env), readProductIndex(env)]);
       const ownedMap = new Map();
-      community
-        .filter((p) => p && p.submittedBy === handle)
-        .forEach((p) => ownedMap.set(p.slug, { slug: p.slug, name: p.name }));
-      index
-        .filter((p) => p && p.developerLogin === handle)
-        .forEach((p) => ownedMap.set(p.slug, { slug: p.slug, name: p.name }));
+      for (const p of community) {
+        if (p && p.slug && await communityProductOwnedBy(env, p, identity)) {
+          ownedMap.set(p.slug, { slug: p.slug, name: p.name });
+        }
+      }
+      for (const p of index) {
+        if (p && p.slug && await productOwnedBy(env, p, identity)) {
+          ownedMap.set(p.slug, { slug: p.slug, name: p.name });
+        }
+      }
       const allOwned = [...ownedMap.values()];
       if (elig.requireProduct && allOwned.length === 0) {
         return json(request, { error: "参加这个活动需要先上传一个产品" }, 403);
@@ -8717,7 +9108,14 @@ async function handleApiInner(request, env, ctx) {
       const note = String(body.note || "").trim().slice(0, 500);
 
       const regs = (await kvGetJSON(env, eventRegsKey(ev.id), [])) || [];
-      const dup = regs.find((r) => r && r.sid === sid && r.status !== "cancelled");
+      let dup = null;
+      for (const r of regs) {
+        if (!r || r.status === "cancelled") continue;
+        const isMine = r.userUid
+          ? String(r.userUid).toLowerCase() === identityUid(identity)
+          : await ownerMatches(env, r.sid, identity);
+        if (isMine) { dup = r; break; }
+      }
       if (dup) return json(request, { error: "你已经报名过这个活动", status: dup.status }, 409);
 
       const approved = regs.filter((r) => r.status === "approved" || r.status === "won").length;
@@ -8726,6 +9124,7 @@ async function handleApiInner(request, env, ctx) {
       const entry = {
         id: newId(),
         sid,
+        userUid: identityUid(identity),
         handle,
         name,
         email: identity.user.email || "",
@@ -8758,7 +9157,15 @@ async function handleApiInner(request, env, ctx) {
       if (!identity) return json(request, { error: "请先登录" }, 401);
       const sid = identity.login;
       const regs = (await kvGetJSON(env, eventRegsKey(ev.id), [])) || [];
-      const idx = regs.findIndex((r) => r && r.sid === sid && r.status !== "cancelled");
+      let idx = -1;
+      for (let i = 0; i < regs.length; i++) {
+        const r = regs[i];
+        if (!r || r.status === "cancelled") continue;
+        const isMine = r.userUid
+          ? String(r.userUid).toLowerCase() === identityUid(identity)
+          : await ownerMatches(env, r.sid, identity);
+        if (isMine) { idx = i; break; }
+      }
       if (idx < 0) return json(request, { error: "你没有报名这个活动" }, 404);
       const next = regs.map((r, i) => (i === idx ? { ...r, status: "cancelled", reviewedAt: new Date().toISOString() } : r));
       await kvPutJSON(env, eventRegsKey(ev.id), next);
@@ -8890,11 +9297,11 @@ async function handleApiInner(request, env, ctx) {
         const days = Number(ev.durationDays) || 7;
         const fee = ownerIsAdmin ? 0 : EVENT_DURATIONS[days] || 0;
         if (fee > 0 && !(Number(ev.paidPoints) > 0)) {
-          const snap = await walletSnapshot(env, ev.owner);
+          const snap = await walletSnapshot(env, ev.ownerUid || ev.owner);
           if (snap.balance < fee) {
             return json(request, { error: `发起人积分不足：需要 ${fee}，当前 ${snap.balance}`, balance: snap.balance }, 402);
           }
-          await addPoints(env, ev.owner, -fee, {
+          await addPoints(env, ev.ownerUid || ev.owner, -fee, {
             type: "event",
             note: `发起活动 · ${ev.title}（${days} 天）`,
             ref: ev.id,
@@ -8919,7 +9326,7 @@ async function handleApiInner(request, env, ctx) {
         if (!reason) return json(request, { error: "驳回需要填写理由" }, 400);
         /* 驳回退全款：审核没通过不该消耗用户的积分 */
         if (Number(ev.paidPoints) > 0) {
-          await addPoints(env, ev.owner, Number(ev.paidPoints), {
+          await addPoints(env, ev.ownerUid || ev.owner, Number(ev.paidPoints), {
             type: "event_refund",
             note: `活动未通过审核，退还积分 · ${ev.title}`,
             ref: ev.id,
@@ -8975,23 +9382,27 @@ async function handleApiInner(request, env, ctx) {
         walletSnapshot(env, sid),
       ]);
       const nowMs = Date.now();
-      const mine = (Array.isArray(all) ? all : [])
-        .filter((a) => a && a.owner === sid)
-        .map((a) => ({
+      const mine = [];
+      for (const a of (Array.isArray(all) ? all : [])) {
+        if (!a) continue;
+        if (!(await recordOwnedBy(env, a, identity, ["ownerUid"], ["owner", "ownerHandle"]))) continue;
+        mine.push({
           ...a,
           status: new Date(a.endAt).getTime() > nowMs ? "live" : a.offlineAt ? "offline" : "ended",
           daysLeft: Math.max(0, Math.ceil((new Date(a.endAt).getTime() - nowMs) / 86400000)),
-        }));
+        });
+      }
 
       /* 只允许买自己名下的产品位：社区提交的（submittedBy）或官方目录里登记的开发者 */
-      const options = [
-        ...community
-          .filter((p) => p && p.slug && p.submittedBy === handle)
-          .map((p) => ({ slug: p.slug, name: p.name, desc: p.shortDescription || "", icon: absIcon(p.icon), url: `${SITE_BASE}/products/${p.slug}/` })),
-        ...index
-          .filter((p) => p && p.slug && p.developerLogin === handle)
-          .map((p) => ({ slug: p.slug, name: p.name, desc: p.shortDescription || "", icon: absIcon(p.icon), url: `${SITE_BASE}/products/${p.slug}/` })),
-      ];
+      const options = [];
+      for (const p of community) {
+        if (!p || !p.slug || !(await communityProductOwnedBy(env, p, identity))) continue;
+        options.push({ slug: p.slug, name: p.name, desc: p.shortDescription || "", icon: absIcon(p.icon), url: `${SITE_BASE}/products/${p.slug}/` });
+      }
+      for (const p of index) {
+        if (!p || !p.slug || !(await productOwnedBy(env, p, identity))) continue;
+        options.push({ slug: p.slug, name: p.name, desc: p.shortDescription || "", icon: absIcon(p.icon), url: `${SITE_BASE}/products/${p.slug}/` });
+      }
       const seenSlug = new Set();
       const uniq = options.filter((o) => (seenSlug.has(o.slug) ? false : (seenSlug.add(o.slug), true)));
       return json(request, {
@@ -9021,7 +9432,9 @@ async function handleApiInner(request, env, ctx) {
       const all = (await kvGetJSON(env, ADS_KEY, [])) || [];
       const slot = all.find((a) => a && a.id === id);
       if (!slot) return json(request, { error: "这个赞助位不存在或已被清理" }, 404);
-      if (slot.owner !== sid) return json(request, { error: "只能管理自己投放的赞助位" }, 403);
+      if (!(await recordOwnedBy(env, slot, identity, ["ownerUid"], ["owner", "ownerHandle"]))) {
+        return json(request, { error: "只能管理自己投放的赞助位" }, 403);
+      }
       /* 只有「正在展示」的位置能续费：已下架 / 已过期的请重新投放，
          否则续费会把下架状态悄悄改回在投，用户会看不懂。 */
       if (!slot.offlineAt && new Date(slot.endAt).getTime() <= Date.now()) {
@@ -9066,7 +9479,9 @@ async function handleApiInner(request, env, ctx) {
       const all = (await kvGetJSON(env, ADS_KEY, [])) || [];
       const slot = all.find((a) => a && a.id === id);
       if (!slot) return json(request, { error: "这个赞助位不存在或已被清理" }, 404);
-      if (slot.owner !== sid) return json(request, { error: "只能管理自己投放的赞助位" }, 403);
+      if (!(await recordOwnedBy(env, slot, identity, ["ownerUid"], ["owner", "ownerHandle"]))) {
+        return json(request, { error: "只能管理自己投放的赞助位" }, 403);
+      }
 
       const next = { ...slot, desc, ...(descEn === undefined ? {} : { descEn }) };
       await kvPutJSON(env, ADS_KEY, all.map((a) => (a && a.id === id ? next : a)));
@@ -9087,7 +9502,9 @@ async function handleApiInner(request, env, ctx) {
       const all = (await kvGetJSON(env, ADS_KEY, [])) || [];
       const slot = all.find((a) => a && a.id === id);
       if (!slot) return json(request, { error: "这个赞助位不存在或已被清理" }, 404);
-      if (slot.owner !== sid) return json(request, { error: "只能管理自己投放的赞助位" }, 403);
+      if (!(await recordOwnedBy(env, slot, identity, ["ownerUid"], ["owner", "ownerHandle"]))) {
+        return json(request, { error: "只能管理自己投放的赞助位" }, 403);
+      }
 
       const nowIso = new Date().toISOString();
       const next = { ...slot, endAt: nowIso, offlineAt: nowIso };
@@ -9112,7 +9529,9 @@ async function handleApiInner(request, env, ctx) {
       const all = (await kvGetJSON(env, ADS_KEY, [])) || [];
       const slot = all.find((a) => a && a.id === id);
       if (!slot) return json(request, { error: "这条记录不存在或已被删除" }, 404);
-      if (slot.owner !== sid) return json(request, { error: "只能删除自己投放的赞助位" }, 403);
+      if (!(await recordOwnedBy(env, slot, identity, ["ownerUid"], ["owner", "ownerHandle"]))) {
+        return json(request, { error: "只能删除自己投放的赞助位" }, 403);
+      }
       const live = new Date(slot.endAt).getTime() > Date.now() && !slot.offlineAt;
       if (live) return json(request, { error: "投放中的赞助位需要先下架，再删除记录" }, 400);
 
@@ -9139,9 +9558,15 @@ async function handleApiInner(request, env, ctx) {
         kvGetJSON(env, ADS_KEY, []) || [],
         walletSnapshot(env, sid),
       ]);
-      const fromCommunity = community.find((p) => p && p.slug === slug && p.submittedBy === handle);
-      const fromIndex = index.find((p) => p && p.slug === slug && p.developerLogin === handle);
-      const product = fromCommunity || fromIndex;
+      let product = null;
+      for (const p of community) {
+        if (p && p.slug === slug && await communityProductOwnedBy(env, p, identity)) { product = p; break; }
+      }
+      if (!product) {
+        for (const p of index) {
+          if (p && p.slug === slug && await productOwnedBy(env, p, identity)) { product = p; break; }
+        }
+      }
       if (!product) return json(request, { error: "只能投放你自己名下的产品" }, 403);
 
       /* 赞助 7 天投放卡：直接抵扣一周 AD_PRICE，不扣积分 */
@@ -9166,6 +9591,7 @@ async function handleApiInner(request, env, ctx) {
         icon: absIcon(product.icon),
         url: `${SITE_BASE}/products/${slug}/`,
         owner: sid,
+        ownerUid: identityUid(identity),
         ownerHandle: handle,
         startAt: new Date(now).toISOString(),
         endAt: new Date(now + AD_DAYS * 24 * 3600 * 1000).toISOString(),
@@ -9220,15 +9646,14 @@ async function handleApiInner(request, env, ctx) {
       const code = await refCodeOf(env, sid);
       /* 持卡人信息（handle + 认证）随钱包一起回：卡面上要显示黄V/蓝V，
          不能因为 /me 不带认证字段就一律画成同一个颜色。 */
-      const [snap, ledger, invited, walletUser] = await Promise.all([
-        walletSnapshot(env, sid),
-        kvGetJSON(env, ledgerKey(sid), []) || [],
+      const [detail, invited, walletUser] = await Promise.all([
+        walletDetail(env, sid),
         kvGetJSON(env, invitedKey(sid), []) || [],
         kvGetJSON(env, `user:${sid}`, null, true),
       ]);
       return json(request, {
         ok: true,
-        ...snap,
+        ...detail.wallet,
         handle: (walletUser && walletUser.handle) || handleFromEmail(sid),
         verified: !!(walletUser && walletUser.verified),
         official: !!(walletUser && walletUser.official),
@@ -9237,7 +9662,7 @@ async function handleApiInner(request, env, ctx) {
         invitePoints: INVITE_POINTS,
         invitedCount: invited.length,
         invited: invited.slice(0, 20),
-        ledger: Array.isArray(ledger) ? ledger.slice(0, 50) : [],
+        ledger: detail.ledger.slice(0, 50),
       });
     }
 
@@ -9308,8 +9733,24 @@ async function handleApiInner(request, env, ctx) {
         ]);
         const author = await publicUser(env, targetPid);
         /* 隐藏的产品只留在本人的「我的产品」管理页，公开创作者主页不展示 */
-        const mine = mergeProducts(productsOf(community, targetPid), allClaimedSlugs(index, targetPid, user), index)
-          .filter((p) => !p.hidden);
+        let mine;
+        if (isEmailLogin(targetSid)) {
+          const targetUid = user ? await ensureUserUid(env, targetSid, user) : await resolveAccountUid(env, targetSid);
+          const targetIdentity = {
+            type: "email",
+            uid: targetUid,
+            login: targetSid,
+            user: { ...(user || {}), uid: targetUid, handle: targetPid, email: targetSid },
+          };
+          mine = mergeProducts(
+            await productsOfIdentity(env, community, targetIdentity),
+            await claimedSlugsForIdentity(env, index, targetIdentity, user),
+            index,
+          );
+        } else {
+          mine = mergeProducts(productsOf(community, targetPid), allClaimedSlugs(index, targetPid, user), index);
+        }
+        mine = mine.filter((p) => !p.hidden);
         const overrides = await readProductOverrides(env, mine.map((p) => p.slug));
         /* 作品 = 收录/认领的产品 + 上传的托管工具（官网作品数也是这个口径） */
         const products = [...mine.map((p) => applyOverride(p, overrides)), ...hostedCardsOf(hostedIndex, targetPid, imgBase)];
@@ -9431,12 +9872,20 @@ async function handleApiInner(request, env, ctx) {
       const raw = await env.PROFILES.get(`user:${email}`);
       if (!raw) return json(request, { error: "账号不存在" }, 404);
       const owner = await env.PROFILES.get(`handle:${wanted}`);
-      if (owner && owner !== email) return json(request, { error: "该用户名已被占用" }, 409);
+      if (owner && owner !== email) {
+        const targetUser = await kvGetJSON(env, `user:${email}`, null, true);
+        const targetUid = targetUser ? await ensureUserUid(env, email, targetUser) : "";
+        const ownerUid = await resolveAccountUid(env, owner);
+        if (!targetUid || ownerUid !== targetUid) return json(request, { error: "该用户名已被占用" }, 409);
+      }
       let user;
       try { user = JSON.parse(raw); } catch { return json(request, { error: "用户数据损坏" }, 500); }
+      const uid = await ensureUserUid(env, email, user);
       const prev = normalizeHandle(user.handle || "");
-      if (prev && prev !== wanted) await env.PROFILES.delete(`handle:${prev}`);
+      /* 不改名释放旧 handle；历史链接和历史资源始终回到同一 UID。 */
       await env.PROFILES.put(`handle:${wanted}`, email);
+      await writeUidRecord(env, uid, { email, handle: wanted, legacyHandles: [prev] });
+      user.uid = uid;
       user.handle = wanted;
       await env.PROFILES.put(`user:${email}`, JSON.stringify(user));
       await cacheWrite(env, `user:${email}`, JSON.stringify(user));
@@ -9461,8 +9910,35 @@ async function handleApiInner(request, env, ctx) {
         const email = u.email || userKeys[i].slice(5);
         const before = u.handle || "";
         const handle = await ensureUserHandle(env, email, u);
+        const uid = await ensureUserUid(env, email, { ...u, handle });
         handles.set(email, handle);
-        report.users.push({ email, before, handle });
+        report.users.push({ email, before, handle, uid });
+      }
+
+      /* 历史邮箱与已存在 handle 一并回填到 UID，旧钱包才能完整导入。 */
+      const [aliasKeys, handleKeys] = await Promise.all([
+        listKeys(env, "alias:", 2000),
+        listKeys(env, "handle:", 2000),
+      ]);
+      for (const key of aliasKeys) {
+        const historical = key.slice(6);
+        const target = await env.PROFILES.get(key, { cacheTtl: 30 });
+        const current = target ? await resolveCurrentEmail(env, target) : "";
+        const user = current ? await kvGetJSON(env, `user:${current}`, null, true) : null;
+        if (user) {
+          const uid = await ensureUserUid(env, current, user);
+          await writeUidRecord(env, uid, { email: current, handle: user.handle || "", legacyEmails: [historical] });
+        }
+      }
+      for (const key of handleKeys) {
+        const historical = key.slice(7);
+        const target = await env.PROFILES.get(key, { cacheTtl: 30 });
+        const current = target ? await resolveCurrentEmail(env, target) : "";
+        const user = current ? await kvGetJSON(env, `user:${current}`, null, true) : null;
+        if (user) {
+          const uid = await ensureUserUid(env, current, user);
+          await writeUidRecord(env, uid, { email: current, handle: user.handle || "", legacyHandles: [historical] });
+        }
       }
 
       /* 关注/粉丝列表（键按 SID，值改成 PID） */
@@ -9486,10 +9962,10 @@ async function handleApiInner(request, env, ctx) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    if (url.pathname === "/mcp" || url.pathname === "/mcp/") {
-      return handleMcp(request, env, ctx, handleApi);
-    }
-    return handleApi(request, env, ctx);
+    const response = url.pathname === "/mcp" || url.pathname === "/mcp/"
+      ? await handleMcp(request, env, ctx, handleApi)
+      : await handleApi(request, env, ctx);
+    return withSecurityHeaders(response);
   },
 
 };

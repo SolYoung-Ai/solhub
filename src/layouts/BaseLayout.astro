@@ -11,6 +11,7 @@ import Footer from "@/components/Footer.astro";
 import InstallHead from "@/components/InstallHead.astro";
 import AdsHead from "@/components/AdsHead.astro";
 import { jsonLd } from "@/lib/jsonld";
+import { CONTENT_SECURITY_POLICY, REFERRER_POLICY, PERMISSIONS_POLICY } from "@/lib/security";
 import "../styles/global.css";
 
 interface Props {
@@ -99,6 +100,10 @@ const orgJsonLd = {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="generator" content={Astro.generator} />
+    <meta http-equiv="Content-Security-Policy" content={CONTENT_SECURITY_POLICY} />
+    <meta name="referrer" content={REFERRER_POLICY} />
+    <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+    <meta http-equiv="Permissions-Policy" content={PERMISSIONS_POLICY} />
     {/* 手机浏览器地址栏 / 状态栏配色：默认纸白，随主题在下面的内联脚本里同步 */}
     <meta name="theme-color" content="#ffffff" />
 

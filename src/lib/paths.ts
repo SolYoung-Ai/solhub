@@ -72,6 +72,60 @@ export function langHref(route: string, target: Locale): string {
   return p(route, target);
 }
 
+/**
+ * 校验登录后的 next 回跳地址，只允许同源站内路径。
+ *
+ * 直接判断 `startsWith("/") && !startsWith("//")` 不够：浏览器会把反斜杠、
+ * 制表符/换行等当成 URL 分隔符，`/\evil.com`、`/\t/evil.com` 都会被解析成
+ * 外站地址。这里先用 URL 解析校验 origin，再统一剥离 base 与语言前缀，
+ * 最后只拼接重新生成的站内路径；非法输入一律回退到默认页面。
+ */
+export function safeNextPath(
+  raw: string,
+  locale: Locale = "zh",
+  origin = "https://solhub.work",
+  base = baseUrl(),
+): string {
+  const cleanBase = base.endsWith("/") ? base : `${base}/`;
+  const prefix = localeMeta(locale).prefix;
+  const langPrefix = prefix ? `${prefix}/` : "";
+  const build = (path: string) => {
+    const cleanPath = path.startsWith("/") ? path.slice(1) : path;
+    return `${cleanBase}${langPrefix}${cleanPath}`;
+  };
+  const fallback = build("/my-submissions/");
+  const value = String(raw || "").trim();
+  if (!value || !value.startsWith("/") || value.includes("\\") || /[\u0000-\u001f\u007f]/.test(value)) {
+    return fallback;
+  }
+
+  let parsed: URL;
+  try {
+    const safeOrigin = new URL(origin).origin;
+    parsed = new URL(value, safeOrigin);
+    if (parsed.origin !== safeOrigin) return fallback;
+  } catch {
+    return fallback;
+  }
+
+  let pathname = parsed.pathname;
+  if (!pathname.startsWith("/") || pathname.startsWith("//")) return fallback;
+  if (cleanBase !== "/" && pathname.startsWith(cleanBase)) {
+    pathname = "/" + pathname.slice(cleanBase.length);
+  }
+  for (const localePrefix of PREFIXES) {
+    if (pathname === `/${localePrefix}` || pathname === `/${localePrefix}/`) {
+      pathname = "/";
+      break;
+    }
+    if (pathname.startsWith(`/${localePrefix}/`)) {
+      pathname = pathname.slice(localePrefix.length + 1) || "/";
+      break;
+    }
+  }
+  return build(pathname || "/") + parsed.search + parsed.hash;
+}
+
 /** 生成绝对 URL（用于 canonical / OG / sitemap，含语言前缀）
  *
  * 站点地址的取值顺序（**不要改动，猜错会把整站 canonical 指到别的域名**）：

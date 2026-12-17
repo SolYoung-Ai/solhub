@@ -1,8 +1,10 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import AuthPage from "@/islands/AuthPage.tsx";
+import { safeNextPath } from "@/lib/paths";
 
-const next = Astro.url.searchParams.get("next") ?? "";
+const rawNext = Astro.url.searchParams.get("next") ?? "";
+const next = rawNext ? safeNextPath(rawNext, "en", Astro.url.origin) : "";
 ---
 
 <BaseLayout
