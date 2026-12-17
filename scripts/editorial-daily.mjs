@@ -487,6 +487,11 @@ async function main() {
     for (const icon of addedIcons) {
       fs.writeFileSync(path.join(ICONS_DIR, `${icon.slug}.${icon.ext}`), icon.buf);
     }
+    // 前端 cards 走 /icons/w/*.webp（src/data/products.ts withThumb），漏生成就是硬 404 破图
+    execFileSync(process.execPath, [path.join(ROOT, "scripts/make-icon-webp.mjs")], {
+      cwd: ROOT,
+      stdio: "inherit",
+    });
   }
 
   console.log(JSON.stringify({ ...report, total: merged.length, backupKey: `backup:${KV_KEY}:${TODAY}-before-editorial-daily` }, null, 2));

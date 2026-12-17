@@ -13,12 +13,14 @@
  *   node scripts/make-icon-webp.mjs            # 只补缺失的
  *   node scripts/make-icon-webp.mjs --force    # 全部重做
  *
- * 依赖 python3 + Pillow（本机已有）。
+ * 依赖项目内已安装的 sharp（Astro 图片管线自带，无需额外安装 Pillow）。
  */
-import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { createRequire } from "node:module";
 
+const require = createRequire(import.meta.url);
+const sharp = require("sharp");
 const root = path.resolve(import.meta.dirname, "..");
 const srcDir = path.join(root, "public/icons");
 const outDir = path.join(root, "public/icons/w");
@@ -40,32 +42,19 @@ if (!todo.length) {
   console.log(`已是最新（${pngs.length} 张全部有 webp）`);
 } else {
   console.log(`生成 ${todo.length} / ${pngs.length} 张…`);
-  // 一次进程处理完，避免逐张起 python 的开销
-  const py = `
-import os, sys
-from PIL import Image
-src, out = sys.argv[1], sys.argv[2]
-names = sys.argv[3:]
-fail = []
-for n in names:
-    try:
-        im = Image.open(os.path.join(src, n))
-        if im.mode not in ("RGB", "RGBA"):
-            im = im.convert("RGBA")
-        im.thumbnail((96, 96), Image.LANCZOS)
-        dst = os.path.join(out, os.path.splitext(n)[0] + ".webp")
-        im.save(dst, "WEBP", quality=82, method=6)
-    except Exception as e:
-        fail.append(f"{n}: {e}")
-for f in fail:
-    print("FAIL " + f)
-print("done")
-`;
-  const res = execFileSync("python3", ["-c", py, srcDir, outDir, ...todo], {
-    encoding: "utf8",
-    maxBuffer: 64 * 1024 * 1024,
-  });
-  const fails = res.split("\n").filter((l) => l.startsWith("FAIL "));
+  const fails = [];
+  for (const name of todo) {
+    try {
+      const src = path.join(srcDir, name);
+      const dst = path.join(outDir, `${path.parse(name).name}.webp`);
+      await sharp(src)
+        .resize(96, 96, { fit: "inside", withoutEnlargement: true })
+        .webp({ quality: 82, effort: 6 })
+        .toFile(dst);
+    } catch (e) {
+      fails.push(`${name}: ${e.message}`);
+    }
+  }
   if (fails.length) {
     console.error(fails.join("\n"));
     process.exit(1);
