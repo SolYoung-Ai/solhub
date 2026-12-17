@@ -2,6 +2,7 @@
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { products } from "@/data/products";
 import LaunchesExplorer from "@/islands/LaunchesExplorer.tsx";
+import type { LaunchProduct } from "@/islands/LaunchesExplorer.tsx";
 import AdRail from "@/islands/AdRail.tsx";
 import AdSlot from "@/components/AdSlot.astro";
 import type { Locale } from "@/i18n";
@@ -19,18 +20,32 @@ const metaDesc = en
   : "SolHub 产品列表：浏览独立开发者正在创造的产品，按分类筛选、按最新收录排序，核验状态透明可解释。";
 
 /* LaunchesExplorer 是全站唯一把完整产品对象塞进 React props 的地方。
- * 192 个产品的 description / descriptionEn 全文约 170KB，而组件只渲染
- * shortDescription，正文一个字都不显示 —— 这 170KB 纯属白传。
- * 裁到索引匹配够用的前 110 字（搜索仍能按正文命中），props 从 353KB 降到约 220KB。 */
+ * 组件只读列表需要的字段，websiteUrl / launchBatch / verificationMethod 这些
+ * 一个都不读，却会跟着 props 一起序列化进 HTML。这里按 LaunchProduct 精确裁剪，
+ * description 也仍限制在索引匹配够用的前 110 字。 */
 const SLIM_DESC = 110;
 /* 返回 string 而非 string | undefined：Product.description 是必填字段，
    空值统一收敛成空串，组件里拿到的类型才与 Product 对齐。 */
 const slimDesc = (s?: string): string => (!s ? "" : s.length <= SLIM_DESC ? s : s.slice(0, SLIM_DESC));
-const launchProducts = products.map((p) => ({
-  ...p,
+const launchProducts: LaunchProduct[] = products.map((p) => ({
+  id: p.id,
+  slug: p.slug,
+  name: p.name,
+  shortDescription: p.shortDescription,
+  shortDescriptionEn: p.shortDescriptionEn,
+  shortDescriptionZh: p.shortDescriptionZh,
   description: slimDesc(p.description),
   descriptionEn: slimDesc(p.descriptionEn),
-  descriptionZh: slimDesc(p.descriptionZh),
+  developerName: p.developerName,
+  icon: p.icon,
+  category: p.category,
+  tags: p.tags,
+  publishedAt: p.publishedAt,
+  verificationStatus: p.verificationStatus,
+  makerType: p.makerType,
+  rankPosition: p.rankPosition,
+  isDemo: p.isDemo,
+  submittedBy: p.submittedBy,
 }));
 
 ---

@@ -3,6 +3,7 @@ import { siteConfig } from "@/data/site";
 import { products } from "@/data/products";
 import { buildSearchIndex } from "@/lib/search";
 import { p, stripBase, absoluteUrl, baseUrl } from "@/lib/paths";
+import { base as apiBaseUrl } from "@/lib/api-base";
 import { LOCALES, localeMeta, type Locale, usesEnglishCopy } from "@/i18n";
 import HeaderApp from "@/islands/HeaderApp.tsx";
 import WelcomeDialog from "@/islands/WelcomeDialog.tsx";
@@ -65,6 +66,10 @@ const ogImageAlt = "SolHub — Launch your indie product from anywhere and get s
 /* 全站导航搜索索引产品（网站 / 在线工具 / 站内托管工具） */
 const searchIndex = buildSearchIndex(products, locale);
 const currentRoute = stripBase(Astro.url.pathname);
+/* 预连接用的 API 源站（只取 origin，路径部分交给各请求自己拼） */
+const apiOrigin = (() => {
+  try { return new URL(apiBaseUrl()).origin; } catch { return apiBaseUrl(); }
+})();
 
 /* 结构化数据：只给搜索引擎/AI 摘要读的机器信息（不渲染在页面上）。
    站内页面文案不再反复强调地区定位，对外投放时再提。 */
@@ -163,6 +168,12 @@ const orgJsonLd = {
         不再引用 fonts.googleapis.com —— 国内不可达且 render-blocking，
         会让每个页面卡到超时才出首屏。 */}
     <link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
+
+    {/* API 在 Cloudflare（solhub-auth.solyoung.top），而页面本身托管在 GitHub Pages。
+        首屏很快会打三个跨域请求（登录态、助推、收藏数），提前把 DNS + TCP + TLS
+        握好，国内跨境链路上能省掉 0.5–1s 的等待；不预连接就等于让第一个请求独自承担握手。 */}
+    <link rel="preconnect" href={apiOrigin} crossorigin />
+    <link rel="dns-prefetch" href={apiOrigin} />
 
     <!-- 首屏前恢复 主题 / 语言 / 视口 偏好（防止闪烁与错误语言停留） -->
     <script is:inline>

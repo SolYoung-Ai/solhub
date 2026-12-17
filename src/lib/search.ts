@@ -25,6 +25,23 @@ import {
 const DESC_LIMIT = 80;
 const KEYWORD_LIMIT = 100;
 
+/** 建索引只读这些字段：调用方可以传裁剪过的列表（列表页的 island props）。 */
+export type SearchableProduct = Pick<
+  Product,
+  | "slug"
+  | "name"
+  | "shortDescription"
+  | "shortDescriptionEn"
+  | "shortDescriptionZh"
+  | "description"
+  | "descriptionEn"
+  | "descriptionZh"
+  | "developerName"
+  | "category"
+  | "tags"
+  | "isDemo"
+>;
+
 function clip(s: string | undefined | null, limit: number): string {
   if (!s) return "";
   const t = s.trim();
@@ -32,7 +49,7 @@ function clip(s: string | undefined | null, limit: number): string {
 }
 
 export function buildSearchIndex(
-  products: Product[],
+  products: SearchableProduct[],
   locale: Locale = "zh",
 ): SearchIndexEntry[] {
   const productEntries: SearchIndexEntry[] = products.map((p) => ({

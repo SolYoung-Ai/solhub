@@ -14,7 +14,13 @@ import type { ClickMap, BoostMap } from "@/lib/clicks";
  *
  * 演示数据永远排最后。
  */
-export function rankProducts(list: Product[], clicks?: ClickMap, boosts?: BoostMap): Product[] {
+/** 排序只读这几个字段：列表页可以传裁剪过的对象，元素类型原样返回。 */
+export type RankableProduct = Pick<
+  Product,
+  "slug" | "publishedAt" | "verificationStatus" | "isDemo" | "rankPosition"
+>;
+
+export function rankProducts<T extends RankableProduct>(list: T[], clicks?: ClickMap, boosts?: BoostMap): T[] {
   const c = clicks || {};
   const b = boosts || {};
   const now = Date.now();

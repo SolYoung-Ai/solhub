@@ -23,9 +23,39 @@ import SearchInput from "@/components/SearchInput";
 import { usesEnglishCopy } from "@/i18n";
 
 interface Props {
-  products: Product[];
+  products: LaunchProduct[];
   locale?: Locale;
 }
+
+/**
+ * 列表页只需要这些字段。
+ *
+ * 完整 Product 每个还带 websiteUrl / launchBatch / verificationMethod / verifiedAt /
+ * rankPosition / kind / developerLogin / descriptionZh —— 223 个产品全部序列化进
+ * astro-island 的 props，实测多传约 50KB 而组件一个都不读。国内链路上这 50KB
+ * 要好几秒，所以这里显式只挑用得到的字段（字段名与 Product 保持一致，结构兼容）。
+ */
+export type LaunchProduct = Pick<
+  Product,
+  | "id"
+  | "slug"
+  | "name"
+  | "shortDescription"
+  | "shortDescriptionEn"
+  | "shortDescriptionZh"
+  | "description"
+  | "descriptionEn"
+  | "developerName"
+  | "icon"
+  | "category"
+  | "tags"
+  | "publishedAt"
+  | "verificationStatus"
+  | "makerType"
+  | "rankPosition"
+  | "isDemo"
+  | "submittedBy"
+>;
 
 function VerificationBadge({ status, isDemo, locale }: { status: Product["verificationStatus"]; isDemo: boolean; locale: Locale }) {
   const cfg = {
@@ -132,7 +162,7 @@ const ProductRow = memo(function ProductRow({
   locale,
   onBump,
   boosted,
-}: RowSharedProps & { product: Product; rank: number | null }) {
+}: RowSharedProps & { product: LaunchProduct; rank: number | null }) {
   const en = usesEnglishCopy(locale);
   const desc = productShortDescription(
     product.slug,
@@ -237,7 +267,7 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
 
   /* 社区那部分产品以云端实时数据为准：静态构建里的 community.json 可能是旧的
      （用户删了但仓库没同步成功 → 列表还挂着已删除的产品）。接口失败就退回构建期数据。 */
-  const [liveCommunity, setLiveCommunity] = useState<Product[] | null>(null);
+  const [liveCommunity, setLiveCommunity] = useState<LaunchProduct[] | null>(null);
   useEffect(() => {
     if (!products.some((p) => p.submittedBy)) return;
     let alive = true;
