@@ -10,9 +10,9 @@
    - ASSETS：带内容哈希的 _astro 资源、图标、数据快照、字体，缓存优先
    ============================================================ */
 
-/* v4（2026-12-18）：MCP 页面重做，McpConnect island 的 _astro chunk 换了名字。
+/* v5（2026-12-18）：MCP 页面补全全部可接入客户端，McpConnect chunk 再次更换名字。
    升版本让 activate 清掉旧的静态资源缓存，避免老访客继续用旧 chunk。 */
-const VERSION = "v4";
+const VERSION = "v5";
 const STATIC = `solhub-static-${VERSION}`;
 const PAGES = `solhub-pages-${VERSION}`;
 const ASSETS = `solhub-assets-${VERSION}`;

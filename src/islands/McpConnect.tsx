@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Check, Copy, ExternalLink, KeyRound, LogIn, Search, Send, ShieldCheck, Users } from "lucide-react";
 import { getAuthToken } from "@/lib/session";
 import { p } from "@/lib/paths";
+import { MCP_CLIENTS } from "@/data/mcp-clients";
 import type { Locale } from "@/i18n";
 
 interface Props {
@@ -10,6 +11,7 @@ interface Props {
 }
 
 type Block = { label: string; text: (url: string, token: string) => string };
+type ClientSpec = { blocks: Block[]; steps: string[]; note?: string };
 type Client = {
   id: string;
   name: string;
@@ -26,18 +28,13 @@ type Client = {
 function clients(locale: Locale): Client[] {
   const zh = locale === "zh";
   const bearer = (t: string) => `--header "Authorization: Bearer ${t}"`;
-  const hdr = (t: string) => (t ? `\n      "headers": { "Authorization": "Bearer ${t}" }` : "");
+  const hdr = (t: string) => (t ? `,\n      "headers": { "Authorization": "Bearer ${t}" }` : "");
   const tokHint = zh
     ? "登录后自动填入你的会话令牌；未登录时只能调用只读工具。"
     : "Your session token is filled in after sign-in. Without it, only read tools work.";
 
-  return [
-    {
-      id: "claude-code",
-      name: "Claude Code",
-      badge: "CC",
-      color: "#D97757",
-      logo: "/icons/mcp/claude.svg",
+  const specs: Record<string, ClientSpec> = {
+    "claude-code": {
       blocks: [
         {
           label: zh ? "终端" : "Terminal",
@@ -50,12 +47,16 @@ function clients(locale: Locale): Client[] {
         : ["Run the command in your terminal.", "Start Claude Code and ask “What new products are on SolHub?” to confirm."],
       note: tokHint,
     },
-    {
-      id: "codex",
-      name: "Codex",
-      badge: "CX",
-      color: "#10A37F",
-      logo: "/icons/mcp/openai.svg",
+    claude: {
+      blocks: [{ label: zh ? "服务器地址" : "Server URL", text: (u) => u }],
+      steps: zh
+        ? ["打开 Claude 的 Customize → Connectors → Add → Custom → Web。", "命名为 SolHub，粘贴上面的服务器地址并保存。"]
+        : ["Open Customize → Connectors → Add → Custom → Web in Claude.", "Name it SolHub, paste the server URL, and save."],
+      note: zh
+        ? "Claude 网页端只支持静态请求头，只读工具开箱即用；写操作请改用 Claude Code。"
+        : "Claude on the web only supports static headers; read tools work out of the box. Use Claude Code for writes.",
+    },
+    codex: {
       blocks: [
         { label: zh ? "终端" : "Terminal", text: (u) => `codex mcp add solhub --url ${u}` },
         {
@@ -71,12 +72,7 @@ function clients(locale: Locale): Client[] {
         ? "写操作需在 config.toml 里带 Authorization 头；部分旧版 Codex 不支持该字段，请升级到最新版。"
         : "Writes need the Authorization header in config.toml; older Codex builds may not support it — upgrade first.",
     },
-    {
-      id: "gemini-cli",
-      name: "Gemini CLI",
-      badge: "G",
-      color: "#4285F4",
-      logo: "/icons/mcp/gemini.svg",
+    "gemini-cli": {
       blocks: [
         {
           label: zh ? "终端" : "Terminal",
@@ -93,12 +89,26 @@ function clients(locale: Locale): Client[] {
         : ["Run the command or paste the config into settings.json.", "Restart Gemini CLI and run /mcp to confirm."],
       note: tokHint,
     },
-    {
-      id: "vscode",
-      name: "VS Code",
-      badge: "VS",
-      color: "#007ACC",
-      logo: "/icons/mcp/vscode.svg",
+    antigravity: {
+      blocks: [
+        {
+          label: "mcp_config.json",
+          text: (u, t) =>
+            `{\n  "mcpServers": {\n    "solhub": {\n      "serverUrl": "${u}"${hdr(t)}\n    }\n  }\n}`,
+        },
+      ],
+      steps: zh
+        ? [
+            "把配置写进全局 ~/.gemini/config/mcp_config.json，或项目内 .agents/mcp_config.json。",
+            "在 Agent 面板的 MCP 管理里刷新/重载，确认 solhub 工具出现。",
+          ]
+        : [
+            "Add it to the global ~/.gemini/config/mcp_config.json or a workspace .agents/mcp_config.json.",
+            "Reload from the agent's MCP panel and confirm the solhub tools show up.",
+          ],
+      note: tokHint,
+    },
+    vscode: {
       blocks: [
         {
           label: ".vscode/mcp.json",
@@ -115,12 +125,24 @@ function clients(locale: Locale): Client[] {
         : ["Save the config as .vscode/mcp.json in your project root.", "Open the MCP view, start solhub, and check the tool list."],
       note: tokHint,
     },
-    {
-      id: "cursor",
-      name: "Cursor",
-      badge: "CU",
-      color: "#6C5CE7",
-      logo: "/icons/mcp/cursor.svg",
+    "copilot-cli": {
+      blocks: [
+        {
+          label: zh ? "终端" : "Terminal",
+          text: (u, t) => `copilot mcp add --transport http${t ? " \\\n  " + bearer(t) : ""} solhub ${u}`,
+        },
+        {
+          label: "~/.copilot/mcp-config.json",
+          text: (u, t) =>
+            `{\n  "mcpServers": {\n    "solhub": {\n      "type": "http",\n      "url": "${u}"${hdr(t)}\n    }\n  }\n}`,
+        },
+      ],
+      steps: zh
+        ? ["用上面的命令添加，或把配置并入 ~/.copilot/mcp-config.json。", "重启 Copilot CLI，输入 /mcp 确认 solhub 工具已加载。"]
+        : ["Add it with the command above or merge the JSON into ~/.copilot/mcp-config.json.", "Restart Copilot CLI and check /mcp for the solhub tools."],
+      note: tokHint,
+    },
+    cursor: {
       blocks: [
         {
           label: "~/.cursor/mcp.json",
@@ -133,44 +155,155 @@ function clients(locale: Locale): Client[] {
         : ["Add the config to your Cursor MCP settings.", "Open Customize → MCP and confirm solhub is connected."],
       note: tokHint,
     },
-    {
-      id: "claude",
-      name: "Claude",
-      badge: "✳",
-      color: "#D97757",
-      logo: "/icons/mcp/claude.svg",
-      blocks: [{ label: zh ? "服务器地址" : "Server URL", text: (u) => u }],
-      steps: zh
-        ? ["打开 Claude 的 Customize → Connectors → Add → Custom → Web。", "命名为 SolHub，粘贴上面的服务器地址并保存。"]
-        : ["Open Customize → Connectors → Add → Custom → Web in Claude.", "Name it SolHub, paste the server URL, and save."],
-      note: zh
-        ? "Claude 网页端只支持静态请求头，只读工具开箱即用；写操作请改用 Claude Code。"
-        : "Claude on the web only supports static headers; read tools work out of the box. Use Claude Code for writes.",
-    },
-    {
-      id: "workbuddy",
-      name: "WorkBuddy",
-      badge: "W",
-      color: "#F59E0B",
-      logo: "/icons/mcp/workbuddy.svg",
-      logoFull: true,
+    windsurf: {
       blocks: [
         {
-          label: "mcp.json",
+          label: "~/.codeium/windsurf/mcp_config.json",
           text: (u, t) =>
-            `{\n  "mcpServers": {\n    "solhub": {\n      "type": "http",\n      "url": "${u}"${hdr(t)}\n    }\n  }\n}`,
+            `{\n  "mcpServers": {\n    "solhub": {\n      "serverUrl": "${u}"${hdr(t)}\n    }\n  }\n}`,
         },
       ],
       steps: zh
-        ? ["在 WorkBuddy 的自定义连接器里新建 MCP 服务器，粘贴上面的 JSON。", "保存后让助理列一下 SolHub 的产品，确认工具已加载。"]
-        : ["Create a custom MCP connector in WorkBuddy and paste the JSON above.", "Ask the assistant to list SolHub products to confirm."],
+        ? ["打开 Cascade → MCP → View raw config，或直接编辑上面的文件。", "保存后点 Refresh，确认 solhub 工具出现在列表里。"]
+        : ["Open Cascade → MCP → View raw config, or edit the file above.", "Save, hit Refresh, and confirm the solhub tools appear."],
       note: tokHint,
     },
-    {
-      id: "trae",
-      name: "Trae",
-      badge: "T",
-      color: "#00B96B",
+    cline: {
+      blocks: [
+        {
+          label: "cline_mcp_settings.json",
+          text: (u, t) =>
+            `{\n  "mcpServers": {\n    "solhub": {\n      "type": "streamableHttp",\n      "url": "${u}"${hdr(t)}\n    }\n  }\n}`,
+        },
+      ],
+      steps: zh
+        ? ["Cline 面板 → MCP Servers → Configure MCP Servers（或用 Remote Servers 直接添加）。", "保存后确认 solhub 显示已连接、工具已列出。"]
+        : ["Open MCP Servers → Configure MCP Servers in Cline (or add a remote server directly).", "Save and confirm solhub is connected with its tools listed."],
+      note: tokHint,
+    },
+    "roo-code": {
+      blocks: [
+        {
+          label: ".roo/mcp.json",
+          text: (u, t) =>
+            `{\n  "mcpServers": {\n    "solhub": {\n      "type": "streamable-http",\n      "url": "${u}"${hdr(t)}\n    }\n  }\n}`,
+        },
+      ],
+      steps: zh
+        ? ["在 Roo Code 的 MCP 设置里编辑配置，或写入项目根目录的 .roo/mcp.json。", "保存后确认 solhub 状态为已连接。"]
+        : ["Edit the MCP settings in Roo Code, or save the config as .roo/mcp.json in your project root.", "Save and confirm solhub shows as connected."],
+      note: tokHint,
+    },
+    opencode: {
+      blocks: [
+        {
+          label: "opencode.json",
+          text: (u, t) =>
+            `{\n  "$schema": "https://opencode.ai/config.json",\n  "mcp": {\n    "solhub": {\n      "type": "remote",\n      "url": "${u}"${hdr(t)}\n    }\n  }\n}`,
+        },
+      ],
+      steps: zh
+        ? ["把配置写进项目或全局的 opencode.json（~/.config/opencode/opencode.json）。", "重启 OpenCode，运行 /mcp 或直接提问确认工具加载。"]
+        : ["Paste it into your project or global opencode.json (~/.config/opencode/opencode.json).", "Restart OpenCode and check /mcp or just ask a question."],
+      note: tokHint,
+    },
+    zed: {
+      blocks: [
+        {
+          label: "~/.config/zed/settings.json",
+          text: (u, t) =>
+            `{\n  "context_servers": {\n    "solhub": {\n      "url": "${u}"${hdr(t)}\n    }\n  }\n}`,
+        },
+      ],
+      steps: zh
+        ? ["打开 Zed 设置 → AI → MCP Servers → Add Remote Server，或把配置并入 settings.json。", "确认 solhub 已连接，工具出现在 Agent 面板里。"]
+        : ["Open Settings → AI → MCP Servers → Add Remote Server in Zed, or merge the JSON into settings.json.", "Confirm solhub is connected and its tools show in the Agent panel."],
+      note: tokHint,
+    },
+    continue: {
+      blocks: [
+        {
+          label: "~/.continue/config.yaml",
+          text: (u, t) =>
+            `mcpServers:\n  - name: solhub\n    type: streamable-http\n    url: ${u}${t ? `\n    requestOptions:\n      headers:\n        Authorization: "Bearer ${t}"` : ""}`,
+        },
+      ],
+      steps: zh
+        ? ["把上面的 YAML 并入 ~/.continue/config.yaml（或放进 .continue/mcpServers/ 目录）。", "重载 Continue，确认 solhub 工具可用。"]
+        : ["Merge the YAML into ~/.continue/config.yaml (or drop it into .continue/mcpServers/).", "Reload Continue and confirm the solhub tools are available."],
+      note: tokHint,
+    },
+    amp: {
+      blocks: [
+        {
+          label: "~/.config/amp/settings.json",
+          text: (u, t) =>
+            `{\n  "amp.mcpServers": {\n    "solhub": {\n      "url": "${u}"${hdr(t)}\n    }\n  }\n}`,
+        },
+      ],
+      steps: zh
+        ? ["运行 amp config edit 打开设置文件，或直接编辑 ~/.config/amp/settings.json。", "保存后重启 Amp，让助理查一下 SolHub 产品确认加载。"]
+        : ["Run amp config edit, or edit ~/.config/amp/settings.json directly.", "Restart Amp and ask the assistant to list SolHub products to confirm."],
+      note: tokHint,
+    },
+    warp: {
+      blocks: [
+        {
+          label: ".warp/.mcp.json",
+          text: (u, t) =>
+            `{\n  "mcpServers": {\n    "solhub": {\n      "url": "${u}"${hdr(t)}\n    }\n  }\n}`,
+        },
+      ],
+      steps: zh
+        ? ["在 Warp Drive → MCP Servers → + Add 添加，或写入项目 .warp/.mcp.json（用户级 ~/.warp/.mcp.json）。", "启动 solhub 服务，确认工具列表出现。"]
+        : ["Add it from Warp Drive → MCP Servers → + Add, or save it as .warp/.mcp.json (~/.warp/.mcp.json for user level).", "Start the solhub server and confirm its tools appear."],
+      note: zh
+        ? "老版本 Warp 的界面只填 URL：写操作需要在配置文件里带 Authorization 头，建议升级到最新版。"
+        : "Older Warp builds only take a URL in the UI; writes need the Authorization header in the config file — upgrade if needed.",
+    },
+    jetbrains: {
+      blocks: [
+        {
+          label: ".junie/mcp/mcp.json",
+          text: (u, t) =>
+            `{\n  "mcpServers": {\n    "solhub": {\n      "url": "${u}"${hdr(t)}\n    }\n  }\n}`,
+        },
+      ],
+      steps: zh
+        ? ["在 JetBrains AI Assistant / Junie 的 MCP 设置里添加，或写入项目 .junie/mcp/mcp.json（用户级 ~/.junie/mcp/mcp.json）。", "保存后在对话里让助理列一下 SolHub 产品，确认工具加载。"]
+        : ["Add it in JetBrains AI Assistant / Junie MCP settings, or save it as .junie/mcp/mcp.json (~/.junie/mcp/mcp.json for user level).", "Ask the assistant to list SolHub products to confirm."],
+      note: tokHint,
+    },
+    "qwen-code": {
+      blocks: [
+        {
+          label: zh ? "终端" : "Terminal",
+          text: (u, t) => `qwen mcp add --transport http solhub ${u}${t ? " \\\n  " + bearer(t) : ""}`,
+        },
+        {
+          label: "~/.qwen/settings.json",
+          text: (u, t) =>
+            `{\n  "mcpServers": {\n    "solhub": {\n      "httpUrl": "${u}"${hdr(t)}\n    }\n  }\n}`,
+        },
+      ],
+      steps: zh
+        ? ["运行命令添加服务器，或把配置写进 ~/.qwen/settings.json。", "重启 Qwen Code，运行 /mcp 确认连接。"]
+        : ["Run the command or paste the config into ~/.qwen/settings.json.", "Restart Qwen Code and run /mcp to confirm."],
+      note: tokHint,
+    },
+    "kimi-cli": {
+      blocks: [
+        {
+          label: zh ? "终端" : "Terminal",
+          text: (u, t) => `kimi mcp add --transport http solhub ${u}${t ? " \\\n  " + bearer(t) : ""}`,
+        },
+      ],
+      steps: zh
+        ? ["在终端运行上面的命令。", "启动 Kimi CLI，运行 /mcp 或直接提问确认工具已加载。"]
+        : ["Run the command in your terminal.", "Start Kimi CLI and run /mcp or ask a question to confirm."],
+      note: tokHint,
+    },
+    trae: {
       blocks: [
         {
           label: ".trae/mcp.json",
@@ -183,7 +316,35 @@ function clients(locale: Locale): Client[] {
         : ["Save the config as .trae/mcp.json in your project root.", "Turn on project-level MCP in Settings → MCP the first time, then ask the assistant to list SolHub products."],
       note: tokHint,
     },
-  ];
+    workbuddy: {
+      blocks: [
+        {
+          label: "mcp.json",
+          text: (u, t) =>
+            `{\n  "mcpServers": {\n    "solhub": {\n      "type": "http",\n      "url": "${u}"${hdr(t)}\n    }\n  }\n}`,
+        },
+      ],
+      steps: zh
+        ? ["在 WorkBuddy 的自定义连接器里新建 MCP 服务器，粘贴上面的 JSON。", "保存后让助理列一下 SolHub 的产品，确认工具已加载。"]
+        : ["Create a custom MCP connector in WorkBuddy and paste the JSON above.", "Ask the assistant to list SolHub products to confirm."],
+      note: tokHint,
+    },
+  };
+
+  return MCP_CLIENTS.map((meta) => {
+    const spec = specs[meta.id] || { blocks: [], steps: [] };
+    return {
+      id: meta.id,
+      name: meta.name,
+      badge: meta.letter,
+      color: meta.color,
+      logo: meta.logo,
+      logoFull: meta.logoFull,
+      blocks: spec.blocks,
+      steps: spec.steps,
+      note: spec.note,
+    };
+  });
 }
 
 /** 示例问题只列当前工具真正能完成的事（查产品 / 开发者 / 活动 / 提交与发起） */
@@ -284,7 +445,7 @@ export default function McpConnect({ locale, endpoint }: Props) {
     if (!c.logo) {
       return (
         <span
-          className={`flex ${box} shrink-0 items-center justify-center font-mono text-sm font-bold`}
+          className={`flex ${box} shrink-0 items-center justify-center font-mono text-[11px] font-bold tracking-tight`}
           style={{ backgroundColor: `${c.color}1a`, color: c.color }}
           aria-hidden
         >
@@ -370,7 +531,9 @@ export default function McpConnect({ locale, endpoint }: Props) {
               {zh ? "安装" : "Install"}
             </h2>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">
-              {zh ? "选一个 AI 工具。登录后命令会自动带上你的令牌。" : "Pick your AI tool. Signed-in commands include your token automatically."}
+              {zh
+                ? `选一个 AI 工具（已适配 ${list.length} 款）。登录后命令会自动带上你的令牌。`
+                : `Pick your AI tool (${list.length} supported). Signed-in commands include your token automatically.`}
             </p>
           </div>
           {!token && (
@@ -391,7 +554,7 @@ export default function McpConnect({ locale, endpoint }: Props) {
               type="button"
               onClick={() => setSelected(c.id)}
               aria-pressed={selected === c.id}
-              className={`relative flex flex-col items-center gap-2 rounded-[18px] border px-2 py-4 text-center transition ${
+              className={`relative flex flex-col items-center gap-2 rounded-[18px] border px-2 py-3.5 text-center transition ${
                 selected === c.id
                   ? "border-accent/60 bg-card shadow-sm ring-1 ring-accent/20"
                   : "border-border bg-card/60 hover:border-border-strong hover:bg-card"
@@ -455,6 +618,12 @@ export default function McpConnect({ locale, endpoint }: Props) {
             </p>
           )}
         </div>
+
+        <p className="mt-3 text-[11.5px] leading-5 text-muted-foreground">
+          {zh
+            ? "列表里没有你的工具？任何支持 Streamable HTTP 的 MCP 客户端都能接入：填入端点地址，写操作再带上 Authorization: Bearer <会话令牌> 即可。"
+            : "Using something else? Any client that speaks Streamable HTTP works: point it at the endpoint and add Authorization: Bearer <token> for writes."}
+        </p>
       </section>
 
       {/* ---------- 令牌说明 ---------- */}

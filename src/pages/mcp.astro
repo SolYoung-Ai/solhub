@@ -9,6 +9,7 @@
  */
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import McpConnect from "@/islands/McpConnect";
+import { MCP_CLIENTS } from "@/data/mcp-clients";
 import { p } from "@/lib/paths";
 import type { Locale } from "@/i18n";
 import { usesEnglishCopy } from "@/i18n";
@@ -23,17 +24,10 @@ const endpoint = "https://mcp.solhub.work/mcp";
 const endpointFallback = "https://mcp.solyoung.top/mcp";
 
 const metaDesc = en
-  ? "SolHub's official MCP server: connect Claude Code, Codex, Cursor, VS Code and other AI clients to search 200+ products and tools, browse developers and events, and — after signing in — submit products or draft events."
-  : "SolHub 官方 MCP：把 Claude Code、Codex、Cursor、VS Code 等 AI 客户端接到 SolHub，直接搜索 200+ 产品与在线工具、浏览开发者与活动，登录后还能提交产品、发起活动。";
+  ? "SolHub's official MCP server: connect Claude Code, Codex, Gemini CLI, Cursor, Copilot, Windsurf and 20+ AI clients to search 200+ products and tools, browse developers and events, and — after signing in — submit products or draft events."
+  : "SolHub 官方 MCP：把 Claude Code、Codex、Gemini CLI、Cursor、Copilot、Windsurf 等 20+ 款 AI 客户端接到 SolHub，直接搜索 200+ 产品与在线工具、浏览开发者与活动，登录后还能提交产品、发起活动。";
 
-const worksWith = [
-  { name: "Claude Code", logo: "/icons/mcp/claude.svg" },
-  { name: "Codex", logo: "/icons/mcp/openai.svg" },
-  { name: "Cursor", logo: "/icons/mcp/cursor.svg" },
-  { name: "VS Code", logo: "/icons/mcp/vscode.svg" },
-  { name: "Gemini CLI", logo: "/icons/mcp/gemini.svg" },
-  { name: "Trae", logo: "", letter: "T", color: "#00B96B" },
-];
+const worksWith = MCP_CLIENTS;
 
 const stats = en
   ? [
@@ -177,7 +171,7 @@ const faqs = en
       },
       {
         q: "Which AI tools work with it?",
-        a: "Any client that supports remote MCP over Streamable HTTP: Claude Code, Claude, Codex, Gemini CLI, Cursor, VS Code, WorkBuddy, Trae and more. ChatGPT's custom MCP connectors currently require OAuth, which we do not support yet — use one of the clients above for write operations.",
+        a: "Any client that supports remote MCP over Streamable HTTP: Claude Code, Claude, Codex, Gemini CLI, Antigravity, Cursor, VS Code, Copilot CLI, Windsurf, Cline, Roo Code, OpenCode, Zed, Continue, Amp, Warp, JetBrains AI, Qwen Code, Kimi CLI, Trae, WorkBuddy and more — 20+ clients with ready-to-copy configs above. If your tool is not listed, point it at the endpoint and add the Authorization header. ChatGPT's custom MCP connectors currently require OAuth, which we do not support yet — use one of the clients above for write operations.",
       },
       {
         q: "What data can my assistant see?",
@@ -203,7 +197,7 @@ const faqs = en
       },
       {
         q: "支持哪些 AI 工具？",
-        a: "任何支持 Streamable HTTP 远程 MCP 的工具都行：Claude Code、Claude、Codex、Gemini CLI、Cursor、VS Code、WorkBuddy、Trae 等。ChatGPT 自定义 MCP 目前要求 OAuth，我们尚未支持——写操作请用上面列出的客户端。",
+        a: "任何支持 Streamable HTTP 远程 MCP 的客户端都行：Claude Code、Claude、Codex、Gemini CLI、Antigravity、Cursor、VS Code、Copilot CLI、Windsurf、Cline、Roo Code、OpenCode、Zed、Continue、Amp、Warp、JetBrains AI、Qwen Code、Kimi CLI、Trae、WorkBuddy 等 20+ 款，上方都给出了可直接复制的配置。列表里没有的工具，只要填入端点地址并带上 Authorization 头同样能接入。ChatGPT 自定义 MCP 目前要求 OAuth，我们尚未支持——写操作请用上面列出的客户端。",
       },
       {
         q: "助理能看到哪些数据？",
@@ -255,8 +249,8 @@ const faqs = en
 
           <p class="mt-4 max-w-xl text-[15px] leading-7 text-muted-foreground">
             {en
-              ? "Connect Claude Code, Codex, Cursor, VS Code and more to the SolHub catalog. Research products, meet the developers, check events — and after sign-in, publish your own product from the assistant you already use."
-              : "把 Claude Code、Codex、Cursor、VS Code 等 AI 工具接到 SolHub 的产品库、开发者与活动。用你已经在用的助理查产品、看开发者，登录后也能直接提交自己的产品。"}
+              ? `Connect Claude Code, Codex, Gemini CLI, Cursor, VS Code, Windsurf and 20+ AI clients to the SolHub catalog. Research products, meet the developers, check events — and after sign-in, publish your own product from the assistant you already use.`
+              : `把 Claude Code、Codex、Gemini CLI、Cursor、VS Code、Windsurf 等 ${worksWith.length} 款主流 AI 客户端接到 SolHub 的产品库、开发者与活动。用你已经在用的助理查产品、看开发者，登录后也能直接提交自己的产品。`}
           </p>
 
           {/* 端点 */}
@@ -294,18 +288,18 @@ const faqs = en
           </p>
 
           {/* 已适配客户端 */}
-          <div class="mt-7 flex flex-wrap items-center gap-x-2.5 gap-y-2 text-[11px] text-muted-foreground">
-            <span class="mr-0.5">{en ? "Works with" : "已适配"}</span>
+          <div class="mt-7 flex flex-wrap items-center gap-x-1.5 gap-y-1.5 text-[11px] text-muted-foreground">
+            <span class="mr-1">{en ? `Works with ${worksWith.length} clients` : `已适配 ${worksWith.length} 款客户端`}</span>
             {
               worksWith.map((c) => (
-                <span class="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1 text-[11.5px] font-medium text-foreground/80">
+                <span class="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-2 py-[3px] text-[11px] font-medium text-foreground/80">
                   {c.logo ? (
-                    <span class="flex h-4 w-4 items-center justify-center overflow-hidden rounded-[5px] bg-white ring-1 ring-black/5">
-                      <img src={c.logo} alt="" aria-hidden="true" class="h-3 w-3 object-contain" loading="lazy" />
+                    <span class="flex h-3.5 w-3.5 items-center justify-center overflow-hidden rounded-[4px] bg-white ring-1 ring-black/5">
+                      <img src={c.logo} alt="" aria-hidden="true" class="h-[11px] w-[11px] object-contain" loading="lazy" />
                     </span>
                   ) : (
                     <span
-                      class="flex h-4 w-4 items-center justify-center rounded-[5px] text-[9px] font-bold"
+                      class="flex h-3.5 w-3.5 items-center justify-center rounded-[4px] font-mono text-[7px] font-bold"
                       style={`background-color: ${c.color}1a; color: ${c.color}`}
                       aria-hidden="true"
                     >
