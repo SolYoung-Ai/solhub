@@ -107,7 +107,7 @@ export function ResetButton({
   disabled?: boolean;
 }) {
   return (
-    <button type="button" onClick={onClick} disabled={disabled} className="btn btn-ghost !h-8 px-3 text-xs">
+    <button type="button" onClick={onClick} disabled={disabled} className="btn btn-ghost btn-sm">
       <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /> {label}
     </button>
   );
@@ -123,7 +123,7 @@ export function ClearButton({
   disabled?: boolean;
 }) {
   return (
-    <button type="button" onClick={onClick} disabled={disabled} className="btn btn-ghost !h-8 px-3 text-xs">
+    <button type="button" onClick={onClick} disabled={disabled} className="btn btn-ghost btn-sm">
       <Eraser className="h-3.5 w-3.5" aria-hidden="true" /> {label}
     </button>
   );

@@ -96,7 +96,7 @@ export default function RecruitShare({ locale = "zh" }: Props) {
               ? "Each developer gets one code. Every new account that signs up with it credits you 100 points."
               : "每位开发者一个专属邀请码；对方用它注册成功后，你得 100 积分。"}
           </p>
-          <a href={p("/login/?next=/join/", locale)} className="btn btn-accent mt-3 !h-9 gap-1.5 px-4 text-xs">
+          <a href={p("/login/?next=/join/", locale)} className="btn btn-accent mt-3 gap-1.5 px-4 text-xs">
             <LogIn className="h-3.5 w-3.5" /> {en ? "Sign in" : "登录领取"}
           </a>
         </div>
@@ -109,13 +109,13 @@ export default function RecruitShare({ locale = "zh" }: Props) {
                 <code className="min-w-0 flex-1 truncate rounded-[10px] border border-border bg-secondary/50 px-3 py-2 font-mono text-[15px] font-bold tracking-[0.14em] text-foreground">
                   {wallet?.code || "—"}
                 </code>
-                <button type="button" onClick={() => void copy("code")} className="btn btn-outline !h-9 shrink-0 gap-1.5 px-3 text-xs">
+                <button type="button" onClick={() => void copy("code")} className="btn btn-outline shrink-0 gap-1.5 px-3 text-xs">
                   {copied === "code" ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                   {copied === "code" ? (en ? "Copied" : "已复制") : en ? "Copy" : "复制"}
                 </button>
               </div>
             </div>
-            <button type="button" onClick={() => void copy("link")} className="btn btn-accent !h-10 shrink-0 gap-1.5 px-5 text-sm">
+            <button type="button" onClick={() => void copy("link")} className="btn btn-accent btn-lg shrink-0 gap-1.5 px-5 text-sm">
               {copied === "link" ? <Check className="h-4 w-4" /> : <UserPlus className="h-4 w-4" />}
               {copied === "link" ? (en ? "Link copied" : "链接已复制") : en ? "Copy invite link" : "复制邀请链接"}
             </button>

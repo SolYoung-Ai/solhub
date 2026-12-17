@@ -383,7 +383,7 @@ export default function AuthPage({ locale = "zh", next = "" }: { locale?: Locale
                 <p className="rounded-[10px] bg-destructive/10 px-3 py-2.5 text-[13px] text-destructive" role="alert">{error}</p>
               )}
 
-              <button type="submit" disabled={busy} className="btn btn-accent !h-11 w-full justify-center !text-sm">
+              <button type="submit" disabled={busy} className="btn btn-accent btn-lg w-full justify-center !text-sm">
                 {busy ? (
                   <><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> {en ? "Working…" : "处理中…"}</>
                 ) : mode === "login" ? (

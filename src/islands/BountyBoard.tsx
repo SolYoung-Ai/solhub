@@ -259,7 +259,7 @@ export default function BountyBoard({ locale = "zh" }: { locale?: Locale }) {
                   {en ? "Post a bounty" : "发布悬赏"}
                 </button>
               ) : (
-                <a href={p("/login/?next=/world/", locale)} className="btn btn-accent !h-9 px-4 text-xs">
+                <a href={p("/login/?next=/world/", locale)} className="btn btn-accent px-4 text-xs">
                   {en ? "Sign in to post" : "登录后发布悬赏"}
                 </a>
               )}
@@ -683,7 +683,7 @@ export default function BountyBoard({ locale = "zh" }: { locale?: Locale }) {
               type="button"
               onClick={() => void submitCreate()}
               disabled={busy || title.trim().length < 4 || desc.trim().length < 10 || !enough}
-              className="btn btn-accent mt-4 !h-10 w-full gap-1.5 text-[13px] disabled:opacity-50"
+              className="btn btn-accent mt-4 btn-lg w-full gap-1.5 text-[13px] disabled:opacity-50"
             >
               {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Gift className="h-4 w-4" aria-hidden="true" />}
               {cardOff > 0

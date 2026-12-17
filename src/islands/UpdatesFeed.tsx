@@ -276,7 +276,7 @@ export default function UpdatesFeed({ locale = "zh" }: { locale?: Locale }) {
               type="button"
               onClick={() => void loadMore()}
               disabled={loadingMore}
-              className="btn btn-outline !h-9 gap-1.5 px-5 text-xs"
+              className="btn btn-outline gap-1.5 px-5 text-xs"
             >
               {loadingMore && <Loader2 className="h-3 w-3 animate-spin" />}
               {en ? "Load more" : "加载更多"}
@@ -355,7 +355,7 @@ export default function UpdatesFeed({ locale = "zh" }: { locale?: Locale }) {
             </ol>
             <a
               href={p("/my-products/", locale)}
-              className="btn btn-accent mt-3.5 !h-8 w-full gap-1.5 px-3 text-xs"
+              className="btn btn-accent mt-3.5 btn-sm w-full gap-1.5"
             >
               <Send className="h-3 w-3" /> {en ? "Go to My products" : "去我的产品"}
             </a>

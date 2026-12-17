@@ -420,7 +420,7 @@ export default function AccountPanel({
                 type="button"
                 onClick={() => void submitDel()}
                 disabled={delBusy}
-                className="btn !h-8 gap-1.5 bg-destructive px-4 text-xs text-white hover:opacity-90"
+                className="btn btn-sm gap-1.5 bg-destructive text-white hover:opacity-90"
               >
                 {delBusy ? <Loader2 className="h-3 w-3 animate-spin" /> : <Trash2 className="h-3 w-3" />}
                 {en ? "Delete permanently" : "确认注销"}

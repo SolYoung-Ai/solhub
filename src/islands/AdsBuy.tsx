@@ -284,7 +284,7 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
         type="button"
         onClick={() => void buy()}
         disabled={!picked || busy || !enough}
-        className="btn btn-accent mt-4 !h-11 w-full gap-1.5 text-sm disabled:opacity-50"
+        className="btn btn-accent mt-4 btn-lg w-full gap-1.5 text-sm disabled:opacity-50"
       >
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Coins className="h-4 w-4" />}
         {useAdCard && hasAdCard

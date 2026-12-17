@@ -98,6 +98,7 @@ export default function VerifyCodeField({
             className="input !h-11 !pl-9 tracking-[0.3em]"
           />
         </div>
+        {/* 与左侧 input 的 h-11 对齐：同一行里的输入框和按钮必须等高 */}
         <button
           type="button"
           onClick={() => void send()}

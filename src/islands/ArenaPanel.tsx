@@ -173,7 +173,7 @@ export default function ArenaPanel({ locale = "zh" }: { locale?: Locale }) {
                   setMsg(null);
                   setJoinOpen(true);
                 }}
-                className="btn btn-accent !h-10 gap-1.5 px-5 text-xs"
+                className="btn btn-accent btn-lg gap-1.5 px-5 text-xs"
               >
                 <Coins className="h-3.5 w-3.5" aria-hidden="true" />
                 {en ? `Enter · ${data.entryFee} points` : `报名参赛 · ${data.entryFee} 积分`}
@@ -438,7 +438,7 @@ export default function ArenaPanel({ locale = "zh" }: { locale?: Locale }) {
                   type="button"
                   onClick={() => void submit()}
                   disabled={!pickedProduct || busy || !enough || entered.has(picked)}
-                  className="btn btn-accent mt-4 !h-10 w-full gap-1.5 text-[13px] disabled:opacity-50"
+                  className="btn btn-accent mt-4 btn-lg w-full gap-1.5 text-[13px] disabled:opacity-50"
                 >
                   {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Trophy className="h-4 w-4" aria-hidden="true" />}
                   {useCard && hasCard

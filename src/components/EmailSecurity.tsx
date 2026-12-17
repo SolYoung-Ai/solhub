@@ -119,7 +119,7 @@ export default function EmailSecurity({
           </button>
           <a
             href={p("/forgot-password/", locale)}
-            className="btn btn-ghost !h-8 px-4 text-xs text-muted-foreground"
+            className="btn btn-ghost btn-sm text-muted-foreground"
           >
             {en ? "Forgot password?" : "忘记密码？"}
           </a>

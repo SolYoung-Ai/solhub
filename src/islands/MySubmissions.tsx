@@ -507,7 +507,7 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
                 src={pf.avatar}
                 className="h-16 w-16 border border-border text-2xl"
               />
-              <label className="btn btn-outline cursor-pointer !h-8 gap-1.5 px-4 text-xs">
+              <label className="btn btn-outline cursor-pointer btn-sm gap-1.5">
                 <Camera className="h-3.5 w-3.5" />
                 {en ? "Change avatar" : "更换头像"}
                 <input
@@ -702,10 +702,10 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
                         {prod.name}
                       </a>
                       <span
-                        className={`shrink-0 rounded-sm px-1.5 py-0.5 text-[11px] uppercase ${
+                        className={`badge shrink-0 ${
                           prod.verificationStatus === "verified"
-                            ? "bg-success/10 text-success"
-                            : "bg-warning/10 text-warning"
+                            ? "border-success/40 bg-success/10 text-success"
+                            : "border-warning/40 bg-warning/10 text-warning"
                         }`}
                       >
                         {prod.verificationStatus === "verified" ? (en ? "Live" : "已上线") : (en ? "Pending" : "待核验")}
@@ -819,7 +819,7 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
                         <a href={f.href} className="truncate text-sm font-bold text-foreground hover:text-accent">
                           {f.name}
                         </a>
-                        <span className="shrink-0 rounded-sm border border-border bg-secondary/60 px-1.5 py-0.5 text-[11px] text-muted-foreground">
+                        <span className="badge shrink-0 border-border bg-secondary/60 text-muted-foreground">
                           {f.kind === "tool" ? (en ? "Tool" : "工具") : en ? "Website" : "网站"}
                         </span>
                         {f.meta && <span className="shrink-0 text-[11px] text-muted-foreground">{f.meta}</span>}
@@ -871,7 +871,7 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
                   ? (en ? "Find developers in the directory and follow them." : "去「开发者」里找到感兴趣的人，点关注即可。")
                   : (en ? "Submit a product to get discovered." : "提交产品，会有人找到你。")}
               </p>
-              <a href={p("/developers/", locale)} className="btn btn-outline mt-4 !h-9 px-5 text-xs">
+              <a href={p("/developers/", locale)} className="btn btn-outline mt-4 px-5 text-xs">
                 {en ? "Explore developers" : "逛逛开发者"}
               </a>
             </div>
@@ -888,7 +888,7 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
                     <p className="truncate text-[13px] font-bold text-foreground">{u.name}</p>
                     <p className="truncate text-[11px] text-muted-foreground">@{u.login}</p>
                   </div>
-                  <a href={p(`/developers/?u=${encodeURIComponent(u.login)}`, locale)} className="btn btn-outline !h-7 shrink-0 px-3 text-[11px]">
+                  <a href={p(`/developers/?u=${encodeURIComponent(u.login)}`, locale)} className="btn btn-outline btn-xs shrink-0 text-[11px]">
                     {en ? "View" : "查看"}
                   </a>
                 </li>

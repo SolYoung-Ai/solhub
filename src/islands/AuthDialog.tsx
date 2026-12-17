@@ -75,15 +75,14 @@ export default function AuthDialog({ locale = "zh", onClose }: { locale?: Locale
             </button>
 
             {/* Tab 切换 */}
-            <div role="tablist" className="seg mb-4 grid grid-cols-2 gap-1 rounded-[14px] p-1">
+            <div role="tablist" className="segmented mb-4 flex w-full">
               <button
                 type="button"
                 role="tab"
                 aria-selected={mode === "login"}
+                data-active={mode === "login"}
                 onClick={() => { setMode("login"); setError(null); }}
-                className={`flex items-center justify-center gap-1.5 rounded-[10px] py-1.5 text-[13px] font-medium transition-all duration-200 ${
-                  mode === "login" ? "seg-thumb text-foreground" : "text-muted-foreground hover:text-foreground"
-                }`}
+                className="segmented-item flex-1"
               >
                 <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
                 {en ? "Log in" : "登录"}
@@ -92,10 +91,9 @@ export default function AuthDialog({ locale = "zh", onClose }: { locale?: Locale
                 type="button"
                 role="tab"
                 aria-selected={mode === "register"}
+                data-active={mode === "register"}
                 onClick={() => { setMode("register"); setError(null); }}
-                className={`flex items-center justify-center gap-1.5 rounded-[10px] py-1.5 text-[13px] font-medium transition-all duration-200 ${
-                  mode === "register" ? "seg-thumb text-foreground" : "text-muted-foreground hover:text-foreground"
-                }`}
+                className="segmented-item flex-1"
               >
                 <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
                 {en ? "Sign up" : "注册"}
@@ -192,7 +190,7 @@ export default function AuthDialog({ locale = "zh", onClose }: { locale?: Locale
                 <p className="rounded-[10px] bg-destructive/10 px-3 py-2 text-xs text-destructive" role="alert">{error}</p>
               )}
 
-              <button type="submit" disabled={busy} className="btn btn-accent !h-10 w-full justify-center">
+              <button type="submit" disabled={busy} className="btn btn-accent btn-lg w-full justify-center">
                 {busy ? (
                   <><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> {en ? "Working…" : "处理中…"}</>
                 ) : mode === "login" ? (

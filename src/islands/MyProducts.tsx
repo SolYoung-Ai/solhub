@@ -326,7 +326,7 @@ function MyProducts({ locale = "zh" }: { locale?: Locale }) {
           value={filter}
           onValueChange={(v) => setFilter(v as typeof filter)}
         />
-        <a href={p("/submit/", locale)} className="btn btn-accent ml-auto !h-9 gap-1.5 px-4 text-xs">
+        <a href={p("/submit/", locale)} className="btn btn-accent ml-auto gap-1.5 px-4 text-xs">
           <PackagePlus className="h-3.5 w-3.5" /> {en ? "New submission" : "提交新产品"}
         </a>
       </div>
@@ -371,7 +371,7 @@ function MyProducts({ locale = "zh" }: { locale?: Locale }) {
                           <UploadCloud className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
                         )}
                       </span>
-                      <label className="btn btn-outline shrink-0 cursor-pointer !h-8 px-3 text-xs">
+                      <label className="btn btn-outline shrink-0 cursor-pointer btn-sm">
                         {editForm.iconUrl ? (en ? "Replace logo" : "换图标") : en ? "Upload logo" : "上传图标"}
                         <input
                           type="file"
@@ -414,11 +414,11 @@ function MyProducts({ locale = "zh" }: { locale?: Locale }) {
                         <a href={ensureHttps(prod.websiteUrl || "")} target="_blank" rel="noopener noreferrer" className="truncate text-sm font-bold text-foreground hover:text-accent">
                           {prod.name}
                         </a>
-                        <span className={`shrink-0 rounded-sm px-1.5 py-0.5 text-[11px] uppercase ${prod.verificationStatus === "verified" ? "bg-success/10 text-success" : "bg-warning/10 text-warning"}`}>
+                        <span className={`badge shrink-0 ${prod.verificationStatus === "verified" ? "border-success/40 bg-success/10 text-success" : "border-warning/40 bg-warning/10 text-warning"}`}>
                           {prod.verificationStatus === "verified" ? (en ? "Live" : "已上线") : (en ? "Pending" : "待核验")}
                         </span>
                         {prod.hidden && (
-                          <span className="shrink-0 rounded-sm bg-secondary px-1.5 py-0.5 text-[11px] text-muted-foreground">
+                          <span className="badge shrink-0 border-border bg-secondary text-muted-foreground">
                             {en ? "Hidden" : "已隐藏"}
                           </span>
                         )}

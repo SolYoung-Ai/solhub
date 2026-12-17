@@ -273,7 +273,7 @@ export default function McpConnect({ locale, endpoint }: Props) {
   }
 
   const ClientLogo = ({ c, large }: { c: Client; large?: boolean }) => {
-    const box = large ? "h-8 w-8 rounded-lg" : "h-9 w-9 rounded-[14px]";
+    const box = large ? "h-8 w-8 rounded-[10px]" : "h-9 w-9 rounded-[14px]";
     if (!c.logo) {
       return (
         <span
@@ -297,7 +297,7 @@ export default function McpConnect({ locale, endpoint }: Props) {
     <button
       type="button"
       onClick={() => copy(text, id)}
-      className="seg-thumb inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-border px-2.5 py-1.5 text-[11px] font-semibold text-foreground transition hover:opacity-80"
+      className="seg-thumb inline-flex shrink-0 items-center gap-1.5 rounded-[10px] border border-border px-2.5 py-1.5 text-[11px] font-semibold text-foreground transition hover:opacity-80"
     >
       {copied === id ? <Check size={13} /> : <Copy size={13} />}
       {copied === id ? (zh ? "已复制" : "Copied") : zh ? "复制" : "Copy"}
@@ -357,7 +357,7 @@ export default function McpConnect({ locale, endpoint }: Props) {
           {!token && (
             <a
               href={p("/login/", locale)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold text-foreground transition hover:opacity-80"
+              className="inline-flex items-center gap-1.5 rounded-[10px] border border-border bg-card px-3 py-2 text-xs font-semibold text-foreground transition hover:opacity-80"
             >
               <LogIn size={14} />
               {zh ? "登录以解锁写操作" : "Sign in to unlock writes"}

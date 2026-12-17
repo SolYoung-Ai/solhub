@@ -241,7 +241,7 @@ export default function LaunchFeed({
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                 {en ? "Launch a product" : "发布新产品"}
               </a>
-              <button type="button" onClick={() => void openBoost()} className="btn btn-outline !h-9 gap-1.5 px-4 text-xs">
+              <button type="button" onClick={() => void openBoost()} className="btn btn-outline gap-1.5 px-4 text-xs">
                 <Flame className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
                 {en ? "Boost my product" : "助推我的产品"}
               </button>
@@ -377,7 +377,7 @@ export default function LaunchFeed({
             type="button"
             onClick={() => void loadMore()}
             disabled={loadingMore}
-            className="btn btn-outline !h-9 px-5 text-xs disabled:opacity-50"
+            className="btn btn-outline px-5 text-xs disabled:opacity-50"
           >
             {loadingMore ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
             {en ? "Load more" : "加载更多"}
@@ -438,7 +438,7 @@ export default function LaunchFeed({
             {boostState === "error" && (
               <div className="py-8 text-center">
                 <p className="text-[13px] text-muted-foreground">{en ? "Could not load your products." : "没能读取你的产品列表。"}</p>
-                <button type="button" onClick={() => void openBoost(boostSlug)} className="btn btn-outline mt-3 !h-8 px-4 text-xs">
+                <button type="button" onClick={() => void openBoost(boostSlug)} className="btn btn-outline mt-3 btn-sm">
                   {en ? "Retry" : "重试"}
                 </button>
               </div>
@@ -609,7 +609,7 @@ export default function LaunchFeed({
                       type="button"
                       onClick={() => void submitBoost()}
                       disabled={!boostSlug || boostBusy || !pickedOpt || !enough}
-                      className="btn btn-accent mt-4 !h-10 w-full gap-1.5 text-[13px] disabled:opacity-50"
+                      className="btn btn-accent mt-4 btn-lg w-full gap-1.5 text-[13px] disabled:opacity-50"
                     >
                       {boostBusy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Flame className="h-4 w-4" aria-hidden="true" />}
                       {useBoostCard && hasBoostCard

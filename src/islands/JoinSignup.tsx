@@ -235,7 +235,7 @@ export default function JoinSignup({ locale = "zh" }: Props) {
 
         {error && <p className="rounded-[10px] bg-destructive/10 px-3 py-2 text-[12px] text-destructive">{error}</p>}
 
-        <button type="submit" disabled={busy} className="btn btn-accent !h-11 w-full gap-1.5 text-sm disabled:opacity-60">
+        <button type="submit" disabled={busy} className="btn btn-accent btn-lg w-full gap-1.5 text-sm disabled:opacity-60">
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
           {mode === "register"
             ? en

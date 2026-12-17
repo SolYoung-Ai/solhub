@@ -338,15 +338,24 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
     return map;
   }, [catalog]);
 
-  /* 一级分组条：只显示「下面还有产品」的组，没有产品的组不占位置 */
+  /* 一级分组条：只显示「下面还有产品」的组，没有产品的组不占位置。
+     徽标是**产品数**，与下方分类胶囊、底部「共 N 个」同一口径；
+     这里以前统计的是分类数，同一个界面上两种数字混着读，很容易误判规模。 */
+  const groupCounts = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const p of catalog) {
+      const slug = groupOfCategory(p.category);
+      if (!slug) continue;
+      map.set(slug, (map.get(slug) || 0) + 1);
+    }
+    return map;
+  }, [catalog]);
+
   const groupTabs = useMemo(() => {
     return productGroups
-      .map((g) => ({
-        ...g,
-        count: Array.from(visibleCats).filter((c) => groupOfCategory(c) === g.slug).length,
-      }))
+      .map((g) => ({ ...g, count: groupCounts.get(g.slug) || 0 }))
       .filter((g) => g.count > 0);
-  }, [visibleCats]);
+  }, [groupCounts]);
 
   /* 二级分类条：选中一级时只列该组；「全部」时按分组顺序平铺全部，
      这样两层筛选在「全部」状态下退化成一层，不增加点击成本。 */
@@ -414,10 +423,10 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
     return map;
   }, [ranked]);
 
-  /* 方向分段：全部方向 + 有产品的方向组（组内数字 = 该方向下的分类数） */
+  /* 方向分段：全部方向 + 有产品的方向组（组内数字 = 该方向下的产品数） */
   const directionTabs = useMemo(
     () => [
-      { slug: "all", label: usesEnglishCopy(locale) ? "All" : "全部方向", count: visibleCats.size, description: "" },
+      { slug: "all", label: usesEnglishCopy(locale) ? "All" : "全部方向", count: catalog.length, description: "" },
       ...groupTabs.map((g) => ({
         slug: g.slug,
         label: usesEnglishCopy(locale) ? g.nameEn : g.name,
@@ -425,7 +434,7 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
         description: g.description,
       })),
     ],
-    [groupTabs, locale, visibleCats.size],
+    [groupTabs, locale, catalog.length],
   );
 
   return (

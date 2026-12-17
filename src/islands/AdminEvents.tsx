@@ -128,7 +128,7 @@ export default function AdminEvents(_props: { locale?: Locale }) {
               placeholder="管理口令"
               className="h-9 min-w-0 flex-1 rounded-[10px] border border-border bg-background px-2.5 text-[13px] outline-none focus:border-accent/60"
             />
-            <button type="button" onClick={onUnlock} className="btn !h-9 px-3 text-xs">
+            <button type="button" onClick={onUnlock} className="btn px-3 text-xs">
               <Lock className="mr-1 h-3.5 w-3.5" />
               解锁
             </button>
@@ -225,7 +225,7 @@ export default function AdminEvents(_props: { locale?: Locale }) {
                         type="button"
                         onClick={() => review(e.id, "reject", reason)}
                         disabled={busyId === e.id}
-                        className="btn !h-8 px-3 text-xs"
+                        className="btn btn-sm"
                       >
                         确认驳回
                       </button>

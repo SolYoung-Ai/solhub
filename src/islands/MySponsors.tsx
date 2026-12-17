@@ -174,7 +174,7 @@ export default function MySponsors({ locale = "zh" }: Props) {
         <ShieldOff className="mx-auto h-9 w-9 text-muted-foreground/60" aria-hidden="true" />
         <h2 className="mt-3 font-display text-lg font-bold text-foreground">{en ? "No access" : "没有权限"}</h2>
         <p className="mt-1.5 text-[13px] leading-6 text-muted-foreground">{err || (en ? "You can only manage slots bought on your own account." : "只能管理自己账号下购买的赞助位。")}</p>
-        <a href={p("/ads/", locale)} className="btn btn-outline mt-5 !h-9 px-4 text-xs">
+        <a href={p("/ads/", locale)} className="btn btn-outline mt-5 px-4 text-xs">
           {en ? "Back to ad slots" : "回到广告位"} 
         </a>
       </div>
@@ -237,7 +237,7 @@ export default function MySponsors({ locale = "zh" }: Props) {
               ? `Buy a slot for ${data.price} points and your product shows in the rail across the whole site.`
               : `${data.price} 积分可以买一周，产品会出现在全站各页面的右栏。`}
           </p>
-          <a href={p("/ads/", locale)} className="btn btn-accent mt-5 !h-10 gap-1.5 px-5 text-sm">
+          <a href={p("/ads/", locale)} className="btn btn-accent mt-5 btn-lg gap-1.5 px-5 text-sm">
             {en ? "Buy a slot" : "去购买赞助位"}
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </a>
@@ -296,7 +296,7 @@ export default function MySponsors({ locale = "zh" }: Props) {
                           placeholder={en ? "English description (optional)" : "英文介绍（可选，英文 / 日 / 韩站显示）"}
                         />
                         <div className="flex items-center gap-2">
-                          <button type="button" onClick={() => void saveDesc()} disabled={isBusy} className="btn btn-accent !h-7 gap-1 px-2.5 text-[12px]">
+                          <button type="button" onClick={() => void saveDesc()} disabled={isBusy} className="btn btn-accent btn-xs gap-1">
                             {isBusy ? <Loader2 className="h-3 w-3 animate-spin" /> : <Check className="h-3 w-3" />} {en ? "Save" : "保存"}
                           </button>
                           <button type="button" onClick={() => setEditing(null)} className="btn btn-outline btn-xs">
@@ -349,11 +349,11 @@ export default function MySponsors({ locale = "zh" }: Props) {
                               ? void doDelete(slot.id)
                               : void doOffline(slot.id)
                         }
-                        className="btn btn-accent !h-7 px-3 text-[12px]"
+                        className="btn btn-accent btn-xs"
                       >
                         {en ? "Confirm" : "确认"}
                       </button>
-                      <button type="button" onClick={() => setConfirm(null)} className="btn btn-outline !h-7 px-3 text-[12px]">
+                      <button type="button" onClick={() => setConfirm(null)} className="btn btn-outline btn-xs">
                         {en ? "Cancel" : "取消"}
                       </button>
                     </div>

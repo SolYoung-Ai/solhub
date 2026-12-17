@@ -930,23 +930,47 @@ function retryAfterSec(startedAt, windowSec) {
 
 /* ---------------- SSRF 防护 ---------------- */
 
-/** 本机/内网/云元数据地址：Worker 不应代为访问 */
-const PRIVATE_HOST_RES = [
-  /^localhost$/i,
-  /\.local$/i,
-  /\.internal$/i,
-  /\.home$/i,
-  /^127\./,
-  /^0\./,
-  /^10\./,
-  /^192\.168\./,
-  /^169\.254\./,
-  /^172\.(1[6-9]|2\d|3[01])\./,
-  /^\[?::1\]?$/,
-  /^fc00:/i,
-  /^fe80:/i,
-  /^::$/,
-];
+/**
+ * 本机 / 内网 / 云元数据地址：Worker 不应代为访问。
+ *
+ * 覆盖 IPv4 私有段、CGNAT、链路本地（含 169.254.169.254）与 IPv6 的
+ * 回环、ULA（fc00::/7）、链路本地（fe80::/10）、IPv4 映射地址；
+ * 域名侧同时挡掉 localhost / .local / .internal / .lan / .home。
+ * 单一函数供「首次校验」与「重定向每一跳」共用，避免两套规则漂移。
+ */
+function isPrivateHost(host) {
+  const h = String(host || "").toLowerCase().replace(/^\[|\]$/g, "");
+  if (!h) return true;
+  if (
+    h === "localhost" ||
+    h.endsWith(".localhost") ||
+    h.endsWith(".local") ||
+    h.endsWith(".internal") ||
+    h.endsWith(".lan") ||
+    h.endsWith(".home")
+  ) {
+    return true;
+  }
+  /* IPv6：地址里一定带冒号，先按形态分流，避免把普通域名误判 */
+  if (h.includes(":")) {
+    if (h === "::" || h === "::1") return true;
+    const mapped = h.match(/^::ffff:(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})$/);
+    if (mapped) return isPrivateHost(mapped[1]);
+    if (/^f[cd][0-9a-f]{0,2}:/.test(h)) return true; // fc00::/7 唯一本地地址
+    if (/^fe[89ab][0-9a-f]{0,2}:/.test(h)) return true; // fe80::/10 链路本地
+    return false;
+  }
+  if (h === "0.0.0.0") return true;
+  const m = h.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (!m) return false;
+  const [a, b] = [Number(m[1]), Number(m[2])];
+  if (a === 10 || a === 127 || a === 0) return true;
+  if (a === 169 && b === 254) return true; // link-local（含云元数据）
+  if (a === 172 && b >= 16 && b <= 31) return true;
+  if (a === 192 && b === 168) return true;
+  if (a === 100 && b >= 64 && b <= 127) return true; // CGNAT
+  return false;
+}
 
 /**
  * 校验待访问的 URL：只允许 http(s)，且不能指向本机/内网/元数据地址。
@@ -960,10 +984,45 @@ function assertPublicUrl(raw) {
   }
   const host = u.hostname.toLowerCase().replace(/^\[|\]$/g, "");
   if (!host) return { ok: false, error: "URL 缺少主机名" };
-  if (PRIVATE_HOST_RES.some((re) => re.test(host))) {
+  if (isPrivateHost(host)) {
     return { ok: false, error: "不能指向本机或内网地址" };
   }
   return { ok: true, url: u };
+}
+
+/**
+ * 抓取外部网页：手动跟随重定向，**每一跳都重新做回环/内网校验**。
+ *
+ * 直接用 fetch(redirect: "follow") 会留一个 SSRF 缺口：攻击者提交一个公网
+ * URL，让它在 302 里跳到 127.0.0.1 / 169.254.169.254，首次校验通过、
+ * 重定向却发生在校验之后。这里改成 manual，逐跳校验并限制跳数。
+ *
+ * 返回 { res } 或 { error }（error 是可直接展示给用户的中文原因）。
+ */
+const MAX_REDIRECT_HOPS = 4;
+async function fetchGuarded(rawUrl, init) {
+  let current;
+  try { current = new URL(String(rawUrl || "").trim()); } catch { return { error: "网址格式不正确" }; }
+  for (let hop = 0; hop <= MAX_REDIRECT_HOPS; hop++) {
+    const guard = assertPublicUrl(current.toString());
+    if (!guard.ok) return { error: guard.error };
+    let res;
+    try {
+      res = await fetch(guard.url.toString(), { ...(init || {}), redirect: "manual" });
+    } catch (err) {
+      return { error: err };
+    }
+    if (res.status >= 300 && res.status < 400) {
+      const loc = res.headers.get("location");
+      if (!loc) return { res };
+      let next;
+      try { next = new URL(loc, guard.url); } catch { return { error: "重定向地址无效" }; }
+      current = next;
+      continue;
+    }
+    return { res };
+  }
+  return { error: "重定向次数过多" };
 }
 
 /* 站点可达性判定的统一口径：2xx/3xx 都算可达（HEAD 不再自动跟随重定向，
@@ -1090,24 +1149,6 @@ const AI_CACHE_TTL = 60 * 60 * 24 * 7;
 const AI_TEXT_MAX = 2500;       // 送进模型的正文上限（字）
 const AI_FETCH_MAX = 400000;    // 抓回来的 HTML 上限（字节，防超大页面）
 const AI_TWEETS_MAX = 6;        // 中英各 3 条
-
-/** 私网 / 回环 / 云元数据地址一律不放行。DNS 重绑定这类攻击 Worker 侧看不了解析结果，
-    但这道门至少挡掉了「直接填 127.0.0.1 / 内网段」这类最省事的滥用。 */
-function isPrivateHost(host) {
-  const h = String(host || "").toLowerCase().replace(/^\[|\]$/g, "");
-  if (!h) return true;
-  if (h === "localhost" || h.endsWith(".local") || h.endsWith(".internal") || h.endsWith(".lan")) return true;
-  if (h === "::1" || h === "0.0.0.0") return true;
-  const m = h.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
-  if (!m) return false;
-  const [a, b] = [Number(m[1]), Number(m[2])];
-  if (a === 10 || a === 127 || a === 0) return true;
-  if (a === 169 && b === 254) return true;          // link-local（含云元数据）
-  if (a === 172 && b >= 16 && b <= 31) return true;
-  if (a === 192 && b === 168) return true;
-  if (a === 100 && b >= 64 && b <= 127) return true; // CGNAT
-  return false;
-}
 
 function parseTargetUrl(raw) {
   let u;
@@ -1666,8 +1707,7 @@ async function fetchSiteForChat(urlRaw) {
   const guard = parseTargetUrl(urlRaw);
   if (guard.error) return { url: urlRaw, error: guard.error };
   try {
-    const res = await fetch(guard.url.toString(), {
-      redirect: "follow",
+    const got = await fetchGuarded(guard.url.toString(), {
       headers: {
         "user-agent": "Mozilla/5.0 (compatible; SolHubBot/1.0; +https://solhub.work/chat/)",
         accept: "text/html,application/xhtml+xml",
@@ -1675,6 +1715,11 @@ async function fetchSiteForChat(urlRaw) {
       },
       signal: AbortSignal.timeout(CHAT_SITE_TTL_MS),
     });
+    if (!got.res) {
+      const why = typeof got.error === "string" ? got.error : "抓取失败";
+      return { url: guard.url.toString(), error: why };
+    }
+    const res = got.res;
     if (!res.ok) return { url: guard.url.toString(), error: `HTTP ${res.status}` };
     const ctype = String(res.headers.get("content-type") || "");
     if (ctype && !/html|xml|text\/plain/i.test(ctype)) {
@@ -4721,7 +4766,8 @@ async function handleApiInner(request, env, ctx) {
 
       /* 限流：单账号 15 分钟 8 次失败、单 IP 15 分钟 40 次失败，挡住暴力破解 */
       const acctKey = `login:acct:${email}`;
-      const ipKey = `login:ip:${clientIp(request)}`;
+      /* 与注册同口径清洗 IP：头部值来自网络，不能原样当键用 */
+      const ipKey = `login:ip:${clientIp(request).replace(/[^a-zA-Z0-9.:_-]/g, "")}`;
       const acct = await rateLimitPeek(acctKey);
       if (acct.count >= 8) {
         return json(request, { error: `密码尝试次数过多，请 ${retryAfterSec(acct.startedAt, 900)} 秒后再试` }, 429);
@@ -8167,8 +8213,8 @@ async function handleApiInner(request, env, ctx) {
       let html = "";
       let finalUrl = u.toString();
       try {
-        const res = await fetch(u.toString(), {
-          redirect: "follow",
+        /* 逐跳校验重定向：302 跳到内网 / 云元数据地址的请求在这里就被挡下 */
+        const got = await fetchGuarded(u.toString(), {
           headers: {
             "user-agent": "Mozilla/5.0 (compatible; SolHubBot/1.0; +https://solhub.work/analyze/)",
             accept: "text/html,application/xhtml+xml",
@@ -8176,6 +8222,14 @@ async function handleApiInner(request, env, ctx) {
           },
           signal: AbortSignal.timeout(12000),
         });
+        if (!got.res) {
+          if (typeof got.error === "string") {
+            await refund("地址不可访问");
+            return json(request, { error: `${got.error}，换成官网首页再试。` }, 422);
+          }
+          throw got.error;
+        }
+        const res = got.res;
         if (res.status === 403 || res.status === 429) {
           await refund("对方站点拒绝抓取");
           return json(request, { error: "对方站点拒绝了抓取（403/429）。可以自己写一句话介绍，或稍后再试。" }, 422);

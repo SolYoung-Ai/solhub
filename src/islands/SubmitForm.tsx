@@ -711,7 +711,7 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
                       set("iconUrl", "");
                       setIconErr(null);
                     }}
-                    className="btn btn-outline !h-9 !w-9 !px-0"
+                    className="icon-btn"
                     aria-label={en ? "Remove logo" : "移除图标"}
                   >
                     <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -821,7 +821,7 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
             <button
               type="button"
               onClick={() => openTopUp({ need: 100, have: quota?.balance, reason: en ? "Listing a product" : "发布产品", locale })}
-              className="btn btn-accent !h-9 px-4 text-xs"
+              className="btn btn-accent px-4 text-xs"
             >
               {en ? "Top up points" : "充值积分"}
             </button>

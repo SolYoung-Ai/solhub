@@ -431,7 +431,7 @@ export default function Wallet({ locale = "zh" }: Props) {
       <div className="mx-auto max-w-xl py-16 text-center">
         <p className="text-sm font-medium text-foreground">{en ? "Wallet failed to load" : "钱包没能加载出来"}</p>
         <p className="mt-1 text-[13px] text-muted-foreground">{en ? "Network hiccup — try again." : "网络不稳定，再试一次。"}</p>
-        <button type="button" onClick={() => void load()} className="btn btn-outline mt-5 !h-10 px-5 text-sm">
+        <button type="button" onClick={() => void load()} className="btn btn-outline mt-5 btn-lg px-5 text-sm">
           {en ? "Retry" : "重试"}
         </button>
       </div>
@@ -711,7 +711,7 @@ export default function Wallet({ locale = "zh" }: Props) {
                               </button>
                             </div>
                             <div className="mt-2.5 flex flex-wrap gap-2">
-                              <a href={ppOrder.url} target="_blank" rel="noopener noreferrer" className="btn btn-accent !h-9 flex-1 gap-1.5 px-3 text-[12px]">
+                              <a href={ppOrder.url} target="_blank" rel="noopener noreferrer" className="btn btn-accent flex-1 gap-1.5 px-3 text-[12px]">
                                 {en ? "Open PayPal checkout" : "打开 PayPal 收款页"}
                               </a>
                               <button type="button" onClick={() => void markPayPalPaid()} className="btn btn-outline btn-sm">
@@ -785,7 +785,7 @@ export default function Wallet({ locale = "zh" }: Props) {
               type="button"
               onClick={() => void submitRedeem()}
               disabled={!redeemInput.trim() || redeemBusy}
-              className="btn btn-accent !h-10 shrink-0 px-5 text-sm disabled:opacity-50"
+              className="btn btn-accent btn-lg shrink-0 px-5 text-sm disabled:opacity-50"
             >
               {redeemBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
               {redeemBusy ? (en ? "Redeeming…" : "兑换中…") : en ? "Redeem" : "兑换"}

@@ -503,7 +503,7 @@ export default function TopUpDialog({ locale: propLocale }: { locale?: Locale })
                               </button>
                             </div>
                             <div className="mt-2.5 flex flex-wrap gap-2">
-                              <a href={ppOrder.url} target="_blank" rel="noopener noreferrer" className="btn btn-accent !h-9 flex-1 gap-1.5 px-3 text-[12px]">
+                              <a href={ppOrder.url} target="_blank" rel="noopener noreferrer" className="btn btn-accent flex-1 gap-1.5 px-3 text-[12px]">
                                 {en ? "Open PayPal checkout" : "打开 PayPal 收款页"}
                               </a>
                               <button type="button" onClick={() => void markPayPalPaid()} className="btn btn-outline btn-sm">

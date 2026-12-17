@@ -139,7 +139,7 @@ function AccountPage({ locale = "zh" }: { locale?: Locale }) {
           </div>
           <a
             href={p("/my-submissions/", locale)}
-            className="btn btn-outline !h-8 shrink-0 gap-1.5 px-4 text-xs"
+            className="btn btn-outline btn-sm shrink-0 gap-1.5"
           >
             <Pencil className="h-3 w-3" /> {en ? "Edit profile" : "编辑资料"}
           </a>

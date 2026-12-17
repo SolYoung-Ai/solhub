@@ -263,7 +263,7 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
     return (
       <div className="container-page py-20 text-center">
         <p className="text-[15px] font-medium text-foreground">{en ? "Log in to create an event" : "登录后才能发起活动"}</p>
-        <a href={p("/login/", locale)} className="btn mt-4 !h-9 px-4 text-xs">
+        <a href={p("/login/", locale)} className="btn mt-4 px-4 text-xs">
           {en ? "Log in" : "去登录"}
         </a>
       </div>

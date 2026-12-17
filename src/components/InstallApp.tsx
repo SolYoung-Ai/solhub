@@ -261,17 +261,15 @@ export default function InstallApp({
                 {/* 状态三：分平台步骤 */}
                 {!installed && (
                   <div className={cx(canPrompt && "mt-4 border-t border-border pt-4")}>
-                    <div className="seg mb-3 grid grid-cols-3 gap-1 rounded-[14px] p-1">
+                    <div className="segmented mb-3 flex w-full">
                       {tabs.map((t) => (
                         <button
                           key={t.key}
                           type="button"
                           onClick={() => setTab(t.key)}
                           aria-pressed={tab === t.key}
-                          className={cx(
-                            "flex items-center justify-center gap-1 rounded-[10px] py-1.5 text-[12px] font-medium transition-all duration-200",
-                            tab === t.key ? "seg-thumb text-foreground" : "text-muted-foreground hover:text-foreground",
-                          )}
+                          data-active={tab === t.key}
+                          className="segmented-item flex-1"
                         >
                           {t.key === "ios" ? (
                             <Smartphone className="h-3 w-3" aria-hidden="true" />

@@ -80,7 +80,7 @@ export default function AdCard({
         <span className="min-w-0 truncate font-mono text-[11px] text-muted-foreground/80">
           {ad.displayUrl}
         </span>
-        <span className="btn btn-accent shrink-0 !h-9 px-4 text-xs">
+        <span className="btn btn-accent shrink-0 px-4 text-xs">
           {en ? "Visit" : "去看看"} ↗
         </span>
       </div>

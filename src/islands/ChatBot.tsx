@@ -974,7 +974,7 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
             ? `First ${quota.freeLimit} messages each day are free, then ${quota.price} points each.`
             : `每天前 ${quota.freeLimit} 条免费，之后每条 ${quota.price} 积分。`}
         </p>
-        <a href={loginHref} className="btn btn-accent mt-4 !h-9 gap-1.5 px-4 text-[13px]">
+        <a href={loginHref} className="btn btn-accent mt-4 gap-1.5 px-4 text-[13px]">
           <LogIn className="h-4 w-4" aria-hidden="true" />
           {en ? "Sign in" : "去登录"}
         </a>

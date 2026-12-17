@@ -77,7 +77,7 @@ export default function ForgotPassword({ locale = "zh" }: { locale?: Locale }) {
             ? "You can now log in with your new password. For your security, all other sessions were signed out."
             : "现在可以用新密码登录了。为安全起见，你其他设备上的登录状态都已失效。"}
         </p>
-        <a href={p("/login/", locale)} className="btn btn-accent mt-6 !h-10 w-full justify-center gap-1.5 text-sm">
+        <a href={p("/login/", locale)} className="btn btn-accent mt-6 btn-lg w-full justify-center gap-1.5 text-sm">
           {en ? "Go to log in" : "去登录"} <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </a>
       </div>
@@ -121,7 +121,7 @@ export default function ForgotPassword({ locale = "zh" }: { locale?: Locale }) {
               type="button"
               onClick={() => void requestCode()}
               disabled={busy}
-              className="btn btn-accent !h-11 w-full justify-center gap-1.5 text-sm"
+              className="btn btn-accent btn-lg w-full justify-center gap-1.5 text-sm"
             >
               {busy ? (
                 <><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> {en ? "Sending…" : "发送中…"}</>
@@ -162,7 +162,7 @@ export default function ForgotPassword({ locale = "zh" }: { locale?: Locale }) {
               type="button"
               onClick={() => void submit()}
               disabled={busy}
-              className="btn btn-accent !h-11 w-full justify-center gap-1.5 text-sm"
+              className="btn btn-accent btn-lg w-full justify-center gap-1.5 text-sm"
             >
               {busy ? (
                 <><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> {en ? "Working…" : "处理中…"}</>

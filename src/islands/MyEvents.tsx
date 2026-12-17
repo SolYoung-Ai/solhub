@@ -64,7 +64,7 @@ export default function MyEvents({ locale = "zh" }: { locale?: Locale }) {
     return (
       <div className="container-page py-20 text-center">
         <p className="text-[15px] font-medium text-foreground">{en ? "Log in to see your events" : "登录后查看你的活动"}</p>
-        <a href={p("/login/", locale)} className="btn mt-4 !h-9 px-4 text-xs">
+        <a href={p("/login/", locale)} className="btn mt-4 px-4 text-xs">
           {en ? "Log in" : "去登录"}
         </a>
       </div>
@@ -80,13 +80,13 @@ export default function MyEvents({ locale = "zh" }: { locale?: Locale }) {
             {en ? "Events you created and events you joined." : "你发起的活动，以及你报名参加的活动。"}
           </p>
         </div>
-        <a href={p("/events/create/", locale)} className="btn !h-9 px-4 text-xs">
+        <a href={p("/events/create/", locale)} className="btn px-4 text-xs">
           <Plus className="mr-1.5 h-3.5 w-3.5" />
           {en ? "Create" : "发起活动"}
         </a>
       </header>
 
-      <div className="seg mb-4 inline-flex gap-1 rounded-[10px] p-1" role="tablist">
+      <div className="segmented mb-4" role="tablist">
         {[
           { key: "created" as const, label: `${en ? "Created" : "我创办的"} ${created.length}` },
           { key: "joined" as const, label: `${en ? "Joined" : "我报名的"} ${joined.length}` },
@@ -96,12 +96,9 @@ export default function MyEvents({ locale = "zh" }: { locale?: Locale }) {
             type="button"
             role="tab"
             aria-selected={tab === t.key}
+            data-active={tab === t.key}
             onClick={() => setTab(t.key)}
-            className={
-              tab === t.key
-                ? "seg-thumb rounded-[10px] px-3 py-1.5 text-[12px] font-medium text-foreground"
-                : "rounded-[10px] px-3 py-1.5 text-[12px] text-muted-foreground"
-            }
+            className="segmented-item"
           >
             {t.label}
           </button>

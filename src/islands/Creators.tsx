@@ -570,7 +570,7 @@ export default function Creators({
                 <button
                   type="button"
                   onClick={() => setProfileReload((n) => n + 1)}
-                  className="btn btn-accent mt-4 !h-8 px-4 text-xs"
+                  className="btn btn-accent mt-4 btn-sm"
                 >
                   {en ? "Retry" : "重试"}
                 </button>
@@ -584,7 +584,7 @@ export default function Creators({
                 <p className="mt-1 text-xs text-muted-foreground">
                   {en ? "The account may have been deleted or the link is wrong." : "账号可能已注销，或者链接里的用户名不对。"}
                 </p>
-                <button type="button" onClick={closeUser} className="btn btn-outline mt-4 !h-8 px-4 text-xs">
+                <button type="button" onClick={closeUser} className="btn btn-outline mt-4 btn-sm">
                   {en ? "Back to developers" : "返回开发者"}
                 </button>
               </div>
@@ -766,7 +766,7 @@ export default function Creators({
                   type="button"
                   onClick={() => void loadMore()}
                   disabled={moreBusy}
-                  className="btn btn-outline !h-9 gap-1.5 px-4 text-xs disabled:opacity-60"
+                  className="btn btn-outline gap-1.5 px-4 text-xs disabled:opacity-60"
                 >
                   {moreBusy ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />

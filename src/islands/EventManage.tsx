@@ -186,7 +186,7 @@ export default function EventManage({ locale = "zh" }: { locale?: Locale }) {
               {en ? "Restore" : "恢复"}
             </button>
           ) : event.status === "draft" || event.status === "rejected" ? (
-            <button type="button" onClick={() => onAction("submit")} className="btn !h-8 px-3 text-xs">
+            <button type="button" onClick={() => onAction("submit")} className="btn btn-sm">
               {en ? "Submit for review" : "提交审核"}
             </button>
           ) : null}
@@ -198,20 +198,18 @@ export default function EventManage({ locale = "zh" }: { locale?: Locale }) {
       <section className="mt-6 card">
         <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-3">
           <h2 className="text-[13px] font-semibold text-foreground">{en ? "Registrations" : "报名名单"}</h2>
-          <div className="seg ml-auto flex gap-1 rounded-[10px] p-1">
+          <div className="segmented ml-auto">
             {FILTERS.map((f) => (
               <button
                 key={f.key}
                 type="button"
                 onClick={() => setFilter(f.key)}
-                className={
-                  filter === f.key
-                    ? "seg-thumb rounded-[10px] px-2.5 py-1 text-[12px] font-medium text-foreground"
-                    : "rounded-[10px] px-2.5 py-1 text-[12px] text-muted-foreground"
-                }
+                data-active={filter === f.key}
+                aria-pressed={filter === f.key}
+                className="segmented-item"
               >
                 {en ? f.en : f.zh}
-                <span className="ml-1 tabular-nums opacity-60">{counts[f.key as keyof typeof counts] ?? 0}</span>
+                <span className="segmented-count">{counts[f.key as keyof typeof counts] ?? 0}</span>
               </button>
             ))}
           </div>
@@ -419,7 +417,7 @@ export default function EventManage({ locale = "zh" }: { locale?: Locale }) {
             type="button"
             onClick={onPublishResult}
             disabled={event.state !== "ended"}
-            className="btn !h-8 px-3 text-xs disabled:opacity-50"
+            className="btn btn-sm disabled:opacity-50"
           >
             {en ? "Publish" : "发布结果"}
           </button>
