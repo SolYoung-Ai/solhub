@@ -1,13 +1,15 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
-  CalendarDays,
+  Check,
   Compass,
+  Globe,
   Languages,
   Package,
-  PlugZap,
   Sparkles,
+  Users,
+  Wallet,
   X,
 } from "lucide-react";
 import { p, stripBase } from "@/lib/paths";
@@ -15,12 +17,16 @@ import type { Locale } from "@/i18n";
 import { usesEnglishCopy } from "@/i18n";
 
 /**
- * 新手引导：六步轮播，每步只讲一件事 + 一个直达按钮。
+ * 新手引导：六步向导，每步只讲一件事 + 一个直达入口。
  *
  * 2026-12-09 起**不再首次访问自动弹出**：弹窗会盖住首屏，老用户也觉得打扰，
  * 现在只从右上角问号（手机在顶栏）主动打开，事件 solhub:open-onboarding。
  * 频控键 localStorage["solhub:onboard:v1"] 仍保留（点开一次就记 done），
  * 但不再用于决定是否自动弹。
+ *
+ * 2026-12-18 改版：内容跟上「世界 / 擂台 / 悬赏 / 奖励 / 助推」这一批更新；
+ * 结构从「单列卡片 + 顶部细进度条」换成「左栏步骤地图 + 右栏内容」——
+ * 一屏能看到整条路线，而不是只知道现在是第几步。
  */
 const STORE_KEY = "solhub:onboard:v1";
 const OPEN_EVENT = "solhub:open-onboarding";
@@ -29,8 +35,8 @@ const CONTACT_EMAIL = "solyoungwork@qq.com";
 
 type Step = {
   icon: typeof Compass;
-  zh: { title: string; body: string; chips: string[]; cta: string };
-  en: { title: string; body: string; chips: string[]; cta: string };
+  zh: { title: string; body: string; points: string[]; cta: string };
+  en: { title: string; body: string; points: string[]; cta: string };
   path: string;
 };
 
@@ -38,15 +44,15 @@ const STEPS: Step[] = [
   {
     icon: Compass,
     zh: {
-      title: "发现好产品与在线工具",
-      body: "聚合独立开发者做的网站和工具，分类浏览、搜索、收藏，不用到处找。开发者与产品更新也在这里。",
-      chips: ["100+ 产品", "在线工具箱", "开发者名录"],
+      title: "发现产品与在线工具",
+      body: "聚合独立开发者做的网站、在线工具和托管小应用，按分类浏览、关键词搜索、点收藏留着自己用。列表按点击量与编辑精选排序，不是随机铺开。",
+      points: ["220+ 产品与工具", "分类浏览与站内搜索", "点收藏，回访时还能找到"],
       cta: "浏览产品",
     },
     en: {
-      title: "Discover products and online tools",
-      body: "Websites and tools built by independent developers, all in one place — browse by category, search and save. Live headlines and the community hub are here too.",
-      chips: ["100+ products", "Online toolbox", "Live headlines"],
+      title: "Discover products and tools",
+      body: "Websites, online tools and hosted mini-apps built by independent developers — browse by category, search, and save what you like. Listings are ordered by clicks and editorial picks, not randomly.",
+      points: ["220+ products and tools", "Categories and site search", "Save to come back later"],
       cta: "Explore products",
     },
     path: "/launches/",
@@ -55,87 +61,87 @@ const STEPS: Step[] = [
     icon: Package,
     zh: {
       title: "收录你的产品",
-      body: "提交网站或在线工具，链接能打开就自动上线。验证邮箱并上架 1 个产品，开发者黄V自动点亮。",
-      chips: ["提交即上线", "黄V认证", "可后台编辑"],
+      body: "提交网站或在线工具，链接能打开就自动上线，不需要等审核。验证邮箱并上架 1 个产品，开发者黄 V 自动点亮；之后随时能在后台改标题、简介和图标。",
+      points: ["链接可访问即上线", "验证邮箱点亮开发者黄 V", "后台随时可编辑"],
       cta: "提交产品",
     },
     en: {
       title: "List your product",
-      body: "Submit a website or an online tool — if the link opens, it goes live. Verify your email and publish one product to light up your developer badge.",
-      chips: ["Instant listing", "Developer badge", "Editable anytime"],
+      body: "Submit a website or an online tool — if the link opens, it goes live, no queue. Verify your email and publish one product to light up your developer badge, then edit the title, summary or icon anytime.",
+      points: ["Live as soon as the link works", "Email verification unlocks the badge", "Edit anytime from the dashboard"],
       cta: "Submit a product",
     },
     path: "/submit/",
   },
   {
-    icon: Sparkles,
+    icon: Globe,
     zh: {
-      title: "让更多人看到你",
-      body: "SolHub 本身就是聚合站，访客会长期收藏回来逛。想提升曝光，可以用积分买赞助卡，全站右栏展示，每周 600 积分。",
-      chips: ["自带流量", "赞助卡全站展示", "600 积分/周"],
-      cta: "了解赞助卡",
+      title: "世界：上榜、擂台、悬赏",
+      body: "新收录的产品自动进入「发射台」，不用手动报名；「擂台」每周换一期榜单，按真实反馈排名；「悬赏」是站内任务，按条结算积分。想立刻被看见，也可以给产品加 24 小时助推。",
+      points: ["发射台自动上榜", "擂台每周换榜", "悬赏答题赚积分"],
+      cta: "逛逛世界",
     },
     en: {
-      title: "Get seen by more people",
-      body: "SolHub is a discovery hub people bookmark and come back to. For extra exposure, use points to put a sponsor card in the site-wide rail — 600 points per week.",
-      chips: ["Built-in audience", "Site-wide rail", "600 pts / week"],
-      cta: "See sponsor cards",
+      title: "World: launchpad, arena, bounties",
+      body: "New listings land on the launchpad automatically — no sign-up needed. The arena resets every week and ranks by real feedback, while bounties pay points for answers. Want attention right now? Boost a product for 24 hours.",
+      points: ["Auto-listed on the launchpad", "Arena resets weekly", "Earn points from bounties"],
+      cta: "Open World",
     },
-    path: "/ads/",
+    path: "/world/",
   },
   {
     icon: Sparkles,
     zh: {
-      title: "一个对话框解决运营问题",
-      body: "助理是一个对话框：贴网址帮你看站点怎么定位，也能直接写出各平台文案，还能查站内规则和你的积分。每天 10 条免费。",
-      chips: ["站点诊断", "多平台文案", "每天 10 条免费"],
+      title: "助理：一个对话框搞定运营",
+      body: "贴一个网址，它帮你看站点定位和文案；也能直接写出各平台的发布稿，回答站内规则、积分怎么花这类问题。它会读站内手册和你自己的产品，所以答案能具体到你的数据。",
+      points: ["站点诊断与定位", "多平台文案一次生成", "每天 10 条免费，之后 10 积分/条"],
       cta: "试试助理",
     },
     en: {
-      title: "One chat for everything",
-      body: "The Assistant is a single chat: paste a URL for a site review, get ready-to-post copy for each platform, or ask about site rules and your points. 10 free messages a day.",
-      chips: ["Site review", "Multi-platform copy", "10 free daily"],
+      title: "Assistant: one chat for the whole job",
+      body: "Paste a URL for a positioning and copy review, generate ready-to-post text per platform, or ask how rules and points work. It reads the site manual and your own listings, so answers refer to your actual data.",
+      points: ["Site review and positioning", "Multi-platform copy in one go", "10 free daily, then 10 pts each"],
       cta: "Try the Assistant",
     },
     path: "/chat/",
   },
   {
-    icon: CalendarDays,
+    icon: Wallet,
     zh: {
-      title: "连接开发者社区",
-      body: "活动页有官方招募、比赛和线下聚会，你也可以自己发起一场，审核通过后公开报名。",
-      chips: ["官方招募", "比赛与聚会", "自己发起活动"],
+      title: "积分怎么赚、怎么花",
+      body: "积分来自免费工具、悬赏回答和奖励中心，也能在钱包里直接充值。花的地方有三处：给产品加 24 小时助推、买全站右栏的赞助卡（600 积分/周）、以及助理对话超免费额度后的部分。",
+      points: ["助推 24 小时", "赞助卡 600 积分/周", "奖励中心与钱包"],
+      cta: "看积分与奖励",
+    },
+    en: {
+      title: "How points work",
+      body: "Points come from free tools, bounty answers and the rewards hub — or top up in the wallet. Spend them on a 24-hour boost, a sponsor card in the site-wide rail (600 pts/week), or assistant replies past the free quota.",
+      points: ["24-hour product boost", "Sponsor card: 600 pts/week", "Rewards hub and wallet"],
+      cta: "See points and rewards",
+    },
+    path: "/rewards/",
+  },
+  {
+    icon: Users,
+    zh: {
+      title: "社区与 AI 客户端",
+      body: "活动页有官方招募、比赛和线下聚会，你也可以自己发起一场，审核通过后公开报名。装了我们的 MCP 之后，Claude、Cursor 这类客户端能直接搜产品库，登录后还能代你提交。",
+      points: ["官方招募与比赛", "自己发起活动", "MCP 让 AI 客户端直连"],
       cta: "看看活动",
     },
     en: {
-      title: "Meet the developer community",
-      body: "Official recruiting, contests and meetups — or start your own event and open sign-ups once it's approved.",
-      chips: ["Recruiting", "Contests & meetups", "Host your own"],
+      title: "Community and AI clients",
+      body: "Official recruiting, contests and meetups — or host your own event and open sign-ups once approved. With our MCP, Claude, Cursor and other clients can search the catalog directly, and even submit on your behalf once signed in.",
+      points: ["Recruiting and contests", "Host your own event", "MCP for AI clients"],
       cta: "See events",
     },
     path: "/events/",
-  },
-  {
-    icon: PlugZap,
-    zh: {
-      title: "更多玩法：接入 MCP",
-      body: "官方 MCP 让 Claude、Cursor 等 AI 客户端直接搜产品库和开发者，登录后还能代你提交产品，不用打开网页。",
-      chips: ["AI 客户端直连", "搜产品与开发者", "登录后代提交"],
-      cta: "了解 MCP",
-    },
-    en: {
-      title: "More: connect your AI tools",
-      body: "Our official MCP lets Claude, Cursor and other AI clients search products, headlines and developers — and submit on your behalf once you're signed in. No browser needed.",
-      chips: ["AI client access", "Search products & developers", "Submit from your client"],
-      cta: "Learn about MCP",
-    },
-    path: "/mcp/",
   },
 ];
 
 function ContactLine({ en }: { en: boolean }) {
   return (
-    <p className="mb-4 rounded-[10px] border border-border bg-secondary/40 px-3.5 py-3 text-[12px] leading-6 text-muted-foreground">
+    <p className="mt-5 rounded-[12px] border border-border bg-secondary/40 px-3.5 py-3 text-[12px] leading-6 text-muted-foreground">
       {en ? "Anything else on your mind? Email the maintainer — " : "还有什么想问的？直接发邮件给技术负责人 —— "}
       <a href={`mailto:${CONTACT_EMAIL}`} className="font-medium text-foreground underline decoration-accent/50 underline-offset-2">
         {CONTACT_EMAIL}
@@ -149,6 +155,7 @@ export default function WelcomeDialog({ locale = "zh" }: { locale?: Locale }) {
   const en = usesEnglishCopy(locale);
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(0);
+  const cardRef = useRef<HTMLDivElement>(null);
 
   const finish = (markSeen = true) => {
     setOpen(false);
@@ -166,7 +173,13 @@ export default function WelcomeDialog({ locale = "zh" }: { locale?: Locale }) {
 
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") finish(false); };
+    cardRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") finish(false);
+      /* ← → 翻页：向导一屏一个主题，键盘翻比找按钮快 */
+      else if (e.key === "ArrowRight") setStep((v) => Math.min(STEPS.length - 1, v + 1));
+      else if (e.key === "ArrowLeft") setStep((v) => Math.max(0, v - 1));
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
@@ -198,109 +211,163 @@ export default function WelcomeDialog({ locale = "zh" }: { locale?: Locale }) {
     <div className="fixed inset-0 z-[60] animate-fade-in" role="dialog" aria-modal="true" aria-label={en ? "Welcome guide" : "新手引导"}>
       <div className="glass-scrim absolute inset-0 backdrop-blur-[3px]" onClick={() => finish(false)} aria-hidden="true" />
       <div className="absolute inset-0 overflow-y-auto overscroll-contain">
-        <div className="flex min-h-full items-center justify-center px-4 py-6">
-          <div className="animate-dialog-in relative w-full max-w-[600px] card p-6 shadow-2xl sm:p-8">
-            {/* 右上角：语言切换 + 页码 + 关闭。三者排成一行，
-                不再用 absolute 定位关闭按钮（会压住页码）。 */}
-            <div className="mb-5 flex items-center justify-between gap-3">
-              <div className="flex shrink-0 items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={switchLang}
-                  aria-label={en ? "切换到中文" : "Switch to English"}
-                  title={en ? "切换到中文" : "Switch to English"}
-                  className="inline-flex h-6 items-center gap-1 rounded-full border border-border bg-card px-2 text-[11px] font-medium text-foreground/70 transition-colors hover:border-foreground/30 hover:text-foreground"
-                >
-                  <Languages className="h-3 w-3" aria-hidden="true" />
-                  {en ? "中文" : "EN"}
-                </button>
-                <span className="text-[11px] tabular-nums text-muted-foreground">{step + 1} / {STEPS.length}</span>
-                <button
-                  type="button"
-                  onClick={() => finish(false)}
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-[10px] text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-                  aria-label={en ? "Close" : "关闭"}
-                >
-                  <X className="h-4 w-4" />
-                </button>
+        <div className="flex min-h-full items-center justify-center p-4 sm:p-6">
+          <div
+            ref={cardRef}
+            tabIndex={-1}
+            className="animate-dialog-in relative w-full max-w-[860px] overflow-hidden rounded-[20px] border border-border bg-card shadow-2xl outline-none sm:grid sm:grid-cols-[250px_1fr]"
+          >
+            {/* 左栏：整条路线的地图。桌面常显，手机退化成顶部的 1 / 6 与细进度条 ——
+                向导最容易「迷路」的地方就是不知道一共有几站、自己停在第几站。 */}
+            <aside className="hidden flex-col justify-between border-r border-border bg-secondary/30 p-5 sm:flex">
+              <div>
+                <div className="flex items-center gap-2">
+                  <img src={p("/solhub-mark.png")} alt="" width={24} height={24} className="h-6 w-6" />
+                  <span className="font-display text-[13px] font-bold text-foreground">SolHub</span>
+                </div>
+                <p className="mt-1 text-[11px] text-muted-foreground">{en ? "Quick tour" : "新手引导"}</p>
+                <nav className="mt-5 space-y-0.5" aria-label={en ? "Guide steps" : "引导步骤"}>
+                  {STEPS.map((item, i) => {
+                    const active = i === step;
+                    const done = i < step;
+                    return (
+                      <button
+                        key={item.path}
+                        type="button"
+                        onClick={() => setStep(i)}
+                        aria-current={active ? "step" : undefined}
+                        className={`flex w-full items-center gap-2.5 rounded-[10px] px-2 py-2 text-left text-[12.5px] transition-colors ${
+                          active
+                            ? "bg-card font-medium text-foreground shadow-[0_1px_2px_rgb(9_9_11/0.05)]"
+                            : "text-muted-foreground hover:bg-card/60 hover:text-foreground"
+                        }`}
+                      >
+                        <span
+                          className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[10px] tabular-nums ${
+                            active
+                              ? "border-accent bg-accent text-accent-foreground"
+                              : done
+                                ? "border-accent/30 text-accent"
+                                : "border-border text-muted-foreground/70"
+                          }`}
+                        >
+                          {done ? <Check className="h-3 w-3" aria-hidden="true" /> : i + 1}
+                        </span>
+                        <span className="truncate">{en ? item.en.title : item.zh.title}</span>
+                      </button>
+                    );
+                  })}
+                </nav>
               </div>
-            </div>
+              <p className="pt-4 text-[10px] leading-4 text-muted-foreground/60">
+                {en ? "Use ← → to move between steps" : "可用 ← → 键切换步骤"}
+              </p>
+            </aside>
 
-            <div className="mb-6 flex gap-1.5" aria-hidden="true">
-              {STEPS.map((_, i) => (
-                <button
-                  key={i}
-                  type="button"
-                  onClick={() => setStep(i)}
-                  className={`h-[4px] flex-1 rounded-full transition-colors ${i <= step ? "bg-accent" : "bg-border"}`}
-                  tabIndex={-1}
-                />
-              ))}
-            </div>
-
-            <div className="mb-6 flex items-start gap-4">
-              <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] bg-accent/10 text-accent">
-                <Icon className="h-6 w-6" />
-              </span>
-              <div className="min-w-0">
-                <h2 className="font-display text-[21px] font-bold leading-7 text-foreground">{copy.title}</h2>
-                <p className="mt-2 text-[15px] leading-[1.75] text-foreground/75">{copy.body}</p>
-              </div>
-            </div>
-
-            {/* 最后一步换成联系方式：问号点开的人多半是带着问题来的 */}
-            {last ? (
-              <ContactLine en={en} />
-            ) : (
-              <div className="mb-6 flex flex-wrap gap-2">
-                {copy.chips.map((chip) => (
-                  <span key={chip} className="rounded-full border border-border bg-secondary/50 px-3 py-1.5 text-[12px] text-muted-foreground">
-                    {chip}
-                  </span>
-                ))}
-              </div>
-            )}
-
-            <a
-              href={p(s.path, locale)}
-              onClick={() => finish(true)}
-              className="btn btn-accent flex h-12 w-full items-center justify-center gap-2 text-[15px]"
-            >
-              {copy.cta}
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </a>
-
-            <div className="mt-4 flex items-center justify-between border-t border-border pt-4">
-              <button
-                type="button"
-                onClick={() => finish(true)}
-                className="text-[13px] text-muted-foreground hover:text-foreground"
-              >
-                {en ? "Skip for now" : "跳过"}
-              </button>
-              <div className="flex items-center gap-1.5">
-                {step > 0 && (
+            {/* 右栏：一步一个主题 */}
+            <section className="flex min-h-[440px] flex-col p-5 sm:min-h-[520px] sm:p-7">
+              <div className="flex items-center gap-2">
+                {/* 手机端补上位置感（桌面由左栏承担） */}
+                <div className="flex-1 sm:hidden">
+                  <p className="text-[11px] tabular-nums text-muted-foreground">
+                    {step + 1} / {STEPS.length}
+                  </p>
+                  <div className="mt-1.5 flex gap-1" aria-hidden="true">
+                    {STEPS.map((_, i) => (
+                      <span
+                        key={i}
+                        className={`h-[3px] flex-1 rounded-full transition-colors ${i <= step ? "bg-accent" : "bg-border"}`}
+                      />
+                    ))}
+                  </div>
+                </div>
+                <div className="ml-auto flex shrink-0 items-center gap-1.5">
                   <button
                     type="button"
-                    onClick={() => setStep((v) => Math.max(0, v - 1))}
-                    className="btn btn-ghost"
+                    onClick={switchLang}
+                    aria-label={en ? "切换到中文" : "Switch to English"}
+                    title={en ? "切换到中文" : "Switch to English"}
+                    className="inline-flex h-7 items-center gap-1 rounded-full border border-border px-2 text-[11px] font-medium text-foreground/70 transition-colors hover:border-border-strong hover:text-foreground"
                   >
-                    <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                    {en ? "Back" : "上一步"}
+                    <Languages className="h-3 w-3" aria-hidden="true" />
+                    {en ? "中文" : "EN"}
                   </button>
-                )}
-                {!last && (
                   <button
                     type="button"
-                    onClick={() => setStep((v) => Math.min(STEPS.length - 1, v + 1))}
-                    className="btn btn-outline"
+                    onClick={() => finish(false)}
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-[10px] text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                    aria-label={en ? "Close" : "关闭"}
                   >
-                    {en ? "Next" : "下一步"}
-                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    <X className="h-4 w-4" />
                   </button>
-                )}
+                </div>
               </div>
-            </div>
+
+              {/* key={step} 让每一步重新挂载，切换时有一次轻微上浮 */}
+              <div key={step} className="animate-rise mt-6 flex flex-1 flex-col">
+                <span
+                  aria-hidden="true"
+                  className="flex h-11 w-11 items-center justify-center rounded-[12px] border border-accent/20 bg-accent/10 text-accent"
+                >
+                  <Icon className="h-5 w-5" />
+                </span>
+                <h2 className="mt-4 font-display text-[22px] font-bold leading-8 tracking-tight text-foreground sm:text-[24px]">
+                  {copy.title}
+                </h2>
+                <p className="mt-2.5 text-[14px] leading-[1.8] text-foreground/75">{copy.body}</p>
+
+                {/* 要点清单：比一排胶囊好扫，也说明「这一步能得到什么」 */}
+                <ul className="mt-4 space-y-2">
+                  {copy.points.map((point) => (
+                    <li key={point} className="flex items-start gap-2 text-[13px] leading-6 text-muted-foreground">
+                      <Check className="mt-[5px] h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                {last ? <ContactLine en={en} /> : null}
+
+                {/* 想直接去试的人不用一路点「下一步」 */}
+                <a
+                  href={p(s.path, locale)}
+                  onClick={() => finish(true)}
+                  className="mt-5 inline-flex items-center gap-1 self-start text-[13px] font-medium text-accent underline-offset-4 hover:underline"
+                >
+                  {copy.cta}
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              </div>
+
+              <div className="mt-6 flex items-center justify-between border-t border-border pt-4">
+                <button
+                  type="button"
+                  onClick={() => finish(true)}
+                  className="text-[13px] text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  {en ? "Skip" : "跳过"}
+                </button>
+                <div className="flex items-center gap-1.5">
+                  {step > 0 && (
+                    <button type="button" onClick={() => setStep((v) => Math.max(0, v - 1))} className="btn btn-ghost btn-sm">
+                      <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                      {en ? "Back" : "上一步"}
+                    </button>
+                  )}
+                  {last ? (
+                    <button type="button" onClick={() => finish(true)} className="btn btn-accent btn-sm">
+                      {en ? "Done" : "完成"}
+                      <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  ) : (
+                    <button type="button" onClick={() => setStep((v) => v + 1)} className="btn btn-accent btn-sm">
+                      {en ? "Next" : "下一步"}
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+              </div>
+            </section>
           </div>
         </div>
       </div>
