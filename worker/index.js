@@ -543,31 +543,40 @@ async function ensureUserUid(env, email, user) {
   const login = String(email || "").trim().toLowerCase();
   if (!login) return "";
   if (memoEnsureUid.has(login)) return memoEnsureUid.get(login);
-  const fresh = await kvGetJSON(env, `user:${login}`, null, true);
-  const rec = fresh || user;
-  if (!rec) return "";
-  let uid = String(rec.uid || user?.uid || "").trim().toLowerCase();
-  if (uid && !isUid(uid)) throw new Error("invalid account uid");
-  if (!uid) uid = await deriveLegacyUid(login);
-  const mapped = await kvGetJSON(env, `uid:${uid}`, null, true);
-  if (mapped && mapped.email && mapped.email !== login) throw new Error("account uid conflict");
-  /* 补齐 uid 映射属于「自愈写」：读接口（公开主页 / 我 / 我的产品）也会走到这里。
-     免费版 KV 每天只有 1000 次写入，额度打满时 put 会抛错 —— 绝对不能因为
-     补映射失败就让整个读取请求 503（否则头像 / 主页 / 产品会一起像「丢了」）。
-     写不进去就跳过；uid 由邮箱确定性派生，内存里照样返回，下次额度恢复再补写。 */
+  /* 存 in-flight Promise 而不是结果：并发预热同一账号时也只发一轮 KV 读取 */
+  const pending = (async () => {
+    const fresh = await kvGetJSON(env, `user:${login}`, null, true);
+    const rec = fresh || user;
+    if (!rec) return "";
+    let uid = String(rec.uid || user?.uid || "").trim().toLowerCase();
+    if (uid && !isUid(uid)) throw new Error("invalid account uid");
+    if (!uid) uid = await deriveLegacyUid(login);
+    const mapped = await kvGetJSON(env, `uid:${uid}`, null, true);
+    if (mapped && mapped.email && mapped.email !== login) throw new Error("account uid conflict");
+    /* 补齐 uid 映射属于「自愈写」：读接口（公开主页 / 我 / 我的产品）也会走到这里。
+       免费版 KV 每天只有 1000 次写入，额度打满时 put 会抛错 —— 绝对不能因为
+       补映射失败就让整个读取请求 503（否则头像 / 主页 / 产品会一起像「丢了」）。
+       写不进去就跳过；uid 由邮箱确定性派生，内存里照样返回，下次额度恢复再补写。 */
+    try {
+      if (fresh && String(fresh.uid || "") !== uid) {
+        fresh.uid = uid;
+        await kvPutJSON(env, `user:${login}`, fresh);
+      }
+      if (!mapped || mapped.email !== login || normalizeHandle(mapped.handle || "") !== normalizeHandle(rec.handle || "")) {
+        await writeUidRecord(env, uid, { email: login, handle: rec.handle || "" });
+      }
+    } catch (err) {
+      console.warn("[uid] lazy mapping failed:", login, String((err && err.message) || err));
+    }
+    return uid;
+  })();
+  memoEnsureUid.set(login, pending);
   try {
-    if (fresh && String(fresh.uid || "") !== uid) {
-      fresh.uid = uid;
-      await kvPutJSON(env, `user:${login}`, fresh);
-    }
-    if (!mapped || mapped.email !== login || normalizeHandle(mapped.handle || "") !== normalizeHandle(rec.handle || "")) {
-      await writeUidRecord(env, uid, { email: login, handle: rec.handle || "" });
-    }
+    return await pending;
   } catch (err) {
-    console.warn("[uid] lazy mapping failed:", login, String((err && err.message) || err));
+    memoEnsureUid.delete(login);
+    throw err;
   }
-  memoEnsureUid.set(login, uid);
-  return uid;
 }
 /* ---------------- 单次请求内的解析记忆 ----------------
    /users/<login> 与 /my-products 要遍历 200+ 个产品逐个判断归属，每次历史别名
@@ -606,25 +615,33 @@ async function resolveAccountUid(env, value) {
   if (!raw) return "";
   const key = raw.toLowerCase();
   if (memoResolveUid.has(key)) return memoResolveUid.get(key);
-  let result = "";
-  if (isUid(raw)) {
-    const uid = raw.toLowerCase();
-    result = (await kvGetJSON(env, `uid:${uid}`, null, true)) ? uid : "";
-  } else {
-    let email = "";
-    if (isEmailLogin(raw)) {
-      email = await resolveCurrentEmail(env, raw);
+  const pending = (async () => {
+    let result = "";
+    if (isUid(raw)) {
+      const uid = raw.toLowerCase();
+      result = (await kvGetJSON(env, `uid:${uid}`, null, true)) ? uid : "";
     } else {
-      const mapped = await env.PROFILES.get(`handle:${normalizeHandle(raw)}`, { cacheTtl: 30 });
-      if (mapped) email = await resolveCurrentEmail(env, mapped);
+      let email = "";
+      if (isEmailLogin(raw)) {
+        email = await resolveCurrentEmail(env, raw);
+      } else {
+        const mapped = await env.PROFILES.get(`handle:${normalizeHandle(raw)}`, { cacheTtl: 30 });
+        if (mapped) email = await resolveCurrentEmail(env, mapped);
+      }
+      if (email) {
+        const user = await kvGetJSON(env, `user:${email}`, null, true);
+        result = user ? await ensureUserUid(env, email, user) : "";
+      }
     }
-    if (email) {
-      const user = await kvGetJSON(env, `user:${email}`, null, true);
-      result = user ? await ensureUserUid(env, email, user) : "";
-    }
+    return result;
+  })();
+  memoResolveUid.set(key, pending);
+  try {
+    return await pending;
+  } catch (err) {
+    memoResolveUid.delete(key);
+    throw err;
   }
-  memoResolveUid.set(key, result);
-  return result;
 }
 async function ownerMatches(env, value, identity) {
   const uid = identityUid(identity);
@@ -2215,24 +2232,33 @@ async function resolveCurrentEmail(env, email) {
   const start = String(email || "").trim().toLowerCase();
   if (!start) return "";
   if (memoResolveEmail.has(start)) return memoResolveEmail.get(start);
-  let cur = start;
-  const seen = new Set();
-  let result = "";
-  for (let i = 0; i < 8; i++) {
-    if (!cur || seen.has(cur)) break;
-    seen.add(cur);
-    /* alias 优先于 user：即使历史上旧邮箱曾被重新注册，也不能覆盖原账号迁移链。 */
-    const alias = await env.PROFILES.get(`alias:${cur}`, { cacheTtl: 30 });
-    if (alias) {
-      cur = String(alias).trim().toLowerCase();
-      continue;
+  const pending = (async () => {
+    let cur = start;
+    const seen = new Set();
+    let result = "";
+    for (let i = 0; i < 8; i++) {
+      if (!cur || seen.has(cur)) break;
+      seen.add(cur);
+      /* alias 优先于 user：即使历史上旧邮箱曾被重新注册，也不能覆盖原账号迁移链。 */
+      const alias = await env.PROFILES.get(`alias:${cur}`, { cacheTtl: 30 });
+      if (alias) {
+        cur = String(alias).trim().toLowerCase();
+        continue;
+      }
+      if (await env.PROFILES.get(`user:${cur}`, { cacheTtl: 30 })) result = cur;
+      break;
     }
-    if (await env.PROFILES.get(`user:${cur}`, { cacheTtl: 30 })) result = cur;
-    break;
+    return result;
+  })();
+  memoResolveEmail.set(start, pending);
+  try {
+    const result = await pending;
+    if (result) memoResolveEmail.set(result, Promise.resolve(result));
+    return result;
+  } catch (err) {
+    memoResolveEmail.delete(start);
+    throw err;
   }
-  memoResolveEmail.set(start, result);
-  if (result) memoResolveEmail.set(result, result);
-  return result;
 }
 
 /** 用途 → 邮件里的一句话说明 */
@@ -4977,6 +5003,7 @@ async function handleApiInner(request, env, ctx) {
         readCommunity(env),
         readUpdates(env),
       ]);
+      await warmOwnerIdentifiers(env, community);
 
       /* 钱包与流水都由同一 UID 账务 DO 返回，旧 KV 仅在首次访问时只读导入。 */
       const { wallet, ledger } = await walletDetail(env, email);
@@ -6547,6 +6574,7 @@ async function handleApiInner(request, env, ctx) {
           const sid = identity.sid || identity.login;
           const user = await kvGetJSON(env, `user:${sid}`, null, true);
           const claimed = new Set(claimedSlugsOf(user));
+          await warmOwnerIdentifiers(env, raw.map(({ p }) => p));
           const mineSlugs = new Set();
           for (const { p } of raw) {
             if (claimed.has(p.slug) || await productOwnedBy(env, p, identity)) mineSlugs.add(p.slug);
@@ -9208,6 +9236,7 @@ async function handleApiInner(request, env, ctx) {
 
       const elig = ev.eligibility || {};
       const [community, index] = await Promise.all([readCommunity(env), readProductIndex(env)]);
+      await Promise.all([warmOwnerIdentifiers(env, community), warmOwnerIdentifiers(env, index)]);
       const ownedMap = new Map();
       for (const p of community) {
         if (p && p.slug && await communityProductOwnedBy(env, p, identity)) {
@@ -9532,6 +9561,7 @@ async function handleApiInner(request, env, ctx) {
         kvGetJSON(env, ADS_KEY, []) || [],
         walletSnapshot(env, sid),
       ]);
+      await Promise.all([warmOwnerIdentifiers(env, community), warmOwnerIdentifiers(env, index)]);
       const nowMs = Date.now();
       const mine = [];
       for (const a of (Array.isArray(all) ? all : [])) {
@@ -9709,6 +9739,7 @@ async function handleApiInner(request, env, ctx) {
         kvGetJSON(env, ADS_KEY, []) || [],
         walletSnapshot(env, sid),
       ]);
+      await Promise.all([warmOwnerIdentifiers(env, community), warmOwnerIdentifiers(env, index)]);
       let product = null;
       for (const p of community) {
         if (p && p.slug === slug && await communityProductOwnedBy(env, p, identity)) { product = p; break; }

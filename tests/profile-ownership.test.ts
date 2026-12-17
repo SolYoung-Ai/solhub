@@ -51,7 +51,18 @@ const UID_ME = "11111111-1111-4111-8111-111111111111";
 
 function makeEnv() {
   const kv = new CountingKV();
-  return { kv, env: { PROFILES: kv } as any };
+  /* 账务 DO 桩：只返回一个固定余额，够 /ads/mine 等读接口使用 */
+  const billing = {
+    idFromName: (name: string) => name,
+    get: () => ({
+      fetch: async () =>
+        new Response(JSON.stringify({ ok: true, wallet: { balance: 100, spent: 0, earned: 100 }, ledger: [] }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        }),
+    }),
+  };
+  return { kv, env: { PROFILES: kv, BILLING: billing } as any };
 }
 
 async function seedCatalogScale(kv: CountingKV) {
@@ -230,6 +241,25 @@ describe("个人主页 / 我的产品的子请求预算", () => {
     expect(text).toContain('"delta":"ok"');
     expect(text).toContain('"done":true');
     /* 修复前这里会数千次 KV 读取，超过 Workers 单次调用上限直接 503 */
+    expect(kv.gets).toBeLessThan(400);
+  });
+
+  it("/ads/mine 也能在遍历全站产品时正常返回", async () => {
+    const { env, kv } = makeEnv();
+    await seedCatalogScale(kv);
+    await putJSON(kv, "session:test-session", {
+      email: "me@example.com",
+      uid: UID_ME,
+      handle: "me",
+      pwdVersion: 0,
+      createdAt: "2026-12-01T00:00:00.000Z",
+    });
+    kv.gets = 0;
+    const res = await request(env, "/api/ads/mine", "test-session");
+    expect(res.status).toBe(200);
+    expect(Array.isArray(res.body.ads)).toBe(true);
+    expect(Array.isArray(res.body.options)).toBe(true);
+    expect(res.body.options.map((o: any) => o.slug)).toContain("prod-0");
     expect(kv.gets).toBeLessThan(400);
   });
 });
