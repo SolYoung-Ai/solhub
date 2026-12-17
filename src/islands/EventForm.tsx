@@ -274,7 +274,7 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
     return (
       <div className="container-page py-20 text-center">
         <p className="text-[15px] font-medium text-foreground">{error}</p>
-        <a href={p("/events/mine/", locale)} className="btn btn-outline mt-4 !h-8 px-3 text-xs">
+        <a href={p("/events/mine/", locale)} className="btn btn-outline btn-sm mt-4">
           {en ? "My events" : "我的活动"}
         </a>
       </div>
@@ -384,7 +384,7 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
                 type="button"
                 onClick={() => draftWithAi(true)}
                 disabled={aiBusy}
-                className="rounded-[6px] border border-border bg-card px-2 py-0.5 text-[11px] text-foreground/80 hover:border-foreground/25 disabled:opacity-50"
+                className="rounded-[10px] border border-border bg-card px-2 py-0.5 text-[11px] text-foreground/80 hover:border-foreground/25 disabled:opacity-50"
               >
                 {en ? "Overwrite anyway" : "覆盖已有内容"}
               </button>
@@ -393,7 +393,7 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
         )}
       </div>
 
-      <div className="mt-6 space-y-5 rounded-[14px] border border-border bg-card p-5 sm:p-6">
+      <div className="mt-6 space-y-5 card p-5 sm:p-6">
         <Field label={en ? "Title" : "活动标题"} required>
           <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={80} className={input} placeholder={en ? "e.g. Community meetup" : "例如：开发者线下聚会"} />
         </Field>
@@ -524,7 +524,7 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
 
           <div className="mt-3 space-y-2">
             {fields.map((f, i) => (
-              <div key={f.key} className="rounded-[10px] border border-border bg-card p-2.5">
+              <div key={f.key} className="rounded-[14px] border border-border bg-card p-2.5">
                 <div className="flex items-center gap-2">
                   <GripVertical className="h-3.5 w-3.5 shrink-0 text-muted-foreground/50" />
                   <input
@@ -560,7 +560,7 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
                     onChange={(e) => setFields((prev) => prev.map((x, j) => (j === i ? { ...x, placeholder: e.target.value } : x)))}
                     maxLength={60}
                     placeholder={en ? "Placeholder (optional)" : "输入提示（可选）"}
-                    className="h-7 min-w-0 flex-1 rounded-[6px] border border-border bg-background px-2 text-[12px] outline-none focus:border-accent/60"
+                    className="h-7 min-w-0 flex-1 rounded-[10px] border border-border bg-background px-2 text-[12px] outline-none focus:border-accent/60"
                   />
                   <label className="inline-flex shrink-0 items-center gap-1 text-[12px] text-foreground/70">
                     <input
@@ -638,7 +638,7 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
 
         <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border pt-4">
           {!eventId && !user.isAdmin && (
-            <button type="button" onClick={() => submit(true)} disabled={busy} className="btn btn-outline !h-9 px-4 text-xs disabled:opacity-60">
+            <button type="button" onClick={() => submit(true)} disabled={busy} className="btn btn-outline disabled:opacity-60">
               {en ? "Save draft" : "保存草稿"}
             </button>
           )}

@@ -148,7 +148,7 @@ export default function UpdatesFeed({ locale = "zh" }: { locale?: Locale }) {
         <p className="text-sm text-muted-foreground">
           {en ? "Couldn't load updates — the network looks unstable." : "更新没读出来，当前网络不太稳定。"}
         </p>
-        <button type="button" onClick={() => void load()} className="btn btn-outline mt-4 !h-9 px-4 text-xs">
+        <button type="button" onClick={() => void load()} className="btn btn-outline mt-4">
           {en ? "Retry" : "重试"}
         </button>
       </div>
@@ -175,12 +175,12 @@ export default function UpdatesFeed({ locale = "zh" }: { locale?: Locale }) {
             <button
               type="button"
               onClick={() => void load()}
-              className="btn btn-outline !h-8 gap-1.5 px-3 text-xs"
+              className="btn btn-outline btn-sm"
               title={en ? "Refresh" : "刷新"}
             >
               <RefreshCw className="h-3 w-3" /> {en ? "Refresh" : "刷新"}
             </button>
-            <a href={p("/my-products/", locale)} className="btn btn-accent !h-8 gap-1.5 px-3 text-xs">
+            <a href={p("/my-products/", locale)} className="btn btn-accent btn-sm">
               <Send className="h-3 w-3" /> {en ? "Post an update" : "发更新"}
             </a>
           </div>
@@ -198,10 +198,10 @@ export default function UpdatesFeed({ locale = "zh" }: { locale?: Locale }) {
                 : "产品作者可以在「我的产品」里为自己的产品发一条 200 字以内的更新：新版本、新功能、限时免费。"}
             </p>
             <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
-              <a href={p("/my-products/", locale)} className="btn btn-accent !h-9 gap-1.5 px-4 text-xs">
+              <a href={p("/my-products/", locale)} className="btn btn-accent">
                 <Send className="h-3 w-3" /> {en ? "Post an update" : "去发一条更新"}
               </a>
-              <a href={p("/submit/", locale)} className="btn btn-outline !h-9 px-4 text-xs">
+              <a href={p("/submit/", locale)} className="btn btn-outline">
                 {en ? "Submit a product first" : "先提交一个产品"}
               </a>
             </div>

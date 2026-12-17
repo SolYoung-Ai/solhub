@@ -207,7 +207,7 @@ export default function AccountPanel({
   };
 
   return (
-    <div className="scroll-mt-24 overflow-hidden rounded-[14px] border border-border bg-card" id="account">
+    <div className="scroll-mt-24 overflow-hidden card" id="account">
       {/* 区块标题 */}
       <div className="px-5 pb-1 pt-5 sm:px-7 sm:pt-6">
         <p className="text-sm font-bold text-foreground">{en ? "Account info" : "账号信息"}</p>
@@ -278,12 +278,12 @@ export default function AccountPanel({
                 type="button"
                 onClick={() => void submitPw()}
                 disabled={pwBusy}
-                className="btn btn-accent !h-8 gap-1.5 px-4 text-xs"
+                className="btn btn-accent btn-sm"
               >
                 {pwBusy ? <Loader2 className="h-3 w-3 animate-spin" /> : <Check className="h-3 w-3" />}
                 {en ? "Save" : "确认修改"}
               </button>
-              <button type="button" onClick={resetPw} className="btn btn-outline !h-8 px-4 text-xs">
+              <button type="button" onClick={resetPw} className="btn btn-outline btn-sm">
                 {en ? "Cancel" : "取消"}
               </button>
             </div>
@@ -295,7 +295,7 @@ export default function AccountPanel({
             <button
               type="button"
               onClick={() => { setPwOpen(true); setPwErr(null); setPwOk(null); }}
-              className="btn btn-outline !h-8 px-4 text-xs"
+              className="btn btn-outline btn-sm"
             >
               {en ? "Change password" : "修改密码"}
             </button>
@@ -342,12 +342,12 @@ export default function AccountPanel({
               type="button"
               onClick={() => void submitLogoutAll()}
               disabled={sessBusy}
-              className="btn btn-outline !h-8 gap-1.5 px-4 text-xs"
+              className="btn btn-outline btn-sm"
             >
               {sessBusy ? <Loader2 className="h-3 w-3 animate-spin" /> : <LogOut className="h-3 w-3" />}
               {en ? "Sign out other devices" : "退出其它所有设备"}
             </button>
-            <button type="button" onClick={() => void loadSessions()} className="btn btn-outline !h-8 px-3 text-xs">
+            <button type="button" onClick={() => void loadSessions()} className="btn btn-outline btn-sm">
               {en ? "Refresh" : "刷新"}
             </button>
           </div>
@@ -373,7 +373,7 @@ export default function AccountPanel({
             type="button"
             onClick={() => void submitExport()}
             disabled={expBusy}
-            className="btn btn-outline !h-8 gap-1.5 px-4 text-xs"
+            className="btn btn-outline btn-sm"
           >
             {expBusy ? <Loader2 className="h-3 w-3 animate-spin" /> : <Download className="h-3 w-3" />}
             {en ? "Download JSON" : "下载 JSON"}
@@ -425,7 +425,7 @@ export default function AccountPanel({
                 {delBusy ? <Loader2 className="h-3 w-3 animate-spin" /> : <Trash2 className="h-3 w-3" />}
                 {en ? "Delete permanently" : "确认注销"}
               </button>
-              <button type="button" onClick={resetDel} className="btn btn-outline !h-8 px-4 text-xs">
+              <button type="button" onClick={resetDel} className="btn btn-outline btn-sm">
                 {en ? "Cancel" : "取消"}
               </button>
             </div>
@@ -438,7 +438,7 @@ export default function AccountPanel({
             <button
               type="button"
               onClick={() => { setDelOpen(true); setDelErr(null); }}
-              className="btn btn-outline !h-8 gap-1.5 px-4 text-xs text-destructive hover:bg-destructive/10"
+              className="btn btn-outline btn-sm text-destructive hover:bg-destructive/10"
             >
               <Trash2 className="h-3 w-3" aria-hidden="true" /> {en ? "Delete account" : "注销账号"}
             </button>

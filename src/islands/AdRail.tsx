@@ -82,7 +82,7 @@ export default function AdRail({ locale = "zh" }: { locale?: Locale }) {
             /* 赞助卡文字跟着站点语言走：英文/日/韩读 descEn，简繁读中文原稿 */
             const descText = en ? ad.descEn || ad.desc : ad.desc;
             return (
-              <div key={ad.id} className="flex h-full min-h-0 flex-col overflow-hidden rounded-[13px] border border-border bg-card">
+              <div key={ad.id} className="card flex h-full min-h-0 flex-col overflow-hidden">
                 <div className="flex flex-1 flex-col px-3 pb-2 pt-2.5">
                   <div className="mb-1.5 flex items-start gap-2">
                     {ad.icon ? (
@@ -90,10 +90,10 @@ export default function AdRail({ locale = "zh" }: { locale?: Locale }) {
                         src={ad.icon}
                         alt=""
                         loading="lazy" decoding="async"
-                        className="h-8 w-8 shrink-0 rounded-[9px] border border-border bg-card object-cover"
+                        className="h-8 w-8 shrink-0 rounded-[10px] border border-border bg-card object-cover"
                       />
                     ) : (
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] border border-border bg-secondary text-[12px] font-bold text-foreground/70">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] border border-border bg-secondary text-[12px] font-bold text-foreground/70">
                         {ad.name.slice(0, 1)}
                       </span>
                     )}
@@ -104,14 +104,14 @@ export default function AdRail({ locale = "zh" }: { locale?: Locale }) {
                   </div>
                   <a
                     href={ad.url}
-                    className="mt-auto flex h-6 w-full items-center justify-center gap-1 rounded-[8px] bg-foreground text-[11px] font-medium text-background transition-opacity hover:opacity-85"
+                    className="mt-auto flex h-6 w-full items-center justify-center gap-1 rounded-full bg-foreground text-[11px] font-medium text-background transition-opacity hover:opacity-85"
                   >
                     {en ? "Visit" : "访问"}
                     <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
                   </a>
                 </div>
                 <div className="mt-auto flex items-center justify-between border-t border-border px-3 py-1 text-[10px] text-muted-foreground">
-                  <span className="rounded-[6px] border border-border px-1 py-px">{en ? "Ad" : "广告"}</span>
+                  <span className="rounded-full border border-border px-1.5 py-px">{en ? "Ad" : "广告"}</span>
                   {ad.ownerHandle && <span className="truncate">@{ad.ownerHandle}</span>}
                 </div>
               </div>
@@ -124,11 +124,11 @@ export default function AdRail({ locale = "zh" }: { locale?: Locale }) {
           <a
             key={`slot-${i}`}
             href={p("/ads/", locale)}
-            className="group flex h-full min-h-0 flex-col overflow-hidden rounded-[13px] border border-dashed border-border bg-card/60 transition-colors hover:border-accent/50"
+            className="card group flex h-full min-h-0 flex-col overflow-hidden border-dashed bg-card/60 transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/50"
           >
             <div className="flex flex-1 flex-col px-3 pb-2 pt-2.5">
               <div className="mb-1.5 flex items-start gap-2">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] border border-dashed border-border text-muted-foreground">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] border border-dashed border-border text-muted-foreground">
                   <Plus className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <div className="min-w-0 flex-1">
@@ -143,13 +143,13 @@ export default function AdRail({ locale = "zh" }: { locale?: Locale }) {
                   </p>
                 </div>
               </div>
-              <span className="mt-auto flex h-6 w-full items-center justify-center gap-1 rounded-[8px] bg-accent/10 text-[11px] font-medium text-accent transition-colors group-hover:bg-accent/15">
+              <span className="mt-auto flex h-6 w-full items-center justify-center gap-1 rounded-full bg-accent/10 text-[11px] font-medium text-accent transition-colors group-hover:bg-accent/15">
                 {en ? "Get this slot" : "购买这个位置"}
                 <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
               </span>
             </div>
             <div className="mt-auto flex items-center justify-between border-t border-dashed border-border px-3 py-1 text-[10px] text-muted-foreground">
-              <span className="rounded-[6px] border border-border px-1 py-px">{en ? "Ad" : "广告"}</span>
+              <span className="rounded-full border border-border px-1.5 py-px">{en ? "Ad" : "广告"}</span>
               <span className="truncate">{en ? "Available" : "待售"}</span>
             </div>
           </a>

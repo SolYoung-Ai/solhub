@@ -135,7 +135,7 @@ export default function EventManage({ locale = "zh" }: { locale?: Locale }) {
     return (
       <div className="container-page py-20 text-center">
         <p className="text-[15px] font-medium text-foreground">{error || (en ? "Not found" : "活动不存在")}</p>
-        <a href={p("/events/mine/", locale)} className="btn btn-outline mt-4 !h-8 px-3 text-xs">
+        <a href={p("/events/mine/", locale)} className="btn btn-outline btn-sm mt-4">
           {en ? "My events" : "我的活动"}
         </a>
       </div>
@@ -166,23 +166,23 @@ export default function EventManage({ locale = "zh" }: { locale?: Locale }) {
         <div className="flex flex-wrap gap-2">
           <a
             href={p(`/events/edit/?id=${encodeURIComponent(event.id)}`, locale)}
-            className="btn btn-outline !h-8 px-3 text-xs"
+            className="btn btn-outline btn-sm"
           >
             <Pencil className="mr-1 h-3.5 w-3.5" />
             {en ? "Edit" : "编辑"}
           </a>
           <a
             href={p(`/events/detail/?slug=${encodeURIComponent(event.slug)}`, locale)}
-            className="btn btn-outline !h-8 px-3 text-xs"
+            className="btn btn-outline btn-sm"
           >
             {en ? "View page" : "查看页面"}
           </a>
           {event.status === "published" ? (
-            <button type="button" onClick={() => onAction("offline")} className="btn btn-outline !h-8 px-3 text-xs">
+            <button type="button" onClick={() => onAction("offline")} className="btn btn-outline btn-sm">
               {en ? "Take down" : "下架"}
             </button>
           ) : event.status === "offline" ? (
-            <button type="button" onClick={() => onAction("restore")} className="btn btn-outline !h-8 px-3 text-xs">
+            <button type="button" onClick={() => onAction("restore")} className="btn btn-outline btn-sm">
               {en ? "Restore" : "恢复"}
             </button>
           ) : event.status === "draft" || event.status === "rejected" ? (
@@ -195,7 +195,7 @@ export default function EventManage({ locale = "zh" }: { locale?: Locale }) {
 
       {message && <p className="mt-3 rounded-[10px] bg-secondary px-3 py-2 text-[12px] text-foreground/75">{message}</p>}
 
-      <section className="mt-6 rounded-[14px] border border-border bg-card">
+      <section className="mt-6 card">
         <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-3">
           <h2 className="text-[13px] font-semibold text-foreground">{en ? "Registrations" : "报名名单"}</h2>
           <div className="seg ml-auto flex gap-1 rounded-[10px] p-1">
@@ -374,7 +374,7 @@ export default function EventManage({ locale = "zh" }: { locale?: Locale }) {
         )}
       </section>
 
-      <section className="mt-5 rounded-[14px] border border-border bg-card p-4">
+      <section className="mt-5 card p-4">
         <h2 className="flex items-center gap-1.5 text-[13px] font-semibold text-foreground">
           <Trophy className="h-4 w-4 text-amber-500" />
           {en ? "Publish results" : "发布结果"}

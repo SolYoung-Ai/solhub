@@ -418,7 +418,7 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
             type="button"
             onClick={() => setSearchOpen(true)}
             aria-label={en ? "Search" : "搜索"}
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] border border-border bg-card text-muted-foreground hover:border-foreground/30 hover:text-foreground"
+            className="icon-btn text-muted-foreground"
           >
             <Search className="h-3.5 w-3.5" />
           </button>
@@ -453,7 +453,7 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
           ) : (
             <a
               href={p("/login/", locale)}
-              className="inline-flex h-8 items-center rounded-[6px] border border-border bg-card px-2.5 text-xs font-medium text-foreground/80"
+              className="icon-btn !w-auto gap-1.5 px-2.5 text-xs font-medium"
             >
               {translate(dict, "nav.login")}
             </a>
@@ -600,7 +600,7 @@ function IconButton({
     <button
       type="button" onClick={onClick} aria-label={label} title={label}
       aria-pressed={ariaPressed}
-      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] border border-border bg-card text-foreground/70 transition-colors hover:border-foreground/30 hover:text-foreground"
+      className="icon-btn"
     >
       {children}
     </button>
@@ -621,7 +621,7 @@ function GuideButton({ en = false, floating = false, show = true }: { en?: boole
       className={
         floating
           ? "fixed right-5 top-5 z-40 hidden h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-foreground/70 shadow-[0_2px_12px_rgb(0_0_0/0.10)] transition-colors hover:border-foreground/30 hover:text-foreground lg:flex"
-          : "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] border border-border bg-card text-foreground/70 transition-colors hover:border-foreground/30 hover:text-foreground"
+          : "icon-btn"
       }
     >
       <CircleHelp className={floating ? "h-4 w-4" : "h-3.5 w-3.5"} aria-hidden="true" />
@@ -689,7 +689,7 @@ function LangMenu({
         aria-expanded={open}
         aria-label={`${label} · ${current.native}`}
         title={`${label} · ${current.native}`}
-        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] border border-border bg-card text-foreground/70 transition-colors hover:border-foreground/30 hover:text-foreground data-[open=true]:border-foreground/30 data-[open=true]:text-foreground"
+        className="icon-btn data-[open=true]:border-border-strong data-[open=true]:text-foreground"
         data-open={open}
       >
         <Languages className="h-3.5 w-3.5" aria-hidden="true" />
@@ -722,7 +722,7 @@ function LangMenu({
                   setOpen(false);
                 }}
                 className={cx(
-                  "flex items-center justify-between gap-2 rounded-[6px] px-2.5 py-2 text-[12.5px] transition-colors",
+                  "flex items-center justify-between gap-2 rounded-[10px] px-2.5 py-2 text-[12.5px] transition-colors",
                   active
                     ? "font-semibold text-foreground"
                     : "text-foreground/75 hover:bg-secondary hover:text-foreground",
@@ -851,7 +851,7 @@ function SearchDialog({
               className="h-12 w-0 min-w-0 flex-1 bg-transparent text-[16px] text-foreground placeholder:text-muted-foreground focus:outline-none sm:text-[15px]"
             />
             {query && (
-              <button type="button" onClick={() => setQuery("")} className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] text-muted-foreground hover:bg-secondary">
+              <button type="button" onClick={() => setQuery("")} className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary">
                 <X className="h-3.5 w-3.5" />
               </button>
             )}
@@ -876,7 +876,7 @@ function SearchDialog({
                 key={r.slug}
                 href={p(r.href, locale)}
                 onMouseEnter={() => setActive(i)}
-                className={cx("mx-1.5 flex items-center justify-between gap-3 rounded-[6px] px-2.5 py-2", active === i ? "bg-secondary" : "hover:bg-secondary/50")}
+                className={cx("mx-1.5 flex items-center justify-between gap-3 rounded-[10px] px-2.5 py-2", active === i ? "bg-secondary" : "hover:bg-secondary/50")}
               >
                 <span className="min-w-0">
                   <span className="flex min-w-0 items-center gap-2">

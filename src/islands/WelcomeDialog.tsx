@@ -199,7 +199,7 @@ export default function WelcomeDialog({ locale = "zh" }: { locale?: Locale }) {
       <div className="glass-scrim absolute inset-0 backdrop-blur-[3px]" onClick={() => finish(false)} aria-hidden="true" />
       <div className="absolute inset-0 overflow-y-auto overscroll-contain">
         <div className="flex min-h-full items-center justify-center px-4 py-6">
-          <div className="animate-dialog-in relative w-full max-w-[600px] rounded-[18px] border border-border bg-card p-6 shadow-2xl sm:p-8">
+          <div className="animate-dialog-in relative w-full max-w-[600px] card p-6 shadow-2xl sm:p-8">
             {/* 右上角：语言切换 + 页码 + 关闭。三者排成一行，
                 不再用 absolute 定位关闭按钮（会压住页码）。 */}
             <div className="mb-5 flex items-center justify-between gap-3">
@@ -218,7 +218,7 @@ export default function WelcomeDialog({ locale = "zh" }: { locale?: Locale }) {
                 <button
                   type="button"
                   onClick={() => finish(false)}
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-[6px] text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-[10px] text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
                   aria-label={en ? "Close" : "关闭"}
                 >
                   <X className="h-4 w-4" />
@@ -283,7 +283,7 @@ export default function WelcomeDialog({ locale = "zh" }: { locale?: Locale }) {
                   <button
                     type="button"
                     onClick={() => setStep((v) => Math.max(0, v - 1))}
-                    className="inline-flex h-9 items-center gap-1 rounded-[10px] px-2.5 text-[13px] text-muted-foreground hover:bg-secondary hover:text-foreground"
+                    className="btn btn-ghost"
                   >
                     <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                     {en ? "Back" : "上一步"}
@@ -293,7 +293,7 @@ export default function WelcomeDialog({ locale = "zh" }: { locale?: Locale }) {
                   <button
                     type="button"
                     onClick={() => setStep((v) => Math.min(STEPS.length - 1, v + 1))}
-                    className="inline-flex h-9 items-center gap-1 rounded-[10px] border border-border bg-card px-3.5 text-[13px] font-medium text-foreground transition-colors hover:border-foreground/25"
+                    className="btn btn-outline"
                   >
                     {en ? "Next" : "下一步"}
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

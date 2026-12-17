@@ -413,7 +413,7 @@ const respError = `{
         <section id="start" class="scroll-mt-24">
           <h2 class="font-display text-xl font-bold text-foreground">{t.start.title}</h2>
           <p class="mt-2 text-[13px] leading-7 text-muted-foreground">{t.start.body}</p>
-          <div class="mt-4 divide-y divide-border overflow-hidden rounded-[14px] border border-border bg-card">
+          <div class="mt-4 divide-y divide-border overflow-hidden card">
             {
               t.start.items.map(([k, v]) => (
                 <div class="flex flex-col gap-0.5 px-4 py-2.5 sm:flex-row sm:items-baseline sm:gap-4">
@@ -480,7 +480,7 @@ const respError = `{
           <div class="mt-5 space-y-4">
             {
               tools.map((tool) => (
-                <div class="overflow-hidden rounded-[14px] border border-border bg-card">
+                <div class="overflow-hidden card">
                   <div class="flex flex-wrap items-center gap-2 border-b border-border bg-secondary/40 px-4 py-2.5">
                     <code class="font-mono text-[12px] font-semibold text-accent">{tool.name}</code>
                     <span
@@ -532,7 +532,7 @@ const respError = `{
         <section id="errors" class="scroll-mt-24">
           <h2 class="font-display text-xl font-bold text-foreground">{t.errors.title}</h2>
           <p class="mt-2 text-[13px] leading-7 text-muted-foreground">{t.errors.body}</p>
-          <div class="mt-4 overflow-x-auto rounded-[14px] border border-border bg-card">
+          <div class="mt-4 overflow-x-auto card">
             <table class="w-full min-w-max text-left text-[12px]">
               <thead class="border-b border-border bg-secondary/40 text-[11px] text-muted-foreground">
                 <tr>
@@ -556,7 +556,7 @@ const respError = `{
         <section id="limits" class="scroll-mt-24">
           <h2 class="font-display text-xl font-bold text-foreground">{t.limits.title}</h2>
           <p class="mt-2 text-[13px] leading-7 text-muted-foreground">{t.limits.body}</p>
-          <div class="mt-4 divide-y divide-border overflow-hidden rounded-[14px] border border-border bg-card">
+          <div class="mt-4 divide-y divide-border overflow-hidden card">
             {
               t.limits.rows.map(([k, v]) => (
                 <div class="px-4 py-2.5">

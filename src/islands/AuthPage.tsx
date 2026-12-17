@@ -187,7 +187,7 @@ export default function AuthPage({ locale = "zh", next = "" }: { locale?: Locale
               </li>
             ))}
           </ul>
-          <p className="mt-8 rounded-[18px] border border-border bg-card p-4 text-xs leading-6 text-muted-foreground">
+          <p className="mt-8 card p-4 text-xs leading-6 text-muted-foreground">
             {en
               ? "Sessions are stored in secure HttpOnly cookies; passwords are hashed with PBKDF2 (600k iterations). We can never see your password."
               : "会话保存在安全的 HttpOnly Cookie 中；密码经 PBKDF2（60 万次迭代）加盐哈希存储，任何人（包括我们）都无法查看原文。"}

@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { usesEnglishCopy } from "@/i18n";
-import { CalendarDays, Loader2, MapPin, Search, Users } from "lucide-react";
+import { CalendarDays, Loader2, MapPin, Users } from "lucide-react";
+import SearchInput from "@/components/SearchInput";
 import { p } from "@/lib/paths";
 import type { Locale } from "@/i18n";
-import { SegmentedControl } from "glisse";
-import "glisse/styles.css";
 import {
   EVENT_CATEGORIES,
   categoryLabel,
@@ -71,22 +70,29 @@ export default function Events({ locale = "zh" }: { locale?: Locale }) {
     <div>
       <div className="mb-5 flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <SegmentedControl
-            size="md"
-            aria-label={en ? "Event state" : "活动状态"}
-            items={states.map((s) => ({ value: s.key, label: s.label }))}
-            value={state}
-            onValueChange={setState}
+          <div role="group" aria-label={en ? "Event state" : "活动状态"} className="segmented">
+            {states.map((s) => (
+              <button
+                key={s.key}
+                type="button"
+                className="segmented-item"
+                data-active={state === s.key}
+                aria-pressed={state === s.key}
+                onClick={() => setState(s.key)}
+              >
+                {s.label}
+              </button>
+            ))}
+          </div>
+          <SearchInput
+            size="sm"
+            className="w-full sm:ml-auto sm:w-56"
+            value={q}
+            onValueChange={setQ}
+            placeholder={en ? "Search events" : "搜索活动"}
+            ariaLabel={en ? "Search events" : "搜索活动"}
+            clearLabel={en ? "Clear search" : "清除搜索"}
           />
-          <label className="relative ml-auto flex h-9 w-full items-center sm:w-56">
-            <Search className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-muted-foreground" />
-            <input
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder={en ? "Search events" : "搜索活动"}
-              className="h-9 w-full rounded-[10px] border border-border bg-card pl-8 pr-3 text-[13px] text-foreground outline-none placeholder:text-muted-foreground focus:border-accent/60"
-            />
-          </label>
         </div>
 
         <div className="flex flex-wrap gap-1.5">
@@ -96,11 +102,8 @@ export default function Events({ locale = "zh" }: { locale?: Locale }) {
                 key={c.key}
                 type="button"
                 onClick={() => setCategory(c.key)}
-                className={
-                  category === c.key
-                    ? "rounded-full border border-accent/40 bg-accent/10 px-3 py-1 text-[12px] font-medium text-accent"
-                    : "rounded-full border border-border bg-card px-3 py-1 text-[12px] text-muted-foreground transition-colors hover:text-foreground"
-                }
+                aria-pressed={category === c.key}
+                className="chip"
               >
                 {en ? c.en : c.zh}
               </button>
@@ -115,11 +118,11 @@ export default function Events({ locale = "zh" }: { locale?: Locale }) {
           {en ? "Loading…" : "加载中…"}
         </div>
       ) : error ? (
-        <div className="rounded-[14px] border border-border bg-card p-6 text-center text-[13px] text-muted-foreground">
+        <div className="card p-6 text-center text-[13px] text-muted-foreground">
           {error}
         </div>
       ) : items.length === 0 ? (
-        <div className="rounded-[14px] border border-border bg-card px-6 py-16 text-center">
+        <div className="card px-6 py-16 text-center">
           <CalendarDays className="mx-auto h-8 w-8 text-muted-foreground/60" />
           <p className="mt-3 text-[15px] font-medium text-foreground">
             {en ? "No events here yet" : "这里还没有活动"}
@@ -127,7 +130,7 @@ export default function Events({ locale = "zh" }: { locale?: Locale }) {
           <p className="mt-1 text-[12px] text-muted-foreground">
             {en ? "Be the first to start one." : "不如你来发起第一场。"}
           </p>
-          <a href={p("/events/create/", locale)} className="btn btn-outline mt-4 !h-8 px-3 text-xs">
+          <a href={p("/events/create/", locale)} className="btn btn-outline btn-sm mt-4">
             {en ? "Create event" : "发起活动"}
           </a>
         </div>
@@ -160,7 +163,7 @@ function EventCardView({ event: e, locale }: { event: EventCard; locale: Locale 
   return (
     <a
       href={p(`/events/detail/?slug=${encodeURIComponent(e.slug)}`, locale)}
-      className="group flex flex-col overflow-hidden rounded-[14px] border border-border bg-card transition-colors hover:border-foreground/20"
+      className="card group flex flex-col overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:border-border-strong hover:shadow-md"
     >
       <div className="relative aspect-[16/8] overflow-hidden bg-secondary">
         {e.cover ? (

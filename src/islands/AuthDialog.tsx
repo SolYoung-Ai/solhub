@@ -68,7 +68,7 @@ export default function AuthDialog({ locale = "zh", onClose }: { locale?: Locale
             <button
               type="button"
               onClick={onClose}
-              className="absolute right-3 top-3 inline-flex h-7 w-7 items-center justify-center rounded-[6px] text-muted-foreground hover:bg-secondary hover:text-foreground"
+              className="absolute right-3 top-3 inline-flex h-7 w-7 items-center justify-center rounded-[10px] text-muted-foreground hover:bg-secondary hover:text-foreground"
               aria-label={en ? "Close" : "关闭"}
             >
               <X className="h-4 w-4" />

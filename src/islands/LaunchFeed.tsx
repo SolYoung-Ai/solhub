@@ -198,7 +198,7 @@ export default function LaunchFeed({
         {[0, 1, 2, 3].map((i) => (
           <div key={i} className="card animate-pulse p-4">
             <div className="flex gap-3">
-              <div className="h-11 w-11 shrink-0 rounded-[11px] bg-secondary" />
+              <div className="h-11 w-11 shrink-0 rounded-[10px] bg-secondary" />
               <div className="flex-1 space-y-2">
                 <div className="h-3.5 w-32 rounded bg-secondary" />
                 <div className="h-3 w-3/4 rounded bg-secondary" />
@@ -215,7 +215,7 @@ export default function LaunchFeed({
     return (
       <div className="card px-5 py-14 text-center">
         <p className="text-sm font-medium text-foreground">{en ? "Could not load the launchpad" : "发射台加载失败"}</p>
-        <button type="button" onClick={() => void load()} className="btn btn-outline mt-4 !h-9 px-4 text-xs">
+        <button type="button" onClick={() => void load()} className="btn btn-outline mt-4">
           {en ? "Retry" : "重试"}
         </button>
       </div>
@@ -237,7 +237,7 @@ export default function LaunchFeed({
                 : "不用手动发动态：产品一收录就自动进入时间流。想多曝光，可以用积分把产品助推到顶部。"}
             </p>
             <div className="mt-3.5 flex flex-wrap items-center gap-2">
-              <a href={p("/submit/", locale)} className="btn btn-accent !h-9 gap-1.5 px-4 text-xs">
+              <a href={p("/submit/", locale)} className="btn btn-accent">
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                 {en ? "Launch a product" : "发布新产品"}
               </a>
@@ -297,7 +297,7 @@ export default function LaunchFeed({
           return (
             <li
               key={item.slug}
-              className={`rounded-[16px] border bg-card p-4 transition-colors ${
+              className={`rounded-[18px] border bg-card p-4 transition-colors ${
                 liveBoost ? "border-accent/45 bg-accent/[0.025]" : "border-border"
               }`}
             >
@@ -365,7 +365,7 @@ export default function LaunchFeed({
           <p className="mt-1 text-[12px] text-muted-foreground">
             {en ? "Launch the first one — it will show up here automatically." : "发布第一个产品，它会自动出现在发射台。"}
           </p>
-          <a href={p("/submit/", locale)} className="btn btn-accent mt-4 !h-9 px-4 text-xs">
+          <a href={p("/submit/", locale)} className="btn btn-accent mt-4">
             {en ? "Launch a product" : "去发布产品"}
           </a>
         </div>
@@ -396,7 +396,7 @@ export default function LaunchFeed({
             if (e.target === e.currentTarget) setBoostOpen(false);
           }}
         >
-          <div className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-[20px] border border-border bg-card p-5 shadow-xl sm:rounded-[20px]">
+          <div className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-[18px] border border-border bg-card p-5 shadow-xl sm:rounded-[18px]">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h3 className="font-display text-base font-extrabold text-foreground">
@@ -429,7 +429,7 @@ export default function LaunchFeed({
                 <p className="text-[13px] text-muted-foreground">
                   {en ? "Sign in to boost your product with points." : "登录后可以用积分为自己的产品助推。"}
                 </p>
-                <a href={p("/login/?next=/world/", locale)} className="btn btn-accent mt-4 !h-9 px-5 text-xs">
+                <a href={p("/login/?next=/world/", locale)} className="btn btn-accent mt-4">
                   {en ? "Sign in" : "去登录"}
                 </a>
               </div>
@@ -465,7 +465,7 @@ export default function LaunchFeed({
                     <p className="text-[13px] text-muted-foreground">
                       {en ? "No indie product under your account yet." : "你名下还没有可助推的独立产品。"}
                     </p>
-                    <a href={p("/submit/", locale)} className="btn btn-accent mt-4 !h-9 px-4 text-xs">
+                    <a href={p("/submit/", locale)} className="btn btn-accent mt-4">
                       {en ? "Launch a product" : "去发布产品"}
                     </a>
                   </div>
@@ -526,7 +526,7 @@ export default function LaunchFeed({
                               setBoostHours(opt.hours);
                               setUseBoostCard(hasBoostCard && opt.hours === 24);
                             }}
-                            className={`rounded-[12px] border px-3 py-2.5 text-left transition-colors ${
+                            className={`rounded-[14px] border px-3 py-2.5 text-left transition-colors ${
                               on ? "border-accent/60 bg-accent/5" : "border-border hover:bg-secondary/40"
                             } ${cardOn ? "ring-1 ring-accent/40" : ""}`}
                           >

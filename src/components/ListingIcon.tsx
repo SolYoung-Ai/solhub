@@ -12,7 +12,7 @@ export default function ListingIcon({
 }) {
   const [broken, setBroken] = useState(false);
   useEffect(() => setBroken(false), [icon]);
-  const box = `${size} shrink-0 rounded-[11px] border border-border`;
+  const box = `${size} shrink-0 rounded-[10px] border border-border`;
   if (icon && !broken) {
     return (
       <img

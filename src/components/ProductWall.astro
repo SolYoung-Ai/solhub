@@ -16,6 +16,8 @@ import type { Product } from "@/data/types";
 import { p } from "@/lib/paths";
 import { productCategoryName } from "@/data/product-categories";
 import { productCategoryNameLocalized } from "@/i18n/data";
+import { formatDateIso } from "@/lib/utils";
+import Badge from "./Badge.astro";
 import type { Locale } from "@/i18n";
 import { usesEnglishCopy } from "@/i18n";
 
@@ -43,7 +45,7 @@ function initials(name: string): string {
         href={p(`/products/${product.slug}/`, locale)}
         data-click={product.slug}
         data-wall-item={product.slug}
-        class="card group relative flex h-full flex-col p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+        class="card group relative flex h-full flex-col p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-border-strong hover:shadow-md"
       >
         <div class="flex items-start gap-3">
           {product.icon ? (
@@ -65,7 +67,7 @@ function initials(name: string): string {
               {initials(product.name)}
             </span>
           )}
-          <div class="min-w-0 flex-1 pr-7">
+          <div class="min-w-0 flex-1 pr-5">
             <h3 class="font-display flex items-start gap-1 text-[15px] font-bold leading-snug text-foreground transition-colors group-hover:text-accent">
               <span class="line-clamp-2">{product.name}</span>
               <span
@@ -81,20 +83,18 @@ function initials(name: string): string {
               {productCategoryNameLocalized(product.category, productCategoryName(product.category), locale)}
             </p>
           </div>
-          <span class="font-display absolute right-4 top-4 flex h-6 w-6 items-center justify-center rounded-[6px] bg-secondary text-[11px] font-bold text-muted-foreground">
-            {i + 1}
-          </span>
         </div>
 
         {shortDesc(product) && (
-          <p class="mt-3 line-clamp-2 flex-1 text-[13px] leading-6 text-foreground/75">{shortDesc(product)}</p>
+          <p class="mt-3 line-clamp-2 flex-1 text-sm leading-6 text-foreground/75">{shortDesc(product)}</p>
         )}
 
-        <div class="mt-3 flex items-center justify-between gap-2 pt-1">
-          <span class="inline-flex items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 text-[11px] font-medium text-success">
-            ✓ {en ? "Verified" : "已核验"}
+        <div class="mt-4 flex items-center justify-between gap-2 border-t border-border pt-3">
+          <Badge status={product.verificationStatus} isDemo={product.isDemo} locale={locale} />
+          <span class="flex items-center gap-1 text-xs text-muted-foreground">
+            <span class="whitespace-nowrap">{formatDateIso(product.publishedAt)}</span>
+            <span class="text-muted-foreground/50 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true">→</span>
           </span>
-          <span class="text-[11px] text-muted-foreground">{product.publishedAt?.slice(0, 10)}</span>
         </div>
       </a>
     ))

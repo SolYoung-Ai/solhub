@@ -393,7 +393,7 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
     <div className="space-y-4">
       {/* 只接受登录提交：先把「要登录」讲在第一步之前，别让人填完一整页才被拦 */}
       {!me && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-border bg-secondary/40 px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-border bg-secondary/40 px-4 py-3">
           <p className="text-[12px] leading-5 text-foreground/80">
             {en
               ? "Log in to submit — every listing is tied to your account, so you can edit or remove it later."
@@ -401,7 +401,7 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
           </p>
           <a
             href={p(`/login/?next=${encodeURIComponent(nextPath)}`, locale)}
-            className="btn btn-accent shrink-0 !h-8 px-3.5 text-xs"
+            className="btn btn-accent btn-sm shrink-0"
           >
             {en ? "Log in" : "登录"}
           </a>
@@ -444,7 +444,7 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
             type="button"
             onClick={() => void runAi()}
             disabled={aiBusy || !form.websiteUrl.trim()}
-            className="btn btn-accent mt-4 !h-10 w-full max-w-md gap-2 px-4 text-[13px] disabled:opacity-50"
+            className="btn btn-accent btn-lg mt-4 w-full max-w-md disabled:opacity-50"
           >
             {aiBusy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
             {aiBusy ? (en ? "Reading the site…" : "正在读取该网站…") : en ? "Continue" : "继续"}
@@ -463,7 +463,7 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
       {step === "form" && (
         <>
       {/* AI 速填：表单第一屏就是它 */}
-      <div className="rounded-[10px] border border-accent/35 bg-accent/[0.06] p-4">
+      <div className="rounded-[14px] border border-accent/35 bg-accent/[0.06] p-4">
           <div className="flex items-start gap-2.5">
             <WandSparkles className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
             <div className="min-w-0">
@@ -494,7 +494,7 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
               type="button"
               onClick={() => void runAi()}
               disabled={aiBusy || !form.websiteUrl.trim()}
-              className="btn btn-accent !h-10 shrink-0 px-4"
+              className="btn btn-accent btn-lg shrink-0"
             >
               {aiBusy ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -553,7 +553,7 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
 
       {/* 发布卡：发布产品时抵扣 100 积分上架费（超出免费额度后才用得上） */}
       {me && publishCards.length > 0 && (
-        <label className="flex cursor-pointer items-start gap-2 rounded-[10px] border border-accent/40 bg-accent/[0.05] px-3 py-2 text-[12px]">
+        <label className="flex cursor-pointer items-start gap-2 rounded-[14px] border border-accent/40 bg-accent/[0.05] px-3 py-2.5 text-[12px]">
           <input
             type="checkbox"
             checked={usePublishCard}
@@ -573,7 +573,7 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
 
       {/* 邮箱没验证：直接拦住提交，别让人填完一整页才被服务端退回来 */}
       {me && quota && quota.emailVerified === false && (
-        <div className="flex items-start gap-2 rounded-[10px] border border-amber-400/35 bg-amber-400/10 px-3 py-2.5 text-[12px] leading-5 text-amber-900 dark:text-amber-200">
+        <div className="flex items-start gap-2 rounded-[14px] border border-amber-400/35 bg-amber-400/10 px-3 py-2.5 text-[12px] leading-5 text-amber-900 dark:text-amber-200">
           <MailWarning className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>
             {en ? "Verify your email before publishing. Open " : "提交前需要先验证邮箱：打开 "}
@@ -691,7 +691,7 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
                     <ImagePlus className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
                   )}
                 </span>
-                <label className="btn btn-outline shrink-0 cursor-pointer !h-9 px-3 text-xs">
+                <label className="btn btn-outline btn-sm shrink-0 cursor-pointer">
                   {form.iconUrl ? (en ? "Replace" : "换一张") : en ? "Upload" : "上传图片"}
                   <input
                     ref={fileInputRef}
@@ -740,11 +740,11 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
 
           <div className="flex flex-wrap items-center gap-3 border-t border-border pt-4">
             {!me ? (
-              <a href={p(`/login/?next=${encodeURIComponent(nextPath)}`, locale)} className="btn btn-accent !h-10 px-6">
+              <a href={p(`/login/?next=${encodeURIComponent(nextPath)}`, locale)} className="btn btn-accent btn-lg">
                 {en ? "Log in to submit" : "登录后提交"}
               </a>
             ) : (
-              <button type="submit" disabled={status === "submitting" || iconBusy || (!!quota && quota.emailVerified === false)} className="btn btn-accent !h-10 px-6">
+              <button type="submit" disabled={status === "submitting" || iconBusy || (!!quota && quota.emailVerified === false)} className="btn btn-accent btn-lg !px-6">
                 {status === "submitting" || iconBusy ? (
                   <><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> {iconBusy ? (en ? "Uploading logo…" : "正在上传图标…") : en ? "Submitting…" : "提交中…"}</>
                 ) : (
@@ -802,11 +802,11 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
             </p>
           )}
           <div className="mt-3 flex flex-wrap gap-2">
-            <a href={p("/launches/", locale)} className="btn btn-accent !h-8 px-3 text-xs">
+            <a href={p("/launches/", locale)} className="btn btn-accent btn-sm">
               {en ? "View products" : "查看产品"} <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
             {me && (
-              <a href={p("/my-submissions/", locale)} className="btn btn-outline !h-8 px-3 text-xs">
+              <a href={p("/my-submissions/", locale)} className="btn btn-outline btn-sm">
                 {en ? "My account" : "个人中心"}
               </a>
             )}

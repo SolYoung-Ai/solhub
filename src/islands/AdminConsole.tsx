@@ -460,7 +460,7 @@ export default function AdminConsole({ locale = "zh" }: { locale?: Locale }) {
                         () => void loadUsers(q),
                       )
                     }
-                    className="btn btn-outline !h-7 gap-1.5 px-3 text-xs"
+                    className="btn btn-outline btn-xs"
                   >
                     <BadgeCheck className="h-3.5 w-3.5" /> {u.verified ? "取消 Verified" : "加 Verified"}
                   </button>
@@ -476,7 +476,7 @@ export default function AdminConsole({ locale = "zh" }: { locale?: Locale }) {
                       if (reason === null) return;
                       void run(() => adminBan(u.login, true, reason), `已封禁 ${u.name}`, () => void loadUsers(q));
                     }}
-                    className={`btn btn-outline !h-7 gap-1.5 px-3 text-xs ${u.banned ? "text-success" : "text-destructive"}`}
+                    className={`btn btn-outline btn-xs ${u.banned ? "text-success" : "text-destructive"}`}
                   >
                     <Ban className="h-3.5 w-3.5" /> {u.banned ? "解封" : "封禁"}
                   </button>
@@ -496,7 +496,7 @@ export default function AdminConsole({ locale = "zh" }: { locale?: Locale }) {
                         flash(`新密码：${res.data.password}（请转告该用户，登录后尽快修改）`);
                       })();
                     }}
-                    className="btn btn-outline !h-7 gap-1.5 px-3 text-xs"
+                    className="btn btn-outline btn-xs"
                     title={u.type === "email" ? "" : "GitHub 账号不支持改密码"}
                   >
                     <KeyRound className="h-3.5 w-3.5" /> 重置密码
@@ -508,7 +508,7 @@ export default function AdminConsole({ locale = "zh" }: { locale?: Locale }) {
                       if (!window.confirm(`删除 ${u.name}（${u.login}）？其资料、关注关系会一并清除，不可恢复。`)) return;
                       void run(() => adminDeleteUser(u.login), `已删除 ${u.name}`, () => void loadUsers(q));
                     }}
-                    className="btn btn-outline !h-7 gap-1.5 px-3 text-xs text-destructive hover:bg-destructive/10"
+                    className="btn btn-outline btn-xs text-destructive hover:bg-destructive/10"
                   >
                     <Trash2 className="h-3.5 w-3.5" /> 删除
                   </button>
@@ -523,7 +523,7 @@ export default function AdminConsole({ locale = "zh" }: { locale?: Locale }) {
       {/* 兑换码 */}
       {tab === "redeem" && (
         <div className="border-t border-border pt-4">
-          <div className="rounded-[14px] border border-border bg-card p-4">
+          <div className="card p-4">
             <p className="text-[13px] font-semibold text-foreground">生成积分兑换码</p>
             <p className="mt-0.5 text-[12px] text-muted-foreground">
               选额度 → 生成 → 复制发给用户。每张码只能用一次，用户兑换后自动进钱包明细。
@@ -553,7 +553,7 @@ export default function AdminConsole({ locale = "zh" }: { locale?: Locale }) {
                 onChange={(e) => setRedeemCount(Math.min(100, Math.max(1, Number(e.target.value) || 1)))}
                 className="w-16 rounded-[10px] border border-border bg-secondary/40 px-2 py-1.5 text-center text-[12px] outline-none focus:border-accent"
               />
-              <button type="button" onClick={() => void createRedeem()} disabled={redeemBusy} className="btn btn-accent !h-8 gap-1.5 px-4 text-xs">
+              <button type="button" onClick={() => void createRedeem()} disabled={redeemBusy} className="btn btn-accent btn-sm">
                 {redeemBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Ticket className="h-3.5 w-3.5" />}
                 {redeemBusy ? "生成中…" : "生成"}
               </button>
@@ -567,7 +567,7 @@ export default function AdminConsole({ locale = "zh" }: { locale?: Locale }) {
                     <button
                       type="button"
                       onClick={() => void copyText(freshCodes.map((c) => c.code).join("\n")).then((ok) => ok && flash("已复制全部兑换码"))}
-                      className="btn btn-outline !h-7 gap-1 px-2.5 text-[11px]"
+                      className="btn btn-outline btn-xs"
                     >
                       <Copy className="h-3 w-3" /> 复制全部
                     </button>
@@ -576,7 +576,7 @@ export default function AdminConsole({ locale = "zh" }: { locale?: Locale }) {
                       onClick={() =>
                         downloadCsv(freshCodes, `solhub-redeem-${freshCodes[0].points}-${new Date().toISOString().slice(0, 10)}.csv`)
                       }
-                      className="btn btn-outline !h-7 gap-1 px-2.5 text-[11px]"
+                      className="btn btn-outline btn-xs"
                     >
                       <Download className="h-3 w-3" /> CSV
                     </button>
@@ -584,7 +584,7 @@ export default function AdminConsole({ locale = "zh" }: { locale?: Locale }) {
                 </div>
                 <ul className="mt-2 grid gap-1.5 sm:grid-cols-2">
                   {freshCodes.map((c) => (
-                    <li key={c.code} className="flex items-center justify-between gap-2 rounded-[10px] border border-border bg-card px-2.5 py-1.5">
+                    <li key={c.code} className="flex items-center justify-between gap-2 rounded-[14px] border border-border bg-card px-2.5 py-1.5">
                       <code className="font-mono text-[12px] tracking-wide text-foreground">{c.code}</code>
                       <button
                         type="button"
@@ -601,7 +601,7 @@ export default function AdminConsole({ locale = "zh" }: { locale?: Locale }) {
             )}
           </div>
 
-          <div className="mt-4 rounded-[14px] border border-border bg-card p-4">
+          <div className="mt-4 card p-4">
             <p className="text-[13px] font-semibold text-foreground">手动调整积分</p>
             <p className="mt-0.5 text-[12px] text-muted-foreground">
               支付宝侧退款 / 冲正后，用负数把这笔积分扣回；事故补偿用正数。扣减最多扣到 0，不会出现负余额。
@@ -651,7 +651,7 @@ export default function AdminConsole({ locale = "zh" }: { locale?: Locale }) {
                 type="button"
                 onClick={() => void adjustPoints()}
                 disabled={adjBusy || !adjLogin.trim() || !adjAmount}
-                className="btn btn-accent !h-8 gap-1.5 px-4 text-xs"
+                className="btn btn-accent btn-sm"
               >
                 {adjBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Wallet className="h-3.5 w-3.5" />}
                 {adjBusy ? "提交中…" : adjAmount < 0 ? "扣回积分" : "发放积分"}
@@ -660,7 +660,7 @@ export default function AdminConsole({ locale = "zh" }: { locale?: Locale }) {
             </div>
           </div>
 
-          <div className="mt-4 rounded-[14px] border border-border bg-card p-4">
+          <div className="mt-4 card p-4">
             <p className="text-[13px] font-semibold text-foreground">确认 PayPal 充值到账</p>
             <p className="mt-0.5 text-[12px] text-muted-foreground">
               用户在钱包页点「我已付款」后会登记一笔待确认订单；你在 PayPal 交易记录里核对金额与备注后，在这里按交易号确认入账（同一交易号不会重复加分）。
@@ -693,7 +693,7 @@ export default function AdminConsole({ locale = "zh" }: { locale?: Locale }) {
                 type="button"
                 onClick={() => void confirmPaypal()}
                 disabled={ppBusy}
-                className="btn btn-accent !h-8 gap-1.5 px-4 text-xs"
+                className="btn btn-accent btn-sm"
               >
                 {ppBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Wallet className="h-3.5 w-3.5" />}
                 {ppBusy ? "确认中…" : "确认到账并发放积分"}
@@ -782,7 +782,7 @@ export default function AdminConsole({ locale = "zh" }: { locale?: Locale }) {
                         () => void loadProducts(),
                       )
                     }
-                    className="btn btn-outline !h-7 gap-1.5 px-3 text-xs"
+                    className="btn btn-outline btn-xs"
                   >
                     <BadgeCheck className="h-3.5 w-3.5" /> {prod.verified ? "取消 Verified" : "设为 Verified"}
                   </button>

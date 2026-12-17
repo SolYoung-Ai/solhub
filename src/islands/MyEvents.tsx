@@ -117,7 +117,7 @@ export default function MyEvents({ locale = "zh" }: { locale?: Locale }) {
         ) : (
           <ul className="space-y-2.5">
             {created.map((e) => (
-              <li key={e.id} className="flex flex-wrap items-center gap-3 rounded-[14px] border border-border bg-card px-4 py-3">
+              <li key={e.id} className="flex flex-wrap items-center gap-3 card px-4 py-3">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <a
@@ -201,7 +201,7 @@ export default function MyEvents({ locale = "zh" }: { locale?: Locale }) {
       ) : (
         <ul className="space-y-2.5">
           {joined.map((j) => (
-            <li key={j.event.id} className="flex flex-wrap items-center gap-3 rounded-[14px] border border-border bg-card px-4 py-3">
+            <li key={j.event.id} className="flex flex-wrap items-center gap-3 card px-4 py-3">
               <div className="min-w-0 flex-1">
                 <a
                   href={p(`/events/detail/?slug=${encodeURIComponent(j.event.slug)}`, locale)}
@@ -235,10 +235,10 @@ export default function MyEvents({ locale = "zh" }: { locale?: Locale }) {
 
 function Empty({ en, text }: { en: boolean; text: string }) {
   return (
-    <div className="rounded-[14px] border border-border bg-card px-6 py-14 text-center">
+    <div className="card px-6 py-14 text-center">
       <CalendarDays className="mx-auto h-7 w-7 text-muted-foreground/60" />
       <p className="mt-3 text-[13px] text-muted-foreground">{text}</p>
-      <a href={p("/events/", en ? "en" : "zh")} className="btn btn-outline mt-4 !h-8 px-3 text-xs">
+      <a href={p("/events/", en ? "en" : "zh")} className="btn btn-outline btn-sm mt-4">
         {en ? "Browse events" : "去看看活动"}
       </a>
     </div>

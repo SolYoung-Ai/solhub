@@ -136,7 +136,7 @@ export default function ArenaPanel({ locale = "zh" }: { locale?: Locale }) {
     return (
       <div className="card px-5 py-14 text-center">
         <p className="text-sm font-medium text-foreground">{en ? "Could not load the arena" : "擂台加载失败"}</p>
-        <button type="button" onClick={() => void load()} className="btn btn-outline mt-4 !h-9 px-4 text-xs">
+        <button type="button" onClick={() => void load()} className="btn btn-outline mt-4">
           {en ? "Retry" : "重试"}
         </button>
       </div>
@@ -179,7 +179,7 @@ export default function ArenaPanel({ locale = "zh" }: { locale?: Locale }) {
                 {en ? `Enter · ${data.entryFee} points` : `报名参赛 · ${data.entryFee} 积分`}
               </button>
             ) : (
-              <a href={p("/login/?next=/world/", locale)} className="btn btn-accent !h-10 px-5 text-xs">
+              <a href={p("/login/?next=/world/", locale)} className="btn btn-accent btn-lg text-xs">
                 {en ? "Sign in to enter" : "登录后报名"}
               </a>
             )}
@@ -197,25 +197,25 @@ export default function ArenaPanel({ locale = "zh" }: { locale?: Locale }) {
         </div>
 
         <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-          <div className="rounded-[12px] border border-border bg-secondary/30 px-3 py-2.5">
+          <div className="rounded-[14px] border border-border bg-secondary/30 px-3 py-2.5">
             <p className="text-[10.5px] text-muted-foreground">{en ? "Entry fee" : "报名费"}</p>
             <p className="mt-0.5 font-display text-[17px] font-extrabold text-foreground">
               {data.entryFee}
               <span className="ml-0.5 text-[10.5px] font-medium text-muted-foreground">{en ? "pts" : "积分"}</span>
             </p>
           </div>
-          <div className="rounded-[12px] border border-border bg-secondary/30 px-3 py-2.5">
+          <div className="rounded-[14px] border border-border bg-secondary/30 px-3 py-2.5">
             <p className="text-[10.5px] text-muted-foreground">{en ? "Winner prize" : "冠军奖金"}</p>
             <p className="mt-0.5 font-display text-[17px] font-extrabold text-accent">
               {data.prize}
               <span className="ml-0.5 text-[10.5px] font-medium text-muted-foreground">{en ? "pts" : "积分"}</span>
             </p>
           </div>
-          <div className="rounded-[12px] border border-border bg-secondary/30 px-3 py-2.5">
+          <div className="rounded-[14px] border border-border bg-secondary/30 px-3 py-2.5">
             <p className="text-[10.5px] text-muted-foreground">{en ? "Entries this week" : "本期参赛"}</p>
             <p className="mt-0.5 font-display text-[17px] font-extrabold text-foreground">{data.entries.length}</p>
           </div>
-          <div className="rounded-[12px] border border-border bg-secondary/30 px-3 py-2.5">
+          <div className="rounded-[14px] border border-border bg-secondary/30 px-3 py-2.5">
             <p className="text-[10.5px] text-muted-foreground">{en ? "Ends in" : "距结算"}</p>
             <p className="mt-0.5 font-display text-[17px] font-extrabold text-foreground">
               {countdownText(data.week.endAt, en) || "—"}
@@ -255,7 +255,7 @@ export default function ArenaPanel({ locale = "zh" }: { locale?: Locale }) {
       )}
 
       {/* 榜单 */}
-      <section className="overflow-hidden rounded-[16px] border border-border bg-card">
+      <section className="overflow-hidden card">
         <div className="flex items-center justify-between border-b border-border bg-secondary/30 px-4 py-3">
           <h3 className="font-display text-[14px] font-bold text-foreground">{en ? "This week's leaderboard" : "本周榜单"}</h3>
           <span className="text-[11px] text-muted-foreground">{en ? "New favorites this week" : "本周新增收藏"}</span>
@@ -320,7 +320,7 @@ export default function ArenaPanel({ locale = "zh" }: { locale?: Locale }) {
             if (e.target === e.currentTarget) setJoinOpen(false);
           }}
         >
-          <div className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-[20px] border border-border bg-card p-5 shadow-xl sm:rounded-[20px]">
+          <div className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-[18px] border border-border bg-card p-5 shadow-xl sm:rounded-[18px]">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h3 className="font-display text-base font-extrabold text-foreground">{en ? "Enter this week's arena" : "报名本周擂台"}</h3>
@@ -377,7 +377,7 @@ export default function ArenaPanel({ locale = "zh" }: { locale?: Locale }) {
                 <p className="text-[13px] text-muted-foreground">
                   {en ? "No indie product under your account yet." : "你名下还没有可参赛的独立产品。"}
                 </p>
-                <a href={p("/submit/", locale)} className="btn btn-accent mt-4 !h-9 px-4 text-xs">
+                <a href={p("/submit/", locale)} className="btn btn-accent mt-4">
                   {en ? "Launch a product" : "去发布产品"}
                 </a>
               </div>

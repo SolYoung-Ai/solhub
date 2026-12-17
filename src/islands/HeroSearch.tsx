@@ -63,7 +63,7 @@ export default function HeroSearch({ locale = "zh" }: { locale?: Locale }) {
 
   return (
     <div ref={boxRef} className="relative mx-auto w-full max-w-xl">
-      <div className="flex items-center gap-3 rounded-[14px] border border-border-strong bg-card px-4 py-3.5 shadow-md transition-all duration-200 focus-within:border-foreground/40 focus-within:shadow-lg">
+      <div className="search-box">
         <Search className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         <input
           ref={inputRef}
@@ -99,14 +99,14 @@ export default function HeroSearch({ locale = "zh" }: { locale?: Locale }) {
           aria-label={translate(dict, "nav.search")}
         />
         {query && (
-          <button type="button" onClick={() => setQuery("")} className="text-muted-foreground hover:text-foreground" aria-label={tr(locale, "清除", "Clear", "クリア", "지우기", "清除")}>
-            <X className="h-4 w-4" />
+          <button type="button" onClick={() => setQuery("")} className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground" aria-label={tr(locale, "清除", "Clear", "クリア", "지우기", "清除")}>
+            <X className="h-3.5 w-3.5" />
           </button>
         )}
         <button
           type="button"
           onClick={submit}
-          className="shrink-0 rounded-[10px] bg-accent px-3 py-1.5 text-xs font-medium text-accent-foreground transition-colors hover:bg-accent/90"
+          className="btn btn-accent btn-sm shrink-0 !px-3"
           aria-label={tr(locale, "在产品中搜索", "Search all products", "プロダクトを検索", "프로덕트 검색", "在產品中搜尋")}
         >
           <span className="hidden sm:inline">{tr(locale, "搜索", "Search", "検索", "검색", "搜尋")}</span>

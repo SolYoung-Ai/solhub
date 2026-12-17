@@ -144,7 +144,7 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
         <p className="mx-auto mt-2 max-w-sm text-[13px] leading-6 text-muted-foreground">
           {en ? "Slots are paid with points. Sign in to see your balance and products." : "广告位用积分购买，登录后能看到你的余额和可投放的产品。"}
         </p>
-        <a href={p("/login/?next=/ads/", locale)} className="btn btn-accent mt-5 !h-10 px-5 text-sm">
+        <a href={p("/login/?next=/ads/", locale)} className="btn btn-accent btn-lg mt-5">
           {en ? "Sign in" : "去登录"}
         </a>
       </div>
@@ -155,7 +155,7 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
     return (
       <div className="mx-auto max-w-md py-16 text-center">
         <p className="text-sm font-medium text-foreground">{en ? "Could not load slots" : "没能加载广告位信息"}</p>
-        <button type="button" onClick={() => void load()} className="btn btn-outline mt-4 !h-9 px-4 text-xs">
+        <button type="button" onClick={() => void load()} className="btn btn-outline mt-4">
           {en ? "Retry" : "重试"}
         </button>
       </div>
@@ -170,18 +170,18 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
     <div className="mx-auto max-w-3xl">
       {/* 价格 / 余额 */}
       <div className="grid gap-3 sm:grid-cols-3">
-        <div className="rounded-[14px] border border-border bg-card p-4">
+        <div className="card p-4">
           <p className="text-[11px] text-muted-foreground">{en ? "Price" : "价格"}</p>
           <p className="mt-1 font-display text-xl font-extrabold text-foreground">
             {data.price}
             <span className="ml-1 text-[11px] font-medium text-muted-foreground">{en ? `pts / ${data.days}d` : `积分 / ${data.days} 天`}</span>
           </p>
         </div>
-        <div className="rounded-[14px] border border-border bg-card p-4">
+        <div className="card p-4">
           <p className="text-[11px] text-muted-foreground">{en ? "My points" : "我的积分"}</p>
           <p className="mt-1 font-display text-xl font-extrabold text-foreground">{data.balance.toLocaleString("en-US")}</p>
         </div>
-        <div className="rounded-[14px] border border-border bg-card p-4">
+        <div className="card p-4">
           <p className="text-[11px] text-muted-foreground">{en ? "Active slots" : "在投位置"}</p>
           <p className="mt-1 font-display text-xl font-extrabold text-foreground">{active.length}</p>
         </div>
@@ -205,7 +205,7 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
       )}
 
       {/* 选产品 */}
-      <section className="mt-4 overflow-hidden rounded-[18px] border border-border bg-card">
+      <section className="mt-4 overflow-hidden card">
         <div className="border-b border-border bg-secondary/30 px-5 py-3.5">
           <h2 className="font-display text-[15px] font-bold text-foreground">{en ? "Pick a product" : "选择要投放的产品"}</h2>
           <p className="mt-0.5 text-[12px] text-muted-foreground">
@@ -218,7 +218,7 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
           <div className="px-5 py-10 text-center">
             <p className="text-[13px] font-medium text-foreground/70">{en ? "No product to feature yet" : "还没有可投放的产品"}</p>
             <p className="mt-1 text-[12px] text-muted-foreground">{en ? "Submit a product first — it goes live once the link opens." : "先提交一个产品，链接能打开就会自动收录。"}</p>
-            <a href={p("/submit/", locale)} className="btn btn-accent mt-4 !h-9 px-4 text-xs">
+            <a href={p("/submit/", locale)} className="btn btn-accent mt-4">
               {en ? "Submit a product" : "去提交产品"}
             </a>
           </div>
@@ -262,7 +262,7 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
       )}
 
       {hasAdCard && (
-        <label className="mt-4 flex cursor-pointer items-start gap-2 rounded-[12px] border border-accent/40 bg-accent/[0.05] px-3.5 py-2.5 text-[12px]">
+        <label className="mt-4 flex cursor-pointer items-start gap-2 rounded-[14px] border border-accent/40 bg-accent/[0.05] px-3.5 py-2.5 text-[12px]">
           <input
             type="checkbox"
             checked={useAdCard}
@@ -297,7 +297,7 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
       </button>
 
       {/* 我的投放 */}
-      <section className="mt-6 overflow-hidden rounded-[18px] border border-border bg-card">
+      <section className="mt-6 overflow-hidden card">
         <div className="flex items-center justify-between border-b border-border px-5 py-3.5">
           <h2 className="font-display text-[15px] font-bold text-foreground">{en ? "My slots" : "我的投放"}</h2>
           <span className="inline-flex items-center gap-3">

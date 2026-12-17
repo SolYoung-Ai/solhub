@@ -18,8 +18,7 @@ import {
   Users,
   WifiOff,
 } from "lucide-react";
-import { Button, SearchField } from "glisse";
-import "glisse/styles.css";
+import SearchInput from "@/components/SearchInput";
 import { p, baseUrl } from "@/lib/paths";
 import { coverVars, normalizeCover } from "@/lib/covers";
 import GoldBadge from "@/components/GoldBadge";
@@ -314,7 +313,7 @@ export default function Creators({
     /* SSR 阶段拿不到 ?h=：先给加载态，避免水合前闪一下「未找到」 */
     if (!shellReady) {
       return (
-        <div className="mx-auto flex w-full max-w-2xl items-center justify-center gap-2 rounded-[18px] border border-border bg-card py-16 text-[13px] text-muted-foreground">
+        <div className="mx-auto flex w-full max-w-2xl items-center justify-center gap-2 card py-16 text-[13px] text-muted-foreground">
           <Loader2 className="h-4 w-4 animate-spin" /> {en ? "Loading…" : "加载中…"}
         </div>
       );
@@ -382,7 +381,7 @@ export default function Creators({
         {profile && shownProfile ? (
           <div className="grid items-start gap-4 lg:grid-cols-[336px_minmax(0,1fr)] lg:gap-5">
             {/* ---------- 左：身份 ---------- */}
-            <aside className="overflow-hidden rounded-[18px] border border-border bg-card lg:sticky lg:top-5">
+            <aside className="overflow-hidden card lg:sticky lg:top-5">
               <div className="profile-cover h-20 w-full" style={coverVars(normalizeCover(profile.user.cover))} />
               <div className="px-5 pb-5">
                 <div className="-mt-9 flex items-end justify-between gap-3">
@@ -501,7 +500,7 @@ export default function Creators({
             </aside>
 
             {/* ---------- 右：作品（个人主页只展示作品，不再有帖子） ---------- */}
-            <section className="@container overflow-hidden rounded-[18px] border border-border bg-card">
+            <section className="@container overflow-hidden card">
               <div className="flex items-center gap-2 border-b border-border px-4 py-3.5 sm:px-5">
                 <Package className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
                 <h2 className="text-[13px] font-semibold text-foreground">{en ? "Listed" : "收录"}</h2>
@@ -558,7 +557,7 @@ export default function Creators({
             </section>
           </div>
         ) : (
-          <div className="overflow-hidden rounded-[18px] border border-border bg-card">
+          <div className="overflow-hidden card">
             {profileError ? (
               <div className="px-6 py-14 text-center">
                 <WifiOff className="mx-auto h-8 w-8 text-muted-foreground/60" aria-hidden="true" />
@@ -612,7 +611,7 @@ export default function Creators({
   return (
     <div className="flex w-full items-start gap-6 pb-10">
       <div className="min-w-0 flex-1">
-        <section className="overflow-hidden rounded-[18px] border border-border bg-card">
+        <section className="overflow-hidden card">
           {/* 工具条：页面的 h1「开发者」在 astro 页头里（/developers/），
               卡片里只留一行统计 + 提交按钮，避免同一个标题在屏幕上出现两次 */}
           <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3.5 sm:px-5">
@@ -633,7 +632,7 @@ export default function Creators({
             </div>
             <a
               href={p("/submit/", locale)}
-              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-accent px-4 text-[13px] font-semibold text-accent-foreground shadow-xs transition-colors hover:brightness-95"
+              className="btn btn-accent btn-sm shrink-0"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               {en ? "Submit" : "提交产品"}
@@ -646,29 +645,27 @@ export default function Creators({
           <div className="flex flex-col gap-3 border-b border-border px-4 py-3.5 sm:px-5">
             <div className="chips-scroll -mx-4 flex flex-nowrap items-center gap-1.5 overflow-x-auto px-4 pb-0.5 [&>*]:shrink-0 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
               {chips.map((c) => (
-                <Button
+                <button
                   key={c.key}
-                  size="sm"
-                  variant={filter === c.key ? "filled" : "glass"}
-                  tint={filter === c.key ? "var(--color-accent)" : undefined}
-                  onClick={() => setFilter(c.key)}
+                  type="button"
+                  className="chip"
                   aria-pressed={filter === c.key}
+                  onClick={() => setFilter(c.key)}
                 >
-                  <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                    {c.label}
-                    <span className="tabular-nums opacity-55">{c.count}</span>
-                  </span>
-                </Button>
+                  {c.label}
+                  <span className="chip-count">{c.count}</span>
+                </button>
               ))}
             </div>
 
-            <SearchField
-              size="md"
+            <SearchInput
+              size="sm"
               className="w-full sm:max-w-xs"
               value={query}
               onValueChange={setQuery}
               placeholder={en ? "Search developers" : "搜索开发者"}
-              aria-label={en ? "Search developers" : "搜索开发者"}
+              ariaLabel={en ? "Search developers" : "搜索开发者"}
+              clearLabel={en ? "Clear search" : "清除搜索"}
             />
           </div>
 

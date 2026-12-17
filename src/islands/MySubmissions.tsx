@@ -24,6 +24,7 @@ import { copyText, ensureHttps } from "@/lib/utils";
 import { fetchFollowList, fetchProfile, type FollowUser, type PublicProfile } from "@/lib/world";
 import GoldBadge from "@/components/GoldBadge";
 import Avatar from "@/components/Avatar";
+import SearchInput from "@/components/SearchInput";
 import { base } from "@/lib/api-base";
 import { COVER_PRESETS, DEFAULT_COVER, coverVars, normalizeCover } from "@/lib/covers";
 import { filterFavorites, readFavorites, removeFavorite, subscribeFavorites, type FavItem } from "@/lib/favorites";
@@ -58,7 +59,7 @@ class PanelErrorBoundary extends Component<{ children: ReactNode }, { err: Error
         <div className="py-20 text-center">
           <p className="text-sm font-bold text-foreground">页面出错了</p>
           <p className="mt-2 text-xs text-muted-foreground">{this.state.err.message || "未知错误"}</p>
-          <button type="button" onClick={() => window.location.reload()} className="btn btn-outline mt-4 !h-9 px-4 text-xs">
+          <button type="button" onClick={() => window.location.reload()} className="btn btn-outline mt-4">
             刷新页面重试
           </button>
         </div>
@@ -352,11 +353,11 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
         <div className="mt-6 flex items-center justify-center gap-3">
           <button
             onClick={() => { setLoading(true); setLoadFailed(false); void load(); }}
-            className="btn btn-accent !h-10 px-5"
+            className="btn btn-accent btn-lg"
           >
             {en ? "Retry" : "重试"}
           </button>
-          <a href={p("/login/?next=" + encodeURIComponent("/my-submissions/"), locale)} className="btn btn-outline !h-10 px-5">
+          <a href={p("/login/?next=" + encodeURIComponent("/my-submissions/"), locale)} className="btn btn-outline btn-lg">
             {en ? "Log in / Sign up" : "登录 / 注册"}
           </a>
         </div>
@@ -376,10 +377,10 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
             : "登录后即可查看和管理你提交的产品。"}
         </p>
         <div className="mt-6 flex items-center justify-center gap-3">
-          <a href={p("/login/?next=" + encodeURIComponent("/my-submissions/"), locale)} className="btn btn-accent !h-10 px-5">
+          <a href={p("/login/?next=" + encodeURIComponent("/my-submissions/"), locale)} className="btn btn-accent btn-lg">
             {en ? "Log in / Sign up" : "登录 / 注册"}
           </a>
-          <a href={p("/submit/", locale)} className="btn btn-outline !h-10 px-5">
+          <a href={p("/submit/", locale)} className="btn btn-outline btn-lg">
             {en ? "Submit a product" : "先去提交一个产品"}
           </a>
         </div>
@@ -410,7 +411,7 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
         </p>
       )}
       {/* ---------- X 风格个人主页头部 ---------- */}
-      <div className="overflow-hidden rounded-[14px] border border-border bg-card">
+      <div className="overflow-hidden card">
         {/* 封面条：用户从预设里选，深浅色各一套渐变；非编辑态也可直接点开切换 */}
         <div
           className="profile-cover h-28 sm:h-36"
@@ -432,20 +433,20 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
                   type="button"
                   onClick={() => void shareProfile()}
                   title={en ? "Copy your profile link" : "复制你的主页分享链接"}
-                  className="btn btn-outline !h-8 gap-1.5 px-3 text-xs sm:px-4"
+                  className="btn btn-outline btn-sm sm:px-4"
                 >
                   {shared ? <Check className="h-3 w-3" /> : <Share2 className="h-3 w-3" />}
                   <span className="sm:hidden">{shared ? (en ? "Copied" : "已复制") : (en ? "Share" : "分享")}</span>
                   <span className="hidden sm:inline">{shared ? (en ? "Copied" : "已复制") : (en ? "Share" : "分享主页")}</span>
                 </button>
-                <button onClick={() => { setEditingProfile(true); setProfileError(null); }} className="btn btn-outline !h-8 gap-1.5 px-3 text-xs sm:px-4">
+                <button onClick={() => { setEditingProfile(true); setProfileError(null); }} className="btn btn-outline btn-sm sm:px-4">
                   <Pencil className="h-3 w-3" />
                   <span className="sm:hidden">{en ? "Edit" : "编辑"}</span>
                   <span className="hidden sm:inline">{en ? "Edit profile" : "编辑资料"}</span>
                 </button>
                 <button
                   onClick={() => { void logout().then(() => window.location.reload()); }}
-                  className="btn btn-outline !h-8 gap-1.5 px-3 text-xs text-muted-foreground hover:text-destructive sm:px-4"
+                  className="btn btn-outline btn-sm text-muted-foreground hover:text-destructive sm:px-4"
                 >
                   <LogOut className="h-3 w-3" />
                   <span className="sm:hidden">{en ? "Log out" : "退出"}</span>
@@ -597,11 +598,11 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
               <p className="rounded-[10px] bg-destructive/10 px-3 py-2 text-xs text-destructive" role="alert">{profileError}</p>
             )}
             <div className="flex gap-2">
-              <button onClick={() => void saveProfileEdit()} disabled={profileSaving} className="btn btn-accent !h-8 gap-1.5 px-4 text-xs">
+              <button onClick={() => void saveProfileEdit()} disabled={profileSaving} className="btn btn-accent btn-sm">
                 {profileSaving ? <Loader2 className="h-3 w-3 animate-spin" /> : <Check className="h-3 w-3" />}
                 {en ? "Save" : "保存"}
               </button>
-              <button onClick={() => { setEditingProfile(false); setProfileError(null); }} className="btn btn-outline !h-8 px-4 text-xs">
+              <button onClick={() => { setEditingProfile(false); setProfileError(null); }} className="btn btn-outline btn-sm">
                 {en ? "Cancel" : "取消"}
               </button>
             </div>
@@ -648,7 +649,7 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
         <h2 className="font-display text-base font-bold text-foreground">
           {en ? "My products" : "我的产品"}
         </h2>
-        <a href={p("/submit/", locale)} className="btn btn-outline !h-8 gap-1.5 px-4 text-xs">
+        <a href={p("/submit/", locale)} className="btn btn-outline btn-sm">
           <PackagePlus className="h-3 w-3" /> {en ? "New submission" : "提交新产品"}
         </a>
       </div>
@@ -661,7 +662,7 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
               ? "Submit your product with an accessible link — it goes live instantly."
               : "去提交产品吧：官网链接可正常打开即可自动收录上线。"}
           </p>
-          <a href={p("/submit/", locale)} className="btn btn-accent mt-4 !h-9 px-5 text-xs">
+          <a href={p("/submit/", locale)} className="btn btn-accent mt-4">
             {en ? "Submit a product" : "去提交产品"}
           </a>
         </div>
@@ -681,11 +682,11 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
                     {en ? "If the website URL is changed, it must open correctly before saving." : "修改官网链接时，新链接必须可正常打开才能保存。"}
                   </p>
                   <div className="flex gap-2">
-                    <button onClick={() => void saveProduct(prod.slug)} disabled={savingSlug === prod.slug} className="btn btn-accent !h-8 gap-1.5 px-4 text-xs">
+                    <button onClick={() => void saveProduct(prod.slug)} disabled={savingSlug === prod.slug} className="btn btn-accent btn-sm">
                       {savingSlug === prod.slug ? <Loader2 className="h-3 w-3 animate-spin" /> : <Check className="h-3 w-3" />}
                       {en ? "Save" : "保存"}
                     </button>
-                    <button onClick={() => setEditingSlug(null)} className="btn btn-outline !h-8 px-4 text-xs">
+                    <button onClick={() => setEditingSlug(null)} className="btn btn-outline btn-sm">
                       {en ? "Cancel" : "取消"}
                     </button>
                   </div>
@@ -715,7 +716,7 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
                     )}
                     <div className="mt-3 flex flex-wrap gap-2">
                       {prod.websiteUrl && (
-                        <a href={ensureHttps(prod.websiteUrl)} target="_blank" rel="noopener noreferrer" className="btn btn-outline !h-7 gap-1.5 px-3 text-xs">
+                        <a href={ensureHttps(prod.websiteUrl)} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-xs">
                           {en ? "Visit" : "访问"} <ExternalLink className="h-3 w-3" />
                         </a>
                       )}
@@ -725,12 +726,12 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
                         </span>
                       ) : (
                         <>
-                          <button onClick={() => startEdit(prod)} className="btn btn-outline !h-7 gap-1.5 px-3 text-xs">
+                          <button onClick={() => startEdit(prod)} className="btn btn-outline btn-xs">
                             <Pencil className="h-3 w-3" /> {en ? "Edit" : "编辑"}
                           </button>
                           <button
                             onClick={() => void deleteProduct(prod.slug)}
-                            className="btn btn-outline !h-7 gap-1.5 px-3 text-xs text-destructive hover:bg-destructive/10"
+                            className="btn btn-outline btn-xs text-destructive hover:bg-destructive/10"
                           >
                             <Trash2 className="h-3 w-3" /> {en ? "Delete" : "删除"}
                           </button>
@@ -757,7 +758,7 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
                 {en ? "Saved" : "我的收藏"}
                 <span className="ml-1.5 text-[11px] font-normal text-muted-foreground">{favs.length}</span>
               </h2>
-              <a href={p("/launches/", locale)} className="btn btn-outline !h-8 gap-1.5 px-3 text-xs">
+              <a href={p("/launches/", locale)} className="btn btn-outline btn-sm">
                 <Search className="h-3 w-3" /> {en ? "Discover more" : "去发现更多"}
               </a>
             </div>
@@ -767,25 +768,15 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
                 : "收藏只保存在当前浏览器（清缓存会丢）。网站和在线工具都收在这一栏。"}
             </p>
 
-            <div className="mt-4 flex items-center gap-2 rounded-[10px] border border-border bg-card px-3 py-2">
-              <Search className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-              <input
-                value={favQuery}
-                onChange={(e) => setFavQuery(e.target.value)}
-                placeholder={en ? "Search saved items…" : "搜索收藏的名字、简介或分类"}
-                className="min-w-0 flex-1 bg-transparent text-[13px] text-foreground outline-none placeholder:text-muted-foreground"
-                aria-label={en ? "Search saved items" : "搜索收藏"}
-              />
-              {favQuery && (
-                <button
-                  type="button"
-                  onClick={() => setFavQuery("")}
-                  className="shrink-0 text-[11px] text-muted-foreground hover:text-foreground"
-                >
-                  {en ? "Clear" : "清空"}
-                </button>
-              )}
-            </div>
+            <SearchInput
+              size="sm"
+              className="mt-4"
+              value={favQuery}
+              onValueChange={setFavQuery}
+              placeholder={en ? "Search saved items…" : "搜索收藏的名字、简介或分类"}
+              ariaLabel={en ? "Search saved items" : "搜索收藏"}
+              clearLabel={en ? "Clear search" : "清除搜索"}
+            />
 
             {favs.length === 0 ? (
               <div className="mt-4 rounded-[14px] border border-dashed border-border bg-secondary/30 py-14 text-center">
@@ -796,7 +787,7 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
                     ? "Open any product or tool and hit Save — it shows up here."
                     : "打开任意产品页或工具页，点「收藏」就会出现在这里。"}
                 </p>
-                <a href={p("/launches/", locale)} className="btn btn-accent mt-4 !h-9 px-5 text-xs">
+                <a href={p("/launches/", locale)} className="btn btn-accent mt-4">
                   {en ? "Browse products" : "去逛逛产品"}
                 </a>
               </div>
@@ -835,7 +826,7 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
                       </div>
                       {f.desc && <p className="mt-1 line-clamp-2 text-[13px] leading-5 text-muted-foreground">{f.desc}</p>}
                       <div className="mt-2.5 flex flex-wrap gap-2">
-                        <a href={f.href} className="btn btn-outline !h-7 gap-1.5 px-3 text-xs">
+                        <a href={f.href} className="btn btn-outline btn-xs">
                           {en ? "Open" : "打开"} <ExternalLink className="h-3 w-3" />
                         </a>
                         <button
@@ -844,7 +835,7 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
                             removeFavorite(f.kind, f.id);
                             setFavs(readFavorites());
                           }}
-                          className="btn btn-outline !h-7 gap-1.5 px-3 text-xs text-destructive hover:bg-destructive/10"
+                          className="btn btn-outline btn-xs text-destructive hover:bg-destructive/10"
                         >
                           <Trash2 className="h-3 w-3" /> {en ? "Remove" : "取消收藏"}
                         </button>
@@ -887,7 +878,7 @@ function MySubmissions({ locale = "zh" }: { locale?: Locale }) {
           ) : (
             <ul className="mt-4 grid gap-3 sm:grid-cols-2">
               {followList.map((u) => (
-                <li key={u.login} className="flex items-center gap-3 rounded-[14px] border border-border bg-card px-4 py-3">
+                <li key={u.login} className="flex items-center gap-3 card px-4 py-3">
                   <Avatar
                     name={u.name || u.login}
                     src={u.avatar}

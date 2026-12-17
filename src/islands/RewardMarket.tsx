@@ -6,9 +6,9 @@
  * - 不能在市场买自己的挂牌；出售中的卡不在背包可用，下架后自动退回
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowUpRight, Check, Coins, Loader2, RefreshCw, Search, Tag, X } from "lucide-react";
+import { ArrowUpRight, Check, Coins, Loader2, RefreshCw, Tag } from "lucide-react";
+import SearchInput from "@/components/SearchInput";
 import { p } from "@/lib/paths";
-import { cx } from "@/lib/utils";
 import { openTopUp } from "@/lib/topup";
 import { MarketError } from "@/lib/launchpad";
 import { fetchMe } from "@/lib/auth";
@@ -135,21 +135,20 @@ export default function RewardMarket({ locale = "zh" }: { locale?: Locale }) {
       {/* 顶部工具条：搜索 + 排序 */}
       <div className="reward-panel p-3">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <label className="flex min-w-0 flex-1 items-center gap-2 rounded-[10px] border border-border bg-card px-3">
-            <Search className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={en ? "Search cards or sellers…" : "搜索权益卡或卖家…"}
-              className="h-9 min-w-0 flex-1 bg-transparent text-[12.5px] text-foreground outline-none placeholder:text-muted-foreground"
-            />
-            {query && (
-              <button type="button" onClick={() => setQuery("")} aria-label={en ? "Clear" : "清空"} className="text-muted-foreground hover:text-foreground">
-                <X className="h-3.5 w-3.5" />
-              </button>
-            )}
-          </label>
-          <div className="flex shrink-0 items-center gap-1.5">
+          <SearchInput
+            size="sm"
+            className="min-w-0 flex-1"
+            value={query}
+            onValueChange={setQuery}
+            placeholder={en ? "Search cards or sellers…" : "搜索权益卡或卖家…"}
+            ariaLabel={en ? "Search cards or sellers" : "搜索权益卡或卖家"}
+            clearLabel={en ? "Clear search" : "清除搜索"}
+          />
+          <div
+            role="group"
+            aria-label={en ? "Sort listings" : "排序方式"}
+            className="segmented shrink-0"
+          >
             {(
               [
                 { key: "new", zh: "最新", en: "Newest" },
@@ -161,12 +160,9 @@ export default function RewardMarket({ locale = "zh" }: { locale?: Locale }) {
                 key={o.key}
                 type="button"
                 onClick={() => setSort(o.key)}
-                className={cx(
-                  "h-8 rounded-full border px-3 text-[11.5px] font-medium transition-colors",
-                  sort === o.key
-                    ? "border-accent/60 bg-accent/[0.08] text-accent"
-                    : "border-border bg-card text-muted-foreground hover:text-foreground",
-                )}
+                className="segmented-item"
+                data-active={sort === o.key}
+                aria-pressed={sort === o.key}
               >
                 {en ? o.en : o.zh}
               </button>
@@ -188,12 +184,12 @@ export default function RewardMarket({ locale = "zh" }: { locale?: Locale }) {
       </div>
 
       {notice && (
-        <p className="rounded-[10px] border border-success/30 bg-success/[0.06] px-3.5 py-2.5 text-[12px] text-success">
+        <p className="rounded-[14px] border border-success/30 bg-success/[0.06] px-3.5 py-2.5 text-[12px] text-success">
           {notice}
         </p>
       )}
       {error && (
-        <p className="rounded-[10px] border border-destructive/30 bg-destructive/[0.06] px-3.5 py-2.5 text-[12px] text-destructive">
+        <p className="rounded-[14px] border border-destructive/30 bg-destructive/[0.06] px-3.5 py-2.5 text-[12px] text-destructive">
           {error}
         </p>
       )}
@@ -273,7 +269,7 @@ export default function RewardMarket({ locale = "zh" }: { locale?: Locale }) {
                   type="button"
                   onClick={() => void buy(row)}
                   disabled={!!busyId || (loggedIn && me?.handle === row.seller)}
-                  className="btn btn-accent mt-3 !h-9 w-full gap-1.5 text-[12.5px] disabled:opacity-50"
+                  className="btn btn-accent btn-sm mt-3 w-full"
                 >
                   {busyId === row.id ? (
                     <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />

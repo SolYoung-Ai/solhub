@@ -428,7 +428,7 @@ export default function TopUpDialog({ locale: propLocale }: { locale?: Locale })
                             type="button"
                             onClick={() => void startAlipay(pickTier.points)}
                             disabled={alipayBusy > 0}
-                            className="btn btn-accent !h-10 w-full gap-1.5 text-[13px] disabled:opacity-60"
+                            className="btn btn-accent btn-lg w-full disabled:opacity-60"
                           >
                             {alipayBusy === pickTier.points ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
                             {alipayBusy === pickTier.points
@@ -437,7 +437,7 @@ export default function TopUpDialog({ locale: propLocale }: { locale?: Locale })
                           </button>
                         )}
                         {alipayOrder && (
-                          <div className="rounded-[12px] border border-accent/30 bg-accent/5 p-3">
+                          <div className="rounded-[14px] border border-accent/30 bg-accent/5 p-3">
                             <div className="flex items-center justify-between gap-2">
                               <p className="text-[12px] font-semibold text-foreground">
                                 {alipayOrder.points.toLocaleString("en-US")} {en ? "points" : "积分"} · ¥{alipayOrder.price}
@@ -456,7 +456,7 @@ export default function TopUpDialog({ locale: propLocale }: { locale?: Locale })
                                   {en ? "Open the link below in Alipay to pay." : "请在支付宝里打开下面的链接完成付款。"}
                                 </p>
                               )}
-                              <a href={alipayOrder.url} className="btn btn-accent !h-9 w-full gap-1.5 px-3 text-[12px]">
+                              <a href={alipayOrder.url} className="btn btn-accent btn-sm w-full">
                                 {en ? "Open in Alipay" : "在支付宝中打开"}
                               </a>
                               <p className="text-center text-[11px] leading-4 text-muted-foreground">
@@ -484,7 +484,7 @@ export default function TopUpDialog({ locale: propLocale }: { locale?: Locale })
                             type="button"
                             onClick={() => void startPayPal(pickTier.points)}
                             disabled={ppBusy > 0}
-                            className="btn btn-accent !h-10 w-full gap-1.5 text-[13px] disabled:opacity-60"
+                            className="btn btn-accent btn-lg w-full disabled:opacity-60"
                           >
                             {ppBusy === pickTier.points ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
                             {ppBusy === pickTier.points
@@ -493,7 +493,7 @@ export default function TopUpDialog({ locale: propLocale }: { locale?: Locale })
                           </button>
                         )}
                         {ppOrder && (
-                          <div className="rounded-[12px] border border-accent/30 bg-accent/5 p-3">
+                          <div className="rounded-[14px] border border-accent/30 bg-accent/5 p-3">
                             <div className="flex items-center justify-between gap-2">
                               <p className="text-[12px] font-semibold text-foreground">
                                 {ppOrder.points.toLocaleString("en-US")} {en ? "points" : "积分"} · ${ppOrder.price}
@@ -506,7 +506,7 @@ export default function TopUpDialog({ locale: propLocale }: { locale?: Locale })
                               <a href={ppOrder.url} target="_blank" rel="noopener noreferrer" className="btn btn-accent !h-9 flex-1 gap-1.5 px-3 text-[12px]">
                                 {en ? "Open PayPal checkout" : "打开 PayPal 收款页"}
                               </a>
-                              <button type="button" onClick={() => void markPayPalPaid()} className="btn btn-outline !h-9 px-3 text-[12px]">
+                              <button type="button" onClick={() => void markPayPalPaid()} className="btn btn-outline btn-sm">
                                 {en ? "I've paid" : "我已付款"}
                               </button>
                             </div>

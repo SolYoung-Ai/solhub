@@ -161,7 +161,7 @@ export default function MySponsors({ locale = "zh" }: Props) {
         <p className="mx-auto mt-2 max-w-sm text-[13px] leading-6 text-muted-foreground">
           {en ? "Your slots, renewals and edits live with your SolHub account." : "赞助位跟账号走，登录后可以看到状态、续费或下架。"}
         </p>
-        <a href={p("/login/?next=/ads/mine/", locale)} className="btn btn-accent mt-5 !h-10 px-5 text-sm">
+        <a href={p("/login/?next=/ads/mine/", locale)} className="btn btn-accent btn-lg mt-5">
           {en ? "Sign in" : "去登录"}
         </a>
       </div>
@@ -187,7 +187,7 @@ export default function MySponsors({ locale = "zh" }: Props) {
         <AlertTriangle className="mx-auto h-8 w-8 text-warning" aria-hidden="true" />
         <p className="mt-3 text-sm font-medium text-foreground">{en ? "Could not load your slots" : "没能加载你的赞助位"}</p>
         <p className="mt-1 text-[12px] text-muted-foreground">{err}</p>
-        <button type="button" onClick={() => void load()} className="btn btn-outline mt-4 !h-9 px-4 text-xs">
+        <button type="button" onClick={() => void load()} className="btn btn-outline mt-4">
           {en ? "Retry" : "重试"}
         </button>
       </div>
@@ -200,15 +200,15 @@ export default function MySponsors({ locale = "zh" }: Props) {
     <div className="w-full">
       {/* 概览 */}
       <div className="grid gap-3 sm:grid-cols-3">
-        <div className="rounded-[14px] border border-border bg-card p-4">
+        <div className="card p-4">
           <p className="text-[11px] text-muted-foreground">{en ? "Live slots" : "投放中"}</p>
           <p className="mt-1 font-display text-xl font-extrabold text-foreground">{live.length}</p>
         </div>
-        <div className="rounded-[14px] border border-border bg-card p-4">
+        <div className="card p-4">
           <p className="text-[11px] text-muted-foreground">{en ? "My points" : "我的积分"}</p>
           <p className="mt-1 font-display text-xl font-extrabold text-foreground">{data.balance.toLocaleString("en-US")}</p>
         </div>
-        <div className="rounded-[14px] border border-border bg-card p-4">
+        <div className="card p-4">
           <p className="text-[11px] text-muted-foreground">{en ? "Renew price" : "续费价格"}</p>
           <p className="mt-1 font-display text-xl font-extrabold text-foreground">
             {data.price}
@@ -249,7 +249,7 @@ export default function MySponsors({ locale = "zh" }: Props) {
             const isBusy = busyId === slot.id;
             const isEditing = editing?.id === slot.id;
             return (
-              <li key={slot.id} className="overflow-hidden rounded-[18px] border border-border bg-card">
+              <li key={slot.id} className="overflow-hidden card">
                 <div className="flex items-start gap-3 p-4">
                   {slot.icon ? (
                     <img src={slot.icon} alt="" className="h-10 w-10 shrink-0 rounded-[10px] border border-border object-cover" />
@@ -299,7 +299,7 @@ export default function MySponsors({ locale = "zh" }: Props) {
                           <button type="button" onClick={() => void saveDesc()} disabled={isBusy} className="btn btn-accent !h-7 gap-1 px-2.5 text-[12px]">
                             {isBusy ? <Loader2 className="h-3 w-3 animate-spin" /> : <Check className="h-3 w-3" />} {en ? "Save" : "保存"}
                           </button>
-                          <button type="button" onClick={() => setEditing(null)} className="btn btn-outline !h-7 gap-1 px-2.5 text-[12px]">
+                          <button type="button" onClick={() => setEditing(null)} className="btn btn-outline btn-xs">
                             <X className="h-3 w-3" /> {en ? "Cancel" : "取消"}
                           </button>
                           <span className="text-[11px] text-muted-foreground">{editing.text.length}/90</span>
@@ -364,7 +364,7 @@ export default function MySponsors({ locale = "zh" }: Props) {
                       type="button"
                       onClick={() => setConfirm({ id: slot.id, kind: "renew" })}
                       disabled={isBusy || !liveNow}
-                      className="btn btn-outline !h-7 gap-1 px-2.5 text-[12px] disabled:opacity-40"
+                      className="btn btn-outline btn-xs disabled:opacity-40"
                     >
                       <CalendarPlus className="h-3 w-3" /> {en ? "Renew" : "续费"}
                     </button>
@@ -372,7 +372,7 @@ export default function MySponsors({ locale = "zh" }: Props) {
                       type="button"
                       onClick={() => setEditing({ id: slot.id, text: slot.desc || "", textEn: slot.descEn || "" })}
                       disabled={isBusy || !!editing || !liveNow}
-                      className="btn btn-outline !h-7 gap-1 px-2.5 text-[12px] disabled:opacity-40"
+                      className="btn btn-outline btn-xs disabled:opacity-40"
                     >
                       <Pencil className="h-3 w-3" /> {en ? "Edit text" : "改介绍"}
                     </button>
@@ -380,7 +380,7 @@ export default function MySponsors({ locale = "zh" }: Props) {
                       type="button"
                       onClick={() => setConfirm({ id: slot.id, kind: "offline" })}
                       disabled={isBusy || !liveNow}
-                      className="btn btn-outline !h-7 gap-1 px-2.5 text-[12px] text-destructive hover:border-destructive/40 disabled:opacity-40"
+                      className="btn btn-outline btn-xs text-destructive hover:border-destructive/40 disabled:opacity-40"
                     >
                       <PowerOff className="h-3 w-3" /> {en ? "Take down" : "下架"}
                     </button>
@@ -390,7 +390,7 @@ export default function MySponsors({ locale = "zh" }: Props) {
                       onClick={() => setConfirm({ id: slot.id, kind: "delete" })}
                       disabled={isBusy || liveNow}
                       title={liveNow ? (en ? "Take it down first" : "先下架才能删除") : undefined}
-                      className="btn btn-outline !h-7 gap-1 px-2.5 text-[12px] text-muted-foreground hover:border-destructive/40 hover:text-destructive disabled:opacity-40"
+                      className="btn btn-outline btn-xs text-muted-foreground hover:border-destructive/40 hover:text-destructive disabled:opacity-40"
                     >
                       <Trash2 className="h-3 w-3" /> {en ? "Delete" : "删除"}
                     </button>

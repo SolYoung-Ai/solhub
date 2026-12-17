@@ -1034,7 +1034,7 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
             <>
               {/* 点面板外面任意处收起；面板本身 z 更高，不会误触 */}
               <div className="fixed inset-0 z-20" onClick={() => setHistoryOpen(false)} aria-hidden="true" />
-              <div className="absolute right-0 top-full z-30 mt-1.5 w-[min(84vw,272px)] overflow-hidden rounded-[14px] border border-border bg-card shadow-[0_18px_40px_-16px_rgb(0_0_0/0.35)]">
+              <div className="absolute right-0 top-full z-30 mt-1.5 w-[min(84vw,272px)] overflow-hidden card shadow-[0_18px_40px_-16px_rgb(0_0_0/0.35)]">
                 <p className="border-b border-border px-3 py-1.5 text-[11px] font-medium text-muted-foreground">
                   {en ? "Recent chats · saved in this browser" : "最近的对话 · 只存在这台设备"}
                 </p>
@@ -1174,7 +1174,7 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
         )}
 
         {err && (
-          <div className="mb-2 rounded-[12px] border border-destructive/30 bg-destructive/5 px-3 py-2 text-[12px] leading-5 text-destructive">
+          <div className="mb-2 rounded-[14px] border border-destructive/30 bg-destructive/5 px-3 py-2 text-[12px] leading-5 text-destructive">
             {err}
             {errCode === "login" && (
               <a href={loginHref} className="ml-2 font-medium underline">
@@ -1194,7 +1194,7 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
         )}
 
         {/* 输入卡片：大圆角 + 柔和投影；textarea 在上，发送按钮在右下 */}
-        <div className="rounded-[26px] bg-card p-2.5 shadow-[0_6px_28px_-16px_rgb(15_23_42/0.18),0_1px_2px_rgb(15_23_42/0.04)] ring-1 ring-black/[0.04] transition-shadow focus-within:shadow-[0_8px_32px_-14px_rgb(15_23_42/0.22),0_1px_2px_rgb(15_23_42/0.05)] focus-within:ring-black/[0.07]">
+        <div className="rounded-[18px] bg-card p-2.5 shadow-[0_6px_28px_-16px_rgb(15_23_42/0.18),0_1px_2px_rgb(15_23_42/0.04)] ring-1 ring-black/[0.04] transition-shadow focus-within:shadow-[0_8px_32px_-14px_rgb(15_23_42/0.22),0_1px_2px_rgb(15_23_42/0.05)] focus-within:ring-black/[0.07]">
           <textarea
             ref={taRef}
             value={draft}

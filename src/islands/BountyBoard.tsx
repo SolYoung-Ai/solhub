@@ -222,7 +222,7 @@ export default function BountyBoard({ locale = "zh" }: { locale?: Locale }) {
     return (
       <div className="card px-5 py-14 text-center">
         <p className="text-sm font-medium text-foreground">{en ? "Could not load bounties" : "悬赏加载失败"}</p>
-        <button type="button" onClick={() => void load()} className="btn btn-outline mt-4 !h-9 px-4 text-xs">
+        <button type="button" onClick={() => void load()} className="btn btn-outline mt-4">
           {en ? "Retry" : "重试"}
         </button>
       </div>
@@ -254,7 +254,7 @@ export default function BountyBoard({ locale = "zh" }: { locale?: Locale }) {
             </p>
             <div className="mt-3.5 flex flex-wrap items-center gap-2">
               {me ? (
-                <button type="button" onClick={openCreate} className="btn btn-accent !h-9 gap-1.5 px-4 text-xs">
+                <button type="button" onClick={openCreate} className="btn btn-accent">
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                   {en ? "Post a bounty" : "发布悬赏"}
                 </button>
@@ -310,7 +310,7 @@ export default function BountyBoard({ locale = "zh" }: { locale?: Locale }) {
             {en ? "Post the first bounty and get honest feedback from real users." : "发布第一个悬赏，让真实用户帮你体验产品、提意见。"}
           </p>
           {me && (
-            <button type="button" onClick={openCreate} className="btn btn-accent mt-4 !h-9 px-4 text-xs">
+            <button type="button" onClick={openCreate} className="btn btn-accent mt-4">
               {en ? "Post a bounty" : "发布悬赏"}
             </button>
           )}
@@ -324,7 +324,7 @@ export default function BountyBoard({ locale = "zh" }: { locale?: Locale }) {
             const canReply = !!me && open && !b.mine && !repliedByMe;
             const replied = b.replies.length;
             return (
-              <li key={b.id} className="rounded-[16px] border border-border bg-card p-4 sm:p-5">
+              <li key={b.id} className="card p-4 sm:p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-1.5">
@@ -341,7 +341,7 @@ export default function BountyBoard({ locale = "zh" }: { locale?: Locale }) {
                         href={p(`/products/${b.productSlug}/`, locale)}
                         className="mt-2 inline-flex max-w-full items-center gap-1.5 rounded-full border border-border bg-secondary/40 py-0.5 pl-1 pr-2.5 text-[11.5px] text-foreground/80 transition-colors hover:border-accent/50 hover:text-accent"
                       >
-                        <ListingIcon icon={b.productIcon} name={b.productName || b.productSlug} size="h-5 w-5 rounded-[6px] text-[9px]" />
+                        <ListingIcon icon={b.productIcon} name={b.productName || b.productSlug} size="h-5 w-5 rounded-[10px] text-[9px]" />
                         <span className="truncate">{b.productName || b.productSlug}</span>
                         <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden="true" />
                       </a>
@@ -439,7 +439,7 @@ export default function BountyBoard({ locale = "zh" }: { locale?: Locale }) {
                             rows={3}
                             maxLength={600}
                             placeholder={en ? "Share what you tried and what could be better (10+ chars, no links)…" : "写下你的真实体验或改进建议（至少 10 字，不放链接）…"}
-                            className="w-full resize-none rounded-[8px] border border-border bg-card px-2.5 py-2 text-[12.5px] leading-5 text-foreground outline-none placeholder:text-muted-foreground focus:border-accent/60"
+                            className="w-full resize-none rounded-[10px] border border-border bg-card px-2.5 py-2 text-[12.5px] leading-5 text-foreground outline-none placeholder:text-muted-foreground focus:border-accent/60"
                           />
                           <div className="mt-2 flex items-center justify-between gap-2">
                             <span className="text-[10.5px] text-muted-foreground">
@@ -512,7 +512,7 @@ export default function BountyBoard({ locale = "zh" }: { locale?: Locale }) {
             if (e.target === e.currentTarget) setCreateOpen(false);
           }}
         >
-          <div className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-[20px] border border-border bg-card p-5 shadow-xl sm:rounded-[20px]">
+          <div className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-[18px] border border-border bg-card p-5 shadow-xl sm:rounded-[18px]">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h3 className="font-display text-base font-extrabold text-foreground">{en ? "Post a bounty" : "发布悬赏"}</h3>

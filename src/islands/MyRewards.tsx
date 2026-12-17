@@ -230,13 +230,13 @@ export default function MyRewards({ locale = "zh" }: { locale?: Locale }) {
         </div>
 
         {!loggedIn ? (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-border bg-secondary/30 px-4 py-3">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-border bg-secondary/30 px-4 py-3">
             <p className="text-[12.5px] text-muted-foreground">
               {en
                 ? "Sign in to see the benefit cards you won and sell them on the market."
                 : "登录后查看你抽到或买到的权益卡；未使用的卡可以上架到市场出售。"}
             </p>
-            <a href={loginHref} className="btn btn-accent !h-8 px-3 text-[11.5px]">
+            <a href={loginHref} className="btn btn-accent btn-sm">
               {en ? "Sign in" : "去登录"}
             </a>
           </div>
@@ -254,7 +254,7 @@ export default function MyRewards({ locale = "zh" }: { locale?: Locale }) {
                   const d = itemDef(c.item);
                   const lb = label(c.item);
                   return (
-                    <li key={c.id} className="rounded-[12px] border border-accent/30 bg-accent/[0.04] p-3">
+                    <li key={c.id} className="rounded-[14px] border border-accent/30 bg-accent/[0.04] p-3">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
                           <p className="flex flex-wrap items-center gap-1.5 text-[12.5px] font-bold text-foreground">
@@ -278,7 +278,7 @@ export default function MyRewards({ locale = "zh" }: { locale?: Locale }) {
                               max={3000}
                               value={price}
                               onChange={(e) => setPrice(e.target.value)}
-                              className="h-8 w-24 rounded-[8px] border border-border bg-card px-2 text-right text-[12px] tabular-nums text-foreground outline-none focus:border-accent/60"
+                              className="h-8 w-24 rounded-[10px] border border-border bg-card px-2 text-right text-[12px] tabular-nums text-foreground outline-none focus:border-accent/60"
                               aria-label={en ? "Price in points" : "出售价格（积分）"}
                             />
                             <div className="flex gap-1">
@@ -286,14 +286,14 @@ export default function MyRewards({ locale = "zh" }: { locale?: Locale }) {
                                 type="button"
                                 onClick={() => void submitSell(c)}
                                 disabled={busyId === c.id}
-                                className="btn btn-accent !h-7 min-w-[56px] px-3 text-[11px]"
+                                className="btn btn-accent btn-xs min-w-[56px]"
                               >
                                 {busyId === c.id ? <Loader2 className="h-3 w-3 animate-spin" /> : en ? "List" : "上架"}
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setSellingId(null)}
-                                className="btn btn-outline !h-7 min-w-[56px] px-3 text-[11px]"
+                                className="btn btn-outline btn-xs min-w-[56px]"
                               >
                                 {en ? "Cancel" : "取消"}
                               </button>
@@ -306,14 +306,14 @@ export default function MyRewards({ locale = "zh" }: { locale?: Locale }) {
                                 type="button"
                                 onClick={() => void activateCard(c)}
                                 disabled={busyId === c.id}
-                                className="btn btn-accent !h-8 min-w-[68px] px-3 text-[11.5px]"
+                                className="btn btn-accent btn-sm min-w-[68px]"
                               >
                                 {busyId === c.id ? <Loader2 className="h-3 w-3 animate-spin" /> : en ? "Use" : "使用"}
                               </button>
                             ) : (
                               <a
                                 href={useHref(c.item)}
-                                className="btn btn-accent !h-8 min-w-[68px] px-3 text-[11.5px]"
+                                className="btn btn-accent btn-sm min-w-[68px]"
                               >
                                 {en ? "Use" : "使用"}
                               </a>
@@ -321,7 +321,7 @@ export default function MyRewards({ locale = "zh" }: { locale?: Locale }) {
                             <button
                               type="button"
                               onClick={() => startSell(c)}
-                              className="btn btn-outline !h-8 min-w-[68px] gap-1.5 px-3 text-[11.5px]"
+                              className="btn btn-outline btn-sm min-w-[68px]"
                             >
                               <Tag className="h-3 w-3" aria-hidden="true" />
                               {en ? "Sell" : "出售"}
@@ -340,7 +340,7 @@ export default function MyRewards({ locale = "zh" }: { locale?: Locale }) {
                 {openSelling.map((c) => {
                   const lb = label(c.item);
                   return (
-                    <li key={c.id} className="rounded-[12px] border border-border bg-secondary/30 p-3">
+                    <li key={c.id} className="rounded-[14px] border border-border bg-secondary/30 p-3">
                       <div className="flex items-center justify-between gap-2">
                         <div className="min-w-0">
                           <p className="text-[12.5px] font-bold text-foreground">{en ? lb.en : lb.zh}</p>
@@ -350,7 +350,7 @@ export default function MyRewards({ locale = "zh" }: { locale?: Locale }) {
                           type="button"
                           onClick={() => void cancelSell(c)}
                           disabled={busyId === c.id}
-                          className="btn btn-outline !h-8 min-w-[68px] gap-1.5 px-3 text-[11.5px]"
+                          className="btn btn-outline btn-sm min-w-[68px]"
                         >
                           {busyId === c.id ? <Loader2 className="h-3 w-3 animate-spin" /> : en ? "Unlist" : "下架"}
                         </button>
@@ -366,7 +366,7 @@ export default function MyRewards({ locale = "zh" }: { locale?: Locale }) {
                 {usedCards.map((c) => {
                   const lb = label(c.item);
                   return (
-                    <li key={c.id} className="rounded-[12px] border border-border bg-secondary/20 p-3 opacity-70">
+                    <li key={c.id} className="rounded-[14px] border border-border bg-secondary/20 p-3 opacity-70">
                       <p className="text-[12.5px] font-bold text-foreground">{en ? lb.en : lb.zh}</p>
                       <p className="mt-0.5 text-[10.5px] text-muted-foreground">
                         {en ? "Used" : "已使用"} · {timeText(c.usedAt || c.at, en)}

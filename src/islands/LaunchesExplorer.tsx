@@ -19,10 +19,7 @@ import { fetchFavs, bumpLocal, reportFav, type FavCountMap } from "@/lib/favs";
 import type { Locale } from "@/i18n";
 import { productCategoryNameLocalized, productShortDescription } from "@/i18n/data";
 import { tagLocalized } from "@/data/tags-en";
-/* Liquid Glass 本体：glisse（MIT）。样式表静态引入，保证首帧就是玻璃，
-   不依赖 hydration 后的 JS 注入，避免筛选条先裸奔一下再变成玻璃。 */
-import { Button, SearchField, SegmentedControl } from "glisse";
-import "glisse/styles.css";
+import SearchInput from "@/components/SearchInput";
 import { usesEnglishCopy } from "@/i18n";
 
 interface Props {
@@ -99,13 +96,7 @@ function FavButton({
       aria-pressed={on}
       aria-label={`${label} · ${count}`}
       title={label}
-      className={cx(
-        /* 手机上收紧内边距（窄屏每像素都宝贵），桌面才固定宽度保证右边缘齐整 */
-        "inline-flex shrink-0 items-center justify-center gap-1 rounded-full border px-1.5 py-1 text-[12px] font-medium tabular-nums transition-colors sm:min-w-[3rem] sm:gap-1.5 sm:px-2",
-        on
-          ? "border-accent/40 bg-accent/10 text-accent"
-          : "border-border-strong/50 bg-secondary/50 text-muted-foreground hover:border-accent/40 hover:bg-accent/10 hover:text-accent",
-      )}
+      className="chip min-w-[3rem] !px-2.5 tabular-nums"
     >
       <Bookmark className={cx("h-3.5 w-3.5 shrink-0", on && "fill-current")} aria-hidden="true" />
       <span className={cx(on ? "" : "text-foreground/55")}>{count}</span>
@@ -340,6 +331,13 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
   /* 有产品的分类集合 */
   const visibleCats = useMemo(() => new Set(categories), [categories]);
 
+  /* 每个分类的产品数：分类胶囊右侧显示，和方向分段里的计数徽标保持同一套信息层级 */
+  const categoryCounts = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const p of catalog) map.set(p.category, (map.get(p.category) || 0) + 1);
+    return map;
+  }, [catalog]);
+
   /* 一级分组条：只显示「下面还有产品」的组，没有产品的组不占位置 */
   const groupTabs = useMemo(() => {
     return productGroups
@@ -434,7 +432,7 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
     <div>
       {/* 从首页搜索跳过来时的关键词提示条：让人一眼确认「搜的就是这个词」 */}
       {query.trim() && (
-        <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-[10px] border border-accent/25 bg-accent/[0.06] px-3 py-2 text-[12px] text-muted-foreground">
+        <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-[14px] border border-accent/25 bg-accent/[0.06] px-3 py-2 text-[12px] text-muted-foreground">
           <span>
             {usesEnglishCopy(locale) ? "Results for " : "搜索结果："}
             <strong className="font-medium text-foreground">“{query.trim()}”</strong>
@@ -455,7 +453,7 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
       <div
         role="tablist"
         aria-label={usesEnglishCopy(locale) ? "Direction" : "方向"}
-        className="mb-3 flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-border bg-secondary/45 p-1 [scrollbar-width:none] sm:w-fit [&::-webkit-scrollbar]:hidden"
+        className="segmented mb-3"
       >
         {directionTabs.map((t) => {
           const active = group === t.slug;
@@ -467,22 +465,10 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
               aria-selected={active}
               onClick={() => pickGroup(t.slug)}
               title={t.description}
-              className={cx(
-                "inline-flex h-8 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 text-[13px] font-medium transition-colors sm:px-3.5",
-                active
-                  ? "bg-card text-foreground shadow-[0_1px_2px_rgb(0_0_0/0.1)]"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
+              className="segmented-item"
             >
               {t.label}
-              <span
-                className={cx(
-                  "rounded-full px-1.5 py-0.5 text-[11px] font-semibold tabular-nums",
-                  active ? "bg-foreground/[0.07] text-foreground/70" : "bg-foreground/[0.045] text-muted-foreground/80",
-                )}
-              >
-                {t.count}
-              </span>
+              <span className="segmented-count">{t.count}</span>
             </button>
           );
         })}
@@ -493,66 +479,80 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
         {/* 二级分类：选中一级后只列该组的分类，数量少一半以上，一眼能扫完。
             手机仍是单行横滑，避免吃掉首屏。 */}
         <div className="chips-scroll -mx-4 flex flex-nowrap items-center gap-1.5 overflow-x-auto px-4 pb-0.5 [&>*]:shrink-0 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
-          {/* 分类：glisse 原生玻璃按钮，选中态用品牌橙填充 */}
-          <Button
-            size="sm"
-            variant={category === "all" ? "filled" : "glass"}
-            tint={category === "all" ? "var(--color-accent)" : undefined}
-            onClick={() => setCategory("all")}
+          <button
+            type="button"
+            className="chip"
             aria-pressed={category === "all"}
+            onClick={() => setCategory("all")}
           >
             {usesEnglishCopy(locale) ? "All categories" : "全部分类"}
-          </Button>
+            <span className="chip-count">{catalog.length}</span>
+          </button>
           {categoryChips.map((c) => (
-            <Button
+            <button
               key={c}
-              size="sm"
-              variant={category === c ? "filled" : "glass"}
-              tint={category === c ? "var(--color-accent)" : undefined}
-              onClick={() => setCategory(c)}
+              type="button"
+              className="chip"
               aria-pressed={category === c}
+              onClick={() => setCategory(c)}
             >
               {productCategoryNameLocalized(c, productCategoryName(c), locale)}
-            </Button>
+              <span className="chip-count">{categoryCounts.get(c) || 0}</span>
+            </button>
           ))}
         </div>
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <SearchField
-            size="md"
+          <SearchInput
+            size="sm"
             className="w-full sm:max-w-xs"
             value={query}
             onValueChange={setQuery}
             placeholder={usesEnglishCopy(locale) ? "Search by name, description or tag…" : "搜索名称、介绍或标签…"}
-            aria-label={usesEnglishCopy(locale) ? "Search products" : "搜索产品"}
+            ariaLabel={usesEnglishCopy(locale) ? "Search products" : "搜索产品"}
+            clearLabel={usesEnglishCopy(locale) ? "Clear search" : "清除搜索"}
           />
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             {/* 出品方筛选：默认全部；首页只放独立开发者作品，公司产品从这里查 */}
             <div className="flex items-center gap-2">
               <span className="text-xs text-muted-foreground">{usesEnglishCopy(locale) ? "Maker" : "出品"}</span>
-              <SegmentedControl
-                size="sm"
-                aria-label={usesEnglishCopy(locale) ? "Who made it" : "出品方"}
-                items={[
+              <div role="group" aria-label={usesEnglishCopy(locale) ? "Who made it" : "出品方"} className="segmented">
+                {([
                   { value: "all", label: usesEnglishCopy(locale) ? "All" : "全部" },
                   { value: "indie", label: usesEnglishCopy(locale) ? "Indie" : "独立开发者" },
                   { value: "company", label: usesEnglishCopy(locale) ? "Company" : "平台工具" },
-                ]}
-                value={maker}
-                onValueChange={(v) => setMaker(v as "all" | "indie" | "company")}
-              />
+                ] as const).map((item) => (
+                  <button
+                    key={item.value}
+                    type="button"
+                    className="segmented-item"
+                    data-active={maker === item.value}
+                    aria-pressed={maker === item.value}
+                    onClick={() => setMaker(item.value)}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
             </div>
             <div className="flex items-center gap-2">
               <span className="text-xs text-muted-foreground">{usesEnglishCopy(locale) ? "Sort" : "排序"}</span>
-              <SegmentedControl
-                size="sm"
-                aria-label={usesEnglishCopy(locale) ? "Sort order" : "排序方式"}
-                items={[
+              <div role="group" aria-label={usesEnglishCopy(locale) ? "Sort order" : "排序方式"} className="segmented">
+                {([
                   { value: "ranked", label: usesEnglishCopy(locale) ? "Curated" : "精选顺序" },
                   { value: "newest", label: usesEnglishCopy(locale) ? "Newest" : "最新收录" },
-                ]}
-                value={sort}
-                onValueChange={(v) => setSort(v as "ranked" | "newest")}
-              />
+                ] as const).map((item) => (
+                  <button
+                    key={item.value}
+                    type="button"
+                    className="segmented-item"
+                    data-active={sort === item.value}
+                    aria-pressed={sort === item.value}
+                    onClick={() => setSort(item.value)}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </div>
@@ -567,9 +567,10 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
           </div>
         )}
 
-        <ul className="divide-y divide-border rounded-[10px] border border-border bg-card">
-          {shown.map((p) => (
-            <ProductRow
+        {shown.length > 0 && (
+          <ul className="card divide-y divide-border overflow-hidden">
+            {shown.map((p) => (
+              <ProductRow
               key={p.id}
               product={p}
               rank={sort === "ranked" ? rankMap.get(p.id) ?? null : null}
@@ -578,8 +579,9 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
               onBump={bumpFav}
               boosted={!!(() => { const b = boosts[p.slug]; return b && b.endAt > Date.now(); })()}
             />
-          ))}
-        </ul>
+            ))}
+          </ul>
+        )}
       </div>
 
       <p className="mt-4 text-center text-xs text-muted-foreground">

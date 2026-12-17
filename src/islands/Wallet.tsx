@@ -419,7 +419,7 @@ export default function Wallet({ locale = "zh" }: Props) {
             ? "Your points, balance and activity live with your SolHub account."
             : "积分、余额与明细都跟着 SolHub 账号走，登录后即可查看。"}
         </p>
-        <a href={p(`/login/?next=/wallet/`, locale)} className="btn btn-accent mt-5 !h-10 px-5 text-sm">
+        <a href={p(`/login/?next=/wallet/`, locale)} className="btn btn-accent btn-lg mt-5">
           {en ? "Sign in" : "去登录"}
         </a>
       </div>
@@ -525,7 +525,7 @@ export default function Wallet({ locale = "zh" }: Props) {
       </div>
 
       {/* ---------------- 充值积分（左栏：选方案 → 选支付方式 → 二维码/跳转） ---------------- */}
-      <section className="mt-4 overflow-hidden rounded-[18px] border border-border bg-card">
+      <section className="mt-4 overflow-hidden card">
         <div className="flex items-center justify-between gap-2 border-b border-border px-5 py-3.5">
           <div className="flex items-center gap-2">
             <Sparkles className="h-4 w-4 text-accent" aria-hidden="true" />
@@ -625,7 +625,7 @@ export default function Wallet({ locale = "zh" }: Props) {
                             type="button"
                             onClick={() => void startPay(pickTier.points)}
                             disabled={payBusy > 0}
-                            className="btn btn-accent !h-10 w-full gap-1.5 text-[13px] disabled:opacity-60"
+                            className="btn btn-accent btn-lg w-full disabled:opacity-60"
                           >
                             {payBusy === pickTier.points ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Smartphone className="h-4 w-4" aria-hidden="true" />}
                             {payBusy === pickTier.points
@@ -634,7 +634,7 @@ export default function Wallet({ locale = "zh" }: Props) {
                           </button>
                         )}
                         {payOrder && (
-                          <div className="rounded-[12px] border border-accent/30 bg-accent/5 p-3">
+                          <div className="rounded-[14px] border border-accent/30 bg-accent/5 p-3">
                             <div className="flex items-center justify-between gap-2">
                               <p className="text-[12px] font-semibold text-foreground">
                                 {fmt(payOrder.points)} {en ? "points" : "积分"} · ¥{payOrder.price}
@@ -653,7 +653,7 @@ export default function Wallet({ locale = "zh" }: Props) {
                                   {en ? "Open the link below in Alipay to pay." : "请在支付宝里打开下面的链接完成付款。"}
                                 </p>
                               )}
-                              <a href={payOrder.url} className="btn btn-accent !h-9 w-full gap-1.5 px-3 text-[12px]">
+                              <a href={payOrder.url} className="btn btn-accent btn-sm w-full">
                                 <Smartphone className="h-3.5 w-3.5" aria-hidden="true" />
                                 {en ? "Open in Alipay" : "在支付宝中打开"}
                               </a>
@@ -692,7 +692,7 @@ export default function Wallet({ locale = "zh" }: Props) {
                             type="button"
                             onClick={() => void startPayPal(pickTier.points)}
                             disabled={ppBusy > 0}
-                            className="btn btn-accent !h-10 w-full gap-1.5 text-[13px] disabled:opacity-60"
+                            className="btn btn-accent btn-lg w-full disabled:opacity-60"
                           >
                             {ppBusy === pickTier.points ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
                             {ppBusy === pickTier.points
@@ -701,7 +701,7 @@ export default function Wallet({ locale = "zh" }: Props) {
                           </button>
                         )}
                         {ppOrder && (
-                          <div className="rounded-[12px] border border-accent/30 bg-accent/5 p-3">
+                          <div className="rounded-[14px] border border-accent/30 bg-accent/5 p-3">
                             <div className="flex items-center justify-between gap-2">
                               <p className="text-[12px] font-semibold text-foreground">
                                 {fmt(ppOrder.points)} {en ? "points" : "积分"} · ${ppOrder.price}
@@ -714,7 +714,7 @@ export default function Wallet({ locale = "zh" }: Props) {
                               <a href={ppOrder.url} target="_blank" rel="noopener noreferrer" className="btn btn-accent !h-9 flex-1 gap-1.5 px-3 text-[12px]">
                                 {en ? "Open PayPal checkout" : "打开 PayPal 收款页"}
                               </a>
-                              <button type="button" onClick={() => void markPayPalPaid()} className="btn btn-outline !h-9 px-3 text-[12px]">
+                              <button type="button" onClick={() => void markPayPalPaid()} className="btn btn-outline btn-sm">
                                 {en ? "I've paid" : "我已付款"}
                               </button>
                             </div>
@@ -758,7 +758,7 @@ export default function Wallet({ locale = "zh" }: Props) {
       </section>
 
       {/* ---------------- 兑换码（左栏） ---------------- */}
-      <section className="mt-4 overflow-hidden rounded-[18px] border border-border bg-card">
+      <section className="mt-4 overflow-hidden card">
         <div className="flex items-center gap-2 border-b border-border px-5 py-3.5">
           <Ticket className="h-4 w-4 text-accent" aria-hidden="true" />
           <h2 className="font-display text-[15px] font-bold text-foreground">{en ? "Redeem a code" : "兑换码"}</h2>
@@ -813,7 +813,7 @@ export default function Wallet({ locale = "zh" }: Props) {
       {/* ==================== 右栏：开发者计划 + 积分明细（可独立滚动） ==================== */}
       <div className="wallet-rail min-w-0">
       {/* ---------------- 开发者计划 ---------------- */}
-      <section className="overflow-hidden rounded-[14px] border border-border bg-card">
+      <section className="overflow-hidden card">
         <div className="flex items-start gap-2.5 border-b border-border bg-secondary/30 px-4 py-3.5">
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-accent/12 text-accent">
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
@@ -831,7 +831,7 @@ export default function Wallet({ locale = "zh" }: Props) {
         </div>
 
         <div className="px-4 py-3.5">
-          <button type="button" onClick={() => void copy("link")} className="btn btn-accent !h-9 w-full gap-1.5 px-3 text-[12px]">
+          <button type="button" onClick={() => void copy("link")} className="btn btn-accent btn-sm w-full">
             {copied === "link" ? <Check className="h-3.5 w-3.5" /> : <UserPlus className="h-3.5 w-3.5" />}
             {copied === "link" ? (en ? "Invite link copied" : "邀请链接已复制") : en ? "Copy invite link" : "一键复制邀请链接"}
           </button>
@@ -864,7 +864,7 @@ export default function Wallet({ locale = "zh" }: Props) {
       </section>
 
       {/* ---------------- 积分明细（可展开看最近 10 次） ---------------- */}
-      <section className="mt-3 overflow-hidden rounded-[14px] border border-border bg-card">
+      <section className="mt-3 overflow-hidden card">
         <button
           type="button"
           onClick={() => setLedgerOpen((v) => !v)}

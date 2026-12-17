@@ -20,7 +20,7 @@ class PageErrorBoundary extends Component<{ children: React.ReactNode }, { err: 
         <div className="py-20 text-center">
           <p className="text-sm font-bold text-foreground">页面出错了</p>
           <p className="mt-2 text-xs text-muted-foreground">{this.state.err.message || "未知错误"}</p>
-          <button type="button" onClick={() => window.location.reload()} className="btn btn-outline mt-4 !h-9 px-4 text-xs">
+          <button type="button" onClick={() => window.location.reload()} className="btn btn-outline mt-4">
             刷新页面重试
           </button>
         </div>
@@ -79,11 +79,11 @@ function AccountPage({ locale = "zh" }: { locale?: Locale }) {
         <div className="mt-6 flex items-center justify-center gap-3">
           <a
             href={p("/login/?next=" + encodeURIComponent("/account/"), locale)}
-            className="btn btn-accent !h-10 px-5"
+            className="btn btn-accent btn-lg"
           >
             {en ? "Log in / Sign up" : "登录 / 注册"}
           </a>
-          <a href={p("/my-submissions/", locale)} className="btn btn-outline !h-10 px-5">
+          <a href={p("/my-submissions/", locale)} className="btn btn-outline btn-lg">
             {en ? "My profile" : "个人主页"}
           </a>
         </div>
@@ -108,7 +108,7 @@ function AccountPage({ locale = "zh" }: { locale?: Locale }) {
   return (
     <div className="pb-10">
       {/* 身份卡：这是谁的账号（只读概览，编辑公开资料请去个人主页） */}
-      <div className="overflow-hidden rounded-[14px] border border-border bg-card">
+      <div className="overflow-hidden card">
         <div className="flex items-center gap-4 px-5 py-5 sm:px-7">
           <Avatar
             name={displayName}

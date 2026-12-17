@@ -187,7 +187,7 @@ export default function EventDetail({ locale = "zh" }: { locale?: Locale }) {
     return (
       <div className="container-page py-20 text-center">
         <p className="text-[15px] font-medium text-foreground">{error || (en ? "Event not found" : "活动不存在")}</p>
-        <a href={p("/events/", locale)} className="btn btn-outline mt-4 !h-8 px-3 text-xs">
+        <a href={p("/events/", locale)} className="btn btn-outline btn-sm mt-4">
           {en ? "Back to events" : "返回活动列表"}
         </a>
       </div>
@@ -211,7 +211,7 @@ export default function EventDetail({ locale = "zh" }: { locale?: Locale }) {
         {en ? "All events" : "全部活动"}
       </a>
 
-      <div className="overflow-hidden rounded-[18px] border border-border bg-card">
+      <div className="overflow-hidden card">
         <div className="relative h-[180px] w-full bg-secondary sm:h-[230px]">
           {event.cover ? (
             <img src={event.cover} alt="" className="h-full w-full object-cover" />
@@ -287,7 +287,7 @@ export default function EventDetail({ locale = "zh" }: { locale?: Locale }) {
       </div>
 
       <div className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <article className="min-w-0 rounded-[14px] border border-border bg-card p-5 sm:p-6">
+        <article className="min-w-0 card p-5 sm:p-6">
           <h2 className="font-display text-[15px] font-bold text-foreground">{en ? "About" : "活动介绍"}</h2>
           {event.description ? (
             <div className="mt-3 break-words text-[13px] leading-7 text-foreground/80">
@@ -340,7 +340,7 @@ export default function EventDetail({ locale = "zh" }: { locale?: Locale }) {
         </article>
 
         <aside className="lg:sticky lg:top-4">
-          <div className="rounded-[14px] border border-border bg-card p-4">
+          <div className="card p-4">
             <h2 className="text-[13px] font-semibold text-foreground">{en ? "Sign up" : "报名"}</h2>
 
             {message && (

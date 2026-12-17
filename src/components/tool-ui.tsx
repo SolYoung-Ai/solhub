@@ -42,7 +42,7 @@ export function CopyButton({
       onClick={onClick}
       disabled={disabled}
       className={cx(
-        "btn btn-outline !h-8 px-3 text-xs",
+        "btn btn-outline btn-sm",
         state === "copied" && "border-success/40 bg-success/10 text-success",
         state === "failed" && "border-destructive/40 bg-destructive/10 text-destructive",
         className,
@@ -91,7 +91,7 @@ export function DownloadButton({
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
   return (
-    <button type="button" onClick={onClick} disabled={disabled} className="btn btn-outline !h-8 px-3 text-xs">
+    <button type="button" onClick={onClick} disabled={disabled} className="btn btn-outline btn-sm">
       <Download className="h-3.5 w-3.5" aria-hidden="true" /> {label}
     </button>
   );
@@ -142,7 +142,7 @@ export function Message({
     success: "border-success/30 bg-success/10 text-success",
   }[tone];
   return (
-    <p role={tone === "error" ? "alert" : "status"} className={cx("rounded-[6px] border px-3 py-2 text-[13px] leading-5", cls)}>
+    <p role={tone === "error" ? "alert" : "status"} className={cx("rounded-[14px] border px-3 py-2 text-[13px] leading-5", cls)}>
       {children}
     </p>
   );

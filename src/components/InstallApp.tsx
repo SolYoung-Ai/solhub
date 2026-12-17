@@ -177,7 +177,7 @@ export default function InstallApp({
         aria-label={en ? "Install SolHub on your desktop" : "把 SolHub 装到桌面"}
         title={en ? "Install SolHub on your desktop" : "把 SolHub 装到桌面"}
         className={cx(
-          "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] border border-border bg-card text-foreground/70 transition-colors hover:border-foreground/30 hover:text-foreground",
+          "icon-btn text-foreground/70 transition-colors hover:border-foreground/30 hover:text-foreground",
           className,
         )}
       >

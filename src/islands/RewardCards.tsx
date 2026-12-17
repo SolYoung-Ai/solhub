@@ -235,7 +235,7 @@ export default function RewardCards({ locale = "zh" }: { locale?: Locale }) {
             </span>
           </>
         ) : (
-          <a href={loginHref} className="inline-flex h-8 items-center gap-1 rounded-full bg-accent px-3.5 text-[12px] font-semibold text-accent-foreground">
+          <a href={loginHref} className="btn btn-accent btn-sm">
             {en ? "Log in to play" : "登录后开卡"}
             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
           </a>
@@ -262,7 +262,7 @@ export default function RewardCards({ locale = "zh" }: { locale?: Locale }) {
                   disabled={busy}
                   aria-pressed={active}
                   className={cx(
-                    "rc-tier group relative flex flex-col items-start gap-1 rounded-[12px] border px-2.5 py-2.5 text-left transition-all disabled:opacity-60 sm:px-3.5 sm:py-3",
+                    "rc-tier group relative flex flex-col items-start gap-1 rounded-[14px] border px-2.5 py-2.5 text-left transition-all disabled:opacity-60 sm:px-3.5 sm:py-3",
                     `rc-tier--${key}`,
                     active
                       ? "border-accent/70 shadow-[0_10px_28px_-18px_rgb(0_0_0/0.45)] ring-2 ring-accent/20"
@@ -559,7 +559,7 @@ export default function RewardCards({ locale = "zh" }: { locale?: Locale }) {
             <p className="mt-3 text-[11.5px] font-semibold text-muted-foreground">
               {en ? "Points prizes" : "积分奖励"}
             </p>
-            <div className="mt-1.5 flex items-center gap-3 rounded-[10px] border border-border bg-card px-3 py-2">
+            <div className="mt-1.5 flex items-center gap-3 rounded-[14px] border border-border bg-card px-3 py-2">
               <span className="font-display text-[15px] font-extrabold tabular-nums text-foreground">10 – 800</span>
               <span className="text-[11.5px] text-muted-foreground">
                 {en ? "points per card · at least 10 pts every time, no empty cards" : "积分 / 张 · 每张至少 10 积分，没有空卡"}

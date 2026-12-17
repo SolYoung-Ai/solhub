@@ -148,10 +148,10 @@ const metaDesc = tr(
         {catChips.map((c) => (
           <a
             href={`${p("/launches/", locale)}?q=${encodeURIComponent(c.label)}`}
-            class="inline-flex shrink-0 snap-start items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-[12px] text-foreground/80 transition-colors hover:border-accent/40 hover:text-accent"
+            class="chip snap-start"
           >
             {c.label}
-            <span class="text-[11px] tabular-nums text-muted-foreground">{c.count}</span>
+            <span class="chip-count">{c.count}</span>
           </a>
         ))}
       </div>
@@ -228,7 +228,7 @@ const metaDesc = tr(
           )}
         </p>
         <div class="relative mt-6 flex flex-wrap items-center justify-center gap-2">
-          <a href={p("/submit/", locale)} class="btn btn-accent !h-10 px-6">
+          <a href={p("/submit/", locale)} class="btn btn-accent btn-lg !px-6">
             {tr(locale, "发射你的产品", "Launch a Product", "プロダクトを公開", "프로덕트 런칭", "發射你的產品")}
             <span aria-hidden="true">→</span>
           </a>

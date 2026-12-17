@@ -113,7 +113,7 @@ export default function AdminEvents(_props: { locale?: Locale }) {
   if (!unlocked) {
     return (
       <div className="container-page max-w-sm py-16">
-        <div className="rounded-[14px] border border-border bg-card p-6">
+        <div className="card p-6">
           <ShieldCheck className="h-6 w-6 text-accent" />
           <h1 className="mt-3 font-display text-lg font-bold text-foreground">活动审核</h1>
           <p className="mt-1 text-[12px] leading-5 text-muted-foreground">
@@ -152,7 +152,7 @@ export default function AdminEvents(_props: { locale?: Locale }) {
           <button
             type="button"
             onClick={() => void load()}
-            className="btn btn-outline !h-8 px-3 text-xs"
+            className="btn btn-outline btn-sm"
             disabled={loading}
           >
             {loading ? "刷新中…" : "刷新"}
@@ -163,7 +163,7 @@ export default function AdminEvents(_props: { locale?: Locale }) {
               setAdminKey("");
               setUnlocked(false);
             }}
-            className="btn btn-outline !h-8 px-3 text-xs"
+            className="btn btn-outline btn-sm"
           >
             锁上
           </button>
@@ -174,13 +174,13 @@ export default function AdminEvents(_props: { locale?: Locale }) {
       {message && <p className="mb-3 rounded-[10px] bg-secondary px-3 py-2 text-[12px] text-foreground/75">{message}</p>}
 
       {items.length === 0 ? (
-        <p className="rounded-[14px] border border-border bg-card px-4 py-12 text-center text-[12px] text-muted-foreground">
+        <p className="card px-4 py-12 text-center text-[12px] text-muted-foreground">
           还没有活动。
         </p>
       ) : (
         <ul className="space-y-2.5">
           {items.map((e) => (
-            <li key={e.id} className="rounded-[14px] border border-border bg-card px-4 py-3">
+            <li key={e.id} className="card px-4 py-3">
               <div className="flex flex-wrap items-center gap-2">
                 <span
                   className={
@@ -235,7 +235,7 @@ export default function AdminEvents(_props: { locale?: Locale }) {
                           setReasonFor("");
                           setReason("");
                         }}
-                        className="btn btn-outline !h-8 px-3 text-xs"
+                        className="btn btn-outline btn-sm"
                       >
                         取消
                       </button>

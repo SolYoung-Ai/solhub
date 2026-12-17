@@ -105,7 +105,7 @@ export default function EmailSecurity({
             <button
               type="button"
               onClick={() => { setMode("verify"); setErr(null); setOk(null); }}
-              className="btn btn-outline !h-8 gap-1.5 px-4 text-xs"
+              className="btn btn-outline btn-sm"
             >
               <ShieldCheck className="h-3 w-3" aria-hidden="true" /> {en ? "Verify email" : "验证邮箱"}
             </button>
@@ -113,7 +113,7 @@ export default function EmailSecurity({
           <button
             type="button"
             onClick={() => { setMode("change"); setErr(null); setOk(null); }}
-            className="btn btn-outline !h-8 px-4 text-xs"
+            className="btn btn-outline btn-sm"
           >
             {en ? "Change email" : "更换邮箱"}
           </button>
@@ -138,11 +138,11 @@ export default function EmailSecurity({
             label={en ? `Code sent to ${email}` : `验证码已发送至 ${email}`}
           />
           <div className="flex gap-2">
-            <button type="button" onClick={() => void submitVerify()} disabled={busy} className="btn btn-accent !h-8 gap-1.5 px-4 text-xs">
+            <button type="button" onClick={() => void submitVerify()} disabled={busy} className="btn btn-accent btn-sm">
               {busy ? <Loader2 className="h-3 w-3 animate-spin" /> : <Check className="h-3 w-3" />}
               {en ? "Confirm" : "确认验证"}
             </button>
-            <button type="button" onClick={reset} className="btn btn-outline !h-8 px-4 text-xs">
+            <button type="button" onClick={reset} className="btn btn-outline btn-sm">
               {en ? "Cancel" : "取消"}
             </button>
           </div>
@@ -175,11 +175,11 @@ export default function EmailSecurity({
             label={en ? "Code sent to your new email" : "验证码将发送到新邮箱"}
           />
           <div className="flex gap-2">
-            <button type="button" onClick={() => void submitChange()} disabled={busy} className="btn btn-accent !h-8 gap-1.5 px-4 text-xs">
+            <button type="button" onClick={() => void submitChange()} disabled={busy} className="btn btn-accent btn-sm">
               {busy ? <Loader2 className="h-3 w-3 animate-spin" /> : <Check className="h-3 w-3" />}
               {en ? "Save new email" : "确认更换"}
             </button>
-            <button type="button" onClick={reset} className="btn btn-outline !h-8 px-4 text-xs">
+            <button type="button" onClick={reset} className="btn btn-outline btn-sm">
               {en ? "Cancel" : "取消"}
             </button>
           </div>

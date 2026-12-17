@@ -57,7 +57,7 @@ class PanelErrorBoundary extends Component<{ children: ReactNode }, { err: Error
         <div className="py-20 text-center">
           <p className="text-sm font-bold text-foreground">页面出错了</p>
           <p className="mt-2 text-xs text-muted-foreground">{this.state.err.message || "未知错误"}</p>
-          <button type="button" onClick={() => window.location.reload()} className="btn btn-outline mt-4 !h-9 px-4 text-xs">
+          <button type="button" onClick={() => window.location.reload()} className="btn btn-outline mt-4">
             刷新页面重试
           </button>
         </div>
@@ -263,7 +263,7 @@ function MyProducts({ locale = "zh" }: { locale?: Locale }) {
         <p className="mt-4 text-sm text-muted-foreground">
           {en ? "Couldn't reach the auth service — the network link looks unstable." : "连不上认证服务，当前网络链路不太稳定。"}
         </p>
-        <button onClick={() => { setLoading(true); setLoadFailed(false); void load(); }} className="btn btn-accent mt-6 !h-10 px-5">
+        <button onClick={() => { setLoading(true); setLoadFailed(false); void load(); }} className="btn btn-accent btn-lg mt-6">
           {en ? "Retry" : "重试"}
         </button>
       </div>
@@ -277,7 +277,7 @@ function MyProducts({ locale = "zh" }: { locale?: Locale }) {
         <p className="mt-4 text-sm text-muted-foreground">
           {en ? "Log in to manage your products." : "登录后即可管理你提交的产品。"}
         </p>
-        <a href={p("/login/?next=" + encodeURIComponent("/my-products/"), locale)} className="btn btn-accent mt-6 !h-10 px-5">
+        <a href={p("/login/?next=" + encodeURIComponent("/my-products/"), locale)} className="btn btn-accent btn-lg mt-6">
           {en ? "Log in / Sign up" : "登录 / 注册"}
         </a>
       </div>
@@ -346,7 +346,7 @@ function MyProducts({ locale = "zh" }: { locale?: Locale }) {
           <p className="mt-3 text-sm font-medium text-foreground/70">
             {en ? "No products here" : filter === "hidden" ? "没有隐藏的产品" : "暂无产品"}
           </p>
-          <a href={p("/submit/", locale)} className="btn btn-accent mt-4 !h-9 px-5 text-xs">
+          <a href={p("/submit/", locale)} className="btn btn-accent mt-4">
             {en ? "Submit a product" : "去提交产品"}
           </a>
         </div>
@@ -398,11 +398,11 @@ function MyProducts({ locale = "zh" }: { locale?: Locale }) {
                       {en ? "If the website URL is changed, it must open correctly before saving." : "修改官网链接时，新链接必须可正常打开才能保存。"}
                     </p>
                     <div className="flex gap-2">
-                      <button onClick={() => void saveProduct(prod.slug)} disabled={busy} className="btn btn-accent !h-8 gap-1.5 px-4 text-xs">
+                      <button onClick={() => void saveProduct(prod.slug)} disabled={busy} className="btn btn-accent btn-sm">
                         {busy ? <Loader2 className="h-3 w-3 animate-spin" /> : <Check className="h-3 w-3" />}
                         {en ? "Save" : "保存"}
                       </button>
-                      <button onClick={() => setEditingSlug(null)} className="btn btn-outline !h-8 px-4 text-xs">
+                      <button onClick={() => setEditingSlug(null)} className="btn btn-outline btn-sm">
                         {en ? "Cancel" : "取消"}
                       </button>
                     </div>
@@ -428,11 +428,11 @@ function MyProducts({ locale = "zh" }: { locale?: Locale }) {
                       )}
                       <div className="mt-3 flex flex-wrap gap-2">
                         {prod.websiteUrl && (
-                          <a href={ensureHttps(prod.websiteUrl)} target="_blank" rel="noopener noreferrer" className="btn btn-outline !h-7 gap-1.5 px-3 text-xs">
+                          <a href={ensureHttps(prod.websiteUrl)} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-xs">
                             {en ? "Visit" : "访问"} <ExternalLink className="h-3 w-3" />
                           </a>
                         )}
-                        <button onClick={() => startEdit(prod)} className="btn btn-outline !h-7 gap-1.5 px-3 text-xs">
+                        <button onClick={() => startEdit(prod)} className="btn btn-outline btn-xs">
                           <Pencil className="h-3 w-3" /> {en ? "Edit" : "修改"}
                         </button>
                         <button
@@ -442,7 +442,7 @@ function MyProducts({ locale = "zh" }: { locale?: Locale }) {
                             setActionError(null);
                             setNotice(null);
                           }}
-                          className="btn btn-outline !h-7 gap-1.5 px-3 text-xs"
+                          className="btn btn-outline btn-xs"
                           title={en ? "Post a short update to World" : "在世界页发一条产品更新"}
                         >
                           <Rss className="h-3 w-3" /> {en ? "Post update" : "发更新"}
@@ -450,7 +450,7 @@ function MyProducts({ locale = "zh" }: { locale?: Locale }) {
                         <button
                           onClick={() => toggleHidden(prod)}
                           disabled={busy}
-                          className="btn btn-outline !h-7 gap-1.5 px-3 text-xs"
+                          className="btn btn-outline btn-xs"
                           title={prod.hidden ? (en ? "Show again" : "重新公开") : (en ? "Hide from public" : "从公开渠道隐藏")}
                         >
                           {prod.hidden ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}
@@ -458,7 +458,7 @@ function MyProducts({ locale = "zh" }: { locale?: Locale }) {
                         </button>
                         <a
                           href={p(`/ads/?slug=${encodeURIComponent(prod.slug)}`, locale)}
-                          className="btn btn-outline !h-7 gap-1.5 px-3 text-xs"
+                          className="btn btn-outline btn-xs"
                           title={en ? "Feature this product in the site-wide rail" : "投成全站赞助卡（一周）"}
                         >
                           <Megaphone className="h-3 w-3" /> {en ? "Promote" : "投成赞助卡"}
@@ -466,7 +466,7 @@ function MyProducts({ locale = "zh" }: { locale?: Locale }) {
                         <button
                           onClick={() => void deleteProduct(prod.slug)}
                           disabled={busy}
-                          className="btn btn-outline !h-7 gap-1.5 px-3 text-xs text-destructive hover:bg-destructive/10"
+                          className="btn btn-outline btn-xs text-destructive hover:bg-destructive/10"
                         >
                           <Trash2 className="h-3 w-3" /> {en ? "Delete" : "删除"}
                         </button>
@@ -495,14 +495,14 @@ function MyProducts({ locale = "zh" }: { locale?: Locale }) {
                       <div className="ml-auto flex gap-2">
                         <button
                           onClick={() => { setUpdateSlug(null); setUpdateText(""); }}
-                          className="btn btn-outline !h-8 px-3 text-xs"
+                          className="btn btn-outline btn-sm"
                         >
                           {en ? "Cancel" : "取消"}
                         </button>
                         <button
                           onClick={() => void submitUpdate(prod.slug)}
                           disabled={updateBusy || !updateText.trim()}
-                          className="btn btn-accent !h-8 gap-1.5 px-3 text-xs"
+                          className="btn btn-accent btn-sm"
                         >
                           {updateBusy ? <Loader2 className="h-3 w-3 animate-spin" /> : <Check className="h-3 w-3" />}
                           {en ? "Publish" : "发布"}

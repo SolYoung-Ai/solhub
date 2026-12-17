@@ -108,7 +108,7 @@ export default function AdsBoard({
                 : "产品在左侧导航里。"}
           </p>
           {q && (
-            <button type="button" onClick={() => setQ("")} className="btn btn-outline mt-2 !h-9 px-4 text-xs">
+            <button type="button" onClick={() => setQ("")} className="btn btn-outline mt-2">
               {en ? "Clear" : "清空搜索"}
             </button>
           )}
