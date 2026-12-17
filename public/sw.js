@@ -10,7 +10,10 @@
    - ASSETS：带内容哈希的 _astro 资源、图标、数据快照、字体，缓存优先
    ============================================================ */
 
-const VERSION = "v2";
+/* v3（2026-12-17）：接口从 solhub-auth.solyoung.top 收到同源 /api。
+   缓存里还留着按旧域构建的 _astro chunk，升版本让 activate 把旧三层缓存清掉，
+   否则老访客会继续跑到「缓存优先」的旧 JS，接口地址也就还是旧域。 */
+const VERSION = "v3";
 const STATIC = `solhub-static-${VERSION}`;
 const PAGES = `solhub-pages-${VERSION}`;
 const ASSETS = `solhub-assets-${VERSION}`;

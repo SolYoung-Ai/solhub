@@ -10014,12 +10014,27 @@ async function handleApiInner(request, env, ctx) {
     return json(request, { error: "not found" }, 404);
 }
 
+/** 同源代理前缀：solhub.work/api/* 剥掉 /api 后按内部根路径路由。
+ *
+ *  为什么要有这条路：接口原来只挂在 solhub-auth.solyoung.top 上，那是**另一个域**，
+ *  国内访客每发一次请求都要为它单独做 DNS + TCP + TLS 握手（跨境每次 2–3 个 RTT，
+ *  单次 0.5–1s），而且偶发丢包时整块数据区就显示「加载失败」。
+ *  挂到主域后，请求复用主站已经建好的同源连接，也不需要 CORS 预检。 */
+function stripApiPrefix(request) {
+  const url = new URL(request.url);
+  if (url.pathname !== "/api" && !url.pathname.startsWith("/api/")) return request;
+  const next = new URL(request.url);
+  next.pathname = url.pathname.slice(4) || "/";
+  return new Request(next.toString(), request);
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    const incoming = stripApiPrefix(request);
     const response = url.pathname === "/mcp" || url.pathname === "/mcp/"
-      ? await handleMcp(request, env, ctx, handleApi)
-      : await handleApi(request, env, ctx);
+      ? await handleMcp(incoming, env, ctx, handleApi)
+      : await handleApi(incoming, env, ctx);
     return withSecurityHeaders(response);
   },
 

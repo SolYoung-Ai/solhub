@@ -66,8 +66,15 @@ const ogImageAlt = "SolHub — Launch your indie product from anywhere and get s
    现在由 /search-index.<lang>.json 按需加载，见 src/lib/search-data.ts。 */
 const currentRoute = stripBase(Astro.url.pathname);
 /* 预连接用的 API 源站（只取 origin，路径部分交给各请求自己拼） */
+/* 接口默认走同源 /api（Worker 路由接管），此时不需要预连接；
+   只有用 PUBLIC_SOLHUB_API 指向独立域时才输出 preconnect。 */
 const apiOrigin = (() => {
-  try { return new URL(apiBaseUrl()).origin; } catch { return apiBaseUrl(); }
+  try {
+    const raw = apiBaseUrl();
+    return raw.startsWith("/") ? "" : new URL(raw).origin;
+  } catch {
+    return "";
+  }
 })();
 
 /* 结构化数据：只给搜索引擎/AI 摘要读的机器信息（不渲染在页面上）。
@@ -168,11 +175,14 @@ const orgJsonLd = {
         会让每个页面卡到超时才出首屏。 */}
     <link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
 
-    {/* API 在 Cloudflare（solhub-auth.solyoung.top），而页面本身托管在 GitHub Pages。
-        首屏很快会打三个跨域请求（登录态、助推、收藏数），提前把 DNS + TCP + TLS
-        握好，国内跨境链路上能省掉 0.5–1s 的等待；不预连接就等于让第一个请求独自承担握手。 */}
-    <link rel="preconnect" href={apiOrigin} crossorigin />
-    <link rel="dns-prefetch" href={apiOrigin} />
+    {/* 接口已收到同源 /api（Worker 路由），请求复用主站连接，不再需要为另一个域
+        预连接；只有在用 PUBLIC_SOLHUB_API 指向独立域时才输出这两行。 */}
+    {apiOrigin && (
+      <>
+        <link rel="preconnect" href={apiOrigin} crossorigin />
+        <link rel="dns-prefetch" href={apiOrigin} />
+      </>
+    )}
 
     <!-- 首屏前恢复 主题 / 语言 / 视口 偏好（防止闪烁与错误语言停留） -->
     <script is:inline>

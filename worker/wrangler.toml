@@ -10,7 +10,11 @@ account_id = "01624aee8adc7c5730447831e3bb38ab"
 routes = [
   { pattern = "solhub-auth.solyoung.top", custom_domain = true },
   { pattern = "mcp.solyoung.top", custom_domain = true },
-  { pattern = "mcp.solhub.work", custom_domain = true }
+  { pattern = "mcp.solhub.work", custom_domain = true },
+  # 同源接口：主站页面直接请求 /api/*，复用已建立的跨境连接，
+  # 省掉一个域名的 DNS/TCP/TLS 握手与 CORS 预检（国内每域名 0.5–1s）。
+  # 其余路径仍由 Cloudflare Pages 提供，Worker 只接管 /api/*。
+  { pattern = "solhub.work/api/*", zone_name = "solhub.work" }
 ]
 
 # 自定义域名生效后可关闭 workers.dev（国内不可达）

@@ -10,7 +10,9 @@ describe("静态站安全响应头配置", () => {
     expect(CONTENT_SECURITY_POLICY).toContain("base-uri 'self'");
     expect(CONTENT_SECURITY_POLICY).toContain("form-action 'self'");
     expect(CONTENT_SECURITY_POLICY).toContain("frame-ancestors 'none'");
-    expect(CONTENT_SECURITY_POLICY).toContain("https://solhub-auth.solyoung.top");
+    /* 接口走同源 /api（Worker 路由），由 'self' 覆盖；*.solyoung.top 留给 MCP 与图标 */
+    expect(CONTENT_SECURITY_POLICY).toContain("connect-src 'self'");
+    expect(CONTENT_SECURITY_POLICY).toContain("https://*.solyoung.top");
     expect(REFERRER_POLICY).toBe("strict-origin-when-cross-origin");
     expect(PERMISSIONS_POLICY).toContain("camera=()");
   });

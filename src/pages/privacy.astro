@@ -143,7 +143,7 @@ const copy = en
         items: [
           {
             k: "Accounts, profiles, events, registrations, wallet, sponsored slots",
-            v: "Cloudflare Workers KV, read and written through the API host solhub-auth.solyoung.top.",
+            v: "Cloudflare Workers KV, read and written through the same-origin /api endpoint (a Cloudflare Worker route on solhub.work).",
           },
           {
             k: "Product submissions",
@@ -177,7 +177,7 @@ const copy = en
         items: [
           {
             k: "solhub_session",
-            v: "Cookie, 30 days. Your login session. HttpOnly, so page scripts cannot read it. It is set by the API host (solhub-auth.solyoung.top) rather than the page host, with SameSite=None so the browser still sends it with cross-site requests.",
+            v: "Cookie, 30 days. Your login session. HttpOnly, so page scripts cannot read it. It is set on solhub.work itself (the API is served from the same origin under /api), with SameSite=None.",
           },
           {
             k: "solhub:theme / solhub:lang / solhub:viewport",
@@ -423,7 +423,7 @@ const copy = en
         items: [
           {
             k: "账号、资料、活动、报名、积分钱包、赞助位",
-            v: "Cloudflare Workers KV，通过接口域名 solhub-auth.solyoung.top 读写。",
+            v: "Cloudflare Workers KV，通过同源 /api 接口（solhub.work 上的 Cloudflare Worker 路由）读写。",
           },
           {
             k: "产品提交",
@@ -457,7 +457,7 @@ const copy = en
         items: [
           {
             k: "solhub_session",
-            v: "Cookie，30 天。登录态。HttpOnly，页面脚本读不到。它由接口域名（solhub-auth.solyoung.top）设置而非页面域名，带 SameSite=None 以便浏览器在跨站请求时仍会带上它。",
+            v: "Cookie，30 天。登录态。HttpOnly，页面脚本读不到。它直接设置在 solhub.work 上（接口走同源 /api），带 SameSite=None。",
           },
           {
             k: "solhub:theme / solhub:lang / solhub:viewport",
