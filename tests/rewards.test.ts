@@ -18,15 +18,18 @@ const helpers = loadRewardHelpers();
 const { REWARD_TIERS, weightedPick, drawRewardPrize, drawReward, rewardDailyView } = helpers;
 
 describe("幸运开卡 · 奖池与概率", () => {
-  it("三档权重都合计 100，没有空卡，期望返还均低于票价且档位越高返还比例越低", () => {
+  it("三档权重都合计 100，没有空卡，积分返还比例随档位递减", () => {
     const ratios: number[] = [];
+    const itemWeights: Record<string, number> = {};
     for (const key of ["normal", "silver", "gold"]) {
       const tier = REWARD_TIERS[key];
       /* 积分权重表与物品权重表各自独立配置：积分表合计恒为 100（物品权重的缩放由 drawReward 负责） */
       const totalWeight = tier.prizes.reduce((s: number, p: number[]) => s + p[1], 0);
       expect(totalWeight).toBeCloseTo(100, 6);
       const itemWeight = (helpers.REWARD_TIER_ITEMS?.[key] || []).reduce((s: number, x: number[]) => s + x[1], 0);
-      expect(itemWeight).toBeLessThanOrEqual(20.01);
+      itemWeights[key] = itemWeight;
+      expect(itemWeight).toBeGreaterThan(0);
+      expect(itemWeight).toBeLessThan(100);
       // 无空卡：最低奖项 ≥ 10
       const minPrize = Math.min(...tier.prizes.map((p: number[]) => p[0]));
       expect(minPrize).toBe(10);
@@ -38,8 +41,40 @@ describe("幸运开卡 · 奖池与概率", () => {
       expect(ev).toBeGreaterThan(0);
       ratios.push(ev / tier.price);
     }
+    expect(itemWeights.normal).toBeCloseTo(5, 6);
+    expect(itemWeights.silver).toBeCloseTo(25, 6);
+    expect(itemWeights.gold).toBeCloseTo(45, 6);
     expect(ratios[0]).toBeGreaterThan(ratios[1]);
     expect(ratios[1]).toBeGreaterThan(ratios[2]);
+  });
+
+  it("金色卡更容易出权益卡，10 积分低分概率明显低于银卡和普通卡", () => {
+    const itemWeights: Record<string, number> = {};
+    for (const key of ["normal", "silver", "gold"]) {
+      itemWeights[key] = (helpers.REWARD_TIER_ITEMS?.[key] || []).reduce((s: number, x: number[]) => s + x[1], 0);
+    }
+    const p10 = (key: string) => {
+      const weight = REWARD_TIERS[key].prizes.find((p: number[]) => p[0] === 10)?.[1] || 0;
+      return (weight / 100) * ((100 - itemWeights[key]) / 100);
+    };
+    expect(itemWeights.gold).toBeGreaterThan(itemWeights.silver);
+    expect(itemWeights.silver).toBeGreaterThan(itemWeights.normal);
+    expect(p10("gold")).toBeLessThan(0.05);
+    expect(p10("silver")).toBeLessThan(0.2);
+    expect(p10("gold")).toBeLessThan(p10("silver"));
+    expect(p10("silver")).toBeLessThan(p10("normal"));
+  });
+
+  it("银卡权益卡以基础卡为主，金卡仍保留稀有高价值卡", () => {
+    const weightOf = (key: string, name: string) =>
+      (helpers.REWARD_TIER_ITEMS?.[key] || []).find((x: any[]) => x[0] === name)?.[1] || 0;
+    const silverTotal = (helpers.REWARD_TIER_ITEMS?.silver || []).reduce((s: number, x: number[]) => s + x[1], 0);
+    const silverBasic = weightOf("silver", "arena") + weightOf("silver", "ai10") + weightOf("silver", "launch");
+    expect(silverBasic / silverTotal).toBeGreaterThan(0.85);
+    expect(weightOf("silver", "ad7")).toBeLessThan(1);
+    expect(weightOf("silver", "event")).toBeLessThan(0.1);
+    expect(weightOf("gold", "ad7")).toBeLessThanOrEqual(2);
+    expect(weightOf("gold", "event")).toBeLessThanOrEqual(1);
   });
 
   it("三档最高奖相同（800）、奖值都在阶梯上且每档都含 10~90 的十档", () => {
@@ -110,10 +145,12 @@ describe("幸运开卡 · 每日状态", () => {
 
 describe("幸运开卡 · 权益卡与三档分布", () => {
   it("物品奖权重会从积分奖池里等比例扣除，总权重保持 100", () => {
+    const expected: Record<string, number> = { normal: 5, silver: 25, gold: 45 };
     for (const key of ["normal", "silver", "gold"]) {
       const itemW = (helpers.REWARD_TIER_ITEMS?.[key] || []).reduce((s: number, x: number[]) => s + x[1], 0);
-      expect(itemW).toBeGreaterThan(0);
-      expect(itemW).toBeLessThanOrEqual(20.01);
+      expect(itemW).toBeCloseTo(expected[key], 6);
+      const pointW = REWARD_TIERS[key].prizes.reduce((s: number, p: number[]) => s + p[1], 0);
+      expect(itemW + pointW * ((100 - itemW) / 100)).toBeCloseTo(100, 6);
     }
   });
 

@@ -236,7 +236,7 @@ export default function MyRewards({ locale = "zh" }: { locale?: Locale }) {
                 ? "Sign in to see the benefit cards you won and sell them on the market."
                 : "登录后查看你抽到或买到的权益卡；未使用的卡可以上架到市场出售。"}
             </p>
-            <a href={loginHref} className="btn btn-accent !h-8 px-3 text-xs">
+            <a href={loginHref} className="btn btn-accent !h-8 px-3 text-[11.5px]">
               {en ? "Sign in" : "去登录"}
             </a>
           </div>
@@ -286,14 +286,14 @@ export default function MyRewards({ locale = "zh" }: { locale?: Locale }) {
                                 type="button"
                                 onClick={() => void submitSell(c)}
                                 disabled={busyId === c.id}
-                                className="btn btn-accent !h-7 px-2.5 text-[11px]"
+                                className="btn btn-accent !h-7 min-w-[56px] px-3 text-[11px]"
                               >
                                 {busyId === c.id ? <Loader2 className="h-3 w-3 animate-spin" /> : en ? "List" : "上架"}
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setSellingId(null)}
-                                className="btn btn-outline !h-7 px-2 text-[11px]"
+                                className="btn btn-outline !h-7 min-w-[56px] px-3 text-[11px]"
                               >
                                 {en ? "Cancel" : "取消"}
                               </button>
@@ -306,14 +306,14 @@ export default function MyRewards({ locale = "zh" }: { locale?: Locale }) {
                                 type="button"
                                 onClick={() => void activateCard(c)}
                                 disabled={busyId === c.id}
-                                className="btn btn-accent !h-8 px-2.5 text-[11.5px]"
+                                className="btn btn-accent !h-8 min-w-[68px] px-3 text-[11.5px]"
                               >
                                 {busyId === c.id ? <Loader2 className="h-3 w-3 animate-spin" /> : en ? "Use" : "使用"}
                               </button>
                             ) : (
                               <a
                                 href={useHref(c.item)}
-                                className="btn btn-accent !h-8 px-2.5 text-[11.5px]"
+                                className="btn btn-accent !h-8 min-w-[68px] px-3 text-[11.5px]"
                               >
                                 {en ? "Use" : "使用"}
                               </a>
@@ -321,7 +321,7 @@ export default function MyRewards({ locale = "zh" }: { locale?: Locale }) {
                             <button
                               type="button"
                               onClick={() => startSell(c)}
-                              className="inline-flex h-8 shrink-0 items-center gap-1 rounded-[9px] border border-border bg-card px-2.5 text-[11.5px] font-medium text-foreground/80 transition-colors hover:border-accent/50 hover:text-foreground"
+                              className="btn btn-outline !h-8 min-w-[68px] gap-1.5 px-3 text-[11.5px]"
                             >
                               <Tag className="h-3 w-3" aria-hidden="true" />
                               {en ? "Sell" : "出售"}
@@ -350,7 +350,7 @@ export default function MyRewards({ locale = "zh" }: { locale?: Locale }) {
                           type="button"
                           onClick={() => void cancelSell(c)}
                           disabled={busyId === c.id}
-                          className="inline-flex h-8 shrink-0 items-center gap-1 rounded-[9px] border border-border bg-card px-2.5 text-[11.5px] font-medium text-foreground/80 hover:border-accent/50"
+                          className="btn btn-outline !h-8 min-w-[68px] gap-1.5 px-3 text-[11.5px]"
                         >
                           {busyId === c.id ? <Loader2 className="h-3 w-3 animate-spin" /> : en ? "Unlist" : "下架"}
                         </button>
