@@ -12,6 +12,7 @@ import { formatDateIso } from "@/lib/utils";
 import { p } from "@/lib/paths";
 import { buildSearchIndex, searchIndex } from "@/lib/search";
 import { cx } from "@/lib/utils";
+import { whenIdle } from "@/lib/idle";
 import { fetchLiveCommunity } from "@/lib/community";
 import { fetchBoosts, fetchClicks, type BoostMap, type ClickMap } from "@/lib/clicks";
 import { isFavorite, toggleFavorite, subscribeFavorites, type FavItem, type FavKind } from "@/lib/favorites";
@@ -274,13 +275,18 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
   useEffect(() => {
     if (!products.some((p) => p.submittedBy)) return;
     let alive = true;
-    fetchLiveCommunity()
-      .then((list) => {
-        if (alive && list) setLiveCommunity(list);
-      })
-      .catch(() => {});
+    /* 这几个请求都是「补数据」而不是「出首屏」：推迟到首帧之后，
+       别和 HTML/CSS/island JS 抢跨境连接（国内 RTT 200ms 起） */
+    const cancel = whenIdle(() => {
+      fetchLiveCommunity()
+        .then((list) => {
+          if (alive && list) setLiveCommunity(list);
+        })
+        .catch(() => {});
+    });
     return () => {
       alive = false;
+      cancel();
     };
   }, [products]);
 
@@ -290,14 +296,17 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
   const [boosts, setBoosts] = useState<BoostMap>({});
   useEffect(() => {
     let alive = true;
-    fetchClicks().then((map) => {
-      if (alive) setClicks(map);
-    });
-    fetchBoosts().then((map) => {
-      if (alive) setBoosts(map);
+    const cancel = whenIdle(() => {
+      fetchClicks().then((map) => {
+        if (alive) setClicks(map);
+      });
+      fetchBoosts().then((map) => {
+        if (alive) setBoosts(map);
+      });
     });
     return () => {
       alive = false;
+      cancel();
     };
   }, []);
 
@@ -305,11 +314,14 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
   const [favs, setFavs] = useState<FavCountMap>({});
   useEffect(() => {
     let alive = true;
-    fetchFavs().then((map) => {
-      if (alive) setFavs(map);
+    const cancel = whenIdle(() => {
+      fetchFavs().then((map) => {
+        if (alive) setFavs(map);
+      });
     });
     return () => {
       alive = false;
+      cancel();
     };
   }, []);
 

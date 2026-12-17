@@ -1,9 +1,9 @@
 import { useMemo, useRef, useState, useEffect } from "react";
 import { Search, X } from "lucide-react";
 import { getDict, translate, tr, type Locale, usesEnglishCopy } from "@/i18n";
-import { searchIndex, buildSearchIndex, type SearchIndexEntry } from "@/lib/search";
+import { searchIndex, type SearchIndexEntry } from "@/lib/search";
+import { loadSearchIndex, prefetchSearchIndex } from "@/lib/search-data";
 import { p } from "@/lib/paths";
-import { products } from "@/data/products";
 
 /**
  * 首页 Hero 搜索条：直接输入出下拉结果。
@@ -26,9 +26,21 @@ export default function HeroSearch({ locale = "zh" }: { locale?: Locale }) {
   const [narrow, setNarrow] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  /* 与导航搜索共用索引：产品（网站 / 在线工具 / 站内托管工具） */
-  const index = useMemo(() => buildSearchIndex(products, locale), [locale]);
-  const results = query.trim() ? searchIndex(query, index, locale).slice(0, 8) : [];
+  /* 索引按需加载：以前这里 import 整个产品目录现建索引，编译出 364KB 的
+     bundle，等于为了一个下拉框把全站产品数据再打包一遍。现在与顶栏搜索
+     共用 /search-index.<lang>.json，挂载后立即拉取（约 20KB gzip）。 */
+  const [index, setIndex] = useState<SearchIndexEntry[] | null>(null);
+  useEffect(() => {
+    let alive = true;
+    prefetchSearchIndex(locale);
+    loadSearchIndex(locale).then((list) => {
+      if (alive) setIndex(list);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [locale]);
+  const results = query.trim() && index ? searchIndex(query, index, locale).slice(0, 8) : [];
 
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 639px)");

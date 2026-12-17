@@ -21,25 +21,33 @@ const metaDesc = en
 
 /* LaunchesExplorer 是全站唯一把完整产品对象塞进 React props 的地方。
  * 组件只读列表需要的字段，websiteUrl / launchBatch / verificationMethod 这些
- * 一个都不读，却会跟着 props 一起序列化进 HTML。这里按 LaunchProduct 精确裁剪，
- * description 也仍限制在索引匹配够用的前 110 字。 */
-const SLIM_DESC = 110;
+ * 一个都不读，却会跟着 props 一起序列化进 HTML。这里按 LaunchProduct 精确裁剪。
+ *
+ * 长度上限对齐搜索索引（src/lib/search.ts）：description 80 字（DESC_LIMIT）、
+ * 英文描述与关键词 100 字（KEYWORD_LIMIT）。以前留 110/原长，看似只多几十字，
+ * 实测 223 个产品里 descriptionEn 一项就占 73KB —— 它是整份 props 里最大的单项
+ * （占 42%），而搜索只用前 100 字做关键词，多传的部分一次也没被读过。
+ * 另外 props 要过 HTML 属性转义（每个引号变 &quot;），原始 JSON 175KB 会膨胀成
+ * 450KB 写进 HTML，加上这一步裁剪后首页列表页的 props 只剩约 1/3 量级。 */
+const DESC_LIMIT = 80;
+const KEYWORD_LIMIT = 100;
+const TAG_LIMIT = 6;
 /* 返回 string 而非 string | undefined：Product.description 是必填字段，
    空值统一收敛成空串，组件里拿到的类型才与 Product 对齐。 */
-const slimDesc = (s?: string): string => (!s ? "" : s.length <= SLIM_DESC ? s : s.slice(0, SLIM_DESC));
+const clip = (s: string | undefined, limit: number): string => (!s ? "" : s.length <= limit ? s : s.slice(0, limit));
 const launchProducts: LaunchProduct[] = products.map((p) => ({
   id: p.id,
   slug: p.slug,
   name: p.name,
   shortDescription: p.shortDescription,
-  shortDescriptionEn: p.shortDescriptionEn,
+  shortDescriptionEn: clip(p.shortDescriptionEn, KEYWORD_LIMIT),
   shortDescriptionZh: p.shortDescriptionZh,
-  description: slimDesc(p.description),
-  descriptionEn: slimDesc(p.descriptionEn),
+  description: clip(p.description, DESC_LIMIT),
+  descriptionEn: clip(p.descriptionEn, KEYWORD_LIMIT),
   developerName: p.developerName,
   icon: p.icon,
   category: p.category,
-  tags: p.tags,
+  tags: p.tags.slice(0, TAG_LIMIT),
   publishedAt: p.publishedAt,
   verificationStatus: p.verificationStatus,
   makerType: p.makerType,

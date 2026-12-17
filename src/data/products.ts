@@ -1,5 +1,6 @@
 import type { Product, ProductKind } from "./types";
 import communityProducts from "./community.json";
+import iconMap from "./icon-map.json";
 
 /**
  * SolHub 产品数据。
@@ -20,9 +21,16 @@ import communityProducts from "./community.json";
  * public/icons/ 里是平均 15.6KB 的 256×256 PNG，而卡片最大只显示 44×44 CSS px。
  * 首页一次铺 106 张，在国内网络（GitHub Pages 无边缘节点）这是几十秒的下载量。
  * scripts/make-icon-webp.mjs 生成同名 96×96 WebP 到 /icons/w/，这里统一换路径，
- * 原 PNG 保留作兜底（脚本会校验缺件）。外置图标（后端 /icon/<id>、第三方 webp）不动。
+ * 原 PNG 保留作兜底（脚本会校验缺件）。
+ *
+ * 外链图标（社区投稿带的第三方域名、后端 /icon/<id>）由
+ * scripts/localize-icons.mjs 抓成本地缩略图，映射写在 icon-map.json。
+ * 抓不到就保持原样，列表行会退回首字母色块 —— 但绝不为了一个 44px 图
+ * 去多握一次跨境 TLS：首屏 48 行里这类外链最多时有 9 个，各自独立 DNS+TCP+TLS。
  */
 function withThumb(p: Product): Product {
+  const local = (iconMap as Record<string, string>)[p.slug];
+  if (local) return { ...p, icon: local };
   if (!p.icon || !p.icon.startsWith("/icons/") || !/\.png$/i.test(p.icon)) return p;
   return { ...p, icon: p.icon.replace("/icons/", "/icons/w/").replace(/\.png$/i, ".webp") };
 }

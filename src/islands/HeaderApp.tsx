@@ -28,6 +28,7 @@ import type { SearchIndexEntry } from "@/data/types";
 import InstallApp from "@/components/InstallApp";
 import Avatar from "@/components/Avatar";
 import { searchIndex } from "@/lib/search";
+import { loadSearchIndex, prefetchSearchIndex } from "@/lib/search-data";
 import { avatarOf, fetchMe, logout, type AuthUser } from "@/lib/auth";
 import { cx } from "@/lib/utils";
 import { p } from "@/lib/paths";
@@ -36,7 +37,6 @@ import type { Locale } from "@/i18n";
 
 interface Props {
   currentRoute: string;
-  searchIndex: SearchIndexEntry[];
   locale?: Locale;
   /** 这一页只有中文版：不渲染语言切换按钮（点了只会 404） */
   noEn?: boolean;
@@ -54,8 +54,12 @@ interface Props {
  * 设计语言沿用 SolHub：白底 + 暖灰描边 + 橙色激活态（不是 X 的黑白反色），
  * 这样侧栏只改变信息架构，不改变品牌观感。
  */
-export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", noEn = false }: Props) {
+export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }: Props) {
   const [searchOpen, setSearchOpen] = useState(false);
+  /* 搜索索引不再走 props（以前每个页面的 island props 里都塞着 175KB 转义后的索引），
+     改成打开搜索时按需拉 /search-index.<lang>.json；挂载后空闲预取，
+     正常情况点开时已经就绪。null = 还在路上。 */
+  const [searchData, setSearchData] = useState<SearchIndexEntry[] | null>(null);
   const [user, setUser] = useState<AuthUser | null>(null);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   /* 手机底栏：按桌面侧栏的完整顺序铺开，放不下就整条横滑。
@@ -68,6 +72,21 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
   /* 新手引导问号只在首页（route === "/"）显示，其它页面不占位 */
   const isHome = currentRoute === "/";
   const en = usesEnglishCopy(locale);
+
+  /* 搜索索引：挂载后空闲预取；真打开搜索时再兜底拉一次（预取可能还没回来） */
+  useEffect(() => {
+    prefetchSearchIndex(locale);
+  }, [locale]);
+  useEffect(() => {
+    if (!searchOpen || searchData) return;
+    let alive = true;
+    loadSearchIndex(locale).then((list) => {
+      if (alive) setSearchData(list);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [searchOpen, searchData, locale]);
 
   /* 侧栏选中胶囊的几何：不用「每个行自己一个背景」，而是让一枚胶囊在行之间滑动。
      量取当前 [aria-current="page"] 行的 offsetTop / offsetHeight 写进 CSS 变量，
@@ -501,7 +520,14 @@ export default function HeaderApp({ currentRoute, searchIndex, locale = "zh", no
 
 
       {/* 全站搜索浮层 */}
-      {searchOpen && <SearchDialog index={searchIndex} locale={locale} onClose={() => setSearchOpen(false)} />}
+      {searchOpen && (
+        <SearchDialog
+          index={searchData ?? []}
+          loading={searchData === null}
+          locale={locale}
+          onClose={() => setSearchOpen(false)}
+        />
+      )}
     </>
   );
 }
@@ -789,9 +815,9 @@ function ThemeButton({ en = false }: { en?: boolean }) {
 /* ---------------- 搜索浮层 ---------------- */
 
 function SearchDialog({
-  index, locale, onClose,
+  index, locale, onClose, loading = false,
 }: {
-  index: SearchIndexEntry[]; locale: Locale; onClose: () => void;
+  index: SearchIndexEntry[]; locale: Locale; onClose: () => void; loading?: boolean;
 }) {
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -863,7 +889,13 @@ function SearchDialog({
                 <p className="mt-1.5 text-[11px] text-muted-foreground/70">{translate(dict, "search.hintTips")}</p>
               </div>
             )}
-            {hasQuery && results.length === 0 && (
+            {/* 索引是按需加载的：还在路上时不能显示「没有匹配」，否则用户会以为真没结果 */}
+            {hasQuery && loading && results.length === 0 && (
+              <div className="px-4 py-7 text-center">
+                <p className="text-sm text-muted-foreground">{en ? "Loading index…" : "正在加载索引…"}</p>
+              </div>
+            )}
+            {hasQuery && !loading && results.length === 0 && (
               <div className="px-4 py-7 text-center">
                 <p className="text-sm text-muted-foreground">{translate(dict, "search.emptyTitle", { q: query.trim() })}</p>
                 <a href={fallbackHref} className="mt-2 inline-block text-[12px] text-accent hover:underline">

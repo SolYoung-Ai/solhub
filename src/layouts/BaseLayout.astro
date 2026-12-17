@@ -1,7 +1,5 @@
 ---
 import { siteConfig } from "@/data/site";
-import { products } from "@/data/products";
-import { buildSearchIndex } from "@/lib/search";
 import { p, stripBase, absoluteUrl, baseUrl } from "@/lib/paths";
 import { base as apiBaseUrl } from "@/lib/api-base";
 import { LOCALES, localeMeta, type Locale, usesEnglishCopy } from "@/i18n";
@@ -63,8 +61,9 @@ const canonical = absoluteUrl(route, locale);
    使用新文件名 og-cover-apac.jpg 以绕过 X / Telegram 等平台对旧图的长期缓存。 */
 const ogImage = absoluteUrl("/og-cover-apac.jpg", "zh");
 const ogImageAlt = "SolHub — Launch your indie product from anywhere and get seen across China and Asia-Pacific";
-/* 全站导航搜索索引产品（网站 / 在线工具 / 站内托管工具） */
-const searchIndex = buildSearchIndex(products, locale);
+/* 全站导航搜索索引不再在这里构建：它曾作为 props 序列化进每个页面的
+   HeaderApp（HTML 转义后 175KB / gzip 51KB），而用户点开搜索才真正用得上。
+   现在由 /search-index.<lang>.json 按需加载，见 src/lib/search-data.ts。 */
 const currentRoute = stripBase(Astro.url.pathname);
 /* 预连接用的 API 源站（只取 origin，路径部分交给各请求自己拼） */
 const apiOrigin = (() => {
@@ -253,7 +252,7 @@ const orgJsonLd = {
         app-shell 必须在 lg 断点才变成 flex —— 手机上侧栏是 display:none，
         若整体一直是 flex，移动顶栏会成为第一个 flex item 而被挤成窄条。 */}
     <div class="app-shell">
-      <HeaderApp client:load currentRoute={currentRoute} searchIndex={searchIndex} locale={locale} noEn={noEn} />
+      <HeaderApp client:load currentRoute={currentRoute} locale={locale} noEn={noEn} />
       <div class={bare ? "app-content app-content-bare" : "app-content"}>
         <main class={bare || fill ? "flex min-h-0 flex-1 flex-col" : "flex-1"}>
           <slot />
@@ -262,10 +261,12 @@ const orgJsonLd = {
         {!bare && <Footer locale={locale} />}
       </div>
     </div>
-    {/* 首次访问六步引导：组件自己读 localStorage 决定是否弹，无需服务端状态 */}
-    <WelcomeDialog client:load locale={locale} />
+    {/* 首次访问六步引导：组件自己读 localStorage 决定是否弹，无需服务端状态。
+        client:idle 而不是 load —— 这两个弹窗首屏根本不会出现，用 load 等于
+        让每一页的第一屏都为两个「还没点开的东西」下载并水合约 23KB JS。 */}
+    <WelcomeDialog client:idle locale={locale} />
     {/* 全局充值弹窗：任意场景 openTopUp() / 派发 solhub:open-topup 即可弹出 */}
-    <TopUpDialog client:load locale={locale} />
+    <TopUpDialog client:idle locale={locale} />
     {/* Liquid Glass 镜面高光：光标在玻璃面上移动时，把相对坐标写进
         --sh-mx / --sh-my，由 CSS 里的 radial-gradient 画出一团跟着走的光。
         只在"有精确指针 + 没开减弱动效"的设备上运行；触屏直接跳过。
