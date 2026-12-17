@@ -44,15 +44,17 @@ export default defineConfig({
   output: "static",
   trailingSlash: "always",
   compressHTML: true,
-  /* 样式全部内联进 <head>。
+  /* 样式走外链 /_astro/*.css，不再逐页内联。
    *
-   * 原因：GitHub Pages 在国内没有边缘节点，一个 20KB 的 global.css 实测要
-   * 2.8–3.1s 才返回首字节。HTML 早就到了、样式还没到，浏览器就一直白屏——
-   * 这正是「国内打开很卡」的观感来源。
+   * 当初内联是为了绕开 GitHub Pages：国内没有边缘节点，一个 20KB 的
+   * global.css 实测要 2.8–3.1s 才返回首字节，HTML 到了样式没到，浏览器一直白屏。
    *
-   * 内联后样式随 HTML 一起到达，白屏消失；代价是每页多几 KB（gzip 后约 5KB），
-   * 换掉一次跨洋往返，非常划算。 */
-  build: { inlineStylesheets: "always" },
+   * 现在站已经迁到 Cloudflare Pages，CSS 和 HTML 从同一个边缘节点出，且
+   * /_astro/* 带内容哈希、走 _headers 里的 immutable 一年缓存 ——
+   * 外链反而更划算：首次渲染只多一次同源往返（几十毫秒），之后每个页面
+   * 都命中本地缓存，白屏换成了「样式复用」。省下的是每页 23KB gzip 的
+   * 重复传输：首页 HTML 从 60KB 降到 37KB 左右，国内移动网络下的差别很明显。 */
+  build: { inlineStylesheets: "auto" },
   integrations: [react(), sitemap({ filter: sitemapFilter })],
   vite: {
     plugins: [tailwindcss()],

@@ -57,6 +57,9 @@ export type LaunchProduct = Pick<
   | "submittedBy"
 >;
 
+/* 每次「加载更多」追加的行数，也是首屏行数 */
+const PAGE_SIZE = 48;
+
 function VerificationBadge({ status, isDemo, locale }: { status: Product["verificationStatus"]; isDemo: boolean; locale: Locale }) {
   const cfg = {
     verified: {
@@ -445,6 +448,18 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
 
   const shown = filteredProducts;
   const total = shown.length;
+
+  /* 首屏只铺 PAGE_SIZE 行，其余点「加载更多」追加。
+     200 多行一次铺开是约 8000 个节点，手机端首帧和滚动都要为看不见的内容付钱；
+     分批后首帧只处理 48 行。筛选/搜索/换方向时不分批 —— 匹配结果本来就少，
+     再藏起来反而要用户多点一次。 */
+  const [limit, setLimit] = useState(PAGE_SIZE);
+  const filtering = maker !== "all" || group !== "all" || category !== "all" || query.trim() !== "";
+  useEffect(() => {
+    setLimit(PAGE_SIZE);
+  }, [maker, group, category, query]);
+  const visibleRows = filtering ? shown : shown.slice(0, limit);
+  const remaining = total - visibleRows.length;
   /* 排名查找原来是每行一次 ranked.findIndex，194 行就是 194×194 次比较，
      而且每次重渲染都重来一遍。改成一次性建表。 */
   const rankMap = useMemo(() => {
@@ -608,7 +623,7 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
 
         {shown.length > 0 && (
           <ul className="card divide-y divide-border overflow-hidden">
-            {shown.map((p) => (
+            {visibleRows.map((p) => (
               <ProductRow
               key={p.id}
               product={p}
@@ -620,6 +635,18 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
             />
             ))}
           </ul>
+        )}
+
+        {remaining > 0 && (
+          <div className="mt-4 flex justify-center">
+            <button
+              type="button"
+              className="btn btn-outline"
+              onClick={() => setLimit((n) => n + PAGE_SIZE)}
+            >
+              {usesEnglishCopy(locale) ? `Show more · ${remaining} left` : `加载更多 · 还剩 ${remaining} 个`}
+            </button>
+          </div>
         )}
       </div>
 
