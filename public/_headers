@@ -12,10 +12,8 @@
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
-# 搜索索引：文件名不带哈希，内容随产品库变化；给 10 分钟缓存，
-# 与 HTML 同一节奏，避免用户搜到已下线的产品
-/search-index.*.json
-  Cache-Control: public, max-age=600, s-maxage=600
+# 搜索索引（/search-index.*.json）沿用上面 /* 的 10 分钟缓存：
+# 内容和产品库同步变化，不能按静态资源长期缓存
 
 # 自托管字体（文件名不变，改动时换文件名）
 /fonts/*
