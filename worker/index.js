@@ -541,41 +541,90 @@ async function writeUidRecord(env, uid, value) {
 }
 async function ensureUserUid(env, email, user) {
   const login = String(email || "").trim().toLowerCase();
+  if (!login) return "";
+  if (memoEnsureUid.has(login)) return memoEnsureUid.get(login);
   const fresh = await kvGetJSON(env, `user:${login}`, null, true);
   const rec = fresh || user;
-  if (!login || !rec) return "";
+  if (!rec) return "";
   let uid = String(rec.uid || user?.uid || "").trim().toLowerCase();
   if (uid && !isUid(uid)) throw new Error("invalid account uid");
   if (!uid) uid = await deriveLegacyUid(login);
   const mapped = await kvGetJSON(env, `uid:${uid}`, null, true);
   if (mapped && mapped.email && mapped.email !== login) throw new Error("account uid conflict");
-  if (fresh && String(fresh.uid || "") !== uid) {
-    fresh.uid = uid;
-    await kvPutJSON(env, `user:${login}`, fresh);
+  /* 补齐 uid 映射属于「自愈写」：读接口（公开主页 / 我 / 我的产品）也会走到这里。
+     免费版 KV 每天只有 1000 次写入，额度打满时 put 会抛错 —— 绝对不能因为
+     补映射失败就让整个读取请求 503（否则头像 / 主页 / 产品会一起像「丢了」）。
+     写不进去就跳过；uid 由邮箱确定性派生，内存里照样返回，下次额度恢复再补写。 */
+  try {
+    if (fresh && String(fresh.uid || "") !== uid) {
+      fresh.uid = uid;
+      await kvPutJSON(env, `user:${login}`, fresh);
+    }
+    if (!mapped || mapped.email !== login || normalizeHandle(mapped.handle || "") !== normalizeHandle(rec.handle || "")) {
+      await writeUidRecord(env, uid, { email: login, handle: rec.handle || "" });
+    }
+  } catch (err) {
+    console.warn("[uid] lazy mapping failed:", login, String((err && err.message) || err));
   }
-  if (!mapped || mapped.email !== login || normalizeHandle(mapped.handle || "") !== normalizeHandle(rec.handle || "")) {
-    await writeUidRecord(env, uid, { email: login, handle: rec.handle || "" });
-  }
+  memoEnsureUid.set(login, uid);
   return uid;
 }
+/* ---------------- 单次请求内的解析记忆 ----------------
+   /users/<login> 与 /my-products 要遍历 200+ 个产品逐个判断归属，每次历史别名
+   解析都要多次 KV get；不缓存会在一通请求里发出数千次子请求，撞上 Workers
+   单次调用上限（"Too many API requests by single Worker invocation"）——
+   表现就是个人主页 / 我的产品整页打不开。这里按调用作用域缓存解析结果：
+   同一轮请求里同一个别名只解析一次。handleApi 入口会清空。 */
+let memoResolveEmail = new Map();
+let memoResolveUid = new Map();
+let memoEnsureUid = new Map();
+function resetResolveMemo() {
+  memoResolveEmail = new Map();
+  memoResolveUid = new Map();
+  memoEnsureUid = new Map();
+}
+
+/** 批量预热归属标识解析：把 200+ 产品里出现的历史 handle/邮箱去重后并行解析。
+    并行后总耗时只取决于「单个标识解析链路的深度」（几次 KV get），而不是产品数量。 */
+async function warmOwnerIdentifiers(env, products) {
+  if (!Array.isArray(products) || !products.length) return;
+  const raws = new Set();
+  for (const p of products) {
+    if (!p) continue;
+    if (!isUid(p.ownerUid)) {
+      if (p.submittedBy) raws.add(String(p.submittedBy).trim());
+      if (p.developerLogin) raws.add(String(p.developerLogin).trim());
+    }
+    if (!isUid(p.developerUid) && p.developerLogin) raws.add(String(p.developerLogin).trim());
+  }
+  await Promise.all([...raws].filter(Boolean).map((raw) => resolveAccountUid(env, raw).catch(() => "")));
+}
+
 /** 可变的历史邮箱 / handle 只在解析时换成 UID；显式 UID 不匹配时绝不回退。 */
 async function resolveAccountUid(env, value) {
   const raw = String(value || "").trim();
   if (!raw) return "";
+  const key = raw.toLowerCase();
+  if (memoResolveUid.has(key)) return memoResolveUid.get(key);
+  let result = "";
   if (isUid(raw)) {
     const uid = raw.toLowerCase();
-    return (await kvGetJSON(env, `uid:${uid}`, null, true)) ? uid : "";
-  }
-  let email = "";
-  if (isEmailLogin(raw)) {
-    email = await resolveCurrentEmail(env, raw);
+    result = (await kvGetJSON(env, `uid:${uid}`, null, true)) ? uid : "";
   } else {
-    const mapped = await env.PROFILES.get(`handle:${normalizeHandle(raw)}`, { cacheTtl: 30 });
-    if (mapped) email = await resolveCurrentEmail(env, mapped);
+    let email = "";
+    if (isEmailLogin(raw)) {
+      email = await resolveCurrentEmail(env, raw);
+    } else {
+      const mapped = await env.PROFILES.get(`handle:${normalizeHandle(raw)}`, { cacheTtl: 30 });
+      if (mapped) email = await resolveCurrentEmail(env, mapped);
+    }
+    if (email) {
+      const user = await kvGetJSON(env, `user:${email}`, null, true);
+      result = user ? await ensureUserUid(env, email, user) : "";
+    }
   }
-  if (!email) return "";
-  const user = await kvGetJSON(env, `user:${email}`, null, true);
-  return user ? ensureUserUid(env, email, user) : "";
+  memoResolveUid.set(key, result);
+  return result;
 }
 async function ownerMatches(env, value, identity) {
   const uid = identityUid(identity);
@@ -615,6 +664,7 @@ async function recordOwnedBy(env, record, identity, uidKeys, legacyKeys) {
   return false;
 }
 async function productsOfIdentity(env, community, identity) {
+  await warmOwnerIdentifiers(env, community);
   const out = [];
   for (const product of community) {
     if (await communityProductOwnedBy(env, product, identity)) out.push(toCard(product));
@@ -622,6 +672,7 @@ async function productsOfIdentity(env, community, identity) {
   return out;
 }
 async function claimedSlugsForIdentity(env, index, identity, user) {
+  await warmOwnerIdentifiers(env, index);
   const owned = [];
   for (const product of index) {
     if (product && product.slug && await productOwnedBy(env, product, identity)) owned.push(product.slug);
@@ -687,8 +738,13 @@ async function getSessionUser(request, env) {
     if (isUid(s.uid)) {
       /* 新会话只认 UID → 当前邮箱。handle 是可改展示名，永远没有身份裁决权。 */
       const mapping = await kvGetJSON(env, `uid:${String(s.uid).toLowerCase()}`, null, true);
-      if (!mapping || !mapping.email) return null;
-      email = mapping.email;
+      if (mapping && mapping.email) {
+        email = mapping.email;
+      } else {
+        /* uid 映射还没补上（KV 写入额度打满时 lazy 补写会跳过）：
+           退回会话里记录的邮箱，避免老会话被误判成过期而整页显示未登录。 */
+        email = await resolveCurrentEmail(env, s.email || "");
+      }
     } else {
       /* 老会话没有 UID：只沿 email alias 链迁移，绝不拿 handle 覆盖 email。 */
       email = await resolveCurrentEmail(env, s.email || "");
@@ -2156,10 +2212,14 @@ async function takeVCode(env, purpose, email, input) {
  * 返回空串表示这个邮箱既不是现有账号，也不是任何账号的旧地址。
  */
 async function resolveCurrentEmail(env, email) {
-  let cur = String(email || "").trim().toLowerCase();
+  const start = String(email || "").trim().toLowerCase();
+  if (!start) return "";
+  if (memoResolveEmail.has(start)) return memoResolveEmail.get(start);
+  let cur = start;
   const seen = new Set();
+  let result = "";
   for (let i = 0; i < 8; i++) {
-    if (!cur || seen.has(cur)) return "";
+    if (!cur || seen.has(cur)) break;
     seen.add(cur);
     /* alias 优先于 user：即使历史上旧邮箱曾被重新注册，也不能覆盖原账号迁移链。 */
     const alias = await env.PROFILES.get(`alias:${cur}`, { cacheTtl: 30 });
@@ -2167,10 +2227,12 @@ async function resolveCurrentEmail(env, email) {
       cur = String(alias).trim().toLowerCase();
       continue;
     }
-    if (await env.PROFILES.get(`user:${cur}`, { cacheTtl: 30 })) return cur;
-    return "";
+    if (await env.PROFILES.get(`user:${cur}`, { cacheTtl: 30 })) result = cur;
+    break;
   }
-  return "";
+  memoResolveEmail.set(start, result);
+  if (result) memoResolveEmail.set(result, result);
+  return result;
 }
 
 /** 用途 → 邮件里的一句话说明 */
@@ -2551,7 +2613,10 @@ async function readCommunity(env) {
   const cached = await kvGetJSON(env, KV_COMMUNITY, null);
   if (cached) return cached;
   const fromRepo = await githubJSON(env, "src/data/community.json");
-  if (fromRepo) await kvPutJSON(env, KV_COMMUNITY, fromRepo);
+  if (fromRepo) {
+    /* 回写缓存只是加速下一次读取：KV 写入额度打满时不能因此让读接口 503 */
+    try { await kvPutJSON(env, KV_COMMUNITY, fromRepo); } catch { /* 忽略 */ }
+  }
   return fromRepo || [];
 }
 
@@ -2560,7 +2625,9 @@ async function readProductIndex(env) {
   const cached = await kvGetJSON(env, KV_INDEX, null);
   if (cached) return cached;
   const fromRepo = await githubJSON(env, "src/data/product-index.json");
-  if (fromRepo) await kvPutJSON(env, KV_INDEX, fromRepo);
+  if (fromRepo) {
+    try { await kvPutJSON(env, KV_INDEX, fromRepo); } catch { /* 同 readCommunity：缓存失败不影响读取 */ }
+  }
   return fromRepo || [];
 }
 
@@ -3087,6 +3154,7 @@ async function myProductsFor(env, identity) {
     kvGetJSON(env, `user:${sid}`, null, true),
   ]);
   const claimed = new Set(claimedSlugsOf(user));
+  await Promise.all([warmOwnerIdentifiers(env, community), warmOwnerIdentifiers(env, index)]);
   const map = new Map();
   for (const p of [...community, ...index]) {
     if (!p || !p.slug || map.has(p.slug) || p.makerType === "company") continue;
@@ -3570,6 +3638,7 @@ async function ownedProductCount(env, sid, handle) {
   }
   let communityCount = 0;
   if (identity) {
+    await warmOwnerIdentifiers(env, community);
     for (const p of community) {
       if (await communityProductOwnedBy(env, p, identity)) communityCount += 1;
     }
@@ -3689,12 +3758,17 @@ async function refCodeOf(env, sid) {
     const code = refCodeFromSid(sid, salt);
     const owner = await env.PROFILES.get(codeIndexKey(code), { cacheTtl: 30 });
     if (owner === sid) {
-      await kvPutJSON(env, codeOfSidKey(sid), { code });
+      try { await kvPutJSON(env, codeOfSidKey(sid), { code }); } catch { /* 缓存写失败不阻断读 */ }
       return code;
     }
     if (!owner) {
-      await env.PROFILES.put(codeIndexKey(code), sid);
-      await kvPutJSON(env, codeOfSidKey(sid), { code });
+      try {
+        await env.PROFILES.put(codeIndexKey(code), sid);
+        await kvPutJSON(env, codeOfSidKey(sid), { code });
+      } catch {
+        /* KV 写入额度打满：仍返回确定性生成的码。同一 sid 每次算出同一个 code，
+           下次额度恢复时会补写映射；不能因为写缓存失败让钱包页 503 */
+      }
       return code;
     }
     /* 已被别人占用：换 salt 再来，最多 8 次（概率极低） */
@@ -4319,6 +4393,8 @@ async function hostedIndexRemove(env, id) {
  * 所以 AI 调用与网页/小程序共用同一套校验、限流和写入逻辑。
  */
 async function handleApi(request, env, ctx) {
+    /* 单次请求作用域：清空历史别名解析缓存，避免跨请求留存过期映射 */
+    resetResolveMemo();
     /* 兜底：任何未捕获异常都转成 JSON。
        免费版 KV 只有 1000 写/天，额度打满时写操作会抛错——不兜住的话前端
        拿到的是 Cloudflare 默认 500 页，既看不出原因也没法重试提示。 */
@@ -4333,7 +4409,9 @@ async function handleApi(request, env, ctx) {
         return json(request, { ok: false, error: err.message, code: err.code }, err.status);
       }
       const badArg = /invalid|must be at least|bad request|\b400\b/i.test(msg);
-      const quota = !badArg && /exceeded|429|too many|write limit|quota ?exceeded/i.test(msg);
+      /* "Too many API requests by single Worker invocation" 是单次调用的子请求
+         超限（代码问题），不是 KV 写入额度 —— 不要误报成「存储写入额度已用尽」 */
+      const quota = !badArg && !/Worker invocation/i.test(msg) && /exceeded|429|too many|write limit|quota ?exceeded/i.test(msg);
       if (badArg) {
         return json(request, {
           ok: false,
@@ -4987,7 +5065,10 @@ async function handleApiInner(request, env, ctx) {
         if (identity.type === "email") {
           const u = identity.user;
           const rec = await kvGetJSON(env, `user:${u.email}`, null, true);
-          const handle = rec ? await ensureUserHandle(env, u.email, rec) : (u.handle || handleFromEmail(u.email));
+          /* 补 handle 是自愈写：写入额度打满时退回已有 handle，别让资料读取 503 */
+          const handle = rec
+            ? await ensureUserHandle(env, u.email, rec).catch(() => (rec.handle || handleFromEmail(u.email)))
+            : (u.handle || handleFromEmail(u.email));
           return json(request, {
             login: handle,
             handle,
@@ -7030,10 +7111,16 @@ async function handleApiInner(request, env, ctx) {
       const now = Date.now();
       const week = arenaWeekOf(now);
       let weeks = await readArenaWeeks(env);
-      const changed = await settleArenaWeeks(env, weeks, now);
-      if (changed) {
-        weeks = pruneArenaWeeks(weeks);
-        await kvPutJSON(env, ARENA_KEY, weeks);
+      try {
+        const changed = await settleArenaWeeks(env, weeks, now);
+        if (changed) {
+          weeks = pruneArenaWeeks(weeks);
+          await kvPutJSON(env, ARENA_KEY, weeks);
+        }
+      } catch (err) {
+        /* 读接口不因「结算落盘失败」（典型是 KV 每日写入额度打满）整体 503：
+           内存里的 weeks 已经带上结算结果，先用它渲染，下次访问再尝试落盘 */
+        console.warn("[arena] settle deferred:", String((err && err.message) || err));
       }
       const cur = weeks[week.key] || { key: week.key, startAt: week.startAt, endAt: week.endAt, entries: [] };
       const entriesRaw = Array.isArray(cur.entries) ? cur.entries : [];
@@ -7183,19 +7270,28 @@ async function handleApiInner(request, env, ctx) {
         const markKey = `bounty:refunded:${b.id}`;
         const marked = await kvGetJSON(env, markKey, null);
         if (refund > 0 && b.owner && !marked) {
-          await addPoints(env, b.ownerUid || b.owner, refund, {
-            type: "bounty_refund",
-            note: `悬赏到期未发放退款 · ${b.title || b.id}`,
-            ref: b.id,
-          });
-          await kvPutJSON(env, markKey, { at: new Date(now).toISOString(), amount: refund });
+          try {
+            await addPoints(env, b.ownerUid || b.owner, refund, {
+              type: "bounty_refund",
+              note: `悬赏到期未发放退款 · ${b.title || b.id}`,
+              ref: b.id,
+            });
+            await kvPutJSON(env, markKey, { at: new Date(now).toISOString(), amount: refund });
+          } catch (err) {
+            console.warn("[bounties] refund deferred:", String((err && err.message) || err));
+          }
         }
         b.status = "expired";
         b.remaining = 0;
         b.closedAt = new Date(now).toISOString();
         changed = true;
       }
-      if (changed) await kvPutJSON(env, BOUNTY_KEY, list);
+      if (changed) {
+        try { await kvPutJSON(env, BOUNTY_KEY, list); } catch (err) {
+          /* 同上：悬赏列表照常返回，过期状态已在内存生效 */
+          console.warn("[bounties] persist deferred:", String((err && err.message) || err));
+        }
+      }
 
       let viewer = "";
       let viewerUid = "";

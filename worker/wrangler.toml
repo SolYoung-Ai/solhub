@@ -13,8 +13,14 @@ routes = [
   { pattern = "mcp.solhub.work", custom_domain = true },
   # 同源接口：主站页面直接请求 /api/*，复用已建立的跨境连接，
   # 省掉一个域名的 DNS/TCP/TLS 握手与 CORS 预检（国内每域名 0.5–1s）。
-  # 其余路径仍由 Cloudflare Pages 提供，Worker 只接管 /api/*。
-  { pattern = "solhub.work/api/*", zone_name = "solhub.work" }
+  # 其余路径仍由 Cloudflare Pages 提供，Worker 只接管这些前缀。
+  { pattern = "solhub.work/api/*", zone_name = "solhub.work" },
+  # 图片短链同样由 Worker 产出：接口返回的头像 / 上传图标 / 托管工具 logo
+  # 都是 https://solhub.work/avatar/<login> 这类同源地址。不接管这些前缀的话
+  # 请求会落到 Pages 得到 404 —— 头像、开发者主页、产品图标会整批消失。
+  { pattern = "solhub.work/avatar/*", zone_name = "solhub.work" },
+  { pattern = "solhub.work/icon/*", zone_name = "solhub.work" },
+  { pattern = "solhub.work/hosted/*", zone_name = "solhub.work" }
 ]
 
 # 自定义域名生效后可关闭 workers.dev（国内不可达）
