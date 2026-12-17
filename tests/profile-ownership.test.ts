@@ -1,6 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi, afterEach } from "vitest";
 // @ts-ignore 被测 Worker 模块保持纯 JavaScript，Vitest 直接转译导入。
 import worker from "../worker/index.js";
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 /**
  * 回归：个人主页 / 我的产品遍历大量产品时不能把 KV 子请求打爆。
@@ -168,6 +172,64 @@ describe("个人主页 / 我的产品的子请求预算", () => {
     expect(slugs).toContain("prod-0");
     expect(slugs).toContain("prod-1");
     expect(slugs).toContain("prod-2");
+    expect(kv.gets).toBeLessThan(400);
+  });
+
+  it("/ai/chat 构建用户上下文时子请求同样受控，并正常返回 SSE", async () => {
+    const { env, kv } = makeEnv();
+    await seedCatalogScale(kv);
+    await putJSON(kv, "session:test-session", {
+      email: "me@example.com",
+      uid: UID_ME,
+      handle: "me",
+      pwdVersion: 0,
+      createdAt: "2026-12-01T00:00:00.000Z",
+    });
+    env.DEEPSEEK_API_KEY = "test-key";
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        const body = new ReadableStream({
+          start(controller) {
+            controller.enqueue(
+              new TextEncoder().encode('data: {"choices":[{"delta":{"content":"ok"}}]}\n\ndata: [DONE]\n\n'),
+            );
+            controller.close();
+          },
+        });
+        return new Response(body, { status: 200, headers: { "content-type": "text/event-stream" } });
+      }),
+    );
+
+    kv.gets = 0;
+    const res = await worker.fetch(
+      new Request("https://solhub.work/api/ai/chat", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Cookie: "solhub_session=test-session",
+          Origin: "https://solhub.work",
+        },
+        body: JSON.stringify({
+          messages: [
+            { role: "user", content: "你好" },
+            { role: "assistant", content: "你好" },
+            { role: "user", content: "给我一份上架与推广清单" },
+          ],
+          locale: "zh",
+          focus: "prod-0",
+        }),
+      }),
+      env,
+      { waitUntil() {} } as any,
+    );
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type") || "").toContain("text/event-stream");
+    const text = await res.text();
+    expect(text).toContain('"delta":"ok"');
+    expect(text).toContain('"done":true');
+    /* 修复前这里会数千次 KV 读取，超过 Workers 单次调用上限直接 503 */
     expect(kv.gets).toBeLessThan(400);
   });
 });
