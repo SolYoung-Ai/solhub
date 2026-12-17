@@ -153,23 +153,58 @@ function inspectHtml(html, baseUrl) {
       html.match(/<meta[^>]+content=["']([\s\S]*?)["'][^>]+property=["']og:description["']/i) ||
       [])[1] || "",
   );
-  const iconCandidates = [];
+  const scored = [];
+  const add = (href, score) => {
+    if (!href) return;
+    try {
+      const abs = new URL(decodeEntities(href), baseUrl).toString();
+      scored.push({ url: abs, score });
+    } catch {
+      /* ignore */
+    }
+  };
+  let manifestUrl = "";
   for (const tag of html.match(/<link\b[^>]*>/gi) || []) {
-    if (!/\brel=["'][^"']*icon[^"']*["']/i.test(tag)) continue;
+    const rel = ((tag.match(/\brel=["']([^"']+)["']/i) || [])[1] || "").toLowerCase();
     const href = (tag.match(/\bhref=["']([^"']+)["']/i) || [])[1] || "";
     if (!href) continue;
+    if (rel.includes("manifest")) {
+      try {
+        manifestUrl = new URL(decodeEntities(href), baseUrl).toString();
+      } catch {
+        /* ignore */
+      }
+      continue;
+    }
+    if (!/icon/i.test(rel) || /mask-icon/i.test(rel)) continue;
+    const sizes = ((tag.match(/\bsizes=["']([^"']+)["']/i) || [])[1] || "").toLowerCase();
+    const px = Math.max(0, ...sizes.split(/\s+/).map((s) => Number((s.match(/^(\d+)x(\d+)$/) || [])[1] || 0)));
+    const isApple = /apple-touch-icon/i.test(rel);
+    const isSvg = /\.svg($|\?)/i.test(href) || /image\/svg/i.test(tag);
+    const score = (isApple ? 300 : 200) + (isSvg ? 20 : Math.min(px || 32, 512));
+    add(href, score);
+  }
+  // 大尺寸 og:image / twitter:image 常被站点用作品牌图，作为最后兜底
+  for (const tag of html.match(/<meta\b[^>]*>/gi) || []) {
+    if (!/\b(?:property|name)=["'](?:og:image|twitter:image)["']/i.test(tag)) continue;
+    const content = (tag.match(/\bcontent=["']([^"']+)["']/i) || [])[1] || "";
+    if (content) add(content, 10);
+  }
+  const isGithubRepo = /^github\.com$/i.test(new URL(baseUrl).hostname) && new URL(baseUrl).pathname.split("/").filter(Boolean).length >= 2;
+  if (isGithubRepo) {
+    // GitHub 仓库页面自带的 favicon 是 GitHub 通用 logo，改用仓库所有者的头像，避免所有项目图标一样
+    const owner = new URL(baseUrl).pathname.split("/").filter(Boolean)[0];
+    scored.length = 0;
+    add(`https://github.com/${owner}.png?size=256`, 500);
+  } else {
     try {
-      iconCandidates.push(new URL(decodeEntities(href), baseUrl).toString());
+      add(new URL("/favicon.ico", baseUrl).toString(), 5);
     } catch {
       /* ignore */
     }
   }
-  try {
-    iconCandidates.push(new URL("/favicon.ico", baseUrl).toString());
-  } catch {
-    /* ignore */
-  }
-  return { title, metaDesc, iconCandidates };
+  const iconCandidates = [...new Set(scored.sort((a, b) => b.score - a.score).map((x) => x.url))];
+  return { title, metaDesc, iconCandidates, manifestUrl, isGithubRepo };
 }
 
 async function verifyUrl(url) {
@@ -187,20 +222,50 @@ async function verifyUrl(url) {
     const html = contentType.includes("html") || !contentType ? await res.text() : "";
     const finalUrl = cleanUrl(res.url || url) || url;
     if (html.length < 80) return { ok: false, reason: "页面内容为空或不可解析" };
-    const { title, metaDesc, iconCandidates } = inspectHtml(html, finalUrl);
+    const { title, metaDesc, iconCandidates, manifestUrl, isGithubRepo } = inspectHtml(html, finalUrl);
     const haystack = `${title} ${metaDesc}`;
     if (/domain (is )?for sale|buy this domain|this domain is parked|domain parking|under construction/i.test(haystack)) {
       return { ok: false, reason: "停放/占位域名" };
     }
     if (!title && !metaDesc && html.length < 400) return { ok: false, reason: "缺少页面标题与简介" };
-    return { ok: true, status, finalUrl, title, metaDesc, iconCandidates };
+    // PWA manifest 里的 512/192 图标通常是最清晰的品牌图标，优先于 favicon
+    let icons = iconCandidates;
+    if (manifestUrl && !isGithubRepo) {
+      try {
+        const mr = await fetch(manifestUrl, {
+          headers: { "user-agent": UA, accept: "application/manifest+json,application/json,*/*;q=0.8" },
+          signal: AbortSignal.timeout(8000),
+        });
+        if (mr.ok) {
+          const mj = await mr.json();
+          const manIcons = (Array.isArray(mj.icons) ? mj.icons : [])
+            .map((ic) => {
+              const px = Number((String(ic.sizes || "").match(/(\d+)x(\d+)/i) || [])[1] || 0);
+              let abs = "";
+              try {
+                abs = ic && ic.src ? new URL(ic.src, manifestUrl).toString() : "";
+              } catch {
+                /* ignore */
+              }
+              return { url: abs, score: Math.min(px || 32, 512) };
+            })
+            .filter((x) => x.url)
+            .sort((a, b) => b.score - a.score)
+            .map((x) => x.url);
+          icons = [...new Set([...manIcons, ...icons])];
+        }
+      } catch {
+        /* manifest 获取失败时继续用页面里的 icon 链接 */
+      }
+    }
+    return { ok: true, status, finalUrl, title, metaDesc, iconCandidates: icons };
   } catch (err) {
     return { ok: false, reason: `无法访问：${String((err && err.message) || err).slice(0, 100)}` };
   }
 }
 
 function sniffImage(buf) {
-  if (!buf || buf.length < 12 || buf.length > 300 * 1024) return "";
+  if (!buf || buf.length < 12 || buf.length > 400 * 1024) return "";
   if (buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) return "png";
   if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return "jpg";
   if (buf[0] === 0x47 && buf[1] === 0x49 && buf[2] === 0x46) return "gif";
@@ -208,15 +273,19 @@ function sniffImage(buf) {
     buf[0] === 0x52 && buf[1] === 0x49 && buf[2] === 0x46 && buf[3] === 0x46
     && buf[8] === 0x57 && buf[9] === 0x45 && buf[10] === 0x42 && buf[11] === 0x50
   ) return "webp";
+  const head = buf.slice(0, 600).toString("utf8").replace(/^\uFEFF/, "").trimStart();
+  if ((head.startsWith("<svg") || (head.startsWith("<?xml") && head.includes("<svg"))) && buf.length < 120 * 1024) return "svg";
   return "";
 }
 
 async function downloadIcon(candidates) {
   const seen = new Set();
-  for (const raw of candidates.slice(0, 6)) {
+  for (const raw of candidates.slice(0, 8)) {
     const url = cleanUrl(raw);
     if (!url || seen.has(url)) continue;
     seen.add(url);
+    // 避免把 GitHub 平台自身的 logo 当作品牌图标
+    if (/^github\.com$/i.test(new URL(url).hostname) && /\/(favicon\.ico|apple-touch-icon[^/]*\.png)$/i.test(new URL(url).pathname)) continue;
     try {
       const res = await fetch(url, {
         redirect: "follow",
@@ -380,7 +449,8 @@ async function main() {
     date: TODAY,
     candidateCount: candidates.length,
     addedCount: added.length,
-    added: added.map((p) => ({ slug: p.slug, name: p.name, url: p.websiteUrl, category: p.category, hasIcon: !!p.icon })),
+    added: added.map((p) => ({ slug: p.slug, name: p.name, url: p.websiteUrl, category: p.category, hasIcon: !!p.icon, icon: p.icon })),
+    missingIcons: added.filter((p) => !p.icon).map((p) => p.slug),
     skipped,
   };
 
