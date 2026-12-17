@@ -16,7 +16,7 @@
  * 由 Creators 自己读参数渲染主页。
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SegmentedControl } from "glisse";
 import "glisse/styles.css";
 import LaunchFeed from "./LaunchFeed";
@@ -51,22 +51,47 @@ function tabFromUrl(): Tab {
 export default function WorldHub({ locale = "zh" }: { locale?: Locale }) {
   const en = usesEnglishCopy(locale);
   const [tab, setTab] = useState<Tab>(tabFromUrl);
+  /* 访问过的栏目保持挂载（首次点开才加载数据）：切回来不再卸载重挂、重新请求接口，
+     避免每次切换都要等一次跨境接口，弱网下也不容易打开失败。
+     离开超过 60 秒再切回来会强制重挂一次，顺便刷新余额与榜单。 */
+  const [mounted, setMounted] = useState<Tab[]>(() => [tabFromUrl()]);
+  const [rev, setRev] = useState<Record<Tab, number>>({ launchpad: 0, arena: 0, bounty: 0, creators: 0 });
+  const lastSeen = useRef<Partial<Record<Tab, number>>>({ [tabFromUrl()]: Date.now() });
 
   useEffect(() => {
-    const onPop = () => setTab(tabFromUrl());
+    const onPop = () => {
+      const next = tabFromUrl();
+      setTab(next);
+      setMounted((prev) => (prev.includes(next) ? prev : [...prev, next]));
+      /* 地址栏参数可能变了（例如从 ?u= 的主页后退），重挂对应栏目让它重读参数 */
+      setRev((prev) => ({ ...prev, [next]: (prev[next] || 0) + 1 }));
+      lastSeen.current[next] = Date.now();
+    };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
 
   const pick = (next: Tab) => {
+    const now = Date.now();
+    const prevSeen = lastSeen.current[next];
     setTab(next);
+    setMounted((prev) => (prev.includes(next) ? prev : [...prev, next]));
+    if (prevSeen && now - prevSeen > 60000) {
+      setRev((prev) => ({ ...prev, [next]: (prev[next] || 0) + 1 }));
+    }
+    lastSeen.current[next] = now;
     const url = new URL(window.location.href);
     /* 换栏目时清掉上个栏目带的 handle，否则切回默认栏还挂着 ?u= */
+    const hadTarget = url.searchParams.has("u") || url.searchParams.has("h");
     url.searchParams.delete("u");
     url.searchParams.delete("h");
     if (next === "launchpad") url.searchParams.delete("tab");
     else url.searchParams.set("tab", next);
     window.history.replaceState({}, "", url);
+    /* 从某位开发者的主页离开：下次点回开发者栏要回名录，而不是停在旧主页 */
+    if (tab === "creators" && hadTarget && next !== "creators") {
+      setRev((prev) => ({ ...prev, creators: (prev.creators || 0) + 1 }));
+    }
   };
 
   return (
@@ -105,10 +130,26 @@ export default function WorldHub({ locale = "zh" }: { locale?: Locale }) {
         )}
       </div>
 
-      {tab === "launchpad" && <LaunchFeed locale={locale} onOpenArena={() => pick("arena")} />}
-      {tab === "arena" && <ArenaPanel locale={locale} />}
-      {tab === "bounty" && <BountyBoard locale={locale} />}
-      {tab === "creators" && <Creators locale={locale} />}
+      {mounted.includes("launchpad") && (
+        <div className={tab === "launchpad" ? "" : "hidden"}>
+          <LaunchFeed key={`launchpad-${rev.launchpad}`} locale={locale} onOpenArena={() => pick("arena")} />
+        </div>
+      )}
+      {mounted.includes("arena") && (
+        <div className={tab === "arena" ? "" : "hidden"}>
+          <ArenaPanel key={`arena-${rev.arena}`} locale={locale} />
+        </div>
+      )}
+      {mounted.includes("bounty") && (
+        <div className={tab === "bounty" ? "" : "hidden"}>
+          <BountyBoard key={`bounty-${rev.bounty}`} locale={locale} />
+        </div>
+      )}
+      {mounted.includes("creators") && (
+        <div className={tab === "creators" ? "" : "hidden"}>
+          <Creators key={`creators-${rev.creators}`} locale={locale} />
+        </div>
+      )}
     </div>
   );
 }

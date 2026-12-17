@@ -162,7 +162,7 @@ describe("个人主页 / 我的产品的子请求预算", () => {
 
     /* 30 个历史 handle 各解析一次（每个约 5~7 次 get），远小于 Workers 1000 子请求上限；
        修复前这里是 30 × 223 级别的重复解析，会到数千次 */
-    expect(kv.gets).toBeLessThan(300);
+    expect(kv.gets).toBeLessThan(120);
   });
 
   it("/my-products 登录态能正常返回自己的产品，且 KV 读取次数同样受控", async () => {
@@ -183,7 +183,7 @@ describe("个人主页 / 我的产品的子请求预算", () => {
     expect(slugs).toContain("prod-0");
     expect(slugs).toContain("prod-1");
     expect(slugs).toContain("prod-2");
-    expect(kv.gets).toBeLessThan(400);
+    expect(kv.gets).toBeLessThan(120);
   });
 
   it("/ai/chat 构建用户上下文时子请求同样受控，并正常返回 SSE", async () => {
@@ -241,7 +241,30 @@ describe("个人主页 / 我的产品的子请求预算", () => {
     expect(text).toContain('"delta":"ok"');
     expect(text).toContain('"done":true');
     /* 修复前这里会数千次 KV 读取，超过 Workers 单次调用上限直接 503 */
-    expect(kv.gets).toBeLessThan(400);
+    expect(kv.gets).toBeLessThan(120);
+  });
+
+  it("世界页 /arena 与 /bounties 登录态不会重复解析全站归属（KV 读取保持低量级）", async () => {
+    for (const path of ["/api/arena", "/api/bounties"]) {
+      const { env, kv } = makeEnv();
+      await seedCatalogScale(kv);
+      await putJSON(kv, "session:test-session", {
+        email: "me@example.com",
+        uid: UID_ME,
+        handle: "me",
+        pwdVersion: 0,
+        createdAt: "2026-12-01T00:00:00.000Z",
+      });
+      kv.gets = 0;
+
+      const res = await request(env, path, "test-session");
+      expect(res.status).toBe(200);
+      expect(res.body.me).toBeTruthy();
+      expect(res.body.me.balance).toBe(100);
+      expect((res.body.me.products || []).map((p: any) => p.slug)).toContain("prod-0");
+      /* 会话/资料/密码 + 目录 + 账务快照，总共十几次读取；修复前是每条产品都重新解析 */
+      expect(kv.gets).toBeLessThan(40);
+    }
   });
 
   it("/ads/mine 也能在遍历全站产品时正常返回", async () => {
@@ -260,6 +283,6 @@ describe("个人主页 / 我的产品的子请求预算", () => {
     expect(Array.isArray(res.body.ads)).toBe(true);
     expect(Array.isArray(res.body.options)).toBe(true);
     expect(res.body.options.map((o: any) => o.slug)).toContain("prod-0");
-    expect(kv.gets).toBeLessThan(400);
+    expect(kv.gets).toBeLessThan(120);
   });
 });
