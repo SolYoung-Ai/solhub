@@ -10,9 +10,9 @@
    - ASSETS：带内容哈希的 _astro 资源、图标、数据快照、字体，缓存优先
    ============================================================ */
 
-/* v5（2026-12-18）：MCP 页面补全全部可接入客户端，McpConnect chunk 再次更换名字。
+/* v6（2026-12-18）：充值页支付方式换成支付宝 / PayPal 官方品牌图标，TopUp chunk 更新。
    升版本让 activate 清掉旧的静态资源缓存，避免老访客继续用旧 chunk。 */
-const VERSION = "v5";
+const VERSION = "v6";
 const STATIC = `solhub-static-${VERSION}`;
 const PAGES = `solhub-pages-${VERSION}`;
 const ASSETS = `solhub-assets-${VERSION}`;

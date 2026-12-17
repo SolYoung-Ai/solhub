@@ -710,9 +710,15 @@ export default function TopUp({ locale = "zh" }: Props) {
                         >
                           <span
                             aria-hidden="true"
-                            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] font-display text-[17px] font-bold leading-none text-white transition-opacity ${available ? "bg-[#1677ff]" : "bg-[#1677ff] opacity-45"}`}
+                            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-border bg-white transition-opacity ${available ? "opacity-100" : "opacity-45"}`}
                           >
-                            支
+                            <img
+                              src={p("/icons/payments/alipay.png")}
+                              alt=""
+                              aria-hidden="true"
+                              className="h-7 w-7 object-contain"
+                              loading="lazy"
+                            />
                           </span>
                           <span className="min-w-0 flex-1">
                             <span className="block text-[14px] font-semibold text-foreground">
@@ -763,9 +769,15 @@ export default function TopUp({ locale = "zh" }: Props) {
                         >
                           <span
                             aria-hidden="true"
-                            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[#003087] font-display text-[17px] font-bold italic leading-none text-white transition-opacity ${available ? "opacity-100" : "opacity-45"}`}
+                            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-border bg-white transition-opacity ${available ? "opacity-100" : "opacity-45"}`}
                           >
-                            P
+                            <img
+                              src={p("/icons/payments/paypal.svg")}
+                              alt=""
+                              aria-hidden="true"
+                              className="h-7 w-7 object-contain"
+                              loading="lazy"
+                            />
                           </span>
                           <span className="min-w-0 flex-1">
                             <span className="block text-[14px] font-semibold text-foreground">PayPal</span>
