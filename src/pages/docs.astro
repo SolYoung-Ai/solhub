@@ -18,10 +18,10 @@ const locale = Astro.props.locale ?? "zh";
 const en = usesEnglishCopy(locale);
 
 const endpoint = "https://mcp.solhub.work/mcp";
-const fallback = "https://solhub-auth.solyoung.top/mcp";
+const fallback = "https://mcp.solyoung.top/mcp";
 
 const metaDesc = en
-  ? "SolHub developer docs: MCP endpoint, authentication with a session token, all six tools with their parameters, JSON-RPC errors and rate limits."
+  ? "SolHub developer docs: MCP endpoint, authentication with a session token, all five tools with their parameters, JSON-RPC errors and rate limits."
   : "SolHub 开发者文档：MCP 端点、会话令牌鉴权、5 个工具的参数、JSON-RPC 错误码与限流规则。";
 
 type Param = { k: string; type: string; req?: boolean; d: string };
@@ -89,7 +89,7 @@ const t = en
       },
       tools: {
         title: "Tool reference",
-        body: "Six tools: four read-only, two that write on your behalf.",
+        body: "Five tools: three read-only, two that write on your behalf.",
         authPublic: "Public",
         authLogin: "Sign-in required",
         paramHead: "Parameter",
@@ -130,7 +130,7 @@ const t = en
           "Tool inputs are handled in memory, not stored — except write operations, which become normal site records (a product entry or an event) under your account.",
       },
       updatedLabel: "Last updated",
-      updated: "2026-12-06",
+      updated: "2026-12-18",
       seeAlso: "Need the connection steps instead of the spec?",
       seeAlsoLink: "MCP setup guide",
       mcpPage: p("/mcp/", locale),
@@ -231,7 +231,7 @@ const t = en
           "工具输入只在内存里处理、不落库——写操作除外，它会在你账号下生成正常的站点记录（一条产品或一个活动）。",
       },
       updatedLabel: "最后更新",
-      updated: "2026-12-06",
+      updated: "2026-12-18",
       seeAlso: "想先看连接步骤而不是接口细节？",
       seeAlsoLink: "MCP 接入指南",
       mcpPage: p("/mcp/", locale),

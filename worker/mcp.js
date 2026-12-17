@@ -37,7 +37,7 @@ const TOOLS = [
   {
     name: "search_products",
     description:
-      "搜索 SolHub 产品库（官方目录 + 社区收录 + 在线工具，约 99 条）。可按关键词、分类、来源筛选；返回 slug、名称、简介、官网、分类、标签。适合找某个产品、按类别浏览、查某网站是否已收录。",
+      "搜索 SolHub 产品库（官方目录 + 社区收录 + 在线工具，200+ 条）。可按关键词、分类、来源筛选；返回 slug、名称、简介、官网、分类、标签。适合找某个产品、按类别浏览、查某网站是否已收录。",
     inputSchema: {
       type: "object",
       properties: {
@@ -370,7 +370,7 @@ async function handleOne(msg, request, env, ctx, handleApi) {
       capabilities: { tools: { listChanged: false } },
       serverInfo: { name: "solhub", version: "1.0.0" },
       instructions:
-        "SolHub 官方 MCP：查产品库、热点、创作者、活动，也可在用户登录后提交产品与发起活动。写操作失败时提示用户登录并在客户端配置 Bearer 会话令牌。",
+        "SolHub 官方 MCP：查产品库、开发者名录与活动，也可在用户登录后提交产品与发起活动。写操作失败时提示用户登录并在客户端配置 Bearer 会话令牌。",
     });
   }
 

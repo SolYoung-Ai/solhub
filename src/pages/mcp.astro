@@ -4,9 +4,12 @@
  *
  * 让 AI 客户端直接查产品库、开发者、活动，也能在用户登录后代提交产品、
  * 发起活动。协议实现在 worker/mcp.js，页面只做说明与连接信息展示。
+ *
+ * 内容必须与 worker/mcp.js 的 TOOLS 保持一致：改工具 / 改描述时同步改这里。
  */
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import McpConnect from "@/islands/McpConnect";
+import { p } from "@/lib/paths";
 import type { Locale } from "@/i18n";
 import { usesEnglishCopy } from "@/i18n";
 
@@ -20,30 +23,149 @@ const endpoint = "https://mcp.solhub.work/mcp";
 const endpointFallback = "https://mcp.solyoung.top/mcp";
 
 const metaDesc = en
-  ? "SolHub's official MCP server: let Claude, ChatGPT, Cursor and other AI clients search products, browse creators and events, and — after signing in — submit products or create events."
-  : "SolHub 官方 MCP：让 Claude、ChatGPT、Cursor 等 AI 客户端直接查产品库、开发者与活动，登录后还能提交产品、发起活动。";
+  ? "SolHub's official MCP server: connect Claude Code, Codex, Cursor, VS Code and other AI clients to search 200+ products and tools, browse developers and events, and — after signing in — submit products or draft events."
+  : "SolHub 官方 MCP：把 Claude Code、Codex、Cursor、VS Code 等 AI 客户端接到 SolHub，直接搜索 200+ 产品与在线工具、浏览开发者与活动，登录后还能提交产品、发起活动。";
+
+const worksWith = [
+  { name: "Claude Code", logo: "/icons/mcp/claude.svg" },
+  { name: "Codex", logo: "/icons/mcp/openai.svg" },
+  { name: "Cursor", logo: "/icons/mcp/cursor.svg" },
+  { name: "VS Code", logo: "/icons/mcp/vscode.svg" },
+  { name: "Gemini CLI", logo: "/icons/mcp/gemini.svg" },
+  { name: "Trae", logo: "", letter: "T", color: "#00B96B" },
+];
+
+const stats = en
+  ? [
+      { value: "200+", label: "Products & online tools" },
+      { value: "30+", label: "Indie developers" },
+      { value: "5", label: "Tools · 3 read / 2 write" },
+    ]
+  : [
+      { value: "200+", label: "产品与在线工具" },
+      { value: "30+", label: "独立开发者" },
+      { value: "5", label: "工具 · 3 读 / 2 写" },
+    ];
+
+const quickSteps = en
+  ? [
+      {
+        step: "01",
+        title: "Add the server",
+        desc: "Paste the endpoint into your AI client, or pick your client below for a ready-to-copy command or config.",
+      },
+      {
+        step: "02",
+        title: "Sign in once",
+        desc: "No API key to apply for. Signed-in install commands include your session token automatically, so write tools act as you.",
+      },
+      {
+        step: "03",
+        title: "Just ask",
+        desc: "Every call goes through the same API as the website — the same validation, rate limits and points rules apply.",
+      },
+    ]
+  : [
+      {
+        step: "01",
+        title: "添加服务器",
+        desc: "复制端点地址填进 AI 客户端，或在下方选择客户端，直接粘贴生成的命令或配置。",
+      },
+      {
+        step: "02",
+        title: "登录一次",
+        desc: "无需申请 API Key。登录后本页会自动把会话令牌写进安装命令，写工具以你的身份执行。",
+      },
+      {
+        step: "03",
+        title: "直接提问",
+        desc: "所有调用与网站共用同一条接口：校验、限流、积分规则完全一致。",
+      },
+    ];
+
+const demo = en
+  ? [
+      { letter: "C", name: "Claude", desc: "Anthropic's assistant, strong at long documents and code", tag: "AI chat" },
+      { letter: "K", name: "Kimi", desc: "Long-context assistant built for reading documents", tag: "AI chat" },
+      { letter: "D", name: "DeepSeek", desc: "Reasoning-first model with very low API pricing", tag: "AI chat" },
+    ]
+  : [
+      { letter: "C", name: "Claude", desc: "Anthropic 的 AI 助手，擅长长文本与代码", tag: "AI 对话" },
+      { letter: "K", name: "Kimi", desc: "主打超长上下文与文档阅读", tag: "AI 对话" },
+      { letter: "D", name: "DeepSeek", desc: "以推理能力与极低 API 价格著称", tag: "AI 对话" },
+    ];
 
 const tools = en
   ? [
-      { name: "search_products", desc: "Search the catalog (99+ products and tools) by keyword, category or source.", auth: "Public" },
-      { name: "list_creators", desc: "Browse creators with product counts and verified badges; no private fields.", auth: "Public" },
-      { name: "list_events", desc: "List events: recruiting, contests, meetups, with signup status.", auth: "Public" },
-      { name: "submit_product", desc: "Submit a product to the community catalog. URL check and dedupe included.", auth: "Login" },
-      { name: "create_event", desc: "Create an event draft (free), or submit for review (uses points).", auth: "Login" },
+      {
+        name: "search_products",
+        kind: "public",
+        desc: "Search 200+ products and online tools by keyword, category or source. Returns name, summary, site and tags.",
+        auth: "Public",
+      },
+      {
+        name: "list_creators",
+        kind: "public",
+        desc: "Browse the indie developer directory with product counts and Verified status. Private fields are never returned.",
+        auth: "Public",
+      },
+      {
+        name: "list_events",
+        kind: "public",
+        desc: "List events — recruiting, contests, meetups — with status and signup counts.",
+        auth: "Public",
+      },
+      {
+        name: "submit_product",
+        kind: "login",
+        desc: "Submit a product to the community catalog: reachability check, dedupe and Verified badge handled server-side. Up to 6 per account per hour.",
+        auth: "Sign-in",
+      },
+      {
+        name: "create_event",
+        kind: "login",
+        desc: "Create a free event draft, or submit for review with points — 500 / 1000 / 1800 / 3000 for 7 / 15 / 30 / 60 days.",
+        auth: "Sign-in",
+      },
     ]
   : [
-      { name: "search_products", desc: "搜索产品库（99+ 产品与在线工具），支持关键词、分类、来源筛选。", auth: "公开" },
-      { name: "list_creators", desc: "查看开发者名录，含产品数与黄V认证，不返回隐私字段。", auth: "公开" },
-      { name: "list_events", desc: "查看活动列表：招募、比赛、Meetup，含报名状态。", auth: "公开" },
-      { name: "submit_product", desc: "提交产品到社区目录，自动检测官网可访问性并防重复收录。", auth: "需登录" },
-      { name: "create_event", desc: "创建活动草稿（免费），或提交审核（消耗积分）。", auth: "需登录" },
+      {
+        name: "search_products",
+        kind: "public",
+        desc: "搜索 200+ 产品与在线工具，支持关键词、分类、来源筛选，返回名称、简介、官网与标签。",
+        auth: "公开",
+      },
+      {
+        name: "list_creators",
+        kind: "public",
+        desc: "浏览独立开发者名录，含产品数与黄V认证状态；邮箱等隐私字段永不返回。",
+        auth: "公开",
+      },
+      {
+        name: "list_events",
+        kind: "public",
+        desc: "查看站内活动（招募、比赛、Meetup），含活动状态与报名人数。",
+        auth: "公开",
+      },
+      {
+        name: "submit_product",
+        kind: "login",
+        desc: "提交产品到社区目录：自动检测官网可访问性、防重复收录并判定黄V；同一账号每小时最多 6 个。",
+        auth: "需登录",
+      },
+      {
+        name: "create_event",
+        kind: "login",
+        desc: "创建活动草稿（免费），或提交审核消耗积分：7 / 15 / 30 / 60 天分别 500 / 1000 / 1800 / 3000 积分。",
+        auth: "需登录",
+      },
     ];
 
 const faqs = en
   ? [
       {
         q: "What is the SolHub MCP server?",
-        a: "It connects AI tools like Claude, ChatGPT and Cursor to SolHub through the Model Context Protocol. Your assistant can search the product catalog, browse creators and events, and — once you sign in — submit products or draft events.",
+        a: "It connects AI tools such as Claude Code, Codex, Cursor and VS Code to SolHub over the Model Context Protocol. Your assistant can search the product catalog, browse the developer directory and check events — and once you sign in, submit products or draft events.",
       },
       {
         q: "Can my assistant submit or change things for me?",
@@ -55,11 +177,11 @@ const faqs = en
       },
       {
         q: "Which AI tools work with it?",
-        a: "Any tool that supports remote MCP over Streamable HTTP: Claude Code, Codex, Gemini CLI, VS Code, Cursor, Claude, WorkBuddy and Trae. ChatGPT's custom MCP currently requires OAuth, which we do not support yet — use one of the clients above for write operations.",
+        a: "Any client that supports remote MCP over Streamable HTTP: Claude Code, Claude, Codex, Gemini CLI, Cursor, VS Code, WorkBuddy, Trae and more. ChatGPT's custom MCP connectors currently require OAuth, which we do not support yet — use one of the clients above for write operations.",
       },
       {
         q: "What data can my assistant see?",
-        a: "Public catalog entries (name, summary, category, tags, URL), public creator profiles with product counts and verification status, and public events. Private fields such as email addresses are never returned by the MCP tools.",
+        a: "Public catalog entries (name, summary, category, tags, URL), public developer profiles with product counts and verification status, and public events. Private fields such as email addresses are never returned by the MCP tools.",
       },
       {
         q: "How do I disconnect?",
@@ -69,7 +191,7 @@ const faqs = en
   : [
       {
         q: "SolHub MCP 服务器是什么？",
-        a: "它通过模型上下文协议（MCP）把 Claude、ChatGPT、Cursor 等 AI 工具接到 SolHub。助理可以搜产品库、看开发者和活动；登录后还能代你提交产品、发起活动。",
+        a: "它通过模型上下文协议（MCP）把 Claude Code、Codex、Cursor、VS Code 等 AI 工具接到 SolHub。助理可以搜 200+ 产品与在线工具、看开发者名录和活动；登录后还能代你提交产品、发起活动。",
       },
       {
         q: "我的助理能替我发布或修改内容吗？",
@@ -81,7 +203,7 @@ const faqs = en
       },
       {
         q: "支持哪些 AI 工具？",
-        a: "任何支持 Streamable HTTP 远程 MCP 的工具都行：Claude Code、Codex、Gemini CLI、VS Code、Cursor、Claude、WorkBuddy、Trae 等。ChatGPT 自定义 MCP 目前要求 OAuth，我们尚未支持——写操作请用上面列出的客户端。",
+        a: "任何支持 Streamable HTTP 远程 MCP 的工具都行：Claude Code、Claude、Codex、Gemini CLI、Cursor、VS Code、WorkBuddy、Trae 等。ChatGPT 自定义 MCP 目前要求 OAuth，我们尚未支持——写操作请用上面列出的客户端。",
       },
       {
         q: "助理能看到哪些数据？",
@@ -101,50 +223,207 @@ const faqs = en
   locale={locale}
 >
   {/* ---------- Hero ---------- */}
-  <section class="border-b border-border bg-secondary/25 py-14 sm:py-20">
-    <div class="container-page mx-auto max-w-4xl text-center">
-      <h1 class="mt-4 font-display text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl sm:leading-[1.15]">
-        {en ? "Official SolHub MCP Server" : "SolHub 官方 MCP 服务器"}
-      </h1>
-      <p class="mt-3 text-base font-medium text-muted-foreground">
-        {en ? "Launch and discover from your AI tools" : "让你的 AI 工具，直接探索 SolHub"}
-      </p>
-      <p class="mx-auto mt-5 max-w-2xl text-sm leading-7 text-muted-foreground">
-        {en
-          ? "Connect Claude, ChatGPT, Codex, Cursor, VS Code and other AI tools to SolHub. Research products, browse developers, and publish your own products — from the assistants you already use."
-          : "把 Claude、ChatGPT、Codex、Cursor、VS Code 等 AI 工具接到 SolHub。用你已经在用的助理查产品、看开发者，也能提交自己的产品。"}
-      </p>
+  <section class="relative overflow-hidden border-b border-border">
+    <div class="mcp-hero-grid" aria-hidden="true"></div>
+    <div class="mcp-hero-glow" aria-hidden="true"></div>
+    <div class="container-page relative py-14 sm:py-20">
+      <div class="grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12">
+        <div class="mcp-reveal min-w-0">
+          <div class="inline-flex items-center gap-2 rounded-full border border-border bg-card/85 px-3 py-1 font-mono text-[11px] font-semibold text-muted-foreground shadow-sm backdrop-blur">
+            <span class="relative flex h-1.5 w-1.5">
+              <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-60"></span>
+              <span class="relative inline-flex h-1.5 w-1.5 rounded-full bg-success"></span>
+            </span>
+            {en ? "Official MCP Server" : "官方 MCP 服务器"}
+            <span class="opacity-30">·</span>
+            Streamable HTTP
+          </div>
 
-      <div class="mx-auto mt-9 flex max-w-2xl flex-col gap-2 sm:flex-row">
-        <code class="min-w-0 flex-1 truncate rounded-[14px] border border-border bg-card px-4 py-3 text-left font-mono text-xs text-foreground shadow-sm">
-          {endpoint}
-        </code>
-        <div class="flex gap-2">
-          <button
-            id="mcp-copy-url"
-            type="button"
-            class="seg-thumb inline-flex flex-1 items-center justify-center gap-1.5 rounded-[14px] border border-border px-4 text-xs font-semibold text-foreground transition hover:opacity-80 sm:flex-none"
-          >
-            {en ? "Copy URL" : "复制地址"}
-          </button>
-          <a href="#install" class="btn btn-outline !h-auto rounded-[14px] px-4 py-3 text-xs font-semibold">
-            {en ? "Install guide" : "安装指南"}
-          </a>
+          <h1 class="mt-5 font-display text-[34px] font-extrabold leading-[1.08] tracking-tight text-foreground sm:text-[46px]">
+            {en ? (
+              <>
+                Bring SolHub into <span class="text-accent">your AI tools</span>
+              </>
+            ) : (
+              <>
+                把 SolHub 接进
+                <br />
+                你的 <span class="text-accent">AI 工具</span>
+              </>
+            )}
+          </h1>
+
+          <p class="mt-4 max-w-xl text-[15px] leading-7 text-muted-foreground">
+            {en
+              ? "Connect Claude Code, Codex, Cursor, VS Code and more to the SolHub catalog. Research products, meet the developers, check events — and after sign-in, publish your own product from the assistant you already use."
+              : "把 Claude Code、Codex、Cursor、VS Code 等 AI 工具接到 SolHub 的产品库、开发者与活动。用你已经在用的助理查产品、看开发者，登录后也能直接提交自己的产品。"}
+          </p>
+
+          {/* 端点 */}
+          <div class="mt-7 max-w-xl rounded-[18px] border border-border bg-card p-2 shadow-sm">
+            <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+              <div class="flex min-w-0 flex-1 items-center gap-2.5 px-2 py-1.5">
+                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-accent/10 text-accent">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                  </svg>
+                </span>
+                <code class="min-w-0 flex-1 truncate font-mono text-[12.5px] text-foreground">{endpoint}</code>
+              </div>
+              <div class="flex shrink-0 gap-2">
+                <button
+                  type="button"
+                  data-copy-endpoint
+                  data-copied={en ? "Copied" : "已复制"}
+                  class="btn btn-primary btn-sm flex-1 sm:flex-none"
+                >
+                  <span data-copy-label>{en ? "Copy URL" : "复制地址"}</span>
+                </button>
+                <a href="#install" class="btn btn-outline btn-sm flex-1 sm:flex-none">
+                  {en ? "Install guide" : "安装指南"}
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <p class="mt-3 text-[11.5px] text-muted-foreground">
+            {en ? "Sign in with SolHub" : "用 SolHub 账号登录"} · {en ? "No API key" : "无需 API 密钥"}
+            <span class="mx-1.5 opacity-40">·</span>
+            {en ? "Fallback" : "过渡备用"} <code class="font-mono text-foreground/70">{endpointFallback}</code>
+          </p>
+
+          {/* 已适配客户端 */}
+          <div class="mt-7 flex flex-wrap items-center gap-x-2.5 gap-y-2 text-[11px] text-muted-foreground">
+            <span class="mr-0.5">{en ? "Works with" : "已适配"}</span>
+            {
+              worksWith.map((c) => (
+                <span class="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1 text-[11.5px] font-medium text-foreground/80">
+                  {c.logo ? (
+                    <span class="flex h-4 w-4 items-center justify-center overflow-hidden rounded-[5px] bg-white ring-1 ring-black/5">
+                      <img src={c.logo} alt="" aria-hidden="true" class="h-3 w-3 object-contain" loading="lazy" />
+                    </span>
+                  ) : (
+                    <span
+                      class="flex h-4 w-4 items-center justify-center rounded-[5px] text-[9px] font-bold"
+                      style={`background-color: ${c.color}1a; color: ${c.color}`}
+                      aria-hidden="true"
+                    >
+                      {c.letter}
+                    </span>
+                  )}
+                  {c.name}
+                </span>
+              ))
+            }
+          </div>
+
+          {/* 关键数字 */}
+          <dl class="mt-8 grid max-w-xl grid-cols-3 gap-4 border-t border-border pt-6">
+            {
+              stats.map((s) => (
+                <div>
+                  <dt class="font-display text-2xl font-extrabold tracking-tight text-foreground">{s.value}</dt>
+                  <dd class="mt-0.5 text-[11.5px] leading-4 text-muted-foreground">{s.label}</dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+
+        {/* 终端演示 */}
+        <div class="mcp-reveal mcp-reveal-delay relative min-w-0">
+          <div class="pointer-events-none absolute -inset-6 -z-10 rounded-[32px] bg-accent/10 blur-2xl" aria-hidden="true"></div>
+          <div class="overflow-hidden rounded-[20px] border border-white/10 bg-[#0f0f12] shadow-2xl">
+            <div class="flex items-center justify-between border-b border-white/10 px-4 py-3">
+              <div class="flex items-center gap-1.5" aria-hidden="true">
+                <span class="h-2.5 w-2.5 rounded-full bg-[#ff5f57]/80"></span>
+                <span class="h-2.5 w-2.5 rounded-full bg-[#febc2e]/80"></span>
+                <span class="h-2.5 w-2.5 rounded-full bg-[#28c840]/80"></span>
+              </div>
+              <span class="font-mono text-[11px] text-white/45">solhub-mcp</span>
+              <span class="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 font-mono text-[10px] text-emerald-300/90">
+                <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+                online
+              </span>
+            </div>
+
+            <div class="space-y-4 px-4 py-5 sm:px-5">
+              <div class="flex items-start gap-2.5">
+                <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/10 font-mono text-[10px] font-bold text-white/70">
+                  U
+                </span>
+                <p class="text-[13px] leading-6 text-white/90">
+                  {en
+                    ? "Find AI assistants that are good at reading long documents and compare them."
+                    : "找几个擅长长文档阅读的 AI 助手，比较一下它们的定位。"}
+                </p>
+              </div>
+
+              <div class="rounded-[12px] border border-white/10 bg-white/[0.04] p-3">
+                <div class="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+                  <span class="text-white/35">→</span>
+                  <span class="text-white/55">tools/call</span>
+                  <span class="rounded-[6px] bg-accent/20 px-1.5 py-0.5 font-semibold text-[#ffb27a]">
+                    search_products
+                  </span>
+                </div>
+                <pre class="mt-2 overflow-x-auto font-mono text-[11px] leading-5 text-white/55">{`{
+  "q": ${en ? '"AI assistant"' : '"AI 助手"'},
+  "limit": 3
+}`}</pre>
+              </div>
+
+              <div class="space-y-2">
+                <div class="flex items-center gap-1.5 font-mono text-[10.5px] text-white/35">
+                  <span>←</span>
+                  <span>3 results</span>
+                </div>
+                {
+                  demo.map((d) => (
+                    <div class="flex items-center gap-3 rounded-[10px] border border-white/[0.07] bg-white/[0.03] px-3 py-2.5">
+                      <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] bg-white/10 font-mono text-[10px] font-bold text-white/80">
+                        {d.letter}
+                      </span>
+                      <div class="min-w-0 flex-1">
+                        <p class="truncate text-[12px] font-semibold text-white/90">{d.name}</p>
+                        <p class="truncate text-[11px] text-white/45">{d.desc}</p>
+                      </div>
+                      <span class="hidden shrink-0 rounded-full border border-white/10 px-2 py-0.5 font-mono text-[9.5px] text-white/40 sm:inline">
+                        {d.tag}
+                      </span>
+                    </div>
+                  ))
+                }
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 border-t border-white/10 px-4 py-3 font-mono text-[10.5px] text-white/35">
+              <span>Streamable HTTP</span>
+              <span>·</span>
+              <span>stateless</span>
+              <span>·</span>
+              <span>no API key</span>
+            </div>
+          </div>
         </div>
       </div>
+    </div>
+  </section>
 
-      <p class="mt-4 text-[11px] text-muted-foreground">
-        Streamable HTTP · {en ? "Sign in with SolHub" : "用 SolHub 账号登录"} · {en ? "No API key" : "无需 API 密钥"}
-        <span class="mx-1.5 opacity-40">·</span>
-        {en ? "Fallback" : "过渡备用"} <code class="font-mono">{endpointFallback}</code>
-      </p>
-
-      <div class="mt-8 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
-        <span>{en ? "Works with" : "已适配"}</span>
-        <span class="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-foreground/80">Claude</span>
-        <span class="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-foreground/80">Cursor</span>
-        <span class="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-foreground/80">WorkBuddy</span>
-        <span class="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-foreground/80">VS Code</span>
+  {/* ---------- 三步接入 ---------- */}
+  <section class="border-b border-border bg-secondary/20">
+    <div class="container-page py-10 sm:py-12">
+      <div class="grid gap-4 md:grid-cols-3">
+        {
+          quickSteps.map((s) => (
+            <div class="card p-5">
+              <p class="font-mono text-[11px] font-semibold tracking-wider text-accent">{s.step}</p>
+              <h2 class="mt-2 font-display text-[15px] font-bold text-foreground">{s.title}</h2>
+              <p class="mt-1.5 text-[12.5px] leading-6 text-muted-foreground">{s.desc}</p>
+            </div>
+          ))
+        }
       </div>
     </div>
   </section>
@@ -155,65 +434,190 @@ const faqs = en
   </section>
 
   {/* ---------- 工具清单 ---------- */}
-  <section id="tools" class="container-page pb-14 sm:pb-16">
-    <h2 class="text-2xl font-extrabold tracking-tight text-foreground">
-      {en ? "Available tools" : "可用工具"}
-    </h2>
-    <p class="mt-2 text-sm text-muted-foreground">
-      {en ? "Six tools. Read tools are public; write tools need sign-in." : "共 6 个工具，只读工具公开可用，写操作需要登录。"}
-    </p>
-    <div class="mt-6 overflow-hidden card shadow-sm">
-      <table class="w-full text-left text-sm">
-        <thead class="border-b border-border bg-secondary/40 text-xs text-muted-foreground">
-          <tr>
-            <th class="px-4 py-3 font-semibold">Tool</th>
-            <th class="px-4 py-3 font-semibold">{en ? "What it does" : "能做什么"}</th>
-            <th class="px-4 py-3 font-semibold">{en ? "Access" : "权限"}</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-border">
-          {tools.map((t) => (
-            <tr class="align-top">
-              <td class="whitespace-nowrap px-4 py-3 font-mono text-xs text-accent">{t.name}</td>
-              <td class="px-4 py-3 text-xs leading-relaxed text-foreground">{t.desc}</td>
-              <td class="whitespace-nowrap px-4 py-3 text-xs text-muted-foreground">{t.auth}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+  <section id="tools" class="container-page pb-12 sm:pb-14">
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <div class="max-w-2xl">
+        <h2 class="font-display text-[22px] font-extrabold tracking-tight text-foreground sm:text-2xl">
+          {en ? "Available tools" : "可用工具"}
+        </h2>
+        <p class="mt-2 text-sm leading-6 text-muted-foreground">
+          {en
+            ? "Five tools: three read-only ones are public; the two write tools run as you after sign-in, with the website's own validation, limits and points."
+            : "共 5 个工具：3 个只读工具公开可用；2 个写工具登录后以你的身份执行，与网站共用同一套校验、限流和积分规则。"}
+        </p>
+      </div>
+      <a
+        href={p("/docs/", locale)}
+        class="text-xs font-medium text-accent transition-colors hover:underline"
+      >
+        {en ? "Developer docs →" : "参数与错误码 · 开发者文档 →"}
+      </a>
+    </div>
+
+    <div class="mt-6 overflow-hidden card">
+      <div class="hidden grid-cols-[190px_1fr_96px] gap-4 border-b border-border bg-secondary/40 px-4 py-2.5 text-[11px] font-semibold text-muted-foreground sm:grid">
+        <span>Tool</span>
+        <span>{en ? "What it does" : "能做什么"}</span>
+        <span class="text-right">{en ? "Access" : "权限"}</span>
+      </div>
+      <div class="divide-y divide-border">
+        {
+          tools.map((t) => (
+            <div class="grid gap-1.5 px-4 py-3.5 transition-colors hover:bg-secondary/20 sm:grid-cols-[190px_1fr_96px] sm:items-center sm:gap-4">
+              <code class="font-mono text-[12px] font-semibold text-accent">{t.name}</code>
+              <p class="text-[12.5px] leading-6 text-foreground/80">{t.desc}</p>
+              <div class="sm:text-right">
+                <span
+                  class:list={[
+                    "badge !py-0.5 text-[10.5px]",
+                    t.kind === "login"
+                      ? "border-warning/40 bg-warning/10 text-warning"
+                      : "border-success/30 bg-success/10 text-success",
+                  ]}
+                >
+                  {t.auth}
+                </span>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  {/* ---------- 结尾 CTA ---------- */}
+  <section class="container-page pb-12 sm:pb-14">
+    <div class="mcp-cta relative overflow-hidden rounded-[22px] border border-border bg-card p-6 shadow-sm sm:p-8">
+      <div class="relative flex flex-wrap items-center justify-between gap-6">
+        <div class="max-w-xl">
+          <h2 class="font-display text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
+            {en ? "Ready when your assistant is" : "现在就把 SolHub 接进你的助理"}
+          </h2>
+          <p class="mt-2 text-[13px] leading-6 text-muted-foreground">
+            {en
+              ? "Copy the endpoint, paste it into your MCP client, and try a question. Read tools work immediately; sign in when you want to publish."
+              : "复制端点贴进你的 MCP 客户端就能开始提问：只读工具即刻可用，要发布产品时再登录即可。"}
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2.5">
+          <button
+            type="button"
+            data-copy-endpoint
+            data-copied={en ? "Copied" : "已复制"}
+            class="btn btn-primary btn-sm"
+          >
+            <span data-copy-label>{en ? "Copy endpoint" : "复制端点地址"}</span>
+          </button>
+          <a href={p("/login/", locale)} class="btn btn-outline btn-sm">
+            {en ? "Sign in to publish" : "登录以解锁写操作"}
+          </a>
+        </div>
+      </div>
     </div>
   </section>
 
   {/* ---------- FAQ ---------- */}
   <section id="faq" class="container-page pb-16 sm:pb-24">
-    <h2 class="text-2xl font-extrabold tracking-tight text-foreground">
+    <h2 class="font-display text-[22px] font-extrabold tracking-tight text-foreground sm:text-2xl">
       {en ? "Questions" : "常见问题"}
     </h2>
     <div class="mt-6 grid gap-3 md:grid-cols-2">
-      {faqs.map((f) => (
-        <details class="group rounded-[18px] border border-border bg-card p-4 shadow-sm">
-          <summary class="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-bold text-foreground">
-            {f.q}
-            <span class="text-muted-foreground transition group-open:rotate-45">+</span>
-          </summary>
-          <p class="mt-3 text-xs leading-6 text-muted-foreground">{f.a}</p>
-        </details>
-      ))}
+      {
+        faqs.map((f) => (
+          <details class="group rounded-[18px] border border-border bg-card p-4 shadow-sm transition-colors hover:border-border-strong">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-bold text-foreground">
+              {f.q}
+              <span class="text-muted-foreground transition group-open:rotate-45">+</span>
+            </summary>
+            <p class="mt-3 text-xs leading-6 text-muted-foreground">{f.a}</p>
+          </details>
+        ))
+      }
     </div>
   </section>
 
   <script is:inline>
     (function () {
-      var btn = document.getElementById("mcp-copy-url");
-      if (!btn) return;
-      btn.addEventListener("click", function () {
-        var url = "https://mcp.solhub.work/mcp";
-        var old = btn.textContent;
-        navigator.clipboard.writeText(url).then(function () {
-          btn.textContent = "✓ " + (old === "Copy URL" ? "Copied" : "已复制");
-          setTimeout(function () { btn.textContent = old; }, 1800);
+      var buttons = document.querySelectorAll("[data-copy-endpoint]");
+      if (!buttons.length) return;
+      var url = "https://mcp.solhub.work/mcp";
+      buttons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var label = btn.querySelector("[data-copy-label]");
+          var old = label ? label.textContent : btn.textContent;
+          var done = btn.getAttribute("data-copied") || "已复制";
+          if (!navigator.clipboard) return;
+          navigator.clipboard.writeText(url).then(function () {
+            if (label) label.textContent = "✓ " + done;
+            else btn.textContent = "✓ " + done;
+            setTimeout(function () {
+              if (label) label.textContent = old;
+              else btn.textContent = old;
+            }, 1800);
+          });
         });
       });
     })();
   </script>
 </BaseLayout>
+
+<style>
+  /* 首屏背景：细网格 + 橙色柔光，纯 CSS，不额外发请求 */
+  .mcp-hero-grid {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, rgb(16 16 20 / 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(16 16 20 / 0.05) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(ellipse 78% 70% at 50% 0%, #000 18%, transparent 74%);
+    -webkit-mask-image: radial-gradient(ellipse 78% 70% at 50% 0%, #000 18%, transparent 74%);
+  }
+  :global(html.dark) .mcp-hero-grid {
+    background-image:
+      linear-gradient(to right, rgb(255 255 255 / 0.055) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.055) 1px, transparent 1px);
+  }
+  .mcp-hero-glow {
+    position: absolute;
+    left: 50%;
+    top: -240px;
+    width: 860px;
+    height: 540px;
+    transform: translateX(-50%);
+    pointer-events: none;
+    background: radial-gradient(closest-side, rgb(217 106 36 / 0.16), transparent 72%);
+  }
+  :global(html.dark) .mcp-hero-glow {
+    background: radial-gradient(closest-side, rgb(240 133 63 / 0.16), transparent 72%);
+  }
+  .mcp-cta {
+    background-image:
+      radial-gradient(120% 160% at 100% 0%, rgb(217 106 36 / 0.10), transparent 58%),
+      linear-gradient(180deg, rgb(255 255 255 / 0.6), transparent 60%);
+  }
+  :global(html.dark) .mcp-cta {
+    background-image:
+      radial-gradient(120% 160% at 100% 0%, rgb(240 133 63 / 0.14), transparent 58%),
+      linear-gradient(180deg, rgb(255 255 255 / 0.04), transparent 60%);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .mcp-reveal {
+      animation: mcp-rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+    .mcp-reveal-delay {
+      animation-delay: 0.1s;
+    }
+  }
+  @keyframes mcp-rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>
