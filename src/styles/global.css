@@ -808,6 +808,15 @@ html.dark .app-tabbar-thumb {
   html[data-nav="rail"] .app-sidebar .side-tools {
     flex-direction: column;
   }
+  /* 语言按钮在 76px 图标栏里只留地球图标（文字与箭头收起），
+     与主题 / 安装两个 32px 方块保持同宽；展开态才显示当前语言 */
+  html[data-nav="rail"] .app-sidebar .lang-btn > button {
+    padding-inline: 0;
+  }
+  html[data-nav="rail"] .app-sidebar .lang-btn .lang-label,
+  html[data-nav="rail"] .app-sidebar .lang-btn .lang-chevron {
+    display: none;
+  }
   /* 两个箭头叠在同一个位置交叉淡入淡出，而不是 display 互换 */
   .app-sidebar .nav-toggle {
     position: relative;

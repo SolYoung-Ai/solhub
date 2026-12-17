@@ -5,7 +5,6 @@ import {
   Check,
   Compass,
   Globe,
-  Languages,
   Package,
   Sparkles,
   Users,
@@ -286,11 +285,12 @@ export default function WelcomeDialog({ locale = "zh" }: { locale?: Locale }) {
                     type="button"
                     onClick={switchLang}
                     aria-label={en ? "切换到中文" : "Switch to English"}
-                    title={en ? "切换到中文" : "Switch to English"}
-                    className="inline-flex h-7 items-center gap-1 rounded-full border border-border px-2 text-[11px] font-medium text-foreground/70 transition-colors hover:border-border-strong hover:text-foreground"
+                    title={en ? "语言：切换到中文" : "Language: switch to English"}
+                    className="inline-flex h-7 items-center gap-1.5 rounded-full border border-border px-2.5 text-[12px] font-medium text-foreground/75 transition-colors hover:border-border-strong hover:text-foreground"
                   >
-                    <Languages className="h-3 w-3" aria-hidden="true" />
-                    {en ? "中文" : "EN"}
+                    {/* 与侧栏 / 顶栏的语言按钮统一用地球图标：国际通用的「语言 / 地区」符号 */}
+                    <Globe className="h-3.5 w-3.5" aria-hidden="true" />
+                    {en ? "中文" : "English"}
                   </button>
                   <button
                     type="button"

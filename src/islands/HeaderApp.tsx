@@ -2,13 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import {
   CalendarDays,
   Check,
+  ChevronDown,
   ChevronsLeft,
   ChevronsRight,
   Compass,
   CircleHelp,
   Gift,
   Globe,
-  Languages,
   LogOut,
   Moon,
   Package,
@@ -658,9 +658,15 @@ function GuideButton({ en = false, floating = false, show = true }: { en?: boole
 /**
  * 语言切换：五语下拉，不是「中英互切」的二选一。
  *
- * 设计取舍：
- * - 按钮仍保持 32px 方块，与主题 / 安装同一排；不显示两个字的缩写是因为
- *   「简中 / 繁中 / EN / 日本語 / 한국어」宽度差太大，会把工具栏顶乱。
+ * 设计取舍（2026-12-18 改版）：
+ * - 触发按钮换成「地球 + 当前语言母语简称 + 下拉箭头」的胶囊：
+ *   地球是语言 / 地区入口的国际通用符号（Apple、Chrome、Wikipedia 的语言切换都用它），
+ *   再并上当前语言的母语名称（中文 / EN / 日本語 / 한국어 / 繁體），
+ *   任何国家的人都能一眼看懂「这是语言」以及「现在是什么语言」。
+ *   之前单独一个「文A」在 14px 下像「丈A」，辨识度反而更低。
+ * - 文字与箭头只在有空间时出现：手机 <640 只留地球（地球本身已足够辨认），
+ *   640–1023 手机顶栏带文字；1024–1279 桌面侧栏折叠成图标栏时同样收成地球；
+ *   ≥1280 侧栏展开才带文字与箭头 —— 宽度不会把工具栏顶乱。
  * - 菜单里每一行用**语言自称**（简体中文 / 繁體中文 / English / 日本語 / 한국어），
  *   用户只认得自己那行文字，写「日语」而不写「日本語」反而找不到。
  * - 当前语言打勾而不是高亮整行：高亮在浅色卡片上容易看成「悬停态」。
@@ -678,8 +684,34 @@ function LangMenu({
   placement?: "up" | "down";
 }) {
   const [open, setOpen] = useState(false);
+  /* 侧栏菜单用 fixed 定位锚到按钮上方：.app-sidebar 是 overflow-hidden，
+     absolute 菜单在收起态（76px 图标栏）会被裁掉大半；fixed 才能浮到栏外。
+     与账号菜单（UserMenuItems）用的是同一套做法。 */
+  const [anchor, setAnchor] = useState<{ left: number; bottom: number } | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const current = localeMeta(locale);
+
+  const measure = () => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    /* 侧栏收起成 76px 图标栏时，菜单要落在图标栏右侧（否则会盖住图标栏）；
+       展开态直接对齐按钮左边缘，与侧栏左内边距对齐 */
+    const sidebar = el.closest(".app-sidebar")?.getBoundingClientRect();
+    const left = sidebar && sidebar.width < 120 ? sidebar.right + 8 : r.left;
+    const menuWidth = 184;
+    setAnchor({
+      left: Math.max(8, Math.min(left, window.innerWidth - menuWidth - 8)),
+      bottom: window.innerHeight - r.top + 6,
+    });
+  };
+
+  useEffect(() => {
+    if (!open || placement !== "up") return;
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [open, placement]);
 
   useEffect(() => {
     if (!open) return;
@@ -710,27 +742,49 @@ function LangMenu({
     <div ref={wrapRef} className="lang-btn relative shrink-0">
       <button
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => {
+          if (!open && placement === "up") measure();
+          setOpen((v) => !v);
+        }}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={`${label} · ${current.native}`}
         title={`${label} · ${current.native}`}
-        className="icon-btn data-[open=true]:border-border-strong data-[open=true]:text-foreground"
+        className="icon-btn !w-auto min-w-8 justify-center gap-1.5 px-2 data-[open=true]:border-border-strong data-[open=true]:text-foreground sm:px-2.5 lg:px-2 xl:px-2.5"
         data-open={open}
       >
-        <Languages className="h-3.5 w-3.5" aria-hidden="true" />
+        <Globe className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        <span className="lang-label hidden text-[11.5px] font-medium leading-none tracking-wide sm:inline lg:hidden xl:inline">
+          {current.short}
+        </span>
+        <ChevronDown
+          className={cx(
+            "lang-chevron hidden h-3 w-3 shrink-0 text-muted-foreground transition-transform duration-200 sm:block lg:hidden xl:block",
+            open && "rotate-180",
+          )}
+          aria-hidden="true"
+        />
       </button>
 
       {open && (
         <div
           role="menu"
           aria-label={label}
+          style={placement === "up" && anchor ? { left: anchor.left, bottom: anchor.bottom } : undefined}
           className={cx(
-            "absolute z-50 w-[164px] overflow-hidden rounded-[10px] border border-border bg-card p-1 shadow-[0_12px_32px_-12px_rgb(9_9_11/0.28)]",
-            /* 侧栏在底部，菜单向上开；手机顶栏在上方，向下开 */
-            placement === "up" ? "bottom-[calc(100%+6px)] left-0" : "right-0 top-[calc(100%+6px)]",
+            "z-50 w-[184px] overflow-hidden rounded-[12px] border border-border bg-card p-1 shadow-[0_12px_32px_-12px_rgb(9_9_11/0.28)]",
+            /* 侧栏在底部：fixed 锚到按钮上方，不受侧栏 overflow 裁切；
+               手机顶栏在上方：贴着按钮向下开 */
+            placement === "up" ? "fixed" : "absolute right-0 top-[calc(100%+6px)]",
           )}
         >
+          {/* 菜单抬头也放一枚地球：点开后第一眼就能确认这是语言选择，
+              哪怕不认识当前语言也能靠图标判断 */}
+          <p className="flex items-center gap-1.5 px-2.5 pb-1.5 pt-1 text-[11px] font-medium text-muted-foreground">
+            <Globe className="h-3 w-3 shrink-0" aria-hidden="true" />
+            {label}
+          </p>
+          <div className="mb-0.5 h-px bg-border" aria-hidden="true" />
           {LOCALES.map((l) => {
             const active = l.code === locale;
             return (
@@ -739,6 +793,7 @@ function LangMenu({
                 href={p(currentRoute, l.code)}
                 role="menuitemradio"
                 aria-checked={active}
+                title={l.english}
                 onClick={() => {
                   try {
                     localStorage.setItem("solhub:lang", l.code);

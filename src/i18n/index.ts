@@ -41,8 +41,8 @@ export interface LocaleMeta {
 
 /** 顺序即切换菜单里的顺序：中文 → 繁体 → English → 日本語 → 한국어 */
 export const LOCALES: LocaleMeta[] = [
-  { code: "zh", prefix: "", native: "简体中文", english: "Chinese (Simplified)", htmlLang: "zh-CN", ogLocale: "zh_CN", hreflang: "zh-CN", short: "简中" },
-  { code: "zh-tw", prefix: "zh-tw", native: "繁體中文", english: "Chinese (Traditional)", htmlLang: "zh-Hant", ogLocale: "zh_TW", hreflang: "zh-Hant", short: "繁中" },
+  { code: "zh", prefix: "", native: "简体中文", english: "Chinese (Simplified)", htmlLang: "zh-CN", ogLocale: "zh_CN", hreflang: "zh-CN", short: "中文" },
+  { code: "zh-tw", prefix: "zh-tw", native: "繁體中文", english: "Chinese (Traditional)", htmlLang: "zh-Hant", ogLocale: "zh_TW", hreflang: "zh-Hant", short: "繁體" },
   { code: "en", prefix: "en", native: "English", english: "English", htmlLang: "en", ogLocale: "en_US", hreflang: "en", short: "EN" },
   { code: "ja", prefix: "ja", native: "日本語", english: "Japanese", htmlLang: "ja", ogLocale: "ja_JP", hreflang: "ja", short: "日本語" },
   { code: "ko", prefix: "ko", native: "한국어", english: "Korean", htmlLang: "ko", ogLocale: "ko_KR", hreflang: "ko", short: "한국어" },
