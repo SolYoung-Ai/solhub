@@ -1,0 +1,27 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import TopUp from "@/islands/TopUp.tsx";
+import type { Locale } from "@/i18n";
+import { usesEnglishCopy } from "@/i18n";
+
+interface Props {
+  locale?: Locale;
+}
+const locale: Locale = Astro.props.locale ?? "zh";
+const en = usesEnglishCopy(locale);
+---
+
+<BaseLayout
+  title={en ? "Top up points · SolHub" : "充值积分 · SolHub"}
+  description={
+    en
+      ? "Top up SolHub points with Alipay or PayPal — pick a plan, pay securely, and points land in your wallet instantly."
+      : "为 SolHub 钱包充值积分：选择套餐，用支付宝或 PayPal 安全支付，积分实时到账。"
+  }
+  route="/wallet/topup/"
+  locale={locale}
+>
+  <div class="container-page py-8 sm:py-10">
+    <TopUp client:load locale={locale} />
+  </div>
+</BaseLayout>
