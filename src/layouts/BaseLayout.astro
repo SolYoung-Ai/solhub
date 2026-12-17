@@ -59,8 +59,9 @@ const pageTitle =
     : `${title} · ${siteConfig.name}`;
 const canonical = absoluteUrl(route, locale);
 /* OG 图片必须是绝对地址（抓取方在站外解析），统一用根路径那一张。
-   使用新文件名 og-cover.jpg 以绕过 X / Telegram 等平台对旧 og.jpg 的长期缓存。 */
-const ogImage = absoluteUrl("/og-cover.jpg", "zh");
+   使用新文件名 og-cover-apac.jpg 以绕过 X / Telegram 等平台对旧图的长期缓存。 */
+const ogImage = absoluteUrl("/og-cover-apac.jpg", "zh");
+const ogImageAlt = "SolHub — Launch your indie product from anywhere and get seen across China and Asia-Pacific";
 /* 全站导航搜索索引产品（网站 / 在线工具 / 站内托管工具） */
 const searchIndex = buildSearchIndex(products, locale);
 const currentRoute = stripBase(Astro.url.pathname);
@@ -150,13 +151,13 @@ const orgJsonLd = {
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={pageTitle} />
+    <meta property="og:image:alt" content={ogImageAlt} />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
-    <meta name="twitter:image:alt" content={pageTitle} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
 
     {/* 字体：Archivo 自托管（34KB latin 子集），中文走系统字体。
         不再引用 fonts.googleapis.com —— 国内不可达且 render-blocking，
