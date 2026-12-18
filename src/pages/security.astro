@@ -15,7 +15,7 @@ const contact = "solhub@agent.qq.com";
 
 const metaDesc = en
   ? "How SolHub protects your account: sign-in email never public, passwords hashed with PBKDF2 (600k iterations), HttpOnly session cookies, visible sign-in devices, one-click sign-out everywhere, data export and self-service deletion. Also what we cannot guarantee."
-  : "SolHub 如何保护你的账号：登录邮箱永不公开、密码经 PBKDF2 60 万次迭代哈希、会话用 HttpOnly Cookie、登录设备可见、可一键退出所有设备、数据可导出可自助注销。也写明我们做不到的部分。";
+  : "SolHub 如何保护你的账号：登录邮箱永不公开、密码经 PBKDF2 10 万次迭代哈希、会话用 HttpOnly Cookie、登录设备可见、可一键退出所有设备、数据可导出可自助注销。也写明我们做不到的部分。";
 
 const copy = en
   ? {
@@ -34,7 +34,7 @@ const copy = en
         {
           h: "We cannot read your password",
           p: [
-            "Passwords are stored as PBKDF2-SHA256 hashes with 600,000 iterations and a separate random salt per account. This is one-way: the stored value cannot be turned back into your password, and neither can we.",
+            "Passwords are stored as PBKDF2-SHA256 hashes with 100,000 iterations and a separate random salt per account. This is one-way: the stored value cannot be turned back into your password, and neither can we.",
             "Verification happens in memory the moment your password reaches the server. The plaintext is never written anywhere.",
           ],
         },
@@ -108,7 +108,7 @@ const copy = en
         {
           h: "密码我们看不到",
           p: [
-            "密码以 PBKDF2-SHA256 哈希存储，60 万次迭代，每个账号一把独立的随机盐。这个过程不可逆：从存储的值算不回你的密码，我们自己也不行。",
+            "密码以 PBKDF2-SHA256 哈希存储，10 万次迭代，每个账号一把独立的随机盐。这个过程不可逆：从存储的值算不回你的密码，我们自己也不行。",
             "校验在你的密码到达服务端后于内存中当场完成，明文不做任何留存。",
           ],
         },

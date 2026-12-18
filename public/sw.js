@@ -10,9 +10,9 @@
    - ASSETS：带内容哈希的 _astro 资源、图标、数据快照、字体，缓存优先
    ============================================================ */
 
-/* v6（2026-12-18）：充值页支付方式换成支付宝 / PayPal 官方品牌图标，TopUp chunk 更新。
+/* v7（2026-12-18）：未注册邮箱登录改为直接切到注册，AuthPage chunk 更新。
    升版本让 activate 清掉旧的静态资源缓存，避免老访客继续用旧 chunk。 */
-const VERSION = "v6";
+const VERSION = "v7";
 const STATIC = `solhub-static-${VERSION}`;
 const PAGES = `solhub-pages-${VERSION}`;
 const ASSETS = `solhub-assets-${VERSION}`;

@@ -124,6 +124,9 @@ export interface AuthResult {
   ok: boolean;
   user?: AuthUser;
   error?: string;
+  /** 服务端错误码，如 account_not_found（未注册）/ bad_credentials（密码错误） */
+  code?: string;
+  movedTo?: string;
 }
 
 /** 邮箱 + 密码注册（成功即自动登录）。code 为邮箱验证码。 */
@@ -309,7 +312,14 @@ export async function loginEmail(email: string, password: string): Promise<AuthR
       body: JSON.stringify({ email, password }),
     }, { omitCredentials: true });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) return { ok: false, error: data.error || `登录失败（${res.status}）` };
+    if (!res.ok) {
+      return {
+        ok: false,
+        error: data.error || `登录失败（${res.status}）`,
+        code: typeof data.code === "string" ? data.code : undefined,
+        movedTo: typeof data.movedTo === "string" ? data.movedTo : undefined,
+      };
+    }
     if (data.token) setAuthToken({ type: "email", token: data.token });
     return { ok: true, user: data.user };
   } catch {

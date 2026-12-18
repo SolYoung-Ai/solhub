@@ -46,9 +46,15 @@ export default function AuthPage({ locale = "zh", next = "" }: { locale?: Locale
   const [showPwd, setShowPwd] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /* 未注册邮箱登录后切到注册的提示（正向引导，不用红色报错样式） */
+  const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
+    /* 支持 /login/?mode=register 直接打开注册态（未注册登录跳转后会写进地址栏） */
+    if (new URLSearchParams(window.location.search).get("mode") === "register") {
+      setMode("register");
+    }
     const q = new URLSearchParams(window.location.search).get("next");
     if (q) {
       const safe = safeNextPath(q, locale, window.location.origin);
@@ -117,11 +123,28 @@ export default function AuthPage({ locale = "zh", next = "" }: { locale?: Locale
     if (v) { setError(v); return; }
     setBusy(true);
     setError(null);
+    setNotice(null);
     const result = mode === "login"
       ? await loginEmail(email.trim(), password)
       : await registerEmail(email.trim(), password, displayName.trim(), handle.trim(), code.trim(), inviteRef);
     setBusy(false);
     if (!result.ok) {
+      /* 邮箱还没注册：不报「服务端异常 / 密码错误」，直接切到注册并保留已填的邮箱和密码 */
+      if (result.code === "account_not_found") {
+        setMode("register");
+        setNotice(
+          en
+            ? "This email isn’t registered yet — switched to Sign up. Verify your email to create the account."
+            : "该邮箱还没有注册，已为你切换到注册；验证邮箱后即可创建账号。",
+        );
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.set("mode", "register");
+          window.history.replaceState(null, "", url);
+        } catch { /* 忽略地址栏更新失败 */ }
+        return;
+      }
+      if (result.movedTo) setEmail(result.movedTo);
       setError(result.error || (en ? "Something went wrong." : "操作失败，请重试。"));
       return;
     }
@@ -190,7 +213,7 @@ export default function AuthPage({ locale = "zh", next = "" }: { locale?: Locale
           <p className="mt-8 card p-4 text-xs leading-6 text-muted-foreground">
             {en
               ? "Sessions are stored in secure HttpOnly cookies; passwords are hashed with PBKDF2 (600k iterations). We can never see your password."
-              : "会话保存在安全的 HttpOnly Cookie 中；密码经 PBKDF2（60 万次迭代）加盐哈希存储，任何人（包括我们）都无法查看原文。"}
+              : "会话保存在安全的 HttpOnly Cookie 中；密码经 PBKDF2（10 万次迭代）加盐哈希存储，任何人（包括我们）都无法查看原文。"}
           </p>
         </div>
 
@@ -231,8 +254,16 @@ export default function AuthPage({ locale = "zh", next = "" }: { locale?: Locale
               ]}
               value={mode}
               onValueChange={(v) => {
-                setMode(v as "login" | "register");
+                const nextMode = v as "login" | "register";
+                setMode(nextMode);
                 setError(null);
+                setNotice(null);
+                try {
+                  const url = new URL(window.location.href);
+                  if (nextMode === "register") url.searchParams.set("mode", "register");
+                  else url.searchParams.delete("mode");
+                  window.history.replaceState(null, "", url);
+                } catch { /* 忽略 */ }
               }}
             />
             </div>
@@ -303,7 +334,7 @@ export default function AuthPage({ locale = "zh", next = "" }: { locale?: Locale
                   <input
                     type="email"
                     value={email}
-                    onChange={(e) => { setEmail(e.target.value); setError(null); setCode(""); }}
+                    onChange={(e) => { setEmail(e.target.value); setError(null); setNotice(null); setCode(""); }}
                     placeholder="you@example.com"
                     autoComplete="email"
                     autoFocus
@@ -360,7 +391,7 @@ export default function AuthPage({ locale = "zh", next = "" }: { locale?: Locale
                   <input
                     type={showPwd ? "text" : "password"}
                     value={password}
-                    onChange={(e) => { setPassword(e.target.value); setError(null); }}
+                    onChange={(e) => { setPassword(e.target.value); setError(null); setNotice(null); }}
                     placeholder={en ? "At least 8 characters" : "至少 8 位"}
                     autoComplete={mode === "login" ? "current-password" : "new-password"}
                     className="input !h-11 !pl-9 !pr-10"
@@ -378,6 +409,12 @@ export default function AuthPage({ locale = "zh", next = "" }: { locale?: Locale
                 {/* 只有注册才给强度反馈：登录时对已有密码评头论足没有任何意义 */}
                 {mode !== "login" && <PasswordMeter value={password} en={en} />}
               </label>
+
+              {notice && (
+                <p className="rounded-[10px] bg-accent/10 px-3 py-2.5 text-[13px] leading-5 text-accent" role="status">
+                  {notice}
+                </p>
+              )}
 
               {error && (
                 <p className="rounded-[10px] bg-destructive/10 px-3 py-2.5 text-[13px] text-destructive" role="alert">{error}</p>

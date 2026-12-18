@@ -258,18 +258,22 @@ async function saveProductIcon(env, dataUrl) {
 }
 
 /* PBKDF2 迭代数。
-   2026-12 从 10 万提到 60 万（OWASP 对 PBKDF2-HMAC-SHA256 的现行建议）。
-   存量凭据不强制迁移：验证时按它自己记录的 i 算，通过后顺手用新强度重算写回，
-   用户完全无感。老凭据没有 i 字段，按 LEGACY 处理。 */
-const PBKDF2_ITER = 600000;
+   Cloudflare Workers 运行时对 WebCrypto PBKDF2 有硬上限：迭代次数超过 100000
+   直接抛 NotSupportedError（"iteration counts above 100000 are not supported"）。
+   2026-12-15 曾按 OWASP 建议提到 60 万，结果线上所有「新凭据校验 / 不存在账号的
+   等时占位哈希 / 注册与改密」全部 500 —— 这里必须保持 100000，不能贸然调高。
+   存量凭据的迭代数按记录里的 i 判断，老记录没有 i 时按 LEGACY 处理。 */
+const PBKDF2_ITER = 100000;
 const PBKDF2_ITER_LEGACY = 100000;
 
 async function hashPassword(password, saltB64, iterations) {
+  /* 兜底夹紧到运行时上限：哪怕历史记录里留了更大的数字，也不能让登录整体 500 */
+  const count = Math.min(Math.max(1, Number(iterations) || PBKDF2_ITER), PBKDF2_ITER);
   const key = await crypto.subtle.importKey(
     "raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"],
   );
   const bits = await crypto.subtle.deriveBits(
-    { name: "PBKDF2", hash: "SHA-256", iterations: iterations || PBKDF2_ITER, salt: fromB64(saltB64) },
+    { name: "PBKDF2", hash: "SHA-256", iterations: count, salt: fromB64(saltB64) },
     key, 256,
   );
   return toB64(bits);
@@ -358,23 +362,14 @@ async function verifyCredential(env, email, password) {
     /* 两份候选内容相同时（刚改完密码的常态）只算一次 PBKDF2，省一半耗时 */
     if (c.salt === lastSalt) continue;
     lastSalt = c.salt;
-    /* 按凭据自己记录的强度验证：老凭据 10 万次，新凭据 60 万次，都对得上 */
+    /* 迭代数按凭据自己记录的 i 走；运行时上限由 hashPassword 统一夹紧 */
     const iter = c.iter || PBKDF2_ITER_LEGACY;
     const hit = await hashPassword(password, c.salt, iter) === c.hash;
     if (hit && !matched) matched = { ...c, iter };
   }
   if (!cands.length) {
-    /* 账号不存在：照样做一次等价的 PBKDF2，抹平耗时差异（用当前强度，与多数账号一致） */
+    /* 账号不存在：照样做一次等价的 PBKDF2，抹平耗时差异（与正常校验同强度） */
     await hashPassword(password, "AAAAAAAAAAAAAAAAAAAAAA==", PBKDF2_ITER);
-  }
-  /* 透明升级：验证通过但强度偏低时，换新盐、用当前强度重算写回，下次登录就走 60 万次。
-     ver 保持不变 —— 它管的是「改密让旧会话失效」，升强度不该把用户踢下线。 */
-  if (matched && matched.iter < PBKDF2_ITER) {
-    try {
-      const newSalt = toB64(crypto.getRandomValues(new Uint8Array(16)));
-      const newHash = await hashPassword(password, newSalt, PBKDF2_ITER);
-      await writeCredential(env, email, newSalt, newHash, matched.ver);
-    } catch { /* 升级失败不影响本次登录，下次再试 */ }
   }
   return matched;
 }
@@ -4954,21 +4949,30 @@ async function handleApiInner(request, env, ctx) {
       /* 密码凭据独立存放；验证依次尝试「最近一次设置 → 当前 → 老账号兜底」，
          保证刚改完密码时新密码一定能登进来（KV 边缘缓存可能还留着旧凭据）。 */
       const cred = await verifyCredential(env, email, password);
-      if (!user || !cred) {
+      if (!user) {
         /* 这个邮箱曾经是某个账号的登录邮箱（用户改过邮箱）：核对密码后给出明确提示。
            只有密码正确才提示「邮箱已变更」，因此不会泄露账号是否存在。 */
-        if (!user) {
-          const current = await resolveCurrentEmail(env, email);
-          if (current) {
-            const movedCred = await verifyCredential(env, current, password);
-            if (movedCred) {
-              return json(request, { error: "该邮箱已不再用于登录，请使用新邮箱登录", movedTo: current }, 409);
-            }
+        const current = await resolveCurrentEmail(env, email);
+        if (current && current !== email) {
+          const movedCred = await verifyCredential(env, current, password);
+          if (movedCred) {
+            return json(request, { error: "该邮箱已不再用于登录，请使用新邮箱登录", movedTo: current }, 409);
           }
         }
         await rateLimitHit(acctKey, 900);
         await rateLimitHit(ipKey, 900);
-        return json(request, { error: "邮箱或密码错误" }, 401);
+        /* 旧邮箱别名仍存在时按普通密码错误处理；完全没注册过的邮箱明确告知，
+           让前端直接切到注册，而不是丢一个「邮箱或密码错误」让人以为密码记错了 */
+        if (current) return json(request, { error: "邮箱或密码错误", code: "bad_credentials" }, 401);
+        return json(request, {
+          error: "该邮箱尚未注册，已为你切换到注册",
+          code: "account_not_found",
+        }, 404);
+      }
+      if (!cred) {
+        await rateLimitHit(acctKey, 900);
+        await rateLimitHit(ipKey, 900);
+        return json(request, { error: "邮箱或密码错误", code: "bad_credentials" }, 401);
       }
       const ban = await banOf(env, email);
       if (ban) {
