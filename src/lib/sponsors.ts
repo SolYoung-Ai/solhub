@@ -68,14 +68,14 @@ async function call<T>(path: string, init?: RequestInit): Promise<AdsResult<T>> 
 const post = <T>(path: string, body: Record<string, unknown>) =>
   call<T>(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
 
-export const fetchMyAds = () => call<AdsMineData>("/ads/mine");
+export const fetchMyAds = () => call<AdsMineData>("/sponsor/mine");
 
-export const renewAd = (id: string) => post<{ slot: AdSlot; balance: number; message: string }>("/ads/renew", { id });
+export const renewAd = (id: string) => post<{ slot: AdSlot; balance: number; message: string }>("/sponsor/renew", { id });
 
 export const updateAdDesc = (id: string, desc: string, descEn?: string) =>
-  post<{ slot: AdSlot; message: string }>("/ads/update", descEn === undefined ? { id, desc } : { id, desc, descEn });
+  post<{ slot: AdSlot; message: string }>("/sponsor/update", descEn === undefined ? { id, desc } : { id, desc, descEn });
 
-export const offlineAd = (id: string) => post<{ slot: AdSlot; message: string }>("/ads/offline", { id });
+export const offlineAd = (id: string) => post<{ slot: AdSlot; message: string }>("/sponsor/offline", { id });
 
 /** 删除自己投放过的记录：只删列表项，积分不退；投放中的要先下架 */
-export const deleteAd = (id: string) => post<{ message: string }>("/ads/delete", { id });
+export const deleteAd = (id: string) => post<{ message: string }>("/sponsor/delete", { id });

@@ -12,7 +12,7 @@ import { usesEnglishCopy } from "@/i18n";
  * 广告位购买（积分）
  *
  * 规则跟后端一致：一周固定价格，扣积分、写一条 ad 明细、生成 7 天有效的广告位。
- * 这里**不做本地乐观扣分** —— 买完重新拉一次 /ads/mine，余额与列表都以服务端为准。
+ * 这里**不做本地乐观扣分** —— 买完重新拉一次 /sponsor/mine，余额与列表都以服务端为准。
  */
 
 interface Option {
@@ -60,7 +60,7 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
 
   const load = useCallback(async () => {
     try {
-      const res = await request(`${base()}/ads/mine`, { cache: "no-store" }, { retries: 1 });
+      const res = await request(`${base()}/sponsor/mine`, { cache: "no-store" }, { retries: 1 });
       if (res.status === 401) {
         setState("guest");
         return;
@@ -94,7 +94,7 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
     setBusy(true);
     setMsg(null);
     try {
-      const res = await request(`${base()}/ads/buy`, {
+      const res = await request(`${base()}/sponsor/buy`, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ slug: picked, ...(useAdCard && adCards[0] ? { cardId: adCards[0].id } : {}) }),
@@ -144,7 +144,7 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
         <p className="mx-auto mt-2 max-w-sm text-[13px] leading-6 text-muted-foreground">
           {en ? "Slots are paid with points. Sign in to see your balance and products." : "广告位用积分购买，登录后能看到你的余额和可投放的产品。"}
         </p>
-        <a href={p("/login/?next=/ads/", locale)} className="btn btn-accent btn-lg mt-5">
+        <a href={p("/login/?next=/sponsor/", locale)} className="btn btn-accent btn-lg mt-5">
           {en ? "Sign in" : "去登录"}
         </a>
       </div>
@@ -301,7 +301,7 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
         <div className="flex items-center justify-between border-b border-border px-5 py-3.5">
           <h2 className="font-display text-[15px] font-bold text-foreground">{en ? "My slots" : "我的投放"}</h2>
           <span className="inline-flex items-center gap-3">
-            <a href={p("/ads/mine/", locale)} className="inline-flex items-center gap-0.5 text-[12px] text-accent">
+            <a href={p("/sponsor/mine/", locale)} className="inline-flex items-center gap-0.5 text-[12px] text-accent">
               {en ? "Manage slots" : "管理我的赞助"} <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
             </a>
             <a href={p("/wallet/", locale)} className="inline-flex items-center gap-0.5 text-[12px] text-muted-foreground hover:text-accent">

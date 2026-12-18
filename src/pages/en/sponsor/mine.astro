@@ -10,7 +10,7 @@ const locale: Locale = "en";
 <BaseLayout
   title="My sponsored slots · SolHub"
   description="Manage the sponsored slots you bought: status, renewal, description and taking them down."
-  route="/ads/mine/"
+  route="/sponsor/mine/"
   locale={locale}
 >
   <div class="container-page py-10">
@@ -21,7 +21,7 @@ const locale: Locale = "en";
           Everything you bought in one place: what is live, when it ends, renew or take it down.
         </p>
       </div>
-      <a href={p("/ads/", locale)} class="btn btn-outline shrink-0">Buy a slot</a>
+      <a href={p("/sponsor/", locale)} class="btn btn-outline shrink-0">Buy a slot</a>
     </header>
     <MySponsors client:load locale={locale} />
   </div>

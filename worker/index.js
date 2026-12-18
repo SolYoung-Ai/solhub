@@ -1814,7 +1814,7 @@ const CHAT_PAGES = [
   ["首页", "/"], ["产品库", "/products/"], ["世界（更新 / 热点 / 开发者）", "/world/"],
   ["活动", "/events/"], ["榜单", "/launches/"], ["提交产品", "/submit/"],
   ["我的产品", "/my-products/"], ["我的活动", "/my-events/"], ["钱包", "/wallet/"],
-  ["AI 分析", "/analyze/"], ["对话", "/chat/"], ["赞助位", "/ads/"], ["我的赞助", "/my-sponsors/"],
+  ["AI 分析", "/analyze/"], ["对话", "/chat/"], ["赞助位", "/sponsor/"], ["我的赞助", "/sponsor/mine/"],
   ["工具", "/tools/"], ["MCP", "/mcp/"], ["帮助", "/help/"], ["账号", "/account/"],
 ];
 
@@ -4519,6 +4519,11 @@ async function handleApi(request, env, ctx) {
 
 async function handleApiInner(request, env, ctx) {
     const url = new URL(request.url);
+    /* 赞助位接口新路径：前端改用 /sponsor/*，避免部分广告拦截插件 / 代理按 /ads/ 路径
+       直接拦掉整页或接口；内部复用原 /ads/* 实现，旧路径继续兼容外部调用。 */
+    if (url.pathname === "/sponsor" || url.pathname.startsWith("/sponsor/")) {
+      url.pathname = `/ads${url.pathname.slice("/sponsor".length)}`;
+    }
     /** 列表接口里把头像换成可缓存的短链接时用的 API 基址 */
     const imgBase = apiBaseOf(request, env);
 

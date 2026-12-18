@@ -8,7 +8,7 @@ import { usesEnglishCopy } from "@/i18n";
 /**
  * 右栏赞助位（全站带右栏的页面共用：产品 / 活动 / 开发者）
  *
- * 只做展示：读 /ads/active，把当前在投的广告渲染成卡片；剩下的位置
+ * 只做展示：读 /sponsor/active，把当前在投的广告渲染成卡片；剩下的位置
  * 全部用「你的产品在这里」的空白赞助卡铺满，不混其它内容。
  *
  * 宽度固定 240px 且只在 lg 以上出现 —— 主内容区不被压窄，
@@ -40,7 +40,7 @@ export default function AdRail({ locale = "zh" }: { locale?: Locale }) {
   useEffect(() => {
     let alive = true;
     const load = () => {
-      fetch(`${base()}/ads/active`, { cache: "no-store" })
+      fetch(`${base()}/sponsor/active`, { cache: "no-store" })
         .then((r) => (r.ok ? r.json() : null))
         .then((data) => {
           if (!alive || !data) return;
@@ -123,7 +123,7 @@ export default function AdRail({ locale = "zh" }: { locale?: Locale }) {
         {Array.from({ length: Math.max(0, FILL_COUNT - ads.length) }, (_, i) => (
           <a
             key={`slot-${i}`}
-            href={p("/ads/", locale)}
+            href={p("/sponsor/", locale)}
             className="card group flex h-full min-h-0 flex-col overflow-hidden border-dashed bg-card/60 transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/50"
           >
             <div className="flex flex-1 flex-col px-3 pb-2 pt-2.5">

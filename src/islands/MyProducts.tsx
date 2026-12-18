@@ -445,7 +445,7 @@ function MyProducts({ locale = "zh" }: { locale?: Locale }) {
                           {prod.hidden ? (en ? "Unhide" : "取消隐藏") : (en ? "Hide" : "隐藏")}
                         </button>
                         <a
-                          href={p(`/ads/?slug=${encodeURIComponent(prod.slug)}`, locale)}
+                          href={p(`/sponsor/?slug=${encodeURIComponent(prod.slug)}`, locale)}
                           className="btn btn-outline btn-xs"
                           title={en ? "Feature this product in the site-wide rail" : "投成全站赞助卡（一周）"}
                         >

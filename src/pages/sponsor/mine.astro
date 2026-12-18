@@ -19,7 +19,7 @@ const en = usesEnglishCopy(locale);
       ? "Manage the sponsored slots you bought: status, renewal, description and taking them down."
       : "管理你购买的赞助位：查看状态、续费、修改介绍、下架。"
   }
-  route="/ads/mine/"
+  route="/sponsor/mine/"
   locale={locale}
 >
   <div class="container-page py-10">
@@ -34,7 +34,7 @@ const en = usesEnglishCopy(locale);
             : "你买过的位置都在这里：在投状态、到期时间，随时续费、改介绍或下架。"}
         </p>
       </div>
-      <a href={p("/ads/", locale)} class="btn btn-outline shrink-0">
+      <a href={p("/sponsor/", locale)} class="btn btn-outline shrink-0">
         {en ? "Buy a slot" : "购买赞助位"}
       </a>
     </header>

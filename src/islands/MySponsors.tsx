@@ -161,7 +161,7 @@ export default function MySponsors({ locale = "zh" }: Props) {
         <p className="mx-auto mt-2 max-w-sm text-[13px] leading-6 text-muted-foreground">
           {en ? "Your slots, renewals and edits live with your SolHub account." : "赞助位跟账号走，登录后可以看到状态、续费或下架。"}
         </p>
-        <a href={p("/login/?next=/ads/mine/", locale)} className="btn btn-accent btn-lg mt-5">
+        <a href={p("/login/?next=/sponsor/mine/", locale)} className="btn btn-accent btn-lg mt-5">
           {en ? "Sign in" : "去登录"}
         </a>
       </div>
@@ -174,7 +174,7 @@ export default function MySponsors({ locale = "zh" }: Props) {
         <ShieldOff className="mx-auto h-9 w-9 text-muted-foreground/60" aria-hidden="true" />
         <h2 className="mt-3 font-display text-lg font-bold text-foreground">{en ? "No access" : "没有权限"}</h2>
         <p className="mt-1.5 text-[13px] leading-6 text-muted-foreground">{err || (en ? "You can only manage slots bought on your own account." : "只能管理自己账号下购买的赞助位。")}</p>
-        <a href={p("/ads/", locale)} className="btn btn-outline mt-5 px-4 text-xs">
+        <a href={p("/sponsor/", locale)} className="btn btn-outline mt-5 px-4 text-xs">
           {en ? "Back to ad slots" : "回到广告位"} 
         </a>
       </div>
@@ -237,7 +237,7 @@ export default function MySponsors({ locale = "zh" }: Props) {
               ? `Buy a slot for ${data.price} points and your product shows in the rail across the whole site.`
               : `${data.price} 积分可以买一周，产品会出现在全站各页面的右栏。`}
           </p>
-          <a href={p("/ads/", locale)} className="btn btn-accent mt-5 btn-lg gap-1.5 px-5 text-sm">
+          <a href={p("/sponsor/", locale)} className="btn btn-accent mt-5 btn-lg gap-1.5 px-5 text-sm">
             {en ? "Buy a slot" : "去购买赞助位"}
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </a>

@@ -99,7 +99,7 @@ export default function MyRewards({ locale = "zh" }: { locale?: Locale }) {
       case "arena": return p("/world/?tab=arena", locale);
       case "boost24": return p("/world/?boost=1", locale);
       case "bounty": return p("/world/?tab=bounty", locale);
-      case "ad7": return p("/ads/", locale);
+      case "ad7": return p("/sponsor/", locale);
       case "launch": return p("/submit/", locale);
       case "event": return p("/events/create/", locale);
       default: return p("/rewards/", locale);

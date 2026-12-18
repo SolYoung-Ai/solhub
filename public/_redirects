@@ -1,0 +1,21 @@
+# 旧赞助位页面路径 → 新路径（/ads/ 容易被广告拦截插件 / 代理按路径直接拦掉）
+/ads /sponsor/ 301
+/ads/ /sponsor/ 301
+/ads/mine /sponsor/mine/ 301
+/ads/mine/ /sponsor/mine/ 301
+/en/ads /en/sponsor/ 301
+/en/ads/ /en/sponsor/ 301
+/en/ads/mine /en/sponsor/mine/ 301
+/en/ads/mine/ /en/sponsor/mine/ 301
+/ja/ads /ja/sponsor/ 301
+/ja/ads/ /ja/sponsor/ 301
+/ja/ads/mine /ja/sponsor/mine/ 301
+/ja/ads/mine/ /ja/sponsor/mine/ 301
+/zh-tw/ads /zh-tw/sponsor/ 301
+/zh-tw/ads/ /zh-tw/sponsor/ 301
+/zh-tw/ads/mine /zh-tw/sponsor/mine/ 301
+/zh-tw/ads/mine/ /zh-tw/sponsor/mine/ 301
+/ko/ads /ko/sponsor/ 301
+/ko/ads/ /ko/sponsor/ 301
+/ko/ads/mine /ko/sponsor/mine/ 301
+/ko/ads/mine/ /ko/sponsor/mine/ 301
