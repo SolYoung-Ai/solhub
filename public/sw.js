@@ -10,9 +10,9 @@
    - ASSETS：带内容哈希的 _astro 资源、图标、数据快照、字体，缓存优先
    ============================================================ */
 
-/* v9（2026-12-18）：世界页页头改为与产品页同一套（栏目条移到分界线下方）。
+/* v10（2026-12-18）：世界页页头去掉描述文案，间距与产品页顶部完全一致。
    升版本让 activate 清掉旧的页面缓存，避免老访客继续看到旧页头。 */
-const VERSION = "v9";
+const VERSION = "v10";
 const STATIC = `solhub-static-${VERSION}`;
 const PAGES = `solhub-pages-${VERSION}`;
 const ASSETS = `solhub-assets-${VERSION}`;
