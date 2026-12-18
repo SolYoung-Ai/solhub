@@ -10,9 +10,9 @@
    - ASSETS：带内容哈希的 _astro 资源、图标、数据快照、字体，缓存优先
    ============================================================ */
 
-/* v8（2026-12-18）：产品 / 活动 / 世界 / 奖励页分类条统一为同一套分段样式。
-   升版本让 activate 清掉旧的静态资源缓存，避免老访客继续用旧 chunk。 */
-const VERSION = "v8";
+/* v9（2026-12-18）：世界页页头改为与产品页同一套（栏目条移到分界线下方）。
+   升版本让 activate 清掉旧的页面缓存，避免老访客继续看到旧页头。 */
+const VERSION = "v9";
 const STATIC = `solhub-static-${VERSION}`;
 const PAGES = `solhub-pages-${VERSION}`;
 const ASSETS = `solhub-assets-${VERSION}`;

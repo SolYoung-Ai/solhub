@@ -23,16 +23,27 @@ const locale: Locale = Astro.props.locale ?? "zh";
   route="/world/"
   locale={locale}
 >
-  <section class="py-5 sm:py-7">
+  {/* 与 /launches/、/events/、/rewards/ 同一套页头：标题 + 胶囊 + 底部分界线，
+      栏目条放在分界线下方的内容区里 */}
+  <section class="border-b border-border bg-secondary/30 py-6 sm:py-8">
     <div class="container-page">
-      <div class="mb-4">
+      <div class="flex flex-wrap items-center gap-2">
         <h1 class="font-display text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
           世界
         </h1>
-        <p class="mt-1 text-[13px] text-muted-foreground">
-          新收录的产品自动上墙，可用积分助推曝光；每周擂台与悬赏，以及谁在做产品。
-        </p>
+        <span class="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] text-muted-foreground">发射台</span>
+        <span class="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] text-muted-foreground">擂台</span>
+        <span class="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] text-muted-foreground">悬赏</span>
+        <span class="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] text-muted-foreground">开发者</span>
       </div>
+      <p class="mt-2 text-[13px] text-muted-foreground">
+        新收录的产品自动上墙，可用积分助推曝光；每周擂台与悬赏，以及谁在做产品。
+      </p>
+    </div>
+  </section>
+
+  <section class="pt-6 pb-8 sm:pt-8 sm:pb-12">
+    <div class="container-page">
       <div class="lg:flex lg:items-stretch lg:gap-6">
         <div class="min-w-0 flex-1">
           <WorldHub client:load locale={locale} />

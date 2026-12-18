@@ -17,16 +17,27 @@ import AdRail from "@/islands/AdRail.tsx";
   route="/world/"
   locale="en"
 >
-  <section class="py-5 sm:py-7">
+  {/* Same page header as /launches/, /events/ and /rewards/: title + chips + bottom divider;
+      the section bar lives below the divider in the content area */}
+  <section class="border-b border-border bg-secondary/30 py-6 sm:py-8">
     <div class="container-page">
-      <div class="mb-4">
+      <div class="flex flex-wrap items-center gap-2">
         <h1 class="font-display text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
           World
         </h1>
-        <p class="mt-1 text-[13px] text-muted-foreground">
-          See what indie developers are shipping, what the web is talking about, and who is building it.
-        </p>
+        <span class="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] text-muted-foreground">Launchpad</span>
+        <span class="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] text-muted-foreground">Arena</span>
+        <span class="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] text-muted-foreground">Bounties</span>
+        <span class="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] text-muted-foreground">Developers</span>
       </div>
+      <p class="mt-2 text-[13px] text-muted-foreground">
+        Newly listed indie products land automatically and can be boosted with points — plus a weekly arena, feedback bounties and the builders behind them.
+      </p>
+    </div>
+  </section>
+
+  <section class="pt-6 pb-8 sm:pt-8 sm:pb-12">
+    <div class="container-page">
       <div class="lg:flex lg:items-stretch lg:gap-6">
         <div class="min-w-0 flex-1">
           <WorldHub client:load locale="en" />
