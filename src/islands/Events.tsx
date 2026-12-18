@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { usesEnglishCopy } from "@/i18n";
 import { CalendarDays, Loader2, MapPin, Users } from "lucide-react";
 import SearchInput from "@/components/SearchInput";
+import CategoryBar from "@/components/CategoryBar";
 import { p } from "@/lib/paths";
 import type { Locale } from "@/i18n";
 import {
@@ -70,20 +71,12 @@ export default function Events({ locale = "zh" }: { locale?: Locale }) {
     <div>
       <div className="mb-5 flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <div role="group" aria-label={en ? "Event state" : "活动状态"} className="segmented">
-            {states.map((s) => (
-              <button
-                key={s.key}
-                type="button"
-                className="segmented-item"
-                data-active={state === s.key}
-                aria-pressed={state === s.key}
-                onClick={() => setState(s.key)}
-              >
-                {s.label}
-              </button>
-            ))}
-          </div>
+          <CategoryBar
+            ariaLabel={en ? "Event state" : "活动状态"}
+            value={state}
+            onChange={setState}
+            items={states.map((s) => ({ key: s.key, label: s.label }))}
+          />
           <SearchInput
             size="sm"
             className="w-full sm:ml-auto sm:w-56"

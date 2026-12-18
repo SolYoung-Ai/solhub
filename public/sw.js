@@ -10,9 +10,9 @@
    - ASSETS：带内容哈希的 _astro 资源、图标、数据快照、字体，缓存优先
    ============================================================ */
 
-/* v7（2026-12-18）：未注册邮箱登录改为直接切到注册，AuthPage chunk 更新。
+/* v8（2026-12-18）：产品 / 活动 / 世界 / 奖励页分类条统一为同一套分段样式。
    升版本让 activate 清掉旧的静态资源缓存，避免老访客继续用旧 chunk。 */
-const VERSION = "v7";
+const VERSION = "v8";
 const STATIC = `solhub-static-${VERSION}`;
 const PAGES = `solhub-pages-${VERSION}`;
 const ASSETS = `solhub-assets-${VERSION}`;

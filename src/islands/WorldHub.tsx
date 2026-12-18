@@ -17,8 +17,7 @@
  */
 
 import { useEffect, useRef, useState } from "react";
-import { SegmentedControl } from "glisse";
-import "glisse/styles.css";
+import CategoryBar from "@/components/CategoryBar";
 import LaunchFeed from "./LaunchFeed";
 import ArenaPanel from "./ArenaPanel";
 import BountyBoard from "./BountyBoard";
@@ -98,12 +97,11 @@ export default function WorldHub({ locale = "zh" }: { locale?: Locale }) {
     <div>
       <div className="mb-5 flex flex-wrap items-center gap-3">
         <div className="max-w-full overflow-x-auto pb-0.5 [scrollbar-width:none]">
-          <SegmentedControl
-            size="md"
-            aria-label={en ? "World sections" : "世界栏目"}
-            items={TABS.map((t) => ({ value: t.key, label: en ? t.en : t.zh }))}
+          <CategoryBar
+            ariaLabel={en ? "World sections" : "世界栏目"}
             value={tab}
-            onValueChange={(v) => pick(v as Tab)}
+            onChange={(v) => pick(v as Tab)}
+            items={TABS.map((t) => ({ key: t.key, label: en ? t.en : t.zh }))}
           />
         </div>
         {tab === "creators" ? (

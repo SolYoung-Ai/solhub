@@ -21,6 +21,7 @@ import type { Locale } from "@/i18n";
 import { productCategoryNameLocalized, productShortDescription } from "@/i18n/data";
 import { tagLocalized } from "@/data/tags-en";
 import SearchInput from "@/components/SearchInput";
+import CategoryBar from "@/components/CategoryBar";
 import { usesEnglishCopy } from "@/i18n";
 
 interface Props {
@@ -514,31 +515,14 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
         </div>
       )}
 
-      {/* 方向分段：全部方向 + 各方向（原来的「全部 / 网站 / 工具」分段已移除，
-          这里由方向分类接替，沿用同款胶囊分段设计）。 */}
-      <div
-        role="tablist"
-        aria-label={usesEnglishCopy(locale) ? "Direction" : "方向"}
-        className="segmented mb-3"
-      >
-        {directionTabs.map((t) => {
-          const active = group === t.slug;
-          return (
-            <button
-              key={t.slug}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => pickGroup(t.slug)}
-              title={t.description}
-              className="segmented-item"
-            >
-              {t.label}
-              <span className="segmented-count">{t.count}</span>
-            </button>
-          );
-        })}
-      </div>
+      {/* 方向分段：与活动页的分类条共用同一套分段样式（只放文字，不带数字徽标） */}
+      <CategoryBar
+        className="mb-3"
+        ariaLabel={usesEnglishCopy(locale) ? "Direction" : "方向"}
+        value={group}
+        onChange={pickGroup}
+        items={directionTabs.map((t) => ({ key: t.slug, label: t.label, title: t.description }))}
+      />
 
       {/* 筛选与排序工具条 */}
       <div className="flex flex-col gap-3">
@@ -581,44 +565,28 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
             {/* 出品方筛选：默认全部；首页只放独立开发者作品，公司产品从这里查 */}
             <div className="flex items-center gap-2">
               <span className="text-xs text-muted-foreground">{usesEnglishCopy(locale) ? "Maker" : "出品"}</span>
-              <div role="group" aria-label={usesEnglishCopy(locale) ? "Who made it" : "出品方"} className="segmented">
-                {([
-                  { value: "all", label: usesEnglishCopy(locale) ? "All" : "全部" },
-                  { value: "indie", label: usesEnglishCopy(locale) ? "Indie" : "独立开发者" },
-                  { value: "company", label: usesEnglishCopy(locale) ? "Company" : "平台工具" },
-                ] as const).map((item) => (
-                  <button
-                    key={item.value}
-                    type="button"
-                    className="segmented-item"
-                    data-active={maker === item.value}
-                    aria-pressed={maker === item.value}
-                    onClick={() => setMaker(item.value)}
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              </div>
+              <CategoryBar
+                ariaLabel={usesEnglishCopy(locale) ? "Who made it" : "出品方"}
+                value={maker}
+                onChange={(v) => setMaker(v as typeof maker)}
+                items={[
+                  { key: "all", label: usesEnglishCopy(locale) ? "All" : "全部" },
+                  { key: "indie", label: usesEnglishCopy(locale) ? "Indie" : "独立开发者" },
+                  { key: "company", label: usesEnglishCopy(locale) ? "Company" : "平台工具" },
+                ]}
+              />
             </div>
             <div className="flex items-center gap-2">
               <span className="text-xs text-muted-foreground">{usesEnglishCopy(locale) ? "Sort" : "排序"}</span>
-              <div role="group" aria-label={usesEnglishCopy(locale) ? "Sort order" : "排序方式"} className="segmented">
-                {([
-                  { value: "ranked", label: usesEnglishCopy(locale) ? "Curated" : "精选顺序" },
-                  { value: "newest", label: usesEnglishCopy(locale) ? "Newest" : "最新收录" },
-                ] as const).map((item) => (
-                  <button
-                    key={item.value}
-                    type="button"
-                    className="segmented-item"
-                    data-active={sort === item.value}
-                    aria-pressed={sort === item.value}
-                    onClick={() => setSort(item.value)}
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              </div>
+              <CategoryBar
+                ariaLabel={usesEnglishCopy(locale) ? "Sort order" : "排序方式"}
+                value={sort}
+                onChange={(v) => setSort(v as typeof sort)}
+                items={[
+                  { key: "ranked", label: usesEnglishCopy(locale) ? "Curated" : "精选顺序" },
+                  { key: "newest", label: usesEnglishCopy(locale) ? "Newest" : "最新收录" },
+                ]}
+              />
             </div>
           </div>
         </div>

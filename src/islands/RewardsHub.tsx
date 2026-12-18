@@ -1,13 +1,12 @@
 /**
  * 奖励（/rewards/）—— 积分娱乐玩法中心
  *
- * 顶部用 SegmentedControl 在「幸运开卡 / 权益卡市场 / 我的奖励」之间切换；
+ * 顶部用全站统一的分类条在「幸运开卡 / 权益卡市场 / 我的奖励」之间切换；
  * 只切换本地 tab（URL 带 ?tab= 方便分享），不整页刷新。
  * 右栏赞助卡由页面 AdRail 提供。
  */
 import { useEffect, useState } from "react";
-import { SegmentedControl } from "glisse";
-import "glisse/styles.css";
+import CategoryBar from "@/components/CategoryBar";
 import RewardCards from "./RewardCards";
 import RewardMarket from "./RewardMarket";
 import MyRewards from "./MyRewards";
@@ -64,12 +63,11 @@ export default function RewardsHub({ locale = "zh" }: { locale?: Locale }) {
     <div>
       <div className="mb-5 flex flex-wrap items-center gap-3">
         <div className="max-w-full overflow-x-auto pb-0.5 [scrollbar-width:none]">
-          <SegmentedControl
-            size="md"
-            aria-label={en ? "Rewards sections" : "奖励栏目"}
-            items={TABS.map((t) => ({ value: t.key, label: en ? t.en : t.zh }))}
+          <CategoryBar
+            ariaLabel={en ? "Rewards sections" : "奖励栏目"}
             value={tab}
-            onValueChange={(v) => pick(v as Tab)}
+            onChange={(v) => pick(v as Tab)}
+            items={TABS.map((t) => ({ key: t.key, label: en ? t.en : t.zh }))}
           />
         </div>
       </div>

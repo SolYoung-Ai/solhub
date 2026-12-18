@@ -15,10 +15,7 @@ import {
   WifiOff,
 } from "lucide-react";
 import { Component } from "react";
-import { SegmentedControl } from "glisse";
-/* glisse 样式表必须显式引入，否则 SegmentedControl 渲染成无样式的裸按钮
-   （参考 LaunchesExplorer：胶囊轨道 + 白色滑块 + 左右滑动过渡全靠它）。 */
-import "glisse/styles.css";
+import CategoryBar from "@/components/CategoryBar";
 import { p } from "@/lib/paths";
 import { request } from "@/lib/net";
 import { publishUpdate } from "@/lib/updates";
@@ -307,24 +304,15 @@ function MyProducts({ locale = "zh" }: { locale?: Locale }) {
       )}
 
       <div className="mt-6 flex flex-wrap items-center gap-3">
-        <SegmentedControl
-          size="md"
-          aria-label={en ? "Product status" : "产品状态"}
-          items={([
+        <CategoryBar
+          ariaLabel={en ? "Product status" : "产品状态"}
+          value={filter}
+          onChange={(v) => setFilter(v as typeof filter)}
+          items={[
             { key: "all", label: en ? "All" : "全部", count: products.length },
             { key: "visible", label: en ? "Visible" : "展示中", count: visibleCount },
             { key: "hidden", label: en ? "Hidden" : "已隐藏", count: hiddenCount },
-          ] as const).map(({ key, label, count }) => ({
-            value: key,
-            label: (
-              <span className="inline-flex items-center gap-1.5">
-                {label}
-                <span className="text-[11px] tabular-nums opacity-55">{count}</span>
-              </span>
-            ),
-          }))}
-          value={filter}
-          onValueChange={(v) => setFilter(v as typeof filter)}
+          ]}
         />
         <a href={p("/submit/", locale)} className="btn btn-accent ml-auto gap-1.5 px-4 text-xs">
           <PackagePlus className="h-3.5 w-3.5" /> {en ? "New submission" : "提交新产品"}
