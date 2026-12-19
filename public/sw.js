@@ -10,9 +10,9 @@
    - ASSETS：带内容哈希的 _astro 资源、图标、数据快照、字体，缓存优先
    ============================================================ */
 
-/* v15（2026-12-20）：安装引导弹窗新增「微信小程序」入口，四项分段条紧凑等宽不裁切。
+/* v16（2026-12-20）：安装引导弹窗的微信小程序入口改用小程序码图片。
    升版本让 activate 清掉旧的页面缓存，确保老访客能拿到新版弹窗。 */
-const VERSION = "v15";
+const VERSION = "v16";
 const STATIC = `solhub-static-${VERSION}`;
 const PAGES = `solhub-pages-${VERSION}`;
 const ASSETS = `solhub-assets-${VERSION}`;

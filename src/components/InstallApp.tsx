@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Check, Copy, MessageCircle, MonitorDown, Share, Smartphone, X } from "lucide-react";
-import { copyText, cx } from "@/lib/utils";
+import { Check, MessageCircle, MonitorDown, Share, Smartphone, X } from "lucide-react";
+import { cx } from "@/lib/utils";
 import type { Locale } from "@/i18n";
 import { usesEnglishCopy } from "@/i18n";
 
@@ -20,8 +20,8 @@ import { usesEnglishCopy } from "@/i18n";
 
 type Platform = "windows" | "macos" | "ios" | "wechat";
 
-/** 微信小程序链接：在浏览器里不能直接点开，复制到微信聊天里点开即可 */
-const MINI_PROGRAM_LINK = "#小程序://SolHub/QlQbxxSdpfQHYDe";
+/** 微信小程序码（扫码打开 SolHub 小程序） */
+const MINI_PROGRAM_CODE = "/icons/solhub-miniprogram.jpg";
 
 type InstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -55,7 +55,6 @@ export default function InstallApp({
   const [installed, setInstalled] = useState(false);
   const [canPrompt, setCanPrompt] = useState(false);
   const [tab, setTab] = useState<Platform>("windows");
-  const [copied, setCopied] = useState(false);
   /* 这个组件在桌面侧栏和手机顶栏各渲染一次，两个实例都会跑下面的 effect；
      用按钮自身是否可见来决定谁弹窗，否则 ?install=1 会同时弹出两层 */
   const btnRef = useRef<HTMLButtonElement>(null);
@@ -87,7 +86,6 @@ export default function InstallApp({
 
   const close = useCallback(() => {
     setOpen(false);
-    setCopied(false);
     // 关掉时清参数，否则刷新又弹一次
     if (typeof window !== "undefined") {
       const url = new URL(window.location.href);
@@ -137,13 +135,6 @@ export default function InstallApp({
     { key: "wechat", label: en ? "WeChat" : "微信小程序" },
   ];
 
-  const copyMiniProgramLink = async () => {
-    const ok = await copyText(MINI_PROGRAM_LINK);
-    if (!ok) return;
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 2000);
-  };
-
   const steps: Record<Platform, string[]> = en
     ? {
         windows: [
@@ -162,9 +153,9 @@ export default function InstallApp({
           "Scroll down and choose “Add to Home Screen”, then tap Add.",
         ],
         wechat: [
-          "Copy the mini program link below.",
-          "Open WeChat and send it to File Transfer or any chat.",
-          "Tap the link in the message to open the SolHub mini program directly — you can also add it to My Mini Programs.",
+          "Open WeChat and tap Scan at the top right.",
+          "Scan the mini program code above (on phones, take a screenshot first and pick it from the album).",
+          "The SolHub mini program opens — you can also add it to My Mini Programs.",
         ],
       }
     : {
@@ -184,9 +175,9 @@ export default function InstallApp({
           "往下滑，选「添加到主屏幕」，再点右上角「添加」。",
         ],
         wechat: [
-          "复制下方的小程序链接。",
-          "打开微信，粘贴发送给「文件传输助手」或任意聊天窗口。",
-          "点消息里的链接即可打开 SolHub 小程序，也可以把它添加到「我的小程序」。",
+          "打开微信，点右上角「扫一扫」。",
+          "扫描上方的小程序码（手机端可先截图，再从相册识别）。",
+          "即可打开 SolHub 小程序，也可以把它添加到「我的小程序」。",
         ],
       };
 
@@ -307,32 +298,21 @@ export default function InstallApp({
                     </div>
 
                     {tab === "wechat" && (
-                      <div className="mb-3 rounded-[14px] border border-border bg-secondary/40 p-3">
-                        <p className="text-[11.5px] font-semibold text-foreground">
-                          {en ? "SolHub mini program link" : "SolHub 小程序链接"}
+                      <div className="mb-3 flex flex-col items-center rounded-[14px] border border-border bg-secondary/40 px-3 py-4">
+                        <img
+                          src={MINI_PROGRAM_CODE}
+                          alt={en ? "SolHub WeChat mini program code" : "SolHub 微信小程序码"}
+                          width={168}
+                          height={168}
+                          loading="lazy"
+                          decoding="async"
+                          className="h-[168px] w-[168px] rounded-[14px] border border-border bg-white p-1.5 object-contain"
+                        />
+                        <p className="mt-2.5 text-center text-[11.5px] leading-5 text-muted-foreground">
+                          {en
+                            ? "Open WeChat and scan the code to launch the SolHub mini program."
+                            : "打开微信扫一扫，或长按识别小程序码，直接打开 SolHub 小程序。"}
                         </p>
-                        <div className="mt-2 flex items-center gap-2">
-                          <code className="min-w-0 flex-1 select-all break-all rounded-[10px] border border-border bg-card px-2.5 py-2 font-mono text-[11.5px] leading-4 text-foreground/90">
-                            {MINI_PROGRAM_LINK}
-                          </code>
-                          <button
-                            type="button"
-                            onClick={() => void copyMiniProgramLink()}
-                            className="btn btn-accent btn-sm shrink-0"
-                          >
-                            {copied ? (
-                              <>
-                                <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                                {en ? "Copied" : "已复制"}
-                              </>
-                            ) : (
-                              <>
-                                <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                                {en ? "Copy" : "复制"}
-                              </>
-                            )}
-                          </button>
-                        </div>
                       </div>
                     )}
 
