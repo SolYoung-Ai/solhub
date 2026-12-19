@@ -311,51 +311,142 @@ describe("产品所有权绑定 UID", () => {
   });
 });
 
-describe("奖励开卡与账务 DO", () => {
-  it("普通卡免费开卡不再 500", async () => {
+describe("权益卡任务与旧抽卡/市场下线", () => {
+  it("抽卡与权益卡市场接口返回 410，GET /rewards 只返回权益卡基础数据", async () => {
     const { env, kv } = makeEnv();
     await seedAccount(kv, { email: "player@example.com", handle: "player", uid: UID_V });
     await seedSession(kv, "player-session", { uid: UID_V, email: "player@example.com" });
 
-    const normal = await request(env, "/rewards/open", {
+    const open = await request(env, "/rewards/open", {
       method: "POST",
       cookie: "player-session",
       body: { tier: "normal" },
     });
-    expect(normal.status).toBe(200);
-    expect(normal.body.ok).toBe(true);
-    expect(normal.body.draw.tier).toBe("normal");
-    expect(normal.body.daily.freeLeft).toBe(2);
+    expect(open.status).toBe(410);
+    expect(open.body.retired).toBe(true);
+
+    const market = await request(env, "/rewards/market");
+    expect(market.status).toBe(410);
+    expect(market.body.retired).toBe(true);
+
+    const list = await request(env, "/rewards/market/list", {
+      method: "POST",
+      cookie: "player-session",
+      body: { cardId: "x", price: 50 },
+    });
+    expect(list.status).toBe(410);
+
+    const base = await request(env, "/rewards");
+    expect(base.status).toBe(200);
+    expect(base.body.ok).toBe(true);
+    expect(base.body.items.length).toBeGreaterThanOrEqual(5);
+    expect(base.body.tiers).toBeUndefined();
+    expect(base.body.feed).toBeUndefined();
   });
 
-  it("金色卡 10 抽保底按 UID 钱包原子扣费", async () => {
-    const { env, kv, billing } = makeEnv();
-    await seedAccount(kv, { email: "gold@example.com", handle: "goldplayer", uid: UID_V });
-    await seedSession(kv, "gold-session", { uid: UID_V, email: "gold@example.com" });
-    const today = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
-    await putJSON(kv, "reward:daily:v1:gold@example.com", {
-      day: today,
-      freeUsed: 3,
-      freeWon: 0,
-      goldDry: 9,
+  it("完善资料任务可领取 AI 对话 10 次卡，且重复领取不会多发", async () => {
+    const { env, kv } = makeEnv();
+    await seedAccount(kv, { email: "task@example.com", handle: "taskuser", uid: UID_V });
+    await seedSession(kv, "task-session", { uid: UID_V, email: "task@example.com" });
+
+    const before = await request(env, "/rewards/tasks", { cookie: "task-session" });
+    expect(before.status).toBe(200);
+    const profileTask = before.body.tasks.find((t: any) => t.id === "profile");
+    expect(profileTask.status).toBe("todo");
+
+    const tooEarly = await request(env, "/rewards/tasks/claim", {
+      method: "POST",
+      cookie: "task-session",
+      body: { id: "profile" },
+    });
+    expect(tooEarly.status).toBe(409);
+
+    const userRaw = await kv.get("user:task@example.com");
+    const user = JSON.parse(userRaw!);
+    user.bio = "Indie builder making small tools.";
+    user.website = "https://example.com";
+    await putJSON(kv, "user:task@example.com", user);
+
+    const after = await request(env, "/rewards/tasks", { cookie: "task-session" });
+    expect(after.body.tasks.find((t: any) => t.id === "profile").status).toBe("claimable");
+
+    const claim = await request(env, "/rewards/tasks/claim", {
+      method: "POST",
+      cookie: "task-session",
+      body: { id: "profile" },
+    });
+    expect(claim.status).toBe(200);
+    expect(claim.body.ok).toBe(true);
+    expect(claim.body.already).toBe(false);
+    expect(claim.body.reward.key).toBe("ai10");
+    expect(claim.body.inventory.cards.filter((c: any) => c.item === "ai10")).toHaveLength(1);
+
+    const again = await request(env, "/rewards/tasks/claim", {
+      method: "POST",
+      cookie: "task-session",
+      body: { id: "profile" },
+    });
+    expect(again.status).toBe(200);
+    expect(again.body.already).toBe(true);
+    expect(again.body.inventory.cards.filter((c: any) => c.item === "ai10")).toHaveLength(1);
+
+    const cardId = claim.body.card.id;
+    const activated = await request(env, "/rewards/activate", {
+      method: "POST",
+      cookie: "task-session",
+      body: { cardId },
+    });
+    expect(activated.status).toBe(200);
+    expect(activated.body.left).toBe(10);
+  });
+
+  it("擂台报名用权益卡抵扣时不再要求积分余额", async () => {
+    const { env, kv } = makeEnv();
+    await seedAccount(kv, { email: "arena@example.com", handle: "arenaplayer", uid: UID_V });
+    await seedSession(kv, "arena-session", { uid: UID_V, email: "arena@example.com" });
+    await putJSON(kv, "catalog:community:v1", [
+      {
+        id: "my-app",
+        slug: "my-app",
+        name: "My App",
+        shortDescription: "A small app",
+        description: "A small app for testing",
+        websiteUrl: "https://example.com",
+        icon: "",
+        category: "工具",
+        tags: [],
+        publishedAt: "2026-12-01",
+        verificationStatus: "verified",
+        submittedBy: "arenaplayer",
+        ownerUid: UID_V,
+      },
+    ]);
+    await putJSON(kv, "rewards:inv:v1:arena@example.com", {
+      cards: [
+        {
+          id: "card-arena",
+          item: "arena",
+          at: "2026-12-19T00:00:00.000Z",
+          from: "task:follow",
+          used: false,
+          usedAt: "",
+          note: "",
+        },
+      ],
       history: [],
     });
-    await putJSON(kv, "wallet:gold@example.com", { balance: 1000, spent: 0, earned: 1000 });
-    await putJSON(kv, "wallet:ledger:gold@example.com", []);
 
-    const gold = await request(env, "/rewards/open", {
+    const join = await request(env, "/arena/join", {
       method: "POST",
-      cookie: "gold-session",
-      body: { tier: "gold" },
+      cookie: "arena-session",
+      body: { slug: "my-app", cardId: "card-arena" },
     });
-    expect(gold.status).toBe(200);
-    expect(gold.body.ok).toBe(true);
-    expect(gold.body.draw.tier).toBe("gold");
-    expect(gold.body.draw.pity).toBe(true);
-    expect(gold.body.balance).toBe(900);
+    expect(join.status).toBe(200);
+    expect(join.body.ok).toBe(true);
+    expect(join.body.usedCard).toBe("card-arena");
 
-    const snap = await billing.snapshot(UID_V);
-    expect(snap.wallet.balance).toBe(900);
+    const inv = JSON.parse((await kv.get("rewards:inv:v1:arena@example.com"))!);
+    expect(inv.cards.find((c: any) => c.id === "card-arena").used).toBe(true);
   });
 });
 

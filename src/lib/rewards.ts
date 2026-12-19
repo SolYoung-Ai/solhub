@@ -1,41 +1,14 @@
 /**
- * 奖励 · 幸运开卡的数据层。
+ * 权益 · 权益卡与任务的数据层。
  *
- * 抽奖与发积分全部在 Worker 里完成，前端只负责展示结果与播放翻牌动画；
- * 余额不足时把后端的 error / balance / need 一起抛出来，调用方据此弹充值弹窗。
+ * 规则（2026-12-19 改版）：
+ * - 抽卡与权益卡市场已下线；权益卡只能通过完成站内任务 / 官方活动免费获得，不可交易、不可折现
+ * - 权益卡在对应功能场景直接抵扣（擂台报名、发布产品、AI 对话、助推、悬赏、赞助位、活动发布）
  */
 
 import { base } from "@/lib/api-base";
 import { request } from "@/lib/net";
 import { MarketError } from "@/lib/launchpad";
-
-export type RewardTierKey = "normal" | "silver" | "gold";
-
-export interface RewardPrizeWeight {
-  points: number;
-  weight: number;
-}
-
-export interface RewardTier {
-  key: RewardTierKey;
-  price: number;
-  prizes: RewardPrizeWeight[];
-}
-
-export interface RewardDraw {
-  id: string;
-  tier: RewardTierKey;
-  prize: number;
-  free: boolean;
-  cost: number;
-  at: string;
-  /** 权益卡 key（抽到站内权益时） */
-  item?: string;
-  /** 权益卡中文名（前端展示时优先用 item） */
-  itemName?: string;
-  /** 权益卡折算价值（积分） */
-  itemValue?: number;
-}
 
 export interface RewardItemDef {
   key: string;
@@ -54,7 +27,7 @@ export interface RewardCard {
   used: boolean;
   usedAt?: string;
   note?: string;
-  /** 市场状态：空 = 正常；selling = 已上架出售中 */
+  /** 历史遗留字段：旧市场挂牌状态；市场已下线，新卡不会再有 */
   market?: string;
 }
 
@@ -63,44 +36,44 @@ export interface RewardInventory {
   history: { id: string; item: string; at: string; note?: string; kind?: string }[];
 }
 
-export interface RewardFeedItem {
-  id: string;
-  handle: string;
-  tier: RewardTierKey;
-  prize: number;
-  free?: boolean;
-  at: string;
-  itemName?: string;
-}
-
-export interface RewardDaily {
-  day: string;
-  freeUsed: number;
-  freeLeft: number;
-  freeWon: number;
-  /** 金色卡连续未出权益卡的次数（10 抽保底用） */
-  goldDry?: number;
-  goldPity?: number;
-  history: RewardDraw[];
-}
-
 export interface RewardsState {
   loggedIn: boolean;
   balance: number;
-  tiers: RewardTier[];
-  rules: { freePerDay: number };
-  daily: RewardDaily;
-  feed: RewardFeedItem[];
   items: RewardItemDef[];
   inventory: RewardInventory;
 }
 
-export interface RewardOpenResult {
-  draw: RewardDraw;
-  balance: number;
-  daily: RewardDaily;
-  feed: RewardFeedItem[];
-  inventory: RewardInventory;
+export type RewardTaskStatus = "todo" | "claimable" | "claimed" | "login_required";
+
+export interface RewardTask {
+  id: string;
+  action: string;
+  item: string;
+  reward: RewardItemDef;
+  title: string;
+  titleEn: string;
+  desc: string;
+  descEn: string;
+  target: number;
+  progress: number;
+  rawProgress: number;
+  unit: string;
+  unitEn: string;
+  status: RewardTaskStatus;
+  claimedAt?: string;
+}
+
+export interface RewardTasksState {
+  loggedIn: boolean;
+  tasks: RewardTask[];
+}
+
+export interface RewardClaimResult {
+  already: boolean;
+  task?: RewardTask;
+  card?: RewardCard;
+  reward?: RewardItemDef;
+  inventory?: RewardInventory;
 }
 
 async function readJson<T>(res: Response, fallbackMsg: string): Promise<T> {
@@ -113,22 +86,10 @@ async function readJson<T>(res: Response, fallbackMsg: string): Promise<T> {
 
 export async function fetchRewards(): Promise<RewardsState> {
   const res = await request(`${base()}/rewards`, { cache: "no-store" }, { retries: 1 });
-  const data = await readJson<Partial<RewardsState>>(res, "读取奖励信息失败");
+  const data = await readJson<Partial<RewardsState>>(res, "读取权益卡失败");
   return {
     loggedIn: !!data.loggedIn,
     balance: Number(data.balance) || 0,
-    tiers: Array.isArray(data.tiers) ? data.tiers : [],
-    rules: {
-      freePerDay: Number(data.rules?.freePerDay) || 3,
-    },
-    daily: {
-      day: data.daily?.day || "",
-      freeUsed: Number(data.daily?.freeUsed) || 0,
-      freeLeft: Number(data.daily?.freeLeft) || 0,
-      freeWon: Number(data.daily?.freeWon) || 0,
-      history: Array.isArray(data.daily?.history) ? data.daily!.history : [],
-    },
-    feed: Array.isArray(data.feed) ? data.feed : [],
     items: Array.isArray(data.items) ? data.items : [],
     inventory: {
       cards: Array.isArray(data.inventory?.cards) ? data.inventory!.cards : [],
@@ -137,89 +98,32 @@ export async function fetchRewards(): Promise<RewardsState> {
   };
 }
 
-export async function openReward(tier: RewardTierKey): Promise<RewardOpenResult> {
+export async function activateReward(cardId: string): Promise<{ item: string; left: number }> {
   const res = await request(
-    `${base()}/rewards/open`,
+    `${base()}/rewards/activate`,
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ tier }),
+      body: JSON.stringify({ cardId }),
     },
     { retries: 0 },
   );
-  const data = await readJson<Partial<RewardOpenResult>>(res, "开卡失败，请稍后再试");
-  if (!data.draw) throw new MarketError("开卡失败，请稍后再试", 500, data as Record<string, unknown>);
+  const data = await readJson<{ item?: string; left?: number }>(res, "启用失败，请稍后重试");
+  return { item: String(data.item || ""), left: Number(data.left) || 0 };
+}
+
+export async function fetchRewardTasks(): Promise<RewardTasksState> {
+  const res = await request(`${base()}/rewards/tasks`, { cache: "no-store" }, { retries: 1 });
+  const data = await readJson<Partial<RewardTasksState>>(res, "读取任务失败");
   return {
-    draw: data.draw,
-    balance: Number(data.balance) || 0,
-    daily: {
-      day: data.daily?.day || "",
-      freeUsed: Number(data.daily?.freeUsed) || 0,
-      freeLeft: Number(data.daily?.freeLeft) || 0,
-      freeWon: Number(data.daily?.freeWon) || 0,
-      history: Array.isArray(data.daily?.history) ? data.daily!.history : [],
-    },
-    feed: Array.isArray(data.feed) ? data.feed : [],
-    inventory: {
-      cards: Array.isArray(data.inventory?.cards) ? data.inventory!.cards : [],
-      history: Array.isArray(data.inventory?.history) ? data.inventory!.history : [],
-    },
+    loggedIn: !!data.loggedIn,
+    tasks: Array.isArray(data.tasks) ? data.tasks : [],
   };
 }
 
-export const TIER_LABELS: Record<RewardTierKey, { zh: string; en: string }> = {
-  normal: { zh: "普通卡", en: "Standard" },
-  silver: { zh: "银色卡", en: "Silver" },
-  gold: { zh: "金色卡", en: "Gold" },
-};
-
-/* ---------------- 权益卡市场 ---------------- */
-export interface MarketListing {
-  id: string;
-  item: string;
-  itemName: string;
-  itemNameEn: string;
-  itemCost: number;
-  desc: string;
-  descEn: string;
-  price: number;
-  seller: string;
-  status: "open" | "sold" | "unlisted";
-  createdAt: string;
-  soldAt?: string;
-  isMine?: boolean;
-}
-
-export interface MarketData {
-  items: MarketListing[];
-  mine: MarketListing[] | null;
-}
-
-export async function fetchMarket(): Promise<MarketData> {
-  const res = await request(`${base()}/rewards/market`, { cache: "no-store" }, { retries: 1 });
-  const data = await readJson<Partial<MarketData>>(res, "加载市场失败");
-  return {
-    items: Array.isArray(data.items) ? data.items : [],
-    mine: Array.isArray(data.mine) ? data.mine : null,
-  };
-}
-
-export async function listCardForSale(cardId: string, price: number): Promise<{ listing: MarketListing; balance: number }> {
+export async function claimRewardTask(id: string): Promise<RewardClaimResult> {
   const res = await request(
-    `${base()}/rewards/market/list`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ cardId, price }),
-    },
-    { retries: 0 },
-  );
-  return readJson(res, "上架失败");
-}
-
-export async function unlistMarket(id: string): Promise<{ listing: MarketListing }> {
-  const res = await request(
-    `${base()}/rewards/market/unlist`,
+    `${base()}/rewards/tasks/claim`,
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -227,18 +131,12 @@ export async function unlistMarket(id: string): Promise<{ listing: MarketListing
     },
     { retries: 0 },
   );
-  return readJson(res, "下架失败");
-}
-
-export async function buyMarket(id: string): Promise<{ listing: MarketListing; balance: number }> {
-  const res = await request(
-    `${base()}/rewards/market/buy`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id }),
-    },
-    { retries: 0 },
-  );
-  return readJson(res, "购买失败");
+  const data = await readJson<Partial<RewardClaimResult>>(res, "领取失败，请稍后重试");
+  return {
+    already: !!data.already,
+    task: data.task,
+    card: data.card,
+    reward: data.reward,
+    inventory: data.inventory,
+  };
 }

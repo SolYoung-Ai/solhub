@@ -1,17 +1,15 @@
 ---
 /**
- * 奖励（/rewards/）—— 积分娱乐玩法：幸运开卡
+ * 权益（/rewards/）—— 任务中心 + 我的权益卡
  *
- * 每天前 3 次普通卡免费；之后普通卡 20 / 银色卡 50 / 金色卡 100 积分各开一次。
- * 三档奖池不同：三档最高都是 800 积分，最低 10 积分（没有空卡）。
- * 抽奖与积分结算都在 Worker 的 /rewards/open 里完成。
+ * 权益卡改为「完成站内任务免费领取」，在对应功能场景直接抵扣；
+ * 幸运开卡抽奖与权益卡市场已于 2026-12-19 下线（不可交易、不可折现）。
  */
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import RewardsHub from "@/islands/RewardsHub.tsx";
 import AdRail from "@/islands/AdRail.tsx";
 import type { Locale } from "@/i18n";
 import { usesEnglishCopy } from "@/i18n";
-import { p } from "@/lib/paths";
 
 interface Props {
   locale?: Locale;
@@ -21,11 +19,11 @@ const en = usesEnglishCopy(locale);
 ---
 
 <BaseLayout
-  title={en ? "Rewards · SolHub" : "奖励 · SolHub"}
+  title={en ? "Benefits · SolHub" : "权益 · SolHub"}
   description={
     en
-      ? "Lucky cards: 3 free Standard draws every day. Standard, Silver and Gold pay up to 800 pts; after the free draws they cost 20 / 50 / 100 pts. A points mini-game for fun."
-      : "幸运开卡：每天前 3 次普通卡免费；三档奖池不同，最高 800 积分，之后每次 20 / 50 / 100 积分。纯积分娱乐玩法。"
+      ? "Earn benefit cards for free by completing real tasks on SolHub — profile setup, following developers, publishing a product, answering a bounty or inviting a friend. Cards cannot be traded; use them directly for arena entries, boosts, AI chats, bounties and more."
+      : "权益卡通过完成站内任务免费获得：完善资料、关注开发者、发布产品、给悬赏写反馈、邀请好友。权益卡不可交易、不可折现，可直接抵擂台报名、产品助推、AI 对话、悬赏托管、赞助位与活动发布。"
   }
   route="/rewards/"
   locale={locale}
@@ -35,18 +33,11 @@ const en = usesEnglishCopy(locale);
     <div class="container-page">
       <div class="flex flex-wrap items-center gap-2">
         <h1 class="font-display text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
-          {en ? "Rewards" : "奖励"}
+          {en ? "Benefits" : "权益"}
         </h1>
-        <span class="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] text-muted-foreground">{en ? "Lucky cards" : "幸运开卡"}</span>
-        <span class="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] text-muted-foreground">{en ? "Market" : "权益卡市场"}</span>
-        <span class="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] text-muted-foreground">{en ? "My rewards" : "我的奖励"}</span>
-        <a
-          href={p("/rewards/?tab=mine", locale)}
-          class="ml-auto inline-flex h-8 items-center gap-1 rounded-full border border-border bg-card px-3 text-[12px] font-medium text-foreground/80 transition-colors hover:border-foreground/25 hover:text-foreground lg:mr-11"
-        >
-          <span class="text-[15px] leading-none">+</span>
-          {en ? "Sell a card" : "出售权益卡"}
-        </a>
+        <span class="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] text-muted-foreground">{en ? "Task rewards" : "任务领卡"}</span>
+        <span class="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] text-muted-foreground">{en ? "Free, no trading" : "免费获得 · 不可交易"}</span>
+        <span class="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] text-muted-foreground">{en ? "Use at checkout" : "场景直接抵扣"}</span>
       </div>
     </div>
   </section>

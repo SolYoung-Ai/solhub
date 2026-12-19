@@ -31,7 +31,7 @@ export const ko: Record<string, string> = {
   "nav.discover": "발견",
   "nav.launches": "프로덕트",
   "nav.events": "이벤트",
-  "nav.rewards": "리워드",
+  "nav.rewards": "혜택",
   "nav.world": "월드",
   "nav.developers": "개발자",
   "nav.analyze": "어시스턴트",

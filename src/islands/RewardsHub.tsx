@@ -1,60 +1,47 @@
 /**
- * 奖励（/rewards/）—— 积分娱乐玩法中心
+ * 权益（/rewards/）—— 任务领卡 + 我的权益卡
  *
- * 顶部用全站统一的分类条在「幸运开卡 / 权益卡市场 / 我的奖励」之间切换；
+ * 顶部用全站统一的分类条在「任务中心 / 我的权益」之间切换；
  * 只切换本地 tab（URL 带 ?tab= 方便分享），不整页刷新。
- * 右栏赞助卡由页面 AdRail 提供。
+ * 旧链接里的 ?tab=mine 仍直达「我的权益」，?tab=cards / ?tab=market 落到任务中心。
  */
 import { useEffect, useState } from "react";
 import CategoryBar from "@/components/CategoryBar";
-import RewardCards from "./RewardCards";
-import RewardMarket from "./RewardMarket";
+import RewardTasks from "./RewardTasks";
 import MyRewards from "./MyRewards";
-import { p } from "@/lib/paths";
 import type { Locale } from "@/i18n";
 import { usesEnglishCopy } from "@/i18n";
 
-type Tab = "cards" | "market" | "mine";
+type Tab = "tasks" | "mine";
 
 const TABS: { key: Tab; zh: string; en: string }[] = [
-  { key: "cards", zh: "幸运开卡", en: "Lucky cards" },
-  { key: "market", zh: "权益卡市场", en: "Market" },
-  { key: "mine", zh: "我的奖励", en: "My rewards" },
+  { key: "tasks", zh: "任务中心", en: "Tasks" },
+  { key: "mine", zh: "我的权益", en: "My benefits" },
 ];
 
 function tabFromUrl(): Tab {
-  if (typeof window === "undefined") return "cards";
+  if (typeof window === "undefined") return "tasks";
   const qs = new URLSearchParams(window.location.search);
-  const t = qs.get("tab");
-  if (t === "market") return "market";
-  if (t === "mine") return "mine";
-  return "cards";
+  return qs.get("tab") === "mine" ? "mine" : "tasks";
 }
 
 export default function RewardsHub({ locale = "zh" }: { locale?: Locale }) {
   const en = usesEnglishCopy(locale);
-  const [tab, setTab] = useState<Tab>(tabFromUrl);
+  /* 首帧固定用 tasks，和 SSR 输出保持一致，避免 ?tab=mine 直达时 hydration 后
+     分段条高亮与内容不同步；挂载后立刻按 URL 同步一次。 */
+  const [tab, setTab] = useState<Tab>("tasks");
 
   useEffect(() => {
+    setTab(tabFromUrl());
     const onPop = () => setTab(tabFromUrl());
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
 
-  /* 子组件（市场页的「去我的奖励管理」）通过事件切 tab */
-  useEffect(() => {
-    const onTab = (e: Event) => {
-      const detail = (e as CustomEvent).detail;
-      if (detail === "mine" || detail === "market" || detail === "cards") pick(detail);
-    };
-    window.addEventListener("rewards-tab", onTab);
-    return () => window.removeEventListener("rewards-tab", onTab);
-  }, []);
-
   const pick = (next: Tab) => {
     setTab(next);
     const url = new URL(window.location.href);
-    if (next === "cards") url.searchParams.delete("tab");
+    if (next === "tasks") url.searchParams.delete("tab");
     else url.searchParams.set("tab", next);
     window.history.replaceState({}, "", url);
   };
@@ -64,7 +51,7 @@ export default function RewardsHub({ locale = "zh" }: { locale?: Locale }) {
       <div className="mb-5 flex flex-wrap items-center gap-3">
         <div className="max-w-full overflow-x-auto pb-0.5 [scrollbar-width:none]">
           <CategoryBar
-            ariaLabel={en ? "Rewards sections" : "奖励栏目"}
+            ariaLabel={en ? "Rewards sections" : "权益栏目"}
             value={tab}
             onChange={(v) => pick(v as Tab)}
             items={TABS.map((t) => ({ key: t.key, label: en ? t.en : t.zh }))}
@@ -72,9 +59,8 @@ export default function RewardsHub({ locale = "zh" }: { locale?: Locale }) {
         </div>
       </div>
 
-      {tab === "cards" && <RewardCards locale={locale} />}
-      {tab === "market" && <RewardMarket locale={locale} />}
-      {tab === "mine" && <MyRewards locale={locale} />}
+      {tab === "tasks" && <RewardTasks locale={locale} onOpenMine={() => pick("mine")} />}
+      {tab === "mine" && <MyRewards locale={locale} onOpenTasks={() => pick("tasks")} />}
     </div>
   );
 }

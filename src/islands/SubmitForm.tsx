@@ -565,7 +565,7 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
               {en ? `Use a Publish pass (you have ${publishCards.length})` : `使用发布卡（你有 ${publishCards.length} 张，价值 100 积分）`}
             </span>
             <span className="block text-[11px] text-muted-foreground">
-              {en ? "Covers 100 pts of the listing fee when the free slots run out." : "超出 5 个免费名额后，上架抵扣 100 积分；免费名额内也会消耗，建议免费名额用完再用。"} · <a className="text-accent hover:underline" href="/rewards/?tab=mine">{en ? "My rewards" : "我的奖励"}</a>
+              {en ? "Covers 100 pts of the listing fee when the free slots run out." : "超出 5 个免费名额后，上架抵扣 100 积分；免费名额内也会消耗，建议免费名额用完再用。"} · <a className="text-accent hover:underline" href="/rewards/?tab=mine">{en ? "My benefits" : "我的权益"}</a>
             </span>
           </span>
         </label>

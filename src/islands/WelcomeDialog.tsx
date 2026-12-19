@@ -23,7 +23,7 @@ import { usesEnglishCopy } from "@/i18n";
  * 频控键 localStorage["solhub:onboard:v1"] 仍保留（点开一次就记 done），
  * 但不再用于决定是否自动弹。
  *
- * 2026-12-18 改版：内容跟上「世界 / 擂台 / 悬赏 / 奖励 / 助推」这一批更新；
+ * 2026-12-19 改版：内容跟上「世界 / 擂台 / 悬赏 / 权益 / 助推」这一批更新；
  * 结构从「单列卡片 + 顶部细进度条」换成「左栏步骤地图 + 右栏内容」——
  * 一屏能看到整条路线，而不是只知道现在是第几步。
  */
@@ -108,15 +108,15 @@ const STEPS: Step[] = [
     icon: Wallet,
     zh: {
       title: "积分怎么赚、怎么花",
-      body: "积分来自免费工具、悬赏回答和奖励中心，也能在钱包里直接充值。花的地方有三处：给产品加 24 小时助推、买全站右栏的赞助卡（600 积分/周）、以及助理对话超免费额度后的部分。",
-      points: ["助推 24 小时", "赞助卡 600 积分/周", "奖励中心与钱包"],
-      cta: "看积分与奖励",
+      body: "积分来自免费工具、悬赏回答和钱包充值；完成权益中心的任务还能免费领权益卡（擂台报名、产品助推、AI 对话、悬赏托管等）。积分可直接花在全站右栏赞助卡（600 积分/周）、产品助力与助理对话超免费额度后的部分。",
+      points: ["助推 24 小时", "赞助卡 600 积分/周", "任务免费领权益卡"],
+      cta: "看积分与权益",
     },
     en: {
       title: "How points work",
-      body: "Points come from free tools, bounty answers and the rewards hub — or top up in the wallet. Spend them on a 24-hour boost, a sponsor card in the site-wide rail (600 pts/week), or assistant replies past the free quota.",
-      points: ["24-hour product boost", "Sponsor card: 600 pts/week", "Rewards hub and wallet"],
-      cta: "See points and rewards",
+      body: "Points come from free tools, bounty answers and wallet top-ups — and completing tasks in Benefits earns free benefit cards (arena entries, boosts, AI chats, bounty escrow). Spend points on a sponsor card in the site-wide rail (600 pts/week), product boosts, or assistant replies past the free quota.",
+      points: ["24-hour product boost", "Sponsor card: 600 pts/week", "Free cards from tasks"],
+      cta: "See points and benefits",
     },
     path: "/rewards/",
   },

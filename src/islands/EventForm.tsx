@@ -628,7 +628,7 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
                   : `使用活动发布卡（你有 ${launchCards.length} 张，抵 1000 积分）`}
               </span>
               <span className="block text-[11px] text-muted-foreground">
-                {en ? "Offsets up to 1000 pts of the event fee — a 15-day event is free." : "抵扣活动发布费 1000 积分，15 天档活动免费发布；更长档位补差价。"} · <a className="text-accent hover:underline" href="/rewards/?tab=mine">{en ? "My rewards" : "我的奖励"}</a>
+                {en ? "Offsets up to 1000 pts of the event fee — a 15-day event is free." : "抵扣活动发布费 1000 积分，15 天档活动免费发布；更长档位补差价。"} · <a className="text-accent hover:underline" href="/rewards/?tab=mine">{en ? "My benefits" : "我的权益"}</a>
               </span>
             </span>
           </label>
