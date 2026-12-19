@@ -1071,6 +1071,10 @@ html.viewport-mobile .app-tabbar {
   .segmented-item {
     @apply inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium whitespace-nowrap text-muted-foreground transition-all duration-200 ease-out select-none hover:text-foreground disabled:pointer-events-none disabled:opacity-50;
   }
+  /* 弹窗里四项等宽紧凑排布，避免窄屏横向溢出裁掉标签 */
+  .segmented-compact .segmented-item {
+    @apply min-w-0 flex-1 shrink gap-1 px-1.5 text-[12px];
+  }
   .segmented-item[aria-selected="true"],
   .segmented-item[data-active="true"] {
     background-color: var(--color-card);

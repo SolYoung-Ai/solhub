@@ -133,7 +133,7 @@ export default function InstallApp({
   const tabs: { key: Platform; label: string }[] = [
     { key: "windows", label: en ? "Windows" : "Windows" },
     { key: "macos", label: en ? "macOS" : "macOS" },
-    { key: "ios", label: en ? "iPhone / iPad" : "iPhone / iPad" },
+    { key: "ios", label: "iOS" },
     { key: "wechat", label: en ? "WeChat" : "微信小程序" },
   ];
 
@@ -284,7 +284,7 @@ export default function InstallApp({
                 {/* 状态三：分平台步骤 */}
                 {!installed && (
                   <div className={cx(canPrompt && "mt-4 border-t border-border pt-4")}>
-                    <div className="segmented mb-3 flex w-full">
+                    <div className="segmented segmented-compact mb-3 flex w-full">
                       {tabs.map((t) => (
                         <button
                           key={t.key}
