@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Check, MonitorDown, Share, Smartphone, X } from "lucide-react";
-import { cx } from "@/lib/utils";
+import { Check, Copy, MessageCircle, MonitorDown, Share, Smartphone, X } from "lucide-react";
+import { copyText, cx } from "@/lib/utils";
 import type { Locale } from "@/i18n";
 import { usesEnglishCopy } from "@/i18n";
 
@@ -18,7 +18,10 @@ import { usesEnglishCopy } from "@/i18n";
  * 3) 其它（Safari / 已装但拿不到事件 / 手机）→ 按平台给出点按步骤
  */
 
-type Platform = "windows" | "macos" | "ios";
+type Platform = "windows" | "macos" | "ios" | "wechat";
+
+/** 微信小程序链接：在浏览器里不能直接点开，复制到微信聊天里点开即可 */
+const MINI_PROGRAM_LINK = "#小程序://SolHub/QlQbxxSdpfQHYDe";
 
 type InstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -52,6 +55,7 @@ export default function InstallApp({
   const [installed, setInstalled] = useState(false);
   const [canPrompt, setCanPrompt] = useState(false);
   const [tab, setTab] = useState<Platform>("windows");
+  const [copied, setCopied] = useState(false);
   /* 这个组件在桌面侧栏和手机顶栏各渲染一次，两个实例都会跑下面的 effect；
      用按钮自身是否可见来决定谁弹窗，否则 ?install=1 会同时弹出两层 */
   const btnRef = useRef<HTMLButtonElement>(null);
@@ -83,6 +87,7 @@ export default function InstallApp({
 
   const close = useCallback(() => {
     setOpen(false);
+    setCopied(false);
     // 关掉时清参数，否则刷新又弹一次
     if (typeof window !== "undefined") {
       const url = new URL(window.location.href);
@@ -129,7 +134,15 @@ export default function InstallApp({
     { key: "windows", label: en ? "Windows" : "Windows" },
     { key: "macos", label: en ? "macOS" : "macOS" },
     { key: "ios", label: en ? "iPhone / iPad" : "iPhone / iPad" },
+    { key: "wechat", label: en ? "WeChat" : "微信小程序" },
   ];
+
+  const copyMiniProgramLink = async () => {
+    const ok = await copyText(MINI_PROGRAM_LINK);
+    if (!ok) return;
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2000);
+  };
 
   const steps: Record<Platform, string[]> = en
     ? {
@@ -148,6 +161,11 @@ export default function InstallApp({
           "Tap the Share button in the toolbar.",
           "Scroll down and choose “Add to Home Screen”, then tap Add.",
         ],
+        wechat: [
+          "Copy the mini program link below.",
+          "Open WeChat and send it to File Transfer or any chat.",
+          "Tap the link in the message to open the SolHub mini program directly — you can also add it to My Mini Programs.",
+        ],
       }
     : {
         windows: [
@@ -164,6 +182,11 @@ export default function InstallApp({
           "用 Safari 打开本站（微信等应用内打开的链接加不了主屏）。",
           "点底部工具栏的「分享」按钮。",
           "往下滑，选「添加到主屏幕」，再点右上角「添加」。",
+        ],
+        wechat: [
+          "复制下方的小程序链接。",
+          "打开微信，粘贴发送给「文件传输助手」或任意聊天窗口。",
+          "点消息里的链接即可打开 SolHub 小程序，也可以把它添加到「我的小程序」。",
         ],
       };
 
@@ -273,6 +296,8 @@ export default function InstallApp({
                         >
                           {t.key === "ios" ? (
                             <Smartphone className="h-3 w-3" aria-hidden="true" />
+                          ) : t.key === "wechat" ? (
+                            <MessageCircle className="h-3 w-3" aria-hidden="true" />
                           ) : (
                             <MonitorDown className="h-3 w-3" aria-hidden="true" />
                           )}
@@ -280,6 +305,36 @@ export default function InstallApp({
                         </button>
                       ))}
                     </div>
+
+                    {tab === "wechat" && (
+                      <div className="mb-3 rounded-[14px] border border-border bg-secondary/40 p-3">
+                        <p className="text-[11.5px] font-semibold text-foreground">
+                          {en ? "SolHub mini program link" : "SolHub 小程序链接"}
+                        </p>
+                        <div className="mt-2 flex items-center gap-2">
+                          <code className="min-w-0 flex-1 select-all break-all rounded-[10px] border border-border bg-card px-2.5 py-2 font-mono text-[11.5px] leading-4 text-foreground/90">
+                            {MINI_PROGRAM_LINK}
+                          </code>
+                          <button
+                            type="button"
+                            onClick={() => void copyMiniProgramLink()}
+                            className="btn btn-accent btn-sm shrink-0"
+                          >
+                            {copied ? (
+                              <>
+                                <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                                {en ? "Copied" : "已复制"}
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                                {en ? "Copy" : "复制"}
+                              </>
+                            )}
+                          </button>
+                        </div>
+                      </div>
+                    )}
 
                     <ol className="space-y-2.5">
                       {steps[tab].map((text, i) => (

@@ -10,9 +10,9 @@
    - ASSETS：带内容哈希的 _astro 资源、图标、数据快照、字体，缓存优先
    ============================================================ */
 
-/* v13（2026-12-19）：权益中心改版（任务免费领权益卡）并修复 ?tab=mine 直达高亮。
-   升版本让 activate 清掉旧的页面缓存，避免老访客继续命中旧奖励页 chunk。 */
-const VERSION = "v13";
+/* v14（2026-12-20）：安装引导弹窗新增「微信小程序」入口（复制小程序链接）。
+   升版本让 activate 清掉旧的页面缓存，确保老访客能拿到新版弹窗。 */
+const VERSION = "v14";
 const STATIC = `solhub-static-${VERSION}`;
 const PAGES = `solhub-pages-${VERSION}`;
 const ASSETS = `solhub-assets-${VERSION}`;
