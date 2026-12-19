@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -14 132 132" color="#78e6d0">
+  <title>LUNE</title>
+  <style>@media (prefers-color-scheme: light) { svg { color: #102932; } }</style>
+  <path fill="currentColor" fill-opacity=".52" d="M64 3.46a50 50 0 1 1 0 97.08 50 50 0 0 0 0-97.08Z"/>
+  <g fill="none" stroke="currentColor" stroke-width="8">
+    <circle cx="52" cy="52" r="50"/>
+    <circle cx="76" cy="52" r="50"/>
+  </g>
+</svg>
