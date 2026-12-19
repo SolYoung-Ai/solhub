@@ -1,8 +1,9 @@
 /**
  * 发现页顶部的小程序宣传条。
  *
- * 桌面端通栏固定在页面最顶部，铺到左侧导航栏后面（侧栏 z-40 压在它上面）；
- * 手机端留在内容流里，位于顶栏下方。右侧小程序码可点击放大，方便直接扫码。
+ * 桌面端通栏位于页面最顶部、铺到左侧导航栏后面（侧栏 z-40 压在它上面），
+ * 随页面滚动走，不悬浮遮挡内容；手机端留在内容流里，位于顶栏下方。
+ * 右侧小程序码可点击放大，方便直接扫码。
  */
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -50,7 +51,7 @@ export default function MiniProgramPromo({ locale = "zh" }: { locale?: Locale })
   return (
     <>
       <section aria-label={ariaLabel} className="home-promo border-b border-success/20 bg-success/[0.06]">
-        <div className="home-promo-inner mx-auto flex w-full max-w-[760px] items-center gap-3 px-4 py-2.5 sm:gap-4 sm:py-3 lg:h-full lg:px-0 lg:py-0">
+        <div className="home-promo-inner mx-auto flex w-full max-w-[740px] items-center gap-3 px-4 py-2.5 sm:gap-4 sm:py-3 lg:h-full lg:px-0 lg:py-0">
           <span
             className="hidden h-9 w-9 shrink-0 place-items-center rounded-[11px] border border-success/20 bg-white shadow-[0_1px_2px_rgb(0_0_0/0.04)] sm:grid"
             aria-hidden="true"

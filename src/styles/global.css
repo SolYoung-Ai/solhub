@@ -210,22 +210,25 @@ html.theme-wipe body {
   }
 }
 
-/* ---------- 发现页顶部小程序宣传条（桌面端通栏在侧栏后面） ---------- */
+/* ---------- 发现页顶部小程序宣传条（桌面端通栏在侧栏后面，随页面滚动） ----------
+   不用 position: fixed：横幅留在正常文档流里，滚走就把展示区域还给内容；
+   通过负的 margin-left 从内容列向左铺到侧栏后面（侧栏 z-40 压在横幅上）。 */
 @media (min-width: 1024px) {
   .home-promo {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    z-index: 30; /* 低于侧栏 z-40：侧栏压在宣传条上，背景横跨整个顶部 */
+    margin-left: -88px; /* 12px 侧栏外边距 + 76px 图标栏 */
     height: 64px;
     box-shadow: 0 1px 0 rgb(16 16 20 / 0.05);
   }
   .home-promo-inner {
     height: 100%;
   }
-  body:has(.home-promo) .app-content {
-    padding-top: 64px;
+}
+@media (min-width: 1280px) {
+  .home-promo {
+    margin-left: -256px; /* 12px + 244px 展开侧栏 */
+  }
+  html[data-nav="rail"] .home-promo {
+    margin-left: -88px; /* 用户收起成图标栏时同步收窄 */
   }
 }
 
