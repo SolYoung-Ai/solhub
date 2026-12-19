@@ -90,6 +90,58 @@ const metaDesc = tr(
   route="/"
   locale={locale}
 >
+  <!-- ===== 小程序宣传条：产品曝光不止网页，也在微信小程序里 ===== -->
+  <section aria-label={tr(locale, "SolHub 微信小程序", "SolHub WeChat mini program", "SolHub WeChat ミニプログラム", "SolHub WeChat 미니프로그램", "SolHub 微信小程式")} class="border-b border-success/20 bg-success/[0.06]">
+    <div class="container-page flex items-center gap-3 py-2.5 sm:gap-4 sm:py-3">
+      <span class="hidden h-9 w-9 shrink-0 place-items-center rounded-[11px] bg-success text-white sm:grid" aria-hidden="true">
+        <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+        </svg>
+      </span>
+      <div class="min-w-0 flex-1">
+        <p class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[12px] font-bold leading-5 text-foreground sm:text-[13.5px]">
+          <span class="inline-flex shrink-0 items-center rounded-full bg-success/15 px-2 py-0.5 text-[10px] font-bold leading-4 text-success">
+            {tr(locale, "微信小程序已上线", "WeChat Mini Program is live", "WeChat ミニプログラム公開中", "WeChat 미니프로그램 출시", "微信小程式已上線")}
+          </span>
+          <span>
+            {tr(
+              locale,
+              "你的产品不只在网页被看见，也在微信小程序里被寻找",
+              "Your product isn't only seen on the web — it's also found in our WeChat mini program",
+              "プロダクトはウェブだけでなく、WeChat ミニプログラムでも見つけてもらえます",
+              "프로덕트는 웹뿐 아니라 WeChat 미니프로그램에서도 발견됩니다",
+              "你的產品不只在網頁被看見，也在微信小程式裡被尋找",
+            )}
+          </span>
+        </p>
+        <p class="mt-0.5 hidden text-[11.5px] leading-5 text-muted-foreground sm:block">
+          {tr(
+            locale,
+            "SolHub 微信小程序已上线：逛独立产品、免费在线工具与开发者名录，多一个入口让好产品被发现。",
+            "The SolHub WeChat mini program is live: browse indie products, free online tools and the developer directory — one more place for great products to be discovered.",
+            "SolHub の WeChat ミニプログラムが公開されました。インディープロダクト、無料オンラインツール、開発者名鑑をミニプログラムからも閲覧でき、優れたプロダクトの入口がもう一つ増えます。",
+            "SolHub WeChat 미니프로그램이 출시되었습니다. 인디 프로덕트, 무료 온라인 도구, 개발자 명록을 미니프로그램에서도 둘러보며 좋은 프로덕트가 발견될 또 하나의 입구를 만나보세요.",
+            "SolHub 微信小程式已上線：逛獨立產品、免費線上工具與開發者名錄，多一個入口讓好產品被發現。",
+          )}
+        </p>
+      </div>
+      <div class="flex shrink-0 items-center gap-2.5">
+        <span class="hidden text-right text-[10.5px] leading-4 text-muted-foreground sm:block">
+          {tr(locale, "微信扫码", "Scan with WeChat", "WeChat でスキャン", "WeChat 스캔", "微信掃碼")}<br />
+          {tr(locale, "打开小程序", "to open", "ミニプログラムを開く", "미니프로그램 열기", "開啟小程式")}
+        </span>
+        <img
+          src="/icons/solhub-miniprogram.jpg"
+          alt={tr(locale, "SolHub 微信小程序码", "SolHub WeChat mini program code", "SolHub WeChat ミニプログラムコード", "SolHub WeChat 미니프로그램 코드", "SolHub 微信小程式碼")}
+          width={56}
+          height={56}
+          decoding="async"
+          class="h-11 w-11 rounded-[10px] border border-border bg-white object-contain p-0.5 sm:h-14 sm:w-14"
+        />
+      </div>
+    </div>
+  </section>
+
   <!-- ===== Hero ===== -->
   <section class="relative overflow-hidden">
     <div class="container-page relative py-8 text-center sm:pb-10 sm:pt-14">
