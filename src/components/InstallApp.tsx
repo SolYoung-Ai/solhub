@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Check, MessageCircle, MonitorDown, Share, Smartphone, X } from "lucide-react";
+import { Check, MonitorDown, Share, Smartphone, X } from "lucide-react";
 import { cx } from "@/lib/utils";
 import type { Locale } from "@/i18n";
 import { usesEnglishCopy } from "@/i18n";
@@ -288,7 +288,7 @@ export default function InstallApp({
                           {t.key === "ios" ? (
                             <Smartphone className="h-3 w-3" aria-hidden="true" />
                           ) : t.key === "wechat" ? (
-                            <MessageCircle className="h-3 w-3" aria-hidden="true" />
+                            <img src="/icons/wechat.svg" alt="" width={14} height={14} className="h-3.5 w-3.5" aria-hidden="true" />
                           ) : (
                             <MonitorDown className="h-3 w-3" aria-hidden="true" />
                           )}

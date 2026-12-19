@@ -210,6 +210,25 @@ html.theme-wipe body {
   }
 }
 
+/* ---------- 发现页顶部小程序宣传条（桌面端通栏在侧栏后面） ---------- */
+@media (min-width: 1024px) {
+  .home-promo {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 30; /* 低于侧栏 z-40：侧栏压在宣传条上，背景横跨整个顶部 */
+    height: 64px;
+    box-shadow: 0 1px 0 rgb(16 16 20 / 0.05);
+  }
+  .home-promo-inner {
+    height: 100%;
+  }
+  body:has(.home-promo) .app-content {
+    padding-top: 64px;
+  }
+}
+
 /* ---------- 对话页（/chat/） ---------- */
 /* 对话是一整屏应用：把内容列锁成视口高度，卡片用 flex-1 吃满剩余空间，
    输入框（mt-auto）永远贴在屏幕底部，不会悬在半空。 */

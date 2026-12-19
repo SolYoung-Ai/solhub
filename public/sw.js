@@ -10,9 +10,9 @@
    - ASSETS：带内容哈希的 _astro 资源、图标、数据快照、字体，缓存优先
    ============================================================ */
 
-/* v17（2026-12-20）：发现页顶部新增微信小程序宣传条。
+/* v18（2026-12-20）：发现页小程序宣传条改为桌面通栏（铺到侧栏后）+ 二维码点击放大。
    升版本让 activate 清掉旧的页面缓存，确保老访客也能看到新版首页。 */
-const VERSION = "v17";
+const VERSION = "v18";
 const STATIC = `solhub-static-${VERSION}`;
 const PAGES = `solhub-pages-${VERSION}`;
 const ASSETS = `solhub-assets-${VERSION}`;
