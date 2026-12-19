@@ -213,3 +213,47 @@ export const adminPaypalConfirm = (login: string, points: number, txn: string) =
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ login, points, txn }),
   });
+
+/* ---------------- 权益任务配置（/admin/rewards/tasks） ---------------- */
+
+export interface AdminRewardTaskReward {
+  type: "card" | "points" | "both";
+  card: string;
+  points: number;
+}
+
+export interface AdminRewardTask {
+  id: string;
+  stage: string;
+  condition: string;
+  target: number;
+  enabled: boolean;
+  title: string;
+  titleEn: string;
+  desc: string;
+  descEn: string;
+  reward: AdminRewardTaskReward;
+  /** 对网站的价值 1-5 */
+  value: number;
+  /** 完成难度 1-5 */
+  difficulty: number;
+}
+
+export interface AdminRewardTaskConfig {
+  ok: boolean;
+  tasks: AdminRewardTask[];
+  defaults: AdminRewardTask[];
+  stages: { key: string; zh: string; en: string }[];
+  conditions: { key: string; label: string; labelEn: string; unit: string; unitEn: string }[];
+  cards: { key: string; name: string; nameEn: string; desc: string; descEn: string; cost: number }[];
+  savedAt: string;
+}
+
+export const adminRewardTasks = () => call<AdminRewardTaskConfig>("/admin/rewards/tasks");
+
+export const adminSaveRewardTasks = (tasks: AdminRewardTask[]) =>
+  call<{ ok: boolean; tasks: AdminRewardTask[]; savedAt: string }>("/admin/rewards/tasks", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ tasks }),
+  });

@@ -3435,97 +3435,372 @@ async function rewardClaimsWrite(env, sid, claims) {
   await kvPutJSON(env, REWARD_CLAIMS_KEY + sid, claims);
 }
 
-/* ---------------- 权益卡任务（完成行为后免费领取，每项一次） ---------------- */
-const REWARD_TASKS = [
+/* ---------------- 权益卡任务（分阶段、可后台编辑；完成行为后免费领取，每项一次） ----------------
+   奖励可以是权益卡、积分，或两者组合；后台 /guanli/ 的「任务」页可以增删改任务、
+   调整阶段 / 条件 / 目标次数 / 奖励。配置存 rewards:taskcfg:v1，未配置时用下面的默认任务：
+   - 新手任务（starter）：完善资料、设置头像、关注开发者、发布产品、写悬赏反馈、邀请好友
+   - 成长任务（growth）：关注 10 位、发布 3 个产品、邀请 3 位、解锁黄V认证
+   - 社区共建（community）：3 条悬赏反馈、反馈被采纳、参加擂台、发起悬赏
+   - 高阶任务（advanced）：每周擂台冠军、发布活动并通过审核 */
+const REWARD_TASK_CFG_KEY = "rewards:taskcfg:v1";
+const REWARD_TASK_STAGES = [
+  { key: "starter", zh: "新手任务", en: "Getting started" },
+  { key: "growth", zh: "成长任务", en: "Growth" },
+  { key: "community", zh: "社区共建", en: "Community" },
+  { key: "advanced", zh: "高阶任务", en: "Advanced" },
+];
+const REWARD_TASK_CONDITIONS = {
+  profile: { zh: "完善个人资料（简介 + 头像或个人网站）", en: "Complete profile", unitZh: "", unitEn: "", action: "profile" },
+  avatar: { zh: "设置个人头像", en: "Set an avatar", unitZh: "个", unitEn: "avatar", action: "profile" },
+  verified: { zh: "解锁开发者黄V认证", en: "Unlock verified developer badge", unitZh: "", unitEn: "", action: "profile" },
+  follow: { zh: "关注开发者", en: "Follow developers", unitZh: "位", unitEn: "developers", action: "creators" },
+  publish: { zh: "发布产品并通过核验", en: "Publish verified products", unitZh: "个", unitEn: "products", action: "submit" },
+  invite: { zh: "邀请好友注册", en: "Invite friends", unitZh: "人", unitEn: "friends", action: "invite" },
+  feedback: { zh: "给悬赏写反馈", en: "Reply to bounties", unitZh: "条", unitEn: "replies", action: "bounty" },
+  feedback_accepted: { zh: "悬赏反馈被采纳", en: "Accepted bounty replies", unitZh: "条", unitEn: "accepted", action: "bounty" },
+  arena_join: { zh: "报名参加每周擂台", en: "Join the weekly Arena", unitZh: "次", unitEn: "entries", action: "arena" },
+  arena_win: { zh: "获得每周擂台冠军", en: "Win the weekly Arena", unitZh: "次", unitEn: "wins", action: "arena" },
+  bounty_post: { zh: "发布悬赏", en: "Post a bounty", unitZh: "笔", unitEn: "bounties", action: "bounty" },
+  event_host: { zh: "发布活动并通过审核", en: "Host a published event", unitZh: "场", unitEn: "events", action: "events" },
+};
+const DEFAULT_REWARD_TASKS = [
   {
     id: "profile",
-    item: "ai10",
+    stage: "starter",
+    condition: "profile",
     target: 1,
-    action: "profile",
-    zh: "完善个人资料",
-    en: "Complete your profile",
-    descZh: "填写个人简介，并补充头像或个人网站任意一项",
+    enabled: true,
+    title: "完善个人资料",
+    titleEn: "Complete your profile",
+    desc: "填写个人简介，并补充头像或个人网站任意一项",
     descEn: "Add a bio plus either an avatar or a personal website",
-    unitZh: "",
-    unitEn: "",
+    reward: { type: "card", card: "ai10", points: 0 },
+    value: 3,
+    difficulty: 1,
+  },
+  {
+    id: "avatar",
+    stage: "starter",
+    condition: "avatar",
+    target: 1,
+    enabled: true,
+    title: "设置个人头像",
+    titleEn: "Set an avatar",
+    desc: "上传一张头像，让个人主页和产品页更容易被记住",
+    descEn: "Upload an avatar so people remember you on your profile and products",
+    reward: { type: "points", card: "", points: 50 },
+    value: 2,
+    difficulty: 1,
   },
   {
     id: "follow",
-    item: "arena",
+    stage: "starter",
+    condition: "follow",
     target: 3,
-    action: "creators",
-    zh: "关注 3 位开发者",
-    en: "Follow 3 developers",
-    descZh: "去世界 → 开发者，关注 3 位你感兴趣的独立开发者",
+    enabled: true,
+    title: "关注 3 位开发者",
+    titleEn: "Follow 3 developers",
+    desc: "去世界 → 开发者，关注 3 位你感兴趣的独立开发者",
     descEn: "Follow 3 indie developers in World → Developers",
-    unitZh: "位",
-    unitEn: "developers",
+    reward: { type: "card", card: "arena", points: 0 },
+    value: 2,
+    difficulty: 1,
   },
   {
     id: "publish",
-    item: "boost24",
+    stage: "starter",
+    condition: "publish",
     target: 1,
-    action: "submit",
-    zh: "发布首个产品并通过核验",
-    en: "Publish your first product",
-    descZh: "提交一个独立产品，核验上线后即可领取一张助推 24 小时卡",
+    enabled: true,
+    title: "发布首个产品并通过核验",
+    titleEn: "Publish your first product",
+    desc: "提交一个独立产品，核验上线后即可领取一张助推 24 小时卡",
     descEn: "Submit an indie product; once verified and listed, claim a 24h boost",
-    unitZh: "个",
-    unitEn: "product",
+    reward: { type: "card", card: "boost24", points: 0 },
+    value: 5,
+    difficulty: 3,
   },
   {
     id: "feedback",
-    item: "bounty",
+    stage: "starter",
+    condition: "feedback",
     target: 1,
-    action: "bounty",
-    zh: "给一条悬赏写反馈",
-    en: "Answer one bounty",
-    descZh: "在世界 → 悬赏给任意悬赏提交一条真实反馈",
+    enabled: true,
+    title: "给一条悬赏写反馈",
+    titleEn: "Answer one bounty",
+    desc: "在世界 → 悬赏给任意悬赏提交一条真实反馈",
     descEn: "Submit one genuine reply to any bounty in World → Bounties",
-    unitZh: "条",
-    unitEn: "reply",
+    reward: { type: "card", card: "bounty", points: 0 },
+    value: 4,
+    difficulty: 2,
   },
   {
     id: "invite",
-    item: "launch",
+    stage: "starter",
+    condition: "invite",
     target: 1,
-    action: "invite",
-    zh: "邀请 1 位好友注册",
-    en: "Invite 1 friend",
-    descZh: "分享你的邀请链接，好友注册成功后即可领取",
+    enabled: true,
+    title: "邀请 1 位好友注册",
+    titleEn: "Invite 1 friend",
+    desc: "分享你的邀请链接，好友注册成功后即可领取",
     descEn: "Share your invite link; claim once a friend signs up",
-    unitZh: "人",
-    unitEn: "friend",
+    reward: { type: "card", card: "launch", points: 0 },
+    value: 3,
+    difficulty: 2,
+  },
+  {
+    id: "follow_10",
+    stage: "growth",
+    condition: "follow",
+    target: 10,
+    enabled: true,
+    title: "关注 10 位开发者",
+    titleEn: "Follow 10 developers",
+    desc: "把开发者名录里你感兴趣的人关注一遍，方便持续看到他们的产品",
+    descEn: "Follow 10 indie developers so their new products keep showing up",
+    reward: { type: "points", card: "", points: 100 },
+    value: 3,
+    difficulty: 2,
+  },
+  {
+    id: "publish_3",
+    stage: "growth",
+    condition: "publish",
+    target: 3,
+    enabled: true,
+    title: "发布 3 个产品并通过核验",
+    titleEn: "Publish 3 verified products",
+    desc: "持续在 SolHub 收录 3 个自己的产品，丰富站内产品库",
+    descEn: "List 3 of your own products on SolHub and pass verification",
+    reward: { type: "both", card: "launch", points: 100 },
+    value: 5,
+    difficulty: 4,
+  },
+  {
+    id: "invite_3",
+    stage: "growth",
+    condition: "invite",
+    target: 3,
+    enabled: true,
+    title: "邀请 3 位好友注册",
+    titleEn: "Invite 3 friends",
+    desc: "邀请 3 位独立开发者朋友加入 SolHub",
+    descEn: "Invite 3 indie developer friends to join SolHub",
+    reward: { type: "points", card: "", points: 200 },
+    value: 4,
+    difficulty: 3,
+  },
+  {
+    id: "verified",
+    stage: "growth",
+    condition: "verified",
+    target: 1,
+    enabled: true,
+    title: "解锁开发者黄V认证",
+    titleEn: "Unlock the verified developer badge",
+    desc: "完成邮箱验证并发布至少 1 个产品，黄V认证自动点亮",
+    descEn: "Verify your email and list at least one product to light up the badge",
+    reward: { type: "points", card: "", points: 100 },
+    value: 4,
+    difficulty: 2,
+  },
+  {
+    id: "feedback_3",
+    stage: "community",
+    condition: "feedback",
+    target: 3,
+    enabled: true,
+    title: "给悬赏写 3 条反馈",
+    titleEn: "Reply to 3 bounties",
+    desc: "认真给 3 条悬赏写出可执行的反馈，帮独立开发者改进产品",
+    descEn: "Write 3 useful replies to bounties and help indie makers improve",
+    reward: { type: "points", card: "", points: 200 },
+    value: 4,
+    difficulty: 2,
+  },
+  {
+    id: "feedback_accepted",
+    stage: "community",
+    condition: "feedback_accepted",
+    target: 1,
+    enabled: true,
+    title: "悬赏反馈被采纳 1 次",
+    titleEn: "Get one bounty reply accepted",
+    desc: "你的反馈被悬赏发布者采纳，说明它真的解决了问题",
+    descEn: "Have one of your bounty replies accepted by the product owner",
+    reward: { type: "card", card: "boost24", points: 0 },
+    value: 5,
+    difficulty: 3,
+  },
+  {
+    id: "arena_join",
+    stage: "community",
+    condition: "arena_join",
+    target: 1,
+    enabled: true,
+    title: "参加 1 次每周擂台",
+    titleEn: "Join the weekly Arena once",
+    desc: "带一个自己的产品报名每周新品擂台，和其他产品比一比本周新增收藏",
+    descEn: "Enter one of your products into the weekly Arena",
+    reward: { type: "points", card: "", points: 100 },
+    value: 4,
+    difficulty: 2,
+  },
+  {
+    id: "bounty_post",
+    stage: "community",
+    condition: "bounty_post",
+    target: 1,
+    enabled: true,
+    title: "发起 1 笔悬赏",
+    titleEn: "Post one bounty",
+    desc: "在悬赏里托管积分，用真实反馈来打磨你的产品",
+    descEn: "Post a bounty with escrowed points to collect real feedback",
+    reward: { type: "points", card: "", points: 100 },
+    value: 4,
+    difficulty: 2,
+  },
+  {
+    id: "arena_win",
+    stage: "advanced",
+    condition: "arena_win",
+    target: 1,
+    enabled: true,
+    title: "获得 1 次每周擂台冠军",
+    titleEn: "Win the weekly Arena once",
+    desc: "在每周新品擂台里拿下本周新增收藏第一",
+    descEn: "Finish first in a weekly Arena with the most new favorites",
+    reward: { type: "card", card: "ad7", points: 0 },
+    value: 5,
+    difficulty: 5,
+  },
+  {
+    id: "event_host",
+    stage: "advanced",
+    condition: "event_host",
+    target: 1,
+    enabled: true,
+    title: "发布 1 场活动并通过审核",
+    titleEn: "Host a published event",
+    desc: "在活动页发起一场活动（招募 / 比赛 / 工作坊 / 聚会），审核通过后公开",
+    descEn: "Host an event (recruiting, contest, workshop or meetup) and get it approved",
+    reward: { type: "card", card: "ad7", points: 0 },
+    value: 5,
+    difficulty: 5,
   },
 ];
 
-function rewardTaskDef(id) {
-  return REWARD_TASKS.find((t) => t.id === id) || null;
+function rewardTaskRewardView(reward) {
+  const r = reward && typeof reward === "object" ? reward : {};
+  const cardDef = r.card ? rewardItemOf(r.card) : null;
+  const points = Math.max(0, Math.floor(Number(r.points) || 0));
+  const zhParts = [];
+  const enParts = [];
+  if (cardDef) {
+    zhParts.push(cardDef.zh);
+    enParts.push(cardDef.en);
+  }
+  if (points > 0) {
+    zhParts.push(`${points} 积分`);
+    enParts.push(`${points} pts`);
+  }
+  return {
+    type: ["card", "points", "both"].includes(r.type) ? r.type : cardDef ? "card" : "points",
+    card: cardDef ? cardDef.key : "",
+    key: cardDef ? cardDef.key : "",
+    points,
+    name: zhParts.join(" + "),
+    nameEn: enParts.join(" + "),
+    desc: cardDef ? cardDef.descZh : "",
+    descEn: cardDef ? cardDef.descEn : "",
+    cost: (cardDef ? cardDef.cost : 0) + points,
+  };
 }
 
-/** 资料是否完善：有简介，并且有头像或填了个人网站 */
-async function rewardProfileReady(env, identity, actor) {
-  const u = (identity && identity.user) || (await kvGetJSON(env, `user:${actor.sid}`, null, true));
-  if (!u) return false;
-  const bio = String(u.bio || "").trim();
-  const hasImg = !!(u.hasAvatar || u.avatar);
-  const web = String(u.website || "").trim();
-  return bio.length > 0 && (hasImg || web.length > 0);
+function rewardTaskCleanReward(raw) {
+  const r = raw && typeof raw === "object" ? raw : {};
+  const type = ["card", "points", "both"].includes(r.type) ? r.type : "card";
+  const cardDef = r.card ? rewardItemOf(r.card) : null;
+  const points = Math.max(0, Math.min(100000, Math.floor(Number(r.points) || 0)));
+  if (type === "card" && !cardDef) return null;
+  if (type === "points" && points <= 0) return null;
+  if (type === "both" && (!cardDef || points <= 0)) return null;
+  return {
+    type,
+    card: type === "points" ? "" : cardDef.key,
+    points: type === "card" ? 0 : points,
+  };
 }
 
-/** 读取当前用户各项任务进度并生成任务列表（已领取 / 可领取 / 进行中） */
-async function rewardTaskSnapshot(env, identity, actor) {
+function rewardTaskCleanDef(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const id = String(raw.id || "").trim().toLowerCase();
+  if (!/^[a-z0-9_]{2,32}$/.test(id)) return null;
+  const condition = Object.prototype.hasOwnProperty.call(REWARD_TASK_CONDITIONS, raw.condition) ? raw.condition : "";
+  if (!condition) return null;
+  const cond = REWARD_TASK_CONDITIONS[condition];
+  const target = Math.max(1, Math.min(1000, Math.floor(Number(raw.target) || 1)));
+  const stage = REWARD_TASK_STAGES.some((s) => s.key === raw.stage) ? raw.stage : "starter";
+  const title = String(raw.title || "").trim().slice(0, 80) || cond.zh;
+  const titleEn = String(raw.titleEn || "").trim().slice(0, 80) || cond.en;
+  const desc = String(raw.desc || "").trim().slice(0, 240);
+  const descEn = String(raw.descEn || "").trim().slice(0, 240);
+  const reward = rewardTaskCleanReward(raw.reward);
+  if (!reward) return null;
+  const clamp15 = (v) => Math.max(1, Math.min(5, Math.floor(Number(v) || 1)));
+  return {
+    id,
+    stage,
+    condition,
+    target,
+    enabled: raw.enabled !== false,
+    title,
+    titleEn,
+    desc,
+    descEn,
+    reward,
+    value: clamp15(raw.value || 1),
+    difficulty: clamp15(raw.difficulty || 1),
+  };
+}
+
+/** 读取任务配置：后台保存过就用保存的，否则用默认任务 */
+async function rewardTasksConfigRead(env) {
+  const saved = await kvGetJSON(env, REWARD_TASK_CFG_KEY, null, true).catch(() => null);
+  if (saved && Array.isArray(saved.tasks)) {
+    const seen = new Set();
+    const out = [];
+    for (const raw of saved.tasks) {
+      const t = rewardTaskCleanDef(raw);
+      if (!t || seen.has(t.id)) continue;
+      seen.add(t.id);
+      out.push(t);
+      if (out.length >= 50) break;
+    }
+    return out;
+  }
+  return DEFAULT_REWARD_TASKS.map((t) => ({ ...t, reward: { ...t.reward } }));
+}
+
+/** 汇总当前用户各项行为进度（一次并发读完，供所有条件复用） */
+async function rewardTaskProgressMap(env, identity, actor) {
   const sid = actor.sid;
   const uid = identityUid(identity);
   const handle = normalizeHandle(actor.handle);
-  const [claims, followingRaw, community, bounties, invitedRaw, profileReady] = await Promise.all([
-    rewardClaimsRead(env, sid),
+  const [userRaw, followingRaw, community, bounties, invitedRaw, arenaWeeks, eventsRaw] = await Promise.all([
+    kvGetJSON(env, `user:${sid}`, null, true),
     kvGetJSON(env, `following:${sid}`, [], true),
     readCommunity(env),
     readBounties(env),
     kvGetJSON(env, invitedKey(sid), [], true).catch(() => []),
-    rewardProfileReady(env, identity, actor),
+    readArenaWeeks(env).catch(() => ({})),
+    kvGetJSON(env, EVENTS_KEY, [], true).catch(() => []),
   ]);
+  const u = (identity && identity.user) || userRaw || {};
+  const bio = String(u.bio || "").trim();
+  const hasAvatar = !!(u.hasAvatar || u.avatar);
+  const website = String(u.website || "").trim();
+  const profileReady = bio.length > 0 && (hasAvatar || website.length > 0);
 
   const following = Array.isArray(followingRaw)
     ? new Set(followingRaw.map((x) => normalizeHandle(typeof x === "string" ? x : (x && x.handle) || "")).filter(Boolean)).size
@@ -3542,48 +3817,108 @@ async function rewardTaskSnapshot(env, identity, actor) {
   }
 
   let feedbackCount = 0;
+  let acceptedCount = 0;
+  let bountyPostCount = 0;
   for (const b of Array.isArray(bounties) ? bounties : []) {
-    if (!b || !Array.isArray(b.replies)) continue;
+    if (!b) continue;
+    const ownsBounty =
+      !!(uid && b.ownerUid && String(b.ownerUid).toLowerCase() === uid) ||
+      !!(sid && b.owner && String(b.owner).toLowerCase() === String(sid).toLowerCase()) ||
+      !!(handle && b.ownerHandle && normalizeHandle(b.ownerHandle) === handle);
+    if (ownsBounty) bountyPostCount += 1;
+    if (!Array.isArray(b.replies)) continue;
     for (const r of b.replies) {
       if (!r) continue;
       const byUid = !!(uid && r.userUid && String(r.userUid).toLowerCase() === uid);
       const byHandle = !!(handle && r.userHandle && normalizeHandle(r.userHandle) === handle);
       const byLogin = !!(r.user && sid && String(r.user).toLowerCase() === String(sid).toLowerCase());
-      if (byUid || byHandle || byLogin) feedbackCount += 1;
+      if (!byUid && !byHandle && !byLogin) continue;
+      feedbackCount += 1;
+      if (r.accepted === true) acceptedCount += 1;
     }
   }
 
   const invited = Array.isArray(invitedRaw) ? invitedRaw.filter(Boolean).length : 0;
-  const progress = {
+
+  let arenaJoinCount = 0;
+  let arenaWinCount = 0;
+  for (const wk of Object.values(arenaWeeks && typeof arenaWeeks === "object" ? arenaWeeks : {})) {
+    if (!wk) continue;
+    const entries = Array.isArray(wk.entries) ? wk.entries : [];
+    for (const e of entries) {
+      if (!e) continue;
+      const mine =
+        !!(uid && e.ownerUid && String(e.ownerUid).toLowerCase() === uid) ||
+        !!(sid && e.owner && String(e.owner).toLowerCase() === String(sid).toLowerCase()) ||
+        !!(handle && e.ownerHandle && normalizeHandle(e.ownerHandle) === handle);
+      if (mine) arenaJoinCount += 1;
+    }
+    if (wk.winner && handle && normalizeHandle(wk.winner.ownerHandle) === handle) arenaWinCount += 1;
+  }
+
+  let eventHostCount = 0;
+  for (const e of Array.isArray(eventsRaw) ? eventsRaw : []) {
+    if (!e) continue;
+    if (!(e.status === "published" || e.reviewStatus === "approved")) continue;
+    if (handle && e.ownerHandle && normalizeHandle(e.ownerHandle) === handle) eventHostCount += 1;
+  }
+
+  const verifiedBadge = !!(u.verified === true || (u.emailVerified && publishedSlugs.size >= 1));
+  return {
     profile: profileReady ? 1 : 0,
+    avatar: hasAvatar ? 1 : 0,
+    verified: verifiedBadge ? 1 : 0,
     follow: following,
     publish: publishedSlugs.size,
-    feedback: feedbackCount,
     invite: invited,
+    feedback: feedbackCount,
+    feedback_accepted: acceptedCount,
+    arena_join: arenaJoinCount,
+    arena_win: arenaWinCount,
+    bounty_post: bountyPostCount,
+    event_host: eventHostCount,
   };
+}
 
-  return REWARD_TASKS.map((t) => {
-    const p = Math.max(0, Number(progress[t.id]) || 0);
+/** 读取当前用户各项任务进度并生成任务列表（已领取 / 可领取 / 进行中） */
+async function rewardTaskSnapshot(env, identity, actor) {
+  const [defs, claims, progress] = await Promise.all([
+    rewardTasksConfigRead(env),
+    rewardClaimsRead(env, actor.sid),
+    rewardTaskProgressMap(env, identity, actor),
+  ]);
+  const enabled = defs.filter((t) => t.enabled !== false);
+  return enabled.map((t) => {
+    const cond = REWARD_TASK_CONDITIONS[t.condition] || REWARD_TASK_CONDITIONS.profile;
+    const p = Math.max(0, Number(progress[t.condition]) || 0);
     const claimed = claims[t.id] || null;
     const status = claimed ? "claimed" : p >= t.target ? "claimable" : "todo";
     return {
       id: t.id,
-      action: t.action,
-      item: t.item,
-      reward: rewardItemView(t.item),
-      title: t.zh,
-      titleEn: t.en,
-      desc: t.descZh,
+      stage: t.stage,
+      condition: t.condition,
+      action: cond.action,
+      item: t.reward.card || "",
+      reward: rewardTaskRewardView(t.reward),
+      title: t.title,
+      titleEn: t.titleEn,
+      desc: t.desc,
       descEn: t.descEn,
       target: t.target,
       progress: Math.min(p, t.target),
       rawProgress: p,
-      unit: t.unitZh,
-      unitEn: t.unitEn,
+      unit: cond.unitZh,
+      unitEn: cond.unitEn,
+      value: t.value,
+      difficulty: t.difficulty,
       status,
       claimedAt: claimed && claimed.at ? claimed.at : "",
     };
   });
+}
+
+function rewardTaskDefFrom(defs, id) {
+  return (Array.isArray(defs) ? defs : []).find((t) => t.id === id) || null;
 }
 
 /** 全量构建一次名录（含封禁过滤）。只在缓存过期时执行。 */
@@ -6248,6 +6583,53 @@ async function handleApiInner(request, env, ctx) {
 
     /* ================= 管理后台 ================= */
 
+    /* ---------- 管理后台 · 权益任务配置（GET / PUT） ---------- */
+    if (url.pathname === "/admin/rewards/tasks" && request.method === "GET") {
+      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
+      const gate = await requireAdmin(request, env);
+      if (gate.error) return gate.error;
+      const saved = await kvGetJSON(env, REWARD_TASK_CFG_KEY, null, true).catch(() => null);
+      const tasks = await rewardTasksConfigRead(env);
+      return json(request, {
+        ok: true,
+        tasks,
+        defaults: DEFAULT_REWARD_TASKS,
+        stages: REWARD_TASK_STAGES,
+        conditions: Object.entries(REWARD_TASK_CONDITIONS).map(([key, v]) => ({
+          key,
+          label: v.zh,
+          labelEn: v.en,
+          unit: v.unitZh,
+          unitEn: v.unitEn,
+        })),
+        cards: Object.values(REWARD_ITEMS).map((it) => rewardItemView(it.key)),
+        savedAt: (saved && saved.updatedAt) || "",
+      });
+    }
+
+    if (url.pathname === "/admin/rewards/tasks" && request.method === "PUT") {
+      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
+      const gate = await requireAdmin(request, env);
+      if (gate.error) return gate.error;
+      let body = {};
+      try { body = await request.json(); } catch { return json(request, { error: "invalid json" }, 400); }
+      if (!Array.isArray(body.tasks) || body.tasks.length > 50) {
+        return json(request, { error: "任务列表格式不正确（最多 50 个任务）" }, 400);
+      }
+      const cleaned = [];
+      const seen = new Set();
+      for (const raw of body.tasks) {
+        const t = rewardTaskCleanDef(raw);
+        if (!t) return json(request, { error: "任务配置格式不正确：请检查 id、条件、标题、目标和奖励" }, 400);
+        if (seen.has(t.id)) return json(request, { error: `任务 id 重复：${t.id}` }, 400);
+        seen.add(t.id);
+        cleaned.push(t);
+      }
+      const updatedAt = new Date().toISOString();
+      await kvPutJSON(env, REWARD_TASK_CFG_KEY, { tasks: cleaned, updatedAt, updatedBy: gate.identity.login });
+      return json(request, { ok: true, tasks: cleaned, savedAt: updatedAt });
+    }
+
     if (url.pathname === "/admin/stats" && request.method === "GET") {
       if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
       const gate = await requireAdmin(request, env);
@@ -6880,7 +7262,7 @@ async function handleApiInner(request, env, ctx) {
       }
     }
 
-    /* ---------- 权益 · 领取任务奖励（POST） ---------- */
+    /* ---------- 权益 · 领取任务奖励（POST，可发权益卡 / 积分 / 两者） ---------- */
     if (url.pathname === "/rewards/tasks/claim" && request.method === "POST") {
       if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
       const identity = await getIdentity(request, env);
@@ -6889,39 +7271,63 @@ async function handleApiInner(request, env, ctx) {
       let body = {};
       try { body = await request.json(); } catch { return json(request, { error: "invalid json" }, 400); }
       const id = String(body.id || "").trim();
-      const def = rewardTaskDef(id);
-      if (!def) return json(request, { error: "没有这个任务" }, 404);
+      const defs = await rewardTasksConfigRead(env);
+      const def = rewardTaskDefFrom(defs, id);
+      if (!def || def.enabled === false) return json(request, { error: "没有这个任务" }, 404);
 
       const tasks = await rewardTaskSnapshot(env, identity, actor);
       const state = tasks.find((t) => t.id === id);
       if (!state) return json(request, { error: "没有这个任务" }, 404);
+      const balanceNow = async () => (await walletSnapshot(env, actor.sid).catch(() => ({ balance: 0 }))).balance;
       if (state.status === "claimed") {
-        return json(request, { ok: true, already: true, task: state, inventory: await rewardInventoryRead(env, actor.sid) });
+        return json(request, {
+          ok: true,
+          already: true,
+          task: state,
+          reward: state.reward,
+          inventory: await rewardInventoryRead(env, actor.sid),
+          balance: await balanceNow(),
+        });
       }
       if (state.status !== "claimable") {
         return json(request, { error: "还没有完成这个任务", task: state }, 409);
       }
-      /* 幂等：如果背包里已经有这张任务卡（上次发卡后写 claims 失败），直接补记领取 */
       const fromTag = `task:${id}`;
-      const invBefore = await rewardInventoryRead(env, actor.sid);
-      let card = invBefore.cards.find((c) => c && c.from === fromTag);
-      const alreadyGranted = !!card;
-      if (!card) {
-        card = await rewardInventoryGrant(env, actor.sid, def.item, {
-          from: fromTag,
-          note: `任务奖励 · ${def.zh}`,
-        });
+      const reward = def.reward;
+      let card = null;
+      if (reward.type === "card" || reward.type === "both") {
+        const invBefore = await rewardInventoryRead(env, actor.sid);
+        card = invBefore.cards.find((c) => c && c.from === fromTag) || null;
+        if (!card) {
+          card = await rewardInventoryGrant(env, actor.sid, reward.card, {
+            from: fromTag,
+            note: `任务奖励 · ${def.title}`,
+          });
+        }
+      }
+      let pointsAdded = 0;
+      if (reward.type === "points" || reward.type === "both") {
+        pointsAdded = Math.max(0, Math.floor(Number(reward.points) || 0));
+        if (pointsAdded > 0) {
+          await addPoints(env, actor.sid, pointsAdded, {
+            type: "task_reward",
+            note: `任务奖励 · ${def.title}`,
+            ref: fromTag,
+          });
+        }
       }
       const claims = await rewardClaimsRead(env, actor.sid);
-      claims[id] = { at: new Date().toISOString(), cardId: card.id, item: def.item };
+      const at = new Date().toISOString();
+      claims[id] = { at, cardId: card ? card.id : "", item: reward.card || "", points: pointsAdded };
       await rewardClaimsWrite(env, actor.sid, claims);
       return json(request, {
         ok: true,
-        already: alreadyGranted,
-        task: { ...state, status: "claimed", claimedAt: claims[id].at },
-        card,
-        reward: rewardItemView(def.item),
+        already: false,
+        task: { ...state, status: "claimed", claimedAt: at },
+        card: card || undefined,
+        reward: rewardTaskRewardView(reward),
         inventory: await rewardInventoryRead(env, actor.sid),
+        balance: await balanceNow(),
       });
     }
 

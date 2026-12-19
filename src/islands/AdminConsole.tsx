@@ -6,6 +6,7 @@ import {
   Copy,
   Download,
   KeyRound,
+  ListChecks,
   Loader2,
   Lock,
   LockOpen,
@@ -20,6 +21,7 @@ import {
 import { p } from "@/lib/paths";
 import GoldBadge from "@/components/GoldBadge";
 import Avatar from "@/components/Avatar";
+import AdminTasks from "@/islands/AdminTasks";
 import { copyText } from "@/lib/utils";
 import {
   adminBan,
@@ -66,7 +68,7 @@ export default function AdminConsole({ locale = "zh" }: { locale?: Locale }) {
   const [passBusy, setPassBusy] = useState(false);
   const [passErr, setPassErr] = useState<string | null>(null);
   const [stats, setStats] = useState<AdminStats | null>(null);
-  const [tab, setTab] = useState<"users" | "products" | "redeem">("users");
+  const [tab, setTab] = useState<"users" | "products" | "redeem" | "tasks">("users");
   const [q, setQ] = useState("");
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [products, setProducts] = useState<AdminProduct[]>([]);
@@ -341,6 +343,7 @@ export default function AdminConsole({ locale = "zh" }: { locale?: Locale }) {
     { key: "users" as const, label: "用户", icon: UserRound },
     { key: "products" as const, label: "产品", icon: Package },
     { key: "redeem" as const, label: "积分", icon: Ticket },
+    { key: "tasks" as const, label: "任务", icon: ListChecks },
   ];
 
   return (
@@ -392,7 +395,7 @@ export default function AdminConsole({ locale = "zh" }: { locale?: Locale }) {
       </div>
 
       {/* 搜索（用户） */}
-      {tab !== "products" && tab !== "redeem" && (
+      {tab !== "products" && tab !== "redeem" && tab !== "tasks" && (
         <div className="py-3">
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -744,6 +747,9 @@ export default function AdminConsole({ locale = "zh" }: { locale?: Locale }) {
           </div>
         </div>
       )}
+
+      {/* 权益任务配置 */}
+      {tab === "tasks" && <AdminTasks onLocked={() => setGate("locked")} />}
 
       {tab === "products" && (
         <ul className="divide-y divide-border border-t border-border">

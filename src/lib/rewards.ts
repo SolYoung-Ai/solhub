@@ -19,6 +19,16 @@ export interface RewardItemDef {
   cost: number;
 }
 
+/** 任务奖励：可以是权益卡、积分，或两者组合 */
+export interface RewardTaskReward extends RewardItemDef {
+  type: "card" | "points" | "both";
+  /** 权益卡 key；纯积分奖励时为空串 */
+  card: string;
+  points: number;
+}
+
+export type RewardTaskStage = "starter" | "growth" | "community" | "advanced";
+
 export interface RewardCard {
   id: string;
   item: string;
@@ -47,9 +57,11 @@ export type RewardTaskStatus = "todo" | "claimable" | "claimed" | "login_require
 
 export interface RewardTask {
   id: string;
+  stage: RewardTaskStage;
+  condition: string;
   action: string;
   item: string;
-  reward: RewardItemDef;
+  reward: RewardTaskReward;
   title: string;
   titleEn: string;
   desc: string;
@@ -59,6 +71,10 @@ export interface RewardTask {
   rawProgress: number;
   unit: string;
   unitEn: string;
+  /** 对网站的价值 1-5 */
+  value: number;
+  /** 完成难度 1-5 */
+  difficulty: number;
   status: RewardTaskStatus;
   claimedAt?: string;
 }
@@ -72,8 +88,9 @@ export interface RewardClaimResult {
   already: boolean;
   task?: RewardTask;
   card?: RewardCard;
-  reward?: RewardItemDef;
+  reward?: RewardTaskReward;
   inventory?: RewardInventory;
+  balance?: number;
 }
 
 async function readJson<T>(res: Response, fallbackMsg: string): Promise<T> {
@@ -138,5 +155,6 @@ export async function claimRewardTask(id: string): Promise<RewardClaimResult> {
     card: data.card,
     reward: data.reward,
     inventory: data.inventory,
+    balance: typeof data.balance === "number" ? data.balance : undefined,
   };
 }
