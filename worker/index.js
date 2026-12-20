@@ -6401,8 +6401,8 @@ async function handleApiInner(request, env, ctx) {
         id: slug,
         slug,
         name,
-        shortDescription: String(data.shortDescription || "").slice(0, 120),
-        description: String(data.description || data.shortDescription || "").slice(0, 500),
+        shortDescription: String(data.shortDescription || "").slice(0, 200),
+        description: String(data.description || data.shortDescription || "").slice(0, 2000),
         websiteUrl,
         icon,
         category: String(data.category || "other"),
@@ -6546,8 +6546,8 @@ async function handleApiInner(request, env, ctx) {
           }
         }
         if (body.name) p.name = String(body.name).slice(0, 80);
-        if (body.shortDescription) p.shortDescription = String(body.shortDescription).slice(0, 120);
-        if (body.description) p.description = String(body.description).slice(0, 500);
+        if (body.shortDescription) p.shortDescription = String(body.shortDescription).slice(0, 200);
+        if (body.description) p.description = String(body.description).slice(0, 2000);
         if (body.websiteUrl) p.websiteUrl = String(body.websiteUrl);
         if (body.category) p.category = String(body.category);
         if (body.tags) p.tags = body.tags.slice(0, 8);
