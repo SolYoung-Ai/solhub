@@ -3948,12 +3948,7 @@ async function buildCreatorsList(env, imgBase) {
     const products = mergeProducts(productsOf(community, login), allClaimedSlugs(index, login, u), index);
     /* 托管工具也算作品，否则官方号（只有工具）在名录里显示 0 件、沉到最底 */
     const toolCount = hostedCardsOf(hostedIndex, login, imgBase).length;
-    /* 只隐藏真正的空壳号：邮箱未验证 + 连昵称都没有 + 无任何资料 + 0 产品。
-       只要填了昵称（哪怕没验证邮箱/没写简介/还没作品）就照常展示。 */
-    const emailOk = !isEmail || u.emailVerified === true;
-    const hasName = !!String(u.displayName || "").trim();
-    const hasProfile = !!(hasName || u.bio || u.website || u.location || u.hasAvatar || u.avatar || u.verified || u.official);
-    if (!emailOk && !hasProfile && products.length + toolCount === 0) return;
+    /* 不做「未验证/空资料」过滤：除已删除的测试账号外，所有真实注册用户都进名录 */
     all.push({
       login,
       name,

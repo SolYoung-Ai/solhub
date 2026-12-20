@@ -791,39 +791,27 @@ describe("兑换码并发原子兑换", () => {
   });
 });
 
-describe("开发者名录过滤空壳账号", () => {
-  it("未验证邮箱 + 无资料 + 0 产品的账号不出现在名录，有资料或已验证的保留", async () => {
+describe("开发者名录展示所有真实注册账号", () => {
+  it("不隐藏未验证邮箱、无资料、无产品的账号；只有封禁才过滤", async () => {
     const { env, kv } = makeEnv();
-    await seedAccount(kv, { email: "bot-empty@pingcub.com", handle: "bot_empty", uid: UID_V });
-    await seedAccount(kv, { email: "bot-bio@pingcub.com", handle: "bot_bio", uid: UID_A });
-    await seedAccount(kv, { email: "real@example.com", handle: "realuser", uid: UID_B });
+    await seedAccount(kv, { email: "plain@example.com", handle: "plain_user", uid: UID_V });
+    await seedAccount(kv, { email: "real@example.com", handle: "realuser", uid: UID_A });
 
-    // bot_empty：未验证且连昵称、资料都没有 -> 应被过滤
-    const empty = JSON.parse((await kv.get("user:bot-empty@pingcub.com"))!);
-    empty.emailVerified = false;
-    empty.displayName = "";
-    await putJSON(kv, "user:bot-empty@pingcub.com", empty);
+    // plain_user：未验证、无昵称、无资料、0 产品，也应展示
+    const plain = JSON.parse((await kv.get("user:plain@example.com"))!);
+    plain.emailVerified = false;
+    plain.displayName = "";
+    await putJSON(kv, "user:plain@example.com", plain);
 
-    // bot_bio：未验证但填了简介 -> 保留
-    const bio = JSON.parse((await kv.get("user:bot-bio@pingcub.com"))!);
-    bio.emailVerified = false;
-    bio.bio = "Indie builder";
-    await putJSON(kv, "user:bot-bio@pingcub.com", bio);
+    // banned：封禁账号仍应被过滤
+    await seedAccount(kv, { email: "bad@example.com", handle: "bad_user", uid: UID_B });
+    await kv.put("ban:bad_user", JSON.stringify({ banned: true, reason: "test" }));
 
-    // bot_name：未验证、没简介没产品，但填了昵称 -> 保留
-    await seedAccount(kv, { email: "bot-name@example.com", handle: "bot_name", uid: "22222222-2222-4222-8222-222222222222" });
-    const named = JSON.parse((await kv.get("user:bot-name@example.com"))!);
-    named.emailVerified = false;
-    named.displayName = "New Builder";
-    await putJSON(kv, "user:bot-name@example.com", named);
-
-    // realuser：已验证邮箱（seedAccount 默认）-> 保留
     const res = await request(env, "/creators?limit=50");
     expect(res.status).toBe(200);
     const logins = res.body.creators.map((c: any) => c.login);
-    expect(logins).not.toContain("bot_empty");
-    expect(logins).toContain("bot_bio");
-    expect(logins).toContain("bot_name");
+    expect(logins).toContain("plain_user");
     expect(logins).toContain("realuser");
+    expect(logins).not.toContain("bad_user");
   });
 });
