@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 240" width="120" height="240" role="img" aria-label="A cordless phone whose screen reads ESP-DECT">
+  <!-- antenna -->
+  <rect x="82" y="4" width="10" height="34" rx="5" fill="#2b2f36" stroke="#6b7280" stroke-width="2"/>
+  <!-- body -->
+  <rect x="14" y="26" width="92" height="208" rx="22" fill="#2b2f36" stroke="#6b7280" stroke-width="2"/>
+  <!-- earpiece -->
+  <rect x="46" y="40" width="28" height="4" rx="2" fill="#565c66"/>
+  <!-- screen -->
+  <rect x="24" y="54" width="72" height="42" rx="6" fill="#bfe6c8"/>
+  <text x="60" y="80" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="13" font-weight="600" fill="#1f3a27">ESP-DECT</text>
+  <!-- call and hang-up keys -->
+  <rect x="26" y="108" width="24" height="10" rx="5" fill="#4caf6a"/>
+  <rect x="70" y="108" width="24" height="10" rx="5" fill="#d9534f"/>
+  <!-- keypad -->
+  <g fill="#565c66">
+    <circle cx="36" cy="136" r="6"/><circle cx="60" cy="136" r="6"/><circle cx="84" cy="136" r="6"/>
+    <circle cx="36" cy="158" r="6"/><circle cx="60" cy="158" r="6"/><circle cx="84" cy="158" r="6"/>
+    <circle cx="36" cy="180" r="6"/><circle cx="60" cy="180" r="6"/><circle cx="84" cy="180" r="6"/>
+    <circle cx="36" cy="202" r="6"/><circle cx="60" cy="202" r="6"/><circle cx="84" cy="202" r="6"/>
+  </g>
+</svg>

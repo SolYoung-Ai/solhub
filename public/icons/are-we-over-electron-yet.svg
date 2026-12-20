@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <title>Are we over Electron yet?</title>
+  <circle cx="64" cy="64" r="61" fill="#2f3242"/>
+  <g transform="translate(3.2 3.2) scale(.95)" fill="none" stroke="#a2ecfb" stroke-width="5.8" stroke-linecap="round">
+    <g id="orbit">
+      <path d="M68 23.5C83 30 90 60 81 85.5M77 95.5C69 109 55 109 47 88"/>
+      <circle cx="64" cy="23" r="4.5"/>
+    </g>
+    <use href="#orbit" transform="rotate(120 64 64)"/>
+    <use href="#orbit" transform="rotate(240 64 64)"/>
+  </g>
+  <circle cx="64" cy="64" r="4.5" fill="#a2ecfb"/>
+  <g fill="none" stroke="#f23232">
+    <circle cx="64" cy="64" r="57" stroke-width="14"/>
+    <path d="M7 64H121" transform="rotate(49 64 64)" stroke-width="12"/>
+  </g>
+</svg>

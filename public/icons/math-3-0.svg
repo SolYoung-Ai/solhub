@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Math 3.0</title>
+  <style>
+    .bg { fill: #1c1a16; } .sq { fill: #e8b931; } .r { stroke: #e2563d; } .b { stroke: #6f9be6; }
+    @media (prefers-color-scheme: dark) { .bg { fill: #ece6d6; } .r { stroke: #a8321f; } .b { stroke: #1d4d8c; } .sq { fill: #d6a92c; } }
+  </style>
+  <rect class="bg" width="64" height="64" rx="14"/>
+  <!-- The unit square under the matrix (3/2, 1/2; 1/2, 3/2), drawn from the origin at (14, 50). -->
+  <polygon class="sq" points="14,50 32,44 38,26 20,32"/>
+  <g fill="none" stroke-width="5" stroke-linecap="round">
+    <line class="r" x1="14" y1="50" x2="32" y2="44"/>
+    <line class="b" x1="14" y1="50" x2="20" y2="32"/>
+  </g>
+</svg>
