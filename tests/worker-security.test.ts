@@ -798,7 +798,7 @@ describe("开发者名录过滤空壳账号", () => {
     await seedAccount(kv, { email: "bot-bio@pingcub.com", handle: "bot_bio", uid: UID_A });
     await seedAccount(kv, { email: "real@example.com", handle: "realuser", uid: UID_B });
 
-    // bot_empty：未验证且有资料都没有 -> 应被过滤
+    // bot_empty：未验证且连昵称、资料都没有 -> 应被过滤
     const empty = JSON.parse((await kv.get("user:bot-empty@pingcub.com"))!);
     empty.emailVerified = false;
     empty.displayName = "";
@@ -810,12 +810,20 @@ describe("开发者名录过滤空壳账号", () => {
     bio.bio = "Indie builder";
     await putJSON(kv, "user:bot-bio@pingcub.com", bio);
 
+    // bot_name：未验证、没简介没产品，但填了昵称 -> 保留
+    await seedAccount(kv, { email: "bot-name@example.com", handle: "bot_name", uid: "22222222-2222-4222-8222-222222222222" });
+    const named = JSON.parse((await kv.get("user:bot-name@example.com"))!);
+    named.emailVerified = false;
+    named.displayName = "New Builder";
+    await putJSON(kv, "user:bot-name@example.com", named);
+
     // realuser：已验证邮箱（seedAccount 默认）-> 保留
     const res = await request(env, "/creators?limit=50");
     expect(res.status).toBe(200);
     const logins = res.body.creators.map((c: any) => c.login);
     expect(logins).not.toContain("bot_empty");
     expect(logins).toContain("bot_bio");
+    expect(logins).toContain("bot_name");
     expect(logins).toContain("realuser");
   });
 });
