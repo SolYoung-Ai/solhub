@@ -51,7 +51,7 @@ export default function MiniProgramPromo({ locale = "zh" }: { locale?: Locale })
   return (
     <>
       <section aria-label={ariaLabel} className="home-promo border-b border-success/20 bg-success/[0.06]">
-        <div className="home-promo-inner mx-auto flex w-full max-w-[740px] items-center gap-3 px-4 py-2.5 sm:gap-4 sm:py-3 lg:h-full lg:px-0 lg:py-0">
+        <div className="home-promo-inner mx-auto flex w-full max-w-[740px] items-center gap-3 px-4 py-2.5 sm:gap-4 sm:py-3 lg:px-0 lg:py-2">
           <span
             className="hidden h-9 w-9 shrink-0 place-items-center rounded-[11px] border border-success/20 bg-white shadow-[0_1px_2px_rgb(0_0_0/0.04)] sm:grid"
             aria-hidden="true"
@@ -59,8 +59,10 @@ export default function MiniProgramPromo({ locale = "zh" }: { locale?: Locale })
             <img src={WECHAT_LOGO} alt="" width={22} height={22} className="h-[22px] w-[22px]" />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[12px] font-bold leading-5 text-foreground sm:text-[13.5px]">
-              <span className="inline-flex shrink-0 items-center rounded-full bg-success/15 px-2 py-0.5 text-[10px] font-bold leading-4 text-success">
+            {/* 徽章和标题走行内流式排版：flex-wrap 会把整句当成一个整块挤到下一行，
+                英文/日文/韩文会变成「徽章一行 + 句子两行」共三行，把横幅撑破。 */}
+            <p className="text-[12px] font-bold leading-5 text-foreground sm:text-[13.5px]">
+              <span className="mr-1.5 inline-flex shrink-0 items-center rounded-full bg-success/15 px-2 py-0.5 align-[1px] text-[10px] font-bold leading-4 text-success">
                 {tr(
                   locale,
                   "微信小程序已上线",
@@ -70,16 +72,14 @@ export default function MiniProgramPromo({ locale = "zh" }: { locale?: Locale })
                   "微信小程式已上線",
                 )}
               </span>
-              <span>
-                {tr(
-                  locale,
-                  "你的产品不只在网页被看见，也在微信小程序里被寻找",
-                  "Your product isn't only seen on the web — it's also found in our WeChat mini program",
-                  "プロダクトはウェブだけでなく、WeChat ミニプログラムでも見つけてもらえます",
-                  "프로덕트는 웹뿐 아니라 WeChat 미니프로그램에서도 발견됩니다",
-                  "你的產品不只在網頁被看見，也在微信小程式裡被尋找",
-                )}
-              </span>
+              {tr(
+                locale,
+                "你的产品不只在网页被看见，也在微信小程序里被寻找",
+                "Your product isn't only seen on the web — it's also found in our WeChat mini program",
+                "プロダクトはウェブだけでなく、WeChat ミニプログラムでも見つけてもらえます",
+                "프로덕트는 웹뿐 아니라 WeChat 미니프로그램에서도 발견됩니다",
+                "你的產品不只在網頁被看見，也在微信小程式裡被尋找",
+              )}
             </p>
             <p className="mt-0.5 hidden text-[11.5px] leading-5 text-muted-foreground sm:block lg:truncate">
               {tr(

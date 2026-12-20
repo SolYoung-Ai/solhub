@@ -214,13 +214,15 @@ html.theme-wipe body {
    不用 position: fixed：横幅留在正常文档流里，滚走就把展示区域还给内容；
    通过负的 margin-left 从内容列向左铺到侧栏后面（侧栏 z-40 压在横幅上）。 */
 @media (min-width: 1024px) {
+  /* min-height 而不是固定 height：英文/日文/韩文文案更长，标题换行后
+     内容会超过 64px，固定高度 + items-center 会把上下两端裁掉。 */
   .home-promo {
     margin-left: -88px; /* 12px 侧栏外边距 + 76px 图标栏 */
-    height: 64px;
+    min-height: 64px;
     box-shadow: 0 1px 0 rgb(16 16 20 / 0.05);
   }
   .home-promo-inner {
-    height: 100%;
+    min-height: 64px;
   }
 }
 @media (min-width: 1280px) {
