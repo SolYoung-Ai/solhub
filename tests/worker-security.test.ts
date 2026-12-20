@@ -790,3 +790,32 @@ describe("兑换码并发原子兑换", () => {
     expect((await billing.snapshot(loserUid)).wallet.balance).toBe(0);
   });
 });
+
+describe("开发者名录过滤空壳账号", () => {
+  it("未验证邮箱 + 无资料 + 0 产品的账号不出现在名录，有资料或已验证的保留", async () => {
+    const { env, kv } = makeEnv();
+    await seedAccount(kv, { email: "bot-empty@pingcub.com", handle: "bot_empty", uid: UID_V });
+    await seedAccount(kv, { email: "bot-bio@pingcub.com", handle: "bot_bio", uid: UID_A });
+    await seedAccount(kv, { email: "real@example.com", handle: "realuser", uid: UID_B });
+
+    // bot_empty：未验证且有资料都没有 -> 应被过滤
+    const empty = JSON.parse((await kv.get("user:bot-empty@pingcub.com"))!);
+    empty.emailVerified = false;
+    empty.displayName = "";
+    await putJSON(kv, "user:bot-empty@pingcub.com", empty);
+
+    // bot_bio：未验证但填了简介 -> 保留
+    const bio = JSON.parse((await kv.get("user:bot-bio@pingcub.com"))!);
+    bio.emailVerified = false;
+    bio.bio = "Indie builder";
+    await putJSON(kv, "user:bot-bio@pingcub.com", bio);
+
+    // realuser：已验证邮箱（seedAccount 默认）-> 保留
+    const res = await request(env, "/creators?limit=50");
+    expect(res.status).toBe(200);
+    const logins = res.body.creators.map((c: any) => c.login);
+    expect(logins).not.toContain("bot_empty");
+    expect(logins).toContain("bot_bio");
+    expect(logins).toContain("realuser");
+  });
+});

@@ -3948,6 +3948,11 @@ async function buildCreatorsList(env, imgBase) {
     const products = mergeProducts(productsOf(community, login), allClaimedSlugs(index, login, u), index);
     /* 托管工具也算作品，否则官方号（只有工具）在名录里显示 0 件、沉到最底 */
     const toolCount = hostedCardsOf(hostedIndex, login, imgBase).length;
+    /* 隐藏「邮箱未验证 + 没有任何资料 + 0 产品」的空壳号：
+       一次性邮箱批量注册的账号不再占开发者名录（有资料或作品则照常展示）。 */
+    const emailOk = !isEmail || u.emailVerified === true;
+    const hasProfile = !!(u.bio || u.website || u.location || u.hasAvatar || u.avatar || u.verified || u.official);
+    if (!emailOk && !hasProfile && products.length + toolCount === 0) return;
     all.push({
       login,
       name,
