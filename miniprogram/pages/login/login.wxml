@@ -1,0 +1,52 @@
+<view class="page login-page">
+  <view class="login-head">
+    <image class="login-logo" src="/assets/logo.png" mode="aspectFit" />
+    <view class="login-title">登录 SolHub</view>
+    <view class="login-sub">使用与网站相同的邮箱和密码</view>
+  </view>
+
+  <view class="card login-card">
+    <view class="field">
+      <text class="field-label">邮箱</text>
+      <input
+        class="field-input"
+        type="text"
+        placeholder="you@example.com"
+        placeholder-class="search-placeholder"
+        value="{{email}}"
+        bindinput="onEmail"
+        confirm-type="next"
+      />
+    </view>
+
+    <view class="field">
+      <text class="field-label">密码</text>
+      <view class="pwd-wrap">
+        <input
+          class="field-input pwd-input"
+          password="{{!showPassword}}"
+          placeholder="至少 8 位"
+          placeholder-class="search-placeholder"
+          value="{{password}}"
+          bindinput="onPassword"
+          confirm-type="done"
+          bindconfirm="submit"
+        />
+        <view class="pwd-toggle" bindtap="toggleShowPassword">{{showPassword ? '隐藏' : '显示'}}</view>
+      </view>
+    </view>
+
+    <view wx:if="{{error}}" class="login-error">{{error}}</view>
+
+    <view class="btn btn-accent login-btn {{busy ? 'is-busy' : ''}}" bindtap="submit">
+      {{busy ? '登录中…' : '登录'}}
+    </view>
+
+    <view class="login-links">
+      <view class="login-link" bindtap="goForgot">忘记密码</view>
+      <view class="login-link" bindtap="goRegister">还没有账号？去网站注册</view>
+    </view>
+  </view>
+
+  <view class="login-foot">登录后可在「我的」里查看你的产品、托管工具、关注与粉丝。</view>
+</view>

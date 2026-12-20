@@ -1,0 +1,46 @@
+{
+  "pages": [
+    "pages/discover/discover",
+    "pages/products/products",
+    "pages/creators/creators",
+    "pages/mine/mine",
+    "pages/detail/detail",
+    "pages/profile/profile",
+    "pages/login/login",
+    "pages/webview/webview"
+  ],
+  "window": {
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarTitleText": "SolHub",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#ffffff"
+  },
+  "tabBar": {
+    "custom": true,
+    "color": "#8a8a8e",
+    "selectedColor": "#d96a24",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/discover/discover",
+        "text": "发现"
+      },
+      {
+        "pagePath": "pages/products/products",
+        "text": "产品"
+      },
+      {
+        "pagePath": "pages/creators/creators",
+        "text": "开发者"
+      },
+      {
+        "pagePath": "pages/mine/mine",
+        "text": "我"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

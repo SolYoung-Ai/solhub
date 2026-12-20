@@ -1,0 +1,176 @@
+.profile-page {
+  padding-top: 20rpx;
+  padding-bottom: calc(60rpx + env(safe-area-inset-bottom));
+}
+
+.profile-card {
+  overflow: hidden;
+}
+
+.profile-body {
+  padding: 0 28rpx 26rpx;
+}
+
+.profile-top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-top: -56rpx;
+}
+
+.profile-avatar {
+  width: 128rpx;
+  height: 128rpx;
+  border-radius: 50%;
+  border: 6rpx solid #ffffff;
+  background: #f4f4f5;
+  font-size: 50rpx;
+  flex-shrink: 0;
+  box-shadow: 0 4rpx 16rpx rgba(9, 9, 11, 0.08);
+}
+
+.profile-actions {
+  display: flex;
+  align-items: center;
+  padding-bottom: 12rpx;
+  flex-shrink: 0;
+}
+
+.profile-actions .btn {
+  width: auto !important;
+  margin-left: 12rpx;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.action-share {
+  line-height: 58rpx;
+}
+
+.profile-name-row {
+  margin-top: 18rpx;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.profile-name {
+  font-size: 38rpx;
+  font-weight: 800;
+  color: #101013;
+  margin-right: 12rpx;
+}
+
+.profile-handle {
+  margin-top: 4rpx;
+  font-size: 25rpx;
+  color: #d96a24;
+}
+
+.profile-bio {
+  margin-top: 16rpx;
+  font-size: 26rpx;
+  line-height: 1.65;
+  color: #3f3f46;
+}
+
+.profile-meta {
+  margin-top: 14rpx;
+  font-size: 22rpx;
+  color: #9a9aa0;
+}
+
+.profile-website {
+  margin-top: 10rpx;
+  font-size: 23rpx;
+  color: #b05a22;
+  word-break: break-all;
+}
+
+.profile-stats {
+  margin-top: 24rpx;
+  padding-top: 22rpx;
+  border-top: 1rpx solid rgba(16, 16, 20, 0.06);
+  display: flex;
+}
+
+.stat {
+  margin-right: 56rpx;
+  display: flex;
+  align-items: baseline;
+}
+
+.stat-num {
+  font-size: 32rpx;
+  font-weight: 800;
+  color: #101013;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-label {
+  margin-left: 8rpx;
+  font-size: 22rpx;
+  color: #9a9aa0;
+}
+
+.section-head {
+  margin-top: 40rpx;
+  margin-bottom: 18rpx;
+}
+
+.section-title {
+  font-size: 31rpx;
+  font-weight: 800;
+  color: #101013;
+}
+
+.prod-card {
+  display: flex;
+  align-items: center;
+  padding: 24rpx 22rpx;
+  margin-bottom: 18rpx;
+}
+
+.prod-icon {
+  width: 90rpx;
+  height: 90rpx;
+  border-radius: 22rpx;
+  margin-right: 22rpx;
+  flex-shrink: 0;
+  background: #f6f6f7;
+  font-size: 36rpx;
+}
+
+.prod-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.prod-title-row {
+  display: flex;
+  align-items: center;
+}
+
+.prod-name {
+  font-size: 29rpx;
+  font-weight: 700;
+  color: #101013;
+  margin-right: 12rpx;
+}
+
+.prod-desc {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  line-height: 1.55;
+  color: #52525b;
+}
+
+.prod-meta {
+  margin-top: 8rpx;
+  font-size: 21rpx;
+  color: #9a9aa0;
+}
+
+.retry-btn {
+  margin-top: 24rpx;
+}

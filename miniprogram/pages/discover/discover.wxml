@@ -1,0 +1,83 @@
+<view class="page-tab discover">
+  <!-- 顶部品牌 -->
+  <view class="brand-row">
+    <view class="brand-left">
+      <image class="brand-logo" src="/assets/logo.png" mode="aspectFit" />
+      <view class="brand-text">
+        <text class="brand-name">SolHub</text>
+        <text class="brand-sub">独立产品与在线工具</text>
+      </view>
+    </view>
+    <view class="brand-link" bindtap="goCreators">开发者 ›</view>
+  </view>
+
+  <!-- 主标题 -->
+  <view class="headline">探索独立开发者正在创造的产品，使用简单、实用、免费的在线工具。</view>
+
+  <!-- 搜索框 -->
+  <view class="search-box discover-search">
+    <image class="search-box-icon" src="/assets/icons/search.png" mode="aspectFit" />
+    <input
+      class="search-box-input"
+      placeholder="搜产品、工具、开发者"
+      placeholder-class="search-placeholder"
+      confirm-type="search"
+      value="{{keyword}}"
+      bindinput="onKeyword"
+      bindconfirm="onSearchConfirm"
+    />
+  </view>
+
+  <!-- 两个主按钮 -->
+  <view class="actions">
+    <view class="btn btn-outline action-btn" bindtap="goProducts">浏览全部产品</view>
+    <view class="btn btn-accent action-btn" bindtap="goSubmit">提交产品</view>
+  </view>
+
+  <view class="stat-line" wx:if="{{!loading && !error}}">
+    已收录 {{indieTotal}} 件独立开发者产品与网页工具
+  </view>
+
+  <!-- 加载 / 错误 -->
+  <view wx:if="{{loading}}" class="loading-box">正在加载最新收录…</view>
+  <view wx:elif="{{error}}" class="error-box">
+    <view class="error-text">{{error}}</view>
+    <view class="btn btn-outline btn-sm retry-btn" bindtap="onRetry">重新加载</view>
+  </view>
+
+  <!-- 最新收录 -->
+  <block wx:else>
+    <view class="section-head">
+      <view class="section-titles">
+        <text class="section-title">最新收录</text>
+        <text class="section-sub">按收录时间 · 最新在前</text>
+      </view>
+      <view class="section-all" bindtap="goProducts">全部 {{total}} ›</view>
+    </view>
+
+    <view class="latest-list">
+      <view
+        class="card item-card"
+        wx:for="{{newest}}"
+        wx:key="slug"
+        data-slug="{{item.slug}}"
+        bindtap="openProduct"
+      >
+        <text class="item-index">{{index + 1}}</text>
+        <image wx:if="{{item.icon}}" class="item-icon" src="{{item.icon}}" mode="aspectFit" />
+        <view wx:else class="item-icon icon-fallback">{{item.initial}}</view>
+        <view class="item-main">
+          <view class="item-title-row">
+            <text class="item-name ellipsis">{{item.name}}</text>
+            <text class="tag" wx:if="{{item.categoryName}}">{{item.categoryName}}</text>
+          </view>
+          <view class="item-desc ellipsis-2">{{item.shortDesc}}</view>
+          <view class="item-meta">{{item.kindText}} {{item.dayText}} 收录</view>
+        </view>
+        <text class="chevron">›</text>
+      </view>
+    </view>
+
+    <view class="sync-note">内容与网站 solhub.work 同步 · 下拉可刷新</view>
+  </block>
+</view>

@@ -1,0 +1,112 @@
+<view class="page-tab products">
+  <!-- 标题 -->
+  <view class="brand-line">
+    <text class="brand-name">SolHub</text>
+    <text class="brand-dot">·</text>
+    <text class="brand-sub">产品与工具</text>
+  </view>
+
+  <!-- 搜索 -->
+  <view class="search-box products-search">
+    <image class="search-box-icon" src="/assets/icons/search.png" mode="aspectFit" />
+    <input
+      class="search-box-input"
+      placeholder="搜产品名、分类或一句话介绍"
+      placeholder-class="search-placeholder"
+      value="{{keyword}}"
+      bindinput="onKeyword"
+    />
+    <view wx:if="{{keyword}}" class="search-clear" bindtap="clearKeyword">×</view>
+  </view>
+
+  <!-- 全部 / 产品 / 工具 -->
+  <view class="seg products-seg">
+    <view
+      wx:for="{{kindTabs}}"
+      wx:key="key"
+      class="seg-item {{kind === item.key ? 'active' : ''}}"
+      data-value="{{item.key}}"
+      bindtap="onKind"
+    >
+      <text>{{item.label}}</text>
+      <text class="seg-count">{{item.count}}</text>
+    </view>
+  </view>
+
+  <!-- 一级分类横向滚动 -->
+  <scroll-view class="chips-scroll" scroll-x="{{true}}" enhanced="{{true}}" show-scrollbar="{{false}}">
+    <view class="chips-row">
+      <view
+        wx:for="{{groups}}"
+        wx:key="key"
+        class="chip {{group === item.key ? 'active' : ''}}"
+        data-value="{{item.key}}"
+        bindtap="onGroup"
+      >
+        <text>{{item.label}}</text>
+        <text class="chip-count">{{item.count}}</text>
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- 出品方 -->
+  <view class="maker-row">
+    <text class="maker-label">出品</text>
+    <view class="maker-chips">
+      <view
+        wx:for="{{makers}}"
+        wx:key="key"
+        class="chip chip-sm {{maker === item.key ? 'active' : ''}}"
+        data-value="{{item.key}}"
+        bindtap="onMaker"
+      >
+        {{item.label}}
+      </view>
+    </view>
+  </view>
+
+  <!-- 加载 / 错误 -->
+  <view wx:if="{{loading}}" class="loading-box">正在加载产品目录…</view>
+  <view wx:elif="{{error}}" class="error-box">
+    <view class="error-text">{{error}}</view>
+    <view class="btn btn-outline btn-sm retry-btn" bindtap="onRetry">重新加载</view>
+  </view>
+
+  <!-- 空结果 -->
+  <view wx:elif="{{filteredCount === 0}}" class="empty-box products-empty">
+    <view class="empty-title">没有找到匹配的产品</view>
+    <view class="empty-desc">换一个关键词，或清除筛选条件再试试。</view>
+  </view>
+
+  <!-- 产品列表 -->
+  <block wx:else>
+    <view class="prod-list">
+      <view
+        class="card prod-card"
+        wx:for="{{shown}}"
+        wx:key="slug"
+        data-slug="{{item.slug}}"
+        bindtap="openProduct"
+      >
+        <image wx:if="{{item.icon}}" class="prod-icon" src="{{item.icon}}" mode="aspectFit" />
+        <view wx:else class="prod-icon icon-fallback">{{item.initial}}</view>
+        <view class="prod-main">
+          <view class="prod-title-row">
+            <text class="prod-name ellipsis">{{item.name}}</text>
+            <text class="tag" wx:if="{{item.categoryName}}">{{item.categoryName}}</text>
+          </view>
+          <view class="prod-desc ellipsis-2">{{item.shortDesc}}</view>
+          <view class="prod-meta">
+            <text>{{item.kindText}} · {{item.dayText}}</text>
+            <text wx:if="{{item.tagsText}}"> · {{item.tagsText}}</text>
+          </view>
+        </view>
+        <text class="chevron">›</text>
+      </view>
+    </view>
+    <view class="list-footer">
+      <text wx:if="{{hasMore}}">上拉加载更多</text>
+      <text wx:else>已显示全部 {{filteredCount}} 个</text>
+    </view>
+  </block>
+</view>

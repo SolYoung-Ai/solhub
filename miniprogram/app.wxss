@@ -1,0 +1,334 @@
+/* SolHub 小程序公共样式：与官网保持同一套暖黑 + 橙色调 */
+page {
+  background: #ffffff;
+  color: #101013;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+  font-size: 28rpx;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+view,
+text,
+image,
+button,
+input,
+textarea,
+scroll-view {
+  box-sizing: border-box;
+}
+
+button::after {
+  border: none;
+}
+
+button {
+  width: auto;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  font-size: inherit;
+  line-height: inherit;
+  border-radius: 0;
+  color: inherit;
+}
+
+button[disabled] {
+  opacity: 0.55;
+}
+
+.page {
+  padding: 0 32rpx;
+}
+
+.page-tab {
+  padding: 0 32rpx calc(196rpx + env(safe-area-inset-bottom));
+}
+
+.muted {
+  color: #71717a;
+}
+
+.ellipsis {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ellipsis-2 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.ellipsis-3 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+/* ---------- 搜索框 ---------- */
+.search-box {
+  display: flex;
+  align-items: center;
+  height: 82rpx;
+  padding: 0 24rpx;
+  background: #ffffff;
+  border: 1rpx solid rgba(16, 16, 20, 0.09);
+  border-radius: 22rpx;
+}
+
+.search-box-icon {
+  width: 32rpx;
+  height: 32rpx;
+  margin-right: 14rpx;
+  flex-shrink: 0;
+  opacity: 0.75;
+}
+
+.search-box-input {
+  flex: 1;
+  min-width: 0;
+  height: 80rpx;
+  font-size: 27rpx;
+  color: #101013;
+}
+
+.search-placeholder {
+  color: #9a9aa0;
+}
+
+/* ---------- 分段切换 ---------- */
+.seg {
+  display: flex;
+  padding: 6rpx;
+  background: rgba(16, 16, 20, 0.05);
+  border-radius: 22rpx;
+}
+
+.seg-item {
+  flex: 1;
+  height: 66rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 18rpx;
+  font-size: 25rpx;
+  color: #71717a;
+}
+
+.seg-item.active {
+  background: #ffffff;
+  color: #101013;
+  font-weight: 700;
+  box-shadow: 0 2rpx 10rpx rgba(9, 9, 11, 0.06);
+}
+
+.seg-count {
+  margin-left: 8rpx;
+  font-size: 21rpx;
+  font-weight: 500;
+  color: #9a9aa0;
+}
+
+.seg-item.active .seg-count {
+  color: #71717a;
+}
+
+/* ---------- 胶囊筛选 ---------- */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  height: 60rpx;
+  padding: 0 24rpx;
+  border-radius: 999rpx;
+  border: 1rpx solid rgba(16, 16, 20, 0.09);
+  background: #ffffff;
+  font-size: 24rpx;
+  color: #3f3f46;
+  white-space: nowrap;
+}
+
+.chip.active {
+  background: #101013;
+  color: #ffffff;
+  border-color: #101013;
+  font-weight: 600;
+}
+
+.chip-count {
+  margin-left: 8rpx;
+  font-size: 21rpx;
+  opacity: 0.62;
+}
+
+.chip-sm {
+  height: 52rpx;
+  padding: 0 20rpx;
+  font-size: 22rpx;
+  border-radius: 16rpx;
+}
+
+.chip-sm.active {
+  background: #101013;
+  color: #ffffff;
+  border-color: #101013;
+}
+
+/* ---------- 按钮 ---------- */
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 86rpx;
+  border-radius: 24rpx;
+  font-size: 29rpx;
+  font-weight: 600;
+}
+
+.btn-accent {
+  background: #d96a24;
+  color: #ffffff;
+}
+
+.btn-outline {
+  background: #ffffff;
+  color: #101013;
+  border: 1rpx solid rgba(16, 16, 20, 0.12);
+}
+
+.btn-sm {
+  display: inline-flex;
+  height: 60rpx;
+  padding: 0 24rpx;
+  border-radius: 999rpx;
+  font-size: 23rpx;
+}
+
+/* ---------- 标签 / 卡片 ---------- */
+.card {
+  background: #ffffff;
+  border: 1rpx solid rgba(16, 16, 20, 0.08);
+  border-radius: 24rpx;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  height: 36rpx;
+  padding: 0 12rpx;
+  border-radius: 10rpx;
+  background: rgba(16, 16, 20, 0.05);
+  font-size: 21rpx;
+  line-height: 1;
+  color: #71717a;
+  white-space: nowrap;
+}
+
+.tag-gold {
+  background: #fdf3d3;
+  color: #9a6b00;
+  font-weight: 600;
+}
+
+.tag-accent {
+  background: rgba(217, 106, 36, 0.1);
+  color: #d96a24;
+  font-weight: 600;
+}
+
+.tag-outline {
+  background: #ffffff;
+  border: 1rpx solid rgba(16, 16, 20, 0.1);
+  color: #71717a;
+}
+
+.icon-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f4f4f5;
+  color: #71717a;
+  font-weight: 700;
+  border: 1rpx solid rgba(16, 16, 20, 0.06);
+  flex-shrink: 0;
+}
+
+/* ---------- 空态 / 加载 / 错误 ---------- */
+.empty-box {
+  border: 1rpx dashed rgba(16, 16, 20, 0.14);
+  border-radius: 24rpx;
+  padding: 52rpx 32rpx;
+  text-align: center;
+}
+
+.empty-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #101013;
+}
+
+.empty-desc {
+  margin-top: 12rpx;
+  font-size: 25rpx;
+  line-height: 1.7;
+  color: #71717a;
+}
+
+.loading-box {
+  padding: 120rpx 0;
+  text-align: center;
+  font-size: 26rpx;
+  color: #9a9aa0;
+}
+
+.error-box {
+  padding: 90rpx 0;
+  text-align: center;
+}
+
+.error-text {
+  font-size: 27rpx;
+  color: #71717a;
+}
+
+/* ---------- 封面预设（与官网一致） ---------- */
+.cover {
+  height: 200rpx;
+}
+
+.cover-aurora {
+  background: linear-gradient(100deg, #f6c9a8 0%, #f3d9c6 42%, #f7ede4 100%);
+}
+
+.cover-ocean {
+  background: linear-gradient(100deg, #a9d8ef 0%, #cbe8f4 45%, #eaf6fb 100%);
+}
+
+.cover-forest {
+  background: linear-gradient(100deg, #b9e2c9 0%, #d6eddb 45%, #eff8f1 100%);
+}
+
+.cover-violet {
+  background: linear-gradient(100deg, #d3c4ee 0%, #e5dcf4 45%, #f4eff9 100%);
+}
+
+.cover-sunset {
+  background: linear-gradient(100deg, #f6c1bb 0%, #f9dbcb 45%, #fdf0e7 100%);
+}
+
+.cover-slate {
+  background: linear-gradient(100deg, #cbd5e1 0%, #dfe5ec 45%, #f1f4f7 100%);
+}
+
+/* 列表 chevron */
+.chevron {
+  flex-shrink: 0;
+  margin-left: 12rpx;
+  font-size: 40rpx;
+  line-height: 1;
+  color: #c4c4c8;
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+}

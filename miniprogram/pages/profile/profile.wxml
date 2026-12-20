@@ -1,0 +1,96 @@
+<view class="page profile-page">
+  <view wx:if="{{loading}}" class="loading-box">正在加载主页…</view>
+
+  <view wx:elif="{{error}}" class="error-box">
+    <view class="error-text">{{error}}</view>
+    <view class="btn btn-outline btn-sm retry-btn" bindtap="onRetry">重新加载</view>
+  </view>
+
+  <block wx:elif="{{user}}">
+    <!-- 资料卡 -->
+    <view class="card profile-card">
+      <view class="cover {{coverClass}}"></view>
+      <view class="profile-body">
+        <view class="profile-top">
+          <image wx:if="{{user.avatar}}" class="profile-avatar" src="{{user.avatar}}" mode="aspectFill" />
+          <view wx:else class="profile-avatar icon-fallback">{{user.initial}}</view>
+          <view class="profile-actions">
+            <button class="btn btn-outline btn-sm action-share" open-type="share">分享主页</button>
+            <view
+              wx:if="{{!isSelf}}"
+              class="btn btn-sm {{isFollowing ? 'btn-outline' : 'btn-accent'}}"
+              bindtap="toggleFollow"
+            >
+              {{isFollowing ? '已关注' : '+ 关注'}}
+            </view>
+          </view>
+        </view>
+
+        <view class="profile-name-row">
+          <text class="profile-name">{{user.name}}</text>
+          <text class="tag tag-gold" wx:if="{{user.verified}}">已认证</text>
+          <text class="tag tag-accent" wx:if="{{user.official}}">官方</text>
+        </view>
+        <view class="profile-handle">@{{user.login}}</view>
+
+        <view class="profile-bio" wx:if="{{user.bio}}">{{user.bio}}</view>
+
+        <view class="profile-meta">
+          <text wx:if="{{user.location}}">{{user.location}} · </text>
+          <text wx:if="{{user.joinedText}}">{{user.joinedText}}加入</text>
+        </view>
+
+        <view class="profile-website" wx:if="{{user.website}}" bindtap="copyWebsite">
+          官网：{{user.website}}
+        </view>
+
+        <view class="profile-stats">
+          <view class="stat">
+            <text class="stat-num">{{productCount}}</text>
+            <text class="stat-label">产品</text>
+          </view>
+          <view class="stat">
+            <text class="stat-num">{{followingCount}}</text>
+            <text class="stat-label">关注</text>
+          </view>
+          <view class="stat">
+            <text class="stat-num">{{followerCount}}</text>
+            <text class="stat-label">粉丝</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 产品列表 -->
+    <view class="section-head">
+      <text class="section-title">TA 的产品 ({{productCount}})</text>
+    </view>
+
+    <view wx:if="{{products.length === 0}}" class="empty-box">
+      <view class="empty-title">还没有公开的产品</view>
+      <view class="empty-desc">官网链接能正常打开就会自动收录上线。</view>
+    </view>
+
+    <view class="profile-products" wx:else>
+      <view
+        class="card prod-card"
+        wx:for="{{products}}"
+        wx:key="slug"
+        data-slug="{{item.slug}}"
+        bindtap="openProduct"
+      >
+        <image wx:if="{{item.icon}}" class="prod-icon" src="{{item.icon}}" mode="aspectFit" />
+        <view wx:else class="prod-icon icon-fallback">{{item.initial}}</view>
+        <view class="prod-main">
+          <view class="prod-title-row">
+            <text class="prod-name ellipsis">{{item.name}}</text>
+            <text class="tag" wx:if="{{item.hidden}}">已隐藏</text>
+          </view>
+          <view class="prod-desc ellipsis-2" wx:if="{{item.shortDesc}}">{{item.shortDesc}}</view>
+          <view class="prod-meta" wx:if="{{item.dayText}}">{{item.dayText}} 收录</view>
+        </view>
+        <text class="chevron">›</text>
+      </view>
+    </view>
+  </block>
+</view>

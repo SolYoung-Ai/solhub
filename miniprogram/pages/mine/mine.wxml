@@ -1,0 +1,190 @@
+<view class="page-tab mine">
+  <view wx:if="{{checking}}" class="loading-box">正在加载…</view>
+
+  <!-- 未登录 -->
+  <view wx:elif="{{!loggedIn}}" class="card guest-card">
+    <image class="guest-logo" src="/assets/logo.png" mode="aspectFit" />
+    <view class="guest-title">登录 SolHub</view>
+    <view class="guest-desc">登录后同步你的产品、托管工具、关注与粉丝，还能在手机上随时查看。</view>
+    <view class="btn btn-accent guest-btn" bindtap="goLogin">登录账号</view>
+    <view class="btn btn-outline guest-btn" bindtap="goRegister">去网站注册</view>
+    <view class="guest-tip">还没有账号？可以先用同一账号在 solhub.work 注册。</view>
+
+    <view class="guest-fav" wx:if="{{favorites.length}}">
+      <view class="section-title guest-fav-title">本机收藏 ({{favorites.length}})</view>
+      <view
+        class="card mini-prod-card"
+        wx:for="{{favorites}}"
+        wx:key="slug"
+        data-slug="{{item.slug}}"
+        bindtap="openProduct"
+      >
+        <image wx:if="{{item.icon}}" class="mini-prod-icon" src="{{item.icon}}" mode="aspectFit" />
+        <view wx:else class="mini-prod-icon icon-fallback">{{item.initial}}</view>
+        <view class="mini-prod-main">
+          <view class="mini-prod-name ellipsis">{{item.name}}</view>
+          <view class="mini-prod-desc ellipsis-2" wx:if="{{item.shortDesc}}">{{item.shortDesc}}</view>
+        </view>
+        <text class="chevron">›</text>
+      </view>
+    </view>
+  </view>
+
+  <block wx:else>
+    <!-- 资料卡 -->
+    <view class="card mine-card">
+      <view class="cover {{user.coverClass}}"></view>
+      <view class="mine-body">
+        <view class="mine-top">
+          <image wx:if="{{user.avatar}}" class="mine-avatar" src="{{user.avatar}}" mode="aspectFill" />
+          <view wx:else class="mine-avatar icon-fallback">{{user.initial}}</view>
+          <view class="mine-actions">
+            <button class="btn btn-outline btn-sm mine-share" open-type="share">分享主页</button>
+            <view class="btn btn-outline btn-sm" bindtap="editProfile">编辑资料</view>
+            <view class="btn btn-outline btn-sm" bindtap="logout">退出</view>
+          </view>
+        </view>
+
+        <view class="mine-name">{{user.name}}</view>
+        <view class="mine-handle">@{{user.handle}}</view>
+        <view class="mine-email">登录邮箱（不公开） · {{user.email}}</view>
+        <view class="mine-summary">{{counts.products}} 个产品　{{counts.tools}} 个托管工具</view>
+
+        <view class="mine-tabs">
+          <view
+            wx:for="{{tabs}}"
+            wx:key="key"
+            class="mine-tab {{activeTab === item.key ? 'active' : ''}}"
+            data-value="{{item.key}}"
+            bindtap="onTab"
+          >
+            <text>{{item.label}}</text>
+            <text class="mine-tab-count">{{item.count}}</text>
+          </view>
+          <view class="mine-dev-link" bindtap="openProfile">开发者 ›</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 我的产品 / 托管工具 / 关注 / 粉丝 -->
+    <view class="section-head">
+      <text class="section-title">{{activeTabTitle}}</text>
+      <view
+        wx:if="{{activeTab === 'products'}}"
+        class="btn btn-outline btn-sm"
+        bindtap="goSubmit"
+      >+ 提交新产品</view>
+    </view>
+
+    <!-- 产品 -->
+    <block wx:if="{{activeTab === 'products'}}">
+      <view wx:if="{{products.length === 0}}" class="empty-box">
+        <view class="empty-title">还没有提交过产品</view>
+        <view class="empty-desc">官网链接能正常打开就会自动收录上线，网站和小程序同时出现。</view>
+        <view class="btn btn-accent empty-btn" bindtap="goSubmit">去提交产品</view>
+      </view>
+      <view wx:else>
+        <view
+          class="card prod-card"
+          wx:for="{{products}}"
+          wx:key="slug"
+          data-slug="{{item.slug}}"
+          bindtap="openProduct"
+        >
+          <image wx:if="{{item.icon}}" class="prod-icon" src="{{item.icon}}" mode="aspectFit" />
+          <view wx:else class="prod-icon icon-fallback">{{item.initial}}</view>
+          <view class="prod-main">
+            <view class="prod-title-row">
+              <text class="prod-name ellipsis">{{item.name}}</text>
+              <text class="tag" wx:if="{{item.hidden}}">已隐藏</text>
+              <text class="tag tag-gold" wx:elif="{{item.verified}}">已上线</text>
+            </view>
+            <view class="prod-desc ellipsis-2" wx:if="{{item.shortDesc}}">{{item.shortDesc}}</view>
+            <view class="prod-meta" wx:if="{{item.dayText}}">{{item.dayText}} 收录</view>
+          </view>
+          <text class="chevron">›</text>
+        </view>
+      </view>
+    </block>
+
+    <!-- 托管工具 -->
+    <block wx:elif="{{activeTab === 'tools'}}">
+      <view wx:if="{{tools.length === 0}}" class="empty-box">
+        <view class="empty-title">还没有托管工具</view>
+        <view class="empty-desc">上传的网页工具会出现在这里。</view>
+      </view>
+      <view wx:else>
+        <view class="card prod-card" wx:for="{{tools}}" wx:key="id">
+          <image wx:if="{{item.icon}}" class="prod-icon" src="{{item.icon}}" mode="aspectFit" />
+          <view wx:else class="prod-icon icon-fallback">{{item.initial}}</view>
+          <view class="prod-main">
+            <view class="prod-name">{{item.name}}</view>
+            <view class="prod-desc ellipsis-2" wx:if="{{item.desc}}">{{item.desc}}</view>
+          </view>
+        </view>
+      </view>
+    </block>
+
+    <!-- 关注 / 粉丝 -->
+    <block wx:else>
+      <view wx:if="{{loadingPeople}}" class="loading-box">加载中…</view>
+      <block wx:else>
+        <view class="empty-box" wx:if="{{peopleList.length === 0}}">
+          <view class="empty-title">{{activeTab === 'following' ? '还没有关注任何人' : '还没有粉丝'}}</view>
+          <view class="empty-desc">去开发者页看看，关注你感兴趣的独立开发者。</view>
+        </view>
+        <view wx:else>
+          <view
+            class="card people-card"
+            wx:for="{{peopleList}}"
+            wx:key="login"
+            data-login="{{item.login}}"
+            bindtap="openCreator"
+          >
+            <image wx:if="{{item.avatar}}" class="people-avatar" src="{{item.avatar}}" mode="aspectFill" />
+            <view wx:else class="people-avatar icon-fallback">{{item.initial}}</view>
+            <view class="people-main">
+              <view class="people-name-row">
+                <text class="people-name ellipsis">{{item.name}}</text>
+                <text class="tag tag-gold" wx:if="{{item.verified}}">已认证</text>
+              </view>
+              <view class="people-handle">@{{item.login}}</view>
+              <view class="people-bio ellipsis-2" wx:if="{{item.bio}}">{{item.bio}}</view>
+            </view>
+            <text class="chevron">›</text>
+          </view>
+        </view>
+      </block>
+    </block>
+
+    <!-- 我的收藏 -->
+    <view class="section-head favorites-head">
+      <text class="section-title">我的收藏 {{favorites.length}}</text>
+    </view>
+
+    <view wx:if="{{favorites.length === 0}}" class="empty-box">
+      <view class="empty-title">还没有收藏</view>
+      <view class="empty-desc">在产品详情页点 ☆ 收藏，方便之后回来查看。</view>
+      <view class="btn btn-accent empty-btn" bindtap="goProducts">去产品看看</view>
+    </view>
+    <view wx:else>
+      <view
+        class="card mini-prod-card"
+        wx:for="{{favorites}}"
+        wx:key="slug"
+        data-slug="{{item.slug}}"
+        bindtap="openProduct"
+      >
+        <image wx:if="{{item.icon}}" class="mini-prod-icon" src="{{item.icon}}" mode="aspectFit" />
+        <view wx:else class="mini-prod-icon icon-fallback">{{item.initial}}</view>
+        <view class="mini-prod-main">
+          <view class="mini-prod-name ellipsis">{{item.name}}</view>
+          <view class="mini-prod-desc ellipsis-2" wx:if="{{item.shortDesc}}">{{item.shortDesc}}</view>
+        </view>
+        <text class="chevron">›</text>
+      </view>
+    </view>
+
+    <view wx:if="{{error}}" class="error-line">{{error}}</view>
+  </block>
+</view>

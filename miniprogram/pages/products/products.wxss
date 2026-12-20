@@ -1,0 +1,169 @@
+.products {
+  padding-top: 12rpx;
+}
+
+.brand-line {
+  display: flex;
+  align-items: baseline;
+}
+
+.brand-name {
+  font-size: 38rpx;
+  font-weight: 800;
+  color: #101013;
+}
+
+.brand-dot {
+  margin: 0 10rpx;
+  font-size: 38rpx;
+  font-weight: 800;
+  color: #d96a24;
+}
+
+.brand-sub {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #52525b;
+}
+
+.products-search {
+  margin-top: 24rpx;
+}
+
+.search-clear {
+  width: 48rpx;
+  height: 48rpx;
+  line-height: 46rpx;
+  text-align: center;
+  font-size: 34rpx;
+  color: #9a9aa0;
+  flex-shrink: 0;
+}
+
+.products-seg {
+  margin-top: 22rpx;
+}
+
+/* 横向分类胶囊 */
+.chips-scroll {
+  margin-top: 22rpx;
+  white-space: nowrap;
+  width: 100%;
+}
+
+.chips-row {
+  display: inline-flex;
+  align-items: center;
+  padding-right: 24rpx;
+}
+
+.chips-row .chip {
+  margin-right: 14rpx;
+  flex-shrink: 0;
+}
+
+.chips-row .chip:last-child {
+  margin-right: 0;
+}
+
+.maker-row {
+  margin-top: 20rpx;
+  display: flex;
+  align-items: center;
+}
+
+.maker-label {
+  width: 76rpx;
+  flex-shrink: 0;
+  font-size: 23rpx;
+  color: #9a9aa0;
+}
+
+.maker-chips {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.maker-chips .chip {
+  margin-right: 12rpx;
+}
+
+.maker-chips .chip:last-child {
+  margin-right: 0;
+}
+
+/* 产品列表 */
+.prod-list {
+  margin-top: 24rpx;
+}
+
+.prod-card {
+  display: flex;
+  align-items: center;
+  padding: 24rpx 22rpx;
+  margin-bottom: 18rpx;
+}
+
+.prod-icon {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 22rpx;
+  margin-right: 22rpx;
+  flex-shrink: 0;
+  background: #f6f6f7;
+  font-size: 38rpx;
+}
+
+.prod-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.prod-title-row {
+  display: flex;
+  align-items: center;
+}
+
+.prod-name {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #101013;
+  margin-right: 12rpx;
+  flex-shrink: 1;
+}
+
+.prod-title-row .tag {
+  flex-shrink: 0;
+}
+
+.prod-desc {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  line-height: 1.55;
+  color: #52525b;
+}
+
+.prod-meta {
+  margin-top: 10rpx;
+  font-size: 21rpx;
+  color: #9a9aa0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.products-empty {
+  margin-top: 48rpx;
+}
+
+.list-footer {
+  padding: 20rpx 0 10rpx;
+  text-align: center;
+  font-size: 22rpx;
+  color: #a8a8ad;
+}
+
+.retry-btn {
+  margin-top: 24rpx;
+}

@@ -1,0 +1,6 @@
+<web-view wx:if="{{url}}" src="{{url}}"></web-view>
+<view wx:else class="page">
+  <view class="error-box">
+    <view class="error-text">{{error || '页面地址不正确'}}</view>
+  </view>
+</view>

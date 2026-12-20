@@ -1,0 +1,78 @@
+<view class="page detail-page">
+  <view wx:if="{{loading}}" class="loading-box">正在加载产品…</view>
+
+  <view wx:elif="{{error}}" class="error-box">
+    <view class="error-text">{{error}}</view>
+    <view class="btn btn-outline btn-sm retry-btn" bindtap="onRetry">重新加载</view>
+  </view>
+
+  <block wx:elif="{{product}}">
+    <!-- 产品头部 -->
+    <view class="detail-head">
+      <image wx:if="{{product.icon}}" class="detail-icon" src="{{product.icon}}" mode="aspectFit" />
+      <view wx:else class="detail-icon icon-fallback">{{product.initial}}</view>
+      <view class="detail-title-main">
+        <view class="detail-name">{{product.name}}</view>
+        <view class="detail-tags">
+          <text class="tag tag-accent">{{product.kindText}}</text>
+          <text class="tag" wx:if="{{product.categoryName}}">{{product.categoryName}}</text>
+          <text class="tag tag-gold" wx:if="{{product.verified}}">已认证</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="detail-short" wx:if="{{product.shortDesc}}">{{product.shortDesc}}</view>
+
+    <!-- 操作按钮 -->
+    <view class="detail-actions">
+      <view class="btn btn-accent detail-main-btn" bindtap="copyUrl">复制官网链接</view>
+      <view class="detail-sub-actions">
+        <view class="btn btn-outline detail-half-btn" bindtap="toggleFav">
+          {{fav ? '★ 已收藏' : '☆ 收藏'}}
+        </view>
+        <view class="btn btn-outline detail-half-btn" bindtap="openWeb">在网站查看详情</view>
+      </view>
+    </view>
+
+    <!-- 详细介绍 -->
+    <view class="detail-section" wx:if="{{product.paragraphs.length}}">
+      <view class="section-title">产品介绍</view>
+      <view class="detail-paragraph" wx:for="{{product.paragraphs}}" wx:key="*this">{{item}}</view>
+    </view>
+
+    <!-- 基本信息 -->
+    <view class="detail-section">
+      <view class="section-title">基本信息</view>
+      <view class="card info-card">
+        <view class="info-row">
+          <text class="info-label">类型</text>
+          <text class="info-value">{{product.kindText}}</text>
+        </view>
+        <view class="info-row" wx:if="{{product.categoryName}}">
+          <text class="info-label">分类</text>
+          <text class="info-value">{{product.categoryName}}<text wx:if="{{product.groupName}}"> · {{product.groupName}}</text></text>
+        </view>
+        <view class="info-row">
+          <text class="info-label">出品</text>
+          <text class="info-value">{{product.makerText}}</text>
+        </view>
+        <view class="info-row" wx:if="{{product.developer}}">
+          <text class="info-label">开发者</text>
+          <text class="info-value">{{product.developer}}</text>
+        </view>
+        <view class="info-row" wx:if="{{product.publishedAt}}">
+          <text class="info-label">收录时间</text>
+          <text class="info-value">{{product.publishedAt}}</text>
+        </view>
+        <view class="info-row" wx:if="{{product.tags.length}}">
+          <text class="info-label">标签</text>
+          <view class="info-tags">
+            <text class="tag info-tag" wx:for="{{product.tags}}" wx:key="*this">{{item}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="detail-foot">内容与网站 solhub.work 同步</view>
+  </block>
+</view>

@@ -1,0 +1,68 @@
+<view class="page-tab creators">
+  <view class="page-sub">做产品的人 · 有收录的排在前面</view>
+
+  <view class="search-box creators-search">
+    <image class="search-box-icon" src="/assets/icons/search.png" mode="aspectFit" />
+    <input
+      class="search-box-input"
+      placeholder="搜昵称、用户名、简介"
+      placeholder-class="search-placeholder"
+      value="{{keyword}}"
+      bindinput="onKeyword"
+    />
+    <view wx:if="{{keyword}}" class="search-clear" bindtap="clearKeyword">×</view>
+  </view>
+
+  <view class="seg creators-seg" wx:if="{{!loading && !error}}">
+    <view
+      wx:for="{{tabs}}"
+      wx:key="key"
+      class="seg-item {{filter === item.key ? 'active' : ''}}"
+      data-value="{{item.key}}"
+      bindtap="onTab"
+    >
+      <text>{{item.label}}</text>
+      <text class="seg-count">{{item.count}}</text>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading-box">正在加载开发者…</view>
+  <view wx:elif="{{error}}" class="error-box">
+    <view class="error-text">{{error}}</view>
+    <view class="btn btn-outline btn-sm retry-btn" bindtap="onRetry">重新加载</view>
+  </view>
+
+  <block wx:else>
+    <view class="count-line">共 {{shownCount}} 位</view>
+
+    <view wx:if="{{shownCount === 0}}" class="empty-box">
+      <view class="empty-title">没有找到匹配的开发者</view>
+      <view class="empty-desc">换一个关键词，或切换筛选条件再试试。</view>
+    </view>
+
+    <view class="creator-list" wx:else>
+      <view
+        class="card creator-card"
+        wx:for="{{list}}"
+        wx:key="login"
+        data-login="{{item.login}}"
+        bindtap="openCreator"
+      >
+        <image wx:if="{{item.avatar}}" class="creator-avatar" src="{{item.avatar}}" mode="aspectFill" />
+        <view wx:else class="creator-avatar icon-fallback">{{item.initial}}</view>
+        <view class="creator-main">
+          <view class="creator-name-row">
+            <text class="creator-name ellipsis">{{item.name}}</text>
+            <text class="tag tag-gold" wx:if="{{item.verified}}">已认证</text>
+          </view>
+          <view class="creator-handle">@{{item.login}}</view>
+          <view class="creator-bio ellipsis-2" wx:if="{{item.bio}}">{{item.bio}}</view>
+          <view class="creator-meta">
+            {{item.productCount}} 件产品<text wx:if="{{item.joinedText}}"> · {{item.joinedText}}加入</text>
+          </view>
+        </view>
+        <text class="chevron">›</text>
+      </view>
+    </view>
+  </block>
+</view>
