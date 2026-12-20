@@ -98,6 +98,17 @@ export default function MyRewards({
 
   const available = cards.filter((c) => !c.used);
   const usedCards = cards.filter((c) => c.used);
+  /** 同类型权益卡合并成一张展示（带 ×N 数量），不再每张卡平铺一行 */
+  const groupByItem = (list: RewardCard[]) => {
+    const map = new Map<string, RewardCard[]>();
+    for (const c of list) {
+      const key = c.item || "";
+      const arr = map.get(key);
+      if (arr) arr.push(c);
+      else map.set(key, [c]);
+    }
+    return [...map.entries()].map(([item, group]) => ({ item, cards: group }));
+  };
 
   const activateCard = async (card: RewardCard) => {
     setBusyId(card.id);
@@ -181,15 +192,20 @@ export default function MyRewards({
           <div className="mt-3 space-y-5">
             {available.length > 0 && (
               <CardGroup title={en ? "Available" : "可使用的卡"} tone="accent">
-                {available.map((c) => {
-                  const d = itemDef(c.item);
-                  const lb = label(c.item);
+                {groupByItem(available).map((g) => {
+                  const c = g.cards[0];
+                  const d = itemDef(g.item);
+                  const lb = label(g.item);
+                  const count = g.cards.length;
                   return (
-                    <li key={c.id} className="rounded-[14px] border border-accent/30 bg-accent/[0.04] p-3">
+                    <li key={g.item} className="rounded-[14px] border border-accent/30 bg-accent/[0.04] p-3">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
                           <p className="flex flex-wrap items-center gap-1.5 text-[12.5px] font-bold text-foreground">
                             {en ? lb.en : lb.zh}
+                            <span className="rounded-full bg-accent/15 px-1.5 py-0.5 text-[10.5px] font-bold leading-none text-accent">
+                              ×{count}
+                            </span>
                             <span className="rounded-full bg-secondary px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground">
                               {d ? (en ? `worth ${d.cost} pts` : `价值 ${d.cost} 积分`) : ""}
                             </span>
@@ -198,11 +214,17 @@ export default function MyRewards({
                             {en ? d?.descEn || d?.desc || "" : d?.desc || ""}
                           </p>
                           <p className="mt-0.5 text-[10.5px] text-muted-foreground/70">
-                            {en ? "Got it" : "获得"} {timeText(c.at, en)}
+                            {count > 1
+                              ? en
+                                ? `Latest ${timeText(c.at, en)}`
+                                : `最近获得 ${timeText(c.at, en)}`
+                              : en
+                                ? `Got it ${timeText(c.at, en)}`
+                                : `获得 ${timeText(c.at, en)}`}
                           </p>
                         </div>
                         <div className="flex shrink-0 flex-col items-end gap-1">
-                          {c.item === "ai10" ? (
+                          {g.item === "ai10" ? (
                             <button
                               type="button"
                               onClick={() => void activateCard(c)}
@@ -218,7 +240,7 @@ export default function MyRewards({
                               )}
                             </button>
                           ) : (
-                            <a href={useHref(c.item)} className="btn btn-accent btn-sm min-w-[68px]">
+                            <a href={useHref(g.item)} className="btn btn-accent btn-sm min-w-[68px]">
                               {en ? "Use" : "使用"}
                             </a>
                           )}
@@ -232,14 +254,22 @@ export default function MyRewards({
 
             {usedCards.length > 0 && (
               <CardGroup title={en ? "Used" : "已使用"} muted>
-                {usedCards.map((c) => {
-                  const lb = label(c.item);
+                {groupByItem(usedCards).map((g) => {
+                  const c = g.cards[0];
+                  const lb = label(g.item);
+                  const count = g.cards.length;
                   return (
-                    <li key={c.id} className="rounded-[14px] border border-border bg-secondary/20 p-3 opacity-70">
-                      <p className="text-[12.5px] font-bold text-foreground">{en ? lb.en : lb.zh}</p>
+                    <li key={g.item} className="rounded-[14px] border border-border bg-secondary/20 p-3 opacity-70">
+                      <p className="flex flex-wrap items-center gap-1.5 text-[12.5px] font-bold text-foreground">
+                        {en ? lb.en : lb.zh}
+                        <span className="rounded-full bg-secondary px-1.5 py-0.5 text-[10px] font-semibold leading-none text-muted-foreground">
+                          ×{count}
+                        </span>
+                      </p>
                       <p className="mt-0.5 text-[10.5px] text-muted-foreground">
-                        {en ? "Used" : "已使用"} · {timeText(c.usedAt || c.at, en)}
-                        {c.note ? ` · ${c.note}` : ""}
+                        {en ? "Used" : "已使用"} · {count > 1 ? (en ? "latest " : "最近 ") : ""}
+                        {timeText(c.usedAt || c.at, en)}
+                        {count === 1 && c.note ? ` · ${c.note}` : ""}
                       </p>
                     </li>
                   );

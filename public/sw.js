@@ -12,7 +12,7 @@
 
 /* v19（2026-12-20）：发现页小程序宣传条改为随页面滚动（不再固定悬浮遮挡内容）。
    升版本让 activate 清掉旧的页面缓存，确保老访客也能看到新版首页。 */
-const VERSION = "v23";
+const VERSION = "v24";
 const STATIC = `solhub-static-${VERSION}`;
 const PAGES = `solhub-pages-${VERSION}`;
 const ASSETS = `solhub-assets-${VERSION}`;
