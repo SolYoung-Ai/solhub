@@ -16,6 +16,8 @@ import {
 } from "lucide-react";
 import { Component } from "react";
 import CategoryBar from "@/components/CategoryBar";
+import { productCategories } from "@/data/product-categories";
+import { productCategoryNameLocalized } from "@/i18n/data";
 import { p } from "@/lib/paths";
 import { request } from "@/lib/net";
 import { publishUpdate } from "@/lib/updates";
@@ -82,7 +84,7 @@ function MyProducts({ locale = "zh" }: { locale?: Locale }) {
   const [filter, setFilter] = useState<"all" | "visible" | "hidden">("all");
 
   const [editingSlug, setEditingSlug] = useState<string | null>(null);
-  const [editForm, setEditForm] = useState({ name: "", shortDescription: "", description: "", websiteUrl: "", tags: "", iconUrl: "" });
+  const [editForm, setEditForm] = useState({ name: "", shortDescription: "", description: "", websiteUrl: "", category: "", tags: "", iconUrl: "" });
   const [busySlug, setBusySlug] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -133,6 +135,7 @@ function MyProducts({ locale = "zh" }: { locale?: Locale }) {
       shortDescription: prod.shortDescription || "",
       description: prod.description || "",
       websiteUrl: prod.websiteUrl || "",
+      category: prod.category || "",
       tags: (prod.tags || []).join(", "),
       iconUrl: prod.icon || "",
     });
@@ -190,6 +193,7 @@ function MyProducts({ locale = "zh" }: { locale?: Locale }) {
       shortDescription: editForm.shortDescription.trim(),
       description: editForm.description.trim(),
       websiteUrl: editForm.websiteUrl.trim(),
+      ...(editForm.category ? { category: editForm.category } : {}),
       tags: editForm.tags.split(/[,，]/).map((t) => t.trim()).filter(Boolean),
       iconUrl,
     }, en ? "Product updated." : "产品已更新。");
@@ -350,6 +354,19 @@ function MyProducts({ locale = "zh" }: { locale?: Locale }) {
                     <input value={editForm.name} onChange={(e) => setEditForm({ ...editForm, name: e.target.value })} className="input w-full" placeholder={en ? "Name" : "名称"} maxLength={80} />
                     <input value={editForm.websiteUrl} onChange={(e) => setEditForm({ ...editForm, websiteUrl: e.target.value })} className="input w-full font-mono !text-[13px]" placeholder="https://example.com" />
                     <input value={editForm.shortDescription} onChange={(e) => setEditForm({ ...editForm, shortDescription: e.target.value })} className="input w-full" placeholder={en ? "One-line description" : "一句话介绍"} maxLength={200} />
+                    <select
+                      value={editForm.category}
+                      onChange={(e) => setEditForm({ ...editForm, category: e.target.value })}
+                      className="input select w-full"
+                      aria-label={en ? "Category" : "分类"}
+                    >
+                      {!editForm.category && <option value="">{en ? "Category (unchanged)" : "分类（保持不变）"}</option>}
+                      {productCategories.map((c) => (
+                        <option key={c.slug} value={c.slug}>
+                          {productCategoryNameLocalized(c.slug, c.name, locale)}
+                        </option>
+                      ))}
+                    </select>
                     <textarea value={editForm.description} onChange={(e) => setEditForm({ ...editForm, description: e.target.value })} rows={4} className="input w-full resize-y" placeholder={en ? "Detailed description" : "详细描述"} maxLength={2000} />
                     <div className="flex items-center gap-2.5">
                       <span className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-[10px] border border-border bg-card">

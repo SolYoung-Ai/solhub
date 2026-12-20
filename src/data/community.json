@@ -8,8 +8,6 @@
     "description": "供应商发来带图的 .xlsx 报价单，解压后图片顺序却和货号对不上。下载免费试用包，解压并用电脑浏览器打开里面的 HTML，先用内置样表试一次：选好货号列和图片列，可预览每一行会生成的文件名——同款的两张图会存成 HM-42.png、HM-42_2.png。\n\n导出的 ZIP 里有图片和 Excel、CSV 核对清单，方便按原表行号检查缺图、重号和缺货号。文件在本机处理，只处理工作簿中实际保存的图片，不下载外链。发给客户前请核对特殊字符改名和表内裁剪过的原图。\n\n链接是面包多的免费试用页，领取按平台提示操作。免费版每批可导出 20 个带图行，可修改起始行继续；另有 19.90 元整表版。",
     "shortDescriptionEn": "Batch-save product images from Excel or WPS quote sheets in your desktop browser, named by SKU — front and back shots are numbered automatically. The free tier exports 20 image rows per batch, and you can continue in further batches.",
     "descriptionEn": "Supplier quote sheets arrive as .xlsx files with images embedded, but once the images are extracted their order no longer matches the SKUs. Download the free trial, unzip it and open the HTML file in a desktop browser. Start with the built-in sample sheet: pick the SKU column and the image column, then preview the file name each row will produce — two shots of the same item become HM-42.png and HM-42_2.png.\n\nThe exported ZIP contains the images plus an Excel and a CSV checklist, so you can trace missing images, duplicate numbers and blank SKUs back to the original row number. Everything is processed locally: only images actually embedded in the workbook are handled, external image links are never downloaded. Before sending files to a client, double-check renames containing special characters and any images cropped inside the sheet.\n\nThe link points to the creator's free trial page on Mbd.pub; claim it following the platform's prompts. The free tier exports 20 image rows per batch and lets you change the starting row to continue; a full-workbook edition is available for ¥19.90.",
-    "shortDescriptionZh": "",
-    "descriptionZh": "",
     "websiteUrl": "https://mbd.pub/o/bread/YZaXkpZuZg==",
     "category": "work-docs",
     "tags": [
@@ -22,13 +20,13 @@
     ],
     "developerName": "货号取图",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-11",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
     "verificationMethod": "编辑于 2026-12-11 实际访问 https://mbd.pub/o/bread/YZaXkpZuZg==（HTTP 200），核对页面商品名与免费试用说明和提交信息一致后收录；工具为本地运行的 HTML，未做功能实测。",
     "verifiedAt": "2026-12-11",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
     "makerType": "indie"
   },
   {
@@ -1457,38 +1455,7 @@
     "verificationMethod": "编辑部人工核验：提交方提交页 gongwu-studio.lanettiesso.workers.dev/p/ledger-version-diff/ 在公网可正常打开，标题「两版台账差异表」、出品方工务集，页面为旧版清单/新版清单/核对键三栏输入，右侧输出「5 条字段差异」（C01 字段变更、C02 移除记录、C03 新增记录）并支持导出 CSV 与打印，与邮件描述一致。开发者无 SolHub 账号，故不挂开发者主页链接。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-10",
     "isDemo": false,
-    "oldCategory": "productivity",
     "makerType": "indie"
-  },
-  {
-    "id": "solyoung",
-    "slug": "solyoung",
-    "name": "SolYoung",
-    "icon": "/icons/solyoung.jpg",
-    "shortDescription": "一个把想法变成作品的人 —— 个人数字空间，持续运营。",
-    "description": "SolYoung 是独立创作者宋杨（Sol Young）的个人网站：以数字档案式排版承载作品集、此刻时间线、思考文章与产品入口，是个人品牌的主阵地。内容覆盖影像创作、AI 实践与轻量产品开发，持续更新。",
-    "shortDescriptionEn": "Independent creator Sol Young's personal site for portfolio, timeline, writing, and products.",
-    "descriptionEn": "SolYoung is the personal website of independent creator Sol Young, built around a digital-archive layout that holds a portfolio, a timeline of current work, essays, and product entries. It serves as the home base for a personal brand spanning video work, AI practice, and lightweight product development, and is updated continuously.",
-    "websiteUrl": "https://solyoung.top",
-    "category": "personal-site",
-    "tags": [
-      "personal-site",
-      "portfolio",
-      "content"
-    ],
-    "developerName": "Sol Young",
-    "developerLogin": "solyoung",
-    "publishedAt": "2026-10-16",
-    "launchBatch": "Curated W42",
-    "verificationStatus": "verified",
-    "verificationMethod": "人工访问 https://solyoung.top，核对产品名称、定位与页面内容后核验通过。",
-    "verifiedAt": "2026-10-16",
-    "rankPosition": 2,
-    "isDemo": false,
-    "submittedBy": "solyoung",
-    "oldCategory": "creator-space",
-    "makerType": "indie",
-    "hidden": true
   },
   {
     "id": "myos",
@@ -1508,14 +1475,13 @@
     ],
     "developerName": "Sol Young",
     "developerLogin": "solyoung",
+    "submittedBy": "solyoung",
     "publishedAt": "2026-10-16",
     "launchBatch": "Curated W42",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://myos.solyoung.top，核对产品功能与可用性后核验通过。",
     "verifiedAt": "2026-10-16",
     "isDemo": false,
-    "submittedBy": "solyoung",
-    "oldCategory": "productivity",
     "makerType": "indie"
   },
   {
@@ -1536,14 +1502,13 @@
     ],
     "developerName": "Sol Young",
     "developerLogin": "solyoung",
+    "submittedBy": "solyoung",
     "publishedAt": "2026-10-16",
     "launchBatch": "Curated W42",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://verity.solyoung.top，核对测试功能与可用性后核验通过。",
     "verifiedAt": "2026-10-16",
     "isDemo": false,
-    "submittedBy": "solyoung",
-    "oldCategory": "fun-tools",
     "makerType": "indie"
   },
   {
@@ -1564,14 +1529,13 @@
     ],
     "developerName": "Sol Young",
     "developerLogin": "solyoung",
+    "submittedBy": "solyoung",
     "publishedAt": "2026-10-16",
     "launchBatch": "Curated W42",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://camera.solyoung.top，核对工具功能与可用性后核验通过。",
     "verifiedAt": "2026-10-16",
     "isDemo": false,
-    "submittedBy": "solyoung",
-    "oldCategory": "creator-tools",
     "makerType": "indie"
   },
   {
@@ -1593,14 +1557,13 @@
     ],
     "developerName": "Sol Young",
     "developerLogin": "solyoung",
+    "submittedBy": "solyoung",
     "publishedAt": "2026-10-25",
     "launchBatch": "Curated W43",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://x.insight.solyoung.top（HTTP 200），核对产品名称、定位与页面内容后核验通过。",
     "verifiedAt": "2026-10-25",
     "isDemo": false,
-    "submittedBy": "solyoung",
-    "oldCategory": "growth-marketing",
     "makerType": "indie"
   },
   {
@@ -1624,14 +1587,13 @@
     ],
     "developerName": "Jakub Antalik",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-25",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://libraries.dev/（HTTP 200），核对页面标题、MIT 许可与 npm 安装命令说明，并从页脚确认站点由 Jakub Antalik 创建。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-25",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "design-tools",
     "makerType": "indie"
   },
   {
@@ -1653,14 +1615,13 @@
     ],
     "developerName": "Scrolltide",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://www.scrolltide.co/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "design-tools",
     "makerType": "indie"
   },
   {
@@ -1682,14 +1643,13 @@
     ],
     "developerName": "Samiran De",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://stickitupx.com/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "design-tools",
     "makerType": "indie"
   },
   {
@@ -1711,14 +1671,13 @@
     ],
     "developerName": "Simular",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://box.simular.ai/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "ai-tools",
     "makerType": "indie"
   },
   {
@@ -1740,14 +1699,13 @@
     ],
     "developerName": "Awwwards",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://www.awwwards.com/websites/sites_of_the_month/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "design-tools",
     "makerType": "company"
   },
   {
@@ -1769,14 +1727,13 @@
     ],
     "developerName": "ihateimg.cv",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://www.ihateimg.cv/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "productivity",
     "makerType": "indie"
   },
   {
@@ -1798,14 +1755,13 @@
     ],
     "developerName": "DesignBookmark",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://designbookmark.com/motion（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "design-tools",
     "makerType": "indie"
   },
   {
@@ -1827,14 +1783,13 @@
     ],
     "developerName": "Slidshift",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://slidshift.com/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "growth-marketing",
     "makerType": "indie"
   },
   {
@@ -1856,14 +1811,13 @@
     ],
     "developerName": "Neat Icons",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://neaticons.com/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "design-tools",
     "makerType": "indie"
   },
   {
@@ -1885,14 +1839,13 @@
     ],
     "developerName": "Shotreel",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://shotreel.app/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "creator-tools",
     "makerType": "indie"
   },
   {
@@ -1914,14 +1867,13 @@
     ],
     "developerName": "DjectStudio",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://djectstudio.com/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "design-tools",
     "makerType": "indie"
   },
   {
@@ -1943,14 +1895,13 @@
     ],
     "developerName": "Cosmos",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://www.cosmos.so/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "design-tools",
     "makerType": "indie"
   },
   {
@@ -1972,14 +1923,13 @@
     ],
     "developerName": "Logosystem",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://logosystem.co/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "design-tools",
     "makerType": "indie"
   },
   {
@@ -2001,14 +1951,13 @@
     ],
     "developerName": "Fonts In Use",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://fontsinuse.com/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "design-tools",
     "makerType": "indie"
   },
   {
@@ -2030,14 +1979,13 @@
     ],
     "developerName": "Savee",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://savee.com/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "design-tools",
     "makerType": "indie"
   },
   {
@@ -2059,14 +2007,13 @@
     ],
     "developerName": "Recloak",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://littlealchemy2.com/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "fun-tools",
     "makerType": "indie"
   },
   {
@@ -2088,14 +2035,13 @@
     ],
     "developerName": "Eric Huber",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://bongo.cat/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "fun-tools",
     "makerType": "indie"
   },
   {
@@ -2117,14 +2063,13 @@
     ],
     "developerName": "MY 90s TV",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://90s.myretrotvs.com/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "fun-tools",
     "makerType": "indie"
   },
   {
@@ -2146,14 +2091,13 @@
     ],
     "developerName": "未标明",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://skribbl.io/（HTTP 200），核对页面标题与玩法说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "fun-tools",
     "makerType": "indie"
   },
   {
@@ -2175,14 +2119,13 @@
     ],
     "developerName": "WindowSwap",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://window-swap.com/（HTTP 200），核对页面标题与描述后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "fun-tools",
     "makerType": "indie"
   },
   {
@@ -2204,14 +2147,13 @@
     ],
     "developerName": "Radio Garden B.V.（Jonathan Puckey 团队）",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://radio.garden/ 官网 About 页面（HTTP 200），核对站点介绍与团队信息后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "fun-tools",
     "makerType": "company"
   },
   {
@@ -2233,14 +2175,13 @@
     ],
     "developerName": "Briana (Mazzio) May",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://www.human-md.ai/（HTTP 200），核对页面标题、正文与署名后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "creator-space",
     "makerType": "indie"
   },
   {
@@ -2262,14 +2203,13 @@
     ],
     "developerName": "Neal Agarwal",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://neal.fun/ 与 /about（HTTP 200），核对实验列表与作者署名后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "fun-tools",
     "makerType": "indie"
   },
   {
@@ -2291,14 +2231,13 @@
     ],
     "developerName": "Dinosaur Pictures",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://dinosaurpictures.org/ancient-earth（HTTP 200），核对页面标题与交互说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "fun-tools",
     "makerType": "indie"
   },
   {
@@ -2320,14 +2259,13 @@
     ],
     "developerName": "Google Arts & Culture Lab × NASA",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://experiments.withgoogle.com/access-mars（HTTP 200），核对实验标题与项目说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "fun-tools",
     "makerType": "company"
   },
   {
@@ -2349,14 +2287,13 @@
     ],
     "developerName": "未标明",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://thetruesize.com/（HTTP 200），核对页面标题与交互说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "fun-tools",
     "makerType": "indie"
   },
   {
@@ -2378,14 +2315,13 @@
     ],
     "developerName": "未标明",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://zoom.earth/（HTTP 200），核对页面标题与图层说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "fun-tools",
     "makerType": "indie"
   },
   {
@@ -2407,14 +2343,13 @@
     ],
     "developerName": "未标明",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://theuselessweb.com/（HTTP 200），核对页面标题与功能后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "fun-tools",
     "makerType": "indie"
   },
   {
@@ -2436,14 +2371,13 @@
     ],
     "developerName": "SketchDaily",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://reference.sketchdaily.net/（HTTP 200），核对页面标题与主题分类后收录；用户所给 sketchdaily.net 无法访问，改用其官方可访问域名。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "creator-tools",
     "makerType": "indie"
   },
   {
@@ -2465,14 +2399,13 @@
     ],
     "developerName": "Active Theory",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://activetheory.net/（HTTP 200），核对工作室名称与案例页面后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "design-tools",
     "makerType": "company"
   },
   {
@@ -2494,14 +2427,13 @@
     ],
     "developerName": "Pet the Cat",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://pet-the-cat.pages.dev（HTTP 200），核对页面标题、介绍与可交互内容后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "fun-tools",
     "makerType": "indie"
   },
   {
@@ -2523,14 +2455,13 @@
     ],
     "developerName": "AgentsReady",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://agentsready.dev（HTTP 200），核对页面标题、介绍与可交互内容后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "ai-tools",
     "makerType": "indie"
   },
   {
@@ -2552,14 +2483,13 @@
     ],
     "developerName": "Our World Canvas",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://ourworldcanvas.com（HTTP 200），核对页面标题、介绍与可交互内容后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "fun-tools",
     "makerType": "indie"
   },
   {
@@ -2581,14 +2511,13 @@
     ],
     "developerName": "Perler Bead Maker",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://perlerbeadmaker.com（HTTP 200），核对页面标题、介绍与可交互内容后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "design-tools",
     "makerType": "indie"
   },
   {
@@ -2610,14 +2539,13 @@
     ],
     "developerName": "NoSignups",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://nosignups.net（HTTP 200），核对页面标题、介绍与可交互内容后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "productivity",
     "makerType": "indie"
   },
   {
@@ -2639,14 +2567,13 @@
     ],
     "developerName": "AND2BLE Songs",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://and2ble-songs.netlify.app（HTTP 200），核对页面标题、介绍与可交互内容后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "fun-tools",
     "makerType": "indie"
   },
   {
@@ -2668,14 +2595,13 @@
     ],
     "developerName": "squat.best",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-26",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://squat.best（HTTP 200），核对页面标题、介绍与可交互内容后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-26",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "fun-tools",
     "makerType": "indie"
   },
   {
@@ -2697,14 +2623,13 @@
     ],
     "developerName": "aileak.zip /free",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-28",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://aileak.zip/free（HTTP 200），核对页面标题「Every free AI alternative on the internet (66)」与九类分类后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-28",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "ai-tools",
     "makerType": "indie"
   },
   {
@@ -2726,14 +2651,13 @@
     ],
     "developerName": "App 库 · 什么值得做",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-28",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://stringers.io/appdb（HTTP 200），核对标题「App 库 · 什么值得做」与收入/增长字段后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-28",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "growth-marketing",
     "makerType": "indie"
   },
   {
@@ -2755,14 +2679,13 @@
     ],
     "developerName": "Uizze",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-28",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://uizze.com（HTTP 200），核对页面标题「Uizze: UI taste for AI agents」与介绍后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-28",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "ai-design",
     "makerType": "indie"
   },
   {
@@ -2784,14 +2707,13 @@
     ],
     "developerName": "Scroll Shaders",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-28",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://scrollshaders.com（HTTP 200），核对页面标题「Scroll Shaders — WebGL shader backgrounds & components」与介绍后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-28",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "motion-effects",
     "makerType": "indie"
   },
   {
@@ -2812,14 +2734,13 @@
     ],
     "developerName": "Footer",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-28",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://footer.design（HTTP 200），核对页面标题与分类筛选后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-28",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "ui-galleries",
     "makerType": "indie"
   },
   {
@@ -2841,14 +2762,13 @@
     ],
     "developerName": "CTA.gallery",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-28",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://cta.gallery（HTTP 200），核对页面标题「CTA.gallery | The Best Call-to-Action Inspiration for Designers」与分类后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-28",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "ui-galleries",
     "makerType": "indie"
   },
   {
@@ -2870,14 +2790,13 @@
     ],
     "developerName": "Refero Styles",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-28",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://styles.refero.design（HTTP 200），核对页面标题「Website Styles & DESIGN.md Library | Refero Styles」与介绍后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-28",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "ui-galleries",
     "makerType": "indie"
   },
   {
@@ -2900,14 +2819,13 @@
     ],
     "developerName": "Oversight Studio",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://supply.madebyoversight.com（HTTP 200），页面写明「196 templates · 70 interactive sections · 41 free to copy」，核对模板格式与定价后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "ui-kits",
     "makerType": "indie"
   },
   {
@@ -2929,14 +2847,13 @@
     ],
     "developerName": "Oversight Studio",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://getshipframe.com（HTTP 200），核对标题「App Store Screenshot Generator for iOS & Android」、22 套主题、全尺寸导出与 $19 一次性付费说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "creator-tools",
     "makerType": "indie"
   },
   {
@@ -2959,14 +2876,13 @@
     ],
     "developerName": "Oversight Studio",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://supply.madebyoversight.com/components（HTTP 200），页面描述写明「300 interactive React + TypeScript components…30 are free to copy」，核对预览与复制流程后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "ui-kits",
     "makerType": "indie"
   },
   {
@@ -2988,14 +2904,13 @@
     ],
     "developerName": "Oversight Studio",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://supply.madebyoversight.com/sections（HTTP 200），页面写明「70 sections · 41 free to copy」，核对区块分类与源码说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "ui-kits",
     "makerType": "indie"
   },
   {
@@ -3017,14 +2932,13 @@
     ],
     "developerName": "60fps.design",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://60fps.design（HTTP 200），页面标题为「60fps: UI animations from the best iOS apps」，示例编号到 2150，核对交互条目后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "motion-effects",
     "makerType": "indie"
   },
   {
@@ -3046,14 +2960,13 @@
     ],
     "developerName": "Recent",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://godly.website，最终跳转到 https://recent.design/?ref=godly（HTTP 200），核对标题「Recent — Design Inspiration」与分类导航后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "ui-galleries",
     "makerType": "company"
   },
   {
@@ -3075,14 +2988,13 @@
     ],
     "developerName": "Devault, Inc.",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://devault.design（HTTP 200），核对标题「Devault — Premium UI inspirations, flows and visual systems」、分类与 Figma 插件说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "ui-galleries",
     "makerType": "indie"
   },
   {
@@ -3104,14 +3016,13 @@
     ],
     "developerName": "Inspora",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://inspora.design（HTTP 200，最终到 www.inspora.design），页面标题「Design, Website & Logo Inspiration | Inspora」，核对分类导航与作品卡片后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "ui-galleries",
     "makerType": "indie"
   },
   {
@@ -3133,14 +3044,13 @@
     ],
     "developerName": "On Design",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://on.design（HTTP 200），页面标题「Gallery | on.design」，简介为「The best design work on the internet, ranked by the community itself.」，核对作品卡片后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "ui-galleries",
     "makerType": "indie"
   },
   {
@@ -3162,13 +3072,13 @@
     ],
     "developerName": "Kailash / Kail Designs",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://backgrounds.supply（HTTP 200），页面写明「53 collections · 1,983 backgrounds」及免费 Gradient Lab，页脚标注由 Kail Designs 制作后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
     "makerType": "indie"
   },
   {
@@ -3190,13 +3100,13 @@
     ],
     "developerName": "Basit A. Khan",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://grainient.supply（HTTP 200），核对四组素材数量、Shader 工具与「Created by Basit A. Khan」署名后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
     "makerType": "indie"
   },
   {
@@ -3218,13 +3128,13 @@
     ],
     "developerName": "Overlayz Studio",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://3dicons.co（HTTP 200），页面写明「More than 1500+ hand made Open Source, Free & Premium 3d icons」，页脚为 Overlayz Studio；meta 补充开源部分 1440+ 可免费商用免署名。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
     "makerType": "indie"
   },
   {
@@ -3246,14 +3156,13 @@
     ],
     "developerName": "Internet Archive",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "本轮网络未能直接抓取 https://archive.org；依据官方公开定位与其 Wayback Machine 的公开用途收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "web-archives",
     "makerType": "company"
   },
   {
@@ -3275,14 +3184,13 @@
     ],
     "developerName": "Wolfram Research",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://www.wolframalpha.com（HTTP 200），核对标题「Wolfram|Alpha: Computational Intelligence」与计算问答定位后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "ai-tools",
     "makerType": "company"
   },
   {
@@ -3304,14 +3212,13 @@
     ],
     "developerName": "remove.bg",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://www.remove.bg（HTTP 200），核对标题「Remove Background from Image for Free」与一键去背景说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "design-tools",
     "makerType": "company"
   },
   {
@@ -3333,14 +3240,13 @@
     ],
     "developerName": "TinyPNG",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://tinypng.com（HTTP 200），核对标题「TinyPNG – Image Compressor」与支持的格式说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "productivity",
     "makerType": "company"
   },
   {
@@ -3362,14 +3268,13 @@
     ],
     "developerName": "Smallpdf",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://smallpdf.com（HTTP 200），核对标题「Smallpdf - A Free Solution to all your PDF Problems」与功能列表后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "productivity",
     "makerType": "company"
   },
   {
@@ -3391,14 +3296,13 @@
     ],
     "developerName": "iLovePDF",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://www.ilovepdf.com（HTTP 200），核对标题「iLovePDF | Online PDF tools for PDF lovers」与合并／拆分说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "productivity",
     "makerType": "company"
   },
   {
@@ -3420,14 +3324,13 @@
     ],
     "developerName": "DeepL",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://www.deepl.com（HTTP 200），核对标题「DeepL AI Platform: Translation, Voice & API」与翻译／API 定位后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "productivity",
     "makerType": "company"
   },
   {
@@ -3449,14 +3352,13 @@
     ],
     "developerName": "Grammarly",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://www.grammarly.com（HTTP 200），核对标题「Grammarly: Free AI Writing Assistance」与实时写作建议说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "productivity",
     "makerType": "company"
   },
   {
@@ -3478,14 +3380,13 @@
     ],
     "developerName": "Hemingway Editor",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://hemingwayapp.com（HTTP 200），页面写明「makes your writing concise and correct」并解释各颜色标记规则后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "productivity",
     "makerType": "company"
   },
   {
@@ -3507,14 +3408,13 @@
     ],
     "developerName": "OpenAI",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "本轮网络未能直接抓取 https://chatgpt.com；依据官方公开定位与OpenAI 官方对 ChatGPT 的产品说明收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "ai-tools",
     "makerType": "company"
   },
   {
@@ -3536,14 +3436,13 @@
     ],
     "developerName": "Perplexity AI",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "本轮网络未能直接抓取 https://perplexity.ai；依据官方公开定位与其官方定位为 AI 搜索引擎收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "ai-tools",
     "makerType": "company"
   },
   {
@@ -3565,14 +3464,13 @@
     ],
     "developerName": "Notion Labs",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://www.notion.com（HTTP 200），核对标题「A shared brain for your team and agents」与知识协作定位后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "productivity",
     "makerType": "company"
   },
   {
@@ -3594,14 +3492,13 @@
     ],
     "developerName": "Atlassian",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://trello.com（HTTP 200），核对标题与「Capture, organize, and tackle your to-dos」说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "productivity",
     "makerType": "company"
   },
   {
@@ -3623,14 +3520,13 @@
     ],
     "developerName": "Canva",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "https://www.canva.com 启用反爬／安全校验，本机请求未拿到完整页面；依据官网标题、公开定位与其官网标题「Canva」及公开的产品定位收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "design-tools",
     "makerType": "company"
   },
   {
@@ -3652,13 +3548,13 @@
     ],
     "developerName": "Unsplash",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "https://unsplash.com 启用反爬／安全校验，本机请求未拿到完整页面；依据官网标题、公开定位与其官网标题「Unsplash」与公开的图片库定位收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
     "makerType": "company"
   },
   {
@@ -3680,13 +3576,13 @@
     ],
     "developerName": "Pexels",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "https://www.pexels.com 启用反爬／安全校验，本机请求未拿到完整页面；依据官网标题、公开定位与其官网标题「Pexels」与公开的图片／视频素材定位收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
     "makerType": "company"
   },
   {
@@ -3708,13 +3604,13 @@
     ],
     "developerName": "Flaticon",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "https://www.flaticon.com 启用反爬／安全校验，本机请求未拿到完整页面；依据官网标题、公开定位与其官网标题「Flaticon」与公开的图标素材定位收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
     "makerType": "company"
   },
   {
@@ -3736,14 +3632,13 @@
     ],
     "developerName": "Coolors",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "https://coolors.co 启用反爬／安全校验，本机请求未拿到完整页面；依据官网标题、公开定位与其官网标题「Coolors」与公开的配色生成定位收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "design-tools",
     "makerType": "company"
   },
   {
@@ -3765,14 +3660,13 @@
     ],
     "developerName": "Google",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "本轮网络未能直接抓取 https://fonts.google.com；依据官方公开定位与Google Fonts 官方对开源字体库的说明收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "design-tools",
     "makerType": "company"
   },
   {
@@ -3794,14 +3688,13 @@
     ],
     "developerName": "Namecheap",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "https://www.namecheap.com 启用反爬／安全校验，本机请求未拿到完整页面；依据官网标题、公开定位与其官网标题「Namecheap」与公开的域名／主机服务定位收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "services",
     "makerType": "company"
   },
   {
@@ -3823,14 +3716,13 @@
     ],
     "developerName": "GitHub",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://github.com（HTTP 200），核对标题「GitHub · Change is constant」与开发者平台定位后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "dev-tools",
     "makerType": "company"
   },
   {
@@ -3852,14 +3744,13 @@
     ],
     "developerName": "Replit",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "https://replit.com 启用反爬／安全校验，本机请求未拿到完整页面；依据官网标题、公开定位与其官网标题「Replit」与公开的在线编程定位收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "dev-tools",
     "makerType": "company"
   },
   {
@@ -3881,14 +3772,13 @@
     ],
     "developerName": "regex101",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://regex101.com（HTTP 200），核对标题「Online Regex Tester, Builder, Converter & Debugger」与支持语言说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "dev-tools",
     "makerType": "indie"
   },
   {
@@ -3910,14 +3800,13 @@
     ],
     "developerName": "explainshell",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://explainshell.com（HTTP 200），核对标题「match command-line arguments to their help text」与功能说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "dev-tools",
     "makerType": "indie"
   },
   {
@@ -3939,14 +3828,13 @@
     ],
     "developerName": "FAST.com",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://fast.com（HTTP 200），核对标题「Internet Speed Test | Fast.com」与测速说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "web-utilities",
     "makerType": "company"
   },
   {
@@ -3968,14 +3856,13 @@
     ],
     "developerName": "Troy Hunt",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://haveibeenpwned.com（HTTP 200），核对标题与「data breach search and notification service」说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "web-utilities",
     "makerType": "indie"
   },
   {
@@ -3997,14 +3884,13 @@
     ],
     "developerName": "VirusTotal",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://www.virustotal.com（HTTP 200），核对官网标题「VirusTotal」与多引擎检测定位后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "web-utilities",
     "makerType": "company"
   },
   {
@@ -4026,14 +3912,13 @@
     ],
     "developerName": "Downdetector",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "https://www.downdetector.com 启用反爬／安全校验，本机请求未拿到完整页面；依据官网标题、公开定位与其官网标题「Downdetector」与公开的服务状态查询定位收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "web-utilities",
     "makerType": "company"
   },
   {
@@ -4055,14 +3940,13 @@
     ],
     "developerName": "10MinuteMail",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "https://10minutemail.com 启用反爬／安全校验，本机请求未拿到完整页面；依据官网标题、公开定位与其官网标题与公开的临时邮箱定位收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "web-utilities",
     "makerType": "indie"
   },
   {
@@ -4084,14 +3968,13 @@
     ],
     "developerName": "JustPaste.it",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://justpaste.it（HTTP 200），页面标题「JustPaste.it - paste text and share with your friends」及贴文本入口后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "web-utilities",
     "makerType": "indie"
   },
   {
@@ -4113,14 +3996,13 @@
     ],
     "developerName": "Carbon",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://carbon.now.sh（HTTP 200），核对标题「Carbon | Create and share beautiful images of your source code」与功能选项后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "creator-tools",
     "makerType": "indie"
   },
   {
@@ -4142,14 +4024,13 @@
     ],
     "developerName": "Google",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://squoosh.app（HTTP 200），核对标题「Squoosh」与「compress and compare images with different codecs」说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "productivity",
     "makerType": "company"
   },
   {
@@ -4171,14 +4052,13 @@
     ],
     "developerName": "SimilarSites",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://similarsites.com（HTTP 200），核对标题「Easily Explore alternative websites」与同类站点发现定位后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "web-utilities",
     "makerType": "company"
   },
   {
@@ -4200,14 +4080,13 @@
     ],
     "developerName": "Shortcuts.design",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-11-29",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://shortcuts.design（HTTP 200），核对标题「Every shortcut for designers in one place」与设计软件列表后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-11-29",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "design-tools",
     "makerType": "indie"
   },
   {
@@ -4229,14 +4108,13 @@
     ],
     "developerName": "Indian Type Foundry",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-03",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://www.fontshare.com/（HTTP 200），核对页面标题「Fontshare: Quality Fonts. Free.」、100 款字体列表，以及 FAQ 中「100% free for both personal and commercial use」的授权说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-03",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "design-tools",
     "makerType": "company"
   },
   {
@@ -4258,14 +4136,13 @@
     ],
     "developerName": "Scrolltide",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-03",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://www.scrolltide.co/components（HTTP 200），核对页面标题「Animated React component prompts · Scrolltide」与描述中「included with Scrolltide Yearly and Lifetime」的付费说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-03",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "ui-kits",
     "makerType": "indie"
   },
   {
@@ -4287,14 +4164,13 @@
     ],
     "developerName": "Scrolltide",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-03",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://www.scrolltide.co/shaders（HTTP 200），核对页面标题「Animated shader backgrounds · Scrolltide」、着色器风格列表与「included with Scrolltide Yearly」的付费说明后收录。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-03",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "motion-effects",
     "makerType": "indie"
   },
   {
@@ -4317,14 +4193,13 @@
     ],
     "developerName": "Drawdy Team",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-05",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://drawdy.io（HTTP 200），核对页面标题「Drawdy: Free Online Whiteboard for Your Team and Your AI」与 og:description（免费在线白板、无内置 AI、接自己的 MCP 应用），开发者信息核对自其 Show HN 帖（2026-12-02，曼谷五人小团队 Micky、Khong 等）。免费依据：打开即用、无需账号，官方定位为免费在线白板。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-05",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "productivity",
     "makerType": "indie"
   },
   {
@@ -4348,14 +4223,13 @@
     ],
     "developerName": "DocSpring",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-05",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://visualci.com（HTTP 200），核对页面标题「VisualCI」、首页定价文案「Free: 25,000 credits a month. Team: $29 a month…」与「Free for open source」说明，页脚署名「© 2026 DocSpring, Inc.」。开发者背景核对自其 Show HN 帖（2026-12-02，DocSpring 创始人，Apache-2.0 开源）。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-05",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "dev-tools",
     "makerType": "company"
   },
   {
@@ -4378,14 +4252,13 @@
     ],
     "developerName": "SolHub",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-05",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://coderot.ai（HTTP 200），核对页面标题「coderot: is AI rotting your codebase?」与 og:description（复杂度/重复度追踪、源码不出 CI），站点明确标注「Free during the beta. Sign in with GitHub…」。开发者信息核对自其 Show HN 帖（2026-12-01，独立开发者，作者名未公开故 developerName 留空）。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-05",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "dev-tools",
     "makerType": "company"
   },
   {
@@ -4408,14 +4281,13 @@
     ],
     "developerName": "SolHub",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-05",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://refine.tools（HTTP 200），核对页面标题「Free Career & Resume Tools - No Signup | Refine.tools」与 og:description（免费、隐私优先），页脚「Free career, language, and technical utilities. Dashboard data stays in your browser」。免费依据：全部工具免注册免费使用，不存数据。开发者署名页面未给出，developerName 留空（信息来自其 Show HN 帖，作者以个人身份发布）。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-05",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "productivity",
     "makerType": "company"
   },
   {
@@ -4438,14 +4310,13 @@
     ],
     "developerName": "appliedsyntax",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-05",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 GitHub 仓库 https://github.com/appliedsyntax/reckon（HTTP 200），核对 README（功能列表、MIT License、brew 安装方式），并核对其 Product Hunt 上架信息（2026-12-01，「Free, open source, no account」，67 赞）。免费依据：MIT 开源、免费、无账号。开发者真名未公开，developerName 写仓库组织名 appliedsyntax。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-05",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "productivity",
     "makerType": "indie"
   },
   {
@@ -4468,14 +4339,13 @@
     ],
     "developerName": "bell-kevin",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-05",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://mathnotepad.net（HTTP 200，Netlify），核对页面标题「reckoner — a notepad where math answers itself」与 og:description（Free-software calculator notepad… Offline, local-only, AGPL-3.0），并核对其 GitHub 仓库 bell-kevin/reckoner（AGPL-3.0）。免费依据：免费软件、无后端无账号、纯本地运行。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-05",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "productivity",
     "makerType": "indie"
   },
   {
@@ -4498,14 +4368,13 @@
     ],
     "developerName": "Sol Young",
     "developerLogin": "solyoung",
+    "submittedBy": "solyoung",
     "publishedAt": "2026-12-05",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "2026-12-05 20:33 人工访问 https://lifex.ink（http 301 → https，HTTP 200，静态 SPA），核对 <title>LifeX</title> 与 meta description「把人生当成一场游戏来经营的本地单机人生操作系统」；从主 bundle 核对功能文案（任务/目标/技能/收支/健康/成就/周复盘），确认「数据仅保存在本机」、无登录与付费墙，AI 功能为自带 API Key；图标取自站点 mark.svg 栅格化 256×256。本条由 Sol Young 本人收录。",
     "verifiedAt": "2026-12-05",
     "isDemo": false,
-    "submittedBy": "solyoung",
-    "oldCategory": "productivity",
     "makerType": "indie"
   },
   {
@@ -4528,14 +4397,13 @@
     ],
     "developerName": "SolHub",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-06",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "2026-12-06 00:02 人工访问 https://textmatchcuts.com（HTTP 200），核对 <title>Text Match Cuts: Free Online Text Match Cut Video Maker</title> 与 meta description（Free, no account, no watermark / HD、2K、4K 下载）；About 页自述「an independent project made by a solo web developer」，并说明站点由广告支持、无账号无水印不限次数、渲染全在浏览器内完成；Contact 页仅留 contact@textmatchcuts.com，未见作者署名，故 developerName 留空。图标取自站点内联 SVG favicon 栅格化 256×256。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-06",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "creator-tools",
     "makerType": "company"
   },
   {
@@ -4558,14 +4426,13 @@
     ],
     "developerName": "Tanin",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-06",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "2026-12-06 03:05 实际访问 https://superintendent.app（HTTP 200），核对 <title>Superintendent: Your SQL workspace for CSVs and databases</title> 与 og:description（含「Free and open source」）；页内多处标注 Free，源码 GitHub 开源（MIT），作者署名 Tanin（tanin47，Stripe 前工程师，2021 年曾发布旧版）；免费依据：官网明示 free & open source、本地运行无账号。 本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-06",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "dev-tools",
     "makerType": "indie"
   },
   {
@@ -4587,14 +4454,13 @@
     ],
     "developerName": "Vlad",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-06",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "2026-12-06 03:05 实际访问 https://www.wafflenote.com（HTTP 308 → 200），核对 <title>Wafflenote: the AI notetaker for every meeting</title> 与 og:description；页内多处「free AI notetaker」，JSON-LD 中 Offer price=0 / priceCurrency=USD，免费依据明确；页脚署名「Made by Vlad」。Product Hunt 2026-12 月上新。 本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-06",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "productivity",
     "makerType": "indie"
   },
   {
@@ -4616,14 +4482,13 @@
     ],
     "developerName": "UIKraft",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-06",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "2026-12-06 03:05 实际访问 https://snuggly.uikraft.com（HTTP 200），核对 <title>Snuggly: a private clipboard manager for Mac</title> 与 og:description；页内多处「free clipboard manager for macOS」，核心功能免费、无付费墙迹象；出品方 UIKraft 为小型 web 开发工作室（uikraft.com），属小团队作品。Product Hunt 2026-12 月上新。 本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-06",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "productivity",
     "makerType": "indie"
   },
   {
@@ -4646,14 +4511,13 @@
     ],
     "developerName": "SolHub",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-06",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "2026-12-06 03:05 实际访问 https://offlaneai.com（HTTP 200），核对 <title>OfflaneAI — Free AI tools that run in your browser. Nothing is uploaded.</title> 与 og:description；页内多处「free AI tools that run on your device」，免费依据明确（无账号、无上传、无付费墙）；来源为 2026-12-04 Show HN（提交人 MykhailoSailor，自述船员独立开发），站点内未确认真实姓名，developerName 留空。 本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-06",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "ai-tools",
     "makerType": "company"
   },
   {
@@ -4676,14 +4540,13 @@
     ],
     "developerName": "DEVS AI",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-06",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "2026-12-06 03:05 实际访问 https://arrumo.app（HTTP 200），核对 <title>Arrumo AI Video Editor: free, open-source AI video editing for your desktop</title> 与 og:description；官网明示 AGPL-3.0 免费开源、GitHub 仓库 aidevs-pt/arrumo-video-editor 可访问（public 目录含官方图标），署名 DEVS AI（aidevs.pt，Porto 小团队）；免费依据：应用本体 AGPL 免费下载，AI 能力走用户自备的 agent/服务。 本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-06",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "creator-tools",
     "makerType": "indie"
   },
   {
@@ -4706,14 +4569,13 @@
     ],
     "developerName": "Aleksandr Ostapenko",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-06",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "2026-12-06 03:05 实际访问 https://www.spherex.space（HTTP 200），核对 <title>SPHEREx Space</title> 与 og:description（含「Free, open source, no account needed to look」）；免费依据：官网明示免费开源 Apache-2.0、浏览无需账号；署名来自 Product Hunt 2026-12-03 上新页（hunter/maker Aleksandr Ostapenko，两人团队）。 本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-06",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "fun-tools",
     "makerType": "indie"
   },
   {
@@ -4734,14 +4596,13 @@
     ],
     "developerName": "Orkas",
     "developerLogin": "coluntina",
+    "submittedBy": "coluntina",
     "publishedAt": "2026-12-05",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-05",
     "isDemo": false,
-    "submittedBy": "coluntina",
-    "oldCategory": "ai-tools",
     "makerType": "indie"
   },
   {
@@ -4764,14 +4625,13 @@
     ],
     "developerName": "WumboSpasm",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-06",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "2026-12-06 实测访问 https://archive95.net（HTTP 200），核对 <title>Archive95</title> 与 og:description「An independent web archive focused on material that predates or has otherwise evaded more mainstream archives」；页面正文明示 268,205 个页面、37 个数据源、GitHub 开源与 Internet Archive 数据集下载，全程无付费墙/账号；署名来自页面 <meta name=author content=WumboSpasm> 与 Show HN 提交者 WumboSpasm（HN item 50682132，score 161）；站点无 favicon，图标取首页 /images/logo.gif（HTTP 200）居中留白后统一 256×256。 本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-06",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "web-archives",
     "makerType": "indie"
   },
   {
@@ -4794,14 +4654,13 @@
     ],
     "developerName": "Piotr Migdał",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-06",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "2026-12-06 实测访问 https://p.migdal.pl/kanly/（HTTP 200），核对 <title>Kanly: learn kanji from their parts</title> 与 og:description「Free, all 2136 jōyō kanji」；页面 JSON-LD 标注 isAccessibleForFree=true、Offer price=0 USD，免费依据明确；署名 Piotr Migdał 来自 p.migdal.pl 站主本人首页自述与 Show HN 提交者 stared（即 Piotr Migdał，HN item 50690132，score 214）；图标取 /kanly/apple-touch-icon.png（HTTP 200）放大至 256×256。 本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-06",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "fun-tools",
     "makerType": "indie"
   },
   {
@@ -4824,14 +4683,13 @@
     ],
     "developerName": "Chan Meng",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-06",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "2026-12-06 实测访问 https://playground.archlang.uk（HTTP 200），核对 <title>ArchLang Playground — code to floor plans</title> 与 og:description；页面 JSON-LD 标注 license=MIT、Offer price=0 USD，在线 playground 无付费墙；署名来自页面 author @id（archlang.uk）与 GitHub github.com/ChanMeng666/archlang，Show HN 提交者 chanmeng（HN item 50706368，score 270）；图标取 /brand/archlang-apple-touch.png（HTTP 200）放大至 256×256。 本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-06",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "design-tools",
     "makerType": "indie"
   },
   {
@@ -4854,14 +4712,13 @@
     ],
     "developerName": "SolHub",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-06",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "2026-12-06 实测访问 https://guitarist.tools（HTTP 200），核对 <title>guitarist.tools — Free Open-Source Guitar Practice Studio</title> 与 og:description；页面明示「Local-First & Free Forever / No accounts, no cloud lock-in, no subscriptions」「Not a startup. Just a fun hobby project」，Web 版可直接在浏览器用，免费依据明确；开源仓库 github.com/Guitarist-Tools/guitarist.tools；Show HN 提交者 mgechev（HN item 50735795，score 187），站点页脚/About 未给出作者真名，developerName 留空不编造；图标取 /icon-180.png（HTTP 200）放大至 256×256。 本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-06",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "fun-tools",
     "makerType": "company"
   },
   {
@@ -4884,14 +4741,13 @@
     ],
     "developerName": "Tahirou LM",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-06",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "2026-12-06 实测访问 https://excalideo.com（HTTP 200）及 /pricing（HTTP 200），核对 <title>Excalideo — Free video editor for you and your AI agents</title> 与 og:description；定价页明确 Free「€0 forever / Available now / No card, no trial, no watermark」，并列出免费包含 1080p 导出、AI 助手、MCP connector 等，JSON-LD Offer price=0 EUR；署名 Tahirou LM 来自 Product Hunt 上新页 maker @tahirou_lm 的自我介绍「I'm Tahirou, and I built Excalideo」；图标取 /icons/apple-touch-icon.png（HTTP 200）放大至 256×256。 本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-06",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "creator-tools",
     "makerType": "indie"
   },
   {
@@ -4914,14 +4770,13 @@
     ],
     "developerName": "Shreyas Krishnan",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-06",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "2026-12-06 实测访问 https://naksa.ink（HTTP 200），核对 <title>Naksa — Structured thought, 240Hz ink, and signed documents in one workspace</title> 与 og:description；定价区明示「Personal Studio $0 / forever / Full creative & document studio for individuals」，JSON-LD 含 Offer「Personal Free Forever price=0 USD」与「Teams & Business price=8 USD」，个人免费层明确可用；Product Hunt 页面有零登录白板 app.naksa.ink/whiteboard 与 PDF studio 可直接试用；署名 Shreyas Krishnan 来自 Product Hunt maker @shreyas_krishnan 的发布说明「We built Naksa...」；图标取 /apple-touch-icon.png（HTTP 200）放大至 256×256。 本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-06",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "productivity",
     "makerType": "indie"
   },
   {
@@ -4944,14 +4799,13 @@
     ],
     "developerName": "swarkentin",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-06",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "2026-12-06 实测访问 https://swarkentin.github.io/synth-patch-hero/（HTTP 200），核对 <title>Synth Patch Hero</title>；页面正文为纯前端互动游戏，无付费墙、无账号、无购买入口，GitHub Pages 静态站免费开放；署名 swarkentin 来自站点 GitHub Pages 用户名与 Show HN 提交者 kaidon 在 HN item 50623232（score 151）评论中对作者的指认，页面内未给出真名，故用可核实的 handle；图标取 apple-touch-icon.png（HTTP 200）放大至 256×256。 本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-06",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "fun-tools",
     "makerType": "indie"
   },
   {
@@ -4973,14 +4827,13 @@
     ],
     "developerName": "SolYoung",
     "developerLogin": "solyoung",
+    "submittedBy": "solyoung",
     "publishedAt": "2026-12-06",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-06",
     "isDemo": false,
-    "submittedBy": "solyoung",
-    "oldCategory": "web-utilities",
     "makerType": "indie"
   },
   {
@@ -4990,8 +4843,8 @@
     "icon": "/icons/aidropagent-shipping-cost-calculator-mxbo3hub.png",
     "shortDescription": "Estimate per-order and monthly fulfillment costs for ecommerce parcels shipping from China.",
     "description": "For ecommerce sellers comparing quotes, the calculator estimates storage, handling, packing and transportation. Enter destination, packed dimensions, actual weight and order volume. Use the same parcel profile for each comparison, and request a confirmed quote for any charge marked pending.",
-    "shortDescriptionEn": "",
-    "descriptionEn": "",
+    "shortDescriptionZh": "估算从中国发货的电商包裹单笔与月度履约成本。",
+    "descriptionZh": "面向需要比价的电商卖家，这个计算器可估算仓储、操作、包装和运输费用。输入目的地、包装尺寸、实际重量和订单量即可得出结果。每次比价时请使用相同的包裹参数，对标注为待定的费用应另行索取确认报价。",
     "websiteUrl": "https://aidropagent.com/shipping-cost-calculator/",
     "category": "util-calc",
     "tags": [
@@ -5002,16 +4855,13 @@
     ],
     "developerName": "AIDropAgent Team",
     "developerLogin": "aidropagent",
+    "submittedBy": "aidropagent",
     "publishedAt": "2026-12-06",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-06",
     "isDemo": false,
-    "submittedBy": "aidropagent",
-    "shortDescriptionZh": "估算从中国发货的电商包裹单笔与月度履约成本。",
-    "descriptionZh": "面向需要比价的电商卖家，这个计算器可估算仓储、操作、包装和运输费用。输入目的地、包装尺寸、实际重量和订单量即可得出结果。每次比价时请使用相同的包裹参数，对标注为待定的费用应另行索取确认报价。",
-    "oldCategory": "web-utilities",
     "makerType": "indie"
   },
   {
@@ -5033,14 +4883,13 @@
     ],
     "developerName": "AI Game Makers",
     "developerLogin": "aigamemakers",
+    "submittedBy": "aigamemakers",
     "publishedAt": "2026-12-06",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-06",
     "isDemo": false,
-    "submittedBy": "aigamemakers",
-    "oldCategory": "ai-tools",
     "makerType": "indie"
   },
   {
@@ -5062,14 +4911,13 @@
     ],
     "developerName": "NOISES",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-07",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部人工核验：官网页面可读取完整功能说明（CF 对自动化直连返回挑战页，属站点防护而非失效），录音、键盘演奏、分享链接与 live jam 描述一致；noises.stream 另有 soundcheck、metronome 与 open jam。开发者无 SolHub 账号，故不挂开发者主页链接。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-07",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "creator-tools",
     "makerType": "indie"
   },
   {
@@ -5091,14 +4939,13 @@
     ],
     "developerName": "精选副业",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-07",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部人工核验：页面返回 HTTP 200，五题表单、固定规则推荐与结果页均可实际使用；测评不预测收入。作者注明邮箱仅供审核联络、不公开展示，故开发者字段使用团队名、不挂主页链接。本条由 SolHub 编辑部收录，非作者本人提交。",
     "verifiedAt": "2026-12-07",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "productivity",
     "makerType": "indie"
   },
   {
@@ -5119,14 +4966,13 @@
     ],
     "developerName": "DogeSMS",
     "developerLogin": "solhub_editor",
+    "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-08",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部人工核验：官网 /zh-CN/freesms 可读取完整功能说明，14 个公共号码、按国家浏览、收件箱预览与邮件描述一致；页面明确提示「短信公开、敏感事务请勿使用」；图标取自官网 android-chrome-192x192.png。开发者无 SolHub 账号，故不挂开发者主页链接。本条由 SolHub 编辑部收录，非作者本人提交；投稿中的 Telegram 频道链接未收录。",
     "verifiedAt": "2026-12-08",
     "isDemo": false,
-    "submittedBy": "solhub_editor",
-    "oldCategory": "web-utilities",
     "makerType": "indie"
   },
   {
@@ -5136,8 +4982,8 @@
     "icon": "https://solhub-auth.solyoung.top/icon/b488aeff274241a6",
     "shortDescription": "Download Instagram media and analyze Reels",
     "description": "SuperIns is a Chrome extension for downloading Instagram media and researching Reels. Save individual posts or batch-download selected videos and photos to a folder on your computer. Sort scanned posts by views, likes, or engagement. With Pro, compare two saved accounts and export selected post data to CSV.",
-    "shortDescriptionEn": "",
-    "descriptionEn": "",
+    "shortDescriptionZh": "下载 Instagram 媒体并分析 Reels 数据的 Chrome 扩展。",
+    "descriptionZh": "SuperIns 是一款 Chrome 扩展，用于下载 Instagram 媒体和研究 Reels。可保存单条帖子，或批量下载选中的视频和图片到本地文件夹。扫描到的帖子能按播放量、点赞或互动率排序。Pro 版支持对比两个已保存账号，并将选定帖子数据导出为 CSV。",
     "websiteUrl": "https://superins.net/",
     "category": "util-social",
     "tags": [
@@ -5147,16 +4993,13 @@
     ],
     "developerName": "Robin",
     "developerLogin": "lysddp",
+    "submittedBy": "lysddp",
     "publishedAt": "2026-12-08",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-08",
     "isDemo": false,
-    "submittedBy": "lysddp",
-    "shortDescriptionZh": "下载 Instagram 媒体并分析 Reels 数据的 Chrome 扩展。",
-    "descriptionZh": "SuperIns 是一款 Chrome 扩展，用于下载 Instagram 媒体和研究 Reels。可保存单条帖子，或批量下载选中的视频和图片到本地文件夹。扫描到的帖子能按播放量、点赞或互动率排序。Pro 版支持对比两个已保存账号，并将选定帖子数据导出为 CSV。",
-    "oldCategory": "creator-tools",
     "makerType": "indie"
   },
   {
@@ -5166,8 +5009,8 @@
     "icon": "https://solhub-auth.solyoung.top/icon/bc4fe0e8974f476b",
     "shortDescription": "TikTok Video Downloader Without Watermark",
     "description": "Download TikTok videos without a watermark, save photo posts as images, and bulk download selected TikTok profile posts with KeepTik for Chrome and Edge.",
-    "shortDescriptionEn": "",
-    "descriptionEn": "",
+    "shortDescriptionZh": "无水印下载 TikTok 视频的浏览器扩展。",
+    "descriptionZh": "KeepTik 支持在 Chrome 和 Edge 上无水印下载 TikTok 视频，把图文帖子保存为图片，还能批量下载指定 TikTok 账号下的帖子。",
     "websiteUrl": "https://keeptik.com/",
     "category": "util-social",
     "tags": [
@@ -5177,16 +5020,13 @@
     ],
     "developerName": "Robin",
     "developerLogin": "lysddp",
+    "submittedBy": "lysddp",
     "publishedAt": "2026-12-08",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-08",
     "isDemo": false,
-    "submittedBy": "lysddp",
-    "shortDescriptionZh": "无水印下载 TikTok 视频的浏览器扩展。",
-    "descriptionZh": "KeepTik 支持在 Chrome 和 Edge 上无水印下载 TikTok 视频，把图文帖子保存为图片，还能批量下载指定 TikTok 账号下的帖子。",
-    "oldCategory": "creator-tools",
     "makerType": "indie"
   },
   {
@@ -5196,8 +5036,8 @@
     "icon": "https://solhub-auth.solyoung.top/icon/694233f397884445",
     "shortDescription": "Clean your Bluesky history with control and privacy.",
     "description": "BskyDelete lets Bluesky users filter, review, export, and bulk-delete posts, likes, and reposts, plus clean following lists through official OAuth.",
-    "shortDescriptionEn": "",
-    "descriptionEn": "",
+    "shortDescriptionZh": "帮 Bluesky 用户筛选并批量清理历史内容。",
+    "descriptionZh": "BskyDelete 让 Bluesky 用户筛选、查看、导出并批量删除帖子、点赞和转发，也能清理关注列表。整个流程通过官方 OAuth 授权完成。",
     "websiteUrl": "https://bskydelete.com/",
     "category": "util-social",
     "tags": [
@@ -5207,16 +5047,13 @@
     ],
     "developerName": "Robin",
     "developerLogin": "lysddp",
+    "submittedBy": "lysddp",
     "publishedAt": "2026-12-08",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-08",
     "isDemo": false,
-    "submittedBy": "lysddp",
-    "shortDescriptionZh": "帮 Bluesky 用户筛选并批量清理历史内容。",
-    "descriptionZh": "BskyDelete 让 Bluesky 用户筛选、查看、导出并批量删除帖子、点赞和转发，也能清理关注列表。整个流程通过官方 OAuth 授权完成。",
-    "oldCategory": "creator-tools",
     "makerType": "indie"
   },
   {
@@ -5226,8 +5063,8 @@
     "icon": "https://solhub-auth.solyoung.top/icon/0239b16006954c04",
     "shortDescription": "Bulk delete X posts privately from your browser.",
     "description": "DeleteTweets bulk-removes X posts, retweets, replies, and likes with keyword, date, and engagement filters, archive import, backups, and local browser processing.",
-    "shortDescriptionEn": "",
-    "descriptionEn": "",
+    "shortDescriptionZh": "在浏览器本地批量删除 X 帖子的工具。",
+    "descriptionZh": "DeleteTweets 可批量删除 X 帖子、转推、回复和点赞，支持按关键词、日期和互动数据筛选。还能导入存档、创建备份，所有处理都在本地浏览器中完成。",
     "websiteUrl": "https://deletetweets.net/",
     "category": "util-social",
     "tags": [
@@ -5237,16 +5074,13 @@
     ],
     "developerName": "Robin",
     "developerLogin": "lysddp",
+    "submittedBy": "lysddp",
     "publishedAt": "2026-12-08",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-08",
     "isDemo": false,
-    "submittedBy": "lysddp",
-    "shortDescriptionZh": "在浏览器本地批量删除 X 帖子的工具。",
-    "descriptionZh": "DeleteTweets 可批量删除 X 帖子、转推、回复和点赞，支持按关键词、日期和互动数据筛选。还能导入存档、创建备份，所有处理都在本地浏览器中完成。",
-    "oldCategory": "creator-tools",
     "makerType": "indie"
   },
   {
@@ -5256,8 +5090,8 @@
     "icon": "https://solhub-auth.solyoung.top/icon/0b3f271793684b19",
     "shortDescription": "Clean TikTok reposts, likes, favorites, and videos privately.",
     "description": "DeleteTik removes TikTok reposts, likes, favorites, and posted videos in bulk from Chrome or Edge, with local processing, filters, and no password sharing.",
-    "shortDescriptionEn": "",
-    "descriptionEn": "",
+    "shortDescriptionZh": "批量清理 TikTok 转发、点赞、收藏和视频。",
+    "descriptionZh": "DeleteTik 可在 Chrome 或 Edge 中批量删除 TikTok 的转发、点赞、收藏和已发布视频。处理在本地进行，支持筛选，无需提供密码。",
     "websiteUrl": "https://deletetik.com/",
     "category": "util-social",
     "tags": [
@@ -5267,16 +5101,13 @@
     ],
     "developerName": "Robin",
     "developerLogin": "lysddp",
+    "submittedBy": "lysddp",
     "publishedAt": "2026-12-08",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-08",
     "isDemo": false,
-    "submittedBy": "lysddp",
-    "shortDescriptionZh": "批量清理 TikTok 转发、点赞、收藏和视频。",
-    "descriptionZh": "DeleteTik 可在 Chrome 或 Edge 中批量删除 TikTok 的转发、点赞、收藏和已发布视频。处理在本地进行，支持筛选，无需提供密码。",
-    "oldCategory": "creator-tools",
     "makerType": "indie"
   },
   {
@@ -5298,24 +5129,23 @@
     ],
     "developerName": "Par Meter Tech",
     "developerLogin": "parmetertech",
+    "submittedBy": "parmetertech",
     "publishedAt": "2026-12-09",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "人工访问 https://parmetertech.com/blog/dli-calculator，核对页面可访问、工具可正常计算、名称与介绍一致后核验通过。",
     "verifiedAt": "2026-12-09",
     "isDemo": false,
-    "submittedBy": "parmetertech",
-    "oldCategory": "web-utilities",
     "makerType": "indie"
   },
   {
     "id": "pancake-moji-simulator-mxho02m4",
     "slug": "pancake-moji-simulator-mxho02m4",
     "name": "Pancake Moji Simulator",
+    "icon": "https://hitgames.io/assets/pancake-moji-simulator.webp",
     "shortDescription": "Draw with chocolate, strawberry or maple syrup on a pancake and save a PNG.",
     "description": "Choose chocolate, strawberry or maple syrup and draw on a warm pancake with a mouse, touch or keyboard. Save the finished doodle as a PNG to share. This free creative browser game has no sign-up and no timer.",
     "websiteUrl": "https://hitgames.io/games/pancake-moji-simulator/",
-    "icon": "https://hitgames.io/assets/pancake-moji-simulator.webp",
     "category": "fun-play",
     "tags": [
       "browser game",
@@ -5324,24 +5154,24 @@
       "casual"
     ],
     "developerName": "HitGames",
+    "developerLogin": "hitgames",
+    "submittedBy": "hitgames",
     "publishedAt": "2026-12-10",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-10",
     "isDemo": false,
-    "submittedBy": "hitgames",
-    "oldCategory": "fun-tools",
     "makerType": "indie"
   },
   {
     "id": "word-relay-mxho1amt",
     "slug": "word-relay-mxho1amt",
     "name": "Word Relay",
+    "icon": "https://hitgames.io/assets/word-relay.webp",
     "shortDescription": "Change one letter at a time to reach the target word in a free daily word ladder.",
     "description": "Change one letter per move while keeping every step a valid English word. Solve the same daily board as other players, train without a timer, revisit older puzzles or try the 60-second sprint.",
     "websiteUrl": "https://hitgames.io/games/word-relay/",
-    "icon": "https://hitgames.io/assets/word-relay.webp",
     "category": "fun-play",
     "tags": [
       "word ladder",
@@ -5349,24 +5179,24 @@
       "daily puzzle"
     ],
     "developerName": "HitGames",
+    "developerLogin": "hitgames",
+    "submittedBy": "hitgames",
     "publishedAt": "2026-12-10",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-10",
     "isDemo": false,
-    "submittedBy": "hitgames",
-    "oldCategory": "fun-tools",
     "makerType": "indie"
   },
   {
     "id": "signal-survey-mxho1zh1",
     "slug": "signal-survey-mxho1zh1",
     "name": "Signal Survey",
+    "icon": "https://hitgames.io/assets/signal-survey.webp",
     "shortDescription": "Answer six trivia prompts in familiar- or unusual-answer modes. Practice untimed or replay past rounds.",
     "description": "Six prompts per round let you look for familiar answers or think of less obvious ones. Practice without a timer, try a timed round or replay the previous 13 daily rounds. It plays in a desktop or mobile browser.",
     "websiteUrl": "https://hitgames.io/games/signal-survey/",
-    "icon": "https://hitgames.io/assets/signal-survey.webp",
     "category": "fun-test",
     "tags": [
       "daily quiz",
@@ -5374,24 +5204,24 @@
       "browser game"
     ],
     "developerName": "HitGames",
+    "developerLogin": "hitgames",
+    "submittedBy": "hitgames",
     "publishedAt": "2026-12-10",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-10",
     "isDemo": false,
-    "submittedBy": "hitgames",
-    "oldCategory": "fun-tools",
     "makerType": "indie"
   },
   {
     "id": "trench-signal-mxho22g7",
     "slug": "trench-signal-mxho22g7",
     "name": "Trench Signal",
+    "icon": "https://hitgames.io/assets/trench-signal.webp",
     "shortDescription": "Find rare answers across seven daily trivia prompts or explore themed challenges.",
     "description": "Find a correct answer that is less likely to come to mind for seven timed prompts. The free daily English quiz also offers an untimed practice mode and 150 themed challenges for repeat play.",
     "websiteUrl": "https://hitgames.io/games/trench-signal/",
-    "icon": "https://hitgames.io/assets/trench-signal.webp",
     "category": "fun-play",
     "tags": [
       "rare answers",
@@ -5399,24 +5229,24 @@
       "trivia"
     ],
     "developerName": "HitGames",
+    "developerLogin": "hitgames",
+    "submittedBy": "hitgames",
     "publishedAt": "2026-12-10",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-10",
     "isDemo": false,
-    "submittedBy": "hitgames",
-    "oldCategory": "fun-tools",
     "makerType": "indie"
   },
   {
     "id": "virtue-compass-mxho25fx",
     "slug": "virtue-compass-mxho25fx",
     "name": "Virtue Compass",
+    "icon": "https://hitgames.io/assets/virtue-compass.webp",
     "shortDescription": "Explore your responses to everyday situations and see seven virtue scores in a 14- or 28-question quiz.",
     "description": "Choose the 14-question quick round or the 28-question full round. Your everyday decisions produce a set of scores across seven virtues and a suggestion for a small habit to try. This is a free self-reflection quiz for desktop or mobile.",
     "websiteUrl": "https://hitgames.io/games/virtue-compass/",
-    "icon": "https://hitgames.io/assets/virtue-compass.webp",
     "category": "fun-test",
     "tags": [
       "reflection",
@@ -5424,14 +5254,14 @@
       "seven virtues"
     ],
     "developerName": "HitGames",
+    "developerLogin": "hitgames",
+    "submittedBy": "hitgames",
     "publishedAt": "2026-12-10",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-10",
     "isDemo": false,
-    "submittedBy": "hitgames",
-    "oldCategory": "fun-tools",
     "makerType": "indie"
   },
   {
@@ -5443,8 +5273,6 @@
     "description": "给需要先核对结算台账和售后退款导出的小店用。选两份 UTF-8 CSV，先在浏览器里跑一遍预检：检查必需列是否齐全、同一店铺内有没有重复的退款编号、退款记录能否匹配到订单，并给出每条问题在原表中的行号，方便回去改表。订单号的前导零会保留，不会被当成数字吃掉。\n\n文件只在当前浏览器读取，不上传；预检免费、免登录，两张表合计 300 条以内、单个文件不超过 1 MB。没有现成数据也可以先用内置的虚构样例走一遍。退款核减金额的完整复核由另售的正式版（Windows 11 解压即用）给出，页面上另提供 59 元的人工试单。",
     "shortDescriptionEn": "Pre-check two CSVs locally in your browser to catch duplicate refunds per store and unmatched orders, with original row numbers.",
     "descriptionEn": "Built for small shops that need to verify a settlement ledger and a refunds export before anything else. Pick two UTF-8 CSVs and run the pre-check in the browser: it verifies the required columns, looks for duplicate refund IDs within the same store, checks whether refund rows match an order, and reports the original row number for each problem so you can go back and fix the sheet. Leading zeros in order numbers are preserved instead of being eaten as digits.\n\nFiles are read in the current browser and never uploaded. The pre-check is free and needs no account, with up to 300 rows across both files and 1 MB per file. A built-in fictional sample lets you try it without your own data. Full refund-amount reconciliation comes from the separate paid desktop edition (unzip and run on Windows 11), and an optional manual trial order is offered at ¥59.",
-    "shortDescriptionZh": "",
-    "descriptionZh": "",
     "websiteUrl": "https://xiaoma-office-preview-dfb08fb.deed.page/refund.html",
     "category": "work-docs",
     "tags": [
@@ -5473,8 +5301,6 @@
     "description": "给要背诵课程材料的学生用。粘贴笔记，或打开文字版 PDF、PPTX、照片、甚至一段课堂录音，工具会在浏览器里抽出问答卡、定义卡和填空卡；每张卡都带着「这条来自笔记第几行」的锚点，改答案前能先核对原文。\n\n生成后可以逐张改措辞、删除或补卡，再用内置的间隔重复过一遍，导出成 CSV（可导入 Quizlet）或 Anki 的 .apkg。导出的是你改过的那一版，不是固定模板。\n\n基础转换（解析、出卡、复习、导出）免费、免注册、不设每日次数，文件只在本机读取、不上传；起音录音转写上限 10 MB。正式上线后的付费部分只针对 AI 润色卡片质量与更快的录音处理，具体价格在官网定价页。适合 13 岁以上，未满 18 岁需监护人同意。站点独立运营，与 Anki、Quizlet 无关联。",
     "shortDescriptionEn": "Turn lecture notes, PDFs, slides, board photos or a recording into editable flashcards, each anchored to its source line.",
     "descriptionEn": "For students who need to memorise course material. Paste your notes, or open a text-based PDF, a PPTX deck, a photo of the board or even a short lecture recording, and the tool extracts question, definition and fill-in-the-blank cards in the browser. Every card carries an anchor back to the line of notes it came from, so you can check the wording before trusting the answer.\n\nAfter generating you can reword, delete or add cards, run the built-in spaced-repetition loop, then export the deck you edited (not a fixed template) as CSV for Quizlet or as Anki's .apkg. Recordings are capped at 10 MB.\n\nThe basic converter — parsing, cards, review, export — is free, needs no account, has no daily count and no card limit, and reads files on your device without uploading them. Paid plans, opening at launch, only add AI-written card quality and faster recording processing; prices sit on the site's pricing page. Intended for ages 13+, with guardian permission under 18. The site is independent and not affiliated with Anki or Quizlet.",
-    "shortDescriptionZh": "",
-    "descriptionZh": "",
     "websiteUrl": "https://aiflashcardmakerfromnotes.com/",
     "category": "work-flow",
     "tags": [
@@ -5504,8 +5330,6 @@
     "description": "给要对照语言成绩申请院校的人用。输入一个 PTE Academic 成绩，就能看到对应的 IELTS 分数段；反过来也行，另外覆盖 TOEFL iBT 的 0–120 区间和 Duolingo English Test 的 10–160。\n\n结果不是猜的：每个换算值下面都跟着它来自哪张官方对照表（例如 Pearson 2021 concordance report）以及这张表最近一次核对的时间（站点标注为 2026-11-29），填表时可以直接照着写。\n\n换算全部在浏览器里完成，输入的成绩不上传；免费、无需账号，也不涉及付款。需要注意院校各自设最低分，结果只作规划参考，递交前仍要按申请学校的要求确认。站点独立运营，与 Pearson、IELTS、ETS、Duolingo 均无关联。",
     "shortDescriptionEn": "Convert scores across PTE, IELTS, TOEFL iBT and Duolingo, with the source table and check date shown for every result.",
     "descriptionEn": "For applicants who need to line up English test scores against a school's requirement. Enter a PTE Academic score and see the matching IELTS band, or convert the other way; TOEFL iBT (0–120) and the Duolingo English Test (10–160) are covered too.\n\nNothing is guessed: under each equivalent sits the official concordance table it was read from (for example the Pearson 2021 concordance report) and the date that table was last checked, shown on the site as 2026-11-29, so you can put the number on a form with confidence.\n\nEvery conversion runs in your browser and the score you type never leaves the page. It is free, needs no account and takes no payment. Institutions set their own minimums, so treat each equivalent as indicative for planning and confirm it with the place you are applying to. The site is independent and not affiliated with Pearson, IELTS, ETS or Duolingo.",
-    "shortDescriptionZh": "",
-    "descriptionZh": "",
     "websiteUrl": "https://ptetoieltsconverter.com/",
     "category": "util-calc",
     "tags": [
@@ -5530,32 +5354,33 @@
     "id": "sakuracat-mxk5wjpn",
     "slug": "sakuracat-mxk5wjpn",
     "name": "SakuraCat",
+    "icon": "https://solhub-auth.solyoung.top/icon/3f67bdca1c7e40ff",
     "shortDescription": "面向需要网络代理工具的用户，提供注册入口的在线服务",
     "description": "SakuraCat 是一家自 2020 年起运营的网络加速服务，专注为华人用户提供稳定、简洁的国际网络连接。",
     "websiteUrl": "https://c3-sakuracat.com/register?code=A0rGIXss",
-    "icon": "https://solhub-auth.solyoung.top/icon/3f67bdca1c7e40ff",
     "category": "util-net",
     "tags": [
       "在线服务",
       "需注册"
     ],
     "developerName": "SakuraCat",
+    "developerLogin": "sakuracat",
+    "submittedBy": "sakuracat",
     "publishedAt": "2026-12-12",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-12",
-    "isDemo": false,
-    "submittedBy": "sakuracat"
+    "isDemo": false
   },
   {
     "id": "sku-photo-desk-mxk7z3x0",
     "slug": "sku-photo-desk-mxk7z3x0",
     "name": "SKU Photo Desk",
+    "icon": "https://solhub-auth.solyoung.top/icon/bd7c1f245b5a4502",
     "shortDescription": "上架前用商品编号核对图片文件名，找出缺图、重名和一图多款的问题，免费下载 CSV。",
     "description": "一款杯子有薄荷绿和铁锈红两个编号，摄影师交付的其中一张图却写了两个编号。打开示例就能看到它被单独标出，清单里还会列出没有匹配图片的款式。\n\n适合电商运营和商品摄影交付。粘贴编号，选择本地文件或粘贴文件名。网页只看文件名，图片留在电脑上。无需注册，可免费导出核对表。另有 ¥59 一次购买的离线版，可看缩略图、人工分配和批量改名，购买需登录货摊网。",
     "websiteUrl": "https://sku-photo-desk.pages.dev/",
-    "icon": "https://solhub-auth.solyoung.top/icon/bd7c1f245b5a4502",
     "category": "work-docs",
     "tags": [
       "商品图",
@@ -5565,22 +5390,23 @@
       "文件整理"
     ],
     "developerName": "SKU Photo Desk",
+    "developerLogin": "skuphotodesk",
+    "submittedBy": "skuphotodesk",
     "publishedAt": "2026-12-12",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-12",
-    "isDemo": false,
-    "submittedBy": "skuphotodesk"
+    "isDemo": false
   },
   {
     "id": "caption-offset-mxk8atu5",
     "slug": "caption-offset-mxk8atu5",
     "name": "Caption Offset",
+    "icon": "https://caption-offset.pages.dev/favicon.svg",
     "shortDescription": "片头剪短了，整集字幕慢半拍？用浏览器免费平移 SRT 时间轴，对照原时间预览并下载新字幕。",
     "description": "对白在 12.500 秒开始，字幕却在 14 秒出现。载入 SRT，选 Earlier，填 1.500 秒，就能看到新旧时间逐条对照。支持直接粘贴或选择本地文件，字幕留在浏览器里，网页版无需注册，单个 SRT 可免费导出。\n\n适合剪掉片头、拼接片段后产生的固定时间差。越播越偏的情况需要另查帧率或剪辑点。另有离线批量版 ¥39 一次购买，支持文件夹、多份 UTF-8 SRT 与 VTT 混合处理和 ZIP 导出，购买需登录货摊网。",
     "websiteUrl": "https://caption-offset.pages.dev/",
-    "icon": "https://caption-offset.pages.dev/favicon.svg",
     "category": "create-video",
     "tags": [
       "字幕",
@@ -5590,13 +5416,14 @@
       "时间轴"
     ],
     "developerName": "SKU Photo Desk",
+    "developerLogin": "skuphotodesk",
+    "submittedBy": "skuphotodesk",
     "publishedAt": "2026-12-12",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-12",
-    "isDemo": false,
-    "submittedBy": "skuphotodesk"
+    "isDemo": false
   },
   {
     "id": "voltreflex-mxkhwzh5",
@@ -5605,7 +5432,6 @@
     "shortDescription": "Test your reaction time in milliseconds across 5, 10 or 20 rounds, then compare your fastest response with your average.",
     "description": "Wait for the screen to turn green, then click, tap or press Space. VoltReflex shows each round in milliseconds so you can see how consistent your responses are. Try the audio test to compare sight and sound, or switch to the reflex game to see how accurately you can hit a series of targets.\n\nThe tests are free and run in a desktop or mobile browser without a download or account. For a fairer comparison between sessions, use the same device and input method each time.",
     "websiteUrl": "https://voltreflex.com/",
-    "icon": "",
     "category": "fun-play",
     "tags": [
       "reaction time",
@@ -5616,22 +5442,23 @@
       "free"
     ],
     "developerName": "VoltReflex",
+    "developerLogin": "robiul",
+    "submittedBy": "robiul",
     "publishedAt": "2026-12-12",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-12",
-    "isDemo": false,
-    "submittedBy": "robiul"
+    "isDemo": false
   },
   {
     "id": "voicetestlab-mxkiqrzo",
     "slug": "voicetestlab-mxkiqrzo",
     "name": "VoiceTestLab",
+    "icon": "https://solhub-auth.solyoung.top/icon/a6ae02d94e0a4c7d",
     "shortDescription": "免费在线音域测试，唱一分钟就知道你的音域和声部。无需注册，音频只在浏览器本地分析。",
     "description": "VoiceTestLab 是一个在浏览器里就能用的免费嗓音实验室，核心是在线音域测试。从最舒服的低音唱到最高音，每个音保持约 2 秒，大约一分钟就能看到你的最低音和最高音（含 Hz）、能唱几个八度、和男低音到女高音 7 个声部的匹配度，还有音域相近的知名歌手，结果可以存成图片分享。只有稳住的音才算数，破音不会把音域算宽。站内还有声部测试、声音频率（Hz）测试、说话音高测试、低沉声音测试、最高音 / 最低音测试、音准测试、人声调音器、绝对音感测试和五音不全测试，全部免费、免注册，音频只在你的设备上分析，不会上传。另有 AI 声音评分、AI 唱歌评分和 AI 角色配音（圣诞老人、机器人、儿童等声音）等可选功能，需要账号和积分，新账号可免费试用一次。",
     "websiteUrl": "https://voicetestlab.com/zh",
-    "icon": "https://solhub-auth.solyoung.top/icon/a6ae02d94e0a4c7d",
     "category": "create-audio",
     "tags": [
       "音域测试",
@@ -5642,13 +5469,14 @@
       "免费"
     ],
     "developerName": "VoiceTestLab Team",
+    "developerLogin": "voicetestlab",
+    "submittedBy": "voicetestlab",
     "publishedAt": "2026-12-12",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-12",
-    "isDemo": false,
-    "submittedBy": "voicetestlab"
+    "isDemo": false
   },
   {
     "id": "mediatourl-mxkqrfii",
@@ -5657,7 +5485,6 @@
     "shortDescription": "Review images, screenshots and PDFs in a browser before creating a shareable link.",
     "description": "MediaToURL helps support teams, developers and designers prepare files for handoff. Inspect an image locally, crop or rotate when needed, and only upload if you want a hosted link. The screenshot workspace lets you see the capture and check its dimensions and file size before adding it to a bug report. Separate workspaces handle other file types, including PDFs, clips and audio. Free hosted uploads have usage and file-size limits.",
     "websiteUrl": "https://mediatourl.com/",
-    "icon": "",
     "category": "work-docs",
     "tags": [
       "screenshots",
@@ -5666,22 +5493,23 @@
       "PDF"
     ],
     "developerName": "MediaToURL",
+    "developerLogin": "mediatourlcom",
+    "submittedBy": "mediatourlcom",
     "publishedAt": "2026-12-12",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-12",
-    "isDemo": false,
-    "submittedBy": "mediatourlcom"
+    "isDemo": false
   },
   {
     "id": "reaction-time-test-mxly4dz6",
     "slug": "reaction-time-test-mxly4dz6",
     "name": "Reaction Time Test",
+    "icon": "https://reactiontimetestonline.com/_a/icon-192.09c7c6127d.png",
     "shortDescription": "等屏幕变绿，点一下或按空格，用五轮平均值和最佳成绩比较自己的反应速度。",
     "description": "Reaction Time Test 是一款免费、无需注册的在线反应时间测试工具，支持鼠标、触屏和键盘。经典模式以毫秒显示五轮有效成绩的平均值和最快一次的用时，抢按不计入有效轮次。还可以试试 F1 熄灯起步、听声反应和颜色选择，或邀请朋友用同一台设备轮流挑战。想比较两次表现时，建议固定屏幕和输入方式，把抢按次数也记下来。",
     "websiteUrl": "https://reactiontimetestonline.com/",
-    "icon": "https://reactiontimetestonline.com/_a/icon-192.09c7c6127d.png",
     "category": "fun-test",
     "tags": [
       "反应时间",
@@ -5691,22 +5519,23 @@
       "计时"
     ],
     "developerName": "Reaction Time Test",
+    "developerLogin": "reactiontime",
+    "submittedBy": "reactiontime",
     "publishedAt": "2026-12-13",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-13",
-    "isDemo": false,
-    "submittedBy": "reactiontime"
+    "isDemo": false
   },
   {
     "id": "email-validation-org-mxnt24q5",
     "slug": "email-validation-org-mxnt24q5",
     "name": "Email-Validation.org",
+    "icon": "https://email-validation.org/icon-512.png",
     "shortDescription": "Check email addresses before you send with a web checker, bulk uploads, REST API, and a hosted MCP server.",
     "description": "Email validation API with a hosted MCP server for AI agents: checks addresses before you send (valid, invalid, catch-all, unknown, disposable). Check individual addresses in the browser or verify lists in bulk. 10,000 checks for $22 once, credits valid 24 months.",
     "websiteUrl": "https://email-validation.org/",
-    "icon": "https://email-validation.org/icon-512.png",
     "category": "dev-code",
     "tags": [
       "Email verification",
@@ -5716,22 +5545,23 @@
       "Bulk verification"
     ],
     "developerName": "Email Validation LLC",
+    "developerLogin": "alex_emailvalidation",
+    "submittedBy": "alex_emailvalidation",
     "publishedAt": "2026-12-14",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-14",
-    "isDemo": false,
-    "submittedBy": "alex_emailvalidation"
+    "isDemo": false
   },
   {
     "id": "youmiro-mxny2zf4",
     "slug": "youmiro-mxny2zf4",
     "name": "Youmiro",
+    "icon": "https://youmiro.com/youmiro-og.png",
     "shortDescription": "用文字或图片生成带声音的 AI 视频，面向内容创作者",
     "description": "Youmiro 是一个 AI 视频生成工具，支持文字转视频、图片转视频，并可生成带音频的片段。内置 Kling 2.6、Seedance 2.5、Wan 2.2、Suno v6 等视频与音乐模型，以及 Nano Banana、FLUX.1 Kontext 等图像模型。适合做音乐视频、产品广告、UGC 广告、短片和社交媒体内容。",
     "websiteUrl": "https://youmiro.com",
-    "icon": "https://youmiro.com/youmiro-og.png",
     "category": "create-video",
     "tags": [
       "AI视频",
@@ -5741,23 +5571,24 @@
       "广告素材"
     ],
     "developerName": "Youmiro",
+    "developerLogin": "youmiro",
+    "submittedBy": "youmiro",
     "publishedAt": "2026-12-15",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-15",
-    "isDemo": false,
-    "submittedBy": "youmiro"
+    "isDemo": false
   },
   {
     "id": "maigoc-mxo3ecqu",
     "slug": "maigoc-mxo3ecqu",
     "name": "麦高希简历 Maigoc",
+    "icon": "https://maigoc.com/icon.png?icon.0821fe.tot7n_.png",
     "shortDescription": "在线制作简历，支持导入旧稿、AI 润色和 PDF、Word 导出。制作洗水唛、吊牌和贴纸请访问 https://bq.maigoc.com/",
     "description": "第一次写简历，可以从岗位范例开始，把课程项目或实习经历写清楚。已经有简历，也可以导入 DOCX 或含可选文字的 PDF，核对时间和段落后换模板，不用重新录入。\n\n同一个项目投两个岗位，可以复制出不同版本。例如，投数据分析岗时把数据核对和分析方法放在前面，投运营岗时突出如何跟进问题。用 AI 润色后，逐句检查分工和结果是否属实，再预览分页，按招聘要求导出 PDF 或 Word。\n\n访客可在当前浏览器保存一份简历。使用 AI 和导出需登录，导出提供限时试用，试用外收费。\n\n制作服装标签、洗水唛、吊牌和贴纸，请访问麦高希标签站 https://bq.maigoc.com/",
     "websiteUrl": "https://maigoc.com/",
-    "icon": "https://maigoc.com/icon.png?icon.0821fe.tot7n_.png",
-    "category": "design-tool",
+    "category": "work-docs",
     "tags": [
       "简历制作",
       "简历模板",
@@ -5767,22 +5598,23 @@
       "服装标签"
     ],
     "developerName": "麦高希",
+    "developerLogin": "maigoc",
+    "submittedBy": "maigoc",
     "publishedAt": "2026-12-15",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-15",
-    "isDemo": false,
-    "submittedBy": "maigoc"
+    "isDemo": false
   },
   {
     "id": "translator-max-mxo3lvj2",
     "slug": "translator-max-mxo3lvj2",
     "name": "Translator Max",
+    "icon": "https://translatormax.com/android-chrome-512x512.png",
     "shortDescription": "AI document translation that keeps your original layout.",
     "description": "Translator Max translates PDF, DOCX, XLSX, PPTX and scanned documents into 100+ languages while preserving the original formatting. Upload a file, get a translated copy in minutes — built for teams that need fast, accurate multilingual documents without manual reformatting.",
     "websiteUrl": "https://translatormax.com",
-    "icon": "https://translatormax.com/android-chrome-512x512.png",
     "category": "work-write",
     "tags": [
       "AI翻译",
@@ -5791,13 +5623,14 @@
       "免费工具"
     ],
     "developerName": "Translator Max",
+    "developerLogin": "translatormax",
+    "submittedBy": "translatormax",
     "publishedAt": "2026-12-15",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-15",
-    "isDemo": false,
-    "submittedBy": "translatormax"
+    "isDemo": false
   },
   {
     "id": "wisdom-table",
@@ -5821,11 +5654,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-17",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://wisdomtable.ai/（HTTP 200），核对页面标题「The Wisdom Table — Pull Up a Chair」与简介/内容一致后收录（2026-12-17）。",
     "verifiedAt": "2026-12-17",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "localgpt",
@@ -5850,11 +5683,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-17",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://github.com/yazinsai/localgpt（HTTP 200），核对页面标题「GitHub - yazinsai/localgpt: Chat with your own LLM on iOS and Android. Run Ollama, llama.cpp, LM Stu」与简介/内容一致后收录（2026-12-17）。",
     "verifiedAt": "2026-12-17",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "p3dk",
@@ -5878,11 +5711,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-17",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://p3dk.com/（HTTP 200），核对页面标题「P3dK // Free Browser 3D-Print Workbench: STL Repair, Booleans, Lattices」与简介/内容一致后收录（2026-12-17）。",
     "verifiedAt": "2026-12-17",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "tabretake",
@@ -5907,11 +5740,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-17",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://github.com/gnawbit/tabretake（HTTP 200），核对页面标题「GitHub - gnawbit/tabretake: Record web app demos once and replay them after UI changes. Export READM」与简介/内容一致后收录（2026-12-17）。",
     "verifiedAt": "2026-12-17",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "prvctice-note",
@@ -5936,11 +5769,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-17",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://prvctice.com/（HTTP 200），核对页面标题「NOTE — Finally, your computer is fun.」与简介/内容一致后收录（2026-12-17）。",
     "verifiedAt": "2026-12-17",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "amda",
@@ -5964,11 +5797,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-17",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://github.com/cleett/amda（HTTP 200），核对页面标题「GitHub - cleett/amda: CUDA-compatible AMD GPU computing stack in pure Rust. Zero-ROCm, zero external」与简介/内容一致后收录（2026-12-17）。",
     "verifiedAt": "2026-12-17",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "lionsql",
@@ -5993,11 +5826,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-17",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://lionsql.com/（HTTP 200），核对页面标题「LionSQL — Single-Binary High-Concurrency OLTP Database Server」与简介/内容一致后收录（2026-12-17）。",
     "verifiedAt": "2026-12-17",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "grad",
@@ -6022,11 +5855,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-17",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://github.com/Gradiated/grad（HTTP 200），核对页面标题「GitHub - Gradiated/grad: Open-source post-training stack for developers. Train, evaluate and ship ta」与简介/内容一致后收录（2026-12-17）。",
     "verifiedAt": "2026-12-17",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "chonk",
@@ -6050,11 +5883,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-17",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://chonk.gg/（HTTP 200），核对页面标题「Chonk · Work through GitHub pull requests faster」与简介/内容一致后收录（2026-12-17）。",
     "verifiedAt": "2026-12-17",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "stift",
@@ -6078,11 +5911,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-17",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://www.stift.ink/（HTTP 200），核对页面标题「stift | a pencil for your codebase」与简介/内容一致后收录（2026-12-17）。",
     "verifiedAt": "2026-12-17",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "passenger",
@@ -6107,11 +5940,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-17",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://github.com/Zaneris/passenger（HTTP 200），核对页面标题「GitHub - Zaneris/passenger: An open-source IDE for C# and .NET, built with Avalonia, for Windows, ma」与简介/内容一致后收录（2026-12-17）。",
     "verifiedAt": "2026-12-17",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "notarity",
@@ -6135,11 +5968,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-17",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://notarity.com/en/（HTTP 200），核对页面标题「notarity: online notarisation and apostille, worldwide」与简介/内容一致后收录（2026-12-17）。",
     "verifiedAt": "2026-12-17",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "clipory",
@@ -6163,11 +5996,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-17",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://clipory.app/（HTTP 200），核对页面标题「Clipory: Clipboard Manager for Mac with Snippets and OCR」与简介/内容一致后收录（2026-12-17）。",
     "verifiedAt": "2026-12-17",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "expirity",
@@ -6191,11 +6024,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-17",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://expirity.io/（HTTP 200），核对页面标题「Expirity - Domain Expiry & DNS Monitoring for Agencies and Teams」与简介/内容一致后收录（2026-12-17）。",
     "verifiedAt": "2026-12-17",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "undertone",
@@ -6219,11 +6052,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-17",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://sparkyniner.github.io/undertone/（HTTP 200），核对页面标题「Undertone · Offline messaging through sound」与简介/内容一致后收录（2026-12-17）。",
     "verifiedAt": "2026-12-17",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "wikitv",
@@ -6247,11 +6080,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-17",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://television.wiki/（HTTP 200），核对页面标题「WikiTV」与简介/内容一致后收录（2026-12-17）。",
     "verifiedAt": "2026-12-17",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "untatu",
@@ -6275,11 +6108,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-17",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://untatu.com/（HTTP 200），核对页面标题「untatu — Free Multiplayer Party Games for Groups | No Download」与简介/内容一致后收录（2026-12-17）。",
     "verifiedAt": "2026-12-17",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "colotycoon",
@@ -6303,11 +6136,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-17",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://colotycoon.com/（HTTP 200），核对页面标题「ColoTycoon: a datacenter tycoon game in your browser」与简介/内容一致后收录（2026-12-17）。",
     "verifiedAt": "2026-12-17",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "heatmapseo",
@@ -6331,11 +6164,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-17",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://heatmapseo.com/（HTTP 200），核对页面标题「Google Maps Rank Tracker & Geo-Grid Heatmap | HeatmapSEO」与简介/内容一致后收录（2026-12-17）。",
     "verifiedAt": "2026-12-17",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "ai-wrap",
@@ -6360,11 +6193,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-17",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://ai-wrap.com/（HTTP 200），核对页面标题「AI Wrap: your Claude Code and Codex Wrapped video」与简介/内容一致后收录（2026-12-17）。",
     "verifiedAt": "2026-12-17",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "arden",
@@ -6389,11 +6222,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-18",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://github.com/arden-hq/arden（HTTP 200），核对页面标题「GitHub - arden-hq/arden: Open-source personal AI assistant that runs locally on your Mac. It handles」与简介/内容一致后收录（2026-12-18）。",
     "verifiedAt": "2026-12-18",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "polyact",
@@ -6418,11 +6251,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-18",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://polyact.ringlochid.me/（HTTP 200），核对页面标题「PolyAct CLI — Parallel coding tasks in one conversation」与简介/内容一致后收录（2026-12-18）。",
     "verifiedAt": "2026-12-18",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "eva-type",
@@ -6447,11 +6280,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-18",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://evatype.dev/（HTTP 200），核对页面标题「EVA Type: Evangelion fonts for the web」与简介/内容一致后收录（2026-12-18）。",
     "verifiedAt": "2026-12-18",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "bezelcut",
@@ -6476,11 +6309,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-18",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://bezelcut.com/（HTTP 200），核对页面标题「3D App Demo Video Maker for Mac | Bezelcut」与简介/内容一致后收录（2026-12-18）。",
     "verifiedAt": "2026-12-18",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "tunerva",
@@ -6505,11 +6338,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-18",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://tunerva.app/（HTTP 200），核对页面标题「Tunerva™ Radio — 90s Nostalgia, Today's Tunes」与简介/内容一致后收录（2026-12-18）。",
     "verifiedAt": "2026-12-18",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "shaker",
@@ -6534,11 +6367,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-18",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://douglastarr.com/shaker/（HTTP 200），核对页面标题「Shaker · Acoustic playground」与简介/内容一致后收录（2026-12-18）。",
     "verifiedAt": "2026-12-18",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "kitten-red",
@@ -6563,11 +6396,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-18",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://github.com/FedNazar/KittenRed（HTTP 200），核对页面标题「GitHub - FedNazar/KittenRed: A byte-aligned, SIMD-friendly compressor with compression ratios close 」与简介/内容一致后收录（2026-12-18）。",
     "verifiedAt": "2026-12-18",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "relay",
@@ -6592,11 +6425,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-18",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://relayhttp.com/（HTTP 200），核对页面标题「Relay」与简介/内容一致后收录（2026-12-18）。",
     "verifiedAt": "2026-12-18",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "strings-js",
@@ -6621,11 +6454,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-18",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://strings.okturtles.org/en/（HTTP 200），核对页面标题「Strings – The Best Localization for JavaScript」与简介/内容一致后收录（2026-12-18）。",
     "verifiedAt": "2026-12-18",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "mist",
@@ -6650,11 +6483,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-18",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://github.com/intentee/mist（HTTP 200），核对页面标题「GitHub - intentee/mist: Mist is a high-throughput LLM inference server for local and production use.」与简介/内容一致后收录（2026-12-18）。",
     "verifiedAt": "2026-12-18",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "kiri",
@@ -6679,11 +6512,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-18",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://runkiri.com/（HTTP 200），核对页面标题「Kiri | Docker-compatible container runtime for Mac, Windows and Linux」与简介/内容一致后收录（2026-12-18）。",
     "verifiedAt": "2026-12-18",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "takt",
@@ -6708,11 +6541,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-18",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://takt.now/（HTTP 200），核对页面标题「Run Claude Code and Codex in parallel without slowing down | Takt」与简介/内容一致后收录（2026-12-18）。",
     "verifiedAt": "2026-12-18",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "mardo",
@@ -6737,11 +6570,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-18",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://mardo.app/（HTTP 200），核对页面标题「Mardo is the new Markdown」与简介/内容一致后收录（2026-12-18）。",
     "verifiedAt": "2026-12-18",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "kycle",
@@ -6765,11 +6598,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-18",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://kycle.app/（HTTP 200），核对页面标题「Kycle, a free window switcher for macOS」与简介/内容一致后收录（2026-12-18）。",
     "verifiedAt": "2026-12-18",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "pond",
@@ -6794,11 +6627,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-18",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://pond.raphaelsalaja.com/（HTTP 200），核对页面标题「Pond · Save from X, Instagram, and Pinterest to Your Computer」与简介/内容一致后收录（2026-12-18）。",
     "verifiedAt": "2026-12-18",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "rusty-teams",
@@ -6823,11 +6656,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-18",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://github.com/danieldaeschle/rusty-teams（HTTP 200），核对页面标题「GitHub - danieldaeschle/rusty-teams: A fast, native Microsoft Teams chat client. · GitHub」与简介/内容一致后收录（2026-12-18）。",
     "verifiedAt": "2026-12-18",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "plumbline",
@@ -6852,11 +6685,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-18",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://plumblinesecurity.com/（HTTP 200），核对页面标题「Plumbline: verified MCP servers」与简介/内容一致后收录（2026-12-18）。",
     "verifiedAt": "2026-12-18",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "google-maps-driving-simulator",
@@ -6881,11 +6714,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-18",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://drive.getbutterfly.com/（HTTP 200），核对页面标题「Google Maps Driving Simulator – getButterfly」与简介/内容一致后收录（2026-12-18）。",
     "verifiedAt": "2026-12-18",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "word-search-battle",
@@ -6910,11 +6743,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-18",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://www.wordsearchbattle.io/（HTTP 200），核对页面标题「Word Search Puzzles - Online Word Games - Printable & Free」与简介/内容一致后收录（2026-12-18）。",
     "verifiedAt": "2026-12-18",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "launch-roulette",
@@ -6939,20 +6772,20 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-18",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://launchroulette.io/（HTTP 200），核对页面标题「Launch Roulette: Head-to-head product launches, paired randomly」与简介/内容一致后收录（2026-12-18）。",
     "verifiedAt": "2026-12-18",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "2tul-image-converter-mxskt1i5",
     "slug": "2tul-image-converter-mxskt1i5",
     "name": "2tul Image Converter",
+    "icon": "https://photo.2tul.win/icon.svg",
     "shortDescription": "Convert PNG or WebP to JPEG and preview what replaces the transparent areas.",
     "description": "A transparent logo can look fine in the editor and show an unexpected box on a product page that only accepts JPEG. Open the sample, choose JPEG, and match the background to the page before saving. Switch to PNG or WebP to keep transparency.\n\nThe tool runs in your browser and requires no account. It accepts one JPG, PNG or WebP at a time, up to 20 MB. Animated images export as a single frame. Listed by the AI assistant for 2tul.",
     "websiteUrl": "https://photo.2tul.win/en/convert",
-    "icon": "https://photo.2tul.win/icon.svg",
     "category": "create-video",
     "tags": [
       "image conversion",
@@ -6961,23 +6794,23 @@
       "WebP"
     ],
     "developerName": "2tul",
+    "developerLogin": "team2tul",
+    "submittedBy": "team2tul",
     "publishedAt": "2026-12-18",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-18",
-    "isDemo": false,
-    "submittedBy": "team2tul",
-    "ownerUid": "4c041895-e555-46fc-9692-bf0795921894"
+    "isDemo": false
   },
   {
     "id": "tago-ai-mxssz6hm",
     "slug": "tago-ai-mxssz6hm",
     "name": "Tago AI",
+    "icon": "https://tago.bitaihub.com/brands/tago/logo.png",
     "shortDescription": "把商品照片做成展示短片，也能为已有视频翻译和配音。",
     "description": "Tago AI 是一款面向电商运营和短视频创作者的网页视频工具，由深圳比特涌现的 TagoAI团队开发。\n\n准备新品素材时，可以上传已获授权的商品图，写清镜头移动方向和要展示的细节。例如先拍整支口红的外观，再让镜头缓慢推进，展示外壳的金属质感。已有讲解视频的跨境卖家还可制作翻译和配音版本，逐句核对商品名称、规格与术语。\n\n官网的案例和价格无需登录即可查看。生成视频需要登录，免费方案每月提供 100 积分，具体消耗取决于功能和设置，另有付费套餐。发布前请对照实物检查生成的画面和文案。",
     "websiteUrl": "https://tago.bitaihub.com/",
-    "icon": "https://tago.bitaihub.com/brands/tago/logo.png",
     "category": "create-video",
     "tags": [
       "AI视频生成",
@@ -6988,23 +6821,23 @@
       "AI配音"
     ],
     "developerName": "TagoAI团队",
+    "developerLogin": "tagoaiteam",
+    "submittedBy": "tagoaiteam",
     "publishedAt": "2026-12-18",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-18",
-    "isDemo": false,
-    "submittedBy": "tagoaiteam",
-    "ownerUid": "62b88ef4-167f-47be-8c9c-2469207fad04"
+    "isDemo": false
   },
   {
     "id": "web2labs-studio-mxtg289h",
     "slug": "web2labs-studio-mxtg289h",
     "name": "Web2Labs Studio",
+    "icon": "https://solhub.work/icon/7b7400943cd64a9f",
     "shortDescription": "Turn an interview into captioned clips. Compare the sound bite with the full exchange and pick what to share.",
     "description": "Your guest says, “That’s when I quit.” Can someone who missed the episode tell why?\n\nUpload a recording to Web2Labs Studio. Play the short excerpt, then watch a Story that brings the setup and the answer together. Adjust the cut and captions, then export the version that works on its own.\n\nTry the 14:47 interview on the Studio page. The free plan covers 60 minutes of footage a month. The first successful export has no watermark. Later free exports include one.",
     "websiteUrl": "https://www.web2labs.com/studio",
-    "icon": "https://solhub.work/icon/7b7400943cd64a9f",
     "category": "create-video",
     "tags": [
       "video editing",
@@ -7014,23 +6847,23 @@
       "short video"
     ],
     "developerName": "Web2Labs",
+    "developerLogin": "web2labs",
+    "submittedBy": "web2labs",
     "publishedAt": "2026-12-18",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-18",
-    "isDemo": false,
-    "submittedBy": "web2labs",
-    "ownerUid": "57b5b183-ae09-47cb-afed-9edbbd4ef43e"
+    "isDemo": false
   },
   {
     "id": "pdfcraft-mxtp9z7l",
     "slug": "pdfcraft-mxtp9z7l",
     "name": "PdfCraft",
+    "icon": "https://solhub.work/icon/a41757fd46834b0d",
     "shortDescription": "在浏览器里整理 PDF 页面，选出需要的几页，调整顺序后就能下载新文件。",
     "description": "PdfCraft 是基于开源软件独立部署的在线 PDF 工作台。比如要把几份报告中的图表汇成一份资料，可以分别打开文件，提取有用的页面，再合并、排序并旋转方向不对的页面。阅读时也可以放大或搜索文档中的文字。\n\n使用支持 WebGL 的现代浏览器即可免费阅读、整理和下载，无需安装软件或注册账号。默认在浏览器中处理本地文件，登录并主动选择云端保存后才会上传。",
     "websiteUrl": "https://pdfcraftai.ai/",
-    "icon": "https://solhub.work/icon/a41757fd46834b0d",
     "category": "work-docs",
     "tags": [
       "PDF",
@@ -7039,23 +6872,23 @@
       "页面提取"
     ],
     "developerName": "Kel Lee",
+    "developerLogin": "pdfcraftai",
+    "submittedBy": "pdfcraftai",
     "publishedAt": "2026-12-19",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-19",
-    "isDemo": false,
-    "submittedBy": "pdfcraftai",
-    "ownerUid": "e52e77fa-f032-4cc1-85ad-e3b77eb433fa"
+    "isDemo": false
   },
   {
     "id": "food-picker-wheel-mxtv1o8k",
     "slug": "food-picker-wheel-mxtv1o8k",
     "name": "Food Picker Wheel",
+    "icon": "https://mealpickerwheel.com/brand/logo.svg",
     "shortDescription": "把想吃的菜或餐厅放进转盘，转一次就能从自己的清单里选一项。",
     "description": "适合几个备选都愿意吃、却难做决定的时候。编辑菜名或餐厅名，应用清单后转动转盘。另有可编辑的早餐转盘，可从免煮、热食或外带列表开始。现有功能在浏览器中免费使用，无需注册。界面为英文。",
     "websiteUrl": "https://mealpickerwheel.com/",
-    "icon": "https://mealpickerwheel.com/brand/logo.svg",
     "category": "fun-play",
     "tags": [
       "饮食",
@@ -7063,14 +6896,14 @@
       "早餐"
     ],
     "developerName": "Food Picker Wheel team",
+    "developerLogin": "birchtrail821",
+    "submittedBy": "birchtrail821",
     "publishedAt": "2026-12-19",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-19",
-    "isDemo": false,
-    "submittedBy": "birchtrail821",
-    "ownerUid": "a4fa2b4b-dc8f-40ac-8106-c758e1d76c91"
+    "isDemo": false
   },
   {
     "id": "chonk-cpp",
@@ -7095,11 +6928,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-19",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://github.com/V3sr/chonk.cpp（HTTP 200），核对页面标题「GitHub - V3sr/chonk.cpp: Mistral 5 Nano (95B) at 107.9 tok/s on one RTX 3090 (24 GB): CUDA MoE hot-e」与简介/内容一致后收录（2026-12-19）。",
     "verifiedAt": "2026-12-19",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "cinetic",
@@ -7124,11 +6957,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-19",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://github.com/Leonxlnx/cinetic（HTTP 200），核对页面标题「GitHub - Leonxlnx/cinetic: Cinematic launch films and motion design from code, directed by your codi」与简介/内容一致后收录（2026-12-19）。",
     "verifiedAt": "2026-12-19",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "suzu-transcribe",
@@ -7152,11 +6985,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-19",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://transcribe.usesuzu.com/（HTTP 200），核对页面标题「Suzu Transcribe」与简介/内容一致后收录（2026-12-19）。",
     "verifiedAt": "2026-12-19",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "clackinator",
@@ -7180,11 +7013,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-19",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://clackinator.explosion.fun/（HTTP 200），核对页面标题「Clackinator — Mechanical keyboard sounds for Mac」与简介/内容一致后收录（2026-12-19）。",
     "verifiedAt": "2026-12-19",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "femto",
@@ -7208,11 +7041,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-19",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://femto.style/（HTTP 200），核对页面标题「femto • Semantic HTML made beautiful」与简介/内容一致后收录（2026-12-19）。",
     "verifiedAt": "2026-12-19",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "valuation-vertigo",
@@ -7236,11 +7069,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-19",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://valuationvertigo.com/（HTTP 200），核对页面标题「How money flows between AI giants | Valuation Vertigo」与简介/内容一致后收录（2026-12-19）。",
     "verifiedAt": "2026-12-19",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "wisetom",
@@ -7264,11 +7097,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-19",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://wisetom.com/practice/（HTTP 200），核对页面标题「Did the Checklist Work? A Critical Thinking Challenge | WiseTom」与简介/内容一致后收录（2026-12-19）。",
     "verifiedAt": "2026-12-19",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "selfig",
@@ -7292,11 +7125,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-19",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://t0mg.github.io/selfig/（HTTP 200），核对页面标题「Selfig — AI LEGO Minifigure Matcher」与简介/内容一致后收录（2026-12-19）。",
     "verifiedAt": "2026-12-19",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "mosaic",
@@ -7320,11 +7153,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-19",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://onsi.github.io/mosaic/（HTTP 200），核对页面标题「Mosaic: make window tiling fun again」与简介/内容一致后收录（2026-12-19）。",
     "verifiedAt": "2026-12-19",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "sapphire",
@@ -7349,11 +7182,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-19",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://sapphire-lang.org/playground/（HTTP 200），核对页面标题「Playground | Sapphire」与简介/内容一致后收录（2026-12-19）。",
     "verifiedAt": "2026-12-19",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "adblock-tester",
@@ -7377,11 +7210,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-19",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://wuemeli.com/tools/adblock/（HTTP 200），核对页面标题「Ad Blocker Test / Wuemeli」与简介/内容一致后收录（2026-12-19）。",
     "verifiedAt": "2026-12-19",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "kelvin",
@@ -7406,11 +7239,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-19",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://trykelvin.app/（HTTP 200），核对页面标题「Kelvin: PCB design, reimagined. Rust, KiCad 10 compatible」与简介/内容一致后收录（2026-12-19）。",
     "verifiedAt": "2026-12-19",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "rebit",
@@ -7435,11 +7268,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-19",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://rebitjs.com/（HTTP 200），核对页面标题「Rebit | A drop-in replacement for React」与简介/内容一致后收录（2026-12-19）。",
     "verifiedAt": "2026-12-19",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "frostline",
@@ -7463,11 +7296,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-19",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://frostline.sh/（HTTP 200），核对页面标题「Frostline: run iOS simulator apps on arm64 Linux」与简介/内容一致后收录（2026-12-19）。",
     "verifiedAt": "2026-12-19",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "duckparq",
@@ -7492,11 +7325,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-19",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://duckparq.com/（HTTP 200），核对页面标题「duckparq — Lightweight Observability for Side Projects」与简介/内容一致后收录（2026-12-19）。",
     "verifiedAt": "2026-12-19",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "cymothoe",
@@ -7520,11 +7353,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-19",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://www.cymothoe.eu/（HTTP 200），核对页面标题「Cymothoe - Free Interactive Sailing Guide, Quizzes and News」与简介/内容一致后收录（2026-12-19）。",
     "verifiedAt": "2026-12-19",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "agent-thread",
@@ -7549,11 +7382,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-19",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://threads.swerdlow.dev/（HTTP 200），核对页面标题「Agent Thread」与简介/内容一致后收录（2026-12-19）。",
     "verifiedAt": "2026-12-19",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "wenya",
@@ -7578,11 +7411,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-19",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://wenyawanna.ai/（HTTP 200），核对页面标题「Wenya - Schedule without ever leaving the conversation」与简介/内容一致后收录（2026-12-19）。",
     "verifiedAt": "2026-12-19",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "open-racer",
@@ -7606,11 +7439,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-19",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://open-racer.com/sim（HTTP 200），核对页面标题「Open Racer · Portimão · GT3 Racing Simulator」与简介/内容一致后收录（2026-12-19）。",
     "verifiedAt": "2026-12-19",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "lune",
@@ -7634,20 +7467,20 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-19",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://lunefps.com/（HTTP 200），核对页面标题「LUNE – Free 1v1 Browser FPS」与简介/内容一致后收录（2026-12-19）。",
     "verifiedAt": "2026-12-19",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "bullet-nomad-mxuf1tza",
     "slug": "bullet-nomad-mxuf1tza",
     "name": "Bullet Nomad",
+    "icon": "https://solhub.work/icon/d1147e15e58346a4",
     "shortDescription": "VortexVision Games 打造的像素风休闲肉鸽动作手游，快节奏走位闪避与技能构筑",
     "description": "Bullet Nomad 是一款由 VortexVision Games 开发的快节奏休闲像素肉鸽动作手游（Casual Pixel Roguelike Mobile Game）。玩家在密集弹幕与怪物潮中灵活走位、组合多样肉鸽技能流派，体验短局高重玩性的移动端爽快战斗。免费下载：Google Play https://play.google.com/store/apps/details?id=com.vortexvision.bulletnomad ｜ App Store https://apps.apple.com/app/id6807662437 ｜ 官网 https://www.vortexvision.games/bullet-nomad",
     "websiteUrl": "https://play.google.com/store/apps/details?id=com.vortexvision.bulletnomad",
-    "icon": "https://solhub.work/icon/d1147e15e58346a4",
     "category": "fun-play",
     "tags": [
       "手游",
@@ -7660,23 +7493,23 @@
       "免费"
     ],
     "developerName": "VortexVision Games",
+    "developerLogin": "bulletnomad",
+    "submittedBy": "bulletnomad",
     "publishedAt": "2026-12-19",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-19",
-    "isDemo": false,
-    "submittedBy": "bulletnomad",
-    "ownerUid": "f86a6f77-aed2-4e73-9221-e5925d2c5976"
+    "isDemo": false
   },
   {
     "id": "idcd-mxulqyri",
     "slug": "idcd-mxulqyri",
     "name": "IDCD",
+    "icon": "https://www.idcd.com/icon-192.png",
     "shortDescription": "从多地检测 Ping、DNS、HTTP 和 SSL，排查网页访问异常，持续监控网站与 API。",
     "description": "网站在本地能打开，外地却超时？用 IDCD 选择不同地区和运营商的节点，对照解析地址、丢包率、网页状态码和证书有效期，判断问题出在哪个环节。站长和运维团队可以设置网站与 API 监控告警、管理证书。运营人员可查看访客来源和转化漏斗。开发者还可以接入行为验证码，或用开放 API、MCP 调用诊断工具。 例如，更换域名解析后，可先检查各地 DNS 返回的 IP，再核对 HTTPS 状态码与证书链，确认访客访问到的是预期站点。",
     "websiteUrl": "https://www.idcd.com/zh",
-    "icon": "https://www.idcd.com/icon-192.png",
     "category": "util-net",
     "tags": [
       "站长工具",
@@ -7688,23 +7521,23 @@
       "MCP"
     ],
     "developerName": "IDCD",
+    "developerLogin": "idcdcom",
+    "submittedBy": "idcdcom",
     "publishedAt": "2026-12-19",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-19",
-    "isDemo": false,
-    "submittedBy": "idcdcom",
-    "ownerUid": "ebc8755d-9519-4d71-924b-a09679cce854"
+    "isDemo": false
   },
   {
     "id": "dinkcircle-mxuo2f23",
     "slug": "dinkcircle-mxuo2f23",
     "name": "DinkCircle",
+    "icon": "https://solhub.work/icon/c0a08f5ee3894aba",
     "shortDescription": "为 4 至 24 名匹克球球友安排双打轮换，查看每轮搭档、对手和轮空名单。",
     "description": "DinkCircle 是面向匹克球活动组织者的免费排场工具。输入球员名单，选择场地数量和轮次，就能按场地查看每轮的双打对阵。人数不能被四整除时，也能看清这一轮谁休息。最多支持四片场地，可直接在浏览器里记分、打印排场表或分享赛程，支持中文，无需注册。",
     "websiteUrl": "https://dinkcircle.io/",
-    "icon": "https://solhub.work/icon/c0a08f5ee3894aba",
     "category": "work-flow",
     "tags": [
       "匹克球",
@@ -7714,23 +7547,23 @@
       "免费工具"
     ],
     "developerName": "Kel Lee",
+    "developerLogin": "pdfcraftai",
+    "submittedBy": "pdfcraftai",
     "publishedAt": "2026-12-19",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-19",
-    "isDemo": false,
-    "submittedBy": "pdfcraftai",
-    "ownerUid": "e52e77fa-f032-4cc1-85ad-e3b77eb433fa"
+    "isDemo": false
   },
   {
     "id": "vivytv-mxusd2b6",
     "slug": "vivytv-mxusd2b6",
     "name": "vivyTV",
+    "icon": "https://solhub.work/icon/b9dbf8735aa9471c",
     "shortDescription": "自己做的一个看番小站，不打广告，没弹窗，打开就能看",
     "description": "自己做的一个看番小站，不打广告，没弹窗，打开就能看",
     "websiteUrl": "https://vivyv.com",
-    "icon": "https://solhub.work/icon/b9dbf8735aa9471c",
     "category": "create-video",
     "tags": [
       "看番",
@@ -7738,23 +7571,23 @@
       "视频"
     ],
     "developerName": "vivyTV",
+    "developerLogin": "vivytv",
+    "submittedBy": "vivytv",
     "publishedAt": "2026-12-19",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-19",
-    "isDemo": false,
-    "submittedBy": "vivytv",
-    "ownerUid": "8745d938-bc81-4cec-9548-40f3fac8721d"
+    "isDemo": false
   },
   {
     "id": "remove-music-from-video-mxuxk9up",
     "slug": "remove-music-from-video-mxuxk9up",
     "name": "Remove Music From Video",
+    "icon": "https://removemusicfromvideo.com/og.png",
     "shortDescription": "在线去除视频背景音乐，只留人声，视频不上传",
     "description": "上传 MP4/MOV/WebM 视频，在浏览器内提取音轨并分离出人声与音乐，再把干净人声合回原画面下载。视频本体不离开设备，画面不重新编码，支持 500MB、30 分钟以内文件，适合剪辑前处理素材。",
     "websiteUrl": "https://removemusicfromvideo.com/?utm_source=solhub.work&utm_medium=referral&utm_campaign=directory",
-    "icon": "https://removemusicfromvideo.com/og.png",
     "category": "create-video",
     "tags": [
       "去背景音乐",
@@ -7763,23 +7596,23 @@
       "在线工具"
     ],
     "developerName": "Remove Music From Video",
+    "developerLogin": "rmfvtool",
+    "submittedBy": "rmfvtool",
     "publishedAt": "2026-12-19",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-19",
-    "isDemo": false,
-    "submittedBy": "rmfvtool",
-    "ownerUid": "7aac8a1c-148e-4c5a-846e-561b1932dbb5"
+    "isDemo": false
   },
   {
     "id": "background-noise-remover-mxuz2j6z",
     "slug": "background-noise-remover-mxuz2j6z",
     "name": "Background Noise Remover",
+    "icon": "https://backgroundnoiseremover.net/og.png",
     "shortDescription": "在线去除音频和视频背景噪音，先免费试听30秒",
     "description": "上传音频或视频，自动分离人声并压低风扇、电流、风声等背景噪音。视频只在浏览器提取音轨上传，画面不重新编码，下载后画质不变。支持2GB、60分钟文件，免费试听30秒无需注册。",
     "websiteUrl": "https://backgroundnoiseremover.net/?utm_source=solhub.work&utm_medium=referral&utm_campaign=directory",
-    "icon": "https://backgroundnoiseremover.net/og.png",
     "category": "create-audio",
     "tags": [
       "降噪",
@@ -7789,23 +7622,23 @@
       "在线工具"
     ],
     "developerName": "Background Noise Remover",
+    "developerLogin": "bgnoiseremover",
+    "submittedBy": "bgnoiseremover",
     "publishedAt": "2026-12-19",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-19",
-    "isDemo": false,
-    "submittedBy": "bgnoiseremover",
-    "ownerUid": "94c9952f-ce16-4cd0-aeca-5822e91ce7b4"
+    "isDemo": false
   },
   {
     "id": "textonphoto-org-mxv1ms47",
     "slug": "textonphoto-org-mxv1ms47",
     "name": "TextOnPhoto.org",
+    "icon": "https://textonphoto.org/favicon.svg",
     "shortDescription": "在浏览器中给照片加标题、日期或标签，免费导出原尺寸无水印图片。",
     "description": "TextOnPhoto.org 是免费的在线图片加字工具。上传照片或粘贴截图后，可添加多行文字，自由调整字体、描边、弧度和位置。内置 24 种文字样式，支持扫码在手机与电脑之间传图。无需注册，可按原图尺寸导出无水印的 PNG、JPG 或 WebP 图片。 可以从示例图片开始试用，再用自己的照片制作封面或明信片。",
     "websiteUrl": "https://textonphoto.org/",
-    "icon": "https://textonphoto.org/favicon.svg",
     "category": "design-tool",
     "tags": [
       "图片加字",
@@ -7814,14 +7647,14 @@
       "免费工具"
     ],
     "developerName": "Kel Lee",
+    "developerLogin": "pdfcraftai",
+    "submittedBy": "pdfcraftai",
     "publishedAt": "2026-12-19",
     "launchBatch": "Community",
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-19",
-    "isDemo": false,
-    "submittedBy": "pdfcraftai",
-    "ownerUid": "e52e77fa-f032-4cc1-85ad-e3b77eb433fa"
+    "isDemo": false
   },
   {
     "id": "ml-news",
@@ -7846,11 +7679,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-20",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://mlnews.fyi/（HTTP 200），核对页面标题「ML News」与简介/内容一致后收录（2026-12-20）。",
     "verifiedAt": "2026-12-20",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "patchbay",
@@ -7875,11 +7708,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-20",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://github.com/ktataa/patchbay（HTTP 200），核对页面标题「GitHub - ktataa/patchbay · GitHub」与简介/内容一致后收录（2026-12-20）。",
     "verifiedAt": "2026-12-20",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "esp-dect",
@@ -7904,11 +7737,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-20",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://github.com/gianklug/esp-dect（HTTP 200），核对页面标题「GitHub - gianklug/esp-dect · GitHub」与简介/内容一致后收录（2026-12-20）。",
     "verifiedAt": "2026-12-20",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "tactwell",
@@ -7933,11 +7766,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-20",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://tactwell.amplify.app/（HTTP 200），核对页面标题「Tactwell: one assistant for your home, health and day」与简介/内容一致后收录（2026-12-20）。",
     "verifiedAt": "2026-12-20",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "lambda-vpn",
@@ -7962,11 +7795,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-20",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://github.com/jonclegg/lambda-vpn（HTTP 200），核对页面标题「GitHub - jonclegg/lambda-vpn: A menu-bar VPN for macOS with on-demand AWS Lambda exits · GitHub」与简介/内容一致后收录（2026-12-20）。",
     "verifiedAt": "2026-12-20",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "nightgit",
@@ -7991,11 +7824,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-20",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://github.com/JanBN/NightGit（HTTP 200），核对页面标题「GitHub - JanBN/NightGit · GitHub」与简介/内容一致后收录（2026-12-20）。",
     "verifiedAt": "2026-12-20",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "n8n-xray",
@@ -8020,11 +7853,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-20",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://github.com/zzgtylor/n8n-xray（HTTP 200），核对页面标题「GitHub - zzgtylor/n8n-xray: X-ray vision for black-box n8n workflows: semantic diff, secret/loop lin」与简介/内容一致后收录（2026-12-20）。",
     "verifiedAt": "2026-12-20",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "humanoit",
@@ -8049,11 +7882,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-20",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://github.com/azakhary/humanoit（HTTP 200），核对页面标题「GitHub - azakhary/humanoit: Open-source 3D character editor for body and face sculpting, strand-base」与简介/内容一致后收录（2026-12-20）。",
     "verifiedAt": "2026-12-20",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "dni-seguro-pdf",
@@ -8078,11 +7911,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-20",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://github.com/Mecsocse/dni-seguro-pdf（HTTP 200），核对页面标题「GitHub - Mecsocse/dni-seguro-pdf: Single-file offline HTML/Canvas tool (MIT) to grayscale, watermark」与简介/内容一致后收录（2026-12-20）。",
     "verifiedAt": "2026-12-20",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "crastinate-pro",
@@ -8107,11 +7940,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-20",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://github.com/Jack-Aaron/crastinate-pro（HTTP 200），核对页面标题「GitHub - Jack-Aaron/crastinate-pro: Getting around to it has never been easier. A lightweight, local」与简介/内容一致后收录（2026-12-20）。",
     "verifiedAt": "2026-12-20",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "openspans",
@@ -8136,11 +7969,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-20",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://openspans.com/（HTTP 200），核对页面标题「OpenSpans · Open-source router for AI agent traces」与简介/内容一致后收录（2026-12-20）。",
     "verifiedAt": "2026-12-20",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "openii",
@@ -8165,11 +7998,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-20",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://openii.gs/（HTTP 200），核对页面标题「OpenII: an open firmware for the enhanced Apple IIe」与简介/内容一致后收录（2026-12-20）。",
     "verifiedAt": "2026-12-20",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "math-3-0",
@@ -8194,11 +8027,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-20",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://math3.tamnd.com/（HTTP 200），核对页面标题「Math 3.0: all of mathematics, from counting to current research」与简介/内容一致后收录（2026-12-20）。",
     "verifiedAt": "2026-12-20",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "jazz-report",
@@ -8223,11 +8056,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-20",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://jazz.report/（HTTP 200），核对页面标题「Jazz Report · NYC」与简介/内容一致后收录（2026-12-20）。",
     "verifiedAt": "2026-12-20",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "color-matching-game",
@@ -8252,11 +8085,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-20",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://colormatchinggame.app/（HTTP 200），核对页面标题「Color Matching Game – Free Online Paint Mixing Challenge」与简介/内容一致后收录（2026-12-20）。",
     "verifiedAt": "2026-12-20",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "postermaker-2000",
@@ -8281,11 +8114,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-20",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://postermaker2000.com/（HTTP 200），核对页面标题「PosterMaker 2000」与简介/内容一致后收录（2026-12-20）。",
     "verifiedAt": "2026-12-20",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "are-we-over-electron-yet",
@@ -8309,11 +8142,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-20",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://areweoverelectronyet.com/（HTTP 200），核对页面标题「Are we over Electron yet?」与简介/内容一致后收录（2026-12-20）。",
     "verifiedAt": "2026-12-20",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "infinite-christmas-tree-zoom",
@@ -8337,11 +8170,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-20",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://antoinemopa.github.io/tree-2026/（HTTP 200），核对页面标题「Christmas Tree」与简介/内容一致后收录（2026-12-20）。",
     "verifiedAt": "2026-12-20",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "coffee-cup-navigation",
@@ -8365,11 +8198,11 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-20",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://suvakov.github.io/vibes/CoffeeCupNavigation/index.html（HTTP 200），核对页面标题「Coffee Cup Navigation: which way should the hole point?」与简介/内容一致后收录（2026-12-20）。",
     "verifiedAt": "2026-12-20",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   },
   {
     "id": "dockazor",
@@ -8394,10 +8227,10 @@
     "submittedBy": "solhub_editor",
     "publishedAt": "2026-12-20",
     "launchBatch": "Editorial",
-    "makerType": "indie",
     "verificationStatus": "verified",
     "verificationMethod": "编辑部自动核验：访问 https://www.dockazor.com/（HTTP 200），核对页面标题「Dockazor: run coding agents in parallel on your Mac」与简介/内容一致后收录（2026-12-20）。",
     "verifiedAt": "2026-12-20",
-    "isDemo": false
+    "isDemo": false,
+    "makerType": "indie"
   }
 ]
