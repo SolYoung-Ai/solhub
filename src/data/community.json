@@ -9025,7 +9025,7 @@
     "id": "elucidate",
     "slug": "elucidate",
     "name": "Elucidate",
-    "icon": "/icons/elucidate.svg",
+    "icon": "/icons/elucidate.png",
     "shortDescription": "一款离线演示文稿编辑器，能在画布上排列幻灯片、为对象制作动画，并把相互连接的幻灯片串成演示。",
     "description": "Elucidate 是一个离线的演示文稿编辑器，支持在画布上排布幻灯片、给对象添加动画，并以“连接的幻灯片”方式进行演示。\n\n它使用可读的纯文本幻灯片格式，支持 Org、布局与转场等配置，既可以在图形界面里拖动编辑，也能像写代码一样用程序生成演示；项目以 AGPL-3.0 开源，官网提供入门教程和完整手册。",
     "shortDescriptionEn": "An offline presentation editor for arranging slides on a canvas, animating objects and presenting connected slides.",
