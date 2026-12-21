@@ -4,7 +4,7 @@
  *
  * 四栏，用 tab 切：
  *  - 发射台：已收录独立产品自动组成的时间流 + 积分助推（默认）
- *  - 擂台：每周新品擂台（报名 100 积分，本周新增收藏最高者拿 500 积分）
+ *  - 擂台：每周新品擂台（报名 200 积分，本周新增收藏最高者拿 1000 积分）
  *  - 悬赏：用积分托管换真实反馈
  *  - 开发者：独立开发者名录（/developers/ 仍作为独立落地页保留）
  *
@@ -119,8 +119,8 @@ export default function WorldHub({ locale = "zh" }: { locale?: Locale }) {
                 : "新收录产品自动上墙，可用积分助推"
               : tab === "arena"
                 ? en
-                  ? "100 pts entry · 500 pts weekly prize"
-                  : "报名 100 积分 · 每周冠军 500 积分"
+                  ? "200 pts entry · 1000 pts weekly prize"
+                  : "报名 200 积分 · 每周冠军 1000 积分"
                 : en
                   ? "Escrow points for real customer feedback"
                   : "用积分托管，换真实用户反馈"}

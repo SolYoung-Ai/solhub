@@ -25,7 +25,7 @@ const PAGE = 24;
  * 世界 · 发射台
  *
  * 已收录的独立产品自动组成时间流（不需要作者手动发更新）；
- * 作者可以用积分「助推」自己的产品：24 小时 300 积分 / 48 小时 500 积分 / 72 小时 700 积分，
+ * 作者可以用积分「助推」自己的产品：24 小时 600 积分 / 48 小时 1000 积分 / 72 小时 1400 积分，
  * 助推期间排在流最前并带高亮标；同一产品助推中可续费（时长顺延），没有冷却。
  */
 export default function LaunchFeed({
@@ -185,7 +185,7 @@ export default function LaunchFeed({
     };
   }, [boostOpen]);
 
-  const options = boostData?.options?.length ? boostData.options : (page?.boostOptions || [{ hours: 24, price: 300 }, { hours: 48, price: 500 }, { hours: 72, price: 700 }]);
+  const options = boostData?.options?.length ? boostData.options : (page?.boostOptions || [{ hours: 24, price: 600 }, { hours: 48, price: 1000 }, { hours: 72, price: 1400 }]);
   const pickedOpt = options.find((o) => o.hours === boostHours) || options[0];
   const balance = boostData?.balance ?? 0;
   const pickedLive = !!boostData?.boosts.some((b) => b.slug === boostSlug && b.live);
@@ -270,8 +270,8 @@ export default function LaunchFeed({
           </span>
           <span className="mt-0.5 block text-[11.5px] text-muted-foreground">
             {en
-              ? "100 pts to enter · most new favorites wins 500 pts · settles every Monday"
-              : "报名 100 积分 · 本周新增收藏最高者拿 500 积分 · 每周一结算"}
+              ? "200 pts to enter · most new favorites wins 1000 pts · settles every Monday"
+              : "报名 200 积分 · 本周新增收藏最高者拿 1000 积分 · 每周一结算"}
           </span>
         </span>
         <span className="inline-flex shrink-0 items-center gap-0.5 text-[12px] text-accent">
@@ -538,7 +538,7 @@ export default function LaunchFeed({
                               {opt.hours === 24 && hasBoostCard ? (
                                 <>
                                   <Sparkles className="h-3 w-3 text-accent" aria-hidden="true" />
-                                  {en ? "Boost card / 300 pts" : "助推卡 / 300 积分"}
+                                  {en ? "Boost card / 600 pts" : "助推卡 / 600 积分"}
                                 </>
                               ) : (
                                 <>

@@ -824,8 +824,8 @@ export default function TopUp({ locale = "zh" }: Props) {
                     <dt className="font-medium text-foreground">{en ? "What can points be used for?" : "积分能用来做什么？"}</dt>
                     <dd className="mt-1 text-muted-foreground">
                       {en
-                        ? "24-hour product boosts, sponsor cards (600 pts/week), AI analyses, extra listings, events and assistant replies."
-                        : "产品 24 小时助推、赞助卡（600 积分/周）、AI 分析、额外上架、活动发布与助理对话等。"}
+                        ? "24-hour product boosts, sponsor cards (1800 pts/week), AI analyses, extra listings, events and assistant replies."
+                        : "产品 24 小时助推、赞助卡（1800 积分/周）、AI 分析、额外上架、活动发布与助理对话等。"}
                     </dd>
                   </div>
                   <div className="px-5 py-3.5">

@@ -12,8 +12,8 @@ import { usesEnglishCopy } from "@/i18n";
 /**
  * 世界 · 每周新品擂台
  *
- * 北京时间每周一 00:00 开新一期；每个产品交 100 积分报名（每个产品每周一次），
- * 本期「新增收藏」最高的产品在下一期开始时自动结算，拿走 500 积分（幂等，由后端入账）。
+ * 北京时间每周一 00:00 开新一期；每个产品交 200 积分报名（每个产品每周一次），
+ * 本期「新增收藏」最高的产品在下一期开始时自动结算，拿走 1000 积分（幂等，由后端入账）。
  */
 export default function ArenaPanel({ locale = "zh" }: { locale?: Locale }) {
   const en = usesEnglishCopy(locale);
@@ -157,12 +157,12 @@ export default function ArenaPanel({ locale = "zh" }: { locale?: Locale }) {
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0 max-w-xl">
             <h2 className="font-display text-lg font-extrabold tracking-tight text-foreground sm:text-xl">
-              {en ? "Most new favorites this week wins 500 points" : "本周新增收藏最高的产品，拿走 500 积分"}
+              {en ? "Most new favorites this week wins 1000 points" : "本周新增收藏最高的产品，拿走 1000 积分"}
             </h2>
             <p className="mt-1.5 text-[13px] leading-6 text-muted-foreground">
               {en
-                ? "One season per week (Mon 00:00 UTC+8). Enter a product for 100 points; the entry whose favorites grow the most during the week wins 500 points, settled automatically."
-                : "北京时间每周一 00:00 开新一期。每个产品交 100 积分报名，本周内新增收藏最多的产品获胜，自动发放 500 积分。"}
+                ? "One season per week (Mon 00:00 UTC+8). Enter a product for 200 points; the entry whose favorites grow the most during the week wins 1000 points, settled automatically."
+                : "北京时间每周一 00:00 开新一期。每个产品交 200 积分报名，本周内新增收藏最多的产品获胜，自动发放 1000 积分。"}
             </p>
           </div>
           <div className="flex flex-col items-start gap-2 sm:items-end">
@@ -265,7 +265,7 @@ export default function ArenaPanel({ locale = "zh" }: { locale?: Locale }) {
             <Trophy className="mx-auto h-6 w-6 text-accent" aria-hidden="true" />
             <p className="mt-3 text-sm font-medium text-foreground">{en ? "No entries yet this week" : "本期还没有产品参赛"}</p>
             <p className="mt-1 text-[12px] text-muted-foreground">
-              {en ? "Be the first — 100 points to enter, 500 points for the winner." : "第一个报名就是暂列第一：报名 100 积分，冠军 500 积分。"}
+              {en ? "Be the first — 200 points to enter, 1000 points for the winner." : "第一个报名就是暂列第一：报名 200 积分，冠军 1000 积分。"}
             </p>
           </div>
         ) : (
@@ -325,7 +325,7 @@ export default function ArenaPanel({ locale = "zh" }: { locale?: Locale }) {
               <div>
                 <h3 className="font-display text-base font-extrabold text-foreground">{en ? "Enter this week's arena" : "报名本周擂台"}</h3>
                 <p className="mt-0.5 text-[11.5px] text-muted-foreground">
-                  {en ? "Entry fee is deducted once; one entry per product per week." : "报名即扣 100 积分，一个产品每周只能报一次。"}
+                  {en ? "Entry fee is deducted once; one entry per product per week." : "报名即扣 200 积分，一个产品每周只能报一次。"}
                 </p>
               </div>
               <button
@@ -366,7 +366,7 @@ export default function ArenaPanel({ locale = "zh" }: { locale?: Locale }) {
                     {en ? ")" : " 张）"}
                   </span>
                   <span className="block text-[11px] text-muted-foreground">
-                    {en ? "Free entry — no 100 points deducted." : "报名不扣积分，卡会即时标记为已使用。"} · <a className="text-accent hover:underline" href="/rewards/?tab=mine">{en ? "My benefits" : "我的权益"}</a>
+                    {en ? "Free entry — no 200 points deducted." : "报名不扣 200 积分，卡会即时标记为已使用。"} · <a className="text-accent hover:underline" href="/rewards/?tab=mine">{en ? "My benefits" : "我的权益"}</a>
                   </span>
                 </span>
               </label>

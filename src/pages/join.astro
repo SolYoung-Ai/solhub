@@ -19,14 +19,14 @@ const verifiedCount = products.filter((x) => x.verificationStatus === "verified"
 /* 三个数字：注册能拿到什么，一眼看完 */
 const numbers = [
   {
-    value: "+100",
+    value: "+200",
     unit: en ? "points" : "积分",
-    desc: en ? "credited the moment you sign up" : "注册成功立刻到账",
+    desc: en ? "credited when you sign up with an invite" : "受邀注册立刻到账",
   },
   {
     value: "5",
     unit: en ? "products" : "个产品",
-    desc: en ? "free to list, 100 points each after 5" : "免费上架，第 6 个起收费",
+    desc: en ? "free to list, 200 points each after 5" : "免费上架，第 6 个起收费",
   },
   {
     value: "0",
@@ -80,8 +80,8 @@ const perks = [
     icon: Megaphone,
     title: en ? "Sponsor slot" : "赞助位",
     desc: en
-      ? "600 points a week, pinned in the right rail. Up to 5 slots at a time."
-      : "一周 600 积分，产品固定出现在右栏，最多同时投 5 个。",
+      ? "1800 points a week, pinned in the right rail. Up to 5 slots at a time."
+      : "一周 1800 积分，产品固定出现在右栏，最多同时投 5 个。",
   },
   {
     icon: UserRound,
@@ -198,7 +198,7 @@ const perks = [
             ))}
           </div>
 
-          <!-- 100 积分能换什么 -->
+          <!-- 积分能换什么 -->
           <div class="mt-6 rounded-[14px] border border-accent/20 bg-accent/[0.06] px-3.5 py-3">
             <div class="flex items-center gap-2">
               <Gift className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />

@@ -85,7 +85,7 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
   const [result, setResult] = useState<SubmitResult | null>(null);
   const [me, setMe] = useState<AuthUser | null>(null);
   const [quota, setQuota] = useState<QuotaInfo | null>(null);
-  /* 发布卡（抽到的权益卡）：超出免费额度时抵扣 100 积分上架费 */
+  /* 发布卡（抽到的权益卡）：超出免费额度时抵扣 200 积分上架费 */
   const [publishCards, setPublishCards] = useState<RewardCard[]>([]);
   const [usePublishCard, setUsePublishCard] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -336,7 +336,7 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
           if (data.code === "insufficient_points" && quota) {
             setQuota({ ...quota, balance: typeof data.balance === "number" ? data.balance : quota.balance });
             openTopUp({
-              need: typeof data.need === "number" ? data.need : quota.price || 100,
+              need: typeof data.need === "number" ? data.need : quota.price || 200,
               have: typeof data.balance === "number" ? data.balance : quota.balance,
               reason: en ? "Listing a product" : "发布产品",
               locale,
@@ -551,7 +551,7 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
         </div>
       )}
 
-      {/* 发布卡：发布产品时抵扣 100 积分上架费（超出免费额度后才用得上） */}
+      {/* 发布卡：发布产品时抵扣 200 积分上架费（超出免费额度后才用得上） */}
       {me && publishCards.length > 0 && (
         <label className="flex cursor-pointer items-start gap-2 rounded-[14px] border border-accent/40 bg-accent/[0.05] px-3 py-2.5 text-[12px]">
           <input
@@ -562,10 +562,10 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
           />
           <span className="min-w-0">
             <span className="block font-semibold text-foreground">
-              {en ? `Use a Publish pass (you have ${publishCards.length})` : `使用发布卡（你有 ${publishCards.length} 张，价值 100 积分）`}
+              {en ? `Use a Publish pass (you have ${publishCards.length})` : `使用发布卡（你有 ${publishCards.length} 张，价值 200 积分）`}
             </span>
             <span className="block text-[11px] text-muted-foreground">
-              {en ? "Covers 100 pts of the listing fee when the free slots run out." : "超出 5 个免费名额后，上架抵扣 100 积分；免费名额内也会消耗，建议免费名额用完再用。"} · <a className="text-accent hover:underline" href="/rewards/?tab=mine">{en ? "My benefits" : "我的权益"}</a>
+              {en ? "Covers 200 pts of the listing fee when the free slots run out." : "超出 5 个免费名额后，上架抵扣 200 积分；免费名额内也会消耗，建议免费名额用完再用。"} · <a className="text-accent hover:underline" href="/rewards/?tab=mine">{en ? "My benefits" : "我的权益"}</a>
             </span>
           </span>
         </label>

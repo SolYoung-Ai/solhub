@@ -1774,12 +1774,12 @@ async function sha1Hex(s) {
      - 只读：没有任何写接口，模型只能给建议和站内路径。
 
    计费按「条」：免费额度（默认每天 10 条）用完后，每条 CHAT_MSG_POINTS
-   （默认 10 积分）。不设日卡——单条 10 分，聊多少花多少，用户自己控成本。
+   （默认 20 积分）。不设日卡——单条 20 分，聊多少花多少，用户自己控成本。
 */
 const CHAT_MAX_TURNS = 20;          // 送给模型的最大消息数（含历史）
 const CHAT_MSG_CHARS = 2400;        // 单条消息字符上限
 const CHAT_FREE_DEFAULT = 10;       // 每天免费条数
-const CHAT_POINTS_DEFAULT = 10;     // 超出后每条积分
+const CHAT_POINTS_DEFAULT = 20;     // 超出后每条积分
 const CHAT_SITE_CAP_DEFAULT = 800;  // 全站每天条数上限（费用地板）
 
 function chatLimits(env) {
@@ -2476,7 +2476,7 @@ const EVENTS_MAX = 200;
 const EVENT_CATEGORIES = ["recruit", "meetup", "workshop", "contest", "other"];
 /* 活动时长与价格：用户不能自定义起止日期，只能选这四档。
    时间从「审核通过」那一刻起算，避免排队审核把 7 天的活动吃掉一半。 */
-const EVENT_DURATIONS = { 7: 500, 15: 1000, 30: 1800, 60: 3000 };
+const EVENT_DURATIONS = { 7: 1000, 15: 2000, 30: 3600, 60: 6000 };
 const eventKey = (id) => `event:${id}`;
 const eventRegsKey = (id) => `eventreg:${id}`;
 
@@ -3140,20 +3140,20 @@ async function productForUpdate(env, slug, identity) {
    悬赏过期退款用 bounty:refunded:<id> 幂等。 */
 
 const LAUNCH_BOOST_KEY = "launch:boosts:v1";
-const LAUNCH_BOOST_PRICES = { 24: 300, 48: 500, 72: 700 };
+const LAUNCH_BOOST_PRICES = { 24: 600, 48: 1000, 72: 1400 };
 const LAUNCH_BOOST_COOLDOWN_MS = 72 * 3600 * 1000;
 const LAUNCH_BOOST_DAILY_MAX = 20;
 const LAUNCH_BOOST_KEEP = 200;
 
 const ARENA_KEY = "arena:weeks:v1";
-const ARENA_ENTRY_FEE = 100;
-const ARENA_PRIZE = 500;
+const ARENA_ENTRY_FEE = 200;
+const ARENA_PRIZE = 1000;
 const ARENA_KEEP_WEEKS = 8;
 const ARENA_TZ_OFFSET = 8 * 3600 * 1000;
 const ARENA_WEEK_MS = 7 * 24 * 3600 * 1000;
 
 const BOUNTY_KEY = "bounties:v1";
-const BOUNTY_UNITS = [50, 100, 200];
+const BOUNTY_UNITS = [100, 200, 400];
 const BOUNTY_MAX_SLOTS = 5;
 const BOUNTY_TTL_MS = 14 * 24 * 3600 * 1000;
 const BOUNTY_FEE_RATE = 0.1;
@@ -3341,24 +3341,24 @@ function publicBounty(b, viewerSid, viewerUid) {
    - 权益卡不再允许交易：关闭二级市场；历史挂牌由一次性迁移退回卖家背包
    - 权益卡改为「完成任务免费领取」，在对应功能场景直接抵扣：
 
-   权益成本（积分）：擂台报名卡 100、发布卡 100（发布产品抵 100 积分上架费）、
-   AI 对话 10 次卡 100、助推 24 小时卡 300、悬赏次卡 200、赞助 7 天投放卡 600、
-   活动发布卡 1000。高价值卡（赞助位/活动卡）由运营活动或榜单奖励定向发放。
+   权益成本（积分）：擂台报名卡 200、发布卡 200（发布产品抵 200 积分上架费）、
+   AI 对话 10 次卡 200、助推 24 小时卡 600、悬赏次卡 400、赞助 7 天投放卡 1800、
+   活动发布卡 2000。高价值卡（赞助位/活动卡）由运营活动或榜单奖励定向发放。
 
    存储：
      rewards:inv:v1:<sid>     { cards: [{ id, item, at, from, used, usedAt, note }], history }
      rewards:claims:v1:<sid>  { <taskId>: { at, cardId, item } }
      rewards:ai10:<sid>       { left } 已激活的 AI 对话剩余次数 */
 const REWARD_ITEMS = {
-  arena: { key: "arena", zh: "擂台报名卡", en: "Arena pass", cost: 100, descZh: "免费报名一次每周新品擂台", descEn: "Free entry to the weekly Arena" },
-  launch: { key: "launch", zh: "发布卡", en: "Publish pass", cost: 100, descZh: "发布一个产品抵 100 积分上架费", descEn: "Offsets 100 pts of a product listing fee" },
-  ai10: { key: "ai10", zh: "AI 对话 10 次卡", en: "10 AI chats", cost: 100, descZh: "抵扣助理 10 次对话（每次 10 积分）", descEn: "Offsets 10 assistant chats (10 pts each)" },
-  boost24: { key: "boost24", zh: "助推 24 小时卡", en: "24h boost", cost: 300, descZh: "任一独立产品助推 24 小时", descEn: "24h launchpad boost for one product" },
-  bounty: { key: "bounty", zh: "悬赏次卡", en: "Bounty card", cost: 200, descZh: "发布一笔悬赏抵扣 200 积分托管", descEn: "Offsets 200 pts of a bounty escrow" },
-  ad7: { key: "ad7", zh: "赞助 7 天投放卡", en: "7-day sponsor slot", cost: 600, descZh: "任一产品投放首页赞助位 7 天", descEn: "7-day homepage sponsor slot" },
-  event: { key: "event", zh: "活动发布卡", en: "Event pass", cost: 1000, descZh: "发布一次活动抵 1000 积分", descEn: "Offsets 1000 pts of an event fee" },
+  arena: { key: "arena", zh: "擂台报名卡", en: "Arena pass", cost: 200, descZh: "免费报名一次每周新品擂台", descEn: "Free entry to the weekly Arena" },
+  launch: { key: "launch", zh: "发布卡", en: "Publish pass", cost: 200, descZh: "发布一个产品抵 200 积分上架费", descEn: "Offsets 200 pts of a product listing fee" },
+  ai10: { key: "ai10", zh: "AI 对话 10 次卡", en: "10 AI chats", cost: 200, descZh: "抵扣助理 10 次对话（每次 20 积分）", descEn: "Offsets 10 assistant chats (20 pts each)" },
+  boost24: { key: "boost24", zh: "助推 24 小时卡", en: "24h boost", cost: 600, descZh: "任一独立产品助推 24 小时", descEn: "24h launchpad boost for one product" },
+  bounty: { key: "bounty", zh: "悬赏次卡", en: "Bounty card", cost: 400, descZh: "发布一笔悬赏抵扣 400 积分托管", descEn: "Offsets 400 pts of a bounty escrow" },
+  ad7: { key: "ad7", zh: "赞助 7 天投放卡", en: "7-day sponsor slot", cost: 1800, descZh: "任一产品投放首页赞助位 7 天", descEn: "7-day homepage sponsor slot" },
+  event: { key: "event", zh: "活动发布卡", en: "Event pass", cost: 2000, descZh: "发布一次活动抵 2000 积分", descEn: "Offsets 2000 pts of an event fee" },
 };
-const REWARD_AI10_CHATS = 10; /* 一张「AI 对话 10 次卡」= 10 次对话（每次 10 积分，共 100） */
+const REWARD_AI10_CHATS = 10; /* 一张「AI 对话 10 次卡」= 10 次对话（每次 20 积分，共 200） */
 const REWARD_AI10_KEY = "rewards:ai10:";
 
 /** 读取用户已激活的「AI 对话 10 次卡」剩余次数（激活时把卡标记 used，剩余次数记在独立键上） */
@@ -3488,7 +3488,7 @@ const DEFAULT_REWARD_TASKS = [
     titleEn: "Set an avatar",
     desc: "上传一张头像，让个人主页和产品页更容易被记住",
     descEn: "Upload an avatar so people remember you on your profile and products",
-    reward: { type: "points", card: "", points: 50 },
+    reward: { type: "points", card: "", points: 100 },
     value: 2,
     difficulty: 1,
   },
@@ -3558,7 +3558,7 @@ const DEFAULT_REWARD_TASKS = [
     titleEn: "Follow 10 developers",
     desc: "把开发者名录里你感兴趣的人关注一遍，方便持续看到他们的产品",
     descEn: "Follow 10 indie developers so their new products keep showing up",
-    reward: { type: "points", card: "", points: 100 },
+    reward: { type: "points", card: "", points: 200 },
     value: 3,
     difficulty: 2,
   },
@@ -3572,7 +3572,7 @@ const DEFAULT_REWARD_TASKS = [
     titleEn: "Publish 3 verified products",
     desc: "持续在 SolHub 收录 3 个自己的产品，丰富站内产品库",
     descEn: "List 3 of your own products on SolHub and pass verification",
-    reward: { type: "both", card: "launch", points: 100 },
+    reward: { type: "both", card: "launch", points: 200 },
     value: 5,
     difficulty: 4,
   },
@@ -3586,7 +3586,7 @@ const DEFAULT_REWARD_TASKS = [
     titleEn: "Invite 3 friends",
     desc: "邀请 3 位独立开发者朋友加入 SolHub",
     descEn: "Invite 3 indie developer friends to join SolHub",
-    reward: { type: "points", card: "", points: 200 },
+    reward: { type: "points", card: "", points: 400 },
     value: 4,
     difficulty: 3,
   },
@@ -3600,7 +3600,7 @@ const DEFAULT_REWARD_TASKS = [
     titleEn: "Unlock the verified developer badge",
     desc: "完成邮箱验证并发布至少 1 个产品，黄V认证自动点亮",
     descEn: "Verify your email and list at least one product to light up the badge",
-    reward: { type: "points", card: "", points: 100 },
+    reward: { type: "points", card: "", points: 200 },
     value: 4,
     difficulty: 2,
   },
@@ -3614,7 +3614,7 @@ const DEFAULT_REWARD_TASKS = [
     titleEn: "Reply to 3 bounties",
     desc: "认真给 3 条悬赏写出可执行的反馈，帮独立开发者改进产品",
     descEn: "Write 3 useful replies to bounties and help indie makers improve",
-    reward: { type: "points", card: "", points: 200 },
+    reward: { type: "points", card: "", points: 400 },
     value: 4,
     difficulty: 2,
   },
@@ -3642,7 +3642,7 @@ const DEFAULT_REWARD_TASKS = [
     titleEn: "Join the weekly Arena once",
     desc: "带一个自己的产品报名每周新品擂台，和其他产品比一比本周新增收藏",
     descEn: "Enter one of your products into the weekly Arena",
-    reward: { type: "points", card: "", points: 100 },
+    reward: { type: "points", card: "", points: 200 },
     value: 4,
     difficulty: 2,
   },
@@ -3656,7 +3656,7 @@ const DEFAULT_REWARD_TASKS = [
     titleEn: "Post one bounty",
     desc: "在悬赏里托管积分，用真实反馈来打磨你的产品",
     descEn: "Post a bounty with escrowed points to collect real feedback",
-    reward: { type: "points", card: "", points: 100 },
+    reward: { type: "points", card: "", points: 200 },
     value: 4,
     difficulty: 2,
   },
@@ -4025,9 +4025,9 @@ const FAVS_SEEN_MAX = 8000;
 
    为什么码是「算出来的」而不是随机发：同一个账号无论从哪儿重算都是同一个码，
    不需要额外发码流程，也不会因为清缓存换浏览器就变成另一个码。 */
-const INVITE_POINTS = 100;
+const INVITE_POINTS = 200;
 /* 广告位：一周一个档，用户用积分买 */
-const AD_PRICE = 600;
+const AD_PRICE = 1800;
 const AD_DAYS = 7;
 const ADS_KEY = "ads:slots:v1";
 const ADS_MAX_ACTIVE = 5;
@@ -4037,7 +4037,7 @@ const ADS_MAX_ACTIVE = 5;
    不是历史累计——删掉一个就腾出一个免费名额，避免误删或换产品被永久惩罚。
    免费额度与单价都放这里，前后端共用同一组常量（前端通过 /quota 读）。 */
 const FREE_PRODUCT_QUOTA = 5;
-const EXTRA_PRODUCT_PRICE = 100;
+const EXTRA_PRODUCT_PRICE = 200;
 const QUOTA_KEY = "submit:count:v1"; // { <sid>: 累计成功上架次数 } 仅用于统计展示，不作为扣费依据
 
 /**
@@ -5242,7 +5242,7 @@ async function handleApiInner(request, env, ctx) {
       await writeCredential(env, email, salt, passHash, 0);
       await rateLimitHit(regKey, 3600);
 
-      /* 邀请奖：注册成功后结算给邀请人（+100）。失败一律静默 ——
+      /* 邀请奖：注册成功后结算给邀请人（+200）。失败一律静默 ——
          推荐关系出问题不能让人注册不进来。 */
       let referral = null;
       try {
@@ -6407,7 +6407,7 @@ async function handleApiInner(request, env, ctx) {
 
       /* 上架配额：校验和扣费都放在去重之后，失败/重复的提交不收费。
          余额不足直接返回 402，前端据此引导去钱包兑换。
-         发布卡（launch）：发布产品时抵扣 100 积分上架费，只需在超出免费额度（需要扣 100 积分）时有用。 */
+         发布卡（launch）：发布产品时抵扣 200 积分上架费，只需在超出免费额度（需要扣 200 积分）时有用。 */
       let publishCardId = "";
       if (data.cardId) {
         const inv0 = await rewardInventoryRead(env, identity.login);
@@ -6416,7 +6416,7 @@ async function handleApiInner(request, env, ctx) {
         publishCardId = c0.id;
       }
       const quota = await submitQuotaCheck(env, identity.login, who.login);
-      const publishDue = Math.max(0, quota.charge - (publishCardId ? 100 : 0));
+      const publishDue = Math.max(0, quota.charge - (publishCardId ? REWARD_ITEMS.launch.cost : 0));
       if (quota.insufficient && publishDue > 0) {
         return json(request, {
           error: quota.reason,
@@ -6469,7 +6469,7 @@ async function handleApiInner(request, env, ctx) {
       let balanceAfter = null;
       let usedPublishCard = false;
       if (publishCardId) {
-        /* 持卡即消耗（无论配额档位是否要扣分）；抵扣额度 = max(0, charge - 100) → 超出部分仍需补分 */
+        /* 持卡即消耗（无论配额档位是否要扣分）；抵扣额度 = max(0, charge - 200) → 超出部分仍需补分 */
         const inv1 = await rewardInventoryRead(env, identity.login);
         const hit = inv1.cards.find((c) => c && c.id === publishCardId && c.item === "launch" && !c.used);
         if (hit) {
@@ -6481,11 +6481,11 @@ async function handleApiInner(request, env, ctx) {
           usedPublishCard = true;
         }
       }
-      const chargeNow = publishCardId && usedPublishCard ? Math.max(0, quota.charge - 100) : quota.charge;
+      const chargeNow = publishCardId && usedPublishCard ? Math.max(0, quota.charge - REWARD_ITEMS.launch.cost) : quota.charge;
       if (chargeNow > 0) {
         const w = await addPoints(env, identity.login, -chargeNow, {
           type: "spend",
-          note: `产品上架（超出前 ${FREE_PRODUCT_QUOTA} 个免费额度）${usedPublishCard ? " · 发布卡抵 100" : ""} · ${name}`,
+          note: `产品上架（超出前 ${FREE_PRODUCT_QUOTA} 个免费额度）${usedPublishCard ? ` · 发布卡抵 ${REWARD_ITEMS.launch.cost}` : ""} · ${name}`,
           ref: slug,
         });
         charged = chargeNow;
@@ -6506,7 +6506,7 @@ async function handleApiInner(request, env, ctx) {
       const verifiedGranted = await maybeGrantVerifiedBadge(env, identity.login, who.login);
 
       /* 旧的「累计满 10 个奖励 500 积分」已移除：新收费口径下第 6~10 个
-         恰好要花 500 积分，留着等于对冲收费、整个机制失效。 */
+         恰好要花 1000 积分，留着等于对冲收费、整个机制失效。 */
 
       /* 尽力同步到仓库（供静态站构建期目录；PAT 缺失或失败不影响提交结果） */
       const synced = await syncCommunityToRepo(env, community, `community: add ${name} by @${who.login}`);
@@ -7198,7 +7198,7 @@ async function handleApiInner(request, env, ctx) {
       const slug = String(body.slug || "").trim().slice(0, 80);
       const hours = Number(body.hours);
       const cardBoost = Number(hours) === 24 && !!body.cardId;
-      const price = cardBoost ? 300 : LAUNCH_BOOST_PRICES[hours];
+      const price = cardBoost ? REWARD_ITEMS.boost24.cost : LAUNCH_BOOST_PRICES[hours];
       if (!slug) return json(request, { error: "请选择要助推的产品" }, 400);
       if (!price) return json(request, { error: "助推时长不对" }, 400);
       const mine = await myProductsFor(env, identity);
@@ -7497,7 +7497,7 @@ async function handleApiInner(request, env, ctx) {
       });
     }
 
-    /* ---------- 每周擂台：报名（100 积分，每个产品每周一次） ---------- */
+    /* ---------- 每周擂台：报名（200 积分，每个产品每周一次） ---------- */
     if (url.pathname === "/arena/join" && request.method === "POST") {
       if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
       const identity = await getIdentity(request, env);
@@ -7679,7 +7679,7 @@ async function handleApiInner(request, env, ctx) {
         if (!product) return json(request, { error: "只能关联你自己名下的独立产品" }, 403);
       }
       const total = unit * slots;
-      /* 悬赏次卡：抵扣 200 积分托管（不足部分补差价；超过部分不退） */
+      /* 悬赏次卡：抵扣 400 积分托管（不足部分补差价；超过部分不退） */
       let cardUse = null;
       let usedCard = false;
       let due = total;
@@ -7687,12 +7687,12 @@ async function handleApiInner(request, env, ctx) {
         const inv = await rewardInventoryRead(env, actor.sid);
         cardUse = inv.cards.find((c) => c && c.id === body.cardId && c.item === "bounty" && !c.used) || null;
         if (!cardUse) return json(request, { error: "这张悬赏次卡不可用（已使用或不存在）" }, 400);
-        due = Math.max(0, total - 200);
+        due = Math.max(0, total - REWARD_ITEMS.bounty.cost);
         usedCard = true;
       }
       const snap = await walletSnapshot(env, actor.sid);
       if (snap.balance < due) {
-        return json(request, { error: `积分不够：发布需要托管 ${total} 积分${usedCard ? "（已用悬赏次卡抵 200）" : ""}，当前 ${snap.balance}`, balance: snap.balance, need: due }, 402);
+        return json(request, { error: `积分不够：发布需要托管 ${total} 积分${usedCard ? `（已用悬赏次卡抵 ${REWARD_ITEMS.bounty.cost}）` : ""}，当前 ${snap.balance}`, balance: snap.balance, need: due }, 402);
       }
       if (usedCard && cardUse) {
         const inv = await rewardInventoryRead(env, actor.sid);
@@ -7730,7 +7730,7 @@ async function handleApiInner(request, env, ctx) {
       const wallet = due > 0
         ? await addPoints(env, actor.sid, -due, {
             type: "bounty_escrow",
-            note: `发布悬赏托管 · ${title}（${unit} × ${slots}）${usedCard ? " · 悬赏次卡抵 200" : ""}`,
+            note: `发布悬赏托管 · ${title}（${unit} × ${slots}）${usedCard ? ` · 悬赏次卡抵 ${REWARD_ITEMS.bounty.cost}` : ""}`,
             ref: rec.id,
           })
         : await walletSnapshot(env, actor.sid);
@@ -8226,7 +8226,7 @@ async function handleApiInner(request, env, ctx) {
       }
 
       const freeLimit = Math.max(1, Number(env.AI_FREE_DAILY) || Number(env.AI_DAILY_LIMIT) || 3);
-      const price = Math.max(0, Number(env.AI_RUN_POINTS) || 50);
+      const price = Math.max(0, Number(env.AI_RUN_POINTS) || 100);
       const day = aiDayKey();
       const qKey = `ai:quota:${sid}:${day}`;
       const usedFree = Number((await kvGetJSON(env, qKey, null, true)) || 0);
@@ -8328,7 +8328,7 @@ async function handleApiInner(request, env, ctx) {
     }
 
     /* ---------- AI 分析：填网址 → 介绍 / 分类 / 平台营销方案 ----------
-       计费：每人每天 AI_FREE_DAILY 次免费（默认 3），之后每次 AI_RUN_POINTS 积分（默认 50）。
+       计费：每人每天 AI_FREE_DAILY 次免费（默认 3），之后每次 AI_RUN_POINTS 积分（默认 100）。
        命中 7 天缓存不计数也不扣分；force=1 才重跑模型（重新生成文案走这条）。 */
     /* ---------- 对话：额度查询 ---------- */
     if (url.pathname === "/ai/chat/quota" && request.method === "GET") {
@@ -8565,7 +8565,7 @@ async function handleApiInner(request, env, ctx) {
       const cacheKey = `ai:brief:${await sha1Hex(`${canon}|${platforms.join(",")}|${extra}`)}`;
 
       const freeLimit = Math.max(1, Number(env.AI_FREE_DAILY) || Number(env.AI_DAILY_LIMIT) || 3);
-      const price = Math.max(0, Number(env.AI_RUN_POINTS) || 50);
+      const price = Math.max(0, Number(env.AI_RUN_POINTS) || 100);
       const day = aiDayKey();
       const qKey = `ai:quota:${sid}:${day}`;
       const usedFree = Number((await kvGetJSON(env, qKey, null, true)) || 0);
@@ -8735,7 +8735,7 @@ async function handleApiInner(request, env, ctx) {
         items: (Array.isArray(items) ? items : []).filter((x) => x && x.id),
         freeLeft: Math.max(0, freeLimit - usedFree),
         freeLimit,
-        price: Math.max(0, Number(env.AI_RUN_POINTS) || 50),
+        price: Math.max(0, Number(env.AI_RUN_POINTS) || 100),
         balance: snap.balance,
       });
     }
@@ -9240,7 +9240,7 @@ async function handleApiInner(request, env, ctx) {
 
       /* 直接提交审核就先确认余额：避免「活动建好了、扣分失败」留下半成品。
          草稿不收费，提交审核时再扣（见 submit 分支）。
-         权益卡：活动发布卡抵 1000。更长档位补差额。 */
+         权益卡：活动发布卡抵 2000。更长档位补差额。 */
       let cardItemKey = "";
       let cardValue = 0;
       if (body.cardId && fee > 0 && submit) {
@@ -9248,7 +9248,7 @@ async function handleApiInner(request, env, ctx) {
         const c0 = inv0.cards.find((c) => c && c.id === body.cardId && !c.used && c.item === "event");
         if (!c0) return json(request, { error: "这张活动发布卡不可用（已使用或不存在）" }, 400);
         cardItemKey = c0.item;
-        cardValue = 1000;
+        cardValue = REWARD_ITEMS.event.cost;
       }
       const useLaunchCard = cardItemKey !== "";
       if (fee > 0 && submit) {
@@ -9326,7 +9326,7 @@ async function handleApiInner(request, env, ctx) {
         const wallet = paid > 0
           ? await addPoints(env, sid, -paid, {
               type: "event",
-              note: `发起活动 · ${ev.title}（${days} 天）${useLaunchCard ? " · 活动发布卡抵 1000" : ""}`,
+              note: `发起活动 · ${ev.title}（${days} 天）${useLaunchCard ? ` · 活动发布卡抵 ${REWARD_ITEMS.event.cost}` : ""}`,
               ref: id,
             })
           : await walletSnapshot(env, sid);
@@ -9443,12 +9443,12 @@ async function handleApiInner(request, env, ctx) {
         const fee = ownerIsAdmin ? 0 : EVENT_DURATIONS[days] || 0;
         if (fee > 0 && !(Number(ev.paidPoints) > 0)) {
           let cardUse = null;
-          let cardVal = 1000;
+          let cardVal = REWARD_ITEMS.event.cost;
           if (body.cardId) {
             const inv = await rewardInventoryRead(env, ev.owner);
             cardUse = inv.cards.find((c) => c && c.id === body.cardId && !c.used && c.item === "event") || null;
             if (!cardUse) return json(request, { error: "这张活动发布卡不可用（已使用或不存在）" }, 400);
-            cardVal = 1000;
+            cardVal = REWARD_ITEMS.event.cost;
             const snap0 = await walletSnapshot(env, ev.ownerUid || ev.owner);
             const due = Math.max(0, fee - cardVal);
             if (snap0.balance < due) {
@@ -9463,7 +9463,7 @@ async function handleApiInner(request, env, ctx) {
             if (remain > 0) {
               await addPoints(env, ev.ownerUid || ev.owner, -remain, {
                 type: "event",
-                note: `发起活动 · ${ev.title}（${days} 天 · 活动发布卡抵 1000）`,
+                note: `发起活动 · ${ev.title}（${days} 天 · 活动发布卡抵 ${REWARD_ITEMS.event.cost}）`,
                 ref: ev.id,
               });
             }
@@ -9820,7 +9820,7 @@ async function handleApiInner(request, env, ctx) {
 
     /* ---------- 广告位（积分购买） ----------
        右栏赞助位读这里：/ads/active 公开、带缓存，页面不用登录也能看到；
-       购买走 /ads/buy，一周固定 600 积分，从钱包里扣，明细记一条 ad。 */
+       购买走 /ads/buy，一周固定 1800 积分，从钱包里扣，明细记一条 ad。 */
     if (url.pathname === "/ads/active" && request.method === "GET") {
       if (!env.PROFILES) return json(request, { ads: [] });
       const all = (await kvGetJSON(env, ADS_KEY, [])) || [];

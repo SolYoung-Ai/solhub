@@ -33,7 +33,7 @@ interface Ad {
 export default function AdRail({ locale = "zh" }: { locale?: Locale }) {
   const en = usesEnglishCopy(locale);
   const [ads, setAds] = useState<Ad[]>([]);
-  const [price, setPrice] = useState(600);
+  const [price, setPrice] = useState(1800);
   const [days, setDays] = useState(7);
   const [slots, setSlots] = useState(5);
 

@@ -124,10 +124,10 @@ export const EVENT_CATEGORIES = [
 
 /** 活动时长与价格：与 worker/index.js 的 EVENT_DURATIONS 必须一致 */
 export const EVENT_PLANS = [
-  { days: 7, price: 500 },
-  { days: 15, price: 1000 },
-  { days: 30, price: 1800 },
-  { days: 60, price: 3000 },
+  { days: 7, price: 1000 },
+  { days: 15, price: 2000 },
+  { days: 30, price: 3600 },
+  { days: 60, price: 6000 },
 ] as const;
 
 export function categoryLabel(key: string, en = false): string {
@@ -245,7 +245,7 @@ export interface EventPayload {
   contactEmail: string;
   submit?: boolean;
   featured?: boolean;
-  /** 活动发布卡（抵扣 1000 积分） */
+  /** 活动发布卡（抵扣 2000 积分） */
   cardId?: string;
 }
 
@@ -335,7 +335,7 @@ export async function aiDraftEvent(
       data: data.data,
       cached: !!data.cached,
       freeLeft: data.freeLeft ?? data.remaining ?? 0,
-      price: data.price ?? 50,
+      price: data.price ?? 100,
       charged: data.charged ?? 0,
       balance: data.balance ?? null,
     };

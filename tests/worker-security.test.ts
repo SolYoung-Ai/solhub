@@ -484,7 +484,7 @@ describe("权益卡任务与旧抽卡/市场下线", () => {
     const avatarTask = list.body.tasks.find((t: any) => t.id === "avatar");
     expect(avatarTask.status).toBe("claimable");
     expect(avatarTask.reward.type).toBe("points");
-    expect(avatarTask.reward.points).toBe(50);
+    expect(avatarTask.reward.points).toBe(100);
 
     const claim = await request(env, "/rewards/tasks/claim", {
       method: "POST",
@@ -495,7 +495,7 @@ describe("权益卡任务与旧抽卡/市场下线", () => {
     expect(claim.body.ok).toBe(true);
     expect(claim.body.already).toBe(false);
     expect(claim.body.reward.type).toBe("points");
-    expect(claim.body.balance).toBeGreaterThanOrEqual(50);
+    expect(claim.body.balance).toBeGreaterThanOrEqual(100);
     expect(claim.body.card).toBeUndefined();
     const balanceAfter = claim.body.balance;
 

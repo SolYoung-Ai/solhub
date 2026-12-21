@@ -14,7 +14,7 @@ interface Props {
  * 拉新 / 邀请（v2，后端打通）
  * ---------------------------
  * - 邀请码不再是本地随机码，而是后端按账号算出来的（同一个号在哪儿都一样）；
- * - 对方用 ?ref=<code> 进来 → 码存本地（先逛后注册也不丢）→ 注册成功时后端给邀请人 +100；
+ * - 对方用 ?ref=<code> 进来 → 码存本地（先逛后注册也不丢）→ 注册成功时后端给邀请人 +200；
  * - 本区块只负责「把码和链接给到用户 + 说清奖励规则」，积分明细在 /wallet/。
  */
 export default function RecruitShare({ locale = "zh" }: Props) {
@@ -76,8 +76,8 @@ export default function RecruitShare({ locale = "zh" }: Props) {
           <Gift className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
           <span>
             {en
-              ? `${inviter.name} (@${inviter.login}) invited you — sign up and they get 100 points.`
-              : `${inviter.name}（@${inviter.login}）邀请你加入；用这个链接注册，TA 会得到 100 积分。`}
+              ? `${inviter.name} (@${inviter.login}) invited you — sign up and they get 200 points.`
+              : `${inviter.name}（@${inviter.login}）邀请你加入；用这个链接注册，TA 会得到 200 积分。`}
           </span>
         </div>
       )}
@@ -93,8 +93,8 @@ export default function RecruitShare({ locale = "zh" }: Props) {
           </p>
           <p className="mt-1 text-[12px] leading-6 text-muted-foreground">
             {en
-              ? "Each developer gets one code. Every new account that signs up with it credits you 100 points."
-              : "每位开发者一个专属邀请码；对方用它注册成功后，你得 100 积分。"}
+              ? "Each developer gets one code. Every new account that signs up with it credits you 200 points."
+              : "每位开发者一个专属邀请码；对方用它注册成功后，你得 200 积分。"}
           </p>
           <a href={p("/login/?next=/join/", locale)} className="btn btn-accent mt-3 gap-1.5 px-4 text-xs">
             <LogIn className="h-3.5 w-3.5" /> {en ? "Sign in" : "登录领取"}
@@ -139,8 +139,8 @@ export default function RecruitShare({ locale = "zh" }: Props) {
 
           <p className="mt-3 text-[12px] leading-6 text-muted-foreground">
             {en
-              ? "Every new developer who signs up with your code adds 100 points to your wallet automatically. One reward per new account — self-invites and duplicate emails are rejected."
-              : "对方用你的邀请码注册成功后，100 积分自动进你的钱包；每个新账号只发一次，自邀和重复邮箱都会被拒绝。"}
+              ? "Every new developer who signs up with your code adds 200 points to your wallet automatically. One reward per new account — self-invites and duplicate emails are rejected."
+              : "对方用你的邀请码注册成功后，200 积分自动进你的钱包；每个新账号只发一次，自邀和重复邮箱都会被拒绝。"}
           </p>
         </>
       )}

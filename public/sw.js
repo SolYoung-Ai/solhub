@@ -10,8 +10,8 @@
    - ASSETS：带内容哈希的 _astro 资源、图标、数据快照、字体，缓存优先
    ============================================================ */
 
-/* v25（2026-12-21）：账号页移除登录设备列表，升版本让老访客看到新版账号页。 */
-const VERSION = "v25";
+/* v26（2026-12-22）：积分价格体系整体上调，升版本让老访客看到新价格文案。 */
+const VERSION = "v26";
 const STATIC = `solhub-static-${VERSION}`;
 const PAGES = `solhub-pages-${VERSION}`;
 const ASSETS = `solhub-assets-${VERSION}`;

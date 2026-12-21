@@ -270,7 +270,7 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
   const [copied, setCopied] = useState("");
   const [focus, setFocus] = useState("");
   const [products, setProducts] = useState<ChatProduct[]>([]);
-  const [quota, setQuota] = useState({ freeLeft: 0, freeLimit: 10, price: 10, balance: 0, ai10Left: 0 });
+  const [quota, setQuota] = useState({ freeLeft: 0, freeLimit: 10, price: 20, balance: 0, ai10Left: 0 });
   /* 多条对话：convs 是全部（含当前），convId 是当前这条 */
   const [convs, setConvs] = useState<Conv[]>([]);
   const [convId, setConvId] = useState("");

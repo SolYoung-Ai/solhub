@@ -129,8 +129,8 @@ export default function BountyBoard({ locale = "zh" }: { locale?: Locale }) {
         tone: "ok",
         text: useBountyCard && bountyCards[0]
           ? en
-            ? "Bounty is live — your bounty card covered 200 points of escrow."
-            : "悬赏已发布，已使用悬赏次卡抵扣 200 积分托管。"
+            ? "Bounty is live — your bounty card covered 400 points of escrow."
+            : "悬赏已发布，已使用悬赏次卡抵扣 400 积分托管。"
           : en
             ? "Bounty is live — feedback can be submitted now."
             : "悬赏已发布，大家现在就可以提交反馈了。",
@@ -634,7 +634,7 @@ export default function BountyBoard({ locale = "zh" }: { locale?: Locale }) {
                     {en ? `Use a bounty card (you have ${bountyCards.length})` : `使用悬赏次卡（你有 ${bountyCards.length} 张）`}
                   </span>
                   <span className="block text-[11px] text-muted-foreground">
-                    {en ? "Offsets 200 points of escrow." : "抵扣 200 积分托管（不足部分补差价）。"} · <a className="text-accent hover:underline" href="/rewards/?tab=mine">{en ? "My benefits" : "我的权益"}</a>
+                    {en ? "Offsets 400 points of escrow." : "抵扣 400 积分托管（不足部分补差价）。"} · <a className="text-accent hover:underline" href="/rewards/?tab=mine">{en ? "My benefits" : "我的权益"}</a>
                   </span>
                 </span>
               </label>
@@ -646,7 +646,7 @@ export default function BountyBoard({ locale = "zh" }: { locale?: Locale }) {
                 <Coins className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
                 {cardOff > 0 ? (
                   <>
-                    {total} − 200 = {due} {en ? "pts" : "积分"}
+                    {total} − 400 = {due} {en ? "pts" : "积分"}
                   </>
                 ) : (
                   <>

@@ -148,7 +148,7 @@ export async function registerEmail(
         displayName: displayName || "",
         handle: handle || "",
         code: code || "",
-        /* 邀请码：注册成功后后端给邀请人 +100 积分（一人一次，后端去重） */
+        /* 邀请码：注册成功后后端给邀请人 +200 积分（一人一次，后端去重） */
         ref: ref || "",
       }),
     }, { omitCredentials: true });
