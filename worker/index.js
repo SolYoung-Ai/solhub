@@ -3438,9 +3438,9 @@ async function rewardClaimsWrite(env, sid, claims) {
 /* ---------------- 权益卡任务（分阶段、可后台编辑；完成行为后免费领取，每项一次） ----------------
    奖励可以是权益卡、积分，或两者组合；后台 /guanli/ 的「任务」页可以增删改任务、
    调整阶段 / 条件 / 目标次数 / 奖励。配置存 rewards:taskcfg:v1，未配置时用下面的默认任务：
-   - 新手任务（starter）：完善资料、设置头像、关注 3 位、发布首个产品、写悬赏反馈、邀请 1 位
-   - 成长任务（growth）：关注 10 位、发布 3 个产品、发布 5 个产品（助推 24 小时卡）、邀请 3 位、解锁黄V认证
-   - 社区共建（community）：3 条悬赏反馈、反馈被采纳、参加擂台、发起悬赏
+   - 新手任务（starter）：完善资料、设置头像、验证邮箱、填写个人网站、关注 3 位、发布首个产品、写悬赏反馈、邀请 1 位
+   - 成长任务（growth）：关注 10/30 位、发布 3/5/10 个产品、助推自己的产品、邀请 3/10 位、解锁黄V认证
+   - 社区共建（community）：悬赏反馈 3/10 条、反馈被采纳 1/3 次、参加擂台 1/3 次、发起悬赏 1/3 笔
    - 高阶任务（advanced）：每周擂台冠军、发布活动并通过审核 */
 const REWARD_TASK_CFG_KEY = "rewards:taskcfg:v1";
 const REWARD_TASK_STAGES = [
@@ -3452,9 +3452,12 @@ const REWARD_TASK_STAGES = [
 const REWARD_TASK_CONDITIONS = {
   profile: { zh: "完善个人资料（简介 + 头像或个人网站）", en: "Complete profile", unitZh: "", unitEn: "", action: "profile" },
   avatar: { zh: "设置个人头像", en: "Set an avatar", unitZh: "个", unitEn: "avatar", action: "profile" },
+  email_verify: { zh: "验证邮箱", en: "Verify your email", unitZh: "", unitEn: "", action: "profile" },
+  website: { zh: "填写个人网站", en: "Add a personal website", unitZh: "", unitEn: "", action: "profile" },
   verified: { zh: "解锁开发者黄V认证", en: "Unlock verified developer badge", unitZh: "", unitEn: "", action: "profile" },
   follow: { zh: "关注开发者", en: "Follow developers", unitZh: "位", unitEn: "developers", action: "creators" },
   publish: { zh: "发布产品并通过核验", en: "Publish verified products", unitZh: "个", unitEn: "products", action: "submit" },
+  boost: { zh: "助推自己的产品", en: "Boost your own product", unitZh: "次", unitEn: "boosts", action: "boost" },
   invite: { zh: "邀请好友注册", en: "Invite friends", unitZh: "人", unitEn: "friends", action: "invite" },
   feedback: { zh: "给悬赏写反馈", en: "Reply to bounties", unitZh: "条", unitEn: "replies", action: "bounty" },
   feedback_accepted: { zh: "悬赏反馈被采纳", en: "Accepted bounty replies", unitZh: "条", unitEn: "accepted", action: "bounty" },
@@ -3488,6 +3491,34 @@ const DEFAULT_REWARD_TASKS = [
     titleEn: "Set an avatar",
     desc: "上传一张头像，让个人主页和产品页更容易被记住",
     descEn: "Upload an avatar so people remember you on your profile and products",
+    reward: { type: "points", card: "", points: 50 },
+    value: 2,
+    difficulty: 1,
+  },
+  {
+    id: "email_verify",
+    stage: "starter",
+    condition: "email_verify",
+    target: 1,
+    enabled: true,
+    title: "验证邮箱",
+    titleEn: "Verify your email",
+    desc: "在账号设置里完成邮箱验证，账号更可信，也是黄V认证和活动报名的前提",
+    descEn: "Verify your email in account settings to unlock the verified badge and event signups",
+    reward: { type: "points", card: "", points: 50 },
+    value: 2,
+    difficulty: 1,
+  },
+  {
+    id: "website",
+    stage: "starter",
+    condition: "website",
+    target: 1,
+    enabled: true,
+    title: "填写个人网站",
+    titleEn: "Add a personal website",
+    desc: "在账号设置里补上个人网站或作品集链接，让别人更快认识你",
+    descEn: "Add your personal site or portfolio link in account settings",
     reward: { type: "points", card: "", points: 50 },
     value: 2,
     difficulty: 1,
@@ -3563,6 +3594,20 @@ const DEFAULT_REWARD_TASKS = [
     difficulty: 2,
   },
   {
+    id: "follow_30",
+    stage: "growth",
+    condition: "follow",
+    target: 30,
+    enabled: true,
+    title: "关注 30 位开发者",
+    titleEn: "Follow 30 developers",
+    desc: "把开发者名录里大部分独立开发者都关注起来，持续跟踪他们的新作品",
+    descEn: "Follow 30 indie developers to keep up with everything they ship",
+    reward: { type: "points", card: "", points: 200 },
+    value: 3,
+    difficulty: 2,
+  },
+  {
     id: "publish_3",
     stage: "growth",
     condition: "publish",
@@ -3591,6 +3636,20 @@ const DEFAULT_REWARD_TASKS = [
     difficulty: 4,
   },
   {
+    id: "publish_10",
+    stage: "growth",
+    condition: "publish",
+    target: 10,
+    enabled: true,
+    title: "发布 10 个产品并通过核验",
+    titleEn: "Publish 10 verified products",
+    desc: "累计在 SolHub 收录 10 个自己的产品并通过核验，领取发布卡与 200 积分",
+    descEn: "List 10 of your own products on SolHub and pass verification for a publish pass plus 200 pts",
+    reward: { type: "both", card: "launch", points: 200 },
+    value: 5,
+    difficulty: 4,
+  },
+  {
     id: "invite_3",
     stage: "growth",
     condition: "invite",
@@ -3605,6 +3664,20 @@ const DEFAULT_REWARD_TASKS = [
     difficulty: 3,
   },
   {
+    id: "invite_10",
+    stage: "growth",
+    condition: "invite",
+    target: 10,
+    enabled: true,
+    title: "邀请 10 位好友注册",
+    titleEn: "Invite 10 friends",
+    desc: "把 SolHub 推荐给 10 位独立开发者朋友并完成注册，领取助推 24 小时卡",
+    descEn: "Invite 10 indie developer friends who sign up and claim a 24h boost",
+    reward: { type: "card", card: "boost24", points: 0 },
+    value: 5,
+    difficulty: 4,
+  },
+  {
     id: "verified",
     stage: "growth",
     condition: "verified",
@@ -3616,6 +3689,20 @@ const DEFAULT_REWARD_TASKS = [
     descEn: "Verify your email and list at least one product to light up the badge",
     reward: { type: "points", card: "", points: 100 },
     value: 4,
+    difficulty: 2,
+  },
+  {
+    id: "boost",
+    stage: "growth",
+    condition: "boost",
+    target: 1,
+    enabled: true,
+    title: "助推自己的产品 1 次",
+    titleEn: "Boost your product once",
+    desc: "在发射台用积分或助推卡给自己的产品开启一次助推，让更多开发者看到",
+    descEn: "Boost one of your products on the launchpad with points or a boost card",
+    reward: { type: "points", card: "", points: 100 },
+    value: 3,
     difficulty: 2,
   },
   {
@@ -3633,6 +3720,20 @@ const DEFAULT_REWARD_TASKS = [
     difficulty: 2,
   },
   {
+    id: "feedback_10",
+    stage: "community",
+    condition: "feedback",
+    target: 10,
+    enabled: true,
+    title: "给悬赏写 10 条反馈",
+    titleEn: "Reply to 10 bounties",
+    desc: "持续给站内悬赏写出可执行的反馈，累计 10 条即可领取 300 积分",
+    descEn: "Keep writing useful replies to bounties — 10 replies earn 300 pts",
+    reward: { type: "points", card: "", points: 300 },
+    value: 5,
+    difficulty: 3,
+  },
+  {
     id: "feedback_accepted",
     stage: "community",
     condition: "feedback_accepted",
@@ -3645,6 +3746,20 @@ const DEFAULT_REWARD_TASKS = [
     reward: { type: "card", card: "bounty", points: 0 },
     value: 5,
     difficulty: 3,
+  },
+  {
+    id: "feedback_accepted_3",
+    stage: "community",
+    condition: "feedback_accepted",
+    target: 3,
+    enabled: true,
+    title: "悬赏反馈被采纳 3 次",
+    titleEn: "Get 3 bounty replies accepted",
+    desc: "累计 3 条反馈被悬赏发布者采纳，领取助推 24 小时卡",
+    descEn: "Have 3 of your bounty replies accepted to claim a 24h boost",
+    reward: { type: "card", card: "boost24", points: 0 },
+    value: 5,
+    difficulty: 4,
   },
   {
     id: "arena_join",
@@ -3661,6 +3776,20 @@ const DEFAULT_REWARD_TASKS = [
     difficulty: 2,
   },
   {
+    id: "arena_join_3",
+    stage: "community",
+    condition: "arena_join",
+    target: 3,
+    enabled: true,
+    title: "参加 3 次每周擂台",
+    titleEn: "Join 3 weekly Arenas",
+    desc: "连续带产品参加 3 期每周新品擂台，累计领取 300 积分",
+    descEn: "Enter your products into 3 weekly Arenas to earn 300 pts",
+    reward: { type: "points", card: "", points: 300 },
+    value: 5,
+    difficulty: 3,
+  },
+  {
     id: "bounty_post",
     stage: "community",
     condition: "bounty_post",
@@ -3673,6 +3802,20 @@ const DEFAULT_REWARD_TASKS = [
     reward: { type: "points", card: "", points: 100 },
     value: 4,
     difficulty: 2,
+  },
+  {
+    id: "bounty_post_3",
+    stage: "community",
+    condition: "bounty_post",
+    target: 3,
+    enabled: true,
+    title: "发起 3 笔悬赏",
+    titleEn: "Post 3 bounties",
+    desc: "为产品或社区累计发起 3 笔悬赏，用真实反馈打磨作品",
+    descEn: "Post 3 bounties to collect real feedback for your products",
+    reward: { type: "points", card: "", points: 200 },
+    value: 5,
+    difficulty: 3,
   },
   {
     id: "arena_win",
@@ -3801,7 +3944,7 @@ async function rewardTaskProgressMap(env, identity, actor) {
   const sid = actor.sid;
   const uid = identityUid(identity);
   const handle = normalizeHandle(actor.handle);
-  const [userRaw, followingRaw, community, bounties, invitedRaw, arenaWeeks, eventsRaw] = await Promise.all([
+  const [userRaw, followingRaw, community, bounties, invitedRaw, arenaWeeks, eventsRaw, boostsRaw] = await Promise.all([
     kvGetJSON(env, `user:${sid}`, null, true),
     kvGetJSON(env, `following:${sid}`, [], true),
     readCommunity(env),
@@ -3809,6 +3952,7 @@ async function rewardTaskProgressMap(env, identity, actor) {
     kvGetJSON(env, invitedKey(sid), [], true).catch(() => []),
     readArenaWeeks(env).catch(() => ({})),
     kvGetJSON(env, EVENTS_KEY, [], true).catch(() => []),
+    readBoosts(env).catch(() => []),
   ]);
   const u = (identity && identity.user) || userRaw || {};
   const bio = String(u.bio || "").trim();
@@ -3854,6 +3998,16 @@ async function rewardTaskProgressMap(env, identity, actor) {
 
   const invited = Array.isArray(invitedRaw) ? invitedRaw.filter(Boolean).length : 0;
 
+  let boostCount = 0;
+  for (const b of Array.isArray(boostsRaw) ? boostsRaw : []) {
+    if (!b) continue;
+    const mine =
+      !!(uid && b.ownerUid && String(b.ownerUid).toLowerCase() === uid) ||
+      !!(sid && b.owner && String(b.owner).toLowerCase() === String(sid).toLowerCase()) ||
+      !!(handle && b.ownerHandle && normalizeHandle(b.ownerHandle) === handle);
+    if (mine) boostCount += 1;
+  }
+
   let arenaJoinCount = 0;
   let arenaWinCount = 0;
   for (const wk of Object.values(arenaWeeks && typeof arenaWeeks === "object" ? arenaWeeks : {})) {
@@ -3881,9 +4035,12 @@ async function rewardTaskProgressMap(env, identity, actor) {
   return {
     profile: profileReady ? 1 : 0,
     avatar: hasAvatar ? 1 : 0,
+    email_verify: u.emailVerified === true ? 1 : 0,
+    website: website.length > 0 ? 1 : 0,
     verified: verifiedBadge ? 1 : 0,
     follow: following,
     publish: publishedSlugs.size,
+    boost: boostCount,
     invite: invited,
     feedback: feedbackCount,
     feedback_accepted: acceptedCount,

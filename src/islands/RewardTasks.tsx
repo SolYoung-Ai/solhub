@@ -59,6 +59,7 @@ function actionIcon(action: string) {
     case "invite": return UserPlus;
     case "arena": return Swords;
     case "events": return CalendarDays;
+    case "boost": return Sparkles;
     default: return User;
   }
 }
@@ -140,6 +141,7 @@ export default function RewardTasks({
       case "invite": return p("/wallet/", locale);
       case "arena": return p("/arena/", locale);
       case "events": return p("/events/", locale);
+      case "boost": return p("/world/?boost=1", locale);
       default: return p("/rewards/", locale);
     }
   };

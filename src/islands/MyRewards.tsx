@@ -173,8 +173,8 @@ export default function MyRewards({
           <div className="mt-4 rounded-[14px] border border-dashed border-border bg-secondary/20 p-4">
             <p className="text-[12.5px] leading-[1.7] text-muted-foreground">
               {en
-                ? "No benefit cards yet. Complete a task to claim one for free — e.g. fill in your profile for 10 AI chats, or publish your first product for a 24h boost."
-                : "还没有权益卡。去任务中心完成任务即可免费领取，比如完善资料领 AI 对话 10 次卡、发布首个产品领助推 24 小时卡。"}
+                ? "No benefit cards yet. Complete a task to claim one for free — e.g. fill in your profile for 10 AI chats, or publish 5 verified products for a 24h boost."
+                : "还没有权益卡。去任务中心完成任务即可免费领取，比如完善资料领 AI 对话 10 次卡、发布 5 个产品领助推 24 小时卡。"}
             </p>
             <button
               type="button"
