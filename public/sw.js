@@ -10,8 +10,8 @@
    - ASSETS：带内容哈希的 _astro 资源、图标、数据快照、字体，缓存优先
    ============================================================ */
 
-/* v29（2026-12-22）：恢复原左右布局（244px 左侧导航 + 单右侧赞助栏），升版本刷新老访客缓存。 */
-const VERSION = "v29";
+/* v30（2026-12-22）：MCP 页移除静态统计数字，升版本让老访客看到新版页面。 */
+const VERSION = "v30";
 const STATIC = `solhub-static-${VERSION}`;
 const PAGES = `solhub-pages-${VERSION}`;
 const ASSETS = `solhub-assets-${VERSION}`;

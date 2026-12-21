@@ -29,18 +29,6 @@ const metaDesc = en
 
 const worksWith = MCP_CLIENTS;
 
-const stats = en
-  ? [
-      { value: "200+", label: "Products & online tools" },
-      { value: "30+", label: "Indie developers" },
-      { value: "5", label: "Tools · 3 read / 2 write" },
-    ]
-  : [
-      { value: "200+", label: "产品与在线工具" },
-      { value: "30+", label: "独立开发者" },
-      { value: "5", label: "工具 · 3 读 / 2 写" },
-    ];
-
 const quickSteps = en
   ? [
       {
@@ -312,17 +300,6 @@ const faqs = en
             }
           </div>
 
-          {/* 关键数字 */}
-          <dl class="mt-8 grid max-w-xl grid-cols-3 gap-4 border-t border-border pt-6">
-            {
-              stats.map((s) => (
-                <div>
-                  <dt class="font-display text-2xl font-extrabold tracking-tight text-foreground">{s.value}</dt>
-                  <dd class="mt-0.5 text-[11.5px] leading-4 text-muted-foreground">{s.label}</dd>
-                </div>
-              ))
-            }
-          </dl>
         </div>
 
         {/* 终端演示 */}
