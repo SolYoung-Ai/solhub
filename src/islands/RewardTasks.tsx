@@ -315,13 +315,25 @@ export default function RewardTasks({
             </p>
           </div>
           {loggedIn && (
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-full border border-border bg-secondary/40 px-2.5 py-1 text-[11px] text-muted-foreground">
                 {en ? `${claimableCount} ready` : `可领取 ${claimableCount}`}
               </span>
               <button
                 type="button"
-                onClick={() => setView(view === "done" ? "active" : "done")}
+                onClick={() => setView("active")}
+                className={cx(
+                  "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors",
+                  view === "active"
+                    ? "border-accent/40 bg-accent/10 text-accent"
+                    : "border-border bg-card text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {en ? `To do (${activeTasks.length})` : `未完成 (${activeTasks.length})`}
+              </button>
+              <button
+                type="button"
+                onClick={() => setView("done")}
                 className={cx(
                   "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors",
                   view === "done"
