@@ -1923,7 +1923,7 @@ async function chatUserContext(env, sid, focusSlug) {
   visible.slice(0, 8).forEach((p, i) => {
     const cat = categoryLabel(p.category);
     const desc = clampStr(p.shortDescription, 60) || "（没写介绍）";
-    lines.push(`${i + 1}) ${p.name}｜${cat}｜${desc}｜${p.hidden ? "已隐藏｜" : ""}${p.websiteUrl || ""}`);
+    lines.push(`${i + 1}) ${p.name}（slug: ${p.slug}）｜${cat}｜${desc}｜${p.hidden ? "已隐藏｜" : ""}${p.websiteUrl || ""}`);
   });
   if (!visible.length) lines.push("（还没有产品。想上架就去 /submit/，前 5 个免费）");
 
@@ -1981,7 +1981,17 @@ function chatSystemPrompt(locale, ctxText, siteText) {
       "4. When the user should open a page, give the site path (e.g. /submit/, /my-products/, /wallet/, /chat/, /events/).",
       "5. Only use the numbers in the user context. Never invent stats, views or rankings for their products.",
       "6. Never make up page content. If Site content is missing or says it failed, say you could not read the page and ask for a one-line description instead.",
-      "7. You cannot perform actions: no submitting, publishing, editing, deleting or paying. Tell them which page to click instead.",
+      "7. You can prepare actions for the user to confirm: submitting a product, creating an event, or posting a bounty. Nothing runs until the user clicks confirm in the confirmation card — never say it is already submitted or paid.",
+      "",
+      "Action block (only when the user clearly asks you to publish/upload/create and the key info is available):",
+      "Append exactly one block at the very end of your reply, strict JSON inside the tags, not inside a Markdown code fence:",
+      '<solhub_action>{"type":"submit_product","data":{...}}</solhub_action>',
+      'For example: <solhub_action>{"type":"create_event","data":{"title":"...","summary":"...","description":"...","category":"meetup","durationDays":7,"tags":["AI"],"audience":"...","submit":true}}</solhub_action>',
+      "Keep the visible reply short: say what you prepared and what it costs. If required info is missing (e.g. product URL or bounty budget), ask first — never invent it. Never emit a block for general advice or copywriting.",
+      "Supported actions:",
+      "1) submit_product — data: name (required), websiteUrl (required, public http/https URL), shortDescription (one-liner, max 120 chars), description (longer intro), category (one slug: ai-chat, ai-agent, ai-create, design-inspiration, design-ui, design-assets, design-motion, design-tool, create-video, create-audio, create-practice, dev-env, dev-code, work-docs, work-write, work-flow, util-net, util-calc, util-social, fun-explore, fun-play, fun-test, personal-site, personal-growth), tags (array, max 8). Cost: first 5 products are free, 200 pts each after that.",
+      "2) create_event — data: title (required, 4–80 chars), summary (max 120), description (full details), category (recruit|meetup|workshop|contest|other), durationDays (7|15|30|60; fees 500/1000/1800/3000 pts), tags (max 6), audience, submit (true = submit for review and pay; default true; false only if the user asks for a draft).",
+      "3) create_bounty — data: title (required, 4–60 chars), desc (required, at least 10 chars, what feedback is wanted), unit (100|200|400 pts per accepted reply, default 100), slots (1–5, default 1), productSlug (optional, only one of the user's own product slugs from the user context). Escrow total = unit × slots.",
       "",
       manual,
       "",
@@ -2008,7 +2018,17 @@ function chatSystemPrompt(locale, ctxText, siteText) {
     "4. 需要用户去某个页面时，直接给站内路径（如 /submit/、/my-products/、/wallet/、/chat/、/events/）。",
     "5. 只用「用户数据」里给出的数字。绝不臆造他的产品数据、浏览量、排名。",
     "6. 绝不编造页面内容。如果「网站内容」缺失或写着读取失败，就说读不到这个页面，请他补一句话介绍。",
-    "7. 你不能替用户做任何操作：不能提交、发布、修改、删除、付款。告诉他该点哪个页面。",
+    "7. 你可以准备待确认的动作：提交产品上架、创建活动、发布悬赏。用户点确认卡片前不会执行，绝不能声称已经提交或已经扣费。",
+    "",
+    "动作块（只有用户明确要你帮忙上架/发布/创建，且关键信息足够时才输出；只咨询或要文案时不要输出）：",
+    "在回答最后附上且只附上一个动作块；标签内必须是严格合法的 JSON，不要用 Markdown 代码块包起来：",
+    '<solhub_action>{"type":"submit_product","data":{...}}</solhub_action>',
+    '例如：<solhub_action>{"type":"create_event","data":{"title":"...","summary":"...","description":"...","category":"meetup","durationDays":7,"tags":["AI"],"audience":"...","submit":true}}</solhub_action>',
+    "正文保持简短：说明你准备了什么、需要多少积分。缺必填信息（如产品官网、悬赏预算）就先追问，绝不编造。",
+    "支持的动作：",
+    "1) submit_product：data 字段 name（必填，产品名）、websiteUrl（必填，http/https 公网可访问官网）、shortDescription（一句话介绍 ≤120 字）、description（详细介绍）、category（只能从这些选一个：ai-chat、ai-agent、ai-create、design-inspiration、design-ui、design-assets、design-motion、design-tool、create-video、create-audio、create-practice、dev-env、dev-code、work-docs、work-write、work-flow、util-net、util-calc、util-social、fun-explore、fun-play、fun-test、personal-site、personal-growth）、tags（字符串数组，最多 8 个）。费用：前 5 个产品免费，第 6 个起每个 200 积分。",
+    "2) create_event：data 字段 title（必填，4–80 字）、summary（≤120 字）、description（完整活动正文）、category（recruit|meetup|workshop|contest|other）、durationDays（7|15|30|60，费用分别 500/1000/1800/3000 积分）、tags（最多 6 个）、audience（适合人群）、submit（true=提交审核并扣积分，默认 true；用户说先存草稿才用 false）。",
+    "3) create_bounty：data 字段 title（必填，4–60 字）、desc（必填，≥10 字，说清要什么反馈）、unit（每条反馈悬赏 100|200|400 积分，默认 100）、slots（名额 1–5，默认 1）、productSlug（可选，只能填用户自己名下的产品 slug，从用户数据里选，不确定就省略）。托管费用 = unit × slots。",
     "",
     manual,
     "",

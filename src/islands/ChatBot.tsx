@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import {
+  AlertCircle,
   ArrowUp,
   BadgeDollarSign,
   CalendarDays,
@@ -12,10 +13,13 @@ import {
   Loader2,
   LogIn,
   Megaphone,
+  MessageSquare,
+  Package,
   PenLine,
   Plus,
   Radar,
   Search,
+  ShieldCheck,
   Sparkles,
   Square,
   Trash2,
@@ -26,7 +30,17 @@ import { fetchMe, type AuthUser } from "@/lib/auth";
 import { openTopUp } from "@/lib/topup";
 import { p } from "@/lib/paths";
 import { copyText } from "@/lib/utils";
-import { fetchChatQuota, streamChat, type ChatProduct, type ChatTurn } from "@/lib/chat";
+import {
+  executeAssistantAction,
+  fetchChatQuota,
+  splitAssistantAction,
+  streamChat,
+  type AssistantAction,
+  type ChatProduct,
+  type ChatTurn,
+} from "@/lib/chat";
+import { EVENT_CATEGORIES, EVENT_PLANS } from "@/lib/events";
+import { productCategories } from "@/data/product-categories";
 import type { Locale } from "@/i18n";
 import { usesEnglishCopy } from "@/i18n";
 
@@ -35,7 +49,8 @@ import { usesEnglishCopy } from "@/i18n";
  *
  * 定位是「SolHub 站内助理」，不是通用聊天：
  *   - 系统提示里塞了《站内手册》（由 help 页生成）+ 用户自己的数据（积分、在架产品）；
- *   - 只能回答站内相关的问题，且不能替用户做任何写操作；
+ *   - 只能回答站内相关的问题；可以起草待确认动作（上架产品 / 创建活动 / 发悬赏），
+ *     但必须用户点确认卡片后才会真正调用站内接口并扣积分；
  *   - 消息留在浏览器本地（localStorage），服务端只记每天用了几条用于计费。
  *
  * 流式：每收到一段就追加到最后一个气泡，不整屏刷新，也不打断用户往上翻（贴底才自动跟随）。
@@ -255,6 +270,246 @@ function RichText({ text }: { text: string }) {
   }
 
   return <div className="text-[13px] leading-[1.75] text-foreground">{out}</div>;
+}
+
+/**
+ * 助理准备的动作确认卡片。
+ * 卡片只展示将要提交的内容与费用；真正执行必须用户点确认，
+ * 取消或成功后卡片会从消息里移除并留下结果说明，刷新后不会重复弹。
+ */
+function ActionCard({
+  action,
+  en,
+  locale,
+  balance,
+  onDone,
+}: {
+  action: AssistantAction;
+  en: boolean;
+  locale: Locale;
+  balance: number;
+  onDone: (note: string) => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [need, setNeed] = useState<number | null>(null);
+
+  const fee =
+    action.type === "create_event"
+      ? action.data.submit
+        ? (EVENT_PLANS.find((p) => p.days === action.data.durationDays)?.price ?? 0)
+        : 0
+      : action.type === "create_bounty"
+        ? action.data.unit * action.data.slots
+        : 0;
+
+  const rows: { k: string; v: string; long?: boolean }[] = [];
+  let title = "";
+  let actionLabel = "";
+  let confirmText = "";
+  let costNote = "";
+  let Icon = Package;
+
+  if (action.type === "submit_product") {
+    const cat = productCategories.find((c) => c.slug === action.data.category);
+    Icon = Package;
+    title = action.data.name;
+    actionLabel = en ? "Publish product" : "提交产品上架";
+    confirmText = en ? "Confirm & publish" : "确认提交上架";
+    rows.push({ k: en ? "Website" : "官网", v: action.data.websiteUrl });
+    if (action.data.shortDescription) rows.push({ k: en ? "One-liner" : "一句话介绍", v: action.data.shortDescription });
+    if (action.data.description) rows.push({ k: en ? "Details" : "详细介绍", v: action.data.description, long: true });
+    rows.push({ k: en ? "Category" : "分类", v: cat ? (en ? cat.nameEn : cat.name) : action.data.category });
+    if (action.data.tags.length) rows.push({ k: en ? "Tags" : "标签", v: action.data.tags.join(" / ") });
+    costNote = en
+      ? "Listing fee: the first 5 products are free, 200 pts each after that (settled by the server on confirm)."
+      : "上架费用：前 5 个产品免费，第 6 个起每个 200 积分（确认后由服务端结算）。";
+  } else if (action.type === "create_event") {
+    const cat = EVENT_CATEGORIES.find((c) => c.key === action.data.category);
+    Icon = CalendarDays;
+    title = action.data.title;
+    actionLabel = action.data.submit
+      ? en
+        ? "Create event & submit for review"
+        : "创建活动并提交审核"
+      : en
+        ? "Save event draft"
+        : "保存活动草稿";
+    confirmText = action.data.submit
+      ? en
+        ? `Confirm & pay ${fee} pts`
+        : `确认提交并扣 ${fee} 积分`
+      : en
+        ? "Confirm & save draft"
+        : "确认保存草稿";
+    rows.push({ k: en ? "Duration" : "时长", v: `${action.data.durationDays} ${en ? "days" : "天"}` });
+    rows.push({ k: en ? "Category" : "分类", v: cat ? (en ? cat.en : cat.zh) : action.data.category });
+    if (action.data.summary) rows.push({ k: en ? "Summary" : "一句话简介", v: action.data.summary });
+    if (action.data.description) rows.push({ k: en ? "Details" : "活动介绍", v: action.data.description, long: true });
+    if (action.data.audience) rows.push({ k: en ? "Audience" : "适合人群", v: action.data.audience });
+    if (action.data.tags.length) rows.push({ k: en ? "Tags" : "标签", v: action.data.tags.join(" / ") });
+    costNote = action.data.submit
+      ? en
+        ? `${action.data.durationDays}-day event costs ${fee} pts; it is submitted for review and the fee is charged on confirm.`
+        : `${action.data.durationDays} 天活动需 ${fee} 积分，确认后提交审核并扣费。`
+      : en
+        ? "Saved as a draft — no points charged."
+        : "仅保存为草稿，不扣积分。";
+  } else {
+    Icon = MessageSquare;
+    title = action.data.title;
+    actionLabel = en ? "Post bounty" : "发布悬赏";
+    confirmText = en ? `Confirm & escrow ${fee} pts` : `确认发布并托管 ${fee} 积分`;
+    rows.push({
+      k: en ? "Reward" : "悬赏",
+      v: `${action.data.unit} ${en ? "pts" : "积分"} × ${action.data.slots} ${en ? "slot(s)" : "个名额"} = ${fee} ${en ? "pts" : "积分"}`,
+    });
+    rows.push({ k: en ? "What you want" : "需求说明", v: action.data.desc, long: true });
+    if (action.data.productSlug) rows.push({ k: en ? "Linked product" : "关联产品", v: action.data.productSlug });
+    costNote = en
+      ? `Escrow total ${fee} pts is deducted on confirm; unaccepted slots are refunded automatically after 14 days.`
+      : `托管总额 ${fee} 积分，确认后从余额扣除；14 天后未被采纳的名额自动退回。`;
+  }
+
+  const run = async () => {
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    setNeed(null);
+    const r = await executeAssistantAction(action, en ? "en" : "zh");
+    setBusy(false);
+    if (!r.ok) {
+      setError(r.error || (en ? "Action failed. Try again." : "执行失败，请稍后重试。"));
+      setNeed(typeof r.need === "number" ? r.need : null);
+      return;
+    }
+    let note = "";
+    if (action.type === "submit_product") {
+      const paid =
+        r.charged && r.charged > 0
+          ? en
+            ? ` ${r.charged} pts were deducted.`
+            : ` 已扣除 ${r.charged} 积分。`
+          : r.usedCard
+            ? en
+              ? " Publish pass used."
+              : " 已用发布卡抵扣。"
+            : "";
+      note = en
+        ? `✅ Published "${action.data.name}" to SolHub — it shows on the site within ~2 minutes.${paid} Manage it at /my-products/.`
+        : `✅ 已提交产品「${action.data.name}」上架，约 2 分钟后在站内展示。${paid}可以在 /my-products/ 管理。`;
+    } else if (action.type === "create_event") {
+      if (action.data.submit) {
+        const paid = r.charged && r.charged > 0 ? (en ? ` ${r.charged} pts deducted.` : ` 已扣除 ${r.charged} 积分。`) : "";
+        note = en
+          ? `✅ Event "${action.data.title}" was submitted for review.${paid} Track it at /events/mine/.`
+          : `✅ 活动「${action.data.title}」已提交审核。${paid}可以在 /events/mine/ 查看进度。`;
+      } else {
+        note = en
+          ? `✅ Event draft "${action.data.title}" saved. Edit it at /events/create/?id=${r.id}.`
+          : `✅ 活动草稿「${action.data.title}」已保存，可到 /events/create/?id=${r.id} 继续编辑。`;
+      }
+    } else {
+      note = r.usedCard
+        ? en
+          ? `✅ Bounty "${action.data.title}" is live — your bounty card covered the escrow.`
+          : `✅ 悬赏「${action.data.title}」已发布，已使用悬赏次卡抵扣。`
+        : en
+          ? `✅ Bounty "${action.data.title}" is live — ${fee} pts escrowed. Check replies at /world/?tab=bounty.`
+          : `✅ 悬赏「${action.data.title}」已发布，已托管 ${fee} 积分，可在 /world/?tab=bounty 查看反馈。`;
+    }
+    onDone(note);
+  };
+
+  const canTopUp = !!error && ((need !== null && need > 0) || /积分不够|积分不足|not enough/i.test(error));
+
+  return (
+    <div className="mt-2 rounded-[14px] border border-accent/35 bg-accent/[0.04] p-3">
+      <div className="flex items-start gap-2.5">
+        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-[8px] border border-accent/30 bg-card text-accent">
+          <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="flex items-center gap-1 text-[10.5px] font-semibold uppercase tracking-wide text-accent">
+            <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+            {en ? "Needs your confirmation" : "待你确认"}
+          </p>
+          <p className="mt-0.5 break-words text-[13px] font-bold text-foreground">
+            {actionLabel}
+            {title ? `：${title}` : ""}
+          </p>
+          <dl className="mt-2 space-y-1 text-[11.5px] leading-5">
+            {rows.map((r) => (
+              <div key={r.k} className="flex gap-2">
+                <dt className="w-[68px] shrink-0 text-muted-foreground">{r.k}</dt>
+                <dd
+                  className={`min-w-0 flex-1 break-words text-foreground/90 ${
+                    r.long
+                      ? "max-h-36 overflow-y-auto whitespace-pre-wrap rounded-[8px] bg-secondary/40 px-2 py-1"
+                      : ""
+                  }`}
+                >
+                  {r.v}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-2 text-[11px] leading-5 text-muted-foreground">{costNote}</p>
+          {fee > 0 && balance < fee && !error && (
+            <p className="mt-1.5 flex items-start gap-1 text-[11px] leading-5 text-destructive">
+              <AlertCircle className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
+              {en
+                ? `Your balance is ${balance} pts — not enough. Top up first if needed.`
+                : `当前余额 ${balance} 积分，可能不够，可以先充值再确认。`}
+            </p>
+          )}
+          {error && (
+            <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-[10px] border border-destructive/30 bg-destructive/[0.06] px-2.5 py-1.5 text-[11.5px] leading-5 text-destructive">
+              <span className="inline-flex items-start gap-1">
+                <AlertCircle className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
+                {error}
+              </span>
+              {canTopUp && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    openTopUp({
+                      need: need ?? fee,
+                      have: balance,
+                      reason: en ? "Assistant action" : "助理代发布",
+                      locale,
+                    })
+                  }
+                  className="font-semibold underline underline-offset-2"
+                >
+                  {en ? "Top up points" : "充值积分"}
+                </button>
+              )}
+            </p>
+          )}
+        </div>
+      </div>
+      <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => onDone(en ? "Cancelled — nothing was submitted." : "已取消，本次没有提交。")}
+          className="inline-flex h-8 items-center rounded-[10px] border border-border bg-card px-3 text-[12px] text-muted-foreground transition-colors hover:text-foreground disabled:opacity-60"
+        >
+          {en ? "Cancel" : "取消"}
+        </button>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => void run()}
+          className="inline-flex h-8 items-center gap-1.5 rounded-[10px] bg-accent px-3 text-[12px] font-semibold text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+        >
+          {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
+          {busy ? (en ? "Submitting…" : "提交中…") : confirmText}
+        </button>
+      </div>
+    </div>
+  );
 }
 
 export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
@@ -484,6 +739,30 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
     window.setTimeout(() => setCopied(""), 1600);
   };
 
+  /** 动作卡片确认或取消后：把动作块从消息里移除并写入结果，同时刷新余额与产品列表 */
+  const resolveAction = (msgId: string, note: string) => {
+    setTurns((cur) =>
+      cur.map((m) => {
+        if (m.id !== msgId) return m;
+        const body = splitAssistantAction(m.content).text;
+        return { ...m, content: body ? `${body}\n\n${note}` : note };
+      }),
+    );
+    void fetchChatQuota()
+      .then((q) => {
+        if (!q || !q.signedIn) return;
+        setQuota({
+          freeLeft: q.freeLeft,
+          freeLimit: q.freeLimit,
+          price: q.price,
+          balance: q.balance,
+          ai10Left: Number(q.ai10Left) || 0,
+        });
+        setProducts(q.products);
+      })
+      .catch(() => {});
+  };
+
   /* 「新对话」不再清空旧的：当前这条先落盘，再开一条空的挂到最前面 */
   const newConv = () => {
     if (busy) return;
@@ -620,16 +899,41 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
             `Write copy for "${v.product}": ${v.what}.${v.tone ? ` Tone: ${v.tone}.` : ""} Give 3 one-liners + a 40-word description.`,
         },
         {
+          id: "publish-product",
+          label: "Publish product",
+          icon: Package,
+          desc: "Send your product URL — I prepare the listing, and you confirm to publish.",
+          fields: [
+            { key: "url", label: "Product URL", placeholder: "https://your.site", required: true, type: "url" },
+            { key: "name", label: "Product name (optional)", placeholder: "leave empty to let me read it from the site", required: false, type: "text" },
+          ],
+          build: (v) =>
+            `Publish this product on SolHub: ${v.url}${v.name ? ` (name: ${v.name})` : ""}. Read the site, prepare name, one-liner, description, category and tags, then output the submit_product action for me to confirm.`,
+        },
+        {
           id: "event",
           label: "Host an event",
           icon: CalendarDays,
-          desc: "Plan a meetup, contest or recruitment — title, format, eligibility, timeline.",
+          desc: "Plan a meetup, contest or recruitment and prepare it for review.",
           fields: [
             { key: "topic", label: "Event topic", placeholder: "e.g. AI 独立开发线上分享", required: true, type: "text" },
             { key: "format", label: "Format", placeholder: "online / offline / hybrid", required: false, type: "chips", options: ["Online", "Offline", "Hybrid"] },
           ],
           build: (v) =>
-            `Help me plan a SolHub event: "${v.topic}"${v.format ? ` (${v.format})` : ""}. Draft the title, summary, eligibility and a 7-day timeline.`,
+            `Create a SolHub event: "${v.topic}"${v.format ? ` (${v.format})` : ""}. Prepare a complete 7-day event for review (title, summary, full description, category, audience) and output the create_event action for me to confirm.`,
+        },
+        {
+          id: "publish-bounty",
+          label: "Post bounty",
+          icon: MessageSquare,
+          desc: "Tell me what feedback you want — I draft the bounty, you confirm the escrowed points.",
+          fields: [
+            { key: "goal", label: "What feedback do you want?", placeholder: "e.g. review my landing page copy", required: true, type: "text" },
+            { key: "product", label: "Product (optional)", placeholder: "pick one of your products", required: false, type: "product" },
+            { key: "budget", label: "Reward per reply", placeholder: "100 / 200 / 400", required: false, type: "chips", options: ["100", "200", "400"] },
+          ],
+          build: (v) =>
+            `Post a bounty on SolHub: ${v.goal}${v.product ? ` (product slug: ${v.product})` : ""}. Reward ${v.budget || "100"} pts per accepted reply, 1 slot. Draft title and desc, then output the create_bounty action for me to confirm.`,
         },
         {
           id: "points",
@@ -738,16 +1042,41 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
             `帮我给「${v.product}」写文案：${v.what}。${v.tone ? `语气：${v.tone}。` : ""}给我 3 条一句话介绍 + 一段 40 字左右的简介。`,
         },
         {
+          id: "publish-product",
+          label: "自动上架产品",
+          icon: Package,
+          desc: "发来产品官网，我整理好资料，你确认后提交上架。",
+          fields: [
+            { key: "url", label: "产品官网", placeholder: "https://你的网站", required: true, type: "url" },
+            { key: "name", label: "产品名称（可选）", placeholder: "不填就从网站里读", required: false, type: "text" },
+          ],
+          build: (v) =>
+            `帮我在 SolHub 上架这个产品：${v.url}${v.name ? `，名称是「${v.name}」` : ""}。请读取网站内容，整理名称、一句话介绍、详细介绍、分类和标签，然后输出 submit_product 动作让我确认。`,
+        },
+        {
           id: "event",
           label: "发活动",
           icon: CalendarDays,
-          desc: "策划一场招募、比赛或分享会：标题、形式、报名条件、时间线。",
+          desc: "策划一场招募、比赛或分享会，确认后直接提交审核。",
           fields: [
             { key: "topic", label: "活动主题", placeholder: "例如：AI 独立开发线上分享", required: true, type: "text" },
             { key: "format", label: "活动形式（可选）", placeholder: "选一个", required: false, type: "chips", options: ["线上", "线下", "线上+线下"] },
           ],
           build: (v) =>
-            `帮我在 SolHub 策划一场活动：「${v.topic}」${v.format ? `（${v.format}）` : ""}。给我拟标题、简介、报名条件和 7 天时间线。`,
+            `帮我在 SolHub 创建一场活动：「${v.topic}」${v.format ? `（${v.format}）` : ""}。按 7 天、提交审核准备完整内容（标题、简介、正文、分类、适合人群），并输出 create_event 动作让我确认。`,
+        },
+        {
+          id: "publish-bounty",
+          label: "自动发悬赏",
+          icon: MessageSquare,
+          desc: "说清想收集什么反馈，我写好悬赏，你确认后托管积分发布。",
+          fields: [
+            { key: "goal", label: "想收集什么反馈？", placeholder: "例如：帮我看看落地页文案", required: true, type: "text" },
+            { key: "product", label: "关联产品（可选）", placeholder: "从我的产品里选", required: false, type: "product" },
+            { key: "budget", label: "每条反馈悬赏", placeholder: "选一个档位", required: false, type: "chips", options: ["100", "200", "400"] },
+          ],
+          build: (v) =>
+            `帮我在 SolHub 发布一条悬赏：${v.goal}${v.product ? `（关联产品 slug：${v.product}）` : ""}。每条反馈 ${v.budget || "100"} 积分，名额 1 个。请整理标题和说明，并输出 create_bounty 动作让我确认。`,
         },
         {
           id: "points",
@@ -1102,20 +1431,25 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
               </p>
               <p className="mt-2 max-w-md text-[12px] leading-6 text-muted-foreground">
                 {en
-                  ? "Review your site, write your copy, explain the rules and check your points — just ask."
-                  : "看站点、写文案、查规则、算积分——直接说，我来帮你。"}
+                  ? "Review your site, write your copy, explain the rules and check your points — or have me prepare a product, event or bounty for you to confirm."
+                  : "看站点、写文案、查规则、算积分，还能帮你起草产品、活动与悬赏——确认后自动提交。"}
               </p>
             </div>
           ) : (
             <div className="space-y-7">
-              {turns.map((m) =>
-                m.role === "user" ? (
-                  <div key={m.id} className="flex justify-end animate-rise">
-                    <div className="max-w-[78%] whitespace-pre-wrap break-words rounded-[16px] rounded-br-[6px] bg-secondary px-3.5 py-2.5 text-[13.5px] leading-[1.75] text-foreground">
-                      {m.content}
+              {turns.map((m) => {
+                if (m.role === "user") {
+                  return (
+                    <div key={m.id} className="flex justify-end animate-rise">
+                      <div className="max-w-[78%] whitespace-pre-wrap break-words rounded-[16px] rounded-br-[6px] bg-secondary px-3.5 py-2.5 text-[13.5px] leading-[1.75] text-foreground">
+                        {m.content}
+                      </div>
                     </div>
-                  </div>
-                ) : (
+                  );
+                }
+                const parsed = splitAssistantAction(m.content);
+                const bodyText = parsed.text;
+                return (
                   <div key={m.id} className="flex gap-3 animate-rise">
                     {/* 助手的身份标记做成「圆角方块 + 发丝边」，与站内图标容器同一套形状语言；
                         原来是 26px 圆形且 opacity 80%，在长回答旁边几乎看不见。 */}
@@ -1127,9 +1461,9 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
                       className="mt-0.5 h-7 w-7 shrink-0 rounded-[8px] border border-border bg-card object-contain p-1"
                     />
                     <div className="min-w-0 flex-1 text-[13.5px] leading-[1.75] text-foreground">
-                      {m.content ? (
-                        <RichText text={m.content} />
-                      ) : (
+                      {bodyText ? (
+                        <RichText text={bodyText} />
+                      ) : parsed.action ? null : (
                         /* 等待回复：三点脉冲，比转圈更接近「它在打字」的感觉 */
                         <span className="inline-flex items-center gap-2 py-1 text-[12px] text-muted-foreground">
                           <span className="inline-flex gap-1">
@@ -1140,12 +1474,21 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
                           {en ? "Thinking" : "思考中"}
                         </span>
                       )}
-                      {!!m.content && !busy && (
+                      {parsed.action && (
+                        <ActionCard
+                          action={parsed.action}
+                          en={en}
+                          locale={locale}
+                          balance={quota.balance}
+                          onDone={(note) => resolveAction(m.id, note)}
+                        />
+                      )}
+                      {!!bodyText && !busy && (
                         /* 操作条常显但压得很淡：纯 hover 才出现在触屏上等于没有 */
                         <div className="mt-1.5 flex items-center gap-1">
                           <button
                             type="button"
-                            onClick={() => void copy(m.content, m.id)}
+                            onClick={() => void copy(bodyText, m.id)}
                             className="inline-flex h-7 items-center gap-1 rounded-md px-1.5 text-[11px] text-muted-foreground/60 transition-colors hover:bg-secondary hover:text-foreground"
                           >
                             {copied === m.id ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
@@ -1155,8 +1498,8 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
                       )}
                     </div>
                   </div>
-                ),
-              )}
+                );
+              })}
             </div>
           )}
         </div>

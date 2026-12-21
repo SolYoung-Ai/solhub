@@ -10,8 +10,8 @@
    - ASSETS：带内容哈希的 _astro 资源、图标、数据快照、字体，缓存优先
    ============================================================ */
 
-/* v34（2026-12-22）：活动价格全部五折，报名表单字段支持拖动排序。 */
-const VERSION = "v34";
+/* v35（2026-12-22）：助理支持准备待确认动作（上架产品 / 创建活动 / 发悬赏）。 */
+const VERSION = "v35";
 const STATIC = `solhub-static-${VERSION}`;
 const PAGES = `solhub-pages-${VERSION}`;
 const ASSETS = `solhub-assets-${VERSION}`;
