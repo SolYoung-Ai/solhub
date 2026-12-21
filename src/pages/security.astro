@@ -14,8 +14,8 @@ const updated = "2026-12-15";
 const contact = "solhub@agent.qq.com";
 
 const metaDesc = en
-  ? "How SolHub protects your account: sign-in email never public, passwords hashed with PBKDF2 (600k iterations), HttpOnly session cookies, visible sign-in devices, one-click sign-out everywhere, data export and self-service deletion. Also what we cannot guarantee."
-  : "SolHub 如何保护你的账号：登录邮箱永不公开、密码经 PBKDF2 10 万次迭代哈希、会话用 HttpOnly Cookie、登录设备可见、可一键退出所有设备、数据可导出可自助注销。也写明我们做不到的部分。";
+  ? "How SolHub protects your account: sign-in email never public, passwords hashed with PBKDF2 (600k iterations), HttpOnly session cookies, changing your password signs out other devices, data export and self-service deletion. Also what we cannot guarantee."
+  : "SolHub 如何保护你的账号：登录邮箱永不公开、密码经 PBKDF2 10 万次迭代哈希、会话用 HttpOnly Cookie、改密码后其它设备自动退出、数据可导出可自助注销。也写明我们做不到的部分。";
 
 const copy = en
   ? {
@@ -46,10 +46,10 @@ const copy = en
           ],
         },
         {
-          h: "You can check, and you can cut it off",
+          h: "You can cut it off yourself",
           p: [
-            "The account page lists every browser that has signed in — browser, operating system, and when. If one looks unfamiliar, press “Sign out other devices”: those browsers will need your password again.",
-            "Changing your password has the same effect. Both actions are self-service; you never need to wait for us.",
+            "Changing your password signs out every other device; those browsers will need your new password to get back in. The device you change it on stays signed in.",
+            "It is self-service; you never need to wait for us.",
           ],
         },
         {
@@ -79,7 +79,7 @@ const copy = en
           h: "Where our limits are",
           p: [
             "Cloudflare KV is eventually consistent: after a password change, an old session in a distant datacentre can stay valid for a few tens of seconds.",
-            "We cannot stop you from telling someone your password, and we cannot tell “you on another device” apart from “someone else who has your password”. That is what the device list is for.",
+            "We cannot stop you from telling someone your password, and we cannot tell “you on another device” apart from “someone else who has your password”. Changing your password cuts off whoever else is using the account.",
             "If someone takes over our infrastructure accounts rather than finding a code bug, most of the above stops applying. That is why those accounts use two-factor authentication — and it is also why we are honest that this is a personal project without a 24/7 security team.",
           ],
         },
@@ -120,10 +120,10 @@ const copy = en
           ],
         },
         {
-          h: "你能自己查，也能自己断",
+          h: "你能自己断开其它设备",
           p: [
-            "账号页会列出每一台登录过的设备：浏览器、系统、登录时间。看到不认识的那一条，点「退出其它所有设备」，那台机器就需要重新输入密码。",
-            "改密码有同样效果。这两件事都不需要联系我们，你自己就能做完。",
+            "修改密码后，其它设备上的登录状态会全部失效，那台机器需要输入新密码才能重新登录；当前设备保持登录。",
+            "这件事不需要联系我们，你自己就能做完。",
           ],
         },
         {
@@ -153,7 +153,7 @@ const copy = en
           h: "我们的局限，也说清楚",
           p: [
             "Cloudflare KV 是最终一致的：改密码之后，极少数远距离机房里的旧会话可能还会多活几十秒。",
-            "我们没法阻止你把密码告诉别人，也无法区分「你在另一台设备登录」和「别人拿着你的密码登录」。设备列表就是为这件事准备的。",
+            "我们没法阻止你把密码告诉别人，也无法区分「你在另一台设备登录」和「别人拿着你的密码登录」。改密码可以切断其他人对账号的使用。",
             "如果攻击者拿到的是我们的基础设施账号（而不是找到代码漏洞），上面这些都保不住。所以那些账号开了两步验证。这也是一个个人项目，没有 7×24 的安全团队——这一点我们不打算含糊过去。",
           ],
         },
@@ -204,8 +204,8 @@ const copy = en
       <p class="text-[13px] leading-6 text-muted-foreground">
         {
           en
-            ? "Related: the privacy page describes what is collected and why; the account page is where you view devices, export data and delete your account."
-            : "相关：隐私说明写的是收集了什么、为什么；登录设备、导出数据与注销账号都在账号页。"
+            ? "Related: the privacy page describes what is collected and why; the account page is where you export data and delete your account."
+            : "相关：隐私说明写的是收集了什么、为什么；导出数据与注销账号都在账号页。"
         }
         <br />
         <a href={en ? "/en/privacy/" : "/privacy/"}>{en ? "Privacy" : "隐私说明"}</a>
