@@ -10,8 +10,8 @@
    - ASSETS：带内容哈希的 _astro 资源、图标、数据快照、字体，缓存优先
    ============================================================ */
 
-/* v26（2026-12-22）：积分价格体系整体上调，升版本让老访客看到新价格文案。 */
-const VERSION = "v26";
+/* v27（2026-12-22）：左侧导航收窄 + 新增左侧赞助栏，升版本让老访客看到新版三栏布局。 */
+const VERSION = "v27";
 const STATIC = `solhub-static-${VERSION}`;
 const PAGES = `solhub-pages-${VERSION}`;
 const ASSETS = `solhub-assets-${VERSION}`;

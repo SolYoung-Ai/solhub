@@ -278,6 +278,9 @@ export default function MySponsors({ locale = "zh" }: Props) {
                               ? "Ended"
                               : "已到期"}
                       </span>
+                      <span className="shrink-0 rounded-full bg-secondary px-1.5 py-0.5 text-[11px] leading-none text-muted-foreground">
+                        {slot.side === "left" ? (en ? "Left rail" : "左栏") : en ? "Right rail" : "右栏"}
+                      </span>
                     </div>
                     {isEditing ? (
                       <div className="mt-2 space-y-1.5">

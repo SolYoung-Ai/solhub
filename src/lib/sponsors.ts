@@ -34,6 +34,8 @@ export interface AdSlot {
   endAt: string;
   createdAt: string;
   offlineAt?: string;
+  /** 展示位置：left / right */
+  side?: "left" | "right";
   /** live = 正在展示，ended = 到期，offline = 主动下架 */
   status?: "live" | "ended" | "offline";
   daysLeft?: number;

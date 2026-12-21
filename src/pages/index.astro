@@ -175,7 +175,8 @@ const metaDesc = tr(
 
   <!-- ===== 全部产品（三列，按收录时间） ===== -->
   <section class="border-t border-border bg-secondary/30 pb-10 pt-6 sm:pb-16 sm:pt-8">
-    <div class="container-page lg:flex lg:items-start lg:gap-6">
+    <div class="container-page rails-3col lg:flex lg:items-start lg:gap-6">
+      <AdRail side="left" client:visible locale={locale} />
       <div class="min-w-0 flex-1">
         <SectionHeading
           title={tr(locale, "全部产品 · 最新收录", "All products, newest first", "すべてのプロダクト · 新着順", "모든 프로덕트 · 최신 등록 순", "全部產品 · 最新收錄")}
