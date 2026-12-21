@@ -4,7 +4,7 @@
  * 后端 POST /ai/site-brief：抓首页 → 模型写成「一句话介绍 / 详细描述 / 分类 / 标签 / 平台营销方案」。
  * 前端只负责把结果摆出来让用户改，最终是否提交由用户决定 —— AI 写的不能自动上架。
  *
- * 计费：每天前 3 次免费，之后每次 100 积分；命中 7 天缓存不计数也不扣分。
+ * 计费：每天前 3 次免费，之后每次 10 积分；命中 7 天缓存不计数也不扣分。
  * 「我的分析」由后端在成功出结果时自动落库（同一网址覆盖），前端只负责增删查。
  *
  * 结果会顺手存一份到 sessionStorage（key: solhub:brief），
@@ -158,7 +158,7 @@ export interface AnalysesOverview {
 }
 
 export async function listAnalyses(): Promise<AnalysesOverview> {
-  const empty: AnalysesOverview = { ok: false, items: [], freeLeft: 0, freeLimit: 3, price: 100, balance: 0 };
+  const empty: AnalysesOverview = { ok: false, items: [], freeLeft: 0, freeLimit: 3, price: 10, balance: 0 };
   try {
     const res = await request(`${base()}/ai/analyses`, {}, { retries: 1, timeoutMs: 12000 });
     const data = (await res.json().catch(() => ({}))) as Partial<AnalysesOverview>;

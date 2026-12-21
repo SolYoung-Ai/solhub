@@ -10,8 +10,8 @@
    - ASSETS：带内容哈希的 _astro 资源、图标、数据快照、字体，缓存优先
    ============================================================ */
 
-/* v32（2026-12-22）：任务中心扩充新手 / 成长 / 社区共建任务阶梯。 */
-const VERSION = "v32";
+/* v33（2026-12-22）：AI 对话 / AI 分析 / 活动起草统一 10 积分一次。 */
+const VERSION = "v33";
 const STATIC = `solhub-static-${VERSION}`;
 const PAGES = `solhub-pages-${VERSION}`;
 const ASSETS = `solhub-assets-${VERSION}`;

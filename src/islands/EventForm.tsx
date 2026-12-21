@@ -351,8 +351,8 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
         <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
           <span className="text-[11px] leading-5 text-muted-foreground">
             {en
-              ? "Shares the daily free quota with AI analysis; 100 points per run after that."
-              : "与「AI 分析」共用每日免费次数，超出后 100 积分/次。"}
+              ? "Shares the daily free quota with AI analysis; 10 points per run after that."
+              : "与「AI 分析」共用每日免费次数，超出后 10 积分/次。"}
           </span>
           <button
             type="button"

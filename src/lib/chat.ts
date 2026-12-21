@@ -29,7 +29,7 @@ export interface ChatQuota {
   signedIn: boolean;
   freeLimit: number;
   freeLeft: number;
-  /** 免费额度用完后每条多少积分（默认 20） */
+  /** 免费额度用完后每条多少积分（默认 10） */
   price: number;
   balance: number;
   /** AI 对话 10 次卡剩余次数（付费前先用它） */

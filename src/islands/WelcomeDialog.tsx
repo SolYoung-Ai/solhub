@@ -93,13 +93,13 @@ const STEPS: Step[] = [
     zh: {
       title: "助理：一个对话框搞定运营",
       body: "贴一个网址，它帮你看站点定位和文案；也能直接写出各平台的发布稿，回答站内规则、积分怎么花这类问题。它会读站内手册和你自己的产品，所以答案能具体到你的数据。",
-      points: ["站点诊断与定位", "多平台文案一次生成", "每天 10 条免费，之后 20 积分/条"],
+      points: ["站点诊断与定位", "多平台文案一次生成", "每天 10 条免费，之后 10 积分/条"],
       cta: "试试助理",
     },
     en: {
       title: "Assistant: one chat for the whole job",
       body: "Paste a URL for a positioning and copy review, generate ready-to-post text per platform, or ask how rules and points work. It reads the site manual and your own listings, so answers refer to your actual data.",
-      points: ["Site review and positioning", "Multi-platform copy in one go", "10 free daily, then 20 pts each"],
+      points: ["Site review and positioning", "Multi-platform copy in one go", "10 free daily, then 10 pts each"],
       cta: "Try the Assistant",
     },
     path: "/chat/",

@@ -1774,12 +1774,12 @@ async function sha1Hex(s) {
      - 只读：没有任何写接口，模型只能给建议和站内路径。
 
    计费按「条」：免费额度（默认每天 10 条）用完后，每条 CHAT_MSG_POINTS
-   （默认 20 积分）。不设日卡——单条 20 分，聊多少花多少，用户自己控成本。
+   （默认 10 积分）。不设日卡——单条 10 分，聊多少花多少，用户自己控成本。
 */
 const CHAT_MAX_TURNS = 20;          // 送给模型的最大消息数（含历史）
 const CHAT_MSG_CHARS = 2400;        // 单条消息字符上限
 const CHAT_FREE_DEFAULT = 10;       // 每天免费条数
-const CHAT_POINTS_DEFAULT = 20;     // 超出后每条积分
+const CHAT_POINTS_DEFAULT = 10;     // 超出后每条积分
 const CHAT_SITE_CAP_DEFAULT = 800;  // 全站每天条数上限（费用地板）
 
 function chatLimits(env) {
@@ -3342,7 +3342,7 @@ function publicBounty(b, viewerSid, viewerUid) {
    - 权益卡改为「完成任务免费领取」，在对应功能场景直接抵扣：
 
    权益成本（积分）：擂台报名卡 200、发布卡 200（发布产品抵 200 积分上架费）、
-   AI 对话 10 次卡 200、助推 24 小时卡 600、悬赏次卡 400、赞助 7 天投放卡 1800、
+   AI 对话 10 次卡 100、助推 24 小时卡 600、悬赏次卡 400、赞助 7 天投放卡 1800、
    活动发布卡 2000。高价值卡（赞助位/活动卡）由运营活动或榜单奖励定向发放。
 
    存储：
@@ -3352,13 +3352,13 @@ function publicBounty(b, viewerSid, viewerUid) {
 const REWARD_ITEMS = {
   arena: { key: "arena", zh: "擂台报名卡", en: "Arena pass", cost: 200, descZh: "免费报名一次每周新品擂台", descEn: "Free entry to the weekly Arena" },
   launch: { key: "launch", zh: "发布卡", en: "Publish pass", cost: 200, descZh: "发布一个产品抵 200 积分上架费", descEn: "Offsets 200 pts of a product listing fee" },
-  ai10: { key: "ai10", zh: "AI 对话 10 次卡", en: "10 AI chats", cost: 200, descZh: "抵扣助理 10 次对话（每次 20 积分）", descEn: "Offsets 10 assistant chats (20 pts each)" },
+  ai10: { key: "ai10", zh: "AI 对话 10 次卡", en: "10 AI chats", cost: 100, descZh: "抵扣助理 10 次对话（每次 10 积分）", descEn: "Offsets 10 assistant chats (10 pts each)" },
   boost24: { key: "boost24", zh: "助推 24 小时卡", en: "24h boost", cost: 600, descZh: "任一独立产品助推 24 小时", descEn: "24h launchpad boost for one product" },
   bounty: { key: "bounty", zh: "悬赏次卡", en: "Bounty card", cost: 400, descZh: "发布一笔悬赏抵扣 400 积分托管", descEn: "Offsets 400 pts of a bounty escrow" },
   ad7: { key: "ad7", zh: "赞助 7 天投放卡", en: "7-day sponsor slot", cost: 1800, descZh: "任一产品投放首页赞助位 7 天", descEn: "7-day homepage sponsor slot" },
   event: { key: "event", zh: "活动发布卡", en: "Event pass", cost: 2000, descZh: "发布一次活动抵 2000 积分", descEn: "Offsets 2000 pts of an event fee" },
 };
-const REWARD_AI10_CHATS = 10; /* 一张「AI 对话 10 次卡」= 10 次对话（每次 20 积分，共 200） */
+const REWARD_AI10_CHATS = 10; /* 一张「AI 对话 10 次卡」= 10 次对话（每次 10 积分，共 100） */
 const REWARD_AI10_KEY = "rewards:ai10:";
 
 /** 读取用户已激活的「AI 对话 10 次卡」剩余次数（激活时把卡标记 used，剩余次数记在独立键上） */
@@ -8397,7 +8397,7 @@ async function handleApiInner(request, env, ctx) {
       }
 
       const freeLimit = Math.max(1, Number(env.AI_FREE_DAILY) || Number(env.AI_DAILY_LIMIT) || 3);
-      const price = Math.max(0, Number(env.AI_RUN_POINTS) || 100);
+      const price = Math.max(0, Number(env.AI_RUN_POINTS) || 10);
       const day = aiDayKey();
       const qKey = `ai:quota:${sid}:${day}`;
       const usedFree = Number((await kvGetJSON(env, qKey, null, true)) || 0);
@@ -8499,7 +8499,7 @@ async function handleApiInner(request, env, ctx) {
     }
 
     /* ---------- AI 分析：填网址 → 介绍 / 分类 / 平台营销方案 ----------
-       计费：每人每天 AI_FREE_DAILY 次免费（默认 3），之后每次 AI_RUN_POINTS 积分（默认 100）。
+       计费：每人每天 AI_FREE_DAILY 次免费（默认 3），之后每次 AI_RUN_POINTS 积分（默认 10）。
        命中 7 天缓存不计数也不扣分；force=1 才重跑模型（重新生成文案走这条）。 */
     /* ---------- 对话：额度查询 ---------- */
     if (url.pathname === "/ai/chat/quota" && request.method === "GET") {
@@ -8736,7 +8736,7 @@ async function handleApiInner(request, env, ctx) {
       const cacheKey = `ai:brief:${await sha1Hex(`${canon}|${platforms.join(",")}|${extra}`)}`;
 
       const freeLimit = Math.max(1, Number(env.AI_FREE_DAILY) || Number(env.AI_DAILY_LIMIT) || 3);
-      const price = Math.max(0, Number(env.AI_RUN_POINTS) || 100);
+      const price = Math.max(0, Number(env.AI_RUN_POINTS) || 10);
       const day = aiDayKey();
       const qKey = `ai:quota:${sid}:${day}`;
       const usedFree = Number((await kvGetJSON(env, qKey, null, true)) || 0);
@@ -8906,7 +8906,7 @@ async function handleApiInner(request, env, ctx) {
         items: (Array.isArray(items) ? items : []).filter((x) => x && x.id),
         freeLeft: Math.max(0, freeLimit - usedFree),
         freeLimit,
-        price: Math.max(0, Number(env.AI_RUN_POINTS) || 100),
+        price: Math.max(0, Number(env.AI_RUN_POINTS) || 10),
         balance: snap.balance,
       });
     }

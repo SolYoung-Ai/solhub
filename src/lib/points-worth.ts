@@ -2,8 +2,8 @@
  * 积分能换什么（档位卡底部的消耗换算）
  * ----------------------------------
  * 价格口径与后端保持一致：
- *   - AI 分析：100 积分/次（AI_RUN_POINTS）
- *   - 助理对话：20 积分/条（CHAT_MSG_POINTS，每天前 10 条免费）
+ *   - AI 分析：10 积分/次（AI_RUN_POINTS）
+ *   - 助理对话：10 积分/条（CHAT_MSG_POINTS，每天前 10 条免费）
  *   - 产品上架：第 6 个起 200 积分/个（前 5 个免费）
  *   - 活动：7 天 1000 积分起（EVENT_PLANS）
  *   - 赞助卡：1800 积分/周
@@ -11,8 +11,8 @@
  */
 export const POINT_COSTS = {
   listing: 200,
-  aiAnalyze: 100,
-  chatMsg: 20,
+  aiAnalyze: 10,
+  chatMsg: 10,
   adWeek: 1800,
   eventWeek: 1000,
 } as const;
@@ -37,7 +37,7 @@ export function pointsWorth(points: number): PointsWorth {
   };
 }
 
-/** 例：5000 积分 → 「50 次 AI 分析 · 25 次产品上架 · 250 条对话 · 2 周赞助卡 · 5 周活动」 */
+/** 例：5000 积分 → 「500 次 AI 分析 · 25 次产品上架 · 500 条对话 · 2 周赞助卡 · 5 周活动」 */
 export function worthText(points: number, en = false): string {
   const w = pointsWorth(points);
   return en

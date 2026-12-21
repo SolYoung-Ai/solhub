@@ -267,7 +267,7 @@ export function editEvent(id: string, payload: Partial<EventPayload>) {
 
 /* ---------------- 活动 AI 起草 ----------------
  * 后端 POST /ai/event-brief：几句口语 → 标题 / 一句话简介 / 活动介绍 / 分类 / 标签 / 适合人群。
- * 与 /ai/site-brief 共用每日免费次数（默认 3 次）与积分价格（默认 50），
+ * 与 /ai/site-brief 共用每日免费次数（默认 3 次）与积分价格（默认 10），
  * 同一段说明 24 小时内重复点不计数；结果只填表单，提交与否由用户决定。 */
 
 export interface EventAiDraft {
