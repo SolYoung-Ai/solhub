@@ -20,7 +20,10 @@ routes = [
   # 请求会落到 Pages 得到 404 —— 头像、开发者主页、产品图标会整批消失。
   { pattern = "solhub.work/avatar/*", zone_name = "solhub.work" },
   { pattern = "solhub.work/icon/*", zone_name = "solhub.work" },
-  { pattern = "solhub.work/hosted/*", zone_name = "solhub.work" }
+  { pattern = "solhub.work/hosted/*", zone_name = "solhub.work" },
+  # 产品详情页：静态页存在时原样回源 Pages；刚提交、尚未重新构建时
+  # 返回与正式产品页同款的兜底页（HTTP 200，不再先是 404 再变脸）
+  { pattern = "solhub.work/products/*", zone_name = "solhub.work" }
 ]
 
 # 自定义域名生效后可关闭 workers.dev（国内不可达）

@@ -5857,6 +5857,49 @@ async function handleApiInner(request, env, ctx) {
       return json(request, { ok: true, products });
     }
 
+    /* ---------- 单个产品详情（产品页兜底用：刚提交、静态页尚未重新构建时） ---------- */
+    {
+      const pm = url.pathname.match(/^\/product\/([^/]+)\/?$/);
+      if (pm && request.method === "GET") {
+        const slug = decodeURIComponent(pm[1]);
+        const [community, index] = await Promise.all([readCommunity(env), readProductIndex(env)]);
+        const view = (p) => ({
+          id: p.id || p.slug,
+          slug: p.slug,
+          name: p.name || p.slug,
+          icon: p.icon || "",
+          shortDescription: p.shortDescription || "",
+          description: p.description || "",
+          shortDescriptionEn: p.shortDescriptionEn || "",
+          descriptionEn: p.descriptionEn || "",
+          shortDescriptionZh: p.shortDescriptionZh || "",
+          descriptionZh: p.descriptionZh || "",
+          websiteUrl: p.websiteUrl || "",
+          category: p.category || "other",
+          tags: Array.isArray(p.tags) ? p.tags : [],
+          developerName: p.developerName || "SolHub",
+          developerLogin: p.developerLogin || p.submittedBy || "",
+          publishedAt: p.publishedAt || "",
+          launchBatch: p.launchBatch || "Community",
+          verificationStatus: p.verificationStatus || "pending",
+          verificationMethod: p.verificationMethod || "",
+          verifiedAt: p.verifiedAt || "",
+          isDemo: !!p.isDemo,
+          submittedBy: p.submittedBy || "",
+        });
+        const communityList = (Array.isArray(community) ? community : []).filter((p) => p && p.slug && !p.hidden);
+        const hit = communityList.find((p) => p.slug === slug) || (index || []).find((p) => p && p.slug === slug);
+        if (!hit) return json(request, { error: "产品不存在" }, 404);
+        const cat = hit.category || "other";
+        const related = communityList
+          .filter((p) => p.slug !== slug)
+          .sort((a, b) => Number((b.category || "other") === cat) - Number((a.category || "other") === cat))
+          .slice(0, 2)
+          .map(view);
+        return json(request, { ok: true, product: view(hit), related });
+      }
+    }
+
     /* ---------- 公开目录（小程序 / 第三方客户端） ---------- */
     /* 网站的产品列表是构建期烘进去的（products.ts + community.json），运行时真源
        就是社区提交 KV（community.json 由它同步）。小程序要做到「和网站同步」只能
@@ -10406,9 +10449,70 @@ function stripApiPrefix(request) {
   return new Request(next.toString(), request);
 }
 
+/** 静态站（Cloudflare Pages 生产域）地址：Worker 回源取产品详情页用 */
+const PAGES_ORIGIN = "https://solhub.pages.dev";
+
+/**
+ * 产品详情页入口：
+ *  - 静态文件已经构建好（绝大多数产品）→ 原样回源 Pages
+ *  - 刚提交的新产品还没重新构建（Pages 返回 404）→ 若云端社区目录里确实有它，
+ *    返回预先构建好的同款兜底页（HTTP 200，带全站导航/页脚/产品版式），
+ *    页面脚本再按 slug 拉 /api/product/<slug> 填内容；下次构建后自动走正式静态页。
+ */
+async function serveProductPage(request, env) {
+  const url = new URL(request.url);
+  const upstream = await fetch(PAGES_ORIGIN + url.pathname + url.search, {
+    method: request.method,
+    headers: {
+      Accept: request.headers.get("Accept") || "text/html,application/xhtml+xml",
+      "User-Agent": request.headers.get("User-Agent") || "SolHub",
+    },
+    redirect: "manual",
+  });
+  if (upstream.status !== 404) return upstream;
+
+  const m = url.pathname.match(/^\/products\/([^/]+)\/?$/);
+  if (!m) return upstream;
+  let slug = "";
+  try {
+    slug = decodeURIComponent(m[1]);
+  } catch {
+    return upstream;
+  }
+  let exists = false;
+  try {
+    const community = await readCommunity(env);
+    exists = (Array.isArray(community) ? community : []).some((p) => p && p.slug === slug && !p.hidden);
+  } catch {
+    /* 读目录失败就按不存在处理，让原 404 返回 */
+  }
+  if (!exists) return upstream;
+
+  try {
+    const fb = await fetch(PAGES_ORIGIN + "/product-fallback/index.html", {
+      headers: { "User-Agent": "SolHub-Product-Fallback" },
+    });
+    if (!fb.ok) return upstream;
+    const headers = new Headers(fb.headers);
+    headers.delete("content-encoding");
+    headers.delete("content-length");
+    headers.delete("etag");
+    headers.set("Content-Type", "text/html; charset=utf-8");
+    headers.set("Cache-Control", "public, max-age=0, must-revalidate");
+    headers.set("X-Solhub-Product-Fallback", "1");
+    return new Response(request.method === "HEAD" ? null : await fb.text(), { status: 200, headers });
+  } catch {
+    return upstream;
+  }
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith("/products/")) {
+      const page = await serveProductPage(request, env);
+      return withSecurityHeaders(page);
+    }
     const incoming = stripApiPrefix(request);
     const response = url.pathname === "/mcp" || url.pathname === "/mcp/"
       ? await handleMcp(incoming, env, ctx, handleApi)

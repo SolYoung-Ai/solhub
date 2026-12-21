@@ -1,0 +1,359 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { productCategories } from "@/data/product-categories";
+
+/* 分类 slug → 中文名，供客户端兜底渲染，避免运行时再请求一份分类表 */
+const catNames = Object.fromEntries(productCategories.map((c) => [c.slug, c.name]));
+---
+
+<BaseLayout title="产品详情" description="SolHub 产品详情" route="/products/" noIndex noEn>
+  <div class="container-page py-10">
+    <nav class="mb-6 flex items-center gap-1.5 text-xs text-muted-foreground" aria-label="面包屑">
+      <a href="/" class="hover:text-foreground">Home</a>
+      <span aria-hidden="true">/</span>
+      <a href="/launches/" class="hover:text-foreground">Launches</a>
+      <span aria-hidden="true">/</span>
+      <span id="fb-crumb" class="truncate text-foreground/80">加载中…</span>
+    </nav>
+
+    <!-- 加载骨架：与正式产品页同版式，避免先看到 404 -->
+    <div id="fb-loading" class="grid animate-pulse gap-10 lg:grid-cols-[1fr_300px]">
+      <div>
+        <div class="flex items-start gap-4">
+          <div class="h-16 w-16 shrink-0 rounded-[14px] border border-border bg-secondary/60"></div>
+          <div class="min-w-0 flex-1 space-y-3">
+            <div class="h-8 w-2/3 rounded-lg bg-secondary/70"></div>
+            <div class="h-4 w-5/6 rounded bg-secondary/60"></div>
+            <div class="h-4 w-1/2 rounded bg-secondary/60"></div>
+          </div>
+        </div>
+        <div class="mt-8 space-y-3">
+          <div class="h-5 w-32 rounded bg-secondary/70"></div>
+          <div class="h-4 w-full rounded bg-secondary/50"></div>
+          <div class="h-4 w-full rounded bg-secondary/50"></div>
+          <div class="h-4 w-4/5 rounded bg-secondary/50"></div>
+        </div>
+        <div class="mt-8 grid gap-4 sm:grid-cols-2">
+          <div class="h-11 rounded-[14px] bg-secondary/60"></div>
+          <div class="h-11 rounded-[14px] bg-secondary/60"></div>
+        </div>
+      </div>
+      <aside class="space-y-5">
+        <div class="h-36 rounded-[18px] border border-border bg-secondary/40"></div>
+        <div class="h-44 rounded-[18px] border border-border bg-secondary/40"></div>
+      </aside>
+    </div>
+
+    <!-- 真实内容：由下方脚本按 slug 拉取 /api/product/<slug> 后填充 -->
+    <div id="fb-main" class="grid gap-10 lg:grid-cols-[1fr_300px]" hidden>
+      <article>
+        <div class="flex items-start gap-4">
+          <div id="fb-icon"></div>
+          <div class="min-w-0">
+            <h1 id="fb-name" class="font-display text-3xl font-extrabold tracking-tight text-foreground"></h1>
+            <p id="fb-short" class="mt-2 text-[15px] leading-7 text-muted-foreground"></p>
+          </div>
+        </div>
+
+        <div class="mt-8">
+          <h2 class="font-display text-lg font-bold text-foreground">关于这个产品</h2>
+          <p id="fb-desc" class="prose-solhub mt-3 whitespace-pre-line"></p>
+        </div>
+
+        <div id="fb-tags" class="mt-8 flex flex-wrap gap-2"></div>
+
+        <div class="mt-8 grid gap-4 sm:grid-cols-2">
+          <a
+            id="fb-visit"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-primary btn-lg w-full"
+          >访问官网 ↗</a>
+          <a href="/launches/" class="btn btn-outline btn-lg w-full">浏览更多产品</a>
+        </div>
+
+        <div id="fb-related-wrap" class="mt-12 border-t border-border pt-8" hidden>
+          <h2 class="font-display text-lg font-bold text-foreground">你可能也感兴趣</h2>
+          <div id="fb-related" class="mt-4 grid gap-4 sm:grid-cols-2"></div>
+        </div>
+      </article>
+
+      <aside class="min-w-0 space-y-5 lg:pt-1">
+        <div class="card p-5">
+          <h2 class="flex items-center gap-2 text-sm font-bold text-foreground">核验状态</h2>
+          <div id="fb-badge" class="mt-3"></div>
+          <p id="fb-verify-text" class="mt-3 text-[13px] leading-6 text-muted-foreground"></p>
+          <p id="fb-verify-meta" class="mt-3 hidden break-words border-t border-border pt-3 text-xs text-muted-foreground [overflow-wrap:anywhere]"></p>
+        </div>
+
+        <dl id="fb-meta" class="card divide-y divide-border p-5 text-sm"></dl>
+
+        <div class="card p-5">
+          <p class="text-[13px] leading-6 text-muted-foreground">
+            想加入产品列表？提交你的产品，通过核验后将获得 Verified 状态。当前核验为人工核验，自动核验（Meta Tag / DNS TXT）功能尚未启用。
+          </p>
+          <a href="/submit/" class="btn btn-accent mt-3 w-full">提交产品</a>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script is:inline define:vars={{ catNames }}>
+    (function () {
+      var loading = document.getElementById("fb-loading");
+      var main = document.getElementById("fb-main");
+      var crumb = document.getElementById("fb-crumb");
+      if (!loading || !main) return;
+
+      var m = location.pathname.match(/^\/products\/([^/]+)\/?$/);
+      if (!m || !m[1]) {
+        loading.hidden = true;
+        return;
+      }
+      var slug = "";
+      try {
+        slug = decodeURIComponent(m[1]);
+      } catch (e) {
+        slug = m[1];
+      }
+
+      function setText(id, text) {
+        var el = document.getElementById(id);
+        if (el) el.textContent = text || "";
+      }
+
+      function dayOf(iso) {
+        var mm = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+        return mm ? mm[1] + "-" + mm[2] + "-" + mm[3] : "";
+      }
+
+      function badgeNode(status, isDemo) {
+        var map = {
+          verified: { text: "Verified", cls: "border-success/30 bg-success/10 text-success" },
+          pending: { text: "Pending", cls: "border-warning/30 bg-warning/10 text-warning" },
+          unverified: { text: "Unverified", cls: "border-border-strong bg-secondary/60 text-muted-foreground" },
+        };
+        var cfg = map[status] || map.unverified;
+        var wrap = document.createElement("span");
+        wrap.className = "inline-flex items-center gap-1.5";
+        if (isDemo) {
+          var demo = document.createElement("span");
+          demo.className = "badge border-border-strong bg-secondary text-muted-foreground";
+          demo.textContent = "演示数据";
+          wrap.appendChild(demo);
+        }
+        var span = document.createElement("span");
+        span.className = "badge " + cfg.cls;
+        span.textContent = cfg.text;
+        wrap.appendChild(span);
+        return wrap;
+      }
+
+      function render(p, related) {
+        var name = p.name || slug;
+        var shortDesc = p.shortDescriptionZh || p.shortDescription || "";
+        var desc = p.descriptionZh || p.description || shortDesc;
+        var cat = catNames[p.category] || p.category || "其他";
+        var status = p.verificationStatus || "unverified";
+        var verifyTexts = {
+          verified:
+            "SolHub 编辑已实际访问该产品官网，核对产品名称、描述与站点可用性后标记为 Verified。核验不代表产品功能质量的保证，仅代表核验时点上的真实性与可访问性。",
+          pending:
+            "该产品已进入 SolHub 核验队列，等待编辑实际核验。核验完成前不会显示 Verified 状态。",
+          unverified:
+            "该产品尚未通过 SolHub 核验。未核验不代表产品有问题，只是我们还没有实际确认过它的官网与描述。",
+        };
+
+        document.title = name + " · SolHub";
+        var md = document.querySelector('meta[name="description"]');
+        if (md) md.setAttribute("content", shortDesc || name);
+
+        var iconBox = document.getElementById("fb-icon");
+        iconBox.innerHTML = "";
+        var initial = String(name).slice(0, 2).toUpperCase();
+        if (p.icon) {
+          var img = document.createElement("img");
+          img.src = p.icon;
+          img.alt = "";
+          img.className = "h-16 w-16 shrink-0 rounded-[14px] border border-border bg-card object-cover";
+          img.onerror = function () {
+            var span = document.createElement("span");
+            span.className =
+              "flex h-16 w-16 shrink-0 items-center justify-center rounded-[14px] border border-border bg-secondary font-display text-xl font-bold text-foreground/70";
+            span.setAttribute("aria-hidden", "true");
+            span.textContent = initial;
+            if (img.parentNode) img.parentNode.replaceChild(span, img);
+          };
+          iconBox.appendChild(img);
+        } else {
+          var span2 = document.createElement("span");
+          span2.className =
+            "flex h-16 w-16 shrink-0 items-center justify-center rounded-[14px] border border-border bg-secondary font-display text-xl font-bold text-foreground/70";
+          span2.setAttribute("aria-hidden", "true");
+          span2.textContent = initial;
+          iconBox.appendChild(span2);
+        }
+
+        setText("fb-crumb", name);
+        setText("fb-name", name);
+        setText("fb-short", shortDesc);
+        setText("fb-desc", desc);
+
+        var tagBox = document.getElementById("fb-tags");
+        tagBox.innerHTML = "";
+        (Array.isArray(p.tags) ? p.tags : []).filter(Boolean).slice(0, 12).forEach(function (tag) {
+          var t = document.createElement("span");
+          t.className = "badge border-border bg-secondary/50 text-muted-foreground";
+          t.textContent = "#" + tag;
+          tagBox.appendChild(t);
+        });
+
+        var visit = document.getElementById("fb-visit");
+        if (visit) {
+          if (/^https?:\/\//i.test(p.websiteUrl || "")) {
+            visit.href = p.websiteUrl;
+            visit.hidden = false;
+          } else {
+            visit.hidden = true;
+          }
+        }
+
+        var badgeBox = document.getElementById("fb-badge");
+        badgeBox.innerHTML = "";
+        badgeBox.appendChild(badgeNode(status, !!p.isDemo));
+        setText("fb-verify-text", verifyTexts[status] || verifyTexts.unverified);
+        var metaEl = document.getElementById("fb-verify-meta");
+        if (metaEl) {
+          if (status === "verified" && p.verifiedAt) {
+            metaEl.textContent = "核验时间：" + dayOf(p.verifiedAt) + "；核验方式：" + (p.verificationMethod || "编辑人工核验");
+            metaEl.classList.remove("hidden");
+          } else {
+            metaEl.classList.add("hidden");
+          }
+        }
+
+        var rows = [
+          ["分类", cat],
+          ["开发者", p.developerName || "SolHub"],
+        ];
+        if (p.submittedBy && p.submittedBy !== (p.developerLogin || "")) {
+          rows.push(["收录方", "@" + p.submittedBy]);
+        }
+        rows.push(["收录时间", dayOf(p.publishedAt)]);
+        rows.push(["精选批次", p.launchBatch || "Community"]);
+
+        var dl = document.getElementById("fb-meta");
+        dl.innerHTML = "";
+        rows.forEach(function (r) {
+          if (!r[1]) return;
+          var row = document.createElement("div");
+          row.className = "flex items-center justify-between py-2";
+          var dt = document.createElement("dt");
+          dt.className = "text-muted-foreground";
+          dt.textContent = r[0];
+          var dd = document.createElement("dd");
+          dd.className = "font-medium text-foreground";
+          dd.textContent = r[1];
+          row.appendChild(dt);
+          row.appendChild(dd);
+          dl.appendChild(row);
+        });
+
+        var relWrap = document.getElementById("fb-related-wrap");
+        var relBox = document.getElementById("fb-related");
+        if (relWrap && relBox && Array.isArray(related) && related.length) {
+          relBox.innerHTML = "";
+          related.slice(0, 2).forEach(function (item) {
+            var a = document.createElement("a");
+            a.href = "/products/" + encodeURIComponent(item.slug) + "/";
+            a.className = "card group relative flex h-full flex-col p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-border-strong hover:shadow-md";
+            var top = document.createElement("div");
+            top.className = "flex items-start gap-3";
+            var rInitial = String(item.name || item.slug).slice(0, 2).toUpperCase();
+            if (item.icon) {
+              var ri = document.createElement("img");
+              ri.src = item.icon;
+              ri.alt = "";
+              ri.loading = "lazy";
+              ri.className = "h-11 w-11 shrink-0 rounded-[10px] border border-border bg-card object-cover";
+              ri.onerror = function () {
+                var s = document.createElement("span");
+                s.className = "flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border border-border bg-secondary font-display text-[15px] font-bold text-foreground/70";
+                s.textContent = rInitial;
+                if (ri.parentNode) ri.parentNode.replaceChild(s, ri);
+              };
+              top.appendChild(ri);
+            } else {
+              var rs = document.createElement("span");
+              rs.className = "flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border border-border bg-secondary font-display text-[15px] font-bold text-foreground/70";
+              rs.textContent = rInitial;
+              top.appendChild(rs);
+            }
+            var info = document.createElement("div");
+            info.className = "min-w-0 flex-1";
+            var h3 = document.createElement("h3");
+            h3.className = "font-display line-clamp-2 text-[15px] font-bold leading-snug text-foreground group-hover:text-accent";
+            h3.textContent = item.name || item.slug;
+            var catEl = document.createElement("p");
+            catEl.className = "mt-0.5 text-[11px] text-muted-foreground";
+            catEl.textContent = catNames[item.category] || item.category || "其他";
+            info.appendChild(h3);
+            info.appendChild(catEl);
+            top.appendChild(info);
+            a.appendChild(top);
+            var sd = document.createElement("p");
+            sd.className = "mt-3 line-clamp-2 flex-1 text-sm leading-6 text-foreground/75";
+            sd.textContent = item.shortDescription || "";
+            a.appendChild(sd);
+            var foot = document.createElement("div");
+            foot.className = "mt-4 flex items-center justify-between gap-2 border-t border-border pt-3";
+            var b = badgeNode(item.verificationStatus || "unverified", false);
+            var date = document.createElement("span");
+            date.className = "text-xs text-muted-foreground";
+            date.textContent = dayOf(item.publishedAt);
+            foot.appendChild(b);
+            foot.appendChild(date);
+            a.appendChild(foot);
+            relBox.appendChild(a);
+          });
+          relWrap.hidden = false;
+        } else if (relWrap) {
+          relWrap.hidden = true;
+        }
+
+        loading.hidden = true;
+        main.hidden = false;
+      }
+
+      fetch("/api/product/" + encodeURIComponent(slug), { cache: "no-store" })
+        .then(function (r) {
+          return r.ok ? r.json() : null;
+        })
+        .then(function (data) {
+          if (data && data.ok && data.product) {
+            render(data.product, data.related || []);
+            return;
+          }
+          loading.hidden = true;
+          crumb.textContent = "产品不存在";
+          main.hidden = false;
+          setText("fb-name", "这个产品不存在或已下线");
+          setText("fb-short", "它可能已被作者删除或隐藏，去产品库看看别的吧。");
+          setText("fb-desc", "");
+          var v = document.getElementById("fb-visit");
+          if (v) v.hidden = true;
+        })
+        .catch(function () {
+          loading.hidden = true;
+          crumb.textContent = "加载失败";
+          main.hidden = false;
+          setText("fb-name", "产品信息加载失败");
+          setText("fb-short", "网络不稳定，请稍后刷新重试。");
+          setText("fb-desc", "");
+          var v2 = document.getElementById("fb-visit");
+          if (v2) v2.hidden = true;
+        });
+    })();
+  </script>
+</BaseLayout>
