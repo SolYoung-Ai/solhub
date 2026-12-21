@@ -2476,7 +2476,7 @@ const EVENTS_MAX = 200;
 const EVENT_CATEGORIES = ["recruit", "meetup", "workshop", "contest", "other"];
 /* 活动时长与价格：用户不能自定义起止日期，只能选这四档。
    时间从「审核通过」那一刻起算，避免排队审核把 7 天的活动吃掉一半。 */
-const EVENT_DURATIONS = { 7: 1000, 15: 2000, 30: 3600, 60: 6000 };
+const EVENT_DURATIONS = { 7: 500, 15: 1000, 30: 1800, 60: 3000 };
 const eventKey = (id) => `event:${id}`;
 const eventRegsKey = (id) => `eventreg:${id}`;
 
@@ -3343,7 +3343,7 @@ function publicBounty(b, viewerSid, viewerUid) {
 
    权益成本（积分）：擂台报名卡 200、发布卡 200（发布产品抵 200 积分上架费）、
    AI 对话 10 次卡 100、助推 24 小时卡 600、悬赏次卡 400、赞助 7 天投放卡 1800、
-   活动发布卡 2000。高价值卡（赞助位/活动卡）由运营活动或榜单奖励定向发放。
+   活动发布卡 1000。高价值卡（赞助位/活动卡）由运营活动或榜单奖励定向发放。
 
    存储：
      rewards:inv:v1:<sid>     { cards: [{ id, item, at, from, used, usedAt, note }], history }
@@ -3356,7 +3356,7 @@ const REWARD_ITEMS = {
   boost24: { key: "boost24", zh: "助推 24 小时卡", en: "24h boost", cost: 600, descZh: "任一独立产品助推 24 小时", descEn: "24h launchpad boost for one product" },
   bounty: { key: "bounty", zh: "悬赏次卡", en: "Bounty card", cost: 400, descZh: "发布一笔悬赏抵扣 400 积分托管", descEn: "Offsets 400 pts of a bounty escrow" },
   ad7: { key: "ad7", zh: "赞助 7 天投放卡", en: "7-day sponsor slot", cost: 1800, descZh: "任一产品投放首页赞助位 7 天", descEn: "7-day homepage sponsor slot" },
-  event: { key: "event", zh: "活动发布卡", en: "Event pass", cost: 2000, descZh: "发布一次活动抵 2000 积分", descEn: "Offsets 2000 pts of an event fee" },
+  event: { key: "event", zh: "活动发布卡", en: "Event pass", cost: 1000, descZh: "发布一次活动抵 1000 积分", descEn: "Offsets 1000 pts of an event fee" },
 };
 const REWARD_AI10_CHATS = 10; /* 一张「AI 对话 10 次卡」= 10 次对话（每次 10 积分，共 100） */
 const REWARD_AI10_KEY = "rewards:ai10:";
@@ -9411,7 +9411,7 @@ async function handleApiInner(request, env, ctx) {
 
       /* 直接提交审核就先确认余额：避免「活动建好了、扣分失败」留下半成品。
          草稿不收费，提交审核时再扣（见 submit 分支）。
-         权益卡：活动发布卡抵 2000。更长档位补差额。 */
+         权益卡：活动发布卡抵 1000。更长档位补差额。 */
       let cardItemKey = "";
       let cardValue = 0;
       if (body.cardId && fee > 0 && submit) {

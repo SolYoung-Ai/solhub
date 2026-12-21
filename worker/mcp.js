@@ -92,7 +92,7 @@ const TOOLS = [
   {
     name: "create_event",
     description:
-      "在 SolHub 发起一个活动（需先登录）。默认保存为草稿，不扣积分；传 submit=true 才提交审核并扣积分（7/15/30/60 天分别 1000/2000/3600/6000 积分）。标题 4–80 字。",
+      "在 SolHub 发起一个活动（需先登录）。默认保存为草稿，不扣积分；传 submit=true 才提交审核并扣积分（7/15/30/60 天分别 500/1000/1800/3000 积分）。标题 4–80 字。",
     inputSchema: {
       type: "object",
       properties: {

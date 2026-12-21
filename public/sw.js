@@ -10,8 +10,8 @@
    - ASSETS：带内容哈希的 _astro 资源、图标、数据快照、字体，缓存优先
    ============================================================ */
 
-/* v33（2026-12-22）：AI 对话 / AI 分析 / 活动起草统一 10 积分一次。 */
-const VERSION = "v33";
+/* v34（2026-12-22）：活动价格全部五折，报名表单字段支持拖动排序。 */
+const VERSION = "v34";
 const STATIC = `solhub-static-${VERSION}`;
 const PAGES = `solhub-pages-${VERSION}`;
 const ASSETS = `solhub-assets-${VERSION}`;

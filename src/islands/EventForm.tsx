@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { usesEnglishCopy } from "@/i18n";
 import { ArrowLeft, GripVertical, Loader2, Plus, Sparkles, Trash2 } from "lucide-react";
 import { p } from "@/lib/paths";
@@ -69,6 +69,67 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
   const [customText, setCustomText] = useState("");
   const [requireProduct, setRequireProduct] = useState(false);
   const [fields, setFields] = useState<EventField[]>(DEFAULT_FIELDS);
+  const [dragIndex, setDragIndex] = useState<number | null>(null);
+  const [overIndex, setOverIndex] = useState<number | null>(null);
+  const dragFromRef = useRef<number | null>(null);
+  const dragToRef = useRef<number | null>(null);
+
+  /** 拖动左侧手柄调整报名字段顺序（鼠标与触屏通用） */
+  function moveField(from: number, to: number) {
+    setFields((prev) => {
+      if (from === to || from < 0 || to < 0 || from >= prev.length || to >= prev.length) return prev;
+      const next = prev.slice();
+      const [moved] = next.splice(from, 1);
+      next.splice(to, 0, moved);
+      return next;
+    });
+  }
+
+  function startFieldDrag(e: ReactPointerEvent<HTMLSpanElement>, index: number) {
+    if (fields.length < 2) return;
+    e.preventDefault();
+    dragFromRef.current = index;
+    dragToRef.current = index;
+    setDragIndex(index);
+    setOverIndex(index);
+  }
+
+  useEffect(() => {
+    if (dragIndex === null) return;
+    const findIndexAt = (x: number, y: number): number | null => {
+      const el = document.elementFromPoint(x, y);
+      const row = el && (el as HTMLElement).closest("[data-field-index]");
+      if (!row) return null;
+      const idx = Number(row.getAttribute("data-field-index"));
+      return Number.isInteger(idx) ? idx : null;
+    };
+    const onMove = (ev: PointerEvent) => {
+      ev.preventDefault();
+      const idx = findIndexAt(ev.clientX, ev.clientY);
+      if (idx !== null && idx !== dragToRef.current) {
+        dragToRef.current = idx;
+        setOverIndex(idx);
+      }
+    };
+    const finish = () => {
+      const from = dragFromRef.current;
+      const to = dragToRef.current;
+      if (from !== null && to !== null && from !== to) moveField(from, to);
+      dragFromRef.current = null;
+      dragToRef.current = null;
+      setDragIndex(null);
+      setOverIndex(null);
+    };
+    window.addEventListener("pointermove", onMove, { passive: false });
+    window.addEventListener("pointerup", finish);
+    window.addEventListener("pointercancel", finish);
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", finish);
+      window.removeEventListener("pointercancel", finish);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dragIndex]);
 
   /* AI 起草：用户几句口语 → 填进空字段，已有内容不覆盖（除非他点「覆盖」） */
   const [brief, setBrief] = useState("");
@@ -507,8 +568,8 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
               <p className="text-[12px] font-semibold text-foreground">{en ? "Signup form" : "报名表单"}</p>
               <p className="mt-0.5 text-[12px] leading-5 text-muted-foreground">
                 {en
-                  ? "Fields shown to every applicant. Mark the ones you need."
-                  : "报名者要填的内容，可增删、可设必填。邮箱验证由系统强制要求。"}
+                  ? "Fields shown to every applicant. Add, remove, mark required, or drag the left handle to reorder."
+                  : "报名者要填的内容，可增删、可设必填，拖动左侧手柄可调整顺序。邮箱验证由系统强制要求。"}
               </p>
             </div>
             <button
@@ -522,11 +583,32 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
             </button>
           </div>
 
-          <div className="mt-3 space-y-2">
+          <div className={`mt-3 space-y-2 ${dragIndex !== null ? "select-none" : ""}`}>
             {fields.map((f, i) => (
-              <div key={f.key} className="rounded-[14px] border border-border bg-card p-2.5">
+              <div
+                key={f.key}
+                data-field-index={i}
+                className={`rounded-[14px] border bg-card p-2.5 transition-colors ${
+                  dragIndex === i
+                    ? "border-accent/50 opacity-60"
+                    : dragIndex !== null && overIndex === i
+                      ? "border-accent bg-accent/[0.04]"
+                      : "border-border"
+                }`}
+              >
                 <div className="flex items-center gap-2">
-                  <GripVertical className="h-3.5 w-3.5 shrink-0 text-muted-foreground/50" />
+                  <span
+                    role="button"
+                    tabIndex={-1}
+                    onPointerDown={(e) => startFieldDrag(e, i)}
+                    title={fields.length > 1 ? (en ? "Drag to reorder" : "拖动调整顺序") : undefined}
+                    aria-label={en ? "Drag to reorder" : "拖动调整顺序"}
+                    className={`inline-flex h-8 w-5 shrink-0 items-center justify-center rounded-[8px] text-muted-foreground/50 transition-colors ${
+                      fields.length > 1 ? "cursor-grab touch-none hover:bg-secondary hover:text-foreground/80 active:cursor-grabbing" : ""
+                    }`}
+                  >
+                    <GripVertical className="h-3.5 w-3.5" />
+                  </span>
                   <input
                     value={f.label}
                     onChange={(e) => setFields((prev) => prev.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)))}
@@ -625,10 +707,10 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
               <span className="block font-semibold text-foreground">
 {en
                   ? `Use an Event pass (you have ${launchCards.length})`
-                  : `使用活动发布卡（你有 ${launchCards.length} 张，抵 2000 积分）`}
+                  : `使用活动发布卡（你有 ${launchCards.length} 张，抵 1000 积分）`}
               </span>
               <span className="block text-[11px] text-muted-foreground">
-                {en ? "Offsets up to 2000 pts of the event fee — a 15-day event is free." : "抵扣活动发布费 2000 积分，15 天档活动免费发布；更长档位补差价。"} · <a className="text-accent hover:underline" href="/rewards/?tab=mine">{en ? "My benefits" : "我的权益"}</a>
+                {en ? "Offsets up to 1000 pts of the event fee — a 15-day event is free." : "抵扣活动发布费 1000 积分，15 天档活动免费发布；更长档位补差价。"} · <a className="text-accent hover:underline" href="/rewards/?tab=mine">{en ? "My benefits" : "我的权益"}</a>
               </span>
             </span>
           </label>
