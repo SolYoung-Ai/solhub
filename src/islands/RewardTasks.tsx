@@ -144,7 +144,6 @@ export default function RewardTasks({
     }
   };
 
-  const claimableCount = tasks.filter((t) => t.status === "claimable").length;
   const doneTasks = tasks.filter((t) => t.status === "claimed");
   const activeTasks = tasks.filter((t) => t.status !== "claimed");
   const claimedCount = doneTasks.length;
@@ -316,9 +315,6 @@ export default function RewardTasks({
           </div>
           {loggedIn && (
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full border border-border bg-secondary/40 px-2.5 py-1 text-[11px] text-muted-foreground">
-                {en ? `${claimableCount} ready` : `可领取 ${claimableCount}`}
-              </span>
               <button
                 type="button"
                 onClick={() => setView("active")}
@@ -367,13 +363,6 @@ export default function RewardTasks({
                   ? `You have completed ${claimedCount} task${claimedCount === 1 ? "" : "s"}.`
                   : `你已经完成 ${claimedCount} 个任务，继续保持。`}
               </p>
-              <button
-                type="button"
-                onClick={() => setView("active")}
-                className="text-[11.5px] font-semibold text-accent underline underline-offset-2"
-              >
-                {en ? "Back to in-progress tasks" : "返回未完成任务"}
-              </button>
             </div>
             {doneTasks.length === 0 ? (
               <div className="mt-3 flex items-center gap-2 rounded-[14px] border border-dashed border-border px-4 py-6 text-[12.5px] text-muted-foreground">

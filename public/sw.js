@@ -10,8 +10,8 @@
    - ASSETS：带内容哈希的 _astro 资源、图标、数据快照、字体，缓存优先
    ============================================================ */
 
-/* v30（2026-12-22）：MCP 页移除静态统计数字，升版本让老访客看到新版页面。 */
-const VERSION = "v30";
+/* v31（2026-12-22）：任务中心移除「可领取」徽标与已完成视图里的返回文字链接。 */
+const VERSION = "v31";
 const STATIC = `solhub-static-${VERSION}`;
 const PAGES = `solhub-pages-${VERSION}`;
 const ASSETS = `solhub-assets-${VERSION}`;
