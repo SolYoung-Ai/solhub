@@ -42,8 +42,18 @@ Page({
         wx.showToast({ title: '登录成功', icon: 'success', duration: 700 });
         setTimeout(() => {
           const pages = getCurrentPages();
-          if (pages.length > 1) wx.navigateBack();
-          else wx.switchTab({ url: '/pages/mine/mine' });
+          const prev = pages.length > 1 ? pages[pages.length - 2] : null;
+          const prevRoute = (prev && prev.route) || '';
+          if (
+            prev &&
+            prevRoute !== 'pages/login/login' &&
+            prevRoute !== 'pages/register/register' &&
+            prevRoute !== 'pages/forgot/forgot'
+          ) {
+            wx.navigateBack();
+          } else {
+            wx.switchTab({ url: '/pages/mine/mine' });
+          }
         }, 500);
       })
       .catch((err) => {
@@ -57,14 +67,16 @@ Page({
   },
 
   goRegister() {
+    const email = String(this.data.email || '').trim();
     wx.navigateTo({
-      url: '/pages/webview/webview?url=' + encodeURIComponent('https://solhub.work/login/'),
+      url: '/pages/register/register' + (email ? '?email=' + encodeURIComponent(email) : ''),
     });
   },
 
   goForgot() {
+    const email = String(this.data.email || '').trim();
     wx.navigateTo({
-      url: '/pages/webview/webview?url=' + encodeURIComponent('https://solhub.work/forgot-password/'),
+      url: '/pages/forgot/forgot' + (email ? '?email=' + encodeURIComponent(email) : ''),
     });
   },
 });

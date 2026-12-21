@@ -30,7 +30,7 @@
         <view class="btn btn-outline detail-half-btn" bindtap="toggleFav">
           {{fav ? '★ 已收藏' : '☆ 收藏'}}
         </view>
-        <view class="btn btn-outline detail-half-btn" bindtap="openWeb">在网站查看详情</view>
+        <view class="btn btn-outline detail-half-btn" bindtap="openWeb">复制网页版链接</view>
       </view>
     </view>
 

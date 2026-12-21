@@ -1,0 +1,90 @@
+<view class="page form-page">
+  <view wx:if="{{done}}" class="card form-card forgot-done">
+    <view class="forgot-done-title">密码已重置</view>
+    <view class="form-sub">现在可以用新密码登录了。为安全起见，你其他设备上的登录状态都已失效。</view>
+    <view class="btn btn-accent form-btn forgot-done-btn" bindtap="goLogin">去登录</view>
+  </view>
+
+  <block wx:else>
+    <view class="form-head">
+      <view class="form-title">找回密码</view>
+      <view class="form-sub">我们会给你发一封带 6 位验证码的邮件，用它来设置新密码。</view>
+    </view>
+
+    <view class="card form-card">
+      <view class="form-field">
+        <text class="form-label">邮箱</text>
+        <input
+          class="form-input"
+          type="text"
+          maxlength="120"
+          placeholder="you@example.com"
+          placeholder-class="search-placeholder"
+          value="{{email}}"
+          data-field="email"
+          bindinput="onField"
+        />
+      </view>
+
+      <view class="form-field">
+        <text class="form-label">验证码</text>
+        <view class="code-row">
+          <input
+            class="form-input code-input"
+            type="number"
+            maxlength="6"
+            placeholder="6 位验证码"
+            placeholder-class="search-placeholder"
+            value="{{code}}"
+            data-field="code"
+            bindinput="onField"
+          />
+          <view class="code-btn {{cooldown > 0 || sending ? 'is-disabled' : ''}}" bindtap="sendCode">
+            {{sending ? '发送中…' : cooldown > 0 ? cooldown + 's 后重发' : '发送验证码'}}
+          </view>
+        </view>
+      </view>
+
+      <view class="form-field">
+        <text class="form-label">新密码</text>
+        <input
+          class="form-input"
+          password
+          maxlength="200"
+          placeholder="至少 8 位"
+          placeholder-class="search-placeholder"
+          value="{{password}}"
+          data-field="password"
+          bindinput="onField"
+        />
+      </view>
+
+      <view class="form-field">
+        <text class="form-label">确认新密码</text>
+        <input
+          class="form-input"
+          password
+          maxlength="200"
+          placeholder="再输入一次"
+          placeholder-class="search-placeholder"
+          value="{{confirmPassword}}"
+          data-field="confirmPassword"
+          bindinput="onField"
+          confirm-type="done"
+          bindconfirm="submit"
+        />
+      </view>
+
+      <view wx:if="{{notice}}" class="form-ok">{{notice}}</view>
+      <view wx:if="{{error}}" class="form-error">{{error}}</view>
+
+      <view class="btn btn-accent form-btn {{busy ? 'is-busy' : ''}}" bindtap="submit">
+        {{busy ? '重置中…' : '重置密码'}}
+      </view>
+
+      <view class="form-links">
+        <view class="form-link" bindtap="goLogin">记起密码了？去登录</view>
+      </view>
+    </view>
+  </block>
+</view>

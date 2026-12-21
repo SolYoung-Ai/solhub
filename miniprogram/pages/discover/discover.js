@@ -90,9 +90,7 @@ Page({
   },
 
   goSubmit() {
-    wx.navigateTo({
-      url: '/pages/webview/webview?url=' + encodeURIComponent('https://solhub.work/submit/'),
-    });
+    wx.navigateTo({ url: '/pages/submit/submit' });
   },
 
   openProduct(e) {

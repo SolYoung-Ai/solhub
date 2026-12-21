@@ -1,0 +1,19 @@
+.forgot-done {
+  margin-top: 24rpx;
+  padding: 52rpx 34rpx 40rpx;
+  text-align: center;
+}
+
+.forgot-done-title {
+  font-size: 38rpx;
+  font-weight: 800;
+  color: #101013;
+}
+
+.forgot-done .form-sub {
+  margin-top: 16rpx;
+}
+
+.forgot-done-btn {
+  margin-top: 40rpx;
+}

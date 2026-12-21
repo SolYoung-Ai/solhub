@@ -1,0 +1,291 @@
+<view class="page form-page">
+  <view wx:if="{{checking}}" class="loading-box">正在加载…</view>
+
+  <block wx:elif="{{!loggedIn}}">
+    <view class="card form-card account-guest">
+      <view class="form-title">登录后管理账号</view>
+      <view class="form-sub">编辑个人资料、验证或更换邮箱、修改登录密码。</view>
+      <view class="btn btn-accent form-btn" bindtap="goLogin">去登录</view>
+    </view>
+  </block>
+
+  <block wx:else>
+    <!-- 身份概览 -->
+    <view class="card form-card account-top">
+      <view class="account-avatar-wrap" bindtap="chooseAvatar">
+        <image wx:if="{{avatarPreview}}" class="account-avatar" src="{{avatarPreview}}" mode="aspectFill" />
+        <view wx:else class="account-avatar icon-fallback">{{user.initial}}</view>
+      </view>
+      <view class="account-top-main">
+        <view class="account-name">{{profile.displayName || profile.handle}}</view>
+        <view class="account-handle">@{{profile.handle}}</view>
+        <view class="account-email">{{user.email}}</view>
+      </view>
+    </view>
+
+    <!-- 基本资料 -->
+    <view class="card form-card">
+      <view class="form-card-title">基本资料</view>
+      <view class="form-card-desc">这些信息会展示在你的公开主页 @{{profile.handle}} 上，登录邮箱不会公开。</view>
+
+      <view class="account-avatar-row">
+        <view class="btn btn-outline btn-sm" bindtap="chooseAvatar">更换头像</view>
+        <text class="account-avatar-hint">点击头像也可以选择图片</text>
+      </view>
+
+      <view class="form-field">
+        <text class="form-label">昵称</text>
+        <input
+          class="form-input"
+          type="text"
+          maxlength="40"
+          placeholder="你的名字"
+          placeholder-class="search-placeholder"
+          value="{{profile.displayName}}"
+          data-field="displayName"
+          bindinput="onProfileField"
+        />
+      </view>
+
+      <view class="form-field">
+        <text class="form-label">用户名</text>
+        <input
+          class="form-input"
+          type="text"
+          maxlength="20"
+          placeholder="yourname"
+          placeholder-class="search-placeholder"
+          value="{{profile.handle}}"
+          data-field="handle"
+          bindinput="onProfileField"
+        />
+        <view class="form-hint">主页地址里的名字（/@用户名）。需 3–20 位小写字母、数字或下划线，字母开头。</view>
+      </view>
+
+      <view class="form-field">
+        <text class="form-label">简介</text>
+        <textarea
+          class="form-textarea"
+          maxlength="200"
+          placeholder="介绍一下你自己或你在做的产品"
+          placeholder-class="search-placeholder"
+          value="{{profile.bio}}"
+          data-field="bio"
+          bindinput="onProfileField"
+        />
+        <view class="form-counter">{{profile.bio.length}}/200</view>
+      </view>
+
+      <view class="form-field">
+        <text class="form-label">所在地</text>
+        <input
+          class="form-input"
+          type="text"
+          maxlength="40"
+          placeholder="例如：上海 / 远程"
+          placeholder-class="search-placeholder"
+          value="{{profile.location}}"
+          data-field="location"
+          bindinput="onProfileField"
+        />
+      </view>
+
+      <view class="form-field">
+        <text class="form-label">个人网站</text>
+        <input
+          class="form-input"
+          type="text"
+          maxlength="200"
+          placeholder="https://your-site.com"
+          placeholder-class="search-placeholder"
+          value="{{profile.website}}"
+          data-field="website"
+          bindinput="onProfileField"
+        />
+      </view>
+
+      <view class="form-field">
+        <text class="form-label">联系方式 <text class="form-optional">（自愿公开，可留空）</text></text>
+        <input
+          class="form-input"
+          type="text"
+          maxlength="200"
+          placeholder="微信 / Telegram / 备用邮箱等"
+          placeholder-class="search-placeholder"
+          value="{{profile.contact}}"
+          data-field="contact"
+          bindinput="onProfileField"
+        />
+      </view>
+
+      <view class="form-field">
+        <text class="form-label">主页封面</text>
+        <view class="cover-picker">
+          <view
+            wx:for="{{covers}}"
+            wx:key="key"
+            class="cover-option {{profile.cover === item.key ? 'active' : ''}}"
+            data-key="{{item.key}}"
+            bindtap="selectCover"
+          >
+            <view class="cover-option-swatch {{item.cls}}"></view>
+            <text class="cover-option-name">{{item.name}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{profileError}}" class="form-error">{{profileError}}</view>
+      <view wx:if="{{profileOk}}" class="form-ok">{{profileOk}}</view>
+
+      <view class="btn btn-accent form-btn {{saving ? 'is-busy' : ''}}" bindtap="saveProfile">
+        {{saving ? '保存中…' : '保存资料'}}
+      </view>
+    </view>
+
+    <!-- 邮箱安全 -->
+    <view class="card form-card">
+      <view class="form-card-title">邮箱安全</view>
+      <view class="form-card-desc">登录邮箱只用于登录与验证，不会公开在任何页面上；验证后可提交产品并解锁开发者黄 V。</view>
+
+      <view class="account-email-row">
+        <text class="account-email-text">{{user.email}}</text>
+        <text class="tag tag-gold" wx:if="{{user.emailVerified}}">已验证</text>
+        <text class="tag account-tag-warn" wx:else>未验证</text>
+      </view>
+
+      <view class="account-btn-row">
+        <view wx:if="{{!user.emailVerified}}" class="btn btn-outline btn-sm" bindtap="toggleVerify">
+          {{verifyOpen ? '收起验证' : '验证邮箱'}}
+        </view>
+        <view class="btn btn-outline btn-sm" bindtap="toggleChange">
+          {{changeOpen ? '收起更换' : '更换邮箱'}}
+        </view>
+      </view>
+
+      <view wx:if="{{verifyOpen}}" class="account-panel">
+        <view class="code-row">
+          <input
+            class="form-input code-input"
+            type="number"
+            maxlength="6"
+            placeholder="6 位验证码"
+            placeholder-class="search-placeholder"
+            value="{{verifyCode}}"
+            bindinput="onVerifyCode"
+          />
+          <view class="code-btn {{verifyCooldown > 0 || verifySending ? 'is-disabled' : ''}}" bindtap="sendVerifyCode">
+            {{verifySending ? '发送中…' : verifyCooldown > 0 ? verifyCooldown + 's 后重发' : '发送验证码'}}
+          </view>
+        </view>
+        <view wx:if="{{verifyError}}" class="form-error">{{verifyError}}</view>
+        <view wx:if="{{verifyOk}}" class="form-ok">{{verifyOk}}</view>
+        <view class="btn btn-accent btn-sm account-panel-btn {{verifyBusy ? 'is-busy' : ''}}" bindtap="submitVerify">
+          {{verifyBusy ? '验证中…' : '确认验证'}}
+        </view>
+      </view>
+
+      <view wx:if="{{changeOpen}}" class="account-panel">
+        <view class="form-field">
+          <text class="form-label">新邮箱</text>
+          <input
+            class="form-input"
+            type="text"
+            maxlength="120"
+            placeholder="you@example.com"
+            placeholder-class="search-placeholder"
+            value="{{newEmail}}"
+            data-field="newEmail"
+            bindinput="onChangeField"
+          />
+        </view>
+        <view class="form-field">
+          <text class="form-label">新邮箱验证码</text>
+          <view class="code-row">
+            <input
+              class="form-input code-input"
+              type="number"
+              maxlength="6"
+              placeholder="6 位验证码"
+              placeholder-class="search-placeholder"
+              value="{{changeCode}}"
+              data-field="changeCode"
+              bindinput="onChangeField"
+            />
+            <view class="code-btn {{changeCooldown > 0 || changeSending ? 'is-disabled' : ''}}" bindtap="sendChangeCode">
+              {{changeSending ? '发送中…' : changeCooldown > 0 ? changeCooldown + 's 后重发' : '发送验证码'}}
+            </view>
+          </view>
+        </view>
+        <view wx:if="{{changeError}}" class="form-error">{{changeError}}</view>
+        <view wx:if="{{changeOk}}" class="form-ok">{{changeOk}}</view>
+        <view class="btn btn-accent btn-sm account-panel-btn {{changeBusy ? 'is-busy' : ''}}" bindtap="submitChange">
+          {{changeBusy ? '提交中…' : '确认更换'}}
+        </view>
+      </view>
+
+      <view wx:if="{{!verifyOpen && verifyOk}}" class="form-ok account-global-ok">{{verifyOk}}</view>
+      <view wx:if="{{!changeOpen && changeOk}}" class="form-ok account-global-ok">{{changeOk}}</view>
+    </view>
+
+    <!-- 登录密码 -->
+    <view class="card form-card">
+      <view class="form-card-title">登录密码</view>
+      <view class="form-card-desc">修改后其它设备会全部退出登录，当前设备保持登录。</view>
+
+      <view wx:if="{{!pwOpen}}" class="account-btn-row">
+        <view class="btn btn-outline btn-sm" bindtap="togglePw">修改密码</view>
+      </view>
+
+      <block wx:else>
+        <view class="form-field">
+          <text class="form-label">当前密码</text>
+          <input
+            class="form-input"
+            password
+            maxlength="200"
+            placeholder="输入当前密码"
+            placeholder-class="search-placeholder"
+            value="{{currentPassword}}"
+            data-field="currentPassword"
+            bindinput="onPwField"
+          />
+        </view>
+        <view class="form-field">
+          <text class="form-label">新密码</text>
+          <input
+            class="form-input"
+            password
+            maxlength="200"
+            placeholder="至少 8 位"
+            placeholder-class="search-placeholder"
+            value="{{newPassword}}"
+            data-field="newPassword"
+            bindinput="onPwField"
+          />
+        </view>
+        <view class="form-field">
+          <text class="form-label">确认新密码</text>
+          <input
+            class="form-input"
+            password
+            maxlength="200"
+            placeholder="再输入一次"
+            placeholder-class="search-placeholder"
+            value="{{confirmPassword}}"
+            data-field="confirmPassword"
+            bindinput="onPwField"
+            confirm-type="done"
+            bindconfirm="submitPw"
+          />
+        </view>
+        <view wx:if="{{pwError}}" class="form-error">{{pwError}}</view>
+        <view class="btn btn-accent form-btn {{pwBusy ? 'is-busy' : ''}}" bindtap="submitPw">
+          {{pwBusy ? '提交中…' : '确认修改'}}
+        </view>
+        <view class="btn btn-outline btn-sm account-cancel-btn" bindtap="togglePw">取消</view>
+      </block>
+
+      <view wx:if="{{!pwOpen && pwOk}}" class="form-ok account-global-ok">{{pwOk}}</view>
+    </view>
+  </block>
+</view>

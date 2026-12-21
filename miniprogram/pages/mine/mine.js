@@ -203,21 +203,15 @@ Page({
   },
 
   goRegister() {
-    wx.navigateTo({
-      url: '/pages/webview/webview?url=' + encodeURIComponent('https://solhub.work/login/'),
-    });
+    wx.navigateTo({ url: '/pages/register/register' });
   },
 
   goSubmit() {
-    wx.navigateTo({
-      url: '/pages/webview/webview?url=' + encodeURIComponent('https://solhub.work/submit/'),
-    });
+    wx.navigateTo({ url: '/pages/submit/submit' });
   },
 
   editProfile() {
-    wx.navigateTo({
-      url: '/pages/webview/webview?url=' + encodeURIComponent('https://solhub.work/account/'),
-    });
+    wx.navigateTo({ url: '/pages/account/account' });
   },
 
   openProfile() {

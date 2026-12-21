@@ -1,0 +1,168 @@
+<view class="page form-page">
+  <view wx:if="{{checking}}" class="loading-box">正在加载…</view>
+
+  <!-- 未登录 -->
+  <block wx:elif="{{!loggedIn}}">
+    <view class="card form-card submit-guest">
+      <view class="form-title">提交产品前需要先登录</view>
+      <view class="form-sub">每条收录都会挂在你自己的账号名下，之后可以随时修改或下架。</view>
+      <view class="btn btn-accent form-btn" bindtap="goLogin">登录</view>
+      <view class="btn btn-outline form-btn submit-secondary" bindtap="goRegister">注册新账号</view>
+    </view>
+  </block>
+
+  <!-- 提交成功 -->
+  <block wx:elif="{{success}}">
+    <view class="card form-card submit-done">
+      <view class="submit-done-badge">✓</view>
+      <view class="form-title submit-done-title">发布成功</view>
+      <view class="form-sub submit-done-desc">{{successMsg}}</view>
+      <view class="submit-done-name" wx:if="{{createdName}}">{{createdName}}</view>
+      <view wx:if="{{createdSlug}}" class="btn btn-accent form-btn" bindtap="openCreated">查看产品详情</view>
+      <view class="btn btn-outline form-btn submit-secondary" bindtap="backMine">返回「我的」</view>
+      <view class="submit-done-link" bindtap="submitAnother">继续提交新产品</view>
+    </view>
+  </block>
+
+  <!-- 表单 -->
+  <block wx:else>
+    <view class="form-head">
+      <view class="form-title">提交产品</view>
+      <view class="form-sub">官网链接可正常打开就会自动收录上线，网站和小程序同时出现。</view>
+    </view>
+
+    <view wx:if="{{quota}}" class="submit-quota">
+      在架 {{quota.owned}} 个 · 免费名额剩 {{quota.freeLeft}} 个 · 余额 {{quota.balance}} 积分
+    </view>
+
+    <view wx:if="{{!emailVerified}}" class="card submit-verify-card">
+      <view class="submit-verify-text">提交产品前需要先验证邮箱，验证后可直接上架并解锁开发者黄 V。</view>
+      <view class="btn btn-outline btn-sm" bindtap="goVerifyEmail">去验证邮箱</view>
+    </view>
+
+    <view class="card form-card">
+      <view class="form-field">
+        <text class="form-label">产品名称</text>
+        <input
+          class="form-input"
+          type="text"
+          maxlength="80"
+          placeholder="例如：SolHub"
+          placeholder-class="search-placeholder"
+          value="{{name}}"
+          data-field="name"
+          bindinput="onField"
+        />
+      </view>
+
+      <view class="form-field">
+        <text class="form-label">官网链接</text>
+        <input
+          class="form-input"
+          type="text"
+          maxlength="300"
+          placeholder="https://your-product.com"
+          placeholder-class="search-placeholder"
+          value="{{websiteUrl}}"
+          data-field="websiteUrl"
+          bindinput="onField"
+        />
+        <view class="form-hint">需以 http:// 或 https:// 开头，提交时会自动检测能否正常打开。</view>
+      </view>
+
+      <view class="form-field">
+        <text class="form-label">一句话介绍</text>
+        <input
+          class="form-input"
+          type="text"
+          maxlength="200"
+          placeholder="用一句话说清它是做什么的"
+          placeholder-class="search-placeholder"
+          value="{{shortDescription}}"
+          data-field="shortDescription"
+          bindinput="onField"
+        />
+        <view class="form-counter">{{shortDescription.length}}/200</view>
+      </view>
+
+      <view class="form-field">
+        <text class="form-label">详细描述</text>
+        <textarea
+          class="form-textarea form-textarea-tall"
+          maxlength="2000"
+          placeholder="介绍主要功能、适合谁用、有什么亮点"
+          placeholder-class="search-placeholder"
+          value="{{description}}"
+          data-field="description"
+          bindinput="onField"
+          auto-height="{{false}}"
+        />
+        <view class="form-counter">{{description.length}}/2000</view>
+      </view>
+
+      <view class="form-field">
+        <text class="form-label">分类</text>
+        <picker mode="selector" range="{{categoryNames}}" value="{{categoryIndex}}" bindchange="onCategory">
+          <view class="form-picker">
+            <text>{{categoryName}}</text>
+            <text class="form-picker-arrow">›</text>
+          </view>
+        </picker>
+      </view>
+
+      <view class="form-field">
+        <text class="form-label">标签</text>
+        <input
+          class="form-input"
+          type="text"
+          maxlength="120"
+          placeholder="AI, 效率, 在线工具"
+          placeholder-class="search-placeholder"
+          value="{{tags}}"
+          data-field="tags"
+          bindinput="onField"
+        />
+        <view class="form-hint">用逗号分隔，至少 1 个、最多 8 个。</view>
+      </view>
+
+      <view class="form-field">
+        <text class="form-label">作者 / 团队名称</text>
+        <input
+          class="form-input"
+          type="text"
+          maxlength="80"
+          placeholder="个人或团队名称"
+          placeholder-class="search-placeholder"
+          value="{{developerName}}"
+          data-field="developerName"
+          bindinput="onField"
+        />
+      </view>
+
+      <view class="form-field">
+        <text class="form-label">图标链接 <text class="form-optional">（可选）</text></text>
+        <input
+          class="form-input"
+          type="text"
+          maxlength="300"
+          placeholder="https://your-product.com/logo.png"
+          placeholder-class="search-placeholder"
+          value="{{iconUrl}}"
+          data-field="iconUrl"
+          bindinput="onField"
+        />
+        <view class="form-hint">留空则自动使用产品名首字母作为图标。</view>
+      </view>
+
+      <view wx:if="{{error}}" class="form-error">
+        {{error}}
+        <text wx:if="{{errorCode === 'email_unverified'}}" class="submit-error-link" bindtap="goVerifyEmail"> 去验证邮箱 ›</text>
+      </view>
+
+      <view class="btn btn-accent form-btn {{busy ? 'is-busy' : ''}}" bindtap="submit">
+        {{busy ? '提交中…' : '提交并上线'}}
+      </view>
+      <view class="form-hint submit-foot-hint">前 5 个产品免费，超出后按规则扣除积分；提交即代表你确认信息真实有效。</view>
+    </view>
+  </block>
+</view>

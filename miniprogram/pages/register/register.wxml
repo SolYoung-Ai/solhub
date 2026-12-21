@@ -1,0 +1,98 @@
+<view class="page form-page">
+  <view class="form-head">
+    <view class="form-title">注册 SolHub</view>
+    <view class="form-sub">用邮箱注册，与网站共用同一个账号；登录后可在小程序里提交产品、管理主页。</view>
+  </view>
+
+  <view class="card form-card">
+    <view class="form-field">
+      <text class="form-label">昵称 <text class="form-optional">（可选）</text></text>
+      <input
+        class="form-input"
+        type="text"
+        maxlength="40"
+        placeholder="你的名字"
+        placeholder-class="search-placeholder"
+        value="{{displayName}}"
+        data-field="displayName"
+        bindinput="onField"
+      />
+    </view>
+
+    <view class="form-field">
+      <text class="form-label">用户名 <text class="form-optional">（可选）</text></text>
+      <input
+        class="form-input"
+        type="text"
+        maxlength="20"
+        placeholder="yourname"
+        placeholder-class="search-placeholder"
+        value="{{handle}}"
+        data-field="handle"
+        bindinput="onField"
+      />
+      <view class="form-hint">它将出现在你的主页地址里（/@用户名），留空则自动按邮箱生成。需 3–20 位小写字母、数字或下划线，字母开头。</view>
+    </view>
+
+    <view class="form-field">
+      <text class="form-label">邮箱</text>
+      <input
+        class="form-input"
+        type="text"
+        maxlength="120"
+        placeholder="you@example.com"
+        placeholder-class="search-placeholder"
+        value="{{email}}"
+        data-field="email"
+        bindinput="onField"
+      />
+    </view>
+
+    <view class="form-field">
+      <text class="form-label">邮箱验证码 <text class="form-optional">（可选，建议填写）</text></text>
+      <view class="code-row">
+        <input
+          class="form-input code-input"
+          type="number"
+          maxlength="6"
+          placeholder="6 位验证码"
+          placeholder-class="search-placeholder"
+          value="{{code}}"
+          data-field="code"
+          bindinput="onField"
+        />
+        <view class="code-btn {{cooldown > 0 || sending ? 'is-disabled' : ''}}" bindtap="sendCode">
+          {{sending ? '发送中…' : cooldown > 0 ? cooldown + 's 后重发' : '发送验证码'}}
+        </view>
+      </view>
+      <view class="form-hint">验证邮箱后可直接在小程序提交产品，并自动点亮开发者黄 V。</view>
+    </view>
+
+    <view class="form-field">
+      <text class="form-label">密码</text>
+      <input
+        class="form-input"
+        password
+        maxlength="200"
+        placeholder="至少 8 位"
+        placeholder-class="search-placeholder"
+        value="{{password}}"
+        data-field="password"
+        bindinput="onField"
+        confirm-type="done"
+        bindconfirm="submit"
+      />
+    </view>
+
+    <view wx:if="{{notice}}" class="form-ok">{{notice}}</view>
+    <view wx:if="{{error}}" class="form-error">{{error}}</view>
+
+    <view class="btn btn-accent form-btn {{busy ? 'is-busy' : ''}}" bindtap="submit">
+      {{busy ? '注册中…' : '注册并登录'}}
+    </view>
+
+    <view class="form-links">
+      <view class="form-link" bindtap="goLogin">已有账号？去登录</view>
+    </view>
+  </view>
+</view>

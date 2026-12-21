@@ -68,10 +68,12 @@ Page({
   openWeb() {
     const p = this.data.product;
     if (!p) return;
-    wx.navigateTo({
-      url:
-        '/pages/webview/webview?url=' +
-        encodeURIComponent('https://solhub.work/products/' + encodeURIComponent(p.slug) + '/'),
+    const url = 'https://solhub.work/products/' + encodeURIComponent(p.slug) + '/';
+    wx.setClipboardData({
+      data: url,
+      success() {
+        wx.showToast({ title: '网页版链接已复制', icon: 'none' });
+      },
     });
   },
 

@@ -57,4 +57,8 @@ function post(path, data, opts) {
   return request(path, Object.assign({}, opts, { method: 'POST', data }));
 }
 
-module.exports = { ORIGIN, BASE, TOKEN_KEY, request, get, post };
+function put(path, data, opts) {
+  return request(path, Object.assign({}, opts, { method: 'PUT', data }));
+}
+
+module.exports = { ORIGIN, BASE, TOKEN_KEY, request, get, post, put };
