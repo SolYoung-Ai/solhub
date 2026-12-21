@@ -4040,17 +4040,11 @@ const FAVS_SEEN_MAX = 8000;
    为什么码是「算出来的」而不是随机发：同一个账号无论从哪儿重算都是同一个码，
    不需要额外发码流程，也不会因为清缓存换浏览器就变成另一个码。 */
 const INVITE_POINTS = 200;
-/* 广告位：一周一个档，用户用积分买；左右两栏各 5 个独立位置，共 10 个 */
+/* 广告位：一周一个档，用户用积分买 */
 const AD_PRICE = 1800;
 const AD_DAYS = 7;
 const ADS_KEY = "ads:slots:v1";
-const ADS_MAX_ACTIVE = 10;
-const ADS_MAX_PER_SIDE = 5;
-
-/** 旧记录没有 side 字段：默认归到右栏，保持历史投放位置不变 */
-function adSideOf(ad) {
-  return ad && ad.side === "left" ? "left" : "right";
-}
+const ADS_MAX_ACTIVE = 5;
 
 /* ---------------- 上架配额（前 N 个免费，超出每个收积分） ----------------
    口径：每个账号名下「当前在架」的产品数（社区提交 + 托管工具），
@@ -9839,8 +9833,8 @@ async function handleApiInner(request, env, ctx) {
     }
 
     /* ---------- 广告位（积分购买） ----------
-       左右两栏赞助位读这里：/ads/active 公开、带缓存，页面不用登录也能看到；
-       购买走 /ads/buy，一周固定 1800 积分，从钱包里扣，明细记一条 ad；左右各 5 个位置。 */
+       右栏赞助位读这里：/ads/active 公开、带缓存，页面不用登录也能看到；
+       购买走 /ads/buy，一周固定 1800 积分，从钱包里扣，明细记一条 ad。 */
     if (url.pathname === "/ads/active" && request.method === "GET") {
       if (!env.PROFILES) return json(request, { ads: [] });
       const all = (await kvGetJSON(env, ADS_KEY, [])) || [];
@@ -9858,7 +9852,6 @@ async function handleApiInner(request, env, ctx) {
           icon: a.icon || "",
           url: a.url || "",
           ownerHandle: a.ownerHandle || "",
-          side: adSideOf(a),
           endAt: a.endAt,
         }));
       return json(request, { ok: true, price: AD_PRICE, days: AD_DAYS, slots: ADS_MAX_ACTIVE, ads });
@@ -9885,7 +9878,6 @@ async function handleApiInner(request, env, ctx) {
         if (!(await recordOwnedBy(env, a, identity, ["ownerUid"], ["owner", "ownerHandle"]))) continue;
         mine.push({
           ...a,
-          side: adSideOf(a),
           status: new Date(a.endAt).getTime() > nowMs ? "live" : a.offlineAt ? "offline" : "ended",
           daysLeft: Math.max(0, Math.ceil((new Date(a.endAt).getTime() - nowMs) / 86400000)),
         });
@@ -10067,18 +10059,6 @@ async function handleApiInner(request, env, ctx) {
       }
       if (!product) return json(request, { error: "只能投放你自己名下的产品" }, 403);
 
-      const now = Date.now();
-      /* 左右两栏各 5 个位置：优先补空得更少的一侧，满员则拒绝，避免扣分后没位置展示 */
-      const liveAds = (Array.isArray(all) ? all : []).filter(
-        (a) => a && a.endAt && !a.offlineAt && new Date(a.endAt).getTime() > now,
-      );
-      const leftCount = liveAds.filter((a) => adSideOf(a) === "left").length;
-      const rightCount = liveAds.filter((a) => adSideOf(a) === "right").length;
-      let side = "";
-      if (leftCount < ADS_MAX_PER_SIDE && (leftCount <= rightCount || rightCount >= ADS_MAX_PER_SIDE)) side = "left";
-      else if (rightCount < ADS_MAX_PER_SIDE) side = "right";
-      else return json(request, { error: "左右赞助位都已满（每侧 5 个），请稍后或等位置空出来再投" }, 409);
-
       /* 赞助 7 天投放卡：直接抵扣一周 AD_PRICE，不扣积分 */
       let usedAdCard = false;
       if (body.cardId) {
@@ -10091,6 +10071,7 @@ async function handleApiInner(request, env, ctx) {
         return json(request, { error: `积分不够：一周需要 ${AD_PRICE} 积分，当前 ${snap.balance}`, balance: snap.balance }, 402);
       }
 
+      const now = Date.now();
       const slot = {
         id: newId(),
         slug,
@@ -10102,7 +10083,6 @@ async function handleApiInner(request, env, ctx) {
         owner: sid,
         ownerUid: identityUid(identity),
         ownerHandle: handle,
-        side,
         startAt: new Date(now).toISOString(),
         endAt: new Date(now + AD_DAYS * 24 * 3600 * 1000).toISOString(),
         createdAt: new Date(now).toISOString(),

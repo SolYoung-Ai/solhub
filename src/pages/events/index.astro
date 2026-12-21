@@ -38,9 +38,8 @@ const locale: Locale = Astro.props.locale ?? "zh";
   </section>
 
   <section class="pt-6 pb-8 sm:pt-8 sm:pb-12">
-    <div class="container-page rails-3col">
+    <div class="container-page">
       <div class="lg:flex lg:items-stretch lg:gap-6">
-        <AdRail side="left" client:idle locale={locale} />
         <div class="min-w-0 flex-1">
           <Events client:load locale={locale} />
         </div>

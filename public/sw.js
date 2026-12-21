@@ -10,8 +10,8 @@
    - ASSETS：带内容哈希的 _astro 资源、图标、数据快照、字体，缓存优先
    ============================================================ */
 
-/* v28（2026-12-22）：权益任务重排 + 任务中心新增「未完成 / 已完成」切换，让老访客拿到新 chunk。 */
-const VERSION = "v28";
+/* v29（2026-12-22）：恢复原左右布局（244px 左侧导航 + 单右侧赞助栏），升版本刷新老访客缓存。 */
+const VERSION = "v29";
 const STATIC = `solhub-static-${VERSION}`;
 const PAGES = `solhub-pages-${VERSION}`;
 const ASSETS = `solhub-assets-${VERSION}`;

@@ -85,9 +85,8 @@ const launchProducts: LaunchProduct[] = products.map((p) => ({
 
   {/* 分界线下方留白：只收顶部，底部仍保留 py-8/py-12 与下方广告位隔开。 */}
   <section class="pt-6 pb-8 sm:pt-8 sm:pb-12">
-    <div class="container-page rails-3col">
+    <div class="container-page">
       <div class="lg:flex lg:items-stretch lg:gap-6">
-        <AdRail side="left" client:idle locale={locale} />
         <div class="min-w-0 flex-1">
           <LaunchesExplorer client:load products={launchProducts} locale={locale} />
         </div>

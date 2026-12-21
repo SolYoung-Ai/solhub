@@ -24,7 +24,7 @@ const locale: Locale = Astro.props.locale ?? "zh";
   locale={locale}
 >
   <section class="py-5 sm:py-7">
-    <div class="container-page rails-3col">
+    <div class="container-page">
       <div class="mb-4">
         <h1 class="font-display text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
           开发者
@@ -34,7 +34,6 @@ const locale: Locale = Astro.props.locale ?? "zh";
         </p>
       </div>
       <div class="lg:flex lg:items-stretch lg:gap-6">
-        <AdRail side="left" client:idle locale={locale} />
         <div class="min-w-0 flex-1">
           <Creators client:load locale={locale} />
         </div>

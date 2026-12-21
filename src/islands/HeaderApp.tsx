@@ -46,7 +46,7 @@ interface Props {
  * 站点导航：桌面左右布局的左侧栏 + 手机端顶栏/底部标签栏。
  *
  * 桌面三档：
- *   ≥1280px  完整侧栏（图标 + 文字，208px），头顶右侧有「收起」按钮；
+ *   ≥1280px  完整侧栏（图标 + 文字，244px），头顶右侧有「收起」按钮；
  *            收起后变 76px 图标栏，按钮翻成「展开」（状态记在 localStorage）
  *   1024–1279 默认就是图标栏（76px，仅图标，靠 title 提示）
  *   <1024px  顶栏（Logo/搜索/头像）+ 底部标签栏
@@ -269,7 +269,7 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
     <>
       {/* ==================== 桌面：左侧固定栏 ==================== */}
       <aside
-        className="app-sidebar sticky top-3 z-40 ml-3 hidden h-[calc(100vh-1.5rem)] shrink-0 flex-col overflow-hidden rounded-[18px] border lg:flex lg:w-[76px] xl:w-[208px]"
+        className="app-sidebar sticky top-3 z-40 ml-3 hidden h-[calc(100vh-1.5rem)] shrink-0 flex-col overflow-hidden rounded-[18px] border lg:flex lg:w-[76px] xl:w-[244px]"
         aria-label={en ? "Main navigation" : "主导航"}
       >
         {/* 不要加 overscroll-contain：侧栏是 h-full 的滚动容器，内容不满时
