@@ -17,6 +17,7 @@
 
 import { base } from "@/lib/api-base";
 import { visitorId } from "@/lib/clicks";
+import { getAuthToken } from "@/lib/session";
 
 export type FavCountMap = Record<string, number>;
 
@@ -88,12 +89,22 @@ export function bumpLocal(slug: string, delta: number): FavCountMap {
 export function reportFav(slug: string, on: boolean): void {
   if (!slug || typeof slug !== "string") return;
   try {
+    /* 带上登录会话：登录且已验证邮箱的收藏会被计入擂台票数 */
+    const headers: Record<string, string> = { "content-type": "application/json" };
+    let credentials: RequestCredentials = "include";
+    try {
+      const t = getAuthToken();
+      if (t) {
+        credentials = "omit";
+        headers["X-Solhub-Session"] = t.token;
+      }
+    } catch { /* sessionStorage 不可用就退回 Cookie */ }
     void fetch(`${base()}/stats/fav`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers,
       body: JSON.stringify({ slug, vid: visitorId(), on }),
       keepalive: true,
-      credentials: "omit",
+      credentials,
     })
       /* 服务端可能返回「其实没计数」（重复收藏 / 清过缓存后取消）：
          把真实数字写回缓存，下一次渲染就以服务端为准 */

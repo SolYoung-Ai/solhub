@@ -973,6 +973,106 @@ describe("HTML 托管上传入口关闭", () => {
   });
 });
 
+describe("擂台只统计登录且已验证邮箱的收藏", () => {
+  it("匿名收藏只影响展示数，不计入擂台新增收藏；验证账号收藏才计票", async () => {
+    const { env, kv } = makeEnv();
+    await seedAccount(kv, { email: "arenafav@example.com", handle: "arenafav", uid: UID_V });
+    await seedSession(kv, "arenafav-session", { uid: UID_V, email: "arenafav@example.com" });
+    const arena0 = await request(env, "/arena");
+    const week = arena0.body.week;
+    await putJSON(kv, "arena:weeks:v1", {
+      [week.key]: {
+        key: week.key,
+        startAt: week.startAt,
+        endAt: week.endAt,
+        entries: [
+          {
+            id: "entry-a",
+            slug: "app-x",
+            name: "App X",
+            icon: "",
+            owner: "arenafav@example.com",
+            ownerUid: UID_V,
+            ownerHandle: "arenafav",
+            joinedAt: "2026-12-21T00:00:00.000Z",
+            favsBase: 0,
+          },
+        ],
+      },
+    });
+
+    const anon = await request(env, "/stats/fav", {
+      method: "POST",
+      body: { slug: "app-x", on: true, vid: "fake-anon" },
+    });
+    expect(anon.status).toBe(200);
+    const arena1 = await request(env, "/arena");
+    expect(arena1.body.entries[0].delta).toBe(0);
+
+    const verified = await request(env, "/stats/fav", {
+      method: "POST",
+      cookie: "arenafav-session",
+      body: { slug: "app-x", on: true, vid: "fake-verified" },
+    });
+    expect(verified.status).toBe(200);
+    const arena2 = await request(env, "/arena");
+    expect(arena2.body.entries[0].delta).toBe(1);
+  });
+});
+
+describe("邀请奖防自邀", () => {
+  it("同一设备验证邮箱后也不发放邀请奖，不同设备才结算", async () => {
+    const { env, kv, billing } = makeEnv();
+    const shortHash = (text: string) => {
+      let h = 2166136261;
+      for (let i = 0; i < text.length; i += 1) {
+        h ^= text.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(36);
+    };
+    await seedAccount(kv, { email: "inviter@example.com", handle: "inviter", uid: UID_A });
+    await seedSession(kv, "inviter-session", { uid: UID_A, email: "inviter@example.com" });
+    const inviterRec = JSON.parse((await kv.get("user:inviter@example.com"))!);
+    inviterRec.regHash = shortHash("unknown|");
+    await putJSON(kv, "user:inviter@example.com", inviterRec);
+    const wallet = await request(env, "/wallet", { cookie: "inviter-session" });
+    const code = wallet.body.code;
+    expect(code).toMatch(/^SH-/);
+
+    const regSame = await request(env, "/auth/register", {
+      method: "POST",
+      body: { email: "same@example.com", password: "password123", handle: "sameuser", ref: code },
+    });
+    expect(regSame.status).toBe(200);
+    await kv.put("vcode:verify:same@example.com:123456", "1");
+    const verifySame = await request(env, "/auth/verify-email", {
+      method: "POST",
+      headers: { "X-Solhub-Session": regSame.body.token },
+      body: { code: "123456" },
+    });
+    expect(verifySame.status).toBe(200);
+    expect(verifySame.body.referral).toBeUndefined();
+    expect((await billing.snapshot(UID_A)).wallet.balance).toBe(0);
+
+    const regOther = await request(env, "/auth/register", {
+      method: "POST",
+      headers: { "User-Agent": "OtherDevice/1.0" },
+      body: { email: "other@example.com", password: "password123", handle: "otheruser", ref: code },
+    });
+    expect(regOther.status).toBe(200);
+    await kv.put("vcode:verify:other@example.com:123456", "1");
+    const verifyOther = await request(env, "/auth/verify-email", {
+      method: "POST",
+      headers: { "X-Solhub-Session": regOther.body.token, "User-Agent": "OtherDevice/1.0" },
+      body: { code: "123456" },
+    });
+    expect(verifyOther.status).toBe(200);
+    expect(verifyOther.body.referral).toBeDefined();
+    expect((await billing.snapshot(UID_A)).wallet.balance).toBe(200);
+  });
+});
+
 describe("积分与排行防刷加固", () => {
   it("匿名收藏接口不信任前端 vid：同一 IP+UA 只能给同一产品加一次", async () => {
     const { env } = makeEnv();

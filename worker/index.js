@@ -3309,6 +3309,12 @@ async function readFavCounts(env) {
   return rec && typeof rec === "object" && rec.c && typeof rec.c === "object" ? rec.c : {};
 }
 
+/** 擂台计票专用：只统计「登录且邮箱已验证」账号的收藏，避免匿名脚本换 IP 刷票 */
+async function readVerifiedFavCounts(env) {
+  const rec = await kvGetJSON(env, FAVS_KEY, null);
+  return rec && typeof rec === "object" && rec.v && typeof rec.v === "object" ? rec.v : {};
+}
+
 /** 当前登录者的公开身份（sid 只用于存储与扣费，绝不直接回给前端） */
 async function actorOf(env, identity) {
   const sid = identity.sid || identity.login;
@@ -3341,7 +3347,7 @@ async function myProductsFor(env, identity) {
 async function settleArenaWeeks(env, weeks, nowTs, favsIn) {
   const now = Number.isFinite(nowTs) ? nowTs : Date.now();
   let changed = false;
-  const favs = favsIn || (await readFavCounts(env));
+  const favs = favsIn || (await readVerifiedFavCounts(env));
   for (const wk of Object.values(weeks)) {
     if (!wk || !wk.key || wk.settled) continue;
     if (Date.parse(wk.endAt) > now) continue;
@@ -4991,8 +4997,22 @@ async function settleReferral(env, rawCode, inviteeSid, inviteeLogin) {
   if (await env.PROFILES.get(claimKey(inviteeSid), { cacheTtl: 30 })) {
     return { ok: false, reason: "already-claimed" };
   }
-  const inviter = await kvGetJSON(env, `user:${inviterSid}`, null, true);
+  const [inviter, invitee] = await Promise.all([
+    kvGetJSON(env, `user:${inviterSid}`, null, true),
+    kvGetJSON(env, `user:${inviteeSid}`, null, true),
+  ]);
   if (!inviter) return { ok: false, reason: "no-inviter" };
+  /* 同一设备（IP + UA 摘要一致）自邀不发放邀请奖，挡住最简单的开小号刷邀请 */
+  if (inviter.regHash && invitee && invitee.regHash && inviter.regHash === invitee.regHash) {
+    return { ok: false, reason: "same-device" };
+  }
+  const invited = (await kvGetJSON(env, invitedKey(inviterSid), [])) || [];
+  /* 单邀请人每日最多 5 位、累计最多 50 位有效邀请，限制被刷时的损失上限 */
+  if (invited.length >= 50) return { ok: false, reason: "cap" };
+  const today = new Date().toISOString().slice(0, 10);
+  if (invited.filter((x) => x && String(x.at || "").slice(0, 10) === today).length >= 5) {
+    return { ok: false, reason: "daily-cap" };
+  }
   const inviterLogin = (inviter && inviter.handle) || handleFromEmail(inviterSid);
   await env.PROFILES.put(
     claimKey(inviteeSid),
@@ -5009,7 +5029,6 @@ async function settleReferral(env, rawCode, inviteeSid, inviteeLogin) {
     note: `受邀注册奖励（邀请人 @${inviterLogin}）`,
     ref: inviterSid,
   }, { opId: `signup:${inviteeSid}` });
-  const invited = (await kvGetJSON(env, invitedKey(inviterSid), [])) || [];
   if (!invited.some((x) => x && x.login === inviteeLogin)) {
     invited.unshift({ login: inviteeLogin, at: new Date().toISOString() });
     await kvPutJSON(env, invitedKey(inviterSid), invited.slice(0, 200));
@@ -5511,6 +5530,22 @@ async function handleApiInner(request, env, ctx) {
         await Promise.all(extraKeys.map((k) => env.PROFILES.delete(k)));
         if (uid) {
           try { await billingCall(env, "purgeAccount", { uid }); } catch { /* 账务清理失败不阻断注销 */ }
+          /* 清掉该账号的擂台计票收藏记录，并从已验证收藏计数里扣回去 */
+          try {
+            const favKeys = await listKeys(env, `fav:u:${uid}:`, 500);
+            if (favKeys.length) {
+              const rec = await kvGetJSON(env, FAVS_KEY, null);
+              if (rec && rec.v && typeof rec.v === "object") {
+                const v = { ...rec.v };
+                for (const fk of favKeys) {
+                  const slug = fk.slice(`fav:u:${uid}:`.length);
+                  if (slug) v[slug] = Math.max(0, (Number(v[slug]) || 0) - 1);
+                }
+                await kvPutJSON(env, FAVS_KEY, { ...rec, v });
+              }
+              await Promise.all(favKeys.map((k) => env.PROFILES.delete(k)));
+            }
+          } catch { /* 忽略 */ }
         }
       } catch { /* 忽略 */ }
 
@@ -5579,10 +5614,13 @@ async function handleApiInner(request, env, ctx) {
       const uid = crypto.randomUUID();
       const refRaw = String(body.ref || "").trim().toUpperCase();
       const refCode = REF_CODE_RE.test(refRaw) ? refRaw : "";
+      /* 设备摘要（IP + UA 的不可逆短摘要）：同一设备自邀不发邀请奖 */
+      const regHash = shortHash(`${clientIp(request)}|${String(request.headers.get("User-Agent") || "").slice(0, 160)}`);
       await env.PROFILES.put(key, JSON.stringify({
         uid,
         email, handle, displayName,
         emailVerified,
+        regHash,
         createdAt: new Date().toISOString(),
         /* 未验证邮箱的注册先挂起邀请关系：等邮箱验证通过后再结算，
            防止用不存在的邮箱批量注册刷邀请积分。 */
@@ -7797,7 +7835,7 @@ async function handleApiInner(request, env, ctx) {
       const week = arenaWeekOf(now);
       /* 会话校验与公开榜单互不依赖，并行发起；榜单与收藏数也并行读、只读一次 */
       const identityPromise = getIdentity(request, env);
-      const [weeks0, favs] = await Promise.all([readArenaWeeks(env), readFavCounts(env)]);
+      const [weeks0, favs] = await Promise.all([readArenaWeeks(env), readVerifiedFavCounts(env)]);
       let weeks = weeks0;
       try {
         const changed = await settleArenaWeeks(env, weeks, now, favs);
@@ -7913,7 +7951,7 @@ async function handleApiInner(request, env, ctx) {
           return json(request, { error: `积分不够：报名需要 ${ARENA_ENTRY_FEE} 积分，当前 ${snap.balance}`, balance: snap.balance, need: ARENA_ENTRY_FEE }, 402);
         }
       }
-      const favs = await readFavCounts(env);
+      const favs = await readVerifiedFavCounts(env);
       const entry = {
         id: newId(),
         slug,
@@ -8558,9 +8596,9 @@ async function handleApiInner(request, env, ctx) {
       const rec = await kvGetJSON(env, FAVS_KEY, null);
       const counts = rec && rec.c && typeof rec.c === "object" ? { ...rec.c } : {};
       const seen = rec && rec.d && typeof rec.d === "object" ? { ...rec.d } : {};
+      const verified = rec && rec.v && typeof rec.v === "object" ? { ...rec.v } : {};
 
-      /* 收藏数决定擂台排名与奖品归属，绝不能用前端自报的访客 id 去重：
-         同一脚本换个 vid 就能无限加票。统一按服务端 IP + UA 去重，并限制每 IP 每小时操作数。 */
+      /* 展示用收藏数：不信任前端 vid，按服务端 IP + UA 去重并限频 */
       const ua = String(request.headers.get("User-Agent") || "").slice(0, 160);
       const ip = clientIp(request);
       const stamp = `${slug}:${shortHash(`${ip}|${ua}`)}`;
@@ -8568,23 +8606,60 @@ async function handleApiInner(request, env, ctx) {
       const rlN = await rateLimitHit(`fav:ip:${ip.replace(/[^a-zA-Z0-9.:_-]/g, "")}`, 3600);
       if (rlN > 300) return json(request, { ok: true, counted: false, count: cur });
 
+      /* 擂台计票只认「登录 + 邮箱已验证」账号：每个账号对每个产品只算一票 */
+      let acctDelta = 0;
+      try {
+        const identity = await getIdentity(request, env);
+        if (identity && identity.user && identity.user.emailVerified) {
+          const uid = identityUid(identity);
+          if (uid) {
+            const akey = `fav:u:${uid}:${slug}`;
+            if (on) {
+              if (!(await env.PROFILES.get(akey))) {
+                await env.PROFILES.put(akey, JSON.stringify({ at: new Date(now).toISOString() }));
+                acctDelta = 1;
+              }
+            } else if (await env.PROFILES.get(akey)) {
+              await env.PROFILES.delete(akey);
+              acctDelta = -1;
+            }
+          }
+        }
+      } catch { /* 收藏上报失败不影响主流程 */ }
+
+      let anonChanged = 0;
       if (on) {
         /* 已经收藏过：不重复加，把当前真实数字回给前端（前端据此纠正乐观值） */
-        if (seen[stamp]) return json(request, { ok: true, counted: false, count: cur });
-        seen[stamp] = now;
-        counts[slug] = cur + 1;
-      } else {
+        if (!seen[stamp]) {
+          seen[stamp] = now;
+          counts[slug] = cur + 1;
+          anonChanged = 1;
+        }
+      } else if (seen[stamp]) {
         /* 没有这条「收藏记录」就不减：避免清过缓存的人反复点取消把数字刷成 0 */
-        if (!seen[stamp]) return json(request, { ok: true, counted: false, count: cur });
         delete seen[stamp];
         counts[slug] = Math.max(0, cur - 1);
+        anonChanged = -1;
       }
+
+      if (!anonChanged && !acctDelta) {
+        return json(request, { ok: true, counted: false, count: Number(counts[slug]) || 0 });
+      }
+
+      if (acctDelta > 0) verified[slug] = (Number(verified[slug]) || 0) + 1;
+      else if (acctDelta < 0) verified[slug] = Math.max(0, (Number(verified[slug]) || 0) - 1);
 
       let top = counts;
       const entries = Object.entries(counts);
       if (entries.length > FAVS_MAX) {
         entries.sort((a, b) => b[1] - a[1]);
         top = Object.fromEntries(entries.slice(0, FAVS_MAX));
+      }
+      let topV = verified;
+      const vEntries = Object.entries(verified);
+      if (vEntries.length > FAVS_MAX) {
+        vEntries.sort((a, b) => b[1] - a[1]);
+        topV = Object.fromEntries(vEntries.slice(0, FAVS_MAX));
       }
       let dedupe = seen;
       const keys = Object.keys(seen);
@@ -8596,7 +8671,7 @@ async function handleApiInner(request, env, ctx) {
 
       /* 收藏数是纯统计：写失败（额度打满 / 同键 1 写每秒被限流）不能连累用户操作 */
       try {
-        await kvPutJSON(env, FAVS_KEY, { c: top, d: dedupe });
+        await kvPutJSON(env, FAVS_KEY, { c: top, d: dedupe, v: topV });
       } catch (err) {
         console.error("[fav] 写入失败:", err && err.message ? err.message : err);
         return json(request, { ok: true, counted: false, count: cur });

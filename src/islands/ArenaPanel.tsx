@@ -161,8 +161,8 @@ export default function ArenaPanel({ locale = "zh" }: { locale?: Locale }) {
             </h2>
             <p className="mt-1.5 text-[13px] leading-6 text-muted-foreground">
               {en
-                ? "One season per week (Mon 00:00 UTC+8). Enter a product for 200 points; the entry whose favorites grow the most during the week wins 1000 points, settled automatically."
-                : "北京时间每周一 00:00 开新一期。每个产品交 200 积分报名，本周内新增收藏最多的产品获胜，自动发放 1000 积分。"}
+                ? "One season per week (Mon 00:00 UTC+8). Enter a product for 200 points; the entry whose verified favorites grow the most during the week wins 1000 points, settled automatically."
+                : "北京时间每周一 00:00 开新一期。每个产品交 200 积分报名，本周内新增收藏（仅统计登录且已验证邮箱的账号）最多的产品获胜，自动发放 1000 积分。"}
             </p>
           </div>
           <div className="flex flex-col items-start gap-2 sm:items-end">
@@ -451,8 +451,8 @@ export default function ArenaPanel({ locale = "zh" }: { locale?: Locale }) {
                 </button>
                 <p className="mt-2 text-center text-[10.5px] text-muted-foreground">
                   {en
-                    ? "Ranking counts favorites gained after entering; entry fees are not refunded."
-                    : "排名按报名后的新增收藏计算，报名后积分不退。比赛结束后自动结算并通知冠军。"}
+                    ? "Ranking counts favorites from signed-in, email-verified accounts gained after entering; entry fees are not refunded."
+                    : "排名按报名后的新增收藏计算（仅统计登录且已验证邮箱的账号），报名后积分不退。比赛结束后自动结算并通知冠军。"}
                 </p>
               </>
             )}
