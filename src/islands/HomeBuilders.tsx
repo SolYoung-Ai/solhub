@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import Avatar from "@/components/Avatar";
 import { fetchCreators, type Creator } from "@/lib/world";
+import { fetchPublicStats } from "@/lib/public-stats";
 import { p } from "@/lib/paths";
 import type { Locale } from "@/i18n";
 import { tr } from "@/i18n";
@@ -8,12 +9,12 @@ import { tr } from "@/i18n";
 /**
  * 首页眉标下方的「开发者墙」：五颗星 + 叠放头像 + 人数。
  *
- * 排序与 /developers/ 名录完全一致（直接取同名接口，服务端排序：
- * 有作品 → 已认证 → 先加入），只把站方编辑部账号摘掉——这里要的是
- * 「人」，不是官方号。
+ * 人数与首页统计同口径：用 /stats/public 的注册用户数（邮箱注册、不含官方/编辑部），
+ * 不再按产品作者名去重，避免把编辑部自动收录的原作者算成开发者。
+ * 头像取 /creators 名录排序最前的几位，同样摘掉官方号。
  *
  * 整行是一个链接，点进开发者名录；头像只作装饰（alt 为空），
- * 读屏读到的是「加入 N 位独立开发者」。
+ * 读屏读到的是「已有 N 位注册用户加入」。
  */
 
 /* 最多展示 7 个头像，和参考样式一致，再多在 360px 屏上会挤 */
@@ -28,7 +29,7 @@ export default function HomeBuilders({
   fallbackCount = 0,
 }: {
   locale?: Locale;
-  /** 接口挂掉时的人数兜底（首页构建期从产品数据算出的开发者数） */
+  /** 接口挂掉时的人数兜底（首页构建期快照里的注册用户数） */
   fallbackCount?: number;
 }) {
   const [creators, setCreators] = useState<Creator[]>([]);
@@ -39,12 +40,14 @@ export default function HomeBuilders({
     let alive = true;
     void fetchCreators({ limit: SHOW + 4 }).then((list) => {
       if (!alive) return;
-      /* 官方账号不是「开发者」，剔掉后再取名次最前的 SHOW 位 */
+      /* 官方账号不是「真实用户」，剔掉后再取名次最前的 SHOW 位 */
       const people = list.creators.filter((c) => !c.official).slice(0, SHOW);
       setCreators(people);
-      /* total 含官方号，展示时扣掉 */
-      const officialCount = list.creators.filter((c) => c.official).length;
-      setTotal(Math.max(0, list.total - officialCount));
+      setLoaded(true);
+    });
+    void fetchPublicStats().then((stats) => {
+      if (!alive || !stats) return;
+      setTotal(stats.registeredUsers);
       setLoaded(true);
     });
     return () => {
@@ -61,11 +64,11 @@ export default function HomeBuilders({
   const pre = tr(locale, "已有", "Join", "累計", "", "已有");
   const post = tr(
     locale,
-    "位独立开发者加入",
-    "independent builders",
-    "人のインディー開発者が参加",
-    "명의 인디 개발자 참여 중",
-    "位獨立開發者加入",
+    "位注册用户加入",
+    "registered users",
+    "人の登録ユーザーが参加",
+    "명의 등록 사용자 참여 중",
+    "位註冊使用者加入",
   );
 
   return (

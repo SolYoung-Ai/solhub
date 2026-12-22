@@ -807,12 +807,46 @@ describe("开发者名录展示所有真实注册账号", () => {
     await seedAccount(kv, { email: "bad@example.com", handle: "bad_user", uid: UID_B });
     await kv.put("ban:bad_user", JSON.stringify({ banned: true, reason: "test" }));
 
+    // 编辑部官方账号：不计入注册用户 / 开发者
+    const UID_EDITOR = "44444444-4444-4444-8444-444444444444";
+    await seedAccount(kv, { email: "solhub_editor@official.local", handle: "solhub_editor", uid: UID_EDITOR });
+    const editor = JSON.parse((await kv.get("user:solhub_editor@official.local"))!);
+    editor.official = true;
+    await putJSON(kv, "user:solhub_editor@official.local", editor);
+
+    // 社区产品：用户提交、编辑部收录、公司产品、隐藏产品分开计数
+    await putJSON(kv, "catalog:community:v1", [
+      { id: "p-real", slug: "p-real", name: "Real Product", shortDescription: "x", submittedBy: "realuser", developerLogin: "realuser", makerType: "indie" },
+      { id: "p-ed", slug: "p-ed", name: "Editorial Product", shortDescription: "x", submittedBy: "solhub_editor", developerLogin: "solhub_editor", makerType: "indie" },
+      { id: "p-company", slug: "p-company", name: "Company Product", shortDescription: "x", submittedBy: "solhub_editor", developerLogin: "solhub_editor", makerType: "company" },
+      { id: "p-hidden", slug: "p-hidden", name: "Hidden Product", shortDescription: "x", submittedBy: "realuser", developerLogin: "realuser", makerType: "indie", hidden: true },
+    ]);
+
     const res = await request(env, "/creators?limit=50");
     expect(res.status).toBe(200);
     const logins = res.body.creators.map((c: any) => c.login);
     expect(logins).toContain("plain_user");
     expect(logins).toContain("realuser");
     expect(logins).not.toContain("bad_user");
+    expect(res.body.creators.every((c: any) => !("_email" in c))).toBe(true);
+    expect(res.body.stats).toMatchObject({ registeredUsers: 2, developers: 1, officialAccounts: 1 });
+
+    const statsRes = await request(env, "/stats/public");
+    expect(statsRes.status).toBe(200);
+    expect(statsRes.body.stats).toMatchObject({
+      registeredUsers: 2,
+      developers: 1,
+      officialAccounts: 1,
+      products: {
+        total: 3,
+        indie: 2,
+        company: 1,
+        userSubmitted: 1,
+        editorial: 2,
+        indieUserSubmitted: 1,
+        indieEditorial: 1,
+      },
+    });
   });
 });
 

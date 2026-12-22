@@ -10,8 +10,8 @@
    - ASSETS：带内容哈希的 _astro 资源、图标、数据快照、字体，缓存优先
    ============================================================ */
 
-/* v38（2026-12-22）：统一产品数量口径，修正发射台混入平台工具并同步社区目录。 */
-const VERSION = "v38";
+/* v39（2026-12-23）：首页统计改为真实口径：注册用户、开发者、用户提交/编辑部收录分开。 */
+const VERSION = "v39";
 const STATIC = `solhub-static-${VERSION}`;
 const PAGES = `solhub-pages-${VERSION}`;
 const ASSETS = `solhub-assets-${VERSION}`;

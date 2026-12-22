@@ -4233,6 +4233,8 @@ async function buildCreatorsList(env, imgBase) {
       /* 蓝V：官方账号（solhub / solhub_editor），与创作者的黄V分开 */
       official: !!u.official,
       productCount: products.length + toolCount,
+      /* 仅内部用于区分邮箱注册用户与 GitHub 账号，接口返回前会移除 */
+      _email: isEmail,
     });
   });
 
@@ -4255,6 +4257,61 @@ async function creatorsList(env, imgBase) {
   const list = await buildCreatorsList(env, imgBase);
   creatorsCache = { at: now, list };
   return list;
+}
+
+/** 真实账号口径：排除官方/编辑部账号，且只统计邮箱注册用户 */
+function creatorsPublicStats(list) {
+  const all = Array.isArray(list) ? list : [];
+  const real = all.filter((c) => c && !c.official && c._email === true);
+  return {
+    registeredUsers: real.length,
+    developers: real.filter((c) => c.productCount > 0).length,
+    officialAccounts: all.filter((c) => c && c.official).length,
+  };
+}
+
+/** 公开产品口径：与 /community、/launchpad 一致，排除 hidden；用户提交与编辑部自动收录分开 */
+function publicProductStats(community) {
+  const visible = (Array.isArray(community) ? community : []).filter((p) => p && p.slug && !p.hidden);
+  let indie = 0;
+  let company = 0;
+  let userSubmitted = 0;
+  let editorial = 0;
+  let indieUserSubmitted = 0;
+  let indieEditorial = 0;
+  for (const p of visible) {
+    const isCompany = p.makerType === "company";
+    const isEditorial = p.submittedBy === "solhub_editor";
+    if (isCompany) company += 1;
+    else indie += 1;
+    if (isEditorial) {
+      editorial += 1;
+      if (!isCompany) indieEditorial += 1;
+    } else {
+      userSubmitted += 1;
+      if (!isCompany) indieUserSubmitted += 1;
+    }
+  }
+  return {
+    total: visible.length,
+    indie,
+    company,
+    userSubmitted,
+    editorial,
+    indieUserSubmitted,
+    indieEditorial,
+  };
+}
+
+async function publicSiteStats(env, imgBase) {
+  const [creators, community] = await Promise.all([
+    creatorsList(env, imgBase),
+    readCommunity(env),
+  ]);
+  return {
+    ...creatorsPublicStats(creators),
+    products: publicProductStats(community),
+  };
 }
 
 /* ---------------- 主路由 ---------------- */
@@ -8543,10 +8600,21 @@ async function handleApiInner(request, env, ctx) {
       return json(request, {
         total: counts.all,
         counts,
-        creators: page,
+        stats: creatorsPublicStats(base),
+        creators: page.map(({ _email, ...c }) => c),
         hasMore: offset + page.length < list.length,
         nextOffset: offset + page.length,
       });
+    }
+
+    /* ---------- 全站公开统计口径（首页与各列表页共用） ----------
+       注册用户 = 邮箱注册的真实用户（不含官方/编辑部）；
+       开发者 = 其中已提交产品的用户；
+       产品 = 用户提交 + 编辑部自动收录分开计数，排除 hidden。 */
+    if (url.pathname === "/stats/public" && request.method === "GET") {
+      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
+      const stats = await publicSiteStats(env, imgBase);
+      return json(request, { ok: true, stats });
     }
 
     /* ---------- 点击量：产品页「按点击量排名」的唯一数据源 ----------

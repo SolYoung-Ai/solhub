@@ -97,6 +97,8 @@ export interface Creator {
 export interface CreatorList {
   total: number;
   counts: { all: number; verified: number; products: number };
+  /** 真实口径：注册用户（不含官方/编辑部）、其中已提交产品的开发者、官方/编辑部账号数 */
+  stats: { registeredUsers: number; developers: number; officialAccounts: number };
   creators: Creator[];
   /** 还有下一页（服务端按 offset 分页，避免名录一多就只给前 N 个人） */
   hasMore?: boolean;
@@ -127,7 +129,13 @@ export async function fetchCreators(
   if (opts.filter && opts.filter !== "all") q.set("filter", opts.filter);
   if (opts.limit) q.set("limit", String(opts.limit));
   if (opts.offset) q.set("offset", String(opts.offset));
-  const empty: CreatorList = { total: 0, counts: { all: 0, verified: 0, products: 0 }, creators: [], hasMore: false };
+  const empty: CreatorList = {
+    total: 0,
+    counts: { all: 0, verified: 0, products: 0 },
+    stats: { registeredUsers: 0, developers: 0, officialAccounts: 0 },
+    creators: [],
+    hasMore: false,
+  };
   try {
     const res = await request(`${base()}/creators?${q.toString()}`, { cache: "no-store" }, { retries: 1 });
     if (!res.ok) return empty;
@@ -138,6 +146,11 @@ export async function fetchCreators(
         all: Number(data.counts?.all) || 0,
         verified: Number(data.counts?.verified) || 0,
         products: Number(data.counts?.products) || 0,
+      },
+      stats: {
+        registeredUsers: Number(data.stats?.registeredUsers) || 0,
+        developers: Number(data.stats?.developers) || 0,
+        officialAccounts: Number(data.stats?.officialAccounts) || 0,
       },
       creators: Array.isArray(data.creators) ? data.creators : [],
       hasMore: !!data.hasMore,

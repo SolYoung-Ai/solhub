@@ -97,7 +97,12 @@ function shortAgo(iso: string, en: boolean): string {
   return `${d.getMonth() + 1}/${d.getDate()}`;
 }
 
-const EMPTY: CreatorList = { total: 0, counts: { all: 0, verified: 0, products: 0 }, creators: [] };
+const EMPTY: CreatorList = {
+  total: 0,
+  counts: { all: 0, verified: 0, products: 0 },
+  stats: { registeredUsers: 0, developers: 0, officialAccounts: 0 },
+  creators: [],
+};
 
 /**
  * 创作者名录。
@@ -622,12 +627,22 @@ export default function Creators({
                   ? en
                     ? "Loading…"
                     : "加载中…"
-                  : en
-                    ? `${data.counts.all} developers`
-                    : `${data.counts.all} 位开发者`}
+                  : data.stats.registeredUsers > 0
+                    ? en
+                      ? `${data.stats.registeredUsers} registered · ${data.stats.developers} developers`
+                      : `${data.stats.registeredUsers} 位注册用户 · ${data.stats.developers} 位开发者`
+                    : en
+                      ? `${data.counts.all} developers`
+                      : `${data.counts.all} 位开发者`}
               </span>
               <span className="hidden shrink-0 text-[12px] text-muted-foreground sm:inline">
-                {en ? "ranked by product count" : "按收录数量排序"}
+                {data.stats.officialAccounts > 0
+                  ? en
+                    ? `incl. ${data.stats.officialAccounts} official accounts · ranked by product count`
+                    : `含 ${data.stats.officialAccounts} 个官方/编辑部账号 · 按收录数量排序`
+                  : en
+                    ? "ranked by product count"
+                    : "按收录数量排序"}
               </span>
             </div>
             <a

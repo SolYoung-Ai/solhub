@@ -14,6 +14,7 @@ import path from "node:path";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const target = path.join(root, "src/data/community.json");
+const statsTarget = path.join(root, "src/data/public-stats.json");
 const CUSTOM = (process.env.SOLHUB_API_BASE || "").replace(/\/$/, "");
 
 /**
@@ -113,4 +114,71 @@ try {
   }
 } catch (e) {
   console.warn(`同步社区目录失败，保留仓库数据：${e && e.message ? e.message : e}`);
+}
+
+/* ---------- 同步首页/名录共用的公开统计口径（/stats/public） ---------- */
+
+async function fetchStatsOnce(base) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 20000);
+  try {
+    const res = await fetch(`${base}/stats/public`, {
+      cache: "no-store",
+      signal: ctrl.signal,
+      headers: { "user-agent": "SolHub-Build/1.0 (+https://solhub.work/docs/)" },
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    const s = data && data.stats;
+    if (!s || typeof s.registeredUsers !== "number" || typeof s.developers !== "number" || !s.products) {
+      throw new Error("返回体没有 stats");
+    }
+    return s;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function fetchStats() {
+  const errors = [];
+  for (const base of ENDPOINTS) {
+    try {
+      const stats = await fetchStatsOnce(base);
+      console.log(`公开统计来自 ${base}`);
+      return stats;
+    } catch (e) {
+      errors.push(`${base} -> ${e && e.message ? e.message : e}`);
+    }
+  }
+  throw new Error(errors.join(" | "));
+}
+
+let statsBefore = "";
+try { statsBefore = readFileSync(statsTarget, "utf8"); } catch { /* 首次生成 */ }
+try {
+  const s = await fetchStats();
+  const n = (v) => Math.max(0, Math.floor(Number(v) || 0));
+  const p = s.products || {};
+  const next = JSON.stringify({
+    registeredUsers: n(s.registeredUsers),
+    developers: n(s.developers),
+    officialAccounts: n(s.officialAccounts),
+    products: {
+      total: n(p.total),
+      indie: n(p.indie),
+      company: n(p.company),
+      userSubmitted: n(p.userSubmitted),
+      editorial: n(p.editorial),
+      indieUserSubmitted: n(p.indieUserSubmitted),
+      indieEditorial: n(p.indieEditorial),
+    },
+  }, null, 2) + "\n";
+  if (next === statsBefore) {
+    console.log(`public-stats.json 已是最新（${s.registeredUsers} 注册用户 · ${s.developers} 开发者）`);
+  } else {
+    writeFileSync(statsTarget, next, "utf8");
+    console.log(`public-stats.json 已按云端刷新：${s.registeredUsers} 注册用户 · ${s.developers} 开发者`);
+  }
+} catch (e) {
+  console.warn(`同步公开统计失败，保留仓库数据：${e && e.message ? e.message : e}`);
 }
