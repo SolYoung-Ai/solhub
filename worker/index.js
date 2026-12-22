@@ -1102,6 +1102,17 @@ async function loginAttemptWin(env, email, ip) {
   try { await billingCall(env, "loginSuccess", { email, ip }); } catch { /* 忽略 */ }
 }
 
+/** 全局原子限流桶（账务 DO）；DO 不可用时放行，由调用方原有兜底限流接住 */
+async function gateAllowed(env, key, windowSec, max) {
+  if (!env.BILLING) return { allowed: true, retryAfter: 0 };
+  try {
+    const r = await billingCall(env, "budget", { key, windowSec, max });
+    return { allowed: r.allowed !== false, retryAfter: Number(r.retryAfter) || 0 };
+  } catch {
+    return { allowed: true, retryAfter: 0 };
+  }
+}
+
 /** 用户填写的个人网站：空或规范成 https:// 链接，杜绝 javascript: 等危险协议 */
 function normalizeWebsiteInput(value) {
   const raw = String(value || "").trim().replace(/[\r\n\t]/g, "").slice(0, 200);
@@ -5207,6 +5218,14 @@ async function handleApiInner(request, env, ctx) {
         await codeAttemptFail(request, env, "verify", email);
         return json(request, { error: v.error }, 400);
       }
+      /* 全局设备 / IP 验证上限：防止一台设备批量验证小号领取奖励 */
+      const vipClean = clientIp(request).replace(/[^a-zA-Z0-9.:_-]/g, "");
+      const vDevHash = shortHash(`${clientIp(request)}|${String(request.headers.get("User-Agent") || "").slice(0, 160)}`);
+      const gVDev = await gateAllowed(env, `verify:dev:${vDevHash}`, 86400, 5);
+      const gVIp = await gateAllowed(env, `verify:ip:${vipClean}`, 86400, 25);
+      if (!gVDev.allowed || !gVIp.allowed) {
+        return json(request, { error: "该设备或网络今天验证邮箱的账号过多，请明天再试", code: "verify_limit" }, 429);
+      }
       const key = `user:${email}`;
       const user = await kvGetJSON(env, key, null, true);
       if (!user) return json(request, { error: "用户不存在" }, 404);
@@ -5608,14 +5627,31 @@ async function handleApiInner(request, env, ctx) {
         emailVerified = true;
       }
 
+      const ipClean = clientIp(request).replace(/[^a-zA-Z0-9.:_-]/g, "");
+      const uaClean = String(request.headers.get("User-Agent") || "").slice(0, 160);
+      /* 设备摘要（IP + UA 的不可逆短摘要）：同一设备自邀不发邀请奖、并发注册也受限 */
+      const regHash = shortHash(`${clientIp(request)}|${uaClean}`);
+      if (!isDevRequest(request, env)) {
+        const gIpH = await gateAllowed(env, `reg:ip:${ipClean}`, 3600, 5);
+        if (!gIpH.allowed) {
+          return json(request, { error: `注册过于频繁，请 ${gIpH.retryAfter || 3600} 秒后再试`, code: "register_limit" }, 429);
+        }
+        const gIpD = await gateAllowed(env, `reg:ipday:${ipClean}`, 86400, 15);
+        if (!gIpD.allowed) {
+          return json(request, { error: "该网络今天注册账号过多，请明天再试", code: "register_limit" }, 429);
+        }
+        const gDev = await gateAllowed(env, `reg:dev:${regHash}`, 86400, 2);
+        if (!gDev.allowed) {
+          return json(request, { error: "该设备今天注册账号过多，请明天再试", code: "register_limit" }, 429);
+        }
+      }
+
       const salt = toB64(crypto.getRandomValues(new Uint8Array(16)));
       const passHash = await hashPassword(password, salt);
       const handle = await allocateHandle(env, email, wanted);
       const uid = crypto.randomUUID();
       const refRaw = String(body.ref || "").trim().toUpperCase();
       const refCode = REF_CODE_RE.test(refRaw) ? refRaw : "";
-      /* 设备摘要（IP + UA 的不可逆短摘要）：同一设备自邀不发邀请奖 */
-      const regHash = shortHash(`${clientIp(request)}|${String(request.headers.get("User-Agent") || "").slice(0, 160)}`);
       await env.PROFILES.put(key, JSON.stringify({
         uid,
         email, handle, displayName,

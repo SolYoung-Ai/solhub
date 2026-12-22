@@ -291,6 +291,7 @@ export class SolHubBilling {
       case "loginAttempt": return this.loginAttempt(body, storage);
       case "loginSuccess": return this.loginSuccess(body, storage);
       case "purgeAccount": return this.purgeAccount(body, storage);
+      case "budget": return this.budget(body, storage);
       case "vcodeClaim": return this.vcodeClaim(body, storage);
       case "vcodeRelease": return this.vcodeRelease(body, storage);
       default: throw new BillingError(404, "UNKNOWN_ACTION", "unknown action");
@@ -769,6 +770,28 @@ export class SolHubBilling {
       }
     }
     return { ok: true };
+  }
+
+  /** 通用全局原子限流桶：注册 / 邮箱验证等按 IP、设备跨机房一致计数 */
+  async budget(body, storage = this.ctx.storage) {
+    const key = requiredText(body.key, "key");
+    const windowMs = Math.max(1000, Number(body.windowSec) || 3600) * 1000;
+    const max = Math.max(1, Math.floor(Number(body.max) || 1));
+    const now = Date.now();
+    const storageKey = `gate:${key}`;
+    const prev = await storage.get(storageKey);
+    const fresh = prev && Number(prev.t) > 0 && now - Number(prev.t) < windowMs;
+    const n = fresh ? Math.max(0, Math.floor(numberOrZero(prev.n))) : 0;
+    if (n >= max) {
+      const start = fresh ? Number(prev.t) : now;
+      return {
+        ok: true,
+        allowed: false,
+        retryAfter: Math.max(1, Math.ceil((start + windowMs - now) / 1000)),
+      };
+    }
+    await storage.put(storageKey, { n: n + 1, t: fresh ? Number(prev.t) : now });
+    return { ok: true, allowed: true };
   }
 
   async vcodeClaim(body, storage = this.ctx.storage) {

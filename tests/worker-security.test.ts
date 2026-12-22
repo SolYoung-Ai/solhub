@@ -1020,6 +1020,22 @@ describe("擂台只统计登录且已验证邮箱的收藏", () => {
   });
 });
 
+describe("注册与验证设备限流", () => {
+  it("同一设备一天最多注册 2 个账号，第 3 个返回 429", async () => {
+    const { env } = makeEnv();
+    const reg = (i: number) =>
+      request(env, "/auth/register", {
+        method: "POST",
+        body: { email: `devlimit${i}@example.com`, password: "password123", handle: `devlimit${i}` },
+      });
+    expect((await reg(1)).status).toBe(200);
+    expect((await reg(2)).status).toBe(200);
+    const third = await reg(3);
+    expect(third.status).toBe(429);
+    expect(third.body.code).toBe("register_limit");
+  });
+});
+
 describe("邀请奖防自邀", () => {
   it("同一设备验证邮箱后也不发放邀请奖，不同设备才结算", async () => {
     const { env, kv, billing } = makeEnv();

@@ -523,6 +523,19 @@ describe("SolHubBilling bounty escrow", () => {
   });
 });
 
+describe("SolHubBilling budget", () => {
+  it("同一桶达到上限后拒绝，不同桶互不影响", async () => {
+    const { billing } = await setup();
+    const hit = (key: string) => ok(billing, { action: "budget", key, windowSec: 3600, max: 2 });
+    expect(await hit("reg:dev:a")).toMatchObject({ allowed: true });
+    expect(await hit("reg:dev:a")).toMatchObject({ allowed: true });
+    const blocked = await hit("reg:dev:a");
+    expect(blocked).toMatchObject({ allowed: false });
+    expect(blocked.retryAfter).toBeGreaterThan(0);
+    expect(await hit("reg:dev:b")).toMatchObject({ allowed: true });
+  });
+});
+
 describe("SolHubBilling loginAttempt", () => {
   it("账号连续失败达到上限后被挡，登录成功会重置账号计数", async () => {
     const { billing } = await setup();
