@@ -25,7 +25,6 @@ import {
   X,
 } from "lucide-react";
 import type { SearchIndexEntry } from "@/data/types";
-import { siteConfig } from "@/data/site";
 import InstallApp from "@/components/InstallApp";
 import Avatar from "@/components/Avatar";
 import { searchIndex } from "@/lib/search";
@@ -73,8 +72,6 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
   /* 新手引导问号只在首页（route === "/"）显示，其它页面不占位 */
   const isHome = currentRoute === "/";
   const en = usesEnglishCopy(locale);
-  /* 中文副品牌名只挂在中文站，其他语言保持 SolHub */
-  const zhBrand = locale === "zh" ? siteConfig.nameZh : locale === "zh-tw" ? "初創玩家" : "";
 
   /* 搜索索引：挂载后空闲预取；真打开搜索时再兜底拉一次（预取可能还没回来） */
   useEffect(() => {
@@ -284,20 +281,13 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
           <div className="side-head flex shrink-0 items-center justify-between gap-1">
             <a
               href={p("/", locale)}
-              className="flex flex-col items-center justify-center gap-1 rounded-[10px] px-1 py-1 xl:items-start xl:justify-start xl:px-2"
-              aria-label={zhBrand ? `${siteConfig.name} ${zhBrand}` : siteConfig.name}
+              className="flex items-center justify-center gap-2.5 rounded-[10px] px-1 py-1 xl:justify-start xl:px-2"
+              aria-label="SolHub"
             >
-              <span className="flex items-center gap-2.5">
-                <img src="/solhub-mark.png" alt="" width={30} height={30} className="shrink-0" />
-                <span className="side-label hidden font-display text-[19px] font-bold leading-none tracking-tight text-foreground xl:block">
-                  SolHub
-                </span>
+              <img src="/solhub-mark.png" alt="" width={30} height={30} className="shrink-0" />
+              <span className="side-label hidden font-display text-[19px] font-bold leading-none tracking-tight text-foreground xl:block">
+                SolHub
               </span>
-              {zhBrand && (
-                <span className="side-label side-brand-sub hidden text-[10px] font-medium leading-none tracking-[0.2em] text-muted-foreground xl:block">
-                  {zhBrand}
-                </span>
-              )}
             </a>
 
             <button
@@ -437,14 +427,9 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
 
       {/* ==================== 手机：顶栏 ==================== */}
       <header className="app-topbar sticky top-0 z-40 flex h-[52px] items-center gap-2 px-3 lg:hidden">
-        <a href={p("/", locale)} className="flex flex-col items-start gap-0.5" aria-label={zhBrand ? `${siteConfig.name} ${zhBrand}` : siteConfig.name}>
-          <span className="flex items-center gap-2">
-            <img src="/solhub-mark.png" alt="" width={24} height={24} />
-            <span className="font-display text-[17px] font-bold leading-none tracking-tight text-foreground">SolHub</span>
-          </span>
-          {zhBrand && (
-            <span className="text-[9px] font-medium leading-none tracking-[0.18em] text-muted-foreground">{zhBrand}</span>
-          )}
+        <a href={p("/", locale)} className="flex items-center gap-2" aria-label="SolHub">
+          <img src="/solhub-mark.png" alt="" width={24} height={24} />
+          <span className="font-display text-[17px] font-bold tracking-tight text-foreground">SolHub</span>
         </a>
 
         <div className="topbar-tools ml-auto flex items-center gap-1">
