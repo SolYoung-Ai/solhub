@@ -818,6 +818,10 @@ html.dark .app-tabbar-thumb {
     opacity: 0;
     transform: translateX(-6px);
   }
+  /* 品牌副标题收起时不要占高度，否则图标会偏离栏内垂直中心 */
+  html[data-nav="rail"] .app-sidebar .side-brand-sub {
+    display: none;
+  }
   /* 提交按钮收起时只剩「+」，同样收窄淡出 */
   html[data-nav="rail"] .app-sidebar .side-cta {
     max-width: 44px;

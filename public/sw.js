@@ -10,8 +10,8 @@
    - ASSETS：带内容哈希的 _astro 资源、图标、数据快照、字体，缓存优先
    ============================================================ */
 
-/* v42（2026-12-23）：全站启用 SolHub 1 新 logo，图标与分享封面同步更新。 */
-const VERSION = "v42";
+/* v43（2026-12-23）：logo 视觉居中修正，中文站加「初创玩家」副标题。 */
+const VERSION = "v43";
 const STATIC = `solhub-static-${VERSION}`;
 const PAGES = `solhub-pages-${VERSION}`;
 const ASSETS = `solhub-assets-${VERSION}`;

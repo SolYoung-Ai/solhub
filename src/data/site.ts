@@ -16,6 +16,8 @@ export const ADMIN_EMAIL = "solhub@agent.qq.com";
 
 export const siteConfig = {
   name: "SolHub",
+  /** 中文副品牌名：只在中文站作为副标题出现，不改英文主名 */
+  nameZh: "初创玩家",
   tagline: "Discover. Build. Share.",
   taglineZh: "发现好产品，使用好工具，让独立创作更高效。",
   /** 仅用于结构化数据（JSON-LD）的来源/服务地区字段，不在页面文案中渲染 */

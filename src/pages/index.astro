@@ -67,11 +67,11 @@ const catChips = productCategories
 
 const metaTitle = tr(
   locale,
-  siteConfig.name,
+  `${siteConfig.name} · ${siteConfig.nameZh}`,
   `${siteConfig.name} — Discover. Build. Share.`,
   `${siteConfig.name} — 発見・つくる・共有`,
   `${siteConfig.name} — 발견 · 구축 · 공유`,
-  `${siteConfig.name} — 探索 · 打造 · 分享`,
+  `${siteConfig.name} · 初創玩家 — 探索 · 打造 · 分享`,
 );
 const metaDesc = tr(
   locale,
@@ -101,11 +101,11 @@ const metaDesc = tr(
       <p class="mb-2 font-mono text-[11px] font-semibold uppercase leading-6 tracking-[0.12em] text-accent sm:mb-4 sm:text-[11px] sm:tracking-[0.22em]">
         {tr(
           locale,
-          "SolHub · 发现 · 打造 · 分享",
+          `${siteConfig.nameZh} · 发现 · 打造 · 分享`,
           "SolHub · Discover · Build · Share",
           "SolHub · 発見 · つくる · 共有",
           "SolHub · 발견 · 구축 · 공유",
-          "SolHub · 發現 · 打造 · 分享",
+          "初創玩家 · 探索 · 打造 · 分享",
         )}
       </p>
       {/* 开发者墙：五颗星 + 按开发者名录排名排序的头像 + 人数，整行跳 /developers/ */}
