@@ -19,17 +19,13 @@ const CUSTOM = (process.env.SOLHUB_API_BASE || "").replace(/\/$/, "");
 /**
  * 候选入口，按顺序尝试。
  *
- * 2026-12-06 发现：GitHub Actions 请求 solhub-auth.solyoung.top 会被 Cloudflare
- * 的托管挑战（cf-mitigated=challenge）拦成 403，导致社区目录永远同步不到构建产物里，
- * 新提交的产品详情页长期 404。
- *
- * workers.dev 域名不受我们 zone 的 WAF / 安全等级约束（那是 Cloudflare 自己的域），
- * 所以先走它；自定义域名留作回退，本地手动跑脚本时用得上。
+ * 2026-12-22 起 Worker 已关闭 workers.dev 旁路，只保留自定义域名；
+ * 失败时脚本会保留仓库现有社区目录，不会把数据写坏。
  */
 const ENDPOINTS = [
   ...(CUSTOM ? [CUSTOM] : []),
-  "https://solhub-auth.solyoungwork.workers.dev",
   "https://solhub-auth.solyoung.top",
+  "https://solhub.work/api",
 ];
 
 /** 仓库里 community.json 的字段白名单：丢掉接口带出的空串与前端专用字段。

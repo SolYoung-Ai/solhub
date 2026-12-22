@@ -26,8 +26,8 @@ routes = [
   { pattern = "solhub.work/products/*", zone_name = "solhub.work" }
 ]
 
-# 自定义域名生效后可关闭 workers.dev（国内不可达）
-workers_dev = true
+# 自定义域名已全部生效：关闭 workers.dev，避免绕过主域 WAF / 缓存策略的旁路入口
+workers_dev = false
 
 # 管理后台白名单（逗号分隔的登录名；邮箱账号即邮箱地址）
 [vars]

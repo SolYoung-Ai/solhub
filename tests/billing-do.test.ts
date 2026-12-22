@@ -458,6 +458,52 @@ describe("SolHubBilling bounty escrow", () => {
   });
 });
 
+describe("SolHubBilling loginAttempt", () => {
+  it("账号连续失败达到上限后被挡，登录成功会重置账号计数", async () => {
+    const { billing } = await setup();
+    const attempt = (email: string, ip = "1.2.3.4") =>
+      ok(billing, { action: "loginAttempt", email, ip, acctMax: 3, ipMax: 10, windowSec: 900 });
+    await attempt("u@example.com");
+    await attempt("u@example.com");
+    const third = await attempt("u@example.com");
+    expect(third).toMatchObject({ blocked: false });
+    const fourth = await ok(billing, { action: "loginAttempt", email: "u@example.com", ip: "1.2.3.4", acctMax: 3, ipMax: 10, windowSec: 900 });
+    expect(fourth).toMatchObject({ blocked: true, scope: "account" });
+    await ok(billing, { action: "loginSuccess", email: "u@example.com", ip: "1.2.3.4" });
+    const afterWin = await ok(billing, { action: "loginAttempt", email: "u@example.com", ip: "1.2.3.4", acctMax: 3, ipMax: 10, windowSec: 900 });
+    expect(afterWin).toMatchObject({ blocked: false });
+  });
+
+  it("单 IP 多次尝试会被全局限流", async () => {
+    const { billing } = await setup();
+    for (let i = 0; i < 3; i += 1) {
+      const r = await ok(billing, { action: "loginAttempt", email: `x${i}@example.com`, ip: "9.9.9.9", acctMax: 50, ipMax: 3, windowSec: 900 });
+      expect(r.blocked).toBe(false);
+    }
+    const blocked = await ok(billing, { action: "loginAttempt", email: "x9@example.com", ip: "9.9.9.9", acctMax: 50, ipMax: 3, windowSec: 900 });
+    expect(blocked).toMatchObject({ blocked: true, scope: "ip" });
+  });
+});
+
+describe("SolHubBilling purgeAccount", () => {
+  it("注销时清掉钱包与流水", async () => {
+    const { billing, storage } = await setup();
+    await ok(billing, {
+      action: "adjust",
+      uid: "u-purge",
+      amount: 300,
+      opId: "seed",
+      entry: { type: "grant", ref: "seed" },
+    });
+    expect((await storage.get("wallet:u-purge")).balance).toBe(300);
+    await ok(billing, { action: "purgeAccount", uid: "u-purge" });
+    expect(await storage.get("wallet:u-purge")).toBeUndefined();
+    expect(await storage.get("ledger:u-purge")).toBeUndefined();
+    const snap = await ok(billing, { action: "snapshot", uid: "u-purge" });
+    expect(snap.wallet.balance).toBe(0);
+  });
+});
+
 describe("SolHubBilling vcode quota", () => {
   it("并发抢占不会超发，跨天重置，失败退回后可再次占用", async () => {
     const { billing, storage } = await setup();

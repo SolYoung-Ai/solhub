@@ -1082,6 +1082,26 @@ async function codeAttemptFail(request, env, scope, email) {
   await Promise.all([rateLimitHit(ipKey, 900), rateLimitHit(mailKey, 900)]);
 }
 
+/** 登录失败限流：优先走账务 DO（全局强一致），DO 不可用时回退到 Cache */
+async function loginAttemptBegin(env, email, ip) {
+  if (!env.BILLING) return { usedDo: false, blocked: false };
+  try {
+    const r = await billingCall(env, "loginAttempt", { email, ip, acctMax: 8, ipMax: 40, windowSec: 900 });
+    return {
+      usedDo: true,
+      blocked: !!r.blocked,
+      scope: r.scope || "account",
+      retryAfter: Number(r.retryAfter) || 900,
+    };
+  } catch {
+    return { usedDo: false, blocked: false };
+  }
+}
+async function loginAttemptWin(env, email, ip) {
+  if (!env.BILLING) return;
+  try { await billingCall(env, "loginSuccess", { email, ip }); } catch { /* 忽略 */ }
+}
+
 /** 用户填写的个人网站：空或规范成 https:// 链接，杜绝 javascript: 等危险协议 */
 function normalizeWebsiteInput(value) {
   const raw = String(value || "").trim().replace(/[\r\n\t]/g, "").slice(0, 200);
@@ -5438,11 +5458,44 @@ async function handleApiInner(request, env, ctx) {
       await cacheDrop(env, `pwnew:${email}`);
       if (handle) await cacheDrop(env, `handle:${handle}`);
 
-      /* 6) 登录设备索引：按邮箱前缀全清，否则会留下指向已删账号的孤儿键 */
+      /* 6) 登录设备索引：按邮箱前缀全清，并把真实 session 键一起删掉 */
       try {
         const sessKeys = await listKeys(env, `usess:${email}:`, 100);
-        if (sessKeys.length) await Promise.all(sessKeys.map((k) => env.PROFILES.delete(k)));
+        if (sessKeys.length) {
+          const deletions = [];
+          for (const k of sessKeys) {
+            deletions.push(env.PROFILES.delete(k));
+            const sid = k.slice(`usess:${email}:`.length);
+            if (sid) deletions.push(env.PROFILES.delete(`session:${sid}`));
+          }
+          await Promise.all(deletions);
+        }
       } catch { /* 索引清理失败不影响账号已删除的事实 */ }
+
+      /* 7) 权益卡 / 任务记录 / 邀请映射 / UID / 钱包：注销即清，避免残留个人数据与权益 */
+      try {
+        const uid = identityUid(identity) || String(user.uid || "");
+        let refCode = "";
+        try {
+          const cached = await env.PROFILES.get(codeOfSidKey(identity.login));
+          if (cached) refCode = String(JSON.parse(cached).code || "").toUpperCase();
+        } catch { /* 忽略 */ }
+        const extraKeys = [
+          REWARD_INVENTORY_KEY + identity.login,
+          REWARD_CLAIMS_KEY + identity.login,
+          REWARD_AI10_KEY + identity.login,
+          codeOfSidKey(identity.login),
+          claimKey(identity.login),
+          invitedKey(identity.login),
+          ...(refCode ? [codeIndexKey(refCode)] : []),
+          ...(uid ? [`uid:${uid}`] : []),
+          ...(handle ? [`handle:${handle}`] : []),
+        ];
+        await Promise.all(extraKeys.map((k) => env.PROFILES.delete(k)));
+        if (uid) {
+          try { await billingCall(env, "purgeAccount", { uid }); } catch { /* 账务清理失败不阻断注销 */ }
+        }
+      } catch { /* 忽略 */ }
 
       dropCreatorsCache();
       return json(request, { ok: true });
@@ -5549,18 +5602,36 @@ async function handleApiInner(request, env, ctx) {
       const password = String(body.password || "");
       if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
 
-      /* 限流：单账号 15 分钟 8 次失败、单 IP 15 分钟 40 次失败，挡住暴力破解 */
+      /* 限流：单账号 15 分钟 8 次失败、单 IP 15 分钟 40 次失败，挡住暴力破解。
+         账务 DO 全局原子计数（跨机房一致）；DO 不可用时退回 Cache 兜底。 */
       const acctKey = `login:acct:${email}`;
       /* 与注册同口径清洗 IP：头部值来自网络，不能原样当键用 */
-      const ipKey = `login:ip:${clientIp(request).replace(/[^a-zA-Z0-9.:_-]/g, "")}`;
-      const acct = await rateLimitPeek(acctKey);
-      if (acct.count >= 8) {
-        return json(request, { error: `密码尝试次数过多，请 ${retryAfterSec(acct.startedAt, 900)} 秒后再试` }, 429);
+      const ipClean = clientIp(request).replace(/[^a-zA-Z0-9.:_-]/g, "");
+      const ipKey = `login:ip:${ipClean}`;
+      const guard = await loginAttemptBegin(env, email, ipClean);
+      if (guard.blocked) {
+        return json(request, {
+          error: guard.scope === "account"
+            ? `密码尝试次数过多，请 ${guard.retryAfter} 秒后再试`
+            : `请求过于频繁，请 ${guard.retryAfter} 秒后再试`,
+        }, 429);
       }
-      const ipState = await rateLimitPeek(ipKey);
-      if (ipState.count >= 40) {
-        return json(request, { error: `请求过于频繁，请 ${retryAfterSec(ipState.startedAt, 900)} 秒后再试` }, 429);
+      if (!guard.usedDo) {
+        const acct = await rateLimitPeek(acctKey);
+        if (acct.count >= 8) {
+          return json(request, { error: `密码尝试次数过多，请 ${retryAfterSec(acct.startedAt, 900)} 秒后再试` }, 429);
+        }
+        const ipState = await rateLimitPeek(ipKey);
+        if (ipState.count >= 40) {
+          return json(request, { error: `请求过于频繁，请 ${retryAfterSec(ipState.startedAt, 900)} 秒后再试` }, 429);
+        }
       }
+      const failHit = async () => {
+        if (!guard.usedDo) {
+          await rateLimitHit(acctKey, 900);
+          await rateLimitHit(ipKey, 900);
+        }
+      };
 
       const raw = await env.PROFILES.get(`user:${email}`, { cacheTtl: 30 });
       const user = raw ? JSON.parse(raw) : null;
@@ -5574,11 +5645,12 @@ async function handleApiInner(request, env, ctx) {
         if (current && current !== email) {
           const movedCred = await verifyCredential(env, current, password);
           if (movedCred) {
+            await loginAttemptWin(env, email, ipClean);
+            await rateLimitClear(acctKey);
             return json(request, { error: "该邮箱已不再用于登录，请使用新邮箱登录", movedTo: current }, 409);
           }
         }
-        await rateLimitHit(acctKey, 900);
-        await rateLimitHit(ipKey, 900);
+        await failHit();
         /* 旧邮箱别名仍存在时按普通密码错误处理；完全没注册过的邮箱明确告知，
            让前端直接切到注册，而不是丢一个「邮箱或密码错误」让人以为密码记错了 */
         if (current) return json(request, { error: "邮箱或密码错误", code: "bad_credentials" }, 401);
@@ -5588,14 +5660,15 @@ async function handleApiInner(request, env, ctx) {
         }, 404);
       }
       if (!cred) {
-        await rateLimitHit(acctKey, 900);
-        await rateLimitHit(ipKey, 900);
+        await failHit();
         return json(request, { error: "邮箱或密码错误", code: "bad_credentials" }, 401);
       }
       const ban = await banOf(env, email);
       if (ban) {
+        await loginAttemptWin(env, email, ipClean);
         return json(request, { error: ban.reason ? `账号已被封禁：${ban.reason}` : "账号已被封禁，如有疑问请联系管理员。" }, 403);
       }
+      await loginAttemptWin(env, email, ipClean);
       await rateLimitClear(acctKey);
       const { cookie, token } = await createSession(request, env, email);
       await ensureUserHandle(env, email, user);

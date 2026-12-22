@@ -288,6 +288,9 @@ export class SolHubBilling {
       case "bountyClaim": return this.bountyClaim(body, storage);
       case "bountyClose": return this.bountyClose(body, storage);
       case "cardClaim": return this.cardClaim(body, storage);
+      case "loginAttempt": return this.loginAttempt(body, storage);
+      case "loginSuccess": return this.loginSuccess(body, storage);
+      case "purgeAccount": return this.purgeAccount(body, storage);
       case "vcodeClaim": return this.vcodeClaim(body, storage);
       case "vcodeRelease": return this.vcodeRelease(body, storage);
       default: throw new BillingError(404, "UNKNOWN_ACTION", "unknown action");
@@ -664,6 +667,83 @@ export class SolHubBilling {
     if (prev) return { ok: true, claimed: false };
     await storage.put(key, { at: new Date().toISOString() });
     return { ok: true, claimed: true };
+  }
+
+  /**
+   * 登录失败限流（全局强一致）：
+   * 原实现用 Cache API，按机房独立计数，攻击者切机房就能放大尝试次数。
+   * 每次尝试先原子占一次额度，密码正确时再退回；失败保留计数，
+   * 单账号 15 分钟 8 次、单 IP 15 分钟 40 次。
+   */
+  async loginAttempt(body, storage = this.ctx.storage) {
+    const email = requiredText(body.email, "email").toLowerCase();
+    const ip = String(body.ip || "").trim().slice(0, 64);
+    const windowMs = Math.max(60, Number(body.windowSec) || 900) * 1000;
+    const acctMax = Math.max(1, Math.floor(Number(body.acctMax) || 8));
+    const ipMax = Math.max(1, Math.floor(Number(body.ipMax) || 40));
+    const now = Date.now();
+    const acctKey = `login:acct:${email}`;
+    const ipKey = ip ? `login:ip:${ip}` : "";
+    const [a0, i0] = await Promise.all([
+      storage.get(acctKey),
+      ipKey ? storage.get(ipKey) : Promise.resolve(null),
+    ]);
+    const read = (rec) => {
+      const t = rec && Number(rec.t) ? Number(rec.t) : 0;
+      const fresh = t > 0 && now - t < windowMs;
+      return { n: fresh ? Math.max(0, Math.floor(numberOrZero(rec.n))) : 0, t: fresh ? t : now };
+    };
+    const acct = read(a0);
+    const ipRec = read(i0);
+    if (acct.n >= acctMax) {
+      return { ok: true, blocked: true, scope: "account", retryAfter: Math.max(1, Math.ceil((acct.t + windowMs - now) / 1000)) };
+    }
+    if (ipKey && ipRec.n >= ipMax) {
+      return { ok: true, blocked: true, scope: "ip", retryAfter: Math.max(1, Math.ceil((ipRec.t + windowMs - now) / 1000)) };
+    }
+    await storage.put(acctKey, { n: acct.n + 1, t: acct.t });
+    if (ipKey) await storage.put(ipKey, { n: ipRec.n + 1, t: ipRec.t });
+    return { ok: true, blocked: false };
+  }
+
+  /** 登录成功：清掉账号失败计数，并退回本次为成功尝试占用的 IP 计数 */
+  async loginSuccess(body, storage = this.ctx.storage) {
+    const email = String(body.email || "").trim().toLowerCase();
+    const ip = String(body.ip || "").trim().slice(0, 64);
+    if (email) await storage.delete(`login:acct:${email}`);
+    if (ip) {
+      const key = `login:ip:${ip}`;
+      const rec = await storage.get(key);
+      if (rec) {
+        const n = Math.max(0, Math.floor(numberOrZero(rec.n)) - 1);
+        if (n <= 0) await storage.delete(key);
+        else await storage.put(key, { ...rec, n });
+      }
+    }
+    return { ok: true };
+  }
+
+  /** 注销账号：删除钱包、流水、待支付记录与操作幂等标记（财务数据按账号清除） */
+  async purgeAccount(body, storage = this.ctx.storage) {
+    const uid = requiredText(body.uid, "uid");
+    for (const key of [
+      `wallet:${uid}`,
+      `ledger:${uid}`,
+      `opcpay:pending:${uid}`,
+      `opcpay:migrated:${uid}`,
+    ]) {
+      await storage.delete(key);
+    }
+    if (typeof storage.list === "function") {
+      for (const prefix of [`op:${uid}:`, `card:use:${uid}:`]) {
+        try {
+          const page = await storage.list({ prefix });
+          const keys = page && typeof page.keys === "function" ? [...page.keys()] : [];
+          for (const key of keys) await storage.delete(String(key));
+        } catch { /* 老/测试存储不支持 list，忽略 */ }
+      }
+    }
+    return { ok: true };
   }
 
   async vcodeClaim(body, storage = this.ctx.storage) {
