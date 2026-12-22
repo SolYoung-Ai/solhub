@@ -16,7 +16,7 @@
 
 - 主 URL：`https://solhub.work/`
 - Logo：`https://solhub.work/solhub-logo.png`（PNG，1384×512，约 112 KB）
-- 封面图：`https://solhub.work/og.jpg`（JPEG，1200×630，约 139 KB；`/og-cover-apac.jpg`、`/og-cover.jpg`、`/og-cover-solhub1.jpg` 均为同图副本）
+- 封面图：`https://solhub.work/og.jpg`（JPEG，1200×630，约 64 KB；`/og-cover-apac.jpg`、`/og-cover.jpg`、`/og-cover-solhub1.jpg` 均为同图副本）
 - 互惠徽章页：`https://solhub.work/partners.html`
 
 **英文短标语（<80 字符）**
