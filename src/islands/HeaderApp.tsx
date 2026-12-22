@@ -284,9 +284,10 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
               className="flex items-center justify-center gap-2.5 rounded-[10px] px-1 py-1 xl:justify-start xl:px-2"
               aria-label="SolHub"
             >
-              <img src="/solhub-mark.png" alt="" width={30} height={30} className="shrink-0" />
-              <span className="side-label hidden font-display text-[19px] font-bold leading-none tracking-tight text-foreground xl:block">
-                SolHub
+              <img src="/solhub-mark.png" alt="" width={30} height={30} className="brand-mark shrink-0" />
+              <span className="brand-lockup shrink-0 items-center">
+                <img src="/solhub-lockup-light.png" alt="" className="block h-[34px] w-auto dark:hidden" />
+                <img src="/solhub-lockup-dark.png" alt="" className="hidden h-[34px] w-auto dark:block" />
               </span>
             </a>
 
@@ -427,9 +428,9 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
 
       {/* ==================== 手机：顶栏 ==================== */}
       <header className="app-topbar sticky top-0 z-40 flex h-[52px] items-center gap-2 px-3 lg:hidden">
-        <a href={p("/", locale)} className="flex items-center gap-2" aria-label="SolHub">
-          <img src="/solhub-mark.png" alt="" width={24} height={24} />
-          <span className="font-display text-[17px] font-bold tracking-tight text-foreground">SolHub</span>
+        <a href={p("/", locale)} className="flex items-center" aria-label="SolHub">
+          <img src="/solhub-lockup-light.png" alt="" className="block h-[30px] w-auto dark:hidden" />
+          <img src="/solhub-lockup-dark.png" alt="" className="hidden h-[30px] w-auto dark:block" />
         </a>
 
         <div className="topbar-tools ml-auto flex items-center gap-1">

@@ -786,6 +786,20 @@ html.dark .app-tabbar-thumb {
 .app-sidebar .side-tools {
   transition: gap 0.4s var(--sh-glide);
 }
+
+/* 品牌锁合：展开时直接用官方横版 logo（深浅两套，图与字本来就对齐），
+   图标栏 / 1024–1279 窄栏只留图形标 */
+.app-sidebar .brand-lockup {
+  display: none;
+}
+@media (min-width: 1280px) {
+  html:not([data-nav="rail"]) .app-sidebar .brand-mark {
+    display: none;
+  }
+  html:not([data-nav="rail"]) .app-sidebar .brand-lockup {
+    display: flex;
+  }
+}
 .app-search-layer {
   transition: left 0.42s var(--sh-glide);
 }
