@@ -76,6 +76,7 @@ const t = {
     <title>{en ? "Page not found" : "页面不存在"} · SolHub</title>
     <meta name="description" content={en ? t.en.nfText : t.zh.nfText} />
     <link rel="icon" type="image/png" href={`${base}favicon.png`} />
+    <link rel="icon" href={`${base}favicon.ico`} sizes="any" />
 
     <!--
       两类「静态站没有这个文件」的兜底，在 React 水合之前同步处理

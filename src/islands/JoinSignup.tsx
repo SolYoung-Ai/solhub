@@ -100,6 +100,7 @@ export default function JoinSignup({ locale = "zh" }: Props) {
 
   return (
     <div className="card p-4 shadow-[0_18px_40px_-32px_rgba(60,30,10,.55)] sm:p-5">
+      <img src="/solhub-mark.png" alt="SolHub" width={44} height={44} className="mx-auto mb-3 block h-11 w-11" />
       {/* 仅带邀请码进来时才显示「谁邀请你」，不再展示注册送积分 */}
       {mode === "register" ? (
         inviter ? (

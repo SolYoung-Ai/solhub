@@ -27,11 +27,18 @@ const menuLinks: MenuLink[] = [
 
 <footer class="border-t border-border bg-secondary/40">
   <div class="container-page flex items-center justify-between gap-3 py-3 md:py-4">
-    <p class="min-w-0 flex-1 truncate text-[11px] text-muted-foreground/70 md:text-[11px]">
-      <a href="https://solyoung.top/" target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-accent">
-        {translate(dict, "footer.copyright", { year: siteConfig.copyrightYear })}
+    <div class="flex min-w-0 flex-1 items-center gap-2.5">
+      <a href={p("/", locale)} class="flex shrink-0 items-center gap-1.5" aria-label="SolHub">
+        <img src={p("/solhub-mark.png")} alt="" width={20} height={20} class="h-5 w-5 shrink-0" />
+        <span class="font-display text-[12px] font-bold tracking-tight text-foreground/85">SolHub</span>
       </a>
-    </p>
+      <span class="hidden h-3.5 w-px shrink-0 bg-border sm:block" aria-hidden="true"></span>
+      <p class="min-w-0 flex-1 truncate text-[11px] text-muted-foreground/70 md:text-[11px]">
+        <a href="https://solyoung.top/" target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-accent">
+          {translate(dict, "footer.copyright", { year: siteConfig.copyrightYear })}
+        </a>
+      </p>
+    </div>
 
 
     <details class="group relative shrink-0">

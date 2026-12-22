@@ -26,6 +26,12 @@
 # 站点图标与分享封面：长期不变
 /favicon.png
   Cache-Control: public, max-age=604800
+/favicon.ico
+  Cache-Control: public, max-age=604800
+/favicon.svg
+  Cache-Control: public, max-age=604800
+/og.jpg
+  Cache-Control: public, max-age=604800
 /og-cover-apac.jpg
   Cache-Control: public, max-age=604800
 /og-cover-solhub1.jpg

@@ -34,7 +34,7 @@ const pageTitle =
     ? title
     : `${title} · ${siteConfig.name}`;
 const canonical = absoluteUrl(route, locale);
-const ogImage = absoluteUrl("/og-cover-solhub1.jpg", "zh");
+const ogImage = absoluteUrl("/og.jpg", "zh");
 const ogImageAlt = "SolHub — Launch your indie product from anywhere and get seen across China and Asia-Pacific";
 const orgJsonLd = {
   "@context": "https://schema.org",
@@ -43,6 +43,12 @@ const orgJsonLd = {
   url: absoluteUrl("/", locale),
   description: usesEnglishCopy(locale) ? siteConfig.descriptionEn : siteConfig.description,
   inLanguage: usesEnglishCopy(locale) ? "en" : "zh-CN",
+  publisher: {
+    "@type": "Organization",
+    name: siteConfig.name,
+    url: absoluteUrl("/", "zh"),
+    logo: absoluteUrl("/solhub-logo.png", "zh"),
+  },
 };
 ---
 
@@ -65,6 +71,8 @@ const orgJsonLd = {
     }
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/png" href={p("/favicon.png")} />
+    <link rel="icon" type="image/svg+xml" href={p("/favicon.svg")} />
+    <link rel="icon" href={p("/favicon.ico")} sizes="any" />
     <link rel="apple-touch-icon" href={p("/apple-touch-icon.png")} />
     <meta name="solhub-base" content={baseUrl()} />
 

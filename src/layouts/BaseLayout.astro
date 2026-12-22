@@ -57,9 +57,9 @@ const pageTitle =
     ? title
     : `${title} · ${siteConfig.name}`;
 const canonical = absoluteUrl(route, locale);
-/* OG 图片必须是绝对地址（抓取方在站外解析），统一用根路径那一张。
-   换新 logo 后用新文件名 og-cover-solhub1.jpg，绕过 X / Telegram 等平台对旧图的长期缓存。 */
-const ogImage = absoluteUrl("/og-cover-solhub1.jpg", "zh");
+/* OG 图片必须是绝对地址（抓取方在站外解析），统一指向 /og.jpg（1200×630，新 Logo 版；
+   og-cover-apac.jpg / og-cover.jpg / og-cover-solhub1.jpg 均为同图，保留兼容旧链接）。 */
+const ogImage = absoluteUrl("/og.jpg", "zh");
 const ogImageAlt = "SolHub — Launch your indie product from anywhere and get seen across China and Asia-Pacific";
 /* 全站导航搜索索引不再在这里构建：它曾作为 props 序列化进每个页面的
    HeaderApp（HTML 转义后 175KB / gzip 51KB），而用户点开搜索才真正用得上。
@@ -90,6 +90,7 @@ const orgJsonLd = {
     "@type": "Organization",
     name: siteConfig.name,
     url: absoluteUrl("/", "zh"),
+    logo: absoluteUrl("/solhub-logo.png", "zh"),
     foundingLocation: { "@type": "Place", name: siteConfig.origin },
     areaServed: [
       { "@type": "Place", name: siteConfig.origin },
@@ -129,6 +130,8 @@ const orgJsonLd = {
     {/* 静态资源不加语言前缀：p() 带 locale 会生成 /en/favicon.png，
         而 public/ 下的文件只构建到根目录，英文页会 404（表现为英文站没有图标）。 */}
     <link rel="icon" type="image/png" href={p("/favicon.png")} />
+    <link rel="icon" type="image/svg+xml" href={p("/favicon.svg")} />
+    <link rel="icon" href={p("/favicon.ico")} sizes="any" />
     <link rel="apple-touch-icon" href={p("/apple-touch-icon.png")} />
     <meta name="solhub-base" content={baseUrl()} />
 
