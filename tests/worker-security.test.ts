@@ -871,6 +871,31 @@ describe("悬赏托管并发与幂等", () => {
   });
 });
 
+describe("HTML 托管上传入口关闭", () => {
+  it("普通用户上传返回 410，管理员口令仍可发布官方工具", async () => {
+    const { env, kv } = makeEnv();
+    env.ADMIN_KEY = "test-admin-key";
+    await seedAccount(kv, { email: "hosted@example.com", handle: "hosteduser", uid: UID_V });
+    await seedSession(kv, "hosted-session", { uid: UID_V, email: "hosted@example.com" });
+
+    const userTry = await request(env, "/hosted/submit", {
+      method: "POST",
+      cookie: "hosted-session",
+      body: { name: "Evil page", html: "<h1>phishing</h1>" },
+    });
+    expect(userTry.status).toBe(410);
+    expect(userTry.body.retired).toBe(true);
+
+    const adminTry = await request(env, "/hosted/submit", {
+      method: "POST",
+      headers: { "X-Admin-Key": "test-admin-key" },
+      body: { name: "Official tool", html: "<h1>ok</h1>", id: "official1" },
+    });
+    expect(adminTry.status).toBe(200);
+    expect(adminTry.body.ok).toBe(true);
+  });
+});
+
 describe("积分与排行防刷加固", () => {
   it("匿名收藏接口不信任前端 vid：同一 IP+UA 只能给同一产品加一次", async () => {
     const { env } = makeEnv();

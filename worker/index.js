@@ -6014,38 +6014,26 @@ async function handleApiInner(request, env, ctx) {
       }
     }
 
-    /* ---------- 托管工具（用户上传自包含 HTML，站内沙箱托管） ----------
+    /* ---------- 托管工具（官方沙箱工具） ----------
+       2026-12-22：普通用户 HTML 上传入口已关闭（页面早已下线，但接口仍可上传任意
+       HTML 到主域路径，存在钓鱼/垃圾内容与占用存储的风险）。仅保留管理员用管理口令
+       发布的官方工具脚本通道；历史已托管工具仍可正常展示/删除。
        存储：PG kv，键 hosted:tool:<id>（无过期）；hosted:user:<login> 是该用户
-       的工具索引（只存元信息，不含 html，避免列表请求拖着 1MB 跑）。
-       托管页 GET /hosted/<id> 直接输出 text/html，响应带 CSP sandbox 且**不含
-       allow-same-origin** —— 工具页运行在不透明 origin 上，拿不到 SolHub 的
-       Cookie / localStorage，也发不了同源请求，与主站完全隔离。
-       规则（2026-11-17 用户拍板）：要登录 + 上传即上线；是否收录进产品目录
-       仍走人工核验，与本页 URL 无关。 */
+       的工具索引（只存元信息，不含 html，避免列表请求拖着 1MB 跑）。 */
     if (url.pathname === "/hosted/submit" && request.method === "POST") {
       if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
       /* 官方工具用管理口令发布：不必登录，owner 固定 solhub（ownerType=official）；
          带 body.id 时覆盖已有记录，方便脚本反复发布同一件工具而不产生新 id。 */
       const admin = adminKeyOk(request, env);
-      const identity = admin ? { login: "solhub", type: "official" } : await getIdentity(request, env);
-      if (!identity) return json(request, { error: "请先登录" }, 401);
-      /* 与 /publish 同一口径：先验邮箱才能新上传（管理员脚本不受限） */
-      if (!admin && !identity.user?.emailVerified) {
-        return json(
-          request,
-          { ok: false, error: "上传工具前需要先验证邮箱：打开「个人中心 → 账号安全」发送验证邮件，点开邮件里的链接后再回来上传", code: "email_unverified" },
-          403,
-        );
-      }
-      /* 限流：同一账号每小时最多 10 次（含失败），挡脚本刷库；管理员不限 */
       if (!admin) {
-        const rlKey = `hostedsub:${identity.login}`;
-        const rl = await rateLimitPeek(rlKey);
-        if (rl.count >= 10) {
-          return json(request, { ok: false, error: `提交过于频繁，请 ${retryAfterSec(rl.startedAt, 3600)} 秒后再试` }, 429);
-        }
-        await rateLimitHit(rlKey, 3600);
+        return json(request, {
+          ok: false,
+          error: "HTML 在线工具上传已下线，不再接受普通用户上传。",
+          code: "hosted_retired",
+          retired: true,
+        }, 410);
       }
+      const identity = { login: "solhub", type: "official" };
       const body = await request.json().catch(() => null);
       if (!body) return json(request, { ok: false, error: "请求格式错误" }, 400);
       const name = String(body.name || "").trim().slice(0, 60);
