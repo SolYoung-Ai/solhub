@@ -10,8 +10,8 @@
    - ASSETS：带内容哈希的 _astro 资源、图标、数据快照、字体，缓存优先
    ============================================================ */
 
-/* v46（2026-12-23）：补齐 favicon.ico/svg、页脚与登录卡 logo，OG 指向 /og.jpg。 */
-const VERSION = "v46";
+/* v47（2026-12-23）：统一各页页头 logo 尺寸（官方横版锁合 34px），HTML 增加 ETag 回源避免旧页缓存。 */
+const VERSION = "v47";
 const STATIC = `solhub-static-${VERSION}`;
 const PAGES = `solhub-pages-${VERSION}`;
 const ASSETS = `solhub-assets-${VERSION}`;
