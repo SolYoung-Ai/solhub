@@ -58,8 +58,8 @@ const pageTitle =
     : `${title} · ${siteConfig.name}`;
 const canonical = absoluteUrl(route, locale);
 /* OG 图片必须是绝对地址（抓取方在站外解析），统一用根路径那一张。
-   使用新文件名 og-cover-apac.jpg 以绕过 X / Telegram 等平台对旧图的长期缓存。 */
-const ogImage = absoluteUrl("/og-cover-apac.jpg", "zh");
+   换新 logo 后用新文件名 og-cover-solhub1.jpg，绕过 X / Telegram 等平台对旧图的长期缓存。 */
+const ogImage = absoluteUrl("/og-cover-solhub1.jpg", "zh");
 const ogImageAlt = "SolHub — Launch your indie product from anywhere and get seen across China and Asia-Pacific";
 /* 全站导航搜索索引不再在这里构建：它曾作为 props 序列化进每个页面的
    HeaderApp（HTML 转义后 175KB / gzip 51KB），而用户点开搜索才真正用得上。

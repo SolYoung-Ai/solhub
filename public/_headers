@@ -28,5 +28,7 @@
   Cache-Control: public, max-age=604800
 /og-cover-apac.jpg
   Cache-Control: public, max-age=604800
+/og-cover-solhub1.jpg
+  Cache-Control: public, max-age=604800
 /solhub-mark.png
   Cache-Control: public, max-age=604800
