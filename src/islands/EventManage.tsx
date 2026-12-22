@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import Avatar from "@/components/Avatar";
 import { p } from "@/lib/paths";
+import { ensureHttps } from "@/lib/utils";
 import type { Locale } from "@/i18n";
 import {
   eventAction,
@@ -275,7 +276,7 @@ export default function EventManage({ locale = "zh" }: { locale?: Locale }) {
                           ))}
                           {r.website && (
                             <a
-                              href={r.website}
+                              href={ensureHttps(r.website)}
                               target="_blank"
                               rel="noreferrer"
                               className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-[11px] text-foreground/70 hover:text-accent"

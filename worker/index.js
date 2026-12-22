@@ -69,7 +69,12 @@ const ALLOWED_ORIGINS = [
 
 function corsFor(request) {
   const origin = request.headers.get("Origin") || "";
-  const allow = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
+  /* 本地开发来源只在本地调试时放行，生产域不信任 localhost（防止本机恶意页面读接口） */
+  let host = "";
+  try { host = new URL(request.url).hostname; } catch { host = ""; }
+  const local = host === "localhost" || host === "127.0.0.1";
+  const allowed = ALLOWED_ORIGINS.filter((o) => local || !/localhost|127\.0\.0\.1/.test(o));
+  const allow = allowed.includes(origin) ? origin : allowed[0];
   return {
     "Access-Control-Allow-Origin": allow,
     "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
@@ -1062,6 +1067,27 @@ async function rateLimitClear(key) {
 /** 距离限流窗口结束还有多少秒 */
 function retryAfterSec(startedAt, windowSec) {
   return Math.max(1, Math.ceil((startedAt + windowSec * 1000 - Date.now()) / 1000));
+}
+
+/** 验证码尝试限流：按 IP / 邮箱双维度计数，失败一次记一次（15 分钟窗口） */
+async function codeAttemptBlocked(request, env, scope, email) {
+  const ipKey = `vcode:try:${scope}:ip:${clientIp(request).replace(/[^a-zA-Z0-9.:_-]/g, "")}`;
+  const mailKey = `vcode:try:${scope}:mail:${String(email || "").toLowerCase().replace(/[^a-zA-Z0-9@._:-]/g, "")}`;
+  const [ip, mail] = await Promise.all([rateLimitPeek(ipKey), rateLimitPeek(mailKey)]);
+  return ip.count >= 30 || mail.count >= 12;
+}
+async function codeAttemptFail(request, env, scope, email) {
+  const ipKey = `vcode:try:${scope}:ip:${clientIp(request).replace(/[^a-zA-Z0-9.:_-]/g, "")}`;
+  const mailKey = `vcode:try:${scope}:mail:${String(email || "").toLowerCase().replace(/[^a-zA-Z0-9@._:-]/g, "")}`;
+  await Promise.all([rateLimitHit(ipKey, 900), rateLimitHit(mailKey, 900)]);
+}
+
+/** 用户填写的个人网站：空或规范成 https:// 链接，杜绝 javascript: 等危险协议 */
+function normalizeWebsiteInput(value) {
+  const raw = String(value || "").trim().replace(/[\r\n\t]/g, "").slice(0, 200);
+  if (!raw) return "";
+  if (/^https?:\/\//i.test(raw)) return raw;
+  return `https://${raw.replace(/^[./]+/, "")}`;
 }
 
 /* ---------------- SSRF 防护 ---------------- */
@@ -3299,7 +3325,7 @@ async function settleArenaWeeks(env, weeks, nowTs, favsIn) {
         type: "arena_prize",
         note: `每周擂台冠军奖励 · ${best.name || best.slug}`,
         ref: wk.key,
-      });
+      }, { opId: `arena-prize:${wk.key}` });
       await kvPutJSON(env, paidKey, { at: new Date(now).toISOString(), slug: best.slug, owner: payoutTarget, points: ARENA_PRIZE });
       wk.winner = {
         slug: best.slug,
@@ -4486,6 +4512,19 @@ async function addPoints(env, sid, amount, entry, options) {
   return publicWallet(result.wallet);
 }
 
+/** 权益卡一次性消费占位（账务 DO 原子幂等）：并发重复使用同一张卡只有首次通过 */
+async function claimRewardCardOnce(env, identity, cardId) {
+  const uid = identityUid(identity);
+  if (!uid || !cardId) return false;
+  try {
+    const result = await billingCall(env, "cardClaim", { uid, cardId });
+    return result.claimed !== false;
+  } catch {
+    /* 账务服务不可用时保守拒绝，避免绕过一次性限制 */
+    return false;
+  }
+}
+
 /* ---------------- 支付宝充值（一人付 / OPCPay） ----------------
    链路：钱包点档位 → /pay/order 拿支付宝购买入口 → 付款
         → 回钱包页 → /pay/sync 查余额并正式核销 → 交付 SolHub 积分。
@@ -4915,26 +4954,29 @@ async function settleReferral(env, rawCode, inviteeSid, inviteeLogin) {
   if (await env.PROFILES.get(claimKey(inviteeSid), { cacheTtl: 30 })) {
     return { ok: false, reason: "already-claimed" };
   }
+  const inviter = await kvGetJSON(env, `user:${inviterSid}`, null, true);
+  if (!inviter) return { ok: false, reason: "no-inviter" };
+  const inviterLogin = (inviter && inviter.handle) || handleFromEmail(inviterSid);
   await env.PROFILES.put(
     claimKey(inviteeSid),
     JSON.stringify({ code, inviter: inviterSid, at: new Date().toISOString() }),
   );
-  const inviter = await kvGetJSON(env, `user:${inviterSid}`, null, true);
-  const inviterLogin = (inviter && inviter.handle) || handleFromEmail(inviterSid);
   await addPoints(env, inviterSid, INVITE_POINTS, {
     type: "invite",
     note: `邀请 @${inviteeLogin} 注册`,
     ref: inviteeSid,
-  });
-  /* 被邀请人同样拿 100：注册即到账，明细里写清楚是「受邀注册奖励」 */
+  }, { opId: `invite:${inviteeSid}` });
+  /* 被邀请人同样拿 100：邮箱验证通过后到账，明细里写清楚是「受邀注册奖励」 */
   await addPoints(env, inviteeSid, INVITE_POINTS, {
     type: "signup",
     note: `受邀注册奖励（邀请人 @${inviterLogin}）`,
     ref: inviterSid,
-  });
+  }, { opId: `signup:${inviteeSid}` });
   const invited = (await kvGetJSON(env, invitedKey(inviterSid), [])) || [];
-  invited.unshift({ login: inviteeLogin, at: new Date().toISOString() });
-  await kvPutJSON(env, invitedKey(inviterSid), invited.slice(0, 200));
+  if (!invited.some((x) => x && x.login === inviteeLogin)) {
+    invited.unshift({ login: inviteeLogin, at: new Date().toISOString() });
+    await kvPutJSON(env, invitedKey(inviterSid), invited.slice(0, 200));
+  }
   return { ok: true, inviterSid, inviterLogin, points: INVITE_POINTS };
 }
 
@@ -5058,8 +5100,12 @@ async function handleApiInner(request, env, ctx) {
        非浏览器（curl / 脚本）不带 Origin，那类请求本来也没有受害者 Cookie。 */
     if (request.method !== "GET" && request.method !== "HEAD") {
       const origin = request.headers.get("Origin");
-      if (origin && !ALLOWED_ORIGINS.includes(origin)) {
-        return json(request, { error: "bad origin" }, 403);
+      if (origin) {
+        let host = "";
+        try { host = new URL(request.url).hostname; } catch { host = ""; }
+        const local = host === "localhost" || host === "127.0.0.1";
+        const ok = ALLOWED_ORIGINS.some((o) => o === origin && (local || !/localhost|127\.0\.0\.1/.test(o)));
+        if (!ok) return json(request, { error: "bad origin" }, 403);
       }
     }
 
@@ -5097,12 +5143,31 @@ async function handleApiInner(request, env, ctx) {
       try { body = await request.json(); } catch { return json(request, { error: "invalid json" }, 400); }
       const code = String(body.code || "").trim();
       const email = identity.user.email;
+      if (await codeAttemptBlocked(request, env, "verify", email)) {
+        return json(request, { error: "验证码尝试次数过多，请稍后再试" }, 429);
+      }
       const v = await takeVCode(env, "verify", email, code);
-      if (!v.ok) return json(request, { error: v.error }, 400);
+      if (!v.ok) {
+        await codeAttemptFail(request, env, "verify", email);
+        return json(request, { error: v.error }, 400);
+      }
       const key = `user:${email}`;
       const user = await kvGetJSON(env, key, null, true);
       if (!user) return json(request, { error: "用户不存在" }, 404);
       user.emailVerified = true;
+      /* 注册时挂着待结算邀请码的账号：邮箱验证通过后补发双方邀请奖 */
+      let referral = null;
+      if (user.pendingRef && !user.refBy) {
+        try {
+          const settled = await settleReferral(env, user.pendingRef, email, user.handle || identity.user.handle || handleFromEmail(email));
+          if (settled && settled.ok) {
+            user.refBy = settled.inviterLogin;
+            user.refCode = String(user.pendingRef).toUpperCase();
+            referral = { points: settled.points, inviter: settled.inviterLogin };
+          }
+        } catch { /* 忽略 */ }
+      }
+      if (user.pendingRef) delete user.pendingRef;
       const next = JSON.stringify(user);
       await env.PROFILES.put(key, next);
       await cacheWrite(env, key, next);
@@ -5110,7 +5175,7 @@ async function handleApiInner(request, env, ctx) {
       const verifiedGranted = await maybeGrantVerifiedBadge(
         env, identity.login, user.handle || identity.user.handle || handleFromEmail(identity.login),
       );
-      return json(request, { ok: true, emailVerified: true, verifiedGranted });
+      return json(request, { ok: true, emailVerified: true, verifiedGranted, ...(referral ? { referral } : {}) });
     }
 
     /* 修改邮箱：必须先验证新邮箱，通过后才切换 */
@@ -5125,8 +5190,14 @@ async function handleApiInner(request, env, ctx) {
       if (!EMAIL_RE.test(newEmail)) return json(request, { error: "邮箱格式不正确" }, 400);
       if (newEmail === oldEmail) return json(request, { error: "新邮箱与当前邮箱相同" }, 400);
       if (await emailInUse(env, newEmail)) return json(request, { error: "该邮箱已被注册或曾绑定其它账号" }, 409);
+      if (await codeAttemptBlocked(request, env, "change", newEmail)) {
+        return json(request, { error: "验证码尝试次数过多，请稍后再试" }, 429);
+      }
       const v = await takeVCode(env, "change", newEmail, code);
-      if (!v.ok) return json(request, { error: v.error }, 400);
+      if (!v.ok) {
+        await codeAttemptFail(request, env, "change", newEmail);
+        return json(request, { error: v.error }, 400);
+      }
 
       const oldKey = `user:${oldEmail}`;
       const user = await kvGetJSON(env, oldKey, null, true);
@@ -5228,13 +5299,20 @@ async function handleApiInner(request, env, ctx) {
       const newPassword = String(body.newPassword || "");
       if (!EMAIL_RE.test(email)) return json(request, { error: "邮箱格式不正确" }, 400);
       if (newPassword.length < 8) return json(request, { error: "密码至少 8 位" }, 400);
+      if (newPassword.length > 200) return json(request, { error: "密码过长" }, 400);
+      if (await codeAttemptBlocked(request, env, "reset", email)) {
+        return json(request, { error: "验证码尝试次数过多，请稍后再试" }, 429);
+      }
       const current = await resolveCurrentEmail(env, email);
       if (!current) return json(request, { error: "验证码不正确或已过期" }, 400);
       const key = `user:${current}`;
       const user = await kvGetJSON(env, key, null);
       if (!user) return json(request, { error: "验证码不正确或已过期" }, 400);
       const v = await takeVCode(env, "reset", current, code);
-      if (!v.ok) return json(request, { error: v.error }, 400);
+      if (!v.ok) {
+        await codeAttemptFail(request, env, "reset", email);
+        return json(request, { error: "验证码不正确或已过期" }, 400);
+      }
       const salt = toB64(crypto.getRandomValues(new Uint8Array(16)));
       const passHash = await hashPassword(newPassword, salt);
       /* 只写凭据键，不整条重写资料记录 —— 否则 KV 边缘缓存里的旧记录
@@ -5381,6 +5459,7 @@ async function handleApiInner(request, env, ctx) {
       const wanted = normalizeHandle(body.handle);
       if (!EMAIL_RE.test(email)) return json(request, { error: "邮箱格式不正确" }, 400);
       if (password.length < 8) return json(request, { error: "密码至少 8 位" }, 400);
+      if (password.length > 200) return json(request, { error: "密码过长" }, 400);
       if (wanted && !HANDLE_RE.test(wanted)) {
         return json(request, { error: "用户名需 3–20 位，字母开头，只能是小写字母、数字或下划线" }, 400);
       }
@@ -5413,8 +5492,14 @@ async function handleApiInner(request, env, ctx) {
       let emailVerified = false;
       if (requireVerify || code) {
         if (!code) return json(request, { error: "请输入邮箱验证码" }, 400);
+        if (await codeAttemptBlocked(request, env, "register", email)) {
+          return json(request, { error: "验证码尝试次数过多，请稍后再试" }, 429);
+        }
         const v = await takeVCode(env, "register", email, code);
-        if (!v.ok) return json(request, { error: v.error }, 400);
+        if (!v.ok) {
+          await codeAttemptFail(request, env, "register", email);
+          return json(request, { error: v.error }, 400);
+        }
         emailVerified = true;
       }
 
@@ -5422,28 +5507,35 @@ async function handleApiInner(request, env, ctx) {
       const passHash = await hashPassword(password, salt);
       const handle = await allocateHandle(env, email, wanted);
       const uid = crypto.randomUUID();
+      const refRaw = String(body.ref || "").trim().toUpperCase();
+      const refCode = REF_CODE_RE.test(refRaw) ? refRaw : "";
       await env.PROFILES.put(key, JSON.stringify({
         uid,
         email, handle, displayName,
         emailVerified,
         createdAt: new Date().toISOString(),
+        /* 未验证邮箱的注册先挂起邀请关系：等邮箱验证通过后再结算，
+           防止用不存在的邮箱批量注册刷邀请积分。 */
+        ...(refCode && !emailVerified ? { pendingRef: refCode } : {}),
       }));
       await writeUidRecord(env, uid, { email, handle });
       /* 密码凭据单独存一个键：改密码时只写它，不会把资料字段覆盖掉 */
       await writeCredential(env, email, salt, passHash, 0);
       await rateLimitHit(regKey, 3600);
 
-      /* 邀请奖：注册成功后结算给邀请人（+200）。失败一律静默 ——
-         推荐关系出问题不能让人注册不进来。 */
+      /* 邀请奖：只有已验证邮箱的新账号才立即结算（+200 给双方）；否则留到验证通过时再结算。
+         失败一律静默 —— 推荐关系出问题不能让人注册不进来。 */
       let referral = null;
-      try {
-        const settled = await settleReferral(env, body.ref, email, handle);
-        if (settled && settled.ok) {
-          referral = { points: settled.points, inviter: settled.inviterLogin };
-          const rec = await kvGetJSON(env, key, null, true);
-          if (rec) await env.PROFILES.put(key, JSON.stringify({ ...rec, refBy: settled.inviterLogin, refCode: String(body.ref || "").trim().toUpperCase() }));
-        }
-      } catch { /* 忽略 */ }
+      if (refCode && emailVerified) {
+        try {
+          const settled = await settleReferral(env, refCode, email, handle);
+          if (settled && settled.ok) {
+            referral = { points: settled.points, inviter: settled.inviterLogin };
+            const rec = await kvGetJSON(env, key, null, true);
+            if (rec) await env.PROFILES.put(key, JSON.stringify({ ...rec, refBy: settled.inviterLogin, refCode }));
+          }
+        } catch { /* 忽略 */ }
+      }
 
       const { cookie, token } = await createSession(request, env, email, { salt, hash: passHash, ver: 0 });
       return json(request, { ok: true, token, referral, user: { login: handle, handle, email, displayName, emailVerified } }, 200, cookie);
@@ -5723,7 +5815,7 @@ async function handleApiInner(request, env, ctx) {
           displayName: String(body.displayName || "").slice(0, 40),
           bio: String(body.bio || "").slice(0, 200),
           location: String(body.location || "").slice(0, 40),
-          website: String(body.website || "").slice(0, 200),
+          website: normalizeWebsiteInput(body.website),
           /* 联系方式：用户自愿公开的联络方式（微信 / Telegram / 备用邮箱等），可留空 */
           contact: String(body.contact || "").slice(0, 200),
         };
@@ -6664,6 +6756,9 @@ async function handleApiInner(request, env, ctx) {
         const inv1 = await rewardInventoryRead(env, identity.login);
         const hit = inv1.cards.find((c) => c && c.id === publishCardId && c.item === "launch" && !c.used);
         if (hit) {
+          if (!(await claimRewardCardOnce(env, identity, hit.id))) {
+            return json(request, { error: "这张发布卡已被使用，请刷新后重试" }, 400);
+          }
           hit.used = true;
           hit.usedAt = new Date().toISOString();
           hit.note = `发布产品 · ${name}`;
@@ -7429,6 +7524,9 @@ async function handleApiInner(request, env, ctx) {
         const inv = await rewardInventoryRead(env, actor.sid);
         const card = inv.cards.find((c) => c && c.id === body.cardId && c.item === "boost24" && !c.used);
         if (!card) return json(request, { error: "这张助推卡不可用（已使用或不存在）" }, 400);
+        if (!(await claimRewardCardOnce(env, identity, card.id))) {
+          return json(request, { error: "这张助推卡已被使用，请刷新后重试" }, 400);
+        }
         card.used = true;
         card.usedAt = new Date(now).toISOString();
         card.note = `发射台助推 24 小时 · ${product.name}`;
@@ -7502,6 +7600,14 @@ async function handleApiInner(request, env, ctx) {
       if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
       const identity = await getIdentity(request, env);
       if (!identity) return json(request, { error: "请先登录" }, 401);
+      /* 任务奖励有真实价值（可抵积分/权益卡）：必须先验证邮箱，
+         避免批量注册空邮箱账号刷任务奖励 */
+      if (!identity.user?.emailVerified) {
+        return json(request, {
+          error: "领取任务奖励前需要先验证邮箱：打开「个人中心 → 账号安全」完成验证后再来领取",
+          code: "email_unverified",
+        }, 403);
+      }
       const actor = await actorOf(env, identity);
       let body = {};
       try { body = await request.json(); } catch { return json(request, { error: "invalid json" }, 400); }
@@ -7544,11 +7650,12 @@ async function handleApiInner(request, env, ctx) {
       if (reward.type === "points" || reward.type === "both") {
         pointsAdded = Math.max(0, Math.floor(Number(reward.points) || 0));
         if (pointsAdded > 0) {
+          /* opId 幂等：KV 最终一致/并发请求下重复领取不会重复加分 */
           await addPoints(env, actor.sid, pointsAdded, {
             type: "task_reward",
             note: `任务奖励 · ${def.title}`,
             ref: fromTag,
-          });
+          }, { opId: fromTag });
         }
       }
       const claims = await rewardClaimsRead(env, actor.sid);
@@ -7580,6 +7687,9 @@ async function handleApiInner(request, env, ctx) {
       const card = inv.cards.find((c) => c && c.id === cardId && !c.used);
       if (!card) return json(request, { error: "这张卡不在你的背包里或已使用" }, 400);
       if (card.item === "ai10") {
+        if (!(await claimRewardCardOnce(env, identity, card.id))) {
+          return json(request, { error: "这张卡已经启用过了，请刷新查看剩余次数" }, 400);
+        }
         card.used = true;
         card.usedAt = new Date().toISOString();
         card.note = "已启用 · AI 对话 10 次";
@@ -7743,6 +7853,9 @@ async function handleApiInner(request, env, ctx) {
       /* 用权益卡抵扣：直接消耗卡，不再扣积分 */
       let cardUsedId = "";
       if (cardObj) {
+        if (!(await claimRewardCardOnce(env, identity, cardObj.id))) {
+          return json(request, { error: "这张擂台报名卡已被使用，请刷新后重试" }, 400);
+        }
         cardObj.used = true;
         cardObj.usedAt = new Date(now).toISOString();
         cardObj.note = `每周擂台报名 · ${product.name}`;
@@ -7777,26 +7890,27 @@ async function handleApiInner(request, env, ctx) {
       for (const b of list) {
         if (b.status !== "open") continue;
         if (!(Date.parse(b.expiresAt) <= now)) continue;
-        const remaining = Math.max(0, Number(b.remaining) || 0);
-        const refund = remaining * (Number(b.unit) || 0);
-        const markKey = `bounty:refunded:${b.id}`;
-        const marked = await kvGetJSON(env, markKey, null);
-        if (refund > 0 && b.owner && !marked) {
-          try {
-            await addPoints(env, b.ownerUid || b.owner, refund, {
-              type: "bounty_refund",
+        const acceptedReplies = (Array.isArray(b.replies) ? b.replies : []).filter((r) => r && r.accepted).map((r) => r.id);
+        try {
+          if (b.ownerUid || b.owner) {
+            await billingFor(env, b.ownerUid || b.owner, "bountyClose", {
+              bountyId: b.id,
+              slots: Number(b.slots) || 0,
+              remaining: Number(b.remaining) || 0,
+              acceptedReplies,
+              unit: Number(b.unit) || 0,
               note: `悬赏到期未发放退款 · ${b.title || b.id}`,
               ref: b.id,
             });
-            await kvPutJSON(env, markKey, { at: new Date(now).toISOString(), amount: refund });
-          } catch (err) {
-            console.warn("[bounties] refund deferred:", String((err && err.message) || err));
           }
+          b.status = "expired";
+          b.remaining = 0;
+          b.closedAt = new Date(now).toISOString();
+          changed = true;
+        } catch (err) {
+          /* 退款没成功就保持 open，下次列表读取再重试，避免「标成过期但钱没退」 */
+          console.warn("[bounties] expire deferred:", String((err && err.message) || err));
         }
-        b.status = "expired";
-        b.remaining = 0;
-        b.closedAt = new Date(now).toISOString();
-        changed = true;
       }
       if (changed) {
         try { await kvPutJSON(env, BOUNTY_KEY, list); } catch (err) {
@@ -7889,6 +8003,9 @@ async function handleApiInner(request, env, ctx) {
         const inv = await rewardInventoryRead(env, actor.sid);
         const hit = inv.cards.find((c) => c && c.id === cardUse.id && c.item === "bounty" && !c.used);
         if (!hit) return json(request, { error: "这张悬赏次卡不可用（已使用或不存在）" }, 400);
+        if (!(await claimRewardCardOnce(env, identity, hit.id))) {
+          return json(request, { error: "这张悬赏次卡已被使用，请刷新后重试" }, 400);
+        }
         hit.used = true;
         hit.usedAt = new Date().toISOString();
         hit.note = `发布悬赏 · ${title}`;
@@ -8001,22 +8118,49 @@ async function handleApiInner(request, env, ctx) {
       if ((Number(b.remaining) || 0) <= 0) return json(request, { error: "悬赏名额已经用完" }, 400);
       const payout = bountyPayout(b.unit);
       if (payout <= 0) return json(request, { error: "悬赏金额无效" }, 400);
+      const payoutTarget = reply.userUid || reply.user;
+      if (!payoutTarget) return json(request, { error: "反馈者账号无效，无法发放奖励" }, 400);
+      const acceptedReplies = (Array.isArray(b.replies) ? b.replies : []).filter((r) => r && r.accepted).map((r) => r.id);
+      /* 名额扣减、单条反馈幂等、发积分在账务 DO 里一次原子提交：
+         并发采纳或 KV 缓存陈旧都不会重复发奖/超额发奖。 */
+      let claim;
+      try {
+        claim = await billingFor(env, payoutTarget, "bountyClaim", {
+          bountyId: b.id,
+          replyId: reply.id,
+          slots: Number(b.slots) || 0,
+          remaining: Number(b.remaining) || 0,
+          acceptedReplies,
+          payout,
+          note: `悬赏反馈被采纳 · ${b.title || b.id}`,
+          ref: b.id,
+        });
+      } catch (error) {
+        if (error instanceof BillingRequestError) {
+          const msg =
+            error.code === "BOUNTY_CLOSED"
+              ? "这个悬赏已经结束"
+              : error.code === "BOUNTY_ALREADY_PAID"
+                ? "这条反馈已经采纳过了"
+                : error.code === "BOUNTY_NO_SLOTS"
+                  ? "悬赏名额已经用完"
+                  : error.message;
+          return json(request, { error: msg }, error.status || 409);
+        }
+        throw error;
+      }
       const now = Date.now();
       reply.accepted = true;
       reply.acceptedAt = new Date(now).toISOString();
       reply.payout = payout;
-      b.remaining = Math.max(0, Number(b.remaining) - 1);
+      b.remaining = Math.max(0, Number(claim.remaining) || 0);
       if (b.remaining === 0) {
         b.status = "done";
         b.closedAt = new Date(now).toISOString();
       }
       await kvPutJSON(env, BOUNTY_KEY, list);
-      await addPoints(env, reply.userUid || reply.user, payout, {
-        type: "bounty_reward",
-        note: `悬赏反馈被采纳 · ${b.title || b.id}`,
-        ref: b.id,
-      });
-      return json(request, { ok: true, payout, remaining: b.remaining, status: b.status, bounty: publicBounty(b, actor.sid, actor.uid) });
+      const wallet = claim.wallet ? publicWallet(claim.wallet) : await walletSnapshot(env, payoutTarget);
+      return json(request, { ok: true, payout, remaining: b.remaining, status: b.status, balance: wallet.balance, bounty: publicBounty(b, actor.sid, actor.uid) });
     }
 
     /* ---------- 悬赏：提前关闭并退回剩余托管积分 ---------- */
@@ -8035,22 +8179,29 @@ async function handleApiInner(request, env, ctx) {
         return json(request, { error: "只能关闭自己的悬赏" }, 403);
       }
       if (b.status !== "open") return json(request, { error: "这个悬赏已经结束" }, 400);
-      const remaining = Math.max(0, Number(b.remaining) || 0);
-      const refund = remaining * (Number(b.unit) || 0);
+      const acceptedReplies = (Array.isArray(b.replies) ? b.replies : []).filter((r) => r && r.accepted).map((r) => r.id);
+      let closed;
+      try {
+        closed = await billingFor(env, b.ownerUid || b.owner, "bountyClose", {
+          bountyId: b.id,
+          slots: Number(b.slots) || 0,
+          remaining: Number(b.remaining) || 0,
+          acceptedReplies,
+          unit: Number(b.unit) || 0,
+          note: `关闭悬赏退回剩余托管 · ${b.title || b.id}`,
+          ref: b.id,
+        });
+      } catch (error) {
+        if (error instanceof BillingRequestError) return json(request, { error: error.message }, error.status || 409);
+        throw error;
+      }
+      const refund = Number(closed.refund) || 0;
       b.status = "closed";
       b.remaining = 0;
       b.closedAt = new Date().toISOString();
       await kvPutJSON(env, BOUNTY_KEY, list);
-      let balance;
-      if (refund > 0) {
-        const wallet = await addPoints(env, actor.sid, refund, {
-          type: "bounty_refund",
-          note: `关闭悬赏退回剩余托管 · ${b.title || b.id}`,
-          ref: b.id,
-        });
-        balance = wallet.balance;
-      }
-      return json(request, { ok: true, refund, balance, bounty: publicBounty(b, actor.sid, actor.uid) });
+      const wallet = closed.wallet ? publicWallet(closed.wallet) : await walletSnapshot(env, actor.sid);
+      return json(request, { ok: true, refund, balance: wallet.balance, bounty: publicBounty(b, actor.sid, actor.uid) });
     }
 
     /* ---------- 产品更新流（/updates） ----------
@@ -8258,10 +8409,13 @@ async function handleApiInner(request, env, ctx) {
       const counts = rec && rec.c && typeof rec.c === "object" ? { ...rec.c } : {};
       const seen = rec && rec.d && typeof rec.d === "object" ? { ...rec.d } : {};
 
-      /* 去重键优先用前端生成的访客标识（localStorage 里的随机 id）：
-         X-Forwarded-For 可能经过多层代理，按 IP 去重会把不同访客算成同一个。 */
-      const visitor = String((body && body.vid) || "").trim().slice(0, 64);
-      const stamp = `${slug}:${shortHash(visitor || clientIp(request))}`;
+      /* 不信任前端自报的访客 id（可任意伪造刷量）：按服务端 IP + UA 去重，
+         并叠加每 IP 每小时上限，避免匿名统计接口被脚本刷爆。 */
+      const ua = String(request.headers.get("User-Agent") || "").slice(0, 160);
+      const ip = clientIp(request);
+      const stamp = `${slug}:${shortHash(`${ip}|${ua}`)}`;
+      const rlN = await rateLimitHit(`click:ip:${ip.replace(/[^a-zA-Z0-9.:_-]/g, "")}`, 3600);
+      if (rlN > 300) return json(request, { ok: true, counted: false, count: Number(counts[slug]) || 0 });
       if (seen[stamp] && now - Number(seen[stamp]) < CLICK_DEDUPE_MS) {
         return json(request, { ok: true, counted: false, count: Number(counts[slug]) || 0 });
       }
@@ -8314,9 +8468,14 @@ async function handleApiInner(request, env, ctx) {
       const counts = rec && rec.c && typeof rec.c === "object" ? { ...rec.c } : {};
       const seen = rec && rec.d && typeof rec.d === "object" ? { ...rec.d } : {};
 
-      const visitor = String((body && body.vid) || "").trim().slice(0, 64);
-      const stamp = `${slug}:${shortHash(visitor || clientIp(request))}`;
+      /* 收藏数决定擂台排名与奖品归属，绝不能用前端自报的访客 id 去重：
+         同一脚本换个 vid 就能无限加票。统一按服务端 IP + UA 去重，并限制每 IP 每小时操作数。 */
+      const ua = String(request.headers.get("User-Agent") || "").slice(0, 160);
+      const ip = clientIp(request);
+      const stamp = `${slug}:${shortHash(`${ip}|${ua}`)}`;
       const cur = Number(counts[slug]) || 0;
+      const rlN = await rateLimitHit(`fav:ip:${ip.replace(/[^a-zA-Z0-9.:_-]/g, "")}`, 3600);
+      if (rlN > 300) return json(request, { ok: true, counted: false, count: cur });
 
       if (on) {
         /* 已经收藏过：不重复加，把当前真实数字回给前端（前端据此纠正乐观值） */
@@ -8571,6 +8730,10 @@ async function handleApiInner(request, env, ctx) {
       const locale = body.locale === "en" ? "en" : "zh";
       const focus = clampStr(body.focus, 64);
 
+      /* 同一账号 1 秒内只允许发一条：挡住并发连点绕过免费额度/全站日上限 */
+      const chatRl = await rateLimitHit(`rl:ai:chat:${sid}`, 1);
+      if (chatRl > 1) return json(request, { error: "操作太快，请稍后再试" }, 429);
+
       const { free, price, siteCap } = chatLimits(env);
       const day = aiDayKey();
       const qKey = `chat:quota:${sid}:${day}`;
@@ -8785,6 +8948,10 @@ async function handleApiInner(request, env, ctx) {
       if (usedAll >= siteCap) {
         return json(request, { error: "今天站点整体分析额度已用完，明天再来。", freeLeft, price, remaining: freeLeft, limited: "site" }, 429);
       }
+
+      /* 同一账号 6 秒内只允许一次分析：挡住并发请求绕过免费额度/全站上限 */
+      const briefRl = await rateLimitHit(`rl:ai:brief:${sid}`, 6);
+      if (briefRl > 1) return json(request, { error: "操作太快，请 6 秒后再试" }, 429);
 
       /* 免费次数用完后先扣积分再跑：余额不够的人不该先花掉模型的钱。
          抓不到页面 / 模型出错时把这次扣的积分原路退回。 */
@@ -9025,6 +9192,9 @@ async function handleApiInner(request, env, ctx) {
       const code = String(body.code || "").trim().toUpperCase().replace(/\s+/g, "");
       if (!code) return json(request, { error: "请输入兑换码" }, 400);
       if (!REDEEM_CODE_RE.test(code)) return json(request, { error: "兑换码格式不对，应形如 SHUB-XXXX-XXXX" }, 400);
+      /* 防止脚本猜码：同一账号 15 分钟内最多试 20 次 */
+      const redeemRl = await rateLimitHit(`redeem:try:${sid}`, 900);
+      if (redeemRl > 20) return json(request, { error: "尝试次数过多，请 15 分钟后再试" }, 429);
 
       const legacyCode = await kvGetJSON(env, redeemKey(code), null, true);
       try {
@@ -9452,6 +9622,9 @@ async function handleApiInner(request, env, ctx) {
             need: due,
           }, 402);
         }
+        if (useLaunchCard && !(await claimRewardCardOnce(env, identity, body.cardId))) {
+          return json(request, { error: "这张活动发布卡已被使用，请刷新后重试" }, 400);
+        }
       }
 
       const ev = {
@@ -9584,10 +9757,15 @@ async function handleApiInner(request, env, ctx) {
       const nowIso = new Date().toISOString();
 
       if (action === "edit") {
-        /* 已发布后锁定「会改变已报名者预期」的四项：时间、报名截止、名额、报名方式；
+        /* 审核中禁止修改：否则可以先按 7 天低价提交，审核通过前改成 60 天活动绕过补差价；
+           也避免审核的是旧内容、发布的是改过的内容（审核绕过）。 */
+        if (ev.status === "pending") {
+          return json(request, { error: "活动正在审核中，审核结果出来后再修改" }, 400);
+        }
+        /* 已发布/已下架后锁定「会改变已报名者预期」的四项：时间、报名截止、名额、报名方式；
            标题/正文/封面/表单字段仍然可改 —— 发起人需要能修错别字、补说明、
            给后续报名者加一个字段，而不是只能下架重建。 */
-        const locked = ev.status === "published";
+        const locked = ev.status !== "draft" && ev.status !== "rejected";
         const merged = { ...ev, ...body };
         const err = eventInputError(merged);
         if (err) return json(request, { error: err }, 400);
@@ -9644,6 +9822,9 @@ async function handleApiInner(request, env, ctx) {
             const due = Math.max(0, fee - cardVal);
             if (snap0.balance < due) {
               return json(request, { error: `积分不够：${days} 天的活动需要 ${fee} 积分（已用权益卡抵 ${cardVal}），当前 ${snap0.balance}`, balance: snap0.balance, need: due }, 402);
+            }
+            if (!(await claimRewardCardOnce(env, identity, cardUse.id))) {
+              return json(request, { error: "这张活动发布卡已被使用，请刷新后重试" }, 400);
             }
             cardUse.used = true;
             cardUse.usedAt = new Date().toISOString();
@@ -10124,7 +10305,7 @@ async function handleApiInner(request, env, ctx) {
         type: "ad",
         note: `续费赞助位 · ${slot.name}（${AD_DAYS} 天）`,
         ref: id,
-      });
+      }, { opId: `ad-renew:${id}:${slot.endAt}` });
       return json(request, { ok: true, slot: next, balance: wallet.balance, message: `已续费 ${AD_DAYS} 天` });
     }
 
@@ -10236,6 +10417,18 @@ async function handleApiInner(request, env, ctx) {
       }
       if (!product) return json(request, { error: "只能投放你自己名下的产品" }, 403);
 
+      const now = Date.now();
+      /* 位置容量校验：最多同时展示 ADS_MAX_ACTIVE 个，满员时不能收钱 */
+      const liveCount = (Array.isArray(all) ? all : []).filter(
+        (a) => a && a.endAt && !a.offlineAt && new Date(a.endAt).getTime() > now,
+      ).length;
+      if (liveCount >= ADS_MAX_ACTIVE) {
+        return json(request, {
+          error: `赞助位已满（最多同时展示 ${ADS_MAX_ACTIVE} 个），请等有位置空出来再投或续费已有位置`,
+          code: "ads_full",
+        }, 409);
+      }
+
       /* 赞助 7 天投放卡：直接抵扣一周 AD_PRICE，不扣积分 */
       let usedAdCard = false;
       if (body.cardId) {
@@ -10247,8 +10440,6 @@ async function handleApiInner(request, env, ctx) {
       if (!usedAdCard && snap.balance < AD_PRICE) {
         return json(request, { error: `积分不够：一周需要 ${AD_PRICE} 积分，当前 ${snap.balance}`, balance: snap.balance }, 402);
       }
-
-      const now = Date.now();
       const slot = {
         id: newId(),
         slug,
@@ -10268,6 +10459,9 @@ async function handleApiInner(request, env, ctx) {
         const inv = await rewardInventoryRead(env, sid);
         const card = inv.cards.find((c) => c && c.id === body.cardId && c.item === "ad7" && !c.used);
         if (!card) return json(request, { error: "这张赞助投放卡不可用（已使用或不存在）" }, 400);
+        if (!(await claimRewardCardOnce(env, identity, card.id))) {
+          return json(request, { error: "这张赞助投放卡已被使用，请刷新后重试" }, 400);
+        }
         card.used = true;
         card.usedAt = new Date().toISOString();
         card.note = `赞助位 7 天投放 · ${product.name}`;

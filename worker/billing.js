@@ -285,6 +285,9 @@ export class SolHubBilling {
       case "redeemCreate": return this.redeemCreate(body, storage);
       case "redeemList": return this.redeemList(body, storage);
       case "redeem": return this.redeem(body, storage);
+      case "bountyClaim": return this.bountyClaim(body, storage);
+      case "bountyClose": return this.bountyClose(body, storage);
+      case "cardClaim": return this.cardClaim(body, storage);
       case "vcodeClaim": return this.vcodeClaim(body, storage);
       case "vcodeRelease": return this.vcodeRelease(body, storage);
       default: throw new BillingError(404, "UNKNOWN_ACTION", "unknown action");
@@ -574,6 +577,93 @@ export class SolHubBilling {
     const codes = buildRedeemIndex(indexRecords);
     await storage.put(REDEEM_INDEX, codes);
     return { ok: true, codes };
+  }
+
+  /**
+   * 悬赏托管状态：剩余名额 + 已领奖反馈。
+   * 以前完全靠 KV 整表读改写，并发/缓存会让同一条反馈重复发奖，或 1 个名额发出 N 份；
+   * 挪进 DO 事务后「名额扣减 + 单反馈幂等 + 发积分」一次原子提交。
+   * 老悬赏首次进入时用调用方传来的 KV 快照初始化，后面的判断只认 DO。
+   */
+  async bountyStateRead(storage, body) {
+    const bountyId = requiredText(body.bountyId, "bountyId");
+    const key = `bounty:${bountyId}`;
+    let state = await storage.get(key);
+    if (!state || typeof state !== "object") {
+      const slots = Math.max(0, Math.min(100, Math.floor(numberOrZero(body.slots))));
+      const rawRemaining = body.remaining == null ? slots : Math.floor(numberOrZero(body.remaining));
+      const remaining = Math.max(0, Math.min(slots, rawRemaining));
+      const claimed = {};
+      if (Array.isArray(body.acceptedReplies)) {
+        for (const id of body.acceptedReplies) {
+          if (id) claimed[String(id)] = true;
+        }
+      }
+      state = { slots, remaining, claimed, closed: false };
+      await storage.put(key, state);
+    }
+    return { bountyId, key, state };
+  }
+
+  async bountyClaim(body, storage = this.ctx.storage) {
+    const uid = requiredText(body.uid, "uid");
+    const replyId = requiredText(body.replyId, "replyId");
+    const payout = requiredNumber(body.payout, "payout");
+    if (payout <= 0) throw new BillingError(400, "INVALID_ARGUMENT", "payout must be positive");
+    const { key, state, bountyId } = await this.bountyStateRead(storage, body);
+    if (state.closed) throw new BillingError(409, "BOUNTY_CLOSED", "悬赏已结束");
+    if (state.claimed && state.claimed[replyId]) {
+      throw new BillingError(409, "BOUNTY_ALREADY_PAID", "这条反馈的奖励已经发放过了");
+    }
+    if ((Number(state.remaining) || 0) <= 0) {
+      throw new BillingError(409, "BOUNTY_NO_SLOTS", "悬赏名额已经用完");
+    }
+    const account = await ensureAccount(storage, uid, body.legacy);
+    const { wallet } = await applyPoints(storage, uid, account, payout, {
+      type: "bounty_reward",
+      note: String(body.note || "悬赏反馈被采纳").slice(0, 80),
+      ref: String(body.ref || bountyId || ""),
+    });
+    state.remaining = Math.max(0, Number(state.remaining) - 1);
+    state.claimed = { ...(state.claimed || {}), [replyId]: new Date().toISOString() };
+    await storage.put(key, state);
+    return { ok: true, wallet, payout, remaining: state.remaining };
+  }
+
+  async bountyClose(body, storage = this.ctx.storage) {
+    const uid = requiredText(body.uid, "uid");
+    const unit = nonNegativeNumber(body.unit, "unit");
+    const { key, state, bountyId } = await this.bountyStateRead(storage, body);
+    if (state.closed) {
+      return { ok: true, closed: true, dup: true, refund: 0, remaining: 0, wallet: null };
+    }
+    const remaining = Math.max(0, Math.floor(numberOrZero(state.remaining)));
+    const refund = Math.max(0, Math.floor(remaining * unit));
+    let wallet = null;
+    if (refund > 0) {
+      const account = await ensureAccount(storage, uid, body.legacy);
+      const applied = await applyPoints(storage, uid, account, refund, {
+        type: "bounty_refund",
+        note: String(body.note || "悬赏退回剩余托管").slice(0, 80),
+        ref: String(body.ref || bountyId || ""),
+      });
+      wallet = applied.wallet;
+    }
+    state.closed = true;
+    state.remaining = 0;
+    await storage.put(key, state);
+    return { ok: true, closed: true, dup: false, refund, remaining: 0, wallet };
+  }
+
+  /** 权益卡一次性消费占位：同一张卡并发使用时只有一个请求能占成功 */
+  async cardClaim(body, storage = this.ctx.storage) {
+    const uid = requiredText(body.uid, "uid");
+    const cardId = requiredText(body.cardId, "cardId");
+    const key = `card:use:${uid}:${cardId}`;
+    const prev = await storage.get(key);
+    if (prev) return { ok: true, claimed: false };
+    await storage.put(key, { at: new Date().toISOString() });
+    return { ok: true, claimed: true };
   }
 
   async vcodeClaim(body, storage = this.ctx.storage) {

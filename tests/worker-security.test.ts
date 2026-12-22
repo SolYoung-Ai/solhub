@@ -815,3 +815,116 @@ describe("开发者名录展示所有真实注册账号", () => {
     expect(logins).not.toContain("bad_user");
   });
 });
+
+describe("悬赏托管并发与幂等", () => {
+  it("同一反馈即使 KV 状态陈旧也不能重复发放奖励", async () => {
+    const { env, kv, billing } = makeEnv();
+    await seedAccount(kv, { email: "owner@example.com", handle: "owner", uid: UID_A });
+    await seedSession(kv, "owner-session", { uid: UID_A, email: "owner@example.com" });
+    await seedAccount(kv, { email: "replier@example.com", handle: "replier", uid: UID_V });
+    const baseBounty = {
+      id: "bounty-1",
+      owner: "owner@example.com",
+      ownerUid: UID_A,
+      ownerHandle: "owner",
+      ownerName: "Owner",
+      title: "Need feedback",
+      desc: "Tell me what to improve",
+      unit: 100,
+      slots: 1,
+      remaining: 1,
+      status: "open",
+      createdAt: "2026-12-01T00:00:00.000Z",
+      expiresAt: "2099-01-01T00:00:00.000Z",
+      replies: [
+        {
+          id: "reply-1",
+          user: "replier@example.com",
+          userUid: UID_V,
+          userHandle: "replier",
+          userName: "Replier",
+          text: "Great feedback with enough detail.",
+          createdAt: "2026-12-01T00:00:00.000Z",
+          accepted: false,
+        },
+      ],
+    };
+    await putJSON(kv, "bounties:v1", [baseBounty]);
+
+    const accept = () =>
+      request(env, "/bounties/accept", {
+        method: "POST",
+        cookie: "owner-session",
+        body: { id: "bounty-1", replyId: "reply-1" },
+      });
+    const first = await accept();
+    expect(first.status).toBe(200);
+    expect(first.body).toMatchObject({ ok: true, payout: 90, remaining: 0, status: "done" });
+    expect((await billing.snapshot(UID_V)).wallet.balance).toBe(90);
+
+    /* 模拟 KV 缓存陈旧：列表回到 open/remaining=1/reply 未采纳，再次采纳仍应被账务 DO 挡住 */
+    await putJSON(kv, "bounties:v1", [baseBounty]);
+    const replay = await accept();
+    expect(replay.status).toBe(409);
+    expect(replay.body.error).toBe("这条反馈已经采纳过了");
+    expect((await billing.snapshot(UID_V)).wallet.balance).toBe(90);
+  });
+});
+
+describe("积分与排行防刷加固", () => {
+  it("匿名收藏接口不信任前端 vid：同一 IP+UA 只能给同一产品加一次", async () => {
+    const { env } = makeEnv();
+    const first = await request(env, "/stats/fav", {
+      method: "POST",
+      body: { slug: "app-x", on: true, vid: "fake-1" },
+    });
+    expect(first.status).toBe(200);
+    expect(first.body.counted).toBe(true);
+    const second = await request(env, "/stats/fav", {
+      method: "POST",
+      body: { slug: "app-x", on: true, vid: "fake-2" },
+    });
+    expect(second.body.counted).toBe(false);
+    const list = await request(env, "/stats/favs");
+    expect(list.body.favs["app-x"]).toBe(1);
+  });
+
+  it("任务奖励领取需要邮箱验证，且清除领取记录后重放也不会重复加分", async () => {
+    const { env, kv } = makeEnv();
+    await seedAccount(kv, { email: "taskguard@example.com", handle: "taskguard", uid: UID_V });
+    await seedSession(kv, "taskguard-session", { uid: UID_V, email: "taskguard@example.com" });
+    const user = JSON.parse((await kv.get("user:taskguard@example.com"))!);
+    user.emailVerified = false;
+    user.hasAvatar = true;
+    await putJSON(kv, "user:taskguard@example.com", user);
+
+    const unverified = await request(env, "/rewards/tasks/claim", {
+      method: "POST",
+      cookie: "taskguard-session",
+      body: { id: "avatar" },
+    });
+    expect(unverified.status).toBe(403);
+    expect(unverified.body.code).toBe("email_unverified");
+
+    user.emailVerified = true;
+    await putJSON(kv, "user:taskguard@example.com", user);
+    const first = await request(env, "/rewards/tasks/claim", {
+      method: "POST",
+      cookie: "taskguard-session",
+      body: { id: "avatar" },
+    });
+    expect(first.status).toBe(200);
+    const balance = first.body.balance;
+    expect(balance).toBeGreaterThanOrEqual(50);
+
+    /* 模拟 KV 缓存陈旧/领取记录丢失：opId 幂等保证不会重复加分 */
+    await kv.delete("rewards:claims:v1:taskguard@example.com");
+    const replay = await request(env, "/rewards/tasks/claim", {
+      method: "POST",
+      cookie: "taskguard-session",
+      body: { id: "avatar" },
+    });
+    expect(replay.status).toBe(200);
+    expect(replay.body.balance).toBe(balance);
+  });
+});

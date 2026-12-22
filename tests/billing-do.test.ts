@@ -373,6 +373,91 @@ describe("SolHubBilling 迁移边界与冲突校验", () => {
   });
 });
 
+describe("SolHubBilling cardClaim", () => {
+  it("同一张权益卡只能被占成功一次", async () => {
+    const { billing } = await setup();
+    const first = await ok(billing, { action: "cardClaim", uid: "u1", cardId: "card-1" });
+    expect(first).toMatchObject({ claimed: true });
+    const again = await ok(billing, { action: "cardClaim", uid: "u1", cardId: "card-1" });
+    expect(again).toMatchObject({ claimed: false });
+  });
+});
+
+describe("SolHubBilling bounty escrow", () => {
+  it("同一反馈只发一次奖，名额扣完即止，关闭退款也只退一次", async () => {
+    const { billing } = await setup();
+    await ok(billing, {
+      action: "adjust",
+      uid: "owner",
+      amount: 1000,
+      opId: "seed-owner",
+      entry: { type: "grant", ref: "seed" },
+    });
+    const claim = {
+      action: "bountyClaim",
+      uid: "reply1",
+      bountyId: "b1",
+      replyId: "r1",
+      slots: 1,
+      remaining: 1,
+      acceptedReplies: [],
+      payout: 90,
+      note: "悬赏反馈被采纳",
+    };
+    const first = await ok(billing, claim);
+    expect(first).toMatchObject({ payout: 90, remaining: 0, wallet: { balance: 90 } });
+    const dup = await call(billing, claim);
+    expect(dup.status).toBe(409);
+    expect(dup.body.code).toBe("BOUNTY_ALREADY_PAID");
+
+    const noSlot = await call(billing, { ...claim, uid: "reply2", replyId: "r2" });
+    expect(noSlot.status).toBe(409);
+    expect(noSlot.body.code).toBe("BOUNTY_NO_SLOTS");
+
+    const close = {
+      action: "bountyClose",
+      uid: "owner",
+      bountyId: "b1",
+      slots: 1,
+      remaining: 1,
+      acceptedReplies: ["r1"],
+      unit: 100,
+      note: "关闭悬赏退回",
+    };
+    const closed = await ok(billing, close);
+    expect(closed).toMatchObject({ refund: 0, dup: false });
+    const again = await ok(billing, close);
+    expect(again).toMatchObject({ refund: 0, dup: true });
+  });
+
+  it("关闭时按剩余名额退托管积分，重复关闭不再退款", async () => {
+    const { billing } = await setup();
+    await ok(billing, {
+      action: "adjust",
+      uid: "owner2",
+      amount: 500,
+      opId: "seed-owner2",
+      entry: { type: "grant", ref: "seed" },
+    });
+    const close = {
+      action: "bountyClose",
+      uid: "owner2",
+      bountyId: "b2",
+      slots: 3,
+      remaining: 2,
+      acceptedReplies: [],
+      unit: 200,
+      note: "关闭悬赏退回",
+    };
+    const closed = await ok(billing, close);
+    expect(closed).toMatchObject({ refund: 400, dup: false, wallet: { balance: 900 } });
+    const again = await ok(billing, close);
+    expect(again).toMatchObject({ refund: 0, dup: true });
+    const snap = await ok(billing, { action: "snapshot", uid: "owner2" });
+    expect(snap.wallet.balance).toBe(900);
+  });
+});
+
 describe("SolHubBilling vcode quota", () => {
   it("并发抢占不会超发，跨天重置，失败退回后可再次占用", async () => {
     const { billing, storage } = await setup();

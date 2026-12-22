@@ -10,6 +10,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowRight, ExternalLink, Loader2, RefreshCw, Rss, Send, Trash2 } from "lucide-react";
 import { p } from "@/lib/paths";
+import { ensureHttps } from "@/lib/utils";
 import { fetchMeState } from "@/lib/auth";
 import { deleteUpdate, fetchUpdates, type ProductUpdate } from "@/lib/updates";
 import type { Locale } from "@/i18n";
@@ -253,7 +254,7 @@ export default function UpdatesFeed({ locale = "zh" }: { locale?: Locale }) {
                       </a>
                       {item.websiteUrl && (
                         <a
-                          href={item.websiteUrl}
+                          href={ensureHttps(item.websiteUrl)}
                           target="_blank"
                           rel="noreferrer noopener"
                           className="inline-flex items-center gap-1 text-[11px] text-muted-foreground transition-colors hover:text-accent"
