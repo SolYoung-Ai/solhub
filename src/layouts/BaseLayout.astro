@@ -129,9 +129,9 @@ const orgJsonLd = {
     <link rel="canonical" href={canonical} />
     {/* 静态资源不加语言前缀：p() 带 locale 会生成 /en/favicon.png，
         而 public/ 下的文件只构建到根目录，英文页会 404（表现为英文站没有图标）。 */}
-    <link rel="icon" type="image/png" href={p("/favicon.png")} />
-    <link rel="icon" type="image/svg+xml" href={p("/favicon.svg")} />
-    <link rel="icon" href={p("/favicon.ico")} sizes="any" />
+    <link rel="icon" type="image/png" href={p("/favicon.png?v=2")} />
+    <link rel="icon" type="image/svg+xml" href={p("/favicon.svg?v=2")} />
+    <link rel="icon" href={p("/favicon.ico?v=2")} sizes="any" />
     <link rel="apple-touch-icon" href={p("/apple-touch-icon.png")} />
     <meta name="solhub-base" content={baseUrl()} />
 

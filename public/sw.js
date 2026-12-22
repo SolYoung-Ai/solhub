@@ -10,8 +10,8 @@
    - ASSETS：带内容哈希的 _astro 资源、图标、数据快照、字体，缓存优先
    ============================================================ */
 
-/* v48（2026-12-23）：页头恢复图形标 + 文字锁合，按参考比例调整（桌面 32px + 20px）。 */
-const VERSION = "v48";
+/* v49（2026-12-23）：favicon 改为白底圆角方标并放大居中，跟齐其他站点图标。 */
+const VERSION = "v49";
 const STATIC = `solhub-static-${VERSION}`;
 const PAGES = `solhub-pages-${VERSION}`;
 const ASSETS = `solhub-assets-${VERSION}`;
