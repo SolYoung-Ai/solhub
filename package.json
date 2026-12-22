@@ -6,6 +6,7 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
+    "prebuild": "node scripts/sync-community-from-api.mjs",
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
