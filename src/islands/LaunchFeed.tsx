@@ -283,7 +283,7 @@ export default function LaunchFeed({
       {/* 时间流 */}
       <div className="flex items-center justify-between px-1">
         <p className="text-[12px] text-muted-foreground">
-          {en ? `${page.total} launched products` : `共 ${page.total} 个已收录产品`}
+          {en ? `${page.total} indie products listed` : `共 ${page.total} 个独立产品`}
         </p>
         <p className="text-[11px] text-muted-foreground">
           {en ? "Boosted first, then newest" : "助推优先，其余按收录时间"}

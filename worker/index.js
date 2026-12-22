@@ -7489,13 +7489,21 @@ async function handleApiInner(request, env, ctx) {
         const prev = active.get(b.slug);
         if (!prev || Date.parse(b.startAt || 0) > Date.parse(prev.startAt || 0)) active.set(b.slug, b);
       }
-      /* 合并去重：以社区数据为主，目录补充；只保留独立产品 */
+      /* 合并去重：以社区数据为主，目录补充；只保留独立产品。
+         目录索引 product-index.json 没有 makerType 字段，必须先把社区里标记为
+         company 的 slug 记下来，否则这些公司产品会从索引里「借尸还魂」混进发射台。 */
       const seen = new Set();
+      const hiddenOrCompany = new Set();
       const raw = [];
       const merged = [...community, ...index];
       merged.forEach((p, i) => {
-        if (!p || !p.slug || seen.has(p.slug) || p.makerType === "company") return;
+        if (!p || !p.slug || seen.has(p.slug)) return;
         seen.add(p.slug);
+        if (p.hidden || p.makerType === "company") {
+          hiddenOrCompany.add(p.slug);
+          return;
+        }
+        if (hiddenOrCompany.has(p.slug)) return;
         raw.push({ p, order: i });
       });
 

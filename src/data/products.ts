@@ -35,7 +35,10 @@ function withThumb(p: Product): Product {
   return { ...p, icon: p.icon.replace("/icons/", "/icons/w/").replace(/\.png$/i, ".webp") };
 }
 
-export const products: Product[] = (communityProducts as Product[]).map(withThumb);
+/* 作者主动隐藏的产品（hidden=true）不进入静态构建的公开列表，与 /community 接口口径一致 */
+export const products: Product[] = (communityProducts as Product[])
+  .filter((p) => p && p.slug && !p.hidden)
+  .map(withThumb);
 
 export function getProduct(slug: string): Product | undefined {
   return products.find((p) => p.slug === slug);

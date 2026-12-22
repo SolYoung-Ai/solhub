@@ -1020,6 +1020,26 @@ describe("擂台只统计登录且已验证邮箱的收藏", () => {
   });
 });
 
+describe("产品数量口径一致", () => {
+  it("发射台只统计独立产品：目录索引里的公司 slug 不会绕过 makerType 混入", async () => {
+    const { env, kv } = makeEnv();
+    await putJSON(kv, "catalog:community:v1", [
+      { slug: "indie-a", name: "Indie A", makerType: "indie", submittedBy: "editor", publishedAt: "2026-12-20" },
+      { slug: "company-b", name: "Company B", makerType: "company", submittedBy: "editor", publishedAt: "2026-12-20" },
+      { slug: "hidden-c", name: "Hidden C", makerType: "indie", hidden: true, submittedBy: "editor", publishedAt: "2026-12-20" },
+    ]);
+    await putJSON(kv, "catalog:index:v1", [
+      { slug: "indie-a", name: "Indie A" },
+      { slug: "company-b", name: "Company B" },
+      { slug: "hidden-c", name: "Hidden C" },
+    ]);
+    const res = await request(env, "/launchpad?limit=40");
+    expect(res.status).toBe(200);
+    expect(res.body.total).toBe(1);
+    expect(res.body.items.map((x: any) => x.slug)).toEqual(["indie-a"]);
+  });
+});
+
 describe("注册与验证设备限流", () => {
   it("同一设备一天最多注册 2 个账号，第 3 个返回 429", async () => {
     const { env } = makeEnv();

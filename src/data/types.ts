@@ -58,6 +58,8 @@ export interface Product {
    * 首页只收录 indie，大厂产品仍留在产品页可搜可筛。
    */
   makerType?: "indie" | "company";
+  /** 作者主动隐藏的产品：不在首页 / 产品页 / 搜索等公开列表展示 */
+  hidden?: boolean;
   /** 是否为演示数据。演示数据不会获得虚假核验状态。 */
   isDemo: boolean;
 }

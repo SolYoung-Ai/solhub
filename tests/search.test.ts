@@ -12,18 +12,18 @@ describe("Search index", () => {
   });
 
   it("finds products by name", () => {
-    const r = searchIndex("solyoung", index);
-    expect(r.some((e) => e.slug === "solyoung")).toBe(true);
+    const r = searchIndex("insight", index);
+    expect(r.some((e) => e.slug === "xinsight")).toBe(true);
   });
 
   it("finds by tag", () => {
-    const r = searchIndex("portfolio", index);
-    expect(r.some((e) => e.slug === "solyoung")).toBe(true);
+    const r = searchIndex("analytics", index);
+    expect(r.some((e) => e.slug === "xinsight")).toBe(true);
   });
 
   it("finds by Chinese keyword", () => {
-    const r = searchIndex("作品集", index);
-    expect(r.some((e) => e.slug === "solyoung")).toBe(true);
+    const r = searchIndex("账号", index);
+    expect(r.some((e) => e.slug === "xinsight")).toBe(true);
   });
 
   it("returns empty for no query", () => {

@@ -10,8 +10,8 @@
    - ASSETS：带内容哈希的 _astro 资源、图标、数据快照、字体，缓存优先
    ============================================================ */
 
-/* v37（2026-12-22）：擂台改为只统计已验证账号收藏，收藏上报携带登录会话。 */
-const VERSION = "v37";
+/* v38（2026-12-22）：统一产品数量口径，修正发射台混入平台工具并同步社区目录。 */
+const VERSION = "v38";
 const STATIC = `solhub-static-${VERSION}`;
 const PAGES = `solhub-pages-${VERSION}`;
 const ASSETS = `solhub-assets-${VERSION}`;

@@ -461,6 +461,15 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
 
   const shown = filteredProducts;
   const total = shown.length;
+  const makerCounts = useMemo(() => {
+    let indie = 0;
+    let company = 0;
+    for (const p of catalog) {
+      if ((p.makerType || "indie") === "company") company += 1;
+      else indie += 1;
+    }
+    return { indie, company };
+  }, [catalog]);
 
   /* 首屏只铺 PAGE_SIZE 行，其余点「加载更多」追加。
      200 多行一次铺开是约 8000 个节点，手机端首帧和滚动都要为看不见的内容付钱；
@@ -632,8 +641,10 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
 
       <p className="mt-4 text-center text-xs text-muted-foreground">
         {usesEnglishCopy(locale)
-          ? `${total} listed · verification reflects actual SolHub checks`
-          : `共 ${total} 个 · 核验状态以 SolHub 实际核验为准`}
+          ? `${total} listed${!filtering ? ` (${makerCounts.indie} indie · ${makerCounts.company} company)` : ""} · verification reflects actual SolHub checks`
+          : !filtering
+            ? `共 ${total} 个（独立开发者 ${makerCounts.indie} · 平台工具 ${makerCounts.company}）· 核验状态以 SolHub 实际核验为准`
+            : `共 ${total} 个 · 核验状态以 SolHub 实际核验为准`}
       </p>
     </div>
   );
