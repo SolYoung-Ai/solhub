@@ -807,7 +807,7 @@ describe("开发者名录展示所有真实注册账号", () => {
     await seedAccount(kv, { email: "bad@example.com", handle: "bad_user", uid: UID_B });
     await kv.put("ban:bad_user", JSON.stringify({ banned: true, reason: "test" }));
 
-    // 编辑部官方账号：不计入注册用户 / 开发者
+    // 编辑部官方账号：计入注册用户 / 开发者，与名录总数保持一致
     const UID_EDITOR = "44444444-4444-4444-8444-444444444444";
     await seedAccount(kv, { email: "solhub_editor@official.local", handle: "solhub_editor", uid: UID_EDITOR });
     const editor = JSON.parse((await kv.get("user:solhub_editor@official.local"))!);
@@ -829,13 +829,13 @@ describe("开发者名录展示所有真实注册账号", () => {
     expect(logins).toContain("realuser");
     expect(logins).not.toContain("bad_user");
     expect(res.body.creators.every((c: any) => !("_email" in c))).toBe(true);
-    expect(res.body.stats).toMatchObject({ registeredUsers: 2, developers: 1, officialAccounts: 1 });
+    expect(res.body.stats).toMatchObject({ registeredUsers: 3, developers: 2, officialAccounts: 1 });
 
     const statsRes = await request(env, "/stats/public");
     expect(statsRes.status).toBe(200);
     expect(statsRes.body.stats).toMatchObject({
-      registeredUsers: 2,
-      developers: 1,
+      registeredUsers: 3,
+      developers: 2,
       officialAccounts: 1,
       products: {
         total: 3,

@@ -97,7 +97,7 @@ export interface Creator {
 export interface CreatorList {
   total: number;
   counts: { all: number; verified: number; products: number };
-  /** 真实口径：注册用户（不含官方/编辑部）、其中已提交产品的开发者、官方/编辑部账号数 */
+  /** 账号统计：注册用户（含官方/编辑部，与列表总数一致）、其中已提交产品的开发者 */
   stats: { registeredUsers: number; developers: number; officialAccounts: number };
   creators: Creator[];
   /** 还有下一页（服务端按 offset 分页，避免名录一多就只给前 N 个人） */

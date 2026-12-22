@@ -2,8 +2,8 @@
  * 全站公开统计口径（/stats/public）。
  *
  * 口径：
- * - registeredUsers：邮箱注册的真实用户，不含官方 / 编辑部账号
- * - developers：其中已提交产品的用户
+ * - registeredUsers：邮箱注册账号（含官方 / 编辑部，与名录列表一致）
+ * - developers：其中已提交产品的账号
  * - products：用户提交与编辑部自动收录分开计数，排除 hidden
  *
  * 首页与开发者名录共用服务端同一份 creatorsList / community 数据源，

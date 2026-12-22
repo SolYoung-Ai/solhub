@@ -636,13 +636,7 @@ export default function Creators({
                       : `${data.counts.all} 位开发者`}
               </span>
               <span className="hidden shrink-0 text-[12px] text-muted-foreground sm:inline">
-                {data.stats.officialAccounts > 0
-                  ? en
-                    ? `incl. ${data.stats.officialAccounts} official accounts · ranked by product count`
-                    : `含 ${data.stats.officialAccounts} 个官方/编辑部账号 · 按收录数量排序`
-                  : en
-                    ? "ranked by product count"
-                    : "按收录数量排序"}
+                {en ? "ranked by product count" : "按收录数量排序"}
               </span>
             </div>
             <a

@@ -4259,13 +4259,13 @@ async function creatorsList(env, imgBase) {
   return list;
 }
 
-/** 真实账号口径：排除官方/编辑部账号，且只统计邮箱注册用户 */
+/** 账号口径：与名录列表一致，官方/编辑部账号也计入，避免总数与列表对不上 */
 function creatorsPublicStats(list) {
   const all = Array.isArray(list) ? list : [];
-  const real = all.filter((c) => c && !c.official && c._email === true);
+  const emailUsers = all.filter((c) => c && c._email === true);
   return {
-    registeredUsers: real.length,
-    developers: real.filter((c) => c.productCount > 0).length,
+    registeredUsers: emailUsers.length,
+    developers: emailUsers.filter((c) => c.productCount > 0).length,
     officialAccounts: all.filter((c) => c && c.official).length,
   };
 }
@@ -8608,8 +8608,8 @@ async function handleApiInner(request, env, ctx) {
     }
 
     /* ---------- 全站公开统计口径（首页与各列表页共用） ----------
-       注册用户 = 邮箱注册的真实用户（不含官方/编辑部）；
-       开发者 = 其中已提交产品的用户；
+       注册用户 = 邮箱注册账号（含官方/编辑部，与名录列表一致）；
+       开发者 = 其中已提交产品的账号；
        产品 = 用户提交 + 编辑部自动收录分开计数，排除 hidden。 */
     if (url.pathname === "/stats/public" && request.method === "GET") {
       if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
