@@ -21,7 +21,7 @@ import { usesEnglishCopy } from "@/i18n";
 type Platform = "windows" | "macos" | "ios" | "wechat";
 
 /** 微信小程序码（扫码打开 SolHub 小程序） */
-const MINI_PROGRAM_CODE = "/icons/solhub-miniprogram.jpg";
+const MINI_PROGRAM_CODE = "/icons/solhub-miniprogram.jpg?v=2";
 
 type InstallPromptEvent = Event & {
   prompt: () => Promise<void>;

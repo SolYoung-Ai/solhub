@@ -10,8 +10,8 @@
    - ASSETS：带内容哈希的 _astro 资源、图标、数据快照、字体，缓存优先
    ============================================================ */
 
-/* v49（2026-12-23）：favicon 改为白底圆角方标并放大居中，跟齐其他站点图标。 */
-const VERSION = "v49";
+/* v50（2026-12-23）：品牌图与小程序码资源加 ?v=2，绕开旧 logo 的浏览器长缓存。 */
+const VERSION = "v50";
 const STATIC = `solhub-static-${VERSION}`;
 const PAGES = `solhub-pages-${VERSION}`;
 const ASSETS = `solhub-assets-${VERSION}`;
@@ -25,7 +25,7 @@ const PRECACHE = [
   "/manifest.webmanifest",
   "/icons/app-192.png",
   "/icons/app-512.png",
-  "/solhub-mark.png",
+  "/solhub-mark.png?v=2",
 ];
 
 self.addEventListener("install", (event) => {

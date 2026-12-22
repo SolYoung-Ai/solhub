@@ -352,7 +352,7 @@ export default function Creators({
               href={p("/", locale)}
               className="inline-flex items-center gap-1.5 text-[13px] font-medium text-foreground transition-colors hover:text-accent"
             >
-              <img src={p("/solhub-mark.png")} alt="" width={16} height={16} className="shrink-0" />
+              <img src={p("/solhub-mark.png?v=2")} alt="" width={16} height={16} className="shrink-0" />
               SolHub
             </a>
           ) : (

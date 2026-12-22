@@ -221,7 +221,7 @@ export default function AuthPage({ locale = "zh", next = "" }: { locale?: Locale
         <div className="order-1 lg:order-2">
           <div className="glass-panel rounded-[18px] p-6 sm:p-8">
             <div className="mb-5 flex justify-center">
-              <img src={p("/solhub-mark.png")} alt="SolHub" width={52} height={52} className="block h-[52px] w-[52px]" />
+              <img src={p("/solhub-mark.png?v=2")} alt="SolHub" width={52} height={52} className="block h-[52px] w-[52px]" />
             </div>
             {/* Tab 切换：iOS 分段控件（凹槽 + 浮起的玻璃滑块）
                 glisse 的每段是定宽（--lg-tab-width），滑块和标签层都按这个值算

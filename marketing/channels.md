@@ -1,50 +1,43 @@
-# 渠道列表与每周排班
+# 推广渠道：海外免费目录 / 聚合站 / MCP 目录
 
-> 原则：每个渠道都先看最新版规；同一天不重复发同一内容；需要登录的渠道若未登录/遇验证码就只出草稿。
+> 原则：只做**海外可免费提交网站**的平台。零付费；免登录表单直接提交；需要登录 / 验证码 / 付费 / 挂 badge 的只记录不硬闯。不做 X、即刻、小红书等社媒平台。
 
-## 每周排班
+## 渠道分类
 
-| 星期 | 中文渠道 | 英文渠道 | 当日额外动作 |
-| --- | --- | --- | --- |
-| 周一 | V2EX 分享创造（每周 1 篇） | Reddit r/SideProject（每周 1 条） | 新一周素材开工 |
-| 周二 | 掘金（技术向，2 周 1 篇即可） | Reddit r/indiehackers / r/mcp（参与讨论，少发帖） | 目录提交 2 个 |
-| 周三 | 知乎回答 1 个高相关问题 | dev.to 文章（canonical 指向 SolHub） | 目录提交 2 个 |
-| 周四 | 少数派 Matrix 或即刻长内容 | Reddit r/InternetIsBeautiful / r/coolgithubprojects 轮换 | 目录提交 2 个 |
-| 周五 | 即刻 / 小红书 | Indie Hackers 发帖或更新 | 给公开收稿的 newsletter/目录维护者发 3 封投稿邮件（若邮箱可用） |
-| 周六 | 小红书干货图文 | X 周总结 thread | 目录提交 2 个 |
-| 周日 | — | — | 复盘数据、排下周选题、准备首发类素材 |
+| 类型 | 说明 | 代表渠道 |
+| --- | --- | --- |
+| MCP 目录（优先） | 提交 SolHub MCP server（远程 HTTP 端点 + 仓库 + 描述） | MCPServers.org（已提交）、AllMCPs（已提交）、AgentNDX（已提交）、MCP Catalog、PulseMCP、Glama、mcp.so、Protodex、MCPHubz、Smithery、Official MCP Registry、TheMCPDir |
+| 产品目录 / 聚合站 | 提交 solhub.work 网站（名称 + URL + 英文描述 + 邮箱） | TechTools.cz Launchpad（已上线）、DevElif（已收录）、SaaSLineup、TheSaaSDir、Twelve Tools、Neeed、Launching Next、Uneed、Fazier、Microlaunch、BetaList、Peerlist、SaaSHub、AlternativeTo、StartupBase、DevHunt、SideProjectors、ProductNest、Startup Buffer |
+| Launch / 创业目录 | 免费队列可接受长等待；不做付费加速 | Awesome Indie、Firsto、FridayHunt、OpenAlternative、StartupRanking、F6S、Product Watch、LaunchPact 等 |
 
-## 每天固定动作（各渠道通用）
+## 每日动作
 
-- **X / Twitter**：每天 1 条英文短帖（新品/工具/观点轮换），周末加 1 条周总结 thread。UTM：`utm_source=twitter`
-- **即刻**：每天 1 条中文短内容，配 1 张截图或卡片。UTM：`utm_source=jike`
-- **小红书**：每天 1 篇图文（主题轮换：新产品速递 / 工具清单 / 独立开发干货 / 避坑经验）；正文少放链接，引导主页。UTM：`utm_source=xiaohongshu`
+1. 从 `marketing/directories.csv` 取 `status=todo` 的渠道，以及新调研到的目录，逐个打开提交页核对现状（免费？免登录？要 badge？暂停？）。
+2. 免登录且免费的直接用浏览器填写提交，提交后验证成功并更新 CSV（`submitted` + 日期 + listing 链接）。
+3. 不能自动的按原因标记：`blocked_login` / `blocked_captcha` / `blocked_paused` / `blocked_upload` / `skip_paid` / `needs_badge` / `already_listed`，写进日报。
+4. 每天新增 5–8 个渠道线索，目标成功提交 2–3 个新目录。
 
-## 渠道明细
+## 常用新渠道数据源
 
-| 渠道 | 类型 | 链接 | 需登录 | 建议频率 | 规则/备注 |
-| --- | --- | --- | --- | --- | --- |
-| X / Twitter | 英文社媒 | https://x.com/ | 是 | 每天 1–2 条 | 英文短文案；不刷标签；每周一次 thread |
-| 即刻 | 中文社媒 | https://web.okjike.com/ | 是 | 每天 1 条 | 短内容 + 图；链接可放评论区 |
-| 小红书 | 中文社媒 | https://creator.xiaohongshu.com/ | 是 | 每天 1 篇 | 图文，关键词标题；避免硬广和裸链接 |
-| V2EX 分享创造 | 中文社区 | https://www.v2ex.com/go/create | 是 | 每周最多 1 篇 | 必须干货、讲清是什么/解决什么；禁止水贴和重复广告 |
-| 知乎 | 中文问答 | https://www.zhihu.com/ | 是 | 每周 2–3 个回答 | 挑已有高浏览老问题，回答里自然带工具和方法，不复制粘贴 |
-| 掘金 | 中文技术 | https://juejin.cn/ | 是 | 每 2 周 1 篇 | 技术复盘向（如 MCP 接入、独立产品 SEO、性能优化） |
-| 少数派 Matrix | 中文长文 | https://sspai.com/matrix | 是 | 每 2 周 1 篇投稿 | 长文质量要求高，先写进 queue 等确认 |
-| Reddit r/SideProject | 英文社区 | https://www.reddit.com/r/SideProject/ | 是 | 每周最多 1 条 | 很多天有 promo 限制，先看当天规则和置顶帖 |
-| Reddit r/indiehackers | 英文社区 | https://www.reddit.com/r/indiehackers/ | 是 | 每周 1–2 次互动 | 多回答问题少发广告；每周有 promo 主题帖 |
-| Reddit r/mcp | 英文社区 | https://www.reddit.com/r/mcp/ | 是 | 有更新时发 | SolHub MCP 服务器很适合；讲清 tools 和安全边界 |
-| Reddit r/InternetIsBeautiful | 英文社区 | https://www.reddit.com/r/InternetIsBeautiful/ | 是 | 2–3 周 1 条 | 只发真正有趣/好玩的站点或工具，不能看起来像广告 |
-| Reddit r/coolgithubprojects | 英文社区 | https://www.reddit.com/r/coolgithubprojects/ | 是 | 有开源相关再发 | 需要 GitHub 开源项目链接才合适 |
-| Hacker News Show HN | 英文社区 | https://news.ycombinator.com/submit | 是 | 一次性/里程碑 | 需提前准备；必须首发性质，不能反复提交同一链接 |
-| Indie Hackers | 英文社区 | https://www.indiehackers.com/ | 是 | 每周 1 次 | 更新 build log / 回答讨论，少硬广 |
-| dev.to | 英文长文 | https://dev.to/ | 免费 API token | 每周 1 篇 | 用 canonical_url 指回 SolHub 原文 |
-| Product Hunt | 英文发布 | https://www.producthunt.com/ | 是 | 一次性 launch | 需要素材、首评、时间安排；提前放 queue 等确认 |
+- LaunchWren 173 个启动目录数据：https://github.com/launchwren/launch-directories
+- Get100Users 免费 launch 目录实测（31 个）：https://get100users.app/free-launch-directories/
+- AjLaunch 免费目录清单：https://ajlaunch.com/blog/free-directory-submission-sites
+- Favors.dev 启动目录 Atlas（标注 open form / 账号 / 免费）：https://favors.dev/startup-launch-directories
 
-## 一次性 / 里程碑渠道（不每天刷）
+## 提交信息（固定）
 
-- Product Hunt（首发）
-- Hacker News Show HN（首发）
-- Reddit r/SideProject / r/InternetIsBeautiful 的首篇精品帖
-- 免费 launch 目录：见 `marketing/directories.csv`（每天提交 2 个，按清单走完为止）
-- MCP 目录：见 `marketing/directories.csv` 前三排（优先级最高）
+- 名称：`SolHub`
+- 网站：`https://solhub.work/`
+- MCP 文档页：`https://solhub.work/mcp/`
+- MCP 端点：`https://mcp.solhub.work/mcp`
+- 源码仓库：`https://github.com/SolYoung-Ai/solhub`
+- 邮箱：`solhub@agent.qq.com`
+- 默认分类：Search / Productivity / Developer Tools / Internet & Web / Aggregators
+- 描述文案见 `marketing/sop.md` 第二节。
+
+## 待用户决策 / 手动项
+
+- **挂 badge / 回链换免费 dofollow**：Twelve Tools、SaaSLineup、TheSaaSDir、Neeed 等要求把对方 badge 放到 solhub.work 页脚或单独页面；未经确认不改站。
+- **需要登录的渠道**：Glama、Protodex、Official MCP Registry、awesome-mcp-servers（GitHub）；ProductNest（Google）；Awesome Indie / Firsto / FridayHunt / DevPages（账号或邮箱登录）；mcp.so / PulseMCP 等付费或暂停。
+- **反爬拦截**：Launching Next、MCP Catalog 需用户手动提交。
+- **截图上传**：Startup Buffer 需手动上传截图。

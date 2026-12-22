@@ -11,7 +11,7 @@ import { X, ZoomIn } from "lucide-react";
 import type { Locale } from "@/i18n";
 import { tr } from "@/i18n";
 
-const MINI_PROGRAM_CODE = "/icons/solhub-miniprogram.jpg";
+const MINI_PROGRAM_CODE = "/icons/solhub-miniprogram.jpg?v=2";
 const WECHAT_LOGO = "/icons/wechat.svg";
 
 export default function MiniProgramPromo({ locale = "zh" }: { locale?: Locale }) {
