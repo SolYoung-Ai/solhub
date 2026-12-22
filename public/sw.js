@@ -10,8 +10,8 @@
    - ASSETS：带内容哈希的 _astro 资源、图标、数据快照、字体，缓存优先
    ============================================================ */
 
-/* v39（2026-12-23）：首页统计改为真实口径：注册用户、开发者、用户提交/编辑部收录分开。 */
-const VERSION = "v39";
+/* v40（2026-12-23）：移除首页首屏统计长句。 */
+const VERSION = "v40";
 const STATIC = `solhub-static-${VERSION}`;
 const PAGES = `solhub-pages-${VERSION}`;
 const ASSETS = `solhub-assets-${VERSION}`;

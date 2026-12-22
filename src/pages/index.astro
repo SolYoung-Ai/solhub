@@ -10,7 +10,6 @@ import { productCategoryNameLocalized } from "@/i18n/data";
 import SectionHeading from "@/components/SectionHeading.astro";
 import HeroSearch from "@/islands/HeroSearch.tsx";
 import HomeBuilders from "@/islands/HomeBuilders.tsx";
-import HomeStats from "@/islands/HomeStats.tsx";
 import publicStats from "@/data/public-stats.json";
 import Typewriter from "@/islands/Typewriter.tsx";
 import MiniProgramPromo from "@/islands/MiniProgramPromo.tsx";
@@ -160,18 +159,6 @@ const metaDesc = tr(
         ))}
       </div>
 
-      {/* 真实统计：数字来自 /stats/public 同一口径，不是写死的营销话术 */}
-      <HomeStats
-        client:load
-        locale={locale}
-        fallback={{
-          indie: totalProducts,
-          userSubmitted: userSubmittedProducts,
-          editorial: editorialProducts,
-          developers: publicStats.developers,
-          registeredUsers: publicStats.registeredUsers,
-        }}
-      />
     </div>
   </section>
 
