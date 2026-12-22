@@ -10,8 +10,8 @@
    - ASSETS：带内容哈希的 _astro 资源、图标、数据快照、字体，缓存优先
    ============================================================ */
 
-/* v47（2026-12-23）：统一各页页头 logo 尺寸（官方横版锁合 34px），HTML 增加 ETag 回源避免旧页缓存。 */
-const VERSION = "v47";
+/* v48（2026-12-23）：页头恢复图形标 + 文字锁合，按参考比例调整（桌面 32px + 20px）。 */
+const VERSION = "v48";
 const STATIC = `solhub-static-${VERSION}`;
 const PAGES = `solhub-pages-${VERSION}`;
 const ASSETS = `solhub-assets-${VERSION}`;
