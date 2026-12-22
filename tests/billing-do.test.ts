@@ -430,6 +430,71 @@ describe("SolHubBilling bounty escrow", () => {
     expect(again).toMatchObject({ refund: 0, dup: true });
   });
 
+  it("权益卡抵扣的托管额不会被当成现金退款", async () => {
+    const { billing } = await setup();
+    await ok(billing, {
+      action: "adjust",
+      uid: "owner-card",
+      amount: 600,
+      opId: "seed-card-owner",
+      entry: { type: "grant", ref: "seed" },
+    });
+    /* 5 × 200 = 1000，悬赏次卡抵 400，实际现金 600；关闭只应退 600 */
+    const closed = await ok(billing, {
+      action: "bountyClose",
+      uid: "owner-card",
+      bountyId: "b-card",
+      slots: 5,
+      remaining: 5,
+      acceptedReplies: [],
+      unit: 200,
+      walletPaid: 600,
+      paidOut: 0,
+      note: "close",
+    });
+    expect(closed).toMatchObject({ refund: 600, wallet: { balance: 1200 } });
+  });
+
+  it("先采纳再关闭时不会把已赔付款与卡面值重复退给发布者", async () => {
+    const { billing } = await setup();
+    await ok(billing, {
+      action: "adjust",
+      uid: "owner-part",
+      amount: 600,
+      opId: "seed-part-owner",
+      entry: { type: "grant", ref: "seed" },
+    });
+    const claim = await ok(billing, {
+      action: "bountyClaim",
+      uid: "worker1",
+      bountyId: "b-part",
+      replyId: "r1",
+      slots: 5,
+      remaining: 5,
+      acceptedReplies: [],
+      unit: 200,
+      walletPaid: 600,
+      paidOut: 0,
+      payout: 180,
+      note: "accept",
+    });
+    expect(claim).toMatchObject({ payout: 180, remaining: 4 });
+    const closed = await ok(billing, {
+      action: "bountyClose",
+      uid: "owner-part",
+      bountyId: "b-part",
+      slots: 5,
+      remaining: 5,
+      acceptedReplies: [],
+      unit: 200,
+      walletPaid: 600,
+      paidOut: 0,
+      note: "close",
+    });
+    /* 现金 600 − 已赔 180 = 420，不能退 800 或 1000 */
+    expect(closed).toMatchObject({ refund: 420, wallet: { balance: 1020 } });
+  });
+
   it("关闭时按剩余名额退托管积分，重复关闭不再退款", async () => {
     const { billing } = await setup();
     await ok(billing, {

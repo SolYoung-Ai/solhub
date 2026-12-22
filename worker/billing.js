@@ -592,17 +592,36 @@ export class SolHubBilling {
     const bountyId = requiredText(body.bountyId, "bountyId");
     const key = `bounty:${bountyId}`;
     let state = await storage.get(key);
+    const unit = Math.max(0, numberOrZero(body.unit));
     if (!state || typeof state !== "object") {
       const slots = Math.max(0, Math.min(100, Math.floor(numberOrZero(body.slots))));
       const rawRemaining = body.remaining == null ? slots : Math.floor(numberOrZero(body.remaining));
-      const remaining = Math.max(0, Math.min(slots, rawRemaining));
       const claimed = {};
       if (Array.isArray(body.acceptedReplies)) {
         for (const id of body.acceptedReplies) {
           if (id) claimed[String(id)] = true;
         }
       }
-      state = { slots, remaining, claimed, closed: false };
+      /* 剩余名额不能超过「总名额 − 已采纳数」：KV 快照陈旧时也不会多放名额 */
+      const remaining = Math.max(0, Math.min(slots, rawRemaining, slots - Object.keys(claimed).length));
+      const total = slots * unit;
+      const walletPaid = body.walletPaid == null
+        ? total
+        : Math.max(0, Math.min(total, numberOrZero(body.walletPaid)));
+      const paidOut = Math.max(0, numberOrZero(body.paidOut));
+      state = { slots, remaining, claimed, closed: false, unit, walletPaid, paidOut };
+      await storage.put(key, state);
+    } else if (state.walletPaid == null || state.paidOut == null || state.unit == null) {
+      /* 兼容旧状态：缺字段时补齐，避免退款把权益卡面值当现金退给用户 */
+      const slots = Math.max(0, Math.floor(numberOrZero(state.slots)));
+      const total = slots * unit;
+      if (state.unit == null) state.unit = unit;
+      if (state.walletPaid == null) {
+        state.walletPaid = body.walletPaid == null
+          ? total
+          : Math.max(0, Math.min(total, numberOrZero(body.walletPaid)));
+      }
+      if (state.paidOut == null) state.paidOut = Math.max(0, numberOrZero(body.paidOut));
       await storage.put(key, state);
     }
     return { bountyId, key, state };
@@ -628,6 +647,7 @@ export class SolHubBilling {
       ref: String(body.ref || bountyId || ""),
     });
     state.remaining = Math.max(0, Number(state.remaining) - 1);
+    state.paidOut = Math.max(0, numberOrZero(state.paidOut)) + payout;
     state.claimed = { ...(state.claimed || {}), [replyId]: new Date().toISOString() };
     await storage.put(key, state);
     return { ok: true, wallet, payout, remaining: state.remaining };
@@ -641,7 +661,12 @@ export class SolHubBilling {
       return { ok: true, closed: true, dup: true, refund: 0, remaining: 0, wallet: null };
     }
     const remaining = Math.max(0, Math.floor(numberOrZero(state.remaining)));
-    const refund = Math.max(0, Math.floor(remaining * unit));
+    const closeUnit = numberOrZero(state.unit) || unit;
+    const grossRemaining = Math.max(0, Math.floor(remaining * closeUnit));
+    /* 只能退「实际从钱包扣掉、且尚未赔付出去」的现金部分：
+       用权益卡抵掉的托管额不能折成积分退回，否则等于把卡套现。 */
+    const cashLeft = Math.max(0, numberOrZero(state.walletPaid) - numberOrZero(state.paidOut));
+    const refund = Math.max(0, Math.min(grossRemaining, cashLeft));
     let wallet = null;
     if (refund > 0) {
       const account = await ensureAccount(storage, uid, body.legacy);

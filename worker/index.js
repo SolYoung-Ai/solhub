@@ -3250,6 +3250,23 @@ function bountyPayout(unit) {
   return Math.floor((Number(unit) || 0) * (1 - BOUNTY_FEE_RATE));
 }
 
+/** 悬赏托管里「真实现金」与「已赔付」金额：退款只能退未赔付的现金，权益卡部分不能折现 */
+function bountyWalletInfo(b) {
+  const unit = Number(b && b.unit) || 0;
+  const slots = Number(b && b.slots) || 0;
+  const total = unit * slots;
+  const rawPaid = b && b.walletPaid;
+  const walletPaid = rawPaid != null && Number.isFinite(Number(rawPaid))
+    ? Math.max(0, Math.min(total, Number(rawPaid)))
+    : total;
+  const paidOut = (Array.isArray(b && b.replies) ? b.replies : []).reduce((sum, r) => {
+    if (!r || !r.accepted) return sum;
+    const p = Number(r.payout);
+    return sum + (Number.isFinite(p) && p > 0 ? p : bountyPayout(unit));
+  }, 0);
+  return { unit, slots, total, walletPaid, paidOut };
+}
+
 /** 发射台排序：正在助推的排最前（新买的靠前），其余按收录时间从新到旧 */
 function sortLaunchItems(items) {
   return [...items].sort((a, b) => {
@@ -7952,14 +7969,17 @@ async function handleApiInner(request, env, ctx) {
         if (b.status !== "open") continue;
         if (!(Date.parse(b.expiresAt) <= now)) continue;
         const acceptedReplies = (Array.isArray(b.replies) ? b.replies : []).filter((r) => r && r.accepted).map((r) => r.id);
+        const info = bountyWalletInfo(b);
         try {
           if (b.ownerUid || b.owner) {
             await billingFor(env, b.ownerUid || b.owner, "bountyClose", {
               bountyId: b.id,
-              slots: Number(b.slots) || 0,
+              slots: info.slots,
               remaining: Number(b.remaining) || 0,
               acceptedReplies,
-              unit: Number(b.unit) || 0,
+              unit: info.unit,
+              walletPaid: info.walletPaid,
+              paidOut: info.paidOut,
               note: `悬赏到期未发放退款 · ${b.title || b.id}`,
               ref: b.id,
             });
@@ -8089,20 +8109,23 @@ async function handleApiInner(request, env, ctx) {
         unitPayout: bountyPayout(unit),
         slots,
         remaining: slots,
+        /* 实际从钱包扣掉的托管现金（用悬赏次卡抵扣的部分不算现金，关闭/过期只能退这笔现金） */
+        walletPaid: due,
         status: "open",
         createdAt: new Date(now).toISOString(),
         expiresAt: new Date(now + BOUNTY_TTL_MS).toISOString(),
         replies: [],
       };
-      const list = await readBounties(env);
-      await kvPutJSON(env, BOUNTY_KEY, [rec, ...list].slice(0, BOUNTY_KEEP));
+      /* 先扣托管款、再写悬赏记录：避免余额被并发花掉时留下「没付钱却可关闭退款」的悬赏 */
       const wallet = due > 0
         ? await addPoints(env, actor.sid, -due, {
             type: "bounty_escrow",
             note: `发布悬赏托管 · ${title}（${unit} × ${slots}）${usedCard ? ` · 悬赏次卡抵 ${REWARD_ITEMS.bounty.cost}` : ""}`,
             ref: rec.id,
-          })
+          }, { opId: `bounty-escrow:${rec.id}` })
         : await walletSnapshot(env, actor.sid);
+      const list = await readBounties(env);
+      await kvPutJSON(env, BOUNTY_KEY, [rec, ...list].slice(0, BOUNTY_KEEP));
       return json(request, { ok: true, bounty: publicBounty(rec, actor.sid, actor.uid), balance: wallet.balance, usedCard: usedCard || undefined });
     }
 
@@ -8182,6 +8205,7 @@ async function handleApiInner(request, env, ctx) {
       const payoutTarget = reply.userUid || reply.user;
       if (!payoutTarget) return json(request, { error: "反馈者账号无效，无法发放奖励" }, 400);
       const acceptedReplies = (Array.isArray(b.replies) ? b.replies : []).filter((r) => r && r.accepted).map((r) => r.id);
+      const info = bountyWalletInfo(b);
       /* 名额扣减、单条反馈幂等、发积分在账务 DO 里一次原子提交：
          并发采纳或 KV 缓存陈旧都不会重复发奖/超额发奖。 */
       let claim;
@@ -8189,9 +8213,12 @@ async function handleApiInner(request, env, ctx) {
         claim = await billingFor(env, payoutTarget, "bountyClaim", {
           bountyId: b.id,
           replyId: reply.id,
-          slots: Number(b.slots) || 0,
+          slots: info.slots,
           remaining: Number(b.remaining) || 0,
           acceptedReplies,
+          unit: info.unit,
+          walletPaid: info.walletPaid,
+          paidOut: info.paidOut,
           payout,
           note: `悬赏反馈被采纳 · ${b.title || b.id}`,
           ref: b.id,
@@ -8241,14 +8268,17 @@ async function handleApiInner(request, env, ctx) {
       }
       if (b.status !== "open") return json(request, { error: "这个悬赏已经结束" }, 400);
       const acceptedReplies = (Array.isArray(b.replies) ? b.replies : []).filter((r) => r && r.accepted).map((r) => r.id);
+      const info = bountyWalletInfo(b);
       let closed;
       try {
         closed = await billingFor(env, b.ownerUid || b.owner, "bountyClose", {
           bountyId: b.id,
-          slots: Number(b.slots) || 0,
+          slots: info.slots,
           remaining: Number(b.remaining) || 0,
           acceptedReplies,
-          unit: Number(b.unit) || 0,
+          unit: info.unit,
+          walletPaid: info.walletPaid,
+          paidOut: info.paidOut,
           note: `关闭悬赏退回剩余托管 · ${b.title || b.id}`,
           ref: b.id,
         });
@@ -9705,6 +9735,8 @@ async function handleApiInner(request, env, ctx) {
         durationDays: days,
         price: fee,
         paidPoints: 0,
+        paidCash: 0,
+        payRef: "",
         startAt: new Date(startMs).toISOString(),
         endAt: new Date(endMs).toISOString(),
         signupDeadline: new Date(endMs).toISOString(),
@@ -9753,9 +9785,12 @@ async function handleApiInner(request, env, ctx) {
               type: "event",
               note: `发起活动 · ${ev.title}（${days} 天）${useLaunchCard ? ` · 活动发布卡抵 ${REWARD_ITEMS.event.cost}` : ""}`,
               ref: id,
-            })
+            }, { opId: `event-charge:${id}` })
           : await walletSnapshot(env, sid);
         ev.paidPoints = fee;
+        /* 记录真实现金支出：权益卡抵掉的部分不能在被驳回时折成积分退还 */
+        ev.paidCash = paid;
+        ev.payRef = newId();
         await kvPutJSON(env, eventKey(id), ev);
         return json(request, { ok: true, id, slug: ev.slug, status: ev.status, price: fee, paid, usedCard: useLaunchCard || undefined, balance: wallet.balance });
       }
@@ -9871,7 +9906,9 @@ async function handleApiInner(request, env, ctx) {
         const ownerIsAdmin = isAdminLogin(env, ev.owner);
         const days = Number(ev.durationDays) || 7;
         const fee = ownerIsAdmin ? 0 : EVENT_DURATIONS[days] || 0;
+        let chargedCash = null;
         if (fee > 0 && !(Number(ev.paidPoints) > 0)) {
+          const chargeKey = `event-charge:${ev.id}:${ev.updatedAt || ev.createdAt || ""}`;
           let cardUse = null;
           let cardVal = REWARD_ITEMS.event.cost;
           if (body.cardId) {
@@ -9898,8 +9935,9 @@ async function handleApiInner(request, env, ctx) {
                 type: "event",
                 note: `发起活动 · ${ev.title}（${days} 天 · 活动发布卡抵 ${REWARD_ITEMS.event.cost}）`,
                 ref: ev.id,
-              });
+              }, { opId: chargeKey });
             }
+            chargedCash = remain;
           } else {
             const snap = await walletSnapshot(env, ev.ownerUid || ev.owner);
             if (snap.balance < fee) {
@@ -9909,12 +9947,14 @@ async function handleApiInner(request, env, ctx) {
               type: "event",
               note: `发起活动 · ${ev.title}（${days} 天）`,
               ref: ev.id,
-            });
+            }, { opId: chargeKey });
+            chargedCash = fee;
           }
         }
         const next = {
           ...ev,
           paidPoints: fee > 0 ? fee : Number(ev.paidPoints) || 0,
+          ...(chargedCash != null ? { paidCash: chargedCash, payRef: newId() } : {}),
           status: "pending",
           reviewStatus: "pending",
           reviewReason: "",
@@ -10205,6 +10245,7 @@ async function handleApiInner(request, env, ctx) {
         const ownerIsAdmin = isAdminLogin(env, ev.owner);
         const days = Number(ev.durationDays) || 7;
         const fee = ownerIsAdmin ? 0 : EVENT_DURATIONS[days] || 0;
+        let chargedCash = null;
         if (fee > 0 && !(Number(ev.paidPoints) > 0)) {
           const snap = await walletSnapshot(env, ev.ownerUid || ev.owner);
           if (snap.balance < fee) {
@@ -10214,7 +10255,8 @@ async function handleApiInner(request, env, ctx) {
             type: "event",
             note: `发起活动 · ${ev.title}（${days} 天）`,
             ref: ev.id,
-          });
+          }, { opId: `event-charge:${ev.id}:${ev.updatedAt || ev.createdAt || ""}` });
+          chargedCash = fee;
         }
         const startMs = Date.now();
         const endMs = startMs + days * 24 * 3600 * 1000;
@@ -10226,6 +10268,7 @@ async function handleApiInner(request, env, ctx) {
           reviewedAt: nowIso,
           updatedAt: nowIso,
           paidPoints: fee > 0 ? fee : Number(ev.paidPoints) || 0,
+          ...(chargedCash != null ? { paidCash: chargedCash, payRef: newId() } : {}),
           startAt: new Date(startMs).toISOString(),
           endAt: new Date(endMs).toISOString(),
           signupDeadline: new Date(endMs).toISOString(),
@@ -10233,15 +10276,17 @@ async function handleApiInner(request, env, ctx) {
       } else if (action === "reject") {
         const reason = String(body.reason || "").trim().slice(0, 300);
         if (!reason) return json(request, { error: "驳回需要填写理由" }, 400);
-        /* 驳回退全款：审核没通过不该消耗用户的积分 */
-        if (Number(ev.paidPoints) > 0) {
-          await addPoints(env, ev.ownerUid || ev.owner, Number(ev.paidPoints), {
+        /* 驳回只退实际从钱包扣掉的钱；用活动发布卡抵扣的部分不能折成积分 */
+        const hasCash = ev.paidCash != null && Number.isFinite(Number(ev.paidCash));
+        const refundCash = hasCash ? Math.max(0, Number(ev.paidCash)) : Math.max(0, Number(ev.paidPoints) || 0);
+        if (refundCash > 0) {
+          await addPoints(env, ev.ownerUid || ev.owner, refundCash, {
             type: "event_refund",
             note: `活动未通过审核，退还积分 · ${ev.title}`,
             ref: ev.id,
-          });
+          }, { opId: `event-refund:${ev.payRef || ev.id}` });
         }
-        patch = { status: "rejected", reviewStatus: "rejected", reviewReason: reason, reviewedBy: auth.identity.login, reviewedAt: nowIso, updatedAt: nowIso, paidPoints: 0 };
+        patch = { status: "rejected", reviewStatus: "rejected", reviewReason: reason, reviewedBy: auth.identity.login, reviewedAt: nowIso, updatedAt: nowIso, paidPoints: 0, paidCash: 0, payRef: "" };
       } else {
         patch = { status: "offline", updatedAt: nowIso };
       }

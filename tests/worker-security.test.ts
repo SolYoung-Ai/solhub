@@ -871,6 +871,83 @@ describe("悬赏托管并发与幂等", () => {
   });
 });
 
+describe("权益卡托管退款与活动驳回退款不折现", () => {
+  it("悬赏用权益卡抵扣后关闭，只退实际从钱包扣掉的现金", async () => {
+    const { env, kv, billing } = makeEnv();
+    await seedAccount(kv, { email: "bountycash@example.com", handle: "bountycash", uid: UID_V });
+    await seedSession(kv, "bountycash-session", { uid: UID_V, email: "bountycash@example.com" });
+    await billing.call({
+      action: "adjust",
+      uid: UID_V,
+      amount: 1000,
+      opId: "seed-bounty-cash",
+      entry: { type: "grant", ref: "seed" },
+    });
+    await putJSON(kv, "rewards:inv:v1:bountycash@example.com", {
+      cards: [{ id: "card-bounty", item: "bounty", at: "2026-12-22T00:00:00.000Z", from: "test", used: false, usedAt: "", note: "" }],
+      history: [],
+    });
+    const created = await request(env, "/bounties/create", {
+      method: "POST",
+      cookie: "bountycash-session",
+      body: { title: "Need feedback", desc: "Please review my landing page copy", unit: 200, slots: 5, cardId: "card-bounty" },
+    });
+    expect(created.status).toBe(200);
+    expect((await billing.snapshot(UID_V)).wallet.balance).toBe(400);
+    const id = created.body.bounty.id;
+    const closed = await request(env, "/bounties/close", {
+      method: "POST",
+      cookie: "bountycash-session",
+      body: { id },
+    });
+    expect(closed.status).toBe(200);
+    expect(closed.body.refund).toBe(600);
+    expect((await billing.snapshot(UID_V)).wallet.balance).toBe(1000);
+  });
+
+  it("活动用发布卡抵扣后驳回，不把卡面值折成积分返还", async () => {
+    const { env, kv, billing } = makeEnv();
+    env.ADMIN_KEY = "test-admin-key";
+    await seedAccount(kv, { email: "admin@example.com", handle: "adminuser", uid: UID_A });
+    await seedSession(kv, "admin-session", { uid: UID_A, email: "admin@example.com" });
+    await seedAccount(kv, { email: "eventcard@example.com", handle: "eventcard", uid: UID_V });
+    const makeEvent = (id: string, payRef: string, paidCash: number) => ({
+      id,
+      slug: id,
+      title: "Test event title",
+      owner: "eventcard@example.com",
+      ownerUid: UID_V,
+      ownerHandle: "eventcard",
+      ownerName: "Event Card",
+      durationDays: 7,
+      price: 500,
+      paidPoints: 500,
+      paidCash,
+      payRef,
+      status: "pending",
+      reviewStatus: "pending",
+      createdAt: "2026-12-22T00:00:00.000Z",
+      updatedAt: "2026-12-22T00:00:00.000Z",
+    });
+    await putJSON(kv, "events:v1", [makeEvent("ev-card", "pay-card", 0), makeEvent("ev-cash", "pay-cash", 500)]);
+    await putJSON(kv, "event:ev-card", makeEvent("ev-card", "pay-card", 0));
+    await putJSON(kv, "event:ev-cash", makeEvent("ev-cash", "pay-cash", 500));
+    const reject = (id: string) =>
+      request(env, `/admin/events/${id}/review`, {
+        method: "POST",
+        cookie: "admin-session",
+        headers: { "X-Admin-Key": "test-admin-key" },
+        body: { action: "reject", reason: "not suitable" },
+      });
+    const r1 = await reject("ev-card");
+    expect(r1.status).toBe(200);
+    expect((await billing.snapshot(UID_V)).wallet.balance).toBe(0);
+    const r2 = await reject("ev-cash");
+    expect(r2.status).toBe(200);
+    expect((await billing.snapshot(UID_V)).wallet.balance).toBe(500);
+  });
+});
+
 describe("HTML 托管上传入口关闭", () => {
   it("普通用户上传返回 410，管理员口令仍可发布官方工具", async () => {
     const { env, kv } = makeEnv();
