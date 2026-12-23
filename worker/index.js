@@ -2905,6 +2905,8 @@ function toCard(p) {
     tags: Array.isArray(p.tags) ? p.tags.slice(0, 6) : [],
     verificationStatus: p.verificationStatus || "pending",
     publishedAt: p.publishedAt || "",
+    makerType: p.makerType || "",
+    submittedBy: p.submittedBy || "",
     /* 隐藏开关只对本人可见：/my-products 用来显示状态并切换；
        公开接口（/community、/world）会各自过滤掉 hidden 项。 */
     hidden: !!p.hidden,
@@ -4430,9 +4432,13 @@ async function buildCreatorsList(env, imgBase) {
     if (!login || seen.has(login)) return;
     seen.add(login);
     const name = u.displayName || login;
-    const products = mergeProducts(productsOf(community, login), allClaimedSlugs(index, login, u), index);
-    /* 托管工具也算作品；官方/编辑部账号只统计独立产品，不把大厂产品或历史托管工具混进收录数 */
+    /* 官方/编辑部账号只统计独立产品：不把大厂产品、认领项或历史托管工具混进收录数 */
     const isOfficialAccount = !!(u.official || login === "solhub" || login === "solhub_editor");
+    const products = mergeProducts(
+      productsOf(community, login),
+      isOfficialAccount ? [] : allClaimedSlugs(index, login, u),
+      index,
+    );
     const toolCount = isOfficialAccount ? 0 : hostedCardsOf(hostedIndex, login, imgBase).length;
     /* 不做「未验证/空资料」过滤：除已删除的测试账号外，所有真实注册用户都进名录 */
     all.push({
@@ -11116,6 +11122,7 @@ async function handleApiInner(request, env, ctx) {
           hostedIndexRead(env),
         ]);
         const author = await publicUser(env, targetPid);
+        const isOfficialProfile = !!((user && user.official) || ["solhub", "solhub_editor"].includes(targetPid));
         /* 隐藏的产品只留在本人的「我的产品」管理页，公开创作者主页不展示 */
         let mine;
         if (isEmailLogin(targetSid)) {
@@ -11128,14 +11135,17 @@ async function handleApiInner(request, env, ctx) {
           };
           mine = mergeProducts(
             await productsOfIdentity(env, community, targetIdentity),
-            await claimedSlugsForIdentity(env, index, targetIdentity, user),
+            isOfficialProfile ? [] : await claimedSlugsForIdentity(env, index, targetIdentity, user),
             index,
           );
         } else {
-          mine = mergeProducts(productsOf(community, targetPid), allClaimedSlugs(index, targetPid, user), index);
+          mine = mergeProducts(
+            productsOf(community, targetPid),
+            isOfficialProfile ? [] : allClaimedSlugs(index, targetPid, user),
+            index,
+          );
         }
         mine = mine.filter((p) => !p.hidden);
-        const isOfficialProfile = !!((user && user.official) || ["solhub", "solhub_editor"].includes(targetPid));
         /* 官方/编辑部主页只展示独立产品，与名录口径一致 */
         if (isOfficialProfile) mine = mine.filter((p) => catalogKind(p) === "indie");
         const overrides = await readProductOverrides(env, mine.map((p) => p.slug));
