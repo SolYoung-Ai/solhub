@@ -13,8 +13,6 @@ import HomeBuilders from "@/islands/HomeBuilders.tsx";
 import publicStats from "@/data/public-stats.json";
 
 import MiniProgramPromo from "@/islands/MiniProgramPromo.tsx";
-import HomeCommunityRail from "@/islands/HomeCommunityRail.tsx";
-import { verificationLevel } from "@/lib/verification";
 import type { Locale } from "@/i18n";
 import { usesEnglishCopy, tr } from "@/i18n";
 import { catalogCounts, catalogKind } from "@/lib/catalog";
@@ -48,26 +46,9 @@ const initialList = indieProducts
   })
   .map(({ item }) => item);
 
-/* 今日果实：优先当天新收录且经人工核验，不够 3 个用最近收录补齐。 */
-const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai" }).format(new Date());
-const todaysVerified = initialList.filter(
-  (x) => String(x.publishedAt || "").slice(0, 10) === today && verificationLevel(x) === "manual",
-);
-const sideFruits = [...todaysVerified, ...initialList.filter((x) => !todaysVerified.includes(x))]
-  .slice(0, 3)
-  .map((x) => ({
-    slug: x.slug,
-    name: x.name,
-    desc: (en ? x.shortDescriptionEn || x.shortDescription : x.shortDescription) || "",
-    icon: x.icon,
-  }));
-
 /* 首屏那几句「有多少东西」的话必须是真数字，写死会在数据变动后变成假话。
    产品拆用户提交与编辑部自动收录；开发者/注册用户不从前端作者名去重瞎算，
    用 /stats/public 的同一口径（构建期快照兜底，挂载后刷新）。 */
-const totalProducts = initialList.length;
-const editorialProducts = initialList.filter((x) => x.submittedBy === "solhub_editor").length;
-const userSubmittedProducts = totalProducts - editorialProducts;
 const allCounts = catalogCounts(products);
 
 /* 分类胶囊：只取有产品的分类，按数量倒序，前 6 个。点进去走 /launches/?q=分类名，
@@ -199,20 +180,10 @@ const heroSubtitleLines = tr(
 
   <!-- ===== 全部产品（三列，按收录时间） ===== -->
   <section class="border-t border-border bg-secondary/30 pb-10 pt-6 sm:pb-16 sm:pt-8">
-    <div class="container-page home-layout lg:flex lg:items-start lg:gap-6">
-      {/* 宽屏左栏：≥1440px 才显示（见 global.css 的 .home-community-rail） */}
-      <HomeCommunityRail client:visible locale={locale} fruits={sideFruits} />
+    <div class="container-page lg:flex lg:items-start lg:gap-6">
       <div class="min-w-0 flex-1">
         <SectionHeading
           title={tr(locale, "全部产品 · 最新收录", "All products, newest first", "すべてのプロダクト · 新着順", "모든 프로덕트 · 최신 등록 순", "全部產品 · 最新收錄")}
-          description={tr(
-            locale,
-            `${totalProducts} 个独立产品（用户提交 ${userSubmittedProducts} 个 · 编辑部收录 ${editorialProducts} 个），按收录时间从新到旧排列。全站共 ${allCounts.total} 个产品 = 独立产品 ${allCounts.indie} 个 + 大厂产品 ${allCounts.company} 个（编辑部精选的常用工具，非 SolHub 自有）+ SolHub 官方产品 ${allCounts.official} 个；大厂产品与官方产品在产品页单独可查。`,
-            `${totalProducts} indie products (${userSubmittedProducts} user submissions · ${editorialProducts} editorial listings), newest first. Across the site there are ${allCounts.total} listings = ${allCounts.indie} indie products + ${allCounts.company} big-company tools (editor-picked, not owned by SolHub) + ${allCounts.official} official SolHub listing; big-company and official listings are available on the products page.`,
-            `${totalProducts} 件のインディープロダクト（ユーザー投稿 ${userSubmittedProducts} 件 · 編集部収録 ${editorialProducts} 件）を収録日の新しい順に並べています。サイト全体は ${allCounts.total} 件 = インディー ${allCounts.indie} 件 + 大手企業ツール ${allCounts.company} 件（編集部が選定した便利ツールで SolHub 自社製品ではありません）+ SolHub 公式 ${allCounts.official} 件。大手企業ツールと公式はプロダクトページで確認できます。`,
-            `${totalProducts}개의 인디 프로덕트(${userSubmittedProducts}개 사용자 제출 · ${editorialProducts}개 편집부 수록)를 최신 등록 순으로 정렬했습니다. 전체 ${allCounts.total}개 = 인디 프로덕트 ${allCounts.indie}개 + 대기업 도구 ${allCounts.company}개(편집부가 고른 도구이며 SolHub 자체 제품이 아님) + SolHub 공식 ${allCounts.official}개. 대기업 도구와 공식 항목은 프로덕트 페이지에서 볼 수 있습니다.`,
-            `${totalProducts} 個獨立產品（使用者提交 ${userSubmittedProducts} 個 · 編輯部收錄 ${editorialProducts} 個），依收錄時間由新到舊排列。全站共 ${allCounts.total} 個 = 獨立產品 ${allCounts.indie} 個 + 大廠產品 ${allCounts.company} 個（編輯部精選的常用工具，非 SolHub 自有）+ SolHub 官方產品 ${allCounts.official} 個；大廠產品與官方產品在產品頁單獨可查。`,
-          )}
           actionHref={p("/launches/", locale)}
           actionLabel={tr(locale, "筛选 / 搜索", "Filter & search", "絞り込み / 検索", "필터 / 검색", "篩選 / 搜尋")}
         />

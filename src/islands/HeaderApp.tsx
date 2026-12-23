@@ -72,8 +72,6 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
   /* 新手引导问号只在首页（route === "/"）显示，其它页面不占位 */
   const isHome = currentRoute === "/";
   const en = usesEnglishCopy(locale);
-  /* 中文站品牌全名后缀；英文/日/韩只显示 SolHub */
-  const brandSuffix = en ? "" : locale === "zh-tw" ? "初創玩家" : "初创玩家";
 
   /* 搜索索引：挂载后空闲预取；真打开搜索时再兜底拉一次（预取可能还没回来） */
   useEffect(() => {
@@ -287,9 +285,8 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
               aria-label="SolHub"
             >
               <img src="/solhub-mark.png?v=2" alt="" width={32} height={32} className="shrink-0" />
-              <span className="side-label hidden whitespace-nowrap font-display text-[16px] font-bold leading-none tracking-tight text-foreground xl:block">
+              <span className="side-label hidden font-display text-[20px] font-bold leading-none tracking-tight text-foreground xl:block">
                 SolHub
-                {brandSuffix && <span className="text-[11px] font-semibold text-muted-foreground">-{brandSuffix}</span>}
               </span>
             </a>
 
@@ -432,10 +429,7 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
       <header className="app-topbar sticky top-0 z-40 flex h-[52px] items-center gap-2 px-3 lg:hidden">
         <a href={p("/", locale)} className="flex items-center gap-2" aria-label="SolHub">
           <img src="/solhub-mark.png?v=2" alt="" width={26} height={26} className="shrink-0" />
-          <span className="whitespace-nowrap font-display text-[15px] font-bold leading-none tracking-tight text-foreground">
-            SolHub
-            {brandSuffix && <span className="hidden text-[10px] font-semibold text-muted-foreground min-[420px]:inline">-{brandSuffix}</span>}
-          </span>
+          <span className="font-display text-[17px] font-bold leading-none tracking-tight text-foreground">SolHub</span>
         </a>
 
         <div className="topbar-tools ml-auto flex items-center gap-1">
