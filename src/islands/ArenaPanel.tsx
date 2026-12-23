@@ -399,7 +399,7 @@ export default function ArenaPanel({ locale = "zh" }: { locale?: Locale }) {
                   {en ? "No indie product under your account yet." : "你名下还没有可参赛的独立产品。"}
                 </p>
                 <a href={p("/submit/", locale)} className="btn btn-accent mt-4">
-                  {en ? "Launch a product" : "去发布产品"}
+                  {en ? "Submit a product" : "去提交产品"}
                 </a>
               </div>
             ) : (

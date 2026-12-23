@@ -239,7 +239,7 @@ export default function LaunchFeed({
             <div className="mt-3.5 flex flex-wrap items-center gap-2">
               <a href={p("/submit/", locale)} className="btn btn-accent">
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                {en ? "Launch a product" : "发布新产品"}
+                {en ? "Submit product" : "提交产品"}
               </a>
               <button type="button" onClick={() => void openBoost()} className="btn btn-outline gap-1.5 px-4 text-xs">
                 <Flame className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
@@ -270,8 +270,8 @@ export default function LaunchFeed({
           </span>
           <span className="mt-0.5 block text-[11.5px] text-muted-foreground">
             {en
-              ? "200 pts to enter · most new favorites wins 1000 pts · settles every Monday"
-              : "报名 200 积分 · 本周新增收藏最高者拿 1000 积分 · 每周一结算"}
+              ? "200 pts to enter · +5 new favorites needed to win 1000 pts · settles every Monday"
+              : "报名 200 积分 · 本周新增收藏 ≥5 且最高者拿 1000 积分 · 每周一结算"}
           </span>
         </span>
         <span className="inline-flex shrink-0 items-center gap-0.5 text-[12px] text-accent">
@@ -366,7 +366,7 @@ export default function LaunchFeed({
             {en ? "Launch the first one — it will show up here automatically." : "发布第一个产品，它会自动出现在发射台。"}
           </p>
           <a href={p("/submit/", locale)} className="btn btn-accent mt-4">
-            {en ? "Launch a product" : "去发布产品"}
+            {en ? "Submit a product" : "去提交产品"}
           </a>
         </div>
       )}
@@ -466,7 +466,7 @@ export default function LaunchFeed({
                       {en ? "No indie product under your account yet." : "你名下还没有可助推的独立产品。"}
                     </p>
                     <a href={p("/submit/", locale)} className="btn btn-accent mt-4">
-                      {en ? "Launch a product" : "去发布产品"}
+                      {en ? "Submit a product" : "去提交产品"}
                     </a>
                   </div>
                 ) : (

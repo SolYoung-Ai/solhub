@@ -4,11 +4,11 @@
   "officialAccounts": 2,
   "products": {
     "total": 371,
-    "indie": 295,
-    "company": 76,
+    "indie": 292,
+    "company": 78,
     "userSubmitted": 60,
     "editorial": 311,
-    "indieUserSubmitted": 60,
-    "indieEditorial": 235
+    "indieUserSubmitted": 59,
+    "indieEditorial": 233
   }
 }

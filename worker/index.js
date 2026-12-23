@@ -3523,7 +3523,7 @@ async function myProductsFor(env, identity) {
   const claimed = new Set(claimedSlugsOf(user));
   const map = new Map();
   for (const p of [...community, ...index]) {
-    if (!p || !p.slug || map.has(p.slug) || p.makerType === "company") continue;
+    if (!p || !p.slug || map.has(p.slug) || catalogKind(p) !== "indie") continue;
     const mine = (await productOwnedBy(env, p, identity)) || claimed.has(p.slug);
     if (mine) map.set(p.slug, { slug: p.slug, name: p.name || p.slug, icon: absIcon(p.icon), desc: p.shortDescription || "" });
   }
@@ -4243,7 +4243,7 @@ async function rewardTaskProgressMap(env, identity, actor) {
   const publishedSlugs = new Set();
   for (const p of Array.isArray(community) ? community : []) {
     if (!p || !p.slug || publishedSlugs.has(p.slug)) continue;
-    if (p.hidden || p.makerType === "company" || p.isDemo) continue;
+    if (p.hidden || catalogKind(p) !== "indie" || p.isDemo) continue;
     const ownedByUid = !!(uid && p.ownerUid && String(p.ownerUid).toLowerCase() === uid);
     const ownedByHandle = !p.ownerUid && !!(handle && p.submittedBy && normalizeHandle(p.submittedBy) === handle);
     if (!ownedByUid && !ownedByHandle) continue;
@@ -7787,7 +7787,7 @@ async function handleApiInner(request, env, ctx) {
       merged.forEach((p, i) => {
         if (!p || !p.slug || seen.has(p.slug)) return;
         seen.add(p.slug);
-        if (p.hidden || p.makerType === "company") {
+        if (p.hidden || catalogKind(p) !== "indie") {
           hiddenOrCompany.add(p.slug);
           return;
         }
