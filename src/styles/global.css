@@ -1277,6 +1277,39 @@ html.viewport-mobile .app-tabbar {
 }
 
 /* ---------- Motion ---------- */
+/* 导航 Logo 悬停：橙子轻轻晃一晃（只晃一次，离开后复位） */
+@keyframes logo-wiggle {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  18% {
+    transform: rotate(-9deg) scale(1.04);
+  }
+  38% {
+    transform: rotate(8deg) scale(1.04);
+  }
+  58% {
+    transform: rotate(-5deg);
+  }
+  78% {
+    transform: rotate(3deg);
+  }
+}
+.logo-wiggle {
+  transform-origin: 50% 82%;
+  will-change: transform;
+}
+.group:hover .logo-wiggle,
+.group:focus-visible .logo-wiggle {
+  animation: logo-wiggle 0.55s ease-in-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .group:hover .logo-wiggle,
+  .group:focus-visible .logo-wiggle {
+    animation: none;
+  }
+}
 @keyframes rise {
   from {
     opacity: 0;
