@@ -13,7 +13,6 @@ import HomeBuilders from "@/islands/HomeBuilders.tsx";
 import publicStats from "@/data/public-stats.json";
 import Typewriter from "@/islands/Typewriter.tsx";
 import MiniProgramPromo from "@/islands/MiniProgramPromo.tsx";
-import HomeCommunityRail from "@/islands/HomeCommunityRail.tsx";
 import type { Locale } from "@/i18n";
 import { usesEnglishCopy, tr } from "@/i18n";
 
@@ -45,21 +44,6 @@ const initialList = indieProducts
     return b.index - a.index;
   })
   .map(({ item }) => item);
-
-/* 今日果实：优先当天新收录且已核验，不够 3 个用最近收录补齐。
-   日期按站点时区（Asia/Shanghai）算，避免构建机 UTC 跨天。 */
-const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai" }).format(new Date());
-const todaysVerified = initialList.filter(
-  (x) => String(x.publishedAt || "").slice(0, 10) === today && x.verificationStatus === "verified",
-);
-const sideFruits = [...todaysVerified, ...initialList.filter((x) => !todaysVerified.includes(x))]
-  .slice(0, 3)
-  .map((x) => ({
-    slug: x.slug,
-    name: x.name,
-    desc: (en ? x.shortDescriptionEn || x.shortDescription : x.shortDescription) || "",
-    icon: x.icon,
-  }));
 
 /* 首屏那几句「有多少东西」的话必须是真数字，写死会在数据变动后变成假话。
    产品拆用户提交与编辑部自动收录；开发者/注册用户不从前端作者名去重瞎算，
@@ -202,9 +186,7 @@ const slogan = tr(
 
   <!-- ===== 全部产品（三列，按收录时间） ===== -->
   <section class="border-t border-border bg-secondary/30 pb-10 pt-6 sm:pb-16 sm:pt-8">
-    <div class="container-page home-layout lg:flex lg:items-start lg:gap-6">
-      {/* 宽屏左栏：≥1440px 才显示（见 global.css 的 .home-community-rail） */}
-      <HomeCommunityRail client:visible locale={locale} fruits={sideFruits} />
+    <div class="container-page lg:flex lg:items-start lg:gap-6">
       <div class="min-w-0 flex-1">
         <SectionHeading
           title={tr(locale, "全部产品 · 最新收录", "All products, newest first", "すべてのプロダクト · 新着順", "모든 프로덕트 · 최신 등록 순", "全部產品 · 最新收錄")}
