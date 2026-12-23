@@ -2366,6 +2366,7 @@ async function sendMail(env, opts) {
 /** 验证码邮件正文（HTML + 纯文本双份，兼容各家客户端） */
 function verificationMailHtml(code, purposeText, siteName) {
   return `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;max-width:520px;margin:0 auto;padding:24px;color:#1a1a1a">
+  <img src="${SITE_BASE}/solhub-mark.png?v=3" width="44" height="44" alt="SolHub" style="display:block;width:44px;height:44px;border-radius:10px;margin:0 0 14px;border:0">
   <h2 style="margin:0 0 16px;font-size:20px">${siteName} 邮箱验证码</h2>
   <p style="margin:0 0 16px;line-height:1.7;color:#444">${purposeText}</p>
   <div style="margin:24px 0;padding:18px 20px;background:#f6f7f9;border-radius:10px;text-align:center">
@@ -5669,6 +5670,7 @@ async function handleApiInner(request, env, ctx) {
         to: oldEmail,
         subject: "【SolHub】你的账号邮箱已变更",
         html: `<div style="font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;max-width:520px;margin:0 auto;padding:24px;color:#1a1a1a">
+          <img src="${SITE_BASE}/solhub-mark.png?v=3" width="44" height="44" alt="SolHub" style="display:block;width:44px;height:44px;border-radius:10px;margin:0 0 14px;border:0">
           <h2 style="margin:0 0 16px;font-size:20px">SolHub 账号邮箱已变更</h2>
           <p style="margin:0 0 12px;line-height:1.7;color:#444">你的 SolHub 账号登录邮箱已从 <strong>${oldEmail}</strong> 变更为 <strong>${newEmail}</strong>。</p>
           <p style="margin:0;line-height:1.7;color:#666;font-size:13px">如果这不是你本人的操作，请立即重置密码：${SITE_BASE}/forgot-password/</p>

@@ -217,7 +217,7 @@ export default function EventDetail({ locale = "zh" }: { locale?: Locale }) {
             <img src={event.cover} alt="" className="h-full w-full object-cover" />
           ) : (
             <div className="flex h-full w-full flex-col items-center justify-center gap-2.5 bg-[linear-gradient(120deg,rgba(240,133,63,0.18),rgba(255,196,132,0.10))] px-6 text-center">
-              <img src="/solhub-mark.png?v=2" alt="" width={52} height={52} loading="lazy" decoding="async" className="h-[52px] w-[52px] shrink-0" />
+              <img src="/solhub-mark.png?v=3" alt="" width={52} height={52} loading="lazy" decoding="async" className="h-[52px] w-[52px] shrink-0" />
               <span className="line-clamp-1 font-display text-lg font-bold tracking-tight text-foreground/80">{event.title}</span>
             </div>
           )}

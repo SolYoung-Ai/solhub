@@ -227,7 +227,7 @@ export default function AuthPage({ locale = "zh", next = "" }: { locale?: Locale
         <div className="order-1 lg:order-2">
           <div className="glass-panel rounded-[18px] p-6 sm:p-8">
             <div className="mb-5 flex flex-col items-center gap-2">
-              <img src={p("/solhub-mark.png?v=2")} alt="SolHub" width={52} height={52} className="block h-[52px] w-[52px]" />
+              <img src={p("/solhub-mark.png?v=3")} alt="SolHub" width={52} height={52} className="block h-[52px] w-[52px]" />
               <p className="font-display text-[15px] font-extrabold tracking-tight text-foreground">
                 {locale === "zh" ? "SolHub-初创玩家" : locale === "zh-tw" ? "SolHub-初創玩家" : "SolHub"}
               </p>

@@ -284,7 +284,7 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
               className="flex items-center justify-center gap-2.5 rounded-[10px] px-1 py-1 xl:justify-start xl:px-2"
               aria-label="SolHub"
             >
-              <img src="/solhub-mark.png?v=2" alt="" width={32} height={32} className="shrink-0" />
+              <img src="/solhub-mark.png?v=3" alt="" width={32} height={32} className="shrink-0" />
               <span className="side-label hidden font-display text-[20px] font-bold leading-none tracking-tight text-foreground xl:block">
                 SolHub
               </span>
@@ -428,7 +428,7 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
       {/* ==================== 手机：顶栏 ==================== */}
       <header className="app-topbar sticky top-0 z-40 flex h-[52px] items-center gap-2 px-3 lg:hidden">
         <a href={p("/", locale)} className="flex items-center gap-2" aria-label="SolHub">
-          <img src="/solhub-mark.png?v=2" alt="" width={26} height={26} className="shrink-0" />
+          <img src="/solhub-mark.png?v=3" alt="" width={26} height={26} className="shrink-0" />
           <span className="font-display text-[17px] font-bold leading-none tracking-tight text-foreground">SolHub</span>
         </a>
 

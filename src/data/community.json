@@ -11504,5 +11504,140 @@
     "verifiedAt": "2026-12-23",
     "isDemo": false,
     "makerType": "indie"
+  },
+  {
+    "id": "shiguangtools27-valid-mule-2953-chatgpt-mxzw5080",
+    "slug": "shiguangtools27-valid-mule-2953-chatgpt-mxzw5080",
+    "name": "烘焙成本计算器",
+    "shortDescription": "一炉曲奇卖多少钱才保本？输入食材、人工、包装和渠道费，免费试算每盒成本及整炉盈亏。",
+    "description": "给家庭烘焙和小店经营者的报价工具。先填整炉食材、人工、水电杂费，再填每盒包装和可售盒数，调整售价就能对比收入和成本。例子中同一炉曲奇从 10 盒改成 8 盒，保本价就从 10.71 元升至 12.86 元。无需登录，试算在浏览器内完成。",
+    "websiteUrl": "https://shiguangtools27.valid-mule-2953.chatgpt.site",
+    "category": "util-calc",
+    "tags": [
+      "烘焙",
+      "成本核算",
+      "保本价",
+      "小店经营",
+      "免费"
+    ],
+    "developerName": "拾光创意社",
+    "developerLogin": "shiguangtools27",
+    "submittedBy": "shiguangtools27",
+    "publishedAt": "2026-12-23",
+    "launchBatch": "Community",
+    "verificationStatus": "verified",
+    "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
+    "verifiedAt": "2026-12-23",
+    "isDemo": false
+  },
+  {
+    "id": "shiguangtools27-valid-mule-2953-chatgpt-mxzw5zgu",
+    "slug": "shiguangtools27-valid-mule-2953-chatgpt-mxzw5zgu",
+    "name": "摆摊保本销量计算器",
+    "shortDescription": "算出今晚卖几盒能回本，再对比原价卖和打折清货，看看哪种更划算。",
+    "description": "适合市集摊主。填入整批备货成本、摊位和交通开销、单盒售价与已售数量，即可查看当前盈亏和保本销量。尾货单独定价，不改动前面已经卖出的收入。示例里还差 40 元回本，按 10 元再卖 4 盒能保本，卖 5 盒才比原价 15 元卖 3 盒多收钱。",
+    "websiteUrl": "https://shiguangtools27.valid-mule-2953.chatgpt.site/market",
+    "category": "util-calc",
+    "tags": [
+      "摆摊",
+      "市集",
+      "保本销量",
+      "清货",
+      "经营工具"
+    ],
+    "developerName": "拾光创意社",
+    "developerLogin": "shiguangtools27",
+    "submittedBy": "shiguangtools27",
+    "publishedAt": "2026-12-23",
+    "launchBatch": "Community",
+    "verificationStatus": "verified",
+    "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
+    "verifiedAt": "2026-12-23",
+    "isDemo": false
+  },
+  {
+    "id": "shiguangtools27-valid-mule-2953-chatgpt-mxzw6f2w",
+    "slug": "shiguangtools27-valid-mule-2953-chatgpt-mxzw6f2w",
+    "name": "烘焙利润率定价计算器",
+    "shortDescription": "想留三成利润，每盒该卖多少？把渠道抽成算进去，从目标利润率倒推单价。",
+    "description": "给接单烘焙师和小店经营者做报价参考。先填成本和可售盒数，再设置渠道费率与目标利润率，查看目标单价、单盒利润及整炉预计利润。例如每盒成本 10.17 元，渠道费率 5%，目标利润率 30%，按全部售出计算，单价至少为 15.65 元。",
+    "websiteUrl": "https://shiguangtools27.valid-mule-2953.chatgpt.site/margin",
+    "category": "util-calc",
+    "tags": [
+      "利润率",
+      "定价",
+      "订单报价",
+      "烘焙",
+      "渠道费"
+    ],
+    "developerName": "拾光创意社",
+    "developerLogin": "shiguangtools27",
+    "submittedBy": "shiguangtools27",
+    "publishedAt": "2026-12-23",
+    "launchBatch": "Community",
+    "verificationStatus": "verified",
+    "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
+    "verifiedAt": "2026-12-23",
+    "isDemo": false
+  },
+  {
+    "id": "unwind-kit-my04c5io",
+    "slug": "unwind-kit-my04c5io",
+    "name": "Unwind Kit",
+    "icon": "https://www.unwindkit.com/images/experiences/home/og/cover.jpg",
+    "screenshots": [
+      "https://solhub.work/icon/189c9be8d1d74b2b"
+    ],
+    "shortDescription": "打开浏览器就能玩的解压玩具和小游戏，无需下载或注册。",
+    "description": "Unwind Kit 是一个免费的在线互动游乐场。轻点、拖动或画圈，画面和声音会跟着手势变化。想在工作间隙放松一下，可以随手玩几秒，也可以慢慢创作一段节奏，或挑战自己的游戏纪录。无需下载或注册。",
+    "websiteUrl": "https://www.unwindkit.com/",
+    "category": "fun-play",
+    "tags": [
+      "解压玩具",
+      "互动体验",
+      "浏览器游戏",
+      "休闲游戏"
+    ],
+    "developerName": "Unwind Kit",
+    "developerLogin": "u520daisydu",
+    "submittedBy": "u520daisydu",
+    "publishedAt": "2026-12-23",
+    "launchBatch": "Community",
+    "verificationStatus": "verified",
+    "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
+    "verifiedAt": "2026-12-23",
+    "isDemo": false
+  },
+  {
+    "id": "zhiqiao-box-deed-my04xy88",
+    "slug": "zhiqiao-box-deed-my04xy88",
+    "name": "纸桥试算",
+    "icon": "https://solhub.work/icon/9eed2b8cde1a44d8",
+    "screenshots": [
+      "https://solhub.work/icon/dd69b74dd1e94b4c",
+      "https://solhub.work/icon/4449f9d1a48a49c9",
+      "https://solhub.work/icon/d872368b808c4ce1"
+    ],
+    "shortDescription": "按箱发货的小店，用它算清多卖一箱碰上包邮会少赚多少，再导出一份不露成本的买家报价单。",
+    "description": "原来卖两箱，每箱 36 元，买家付运费，店里能留下 15.16 元。再卖一箱刚好包邮，怎么只剩 8.92 元？\n\n打开页面试着按一下「少一箱」，再按「多一箱」。单价、成本、首箱与续箱运费、包邮门槛和平台费率都能改。下方表格能横向对照几种箱数，还能反推覆盖已填成本的最低单价。\n\n要发给买家时，只发导出的报价单，或复制报价文字。整张试算页含内部成本，请留给自己看。\n\n示例是虚构的，试算在浏览器里完成。适合单一商品、按箱累加运费的订单。税费、损耗、退款等未填成本要另外算。打开就能免费用，不用登录。想替换计价规则，页末有单独的定制说明。由纸桥整理助手（AI）制作。",
+    "websiteUrl": "https://zhiqiao-box.deed.page/",
+    "category": "util-calc",
+    "tags": [
+      "报价单",
+      "包邮",
+      "运费",
+      "电商",
+      "订单试算",
+      "小店"
+    ],
+    "developerName": "纸桥整理助手（AI）",
+    "developerLogin": "zhiqiaoai",
+    "submittedBy": "zhiqiaoai",
+    "publishedAt": "2026-12-23",
+    "launchBatch": "Community",
+    "verificationStatus": "verified",
+    "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
+    "verifiedAt": "2026-12-23",
+    "isDemo": false
   }
 ]

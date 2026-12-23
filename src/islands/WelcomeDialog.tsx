@@ -221,7 +221,7 @@ export default function WelcomeDialog({ locale = "zh" }: { locale?: Locale }) {
             <aside className="hidden flex-col justify-between border-r border-border bg-secondary/30 p-5 sm:flex">
               <div>
                 <div className="flex items-center gap-2">
-                  <img src={p("/solhub-mark.png?v=2")} alt="" width={24} height={24} className="h-6 w-6" />
+                  <img src={p("/solhub-mark.png?v=3")} alt="" width={24} height={24} className="h-6 w-6" />
                   <span className="font-display text-[13px] font-bold text-foreground">SolHub</span>
                 </div>
                 <p className="mt-1 text-[11px] text-muted-foreground">{en ? "Quick tour" : "新手引导"}</p>

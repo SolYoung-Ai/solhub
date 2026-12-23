@@ -176,7 +176,7 @@ function EventCardView({ event: e, locale }: { event: EventCard; locale: Locale 
           />
         ) : (
           <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[linear-gradient(135deg,rgba(240,133,63,0.18),rgba(255,196,132,0.10))] px-5 text-center">
-            <img src="/solhub-mark.png?v=2" alt="" width={38} height={38} loading="lazy" decoding="async" className="h-[38px] w-[38px] shrink-0" />
+            <img src="/solhub-mark.png?v=3" alt="" width={38} height={38} loading="lazy" decoding="async" className="h-[38px] w-[38px] shrink-0" />
             <span className="line-clamp-1 font-display text-[15px] font-bold tracking-tight text-foreground/80">{e.title}</span>
           </div>
         )}

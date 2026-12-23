@@ -15,7 +15,7 @@
 ## 二、可直接复用的提交素材
 
 - 主 URL：`https://solhub.work/`
-- Logo：`https://solhub.work/solhub-logo.png`（PNG，1384×512，约 112 KB）
+- Logo：`https://solhub.work/solhub-logo.png`（PNG，1384×512，约 240 KB）
 - 封面图：`https://solhub.work/og.jpg`（JPEG，1200×630，约 64 KB；`/og-cover-apac.jpg`、`/og-cover.jpg`、`/og-cover-solhub1.jpg` 均为同图副本）
 - 互惠徽章页：`https://solhub.work/partners.html`
 

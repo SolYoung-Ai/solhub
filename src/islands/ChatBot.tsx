@@ -1289,7 +1289,7 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
   if (!me) {
     return (
       <section className="p-6 sm:p-8">
-        <img src={p("/solhub-mark.png?v=2")} alt="" width={40} height={40} className="h-10 w-10" />
+        <img src={p("/solhub-mark.png?v=3")} alt="" width={40} height={40} className="h-10 w-10" />
         <h2 className="mt-3 font-display text-[17px] font-bold text-foreground">
           {en ? "Sign in to start a conversation" : "登录后就能开始对话"}
         </h2>
@@ -1425,7 +1425,7 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
           {!turns.length ? (
             /* 空态：大标题居中，下面推荐问题（豆包式） */
             <div className="flex flex-1 flex-col items-center justify-center px-2 pb-4 pt-10 text-center sm:pt-16">
-              <img src={p("/solhub-mark.png?v=2")} alt="" width={40} height={40} className="h-10 w-10" />
+              <img src={p("/solhub-mark.png?v=3")} alt="" width={40} height={40} className="h-10 w-10" />
               <p className="mt-4 font-display text-[22px] font-bold tracking-tight text-foreground sm:text-[26px]">
                 {en ? "What can I help you with?" : "有什么我能帮你的吗？"}
               </p>
@@ -1454,7 +1454,7 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
                     {/* 助手的身份标记做成「圆角方块 + 发丝边」，与站内图标容器同一套形状语言；
                         原来是 26px 圆形且 opacity 80%，在长回答旁边几乎看不见。 */}
                     <img
-                      src={p("/solhub-mark.png?v=2")}
+                      src={p("/solhub-mark.png?v=3")}
                       alt=""
                       width={28}
                       height={28}
