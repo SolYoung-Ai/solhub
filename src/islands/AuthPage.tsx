@@ -453,7 +453,6 @@ export default function AuthPage({ locale = "zh", next = "" }: { locale?: Locale
                       setError(null);
                     }}
                     className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--color-accent)]"
-                    required
                   />
                   <span>
                     {en ? (
