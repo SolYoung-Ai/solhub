@@ -55,6 +55,8 @@ const catNames = Object.fromEntries(productCategories.map((c) => [c.slug, c.name
           </div>
         </div>
 
+        <div id="fb-shots" class="mt-6" hidden></div>
+
         <div class="mt-8">
           <h2 class="font-display text-lg font-bold text-foreground">关于这个产品</h2>
           <p id="fb-desc" class="prose-solhub mt-3 whitespace-pre-line"></p>
@@ -199,6 +201,34 @@ const catNames = Object.fromEntries(productCategories.map((c) => [c.slug, c.name
         setText("fb-name", name);
         setText("fb-short", shortDesc);
         setText("fb-desc", desc);
+
+        /* 产品截图：有截图显示真实截图（可左右滑动），没有就不显示封面区 */
+        var shotsBox = document.getElementById("fb-shots");
+        if (shotsBox) {
+          shotsBox.innerHTML = "";
+          var shots = (Array.isArray(p.screenshots) ? p.screenshots : []).filter(Boolean).slice(0, 4);
+          if (shots.length) {
+            var frame = document.createElement("div");
+            frame.className = "overflow-hidden rounded-[18px] border border-border bg-secondary/40";
+            var track = document.createElement("div");
+            track.className = "flex snap-x snap-mandatory overflow-x-auto scroll-smooth";
+            track.style.scrollbarWidth = "none";
+            shots.forEach(function (src, i) {
+              var shot = document.createElement("img");
+              shot.src = src;
+              shot.alt = name + " 截图 " + (i + 1);
+              shot.loading = i === 0 ? "eager" : "lazy";
+              shot.decoding = "async";
+              shot.className = "aspect-[16/10] w-full shrink-0 snap-center object-cover object-top sm:aspect-[16/9]";
+              track.appendChild(shot);
+            });
+            frame.appendChild(track);
+            shotsBox.appendChild(frame);
+            shotsBox.hidden = false;
+          } else {
+            shotsBox.hidden = true;
+          }
+        }
 
         var tagBox = document.getElementById("fb-tags");
         tagBox.innerHTML = "";

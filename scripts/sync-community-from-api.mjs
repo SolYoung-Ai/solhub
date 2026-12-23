@@ -33,7 +33,7 @@ const ENDPOINTS = [
  *  新增字段记得两边都加：worker 的 /community 白名单 + 这里，
  *  少一处就会被「同步」清掉（2026-12-09 shortDescriptionZh 就是这么丢的）。 */
 const FIELDS = [
-  "id", "slug", "name", "icon", "shortDescription", "description",
+  "id", "slug", "name", "icon", "screenshots", "shortDescription", "description",
   "shortDescriptionEn", "descriptionEn",
   "shortDescriptionZh", "descriptionZh",
   "websiteUrl", "category", "tags",

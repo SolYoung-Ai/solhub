@@ -270,7 +270,7 @@ function fromB64(b64) {
    几十 KB 图片，否则列表接口会被撑爆），于是「上传了 Logo，收录后却没有图」。
    现在改成和头像同一套做法：图片进 picon:<id> 独立键，产品记录里只留
    `${API}/icon/<id>` 短链接，前端 <img> 直接加载并被缓存。 */
-const ICON_MAX_BYTES = 240 * 1024;
+const ICON_MAX_BYTES = 500 * 1024;
 
 /** 只看魔术字，不信 data URL 里声明的 MIME（防止把 SVG/HTML 冒充成 PNG 存进来） */
 function sniffImageMime(bytes) {
@@ -297,6 +297,56 @@ async function saveProductIcon(env, dataUrl) {
   const id = crypto.randomUUID().replace(/-/g, "").slice(0, 16);
   await env.PROFILES.put(`picon:${id}`, `data:${mime};base64,${b64}`);
   return id;
+}
+
+/**
+ * 自动抓取官网首页截图（免费方案：thum.io，无密钥；失败返回空串，不阻塞提交）。
+ * 下载的图片转存到 picon 短链，避免页面直接依赖第三方或重复抓取。
+ */
+async function captureSiteScreenshot(env, websiteUrl, request) {
+  try {
+    if (!env || !env.PROFILES || !/^https?:\/\//i.test(String(websiteUrl || ""))) return "";
+    const target = String(websiteUrl).trim();
+    const src = `https://image.thum.io/get/width/1000/crop/625/noanimate/${target}`;
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 12000);
+    let res;
+    try {
+      res = await fetch(src, { signal: ctrl.signal, headers: { "User-Agent": "SolHub/1.0" } });
+    } finally {
+      clearTimeout(timer);
+    }
+    if (!res || !res.ok) return "";
+    const ct = String(res.headers.get("content-type") || "").toLowerCase();
+    if (!ct.startsWith("image/")) return "";
+    const buf = await res.arrayBuffer();
+    if (!buf || !buf.byteLength || buf.byteLength > ICON_MAX_BYTES) return "";
+    const bytes = new Uint8Array(buf);
+    const mime = sniffImageMime(bytes);
+    if (!mime) return "";
+    const dataUrl = `data:${mime};base64,${toB64(bytes)}`;
+    const id = await saveProductIcon(env, dataUrl);
+    return id ? `${apiBaseOf(request, env)}/icon/${id}` : "";
+  } catch {
+    return "";
+  }
+}
+
+/** 处理提交表单传入的 screenshots：上传的 data URL 转存短链，外链原样保留，最多 4 张 */
+async function resolveSubmittedScreenshots(env, rawList, request) {
+  const out = [];
+  const list = Array.isArray(rawList) ? rawList.slice(0, 4) : [];
+  for (const raw of list) {
+    const s = String(raw || "").trim();
+    if (!s) continue;
+    if (/^data:image\//i.test(s)) {
+      const id = await saveProductIcon(env, s);
+      if (id) out.push(`${apiBaseOf(request, env)}/icon/${id}`);
+    } else if (/^https?:\/\//i.test(s)) {
+      out.push(s.slice(0, 500));
+    }
+  }
+  return out;
 }
 
 /* PBKDF2 迭代数。
@@ -6551,6 +6601,7 @@ async function handleApiInner(request, env, ctx) {
           slug: p.slug,
           name: p.name || p.slug,
           icon: p.icon || "",
+          screenshots: Array.isArray(p.screenshots) ? p.screenshots.filter(Boolean).slice(0, 4) : [],
           shortDescription: p.shortDescription || "",
           description: p.description || "",
           shortDescriptionEn: p.shortDescriptionEn || "",
@@ -6590,6 +6641,7 @@ async function handleApiInner(request, env, ctx) {
           slug: p.slug,
           name: p.name || p.slug,
           icon: p.icon || "",
+          screenshots: Array.isArray(p.screenshots) ? p.screenshots.filter(Boolean).slice(0, 4) : [],
           shortDescription: p.shortDescription || "",
           description: p.description || "",
           shortDescriptionEn: p.shortDescriptionEn || "",
@@ -7163,6 +7215,12 @@ async function handleApiInner(request, env, ctx) {
       } else if (rawIcon) {
         icon = rawIcon.slice(0, 300);
       }
+      /* 截图：用户上传优先；没有上传时自动抓取官网首页截图（失败不影响提交） */
+      let screenshots = await resolveSubmittedScreenshots(env, data.screenshots, request);
+      if (!screenshots.length) {
+        const autoShot = await captureSiteScreenshot(env, websiteUrl, request);
+        if (autoShot) screenshots = [autoShot];
+      }
       const newProduct = {
         id: slug,
         slug,
@@ -7171,6 +7229,7 @@ async function handleApiInner(request, env, ctx) {
         description: String(data.description || data.shortDescription || "").slice(0, 2000),
         websiteUrl,
         icon,
+        ...(screenshots.length ? { screenshots } : {}),
         category: String(data.category || "other"),
         tags: Array.isArray(data.tags) ? data.tags.slice(0, 8) : String(data.tags || "").split(",").map((t) => t.trim()).filter(Boolean),
         developerName: String(data.developerName || who.name).slice(0, 80),

@@ -20,7 +20,7 @@ import { openTopUp } from "@/lib/topup";
 import { fetchMe, type AuthUser } from "@/lib/auth";
 import { Message } from "@/components/tool-ui";
 import { analyzeSite, takeBrief, type SiteBrief } from "@/lib/site-brief";
-import { shrinkImage } from "@/lib/image";
+import { shrinkImage, shrinkScreenshot } from "@/lib/image";
 import type { Locale } from "@/i18n";
 import { usesEnglishCopy } from "@/i18n";
 
@@ -99,7 +99,77 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
   /* 图标：本机读成 data URL 先出预览，提交时才上传换短链接 */
   const [iconBusy, setIconBusy] = useState(false);
   const [iconErr, setIconErr] = useState<string | null>(null);
+  /* 产品截图：最多 4 张，第一张作封面；不上传时后端自动抓官网首页截图 */
+  const [shots, setShots] = useState<string[]>([]);
+  const [shotsBusy, setShotsBusy] = useState(false);
+  const [shotsErr, setShotsErr] = useState<string | null>(null);
+  const shotInputRef = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLDivElement>(null);
+
+  const MAX_SHOTS = 4;
+
+  const pickScreenshots = async (files: FileList | null | undefined) => {
+    const list = Array.from(files || []);
+    if (!list.length) return;
+    setShotsErr(null);
+    setShotsBusy(true);
+    try {
+      const accepted: File[] = [];
+      for (const f of list) {
+        if (!/^image\//i.test(f.type)) {
+          setShotsErr(en ? "Please choose image files only." : "请选择图片文件（PNG / JPG / WebP）。");
+          continue;
+        }
+        if (f.size > 8 * 1024 * 1024) {
+          setShotsErr(en ? "Each screenshot must be under 8MB." : "每张截图不超过 8MB。");
+          continue;
+        }
+        accepted.push(f);
+      }
+      if (!accepted.length) return;
+      const room = MAX_SHOTS - shots.length;
+      if (accepted.length > room) {
+        setShotsErr(en ? `Up to ${MAX_SHOTS} screenshots — extra ones were skipped.` : `最多上传 ${MAX_SHOTS} 张截图，超出部分已忽略。`);
+      }
+      const prepared: string[] = [];
+      for (const f of accepted.slice(0, Math.max(0, room))) {
+        try {
+          prepared.push(await shrinkScreenshot(f));
+        } catch {
+          setShotsErr(en ? "Could not read one of those images." : "有图片读取失败，已跳过。");
+        }
+      }
+      if (prepared.length) setShots((prev) => [...prev, ...prepared].slice(0, MAX_SHOTS));
+    } finally {
+      setShotsBusy(false);
+    }
+    if (shotInputRef.current) shotInputRef.current.value = "";
+  };
+
+  /** 提交前把截图 data URL 逐张换成 /icon/<id> 短链接；失败则保留 data URL 由后端兜底 */
+  const resolveScreenshots = async (): Promise<string[]> => {
+    const out: string[] = [];
+    for (const raw of shots) {
+      const s = String(raw || "").trim();
+      if (!s) continue;
+      if (!s.startsWith("data:")) {
+        out.push(s);
+        continue;
+      }
+      try {
+        const res = await request(`${base()}/icon`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ dataUrl: s }),
+        }, { retries: 0 });
+        const data = await res.json().catch(() => ({}));
+        out.push(res.ok && data.url ? String(data.url) : s);
+      } catch {
+        out.push(s);
+      }
+    }
+    return out.slice(0, MAX_SHOTS);
+  };
 
   const pickIcon = async (file: File | undefined) => {
     if (!file) return;
@@ -199,10 +269,13 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
     try {
       const raw = window.sessionStorage.getItem(DRAFT_KEY);
       if (raw) {
-        const parsed = JSON.parse(raw) as { form?: Partial<FormState>; step?: "url" | "form" };
+        const parsed = JSON.parse(raw) as { form?: Partial<FormState>; step?: "url" | "form"; shots?: string[] };
         if (parsed?.form && typeof parsed.form === "object") {
           setForm((f) => ({ ...f, ...parsed.form }));
           if (parsed.step === "form") setStep("form");
+        }
+        if (Array.isArray(parsed?.shots)) {
+          setShots(parsed.shots.filter((s) => typeof s === "string" && s).slice(0, MAX_SHOTS));
         }
       }
     } catch {
@@ -238,11 +311,11 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
   useEffect(() => {
     try {
       if (status === "success") window.sessionStorage.removeItem(DRAFT_KEY);
-      else window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ form, step }));
+      else window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ form, step, shots }));
     } catch {
       /* 写不进去就退回「不存草稿」，不影响提交 */
     }
-  }, [form, step, status]);
+  }, [form, step, shots, status]);
 
   const categoryLabel = useMemo(() => {
     const c = productCategories.find((x) => x.slug === form.category);
@@ -311,6 +384,7 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
       setStatus("submitting");
       try {
         const iconUrl = await resolveIcon();
+        const screenshotUrls = await resolveScreenshots();
         const res = await request(`${base()}/publish`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -322,6 +396,7 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
             category: form.category,
             tags: form.tags.split(/[,，]/).map((t) => t.trim()).filter(Boolean),
             iconUrl: iconUrl || undefined,
+            ...(screenshotUrls.length ? { screenshots: screenshotUrls } : {}),
             developerName: form.developerName.trim(),
             ...(usePublishCard && publishCards[0] ? { cardId: publishCards[0].id } : {}),
           }),
@@ -738,13 +813,72 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
             </Field>
           </div>
 
+          {/* 产品截图：可上传多张，第一张作封面；不传则提交后自动抓取官网首页截图 */}
+          <Field
+            label={en ? "Screenshots" : "产品截图"}
+            error={shotsErr || undefined}
+            hint={en ? `up to ${MAX_SHOTS}, first one is the cover · optional` : `最多 ${MAX_SHOTS} 张，第一张作封面 · 选填`}
+          >
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+              {shots.map((src, i) => (
+                <div
+                  key={`${i}-${src.slice(0, 32)}`}
+                  className="group relative aspect-[16/10] overflow-hidden rounded-[10px] border border-border bg-secondary/40"
+                >
+                  <img src={src} alt={en ? `Screenshot ${i + 1}` : `截图 ${i + 1}`} className="h-full w-full object-cover object-top" />
+                  {i === 0 && (
+                    <span className="absolute left-1.5 top-1.5 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-medium text-white">
+                      {en ? "Cover" : "封面"}
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setShots((prev) => prev.filter((_, idx) => idx !== i))}
+                    className="absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full bg-black/60 text-white transition hover:bg-black/80"
+                    aria-label={en ? `Remove screenshot ${i + 1}` : `移除第 ${i + 1} 张截图`}
+                  >
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              ))}
+              {shots.length < MAX_SHOTS && (
+                <label className="flex aspect-[16/10] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-[10px] border border-dashed border-border bg-secondary/25 text-muted-foreground transition hover:border-accent hover:text-accent">
+                  {shotsBusy ? (
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <ImagePlus className="h-4 w-4" aria-hidden="true" />
+                  )}
+                  <span className="text-[11px] font-medium">
+                    {shotsBusy ? (en ? "Processing…" : "处理中…") : en ? "Add screenshots" : "上传截图"}
+                  </span>
+                  <input
+                    ref={shotInputRef}
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    className="hidden"
+                    disabled={shotsBusy}
+                    onChange={(e) => {
+                      void pickScreenshots(e.target.files);
+                    }}
+                  />
+                </label>
+              )}
+            </div>
+            <p className="mt-2 text-[11px] leading-5 text-muted-foreground">
+              {en
+                ? "Optional. If none are uploaded, we automatically capture the product homepage as the cover. Multiple screenshots appear as a swipeable carousel."
+                : "不上传也可以：提交时会自动抓取官网首页作为封面。传多张时，详情页会显示成可左右滑动的轮播。"}
+            </p>
+          </Field>
+
           <div className="flex flex-wrap items-center gap-3 border-t border-border pt-4">
             {!me ? (
               <a href={p(`/login/?next=${encodeURIComponent(nextPath)}`, locale)} className="btn btn-accent btn-lg">
                 {en ? "Log in to submit" : "登录后提交"}
               </a>
             ) : (
-              <button type="submit" disabled={status === "submitting" || iconBusy || (!!quota && quota.emailVerified === false)} className="btn btn-accent btn-lg !px-6">
+              <button type="submit" disabled={status === "submitting" || iconBusy || shotsBusy || (!!quota && quota.emailVerified === false)} className="btn btn-accent btn-lg !px-6">
                 {status === "submitting" || iconBusy ? (
                   <><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> {iconBusy ? (en ? "Uploading logo…" : "正在上传图标…") : en ? "Submitting…" : "提交中…"}</>
                 ) : (

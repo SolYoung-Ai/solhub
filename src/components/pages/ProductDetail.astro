@@ -13,7 +13,7 @@ import Badge from "@/components/Badge.astro";
 import { verificationLevel, verificationMethodText } from "@/lib/verification";
 import ProductCard from "@/components/ProductCard.astro";
 import AdSlot from "@/components/AdSlot.astro";
-import { ExternalLink, ShieldCheck, AlertCircle, ArrowUpRight, Bookmark } from "lucide-react";
+import { ExternalLink, ShieldCheck, AlertCircle, ArrowUpRight, Bookmark, ChevronLeft, ChevronRight } from "lucide-react";
 import type { Locale } from "@/i18n";
 import {
   productShortDescription,
@@ -59,6 +59,9 @@ const statusMeta: Record<string, { title: string; text: string }> = {
 };
 
 const meta = statusMeta[vlevel];
+
+/* 产品截图（第一张作封面）；没有截图时整个封面区不渲染，不再放品牌占位图 */
+const shots = (product.screenshots || []).map((s) => String(s || "").trim()).filter(Boolean).slice(0, 4);
 
 /* 相关推荐：优先同分类 / 共享标签，不再推无关的最新收录 */
 const related = rankProducts(products)
@@ -180,11 +183,64 @@ const schemaJsonLd = {
           )
         }
 
-        {/* 产品截图位：暂无截图数据时使用品牌占位图（橙子 Logo + 产品名） */}
-        <div class="mt-6 flex h-44 items-center justify-center gap-3 overflow-hidden rounded-[18px] border border-border bg-[linear-gradient(135deg,rgba(240,133,63,0.16),rgba(255,196,132,0.08))] px-6 text-center sm:h-56">
-          <img src={p("/solhub-mark.png?v=2", locale)} alt="" width={40} height={40} class="h-10 w-10 shrink-0" loading="lazy" decoding="async" />
-          <span class="font-display text-lg font-extrabold tracking-tight text-foreground/80 sm:text-xl">{product.name}</span>
-        </div>
+        {/* 产品截图：有截图时渲染可左右滑动的轮播；没有截图直接不显示封面区 */}
+        {
+          shots.length > 0 && (
+            <div class="mt-6" data-shots>
+              <div class="relative overflow-hidden rounded-[18px] border border-border bg-secondary/40">
+                <div
+                  data-shots-track
+                  class="flex snap-x snap-mandatory overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                >
+                  {shots.map((src, i) => (
+                    <img
+                      src={src}
+                      alt={`${product.name} ${en ? `screenshot ${i + 1}` : `截图 ${i + 1}`}`}
+                      loading={i === 0 ? "eager" : "lazy"}
+                      decoding="async"
+                      class="aspect-[16/10] w-full shrink-0 snap-center object-cover object-top sm:aspect-[16/9]"
+                    />
+                  ))}
+                </div>
+                {shots.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      data-shots-prev
+                      aria-label={en ? "Previous screenshot" : "上一张截图"}
+                      class="absolute left-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/85 text-foreground shadow-sm backdrop-blur transition hover:bg-background disabled:opacity-0"
+                    >
+                      <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      data-shots-next
+                      aria-label={en ? "Next screenshot" : "下一张截图"}
+                      class="absolute right-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/85 text-foreground shadow-sm backdrop-blur transition hover:bg-background disabled:opacity-0"
+                    >
+                      <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                    <div class="pointer-events-none absolute bottom-3 right-3 rounded-full bg-black/55 px-2 py-0.5 text-[11px] font-medium tabular-nums text-white">
+                      <span data-shots-current>1</span> / {shots.length}
+                    </div>
+                  </>
+                )}
+              </div>
+              {shots.length > 1 && (
+                <div class="mt-2.5 flex items-center justify-center gap-1.5" data-shots-dots>
+                  {shots.map((_, i) => (
+                    <button
+                      type="button"
+                      data-shots-dot={i}
+                      aria-label={en ? `Show screenshot ${i + 1}` : `查看第 ${i + 1} 张截图`}
+                      class={`h-1.5 rounded-full transition-all ${i === 0 ? "w-5 bg-accent" : "w-1.5 bg-border"}`}
+                    ></button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )
+        }
 
         <div class="mt-8">
           <h2 class="font-display text-lg font-bold text-foreground">{en ? "About this product" : "关于这个产品"}</h2>
@@ -402,6 +458,52 @@ const schemaJsonLd = {
   const visit = document.getElementById("visit-site");
   if (visit) {
     visit.addEventListener("click", () => recordClick(visit.dataset.slug || ""));
+  }
+
+  /* 截图轮播：支持触控/触控板原生横向滑动，也提供左右按钮与圆点切换 */
+  const shotsRoot = document.querySelector<HTMLElement>("[data-shots]");
+  const track = shotsRoot?.querySelector<HTMLElement>("[data-shots-track]");
+  if (shotsRoot && track) {
+    const prevBtn = shotsRoot.querySelector<HTMLButtonElement>("[data-shots-prev]");
+    const nextBtn = shotsRoot.querySelector<HTMLButtonElement>("[data-shots-next]");
+    const currentEl = shotsRoot.querySelector<HTMLElement>("[data-shots-current]");
+    const dots = Array.from(shotsRoot.querySelectorAll<HTMLButtonElement>("[data-shots-dot]"));
+    const total = track.children.length;
+    const index = () => {
+      const w = track.clientWidth || 1;
+      return Math.min(Math.max(0, total - 1), Math.max(0, Math.round(track.scrollLeft / w)));
+    };
+    const go = (i: number) => {
+      const w = track.clientWidth || 1;
+      track.scrollTo({ left: Math.min(Math.max(0, i), Math.max(0, total - 1)) * w, behavior: "smooth" });
+    };
+    const paint = () => {
+      const i = index();
+      if (currentEl) currentEl.textContent = String(i + 1);
+      dots.forEach((d, idx) => {
+        const on = idx === i;
+        d.classList.toggle("w-5", on);
+        d.classList.toggle("bg-accent", on);
+        d.classList.toggle("w-1.5", !on);
+        d.classList.toggle("bg-border", !on);
+      });
+      if (prevBtn) prevBtn.disabled = i <= 0;
+      if (nextBtn) nextBtn.disabled = i >= total - 1;
+    };
+    prevBtn?.addEventListener("click", () => go(index() - 1));
+    nextBtn?.addEventListener("click", () => go(index() + 1));
+    dots.forEach((d, idx) => d.addEventListener("click", () => go(idx)));
+    let raf = 0;
+    track.addEventListener(
+      "scroll",
+      () => {
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(paint);
+      },
+      { passive: true },
+    );
+    window.addEventListener("resize", paint);
+    paint();
   }
 </script>
 </BaseLayout>

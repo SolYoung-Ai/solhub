@@ -27,6 +27,8 @@ export interface Product {
   websiteUrl: string;
   /** 图标 URL；为空时使用首字母占位符 */
   icon?: string;
+  /** 产品截图 URL 列表（第一张作封面；用户上传优先于自动抓取） */
+  screenshots?: string[];
   /** 分类 slug，对应 Category.slug */
   category: string;
   tags: string[];
