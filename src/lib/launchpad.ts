@@ -136,6 +136,7 @@ export interface ArenaData {
   week: { key: string; startAt: string; endAt: string };
   entryFee: number;
   prize: number;
+  minDelta?: number;
   entries: ArenaEntry[];
   history: ArenaHistory[];
   me: {

@@ -13,9 +13,28 @@ import { tr } from "@/i18n";
 
 const MINI_PROGRAM_CODE = "/icons/solhub-miniprogram.jpg?v=2";
 const WECHAT_LOGO = "/icons/wechat.svg";
+const DISMISS_KEY = "solhub:mp-promo-dismissed:v1";
 
 export default function MiniProgramPromo({ locale = "zh" }: { locale?: Locale }) {
   const [open, setOpen] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
+
+  useEffect(() => {
+    try {
+      if (localStorage.getItem(DISMISS_KEY) === "1") setDismissed(true);
+    } catch {
+      /* 隐私模式下无法读取，默认显示 */
+    }
+  }, []);
+
+  const dismiss = () => {
+    setDismissed(true);
+    try {
+      localStorage.setItem(DISMISS_KEY, "1");
+    } catch {
+      /* 忽略写入失败 */
+    }
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -50,6 +69,7 @@ export default function MiniProgramPromo({ locale = "zh" }: { locale?: Locale })
 
   return (
     <>
+      {!dismissed && (
       <section aria-label={ariaLabel} className="home-promo border-b border-success/20 bg-success/[0.06]">
         <div className="home-promo-inner mx-auto flex w-full max-w-[740px] items-center gap-3 px-4 py-2.5 sm:gap-4 sm:py-3 lg:px-0 lg:py-2">
           <span
@@ -131,8 +151,18 @@ export default function MiniProgramPromo({ locale = "zh" }: { locale?: Locale })
               </span>
             </span>
           </button>
+          <button
+            type="button"
+            onClick={dismiss}
+            aria-label={tr(locale, "关闭小程序横幅", "Dismiss mini program banner", "ミニプログラムのバナーを閉じる", "미니프로그램 배너 닫기", "關閉小程式橫幅")}
+            title={tr(locale, "关闭", "Close", "閉じる", "닫기", "關閉")}
+            className="ml-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+          >
+            <X className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
         </div>
       </section>
+      )}
 
       {open &&
         typeof document !== "undefined" &&

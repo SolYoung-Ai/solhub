@@ -20,6 +20,8 @@ import { fetchFavs, bumpLocal, reportFav, type FavCountMap } from "@/lib/favs";
 import type { Locale } from "@/i18n";
 import { productCategoryNameLocalized, productShortDescription } from "@/i18n/data";
 import { tagLocalized } from "@/data/tags-en";
+import { verificationLevel, type VerificationLevel } from "@/lib/verification";
+import { catalogKind } from "@/lib/catalog";
 import SearchInput from "@/components/SearchInput";
 import CategoryBar from "@/components/CategoryBar";
 import { usesEnglishCopy } from "@/i18n";
@@ -53,36 +55,50 @@ export type LaunchProduct = Pick<
   | "tags"
   | "publishedAt"
   | "verificationStatus"
+  | "verificationMethod"
   | "makerType"
   | "rankPosition"
   | "isDemo"
   | "submittedBy"
->;
+> & {
+  /** 构建期预算好的展示分级，避免把整段核验记录序列化进列表页 */
+  verificationLevel?: VerificationLevel;
+};
 
 /* 每次「加载更多」追加的行数，也是首屏行数 */
 const PAGE_SIZE = 48;
 
-function VerificationBadge({ status, isDemo, locale }: { status: Product["verificationStatus"]; isDemo: boolean; locale: Locale }) {
+function VerificationBadge({ level, isDemo, locale }: { level: VerificationLevel; isDemo: boolean; locale: Locale }) {
+  const en = usesEnglishCopy(locale);
   const cfg = {
-    verified: {
-      label: usesEnglishCopy(locale) ? "Verified" : "Verified",
+    manual: {
+      label: en ? "Verified" : "已核验",
       cls: "border-success/30 bg-success/10 text-success",
     },
-    pending: { label: usesEnglishCopy(locale) ? "Pending" : "Pending", cls: "border-warning/30 bg-warning/10 text-warning" },
-    unverified: {
-      label: usesEnglishCopy(locale) ? "Unverified" : "Unverified",
+    auto: {
+      label: en ? "Listed" : "已收录",
       cls: "border-border-strong bg-secondary/60 text-muted-foreground",
     },
-  }[status];
+    pending: { label: en ? "Pending" : "待核验", cls: "border-warning/30 bg-warning/10 text-warning" },
+    unverified: {
+      label: en ? "Unverified" : "未核验",
+      cls: "border-border-strong bg-secondary/60 text-muted-foreground",
+    },
+  }[level];
+  /* 列表卡只给人工核验 / 待核验 / 未核验挂徽章；仅自动收录的不挂 */
+  const show = level !== "auto";
+  if (!show && !isDemo) return null;
   return (
     <span className="inline-flex items-center gap-1.5">
       {isDemo && (
-        <span className="badge border-border-strong bg-secondary text-muted-foreground">{usesEnglishCopy(locale) ? "Demo data" : "演示数据"}</span>
+        <span className="badge border-border-strong bg-secondary text-muted-foreground">{en ? "Demo data" : "演示数据"}</span>
       )}
-      <span className={cx("badge inline-flex items-center gap-1", cfg.cls)}>
-        {status === "verified" && <ShieldCheck className="h-3 w-3" aria-hidden="true" />}
-        {cfg.label}
-      </span>
+      {show && (
+        <span className={cx("badge inline-flex items-center gap-1", cfg.cls)}>
+          {level === "manual" && <ShieldCheck className="h-3 w-3" aria-hidden="true" />}
+          {cfg.label}
+        </span>
+      )}
     </span>
   );
 }
@@ -169,6 +185,7 @@ const ProductRow = memo(function ProductRow({
   boosted,
 }: RowSharedProps & { product: LaunchProduct; rank: number | null }) {
   const en = usesEnglishCopy(locale);
+  const kind = catalogKind(product);
   const desc = productShortDescription(
     product.slug,
     product.shortDescription,
@@ -212,12 +229,17 @@ const ProductRow = memo(function ProductRow({
             <span className="badge hidden border-border-strong bg-secondary/60 text-muted-foreground sm:inline-flex">
               {en ? "Website" : "网站"}
             </span>
-            {product.makerType === "company" && (
+            {kind === "company" && (
               <span className="badge hidden border-border bg-secondary/60 text-muted-foreground sm:inline-flex">
-                {en ? "Company" : "平台工具"}
+                {en ? "Big-company tools" : "大厂产品"}
               </span>
             )}
-            <VerificationBadge status={product.verificationStatus} isDemo={product.isDemo} locale={locale} />
+            {kind === "official" && (
+              <span className="badge hidden border-accent/30 bg-accent/10 text-accent sm:inline-flex">
+                {en ? "Official" : "官方"}
+              </span>
+            )}
+            <VerificationBadge level={product.verificationLevel ?? verificationLevel(product)} isDemo={product.isDemo} locale={locale} />
           </span>
           <span className="mt-0.5 line-clamp-2 text-[13px] leading-5 text-muted-foreground sm:line-clamp-1">
             {desc}
@@ -348,54 +370,79 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
   const [group, setGroup] = useState<string>("all");
   const [category, setCategory] = useState<string>("all");
   const [sort, setSort] = useState<"ranked" | "newest">("ranked");
-  /* 出品方：首页只收独立开发者作品，公司/平台产品（GitHub、Notion 这类）留在这里可查 */
-  const [maker, setMaker] = useState<"all" | "indie" | "company">("all");
+  /* 出品方：独立开发者 / 大厂产品（编辑部精选，非 SolHub 自有）/ 官方 */
+  const [maker, setMaker] = useState<"all" | "indie" | "company" | "official">("all");
   const [query, setQuery] = useState("");
-  const urlSynced = useRef(false);
+  const [urlReady, setUrlReady] = useState(false);
 
-  /* 首页搜索条提交后带 ?q= 跳到这里：挂载后读一次，命中就把关键词填进搜索框。
-     用 effect 而不是 useState 初始值 —— SSR 阶段没有 location，写成初始值会导致水合不一致。 */
+  /* 挂载后一次性从 URL 恢复筛选（可分享、可被搜索引擎收录）。 */
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const q = params.get("q");
     if (q) setQuery(q);
+    const m = params.get("maker");
+    if (m === "indie" || m === "company" || m === "official") setMaker(m);
+    const g = params.get("group");
+    if (g) setGroup(g);
+    const c = params.get("category");
+    if (c) setCategory(c);
+    const s = params.get("sort");
+    if (s === "newest" || s === "ranked") setSort(s);
+    setUrlReady(true);
   }, []);
 
-  /* 关键词变化时写回地址栏，方便分享。首次渲染跳过，避免地址栏闪动。 */
+  /* 筛选/排序同步回地址栏，方便分享与收录。首次渲染跳过，避免地址栏闪动。 */
   useEffect(() => {
-    if (!urlSynced.current) {
-      urlSynced.current = true;
-      return;
-    }
+    if (!urlReady) return;
     const url = new URL(window.location.href);
-    const q = query.trim();
-    if (q) url.searchParams.set("q", q);
-    else url.searchParams.delete("q");
+    const setParam = (k: string, v: string) => {
+      if (v) url.searchParams.set(k, v);
+      else url.searchParams.delete(k);
+    };
+    setParam("q", query.trim());
+    setParam("maker", maker === "all" ? "" : maker);
+    setParam("group", group === "all" ? "" : group);
+    setParam("category", category === "all" ? "" : category);
+    setParam("sort", sort === "ranked" ? "" : sort);
     window.history.replaceState(null, "", url.toString());
-  }, [query]);
+  }, [urlReady, query, maker, group, category, sort]);
 
-  /* 有产品的分类集合 */
-  const visibleCats = useMemo(() => new Set(categories), [categories]);
+  /* 先应用出品方 + 关键词筛选；分类计数与方向计数都基于这份结果更新 */
+  const makerAndQueryFiltered = useMemo(() => {
+    let list = ranked;
+    if (maker !== "all") list = list.filter((p) => catalogKind(p) === maker);
+    if (query.trim()) {
+      const matched = new Set(
+        searchIndex(query, buildSearchIndex(catalog, locale), locale).map((e) => e.slug),
+      );
+      list = list.filter((p) => matched.has(p.slug));
+    }
+    return list;
+  }, [ranked, maker, query, catalog, locale]);
 
-  /* 每个分类的产品数：分类胶囊右侧显示，和方向分段里的计数徽标保持同一套信息层级 */
+  /* 有产品的分类集合（随当前筛选更新） */
+  const visibleCats = useMemo(
+    () => new Set(makerAndQueryFiltered.map((p) => p.category)),
+    [makerAndQueryFiltered],
+  );
+
+  /* 每个分类的产品数：分类胶囊右侧显示，随当前出品方 / 搜索筛选更新 */
   const categoryCounts = useMemo(() => {
     const map = new Map<string, number>();
-    for (const p of catalog) map.set(p.category, (map.get(p.category) || 0) + 1);
+    for (const p of makerAndQueryFiltered) map.set(p.category, (map.get(p.category) || 0) + 1);
     return map;
-  }, [catalog]);
+  }, [makerAndQueryFiltered]);
 
-  /* 一级分组条：只显示「下面还有产品」的组，没有产品的组不占位置。
-     徽标是**产品数**，与下方分类胶囊、底部「共 N 个」同一口径；
-     这里以前统计的是分类数，同一个界面上两种数字混着读，很容易误判规模。 */
+  /* 一级分组条：只显示「下面还有产品」的组，没有产品的组不占位置。 */
   const groupCounts = useMemo(() => {
     const map = new Map<string, number>();
-    for (const p of catalog) {
+    for (const p of makerAndQueryFiltered) {
       const slug = groupOfCategory(p.category);
       if (!slug) continue;
       map.set(slug, (map.get(slug) || 0) + 1);
     }
     return map;
-  }, [catalog]);
+  }, [makerAndQueryFiltered]);
 
   const groupTabs = useMemo(() => {
     return productGroups
@@ -425,22 +472,12 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
   };
 
   const filteredProducts = useMemo(() => {
-    let list = ranked;
-    if (maker !== "all") {
-      list = list.filter((p) => (p.makerType || "indie") === maker);
-    }
+    let list = makerAndQueryFiltered;
     if (group !== "all") {
       list = list.filter((p) => groupOfCategory(p.category) === group);
     }
     if (category !== "all") {
       list = list.filter((p) => p.category === category);
-    }
-    if (query.trim()) {
-      /* 复用首页搜索条同一套索引与评分，保证「首页能搜到的，这里也一定搜得到」 */
-      const matched = new Set(
-        searchIndex(query, buildSearchIndex(catalog, locale), locale).map((e) => e.slug),
-      );
-      list = list.filter((p) => matched.has(p.slug));
     }
     if (sort === "newest") {
       const now = Date.now();
@@ -457,18 +494,21 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
       });
     }
     return list;
-  }, [ranked, maker, group, category, query, locale, catalog, sort]);
+  }, [makerAndQueryFiltered, group, category, boosts, sort]);
 
   const shown = filteredProducts;
   const total = shown.length;
   const makerCounts = useMemo(() => {
     let indie = 0;
     let company = 0;
+    let official = 0;
     for (const p of catalog) {
-      if ((p.makerType || "indie") === "company") company += 1;
+      const k = catalogKind(p);
+      if (k === "company") company += 1;
+      else if (k === "official") official += 1;
       else indie += 1;
     }
-    return { indie, company };
+    return { indie, company, official };
   }, [catalog]);
 
   /* 首屏只铺 PAGE_SIZE 行，其余点「加载更多」追加。
@@ -482,13 +522,12 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
   }, [maker, group, category, query]);
   const visibleRows = filtering ? shown : shown.slice(0, limit);
   const remaining = total - visibleRows.length;
-  /* 排名查找原来是每行一次 ranked.findIndex，194 行就是 194×194 次比较，
-     而且每次重渲染都重来一遍。改成一次性建表。 */
+  /* 排名号按当前筛选结果重新连续编号，避免筛到大厂产品时出现 #39、#215 这种跳跃 */
   const rankMap = useMemo(() => {
     const map = new Map<string, number>();
-    ranked.forEach((r, i) => map.set(r.id, i + 1));
+    if (sort === "ranked") filteredProducts.forEach((r, i) => map.set(r.id, i + 1));
     return map;
-  }, [ranked]);
+  }, [filteredProducts, sort]);
 
   /* 方向分段：全部方向 + 有产品的方向组（组内数字 = 该方向下的产品数） */
   const directionTabs = useMemo(
@@ -571,7 +610,7 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
             clearLabel={usesEnglishCopy(locale) ? "Clear search" : "清除搜索"}
           />
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            {/* 出品方筛选：默认全部；首页只放独立开发者作品，公司产品从这里查 */}
+            {/* 出品方筛选：默认全部；首页只放独立产品，大厂产品与官方从这里查 */}
             <div className="flex items-center gap-2">
               <span className="text-xs text-muted-foreground">{usesEnglishCopy(locale) ? "Maker" : "出品"}</span>
               <CategoryBar
@@ -581,7 +620,8 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
                 items={[
                   { key: "all", label: usesEnglishCopy(locale) ? "All" : "全部" },
                   { key: "indie", label: usesEnglishCopy(locale) ? "Indie" : "独立开发者" },
-                  { key: "company", label: usesEnglishCopy(locale) ? "Company" : "平台工具" },
+                  { key: "company", label: usesEnglishCopy(locale) ? "Big-company tools" : "大厂产品" },
+                  { key: "official", label: usesEnglishCopy(locale) ? "Official" : "官方" },
                 ]}
               />
             </div>
@@ -592,7 +632,7 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
                 value={sort}
                 onChange={(v) => setSort(v as typeof sort)}
                 items={[
-                  { key: "ranked", label: usesEnglishCopy(locale) ? "Curated" : "精选顺序" },
+                  { key: "ranked", label: usesEnglishCopy(locale) ? "Recommended" : "推荐排序" },
                   { key: "newest", label: usesEnglishCopy(locale) ? "Newest" : "最新收录" },
                 ]}
               />
@@ -641,9 +681,9 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
 
       <p className="mt-4 text-center text-xs text-muted-foreground">
         {usesEnglishCopy(locale)
-          ? `${total} listed${!filtering ? ` (${makerCounts.indie} indie · ${makerCounts.company} company)` : ""} · verification reflects actual SolHub checks`
+          ? `${total} listed${!filtering ? ` (${makerCounts.indie} indie products · ${makerCounts.company} big-company tools · ${makerCounts.official} official)` : ""} · verification reflects actual SolHub checks`
           : !filtering
-            ? `共 ${total} 个（独立开发者 ${makerCounts.indie} · 平台工具 ${makerCounts.company}）· 核验状态以 SolHub 实际核验为准`
+            ? `共 ${total} 个（独立产品 ${makerCounts.indie} · 大厂产品 ${makerCounts.company} · 官方 ${makerCounts.official}）· 核验状态以 SolHub 实际核验为准`
             : `共 ${total} 个 · 核验状态以 SolHub 实际核验为准`}
       </p>
     </div>

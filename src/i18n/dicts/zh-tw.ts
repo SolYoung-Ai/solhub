@@ -45,7 +45,7 @@ export const zhTw: Record<string, string> = {
   "nav.login": "登入",
   "nav.search": "搜尋網站、線上工具與關鍵字",
   "nav.searchPlaceholder": "搜尋網站、工具或關鍵字…",
-  "nav.submit": "發射產品",
+  "nav.submit": "提交產品",
   "nav.menuOpen": "開啟選單",
   "nav.menuClose": "關閉選單",
   "nav.mobileNav": "行動版導覽",
@@ -92,7 +92,7 @@ export const zhTw: Record<string, string> = {
   "home.communityTitle": "社群最新投稿",
   "home.ctaTitle": "自己做了一個網站、軟體或 AI 工具？",
   "home.ctaDesc": "把它提交到 SolHub，讓更多獨立開發者與使用者看見。送出後會自動公開到社群清單。",
-  "home.ctaButton": "發射產品",
+  "home.ctaButton": "提交產品",
 
   // 產品頁
   "launches.eyebrow": "產品",

@@ -493,8 +493,29 @@ export const tagEn: Record<string, string> = {
   "语言学习": "Language learning",
 };
 
-/** 标签英译：没收录的返回空串，调用方据此决定不渲染 */
+/** 中文站展示归一：清理小写 ai 与常见英文标签混排 */
+const tagZhNormalize: Record<string, string> = {
+  ai: "AI",
+  "ai-agent": "AI 智能体",
+  assistant: "AI 助手",
+  devtools: "开发工具",
+  "open-weights": "开源模型",
+  "open-source": "开源",
+  "big-tech": "大厂产品",
+  video: "视频",
+  "webgl": "WebGL",
+  "mcp": "MCP",
+  "mac": "Mac",
+  "macos": "macOS",
+  "cli": "CLI",
+  "pdf": "PDF",
+  "csv": "CSV",
+  "react": "React",
+  "rust": "Rust",
+};
+
+/** 标签本地化：英文走对照表；中文站归一常见英文标签，其余原样 */
 export function tagLocalized(tag: string, locale: string): string {
-  if (locale !== "en") return tag;
+  if (locale !== "en") return tagZhNormalize[String(tag || "").toLowerCase()] ?? tag;
   return tagEn[tag] ?? (/\p{Script=Han}/u.test(tag) ? "" : tag);
 }

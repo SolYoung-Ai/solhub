@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowUpRight, Plus, Sparkles } from "lucide-react";
+import { ArrowUpRight, Coins, Plus, Rocket, Sparkles, Users } from "lucide-react";
 import { base } from "@/lib/api-base";
 import { p } from "@/lib/paths";
 import type { Locale } from "@/i18n";
@@ -15,9 +15,10 @@ import { usesEnglishCopy } from "@/i18n";
  * 手机端整块隐藏（广告不该占手机首屏）。
  */
 
-/** 右栏固定 6 张卡（含已投放的）：后端最多 5 个可售位，剩下用招商空位补满，
- *  每张卡尺寸统一，正好铺满一屏不出现第 7 张半截卡。 */
+/** 右栏固定 6 张卡（含已投放的）：后端最多 5 个可售位；
+ *  空位最多保留 2 个「待售」卡，其余用站内推荐卡（house ads）补满。 */
 const FILL_COUNT = 6;
+const SALE_SLOTS = 2;
 
 interface Ad {
   id: string;
@@ -63,6 +64,34 @@ export default function AdRail({ locale = "zh" }: { locale?: Locale }) {
     };
   }, []);
 
+  const shownAds = ads.slice(0, FILL_COUNT);
+  const remainingSlots = Math.max(0, FILL_COUNT - shownAds.length);
+  const saleSlots = Math.min(SALE_SLOTS, remainingSlots);
+  const houseSlots = Math.max(0, remainingSlots - saleSlots);
+  const houseAds = [
+    {
+      icon: Rocket,
+      title: en ? "Submit your product" : "免费提交产品",
+      desc: en ? "First 5 listings free — live once the link opens" : "前 5 个产品免费收录，链接可访问即上线",
+      href: p("/submit/", locale),
+      cta: en ? "Submit now" : "提交产品",
+    },
+    {
+      icon: Coins,
+      title: en ? "Boost for 24h" : "积分助推 24h",
+      desc: en ? "From 600 points — pinned with a boost flame" : "600 积分起，助推期间带小火苗置顶",
+      href: p("/world/?tab=launchpad", locale),
+      cta: en ? "Open launchpad" : "去发射台",
+    },
+    {
+      icon: Users,
+      title: en ? "Join SolHub" : "加入初创玩家",
+      desc: en ? "Create a developer profile and light up your badge" : "注册开发者账号，完善资料并点亮认证",
+      href: p("/join/", locale),
+      cta: en ? "Join free" : "免费加入",
+    },
+  ];
+
   /* 短页面（如世界页空态）主栏还没一屏高：aside 保底一屏高，把整行撑开，
      右栏六张卡才能真正铺满一屏，不会压在页脚上。 */
   return (
@@ -75,14 +104,17 @@ export default function AdRail({ locale = "zh" }: { locale?: Locale }) {
             而赞助卡不满一屏（实测 scrollHeight === clientHeight）时这一栏
             根本滚不动，结果就是鼠标落在右栏、整页一点不动，看着像卡死。 */}
         {/* 固定 6 行等高（每行最低 122px，正好容纳一张广告卡的全部内容）：
-            不管这行是已投广告还是「你的产品在这里」，高度都完全一样；
+            不管这行是已投广告、待售位还是站内推荐，高度都完全一样；
             视口够高时 6 行均分一屏、底部不留白，视口太矮时这一栏内部滚动，卡片不变形。 */}
         <div className="sticky top-4 grid h-[calc(100dvh-2rem)] grid-cols-1 grid-rows-[repeat(6,minmax(122px,1fr))] gap-2 overflow-y-auto pr-0.5 [scrollbar-width:thin]">
-          {ads.slice(0, FILL_COUNT).map((ad) => {
+          {shownAds.map((ad) => {
             /* 赞助卡文字跟着站点语言走：英文/日/韩读 descEn，简繁读中文原稿 */
             const descText = en ? ad.descEn || ad.desc : ad.desc;
             return (
-              <div key={ad.id} className="card flex h-full min-h-0 flex-col overflow-hidden">
+              <div key={ad.id} className="card relative flex h-full min-h-0 flex-col overflow-hidden">
+                <span className="absolute right-2 top-2 z-10 rounded-full border border-border bg-background/85 px-1.5 py-px text-[9px] font-medium leading-4 text-muted-foreground backdrop-blur">
+                  {en ? "Sponsored" : "赞助"}
+                </span>
                 <div className="flex flex-1 flex-col px-3 pb-2 pt-2.5">
                   <div className="mb-1.5 flex items-start gap-2">
                     {ad.icon ? (
@@ -111,7 +143,7 @@ export default function AdRail({ locale = "zh" }: { locale?: Locale }) {
                   </a>
                 </div>
                 <div className="mt-auto flex items-center justify-between border-t border-border px-3 py-1 text-[10px] text-muted-foreground">
-                  <span className="rounded-full border border-border px-1.5 py-px">{en ? "Ad" : "广告"}</span>
+                  <span className="rounded-full border border-border px-1.5 py-px">{en ? "Sponsored" : "赞助"}</span>
                   {ad.ownerHandle && <span className="truncate">@{ad.ownerHandle}</span>}
                 </div>
               </div>
@@ -120,7 +152,7 @@ export default function AdRail({ locale = "zh" }: { locale?: Locale }) {
 
         {/* 空白赞助卡铺满右栏：结构与尺寸跟广告卡完全一致（图标位 + 标题 + 两行说明 + 按钮 + 底栏），
             同一行里无论有没有卖掉，高度都由网格行固定，不会一张大一张小。 */}
-        {Array.from({ length: Math.max(0, FILL_COUNT - ads.length) }, (_, i) => (
+        {Array.from({ length: saleSlots }, (_, i) => (
           <a
             key={`slot-${i}`}
             href={p("/sponsor/", locale)}
@@ -149,11 +181,44 @@ export default function AdRail({ locale = "zh" }: { locale?: Locale }) {
               </span>
             </div>
             <div className="mt-auto flex items-center justify-between border-t border-dashed border-border px-3 py-1 text-[10px] text-muted-foreground">
-              <span className="rounded-full border border-border px-1.5 py-px">{en ? "Ad" : "广告"}</span>
+              <span className="rounded-full border border-border px-1.5 py-px">{en ? "Slot" : "赞助位"}</span>
               <span className="truncate">{en ? "Available" : "待售"}</span>
             </div>
           </a>
         ))}
+
+        {/* 站内推荐（house ads）：不是付费广告，用来替代多余的「待售」空卡 */}
+        {Array.from({ length: houseSlots }, (_, i) => {
+          const item = houseAds[i % houseAds.length];
+          const Icon = item.icon;
+          return (
+            <a
+              key={`house-${i}`}
+              href={item.href}
+              className="card group flex h-full min-h-0 flex-col overflow-hidden border-border bg-card transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/40"
+            >
+              <div className="flex flex-1 flex-col px-3 pb-2 pt-2.5">
+                <div className="mb-1.5 flex items-start gap-2">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] border border-accent/25 bg-accent/10 text-accent">
+                    <Icon className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[12.5px] font-bold leading-[1.3] text-foreground">{item.title}</p>
+                    <p className="mt-0.5 line-clamp-2 text-[11.5px] leading-[1.4] text-muted-foreground">{item.desc}</p>
+                  </div>
+                </div>
+                <span className="mt-auto flex h-6 w-full items-center justify-center gap-1 rounded-full bg-accent/10 text-[11px] font-medium text-accent transition-colors group-hover:bg-accent/15">
+                  {item.cta}
+                  <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                </span>
+              </div>
+              <div className="mt-auto flex items-center justify-between border-t border-border px-3 py-1 text-[10px] text-muted-foreground">
+                <span className="rounded-full border border-border px-1.5 py-px">{en ? "Picks" : "推荐"}</span>
+                <span className="truncate">SolHub</span>
+              </div>
+            </a>
+          );
+        })}
       </div>
     </aside>
   );

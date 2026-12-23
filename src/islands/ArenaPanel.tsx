@@ -149,6 +149,7 @@ export default function ArenaPanel({ locale = "zh" }: { locale?: Locale }) {
   const hasCard = arenaCards.length > 0;
   const enough = (me?.balance ?? 0) >= data.entryFee || (useCard && hasCard);
   const lastWinner = data.history[0];
+  const minDelta = data.minDelta ?? 5;
 
   return (
     <div className="space-y-4">
@@ -157,12 +158,12 @@ export default function ArenaPanel({ locale = "zh" }: { locale?: Locale }) {
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0 max-w-xl">
             <h2 className="font-display text-lg font-extrabold tracking-tight text-foreground sm:text-xl">
-              {en ? "Most new favorites this week wins 1000 points" : "本周新增收藏最高的产品，拿走 1000 积分"}
+              {en ? `Most new favorites this week wins 1000 points (min +${minDelta})` : `本周新增收藏最高且达到 +${minDelta} 的产品，拿走 1000 积分`}
             </h2>
             <p className="mt-1.5 text-[13px] leading-6 text-muted-foreground">
               {en
-                ? "One season per week (Mon 00:00 UTC+8). Enter a product for 200 points; the entry whose verified favorites grow the most during the week wins 1000 points, settled automatically."
-                : "北京时间每周一 00:00 开新一期。每个产品交 200 积分报名，本周内新增收藏（仅统计登录且已验证邮箱的账号）最多的产品获胜，自动发放 1000 积分。"}
+                ? `One season per week (Mon 00:00 UTC+8). Enter a product for 200 points; the entry whose verified favorites grow the most during the week wins 1000 points only if it gains at least ${minDelta} new favorites, settled automatically.`
+                : `北京时间每周一 00:00 开新一期。每个产品交 200 积分报名，本周内新增收藏（仅统计登录且已验证邮箱的账号）最多且至少新增 ${minDelta} 个收藏的产品获胜，自动发放 1000 积分。`}
             </p>
           </div>
           <div className="flex flex-col items-start gap-2 sm:items-end">
@@ -224,8 +225,8 @@ export default function ArenaPanel({ locale = "zh" }: { locale?: Locale }) {
         </div>
         <p className="mt-2.5 text-[11px] text-muted-foreground">
           {en
-            ? `Season ${data.week.key} · ${dateText(data.week.startAt, en)} – ${dateText(data.week.endAt, en)} · 1 entry per product per week · ranking by new favorites this week`
-            : `第 ${data.week.key} 期 · ${dateText(data.week.startAt, en)} 至 ${dateText(data.week.endAt, en)} · 每个产品每周限报一次 · 按本周新增收藏排名`}
+            ? `Season ${data.week.key} · ${dateText(data.week.startAt, en)} – ${dateText(data.week.endAt, en)} · 1 entry per product per week · win condition: +${minDelta} new favorites this week`
+            : `第 ${data.week.key} 期 · ${dateText(data.week.startAt, en)} 至 ${dateText(data.week.endAt, en)} · 每个产品每周限报一次 · 获奖门槛：本周新增收藏 ≥${minDelta}`}
         </p>
       </section>
 
@@ -258,15 +259,35 @@ export default function ArenaPanel({ locale = "zh" }: { locale?: Locale }) {
       <section className="overflow-hidden card">
         <div className="flex items-center justify-between border-b border-border bg-secondary/30 px-4 py-3">
           <h3 className="font-display text-[14px] font-bold text-foreground">{en ? "This week's leaderboard" : "本周榜单"}</h3>
-          <span className="text-[11px] text-muted-foreground">{en ? "New favorites this week" : "本周新增收藏"}</span>
+          <span className="text-[11px] text-muted-foreground">{en ? `New favorites this week · min +${minDelta} to win` : `本周新增收藏 · 至少 +${minDelta} 才能获奖`}</span>
         </div>
         {data.entries.length === 0 ? (
           <div className="px-5 py-12 text-center">
             <Trophy className="mx-auto h-6 w-6 text-accent" aria-hidden="true" />
             <p className="mt-3 text-sm font-medium text-foreground">{en ? "No entries yet this week" : "本期还没有产品参赛"}</p>
             <p className="mt-1 text-[12px] text-muted-foreground">
-              {en ? "Be the first — 200 points to enter, 1000 points for the winner." : "第一个报名就是暂列第一：报名 200 积分，冠军 1000 积分。"}
+              {en
+                ? `Be the first — 200 points to enter; reach +${minDelta} new favorites this week to win 1000 points.`
+                : `第一个报名就是暂列第一：报名 200 积分，本周新增收藏达到 ${minDelta} 个即可竞争 1000 积分。`}
             </p>
+            <div className="mt-4">
+              {me ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMsg(null);
+                    setJoinOpen(true);
+                  }}
+                  className="btn btn-accent"
+                >
+                  {en ? "Enter this week's arena" : "报名本期擂台"}
+                </button>
+              ) : (
+                <a href={p("/login/?next=/world/?tab=arena", locale)} className="btn btn-accent">
+                  {en ? "Sign in to enter" : "登录后报名参赛"}
+                </a>
+              )}
+            </div>
           </div>
         ) : (
           <ol className="divide-y divide-border">

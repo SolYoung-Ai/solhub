@@ -117,7 +117,7 @@ export const zh: Dict = {
   "nav.login": "登录",
   "nav.search": "搜索网站、在线工具与关键词",
   "nav.searchPlaceholder": "搜索网站、工具或关键词…",
-  "nav.submit": "发射产品",
+  "nav.submit": "提交产品",
   "nav.menuOpen": "打开菜单",
   "nav.menuClose": "关闭菜单",
   "nav.mobileNav": "移动端导航",
@@ -164,7 +164,7 @@ export const zh: Dict = {
   "home.communityTitle": "社区最新提交",
   "home.ctaTitle": "自己做了一款网站、软件或 AI 工具？",
   "home.ctaDesc": "把它提交到 SolHub，让更多独立开发者与使用者发现它。提交即自动公开到社区列表。",
-  "home.ctaButton": "发射产品",
+  "home.ctaButton": "提交产品",
 
   // 产品页
   "launches.eyebrow": "产品",
@@ -178,7 +178,7 @@ export const zh: Dict = {
 
   // 工具列表页
   "tools.eyebrow": "工具",
-  "tools.title": "免费在线工具箱",
+  "tools.title": "在线工具",
   "tools.desc": "简单、实用、免费。所有工具都直接可用，无需登录；你的输入只在浏览器本地处理，不会上传到任何服务器。",
   "tools.all": "全部",
   "tools.communityTitle": "社区工具",
@@ -269,7 +269,7 @@ export const zh: Dict = {
   // 关于页
   "about.eyebrow": "关于",
   "about.title": "关于 SolHub",
-  "about.subtitle": "发现 · 构建 · 分享 —— 产品发现平台与在线工具箱。",
+  "about.subtitle": "发现 · 构建 · 分享 —— 独立产品与工具发现平台。",
   "about.whyTitle": "我们为什么做 SolHub",
   "about.why1": "独立开发者在产品发布后，常常缺少一个可信、克制的曝光渠道：大平台信息过载、排序规则不透明、工具站充斥着「只有卡片没有功能」的摆设。SolHub 想提供一个不一样的选择——排序规则透明可解释，核验状态真实，工具全部能实际使用。",
   "about.principlesTitle": "核心原则",
@@ -294,8 +294,8 @@ export const zh: Dict = {
   "about.verified": "已核验",
   "about.pending": "待核验",
   "about.unverified": "未核验",
-  "about.verifiedText": "SolHub 编辑已实际访问该产品官网，核对产品名称、描述与站点可用性后标记为 Verified。核验不代表产品功能质量的保证，仅代表核验时点上的真实性与可访问性。",
-  "about.pendingText": "该产品已进入 SolHub 核验队列，等待编辑实际核验。核验完成前不会显示 Verified 状态。",
+  "about.verifiedText": "SolHub 编辑已实际访问该产品官网，核对产品名称、描述与站点可用性后标记为「已核验」。核验不代表产品功能质量的保证，仅代表核验时点上的真实性与可访问性。",
+  "about.pendingText": "该产品已进入 SolHub 核验队列，等待编辑实际核验。核验完成前不会显示「已核验」状态。",
   "about.unverifiedText": "该产品尚未通过 SolHub 核验。未核验不代表产品有问题，只是我们还没有实际确认过它的官网与描述。",
 
   // 页脚
@@ -303,7 +303,7 @@ export const zh: Dict = {
   "footer.products": "产品",
   "footer.discover": "发现",
   "footer.launches": "产品",
-  "footer.tools": "免费在线工具箱",
+  "footer.tools": "在线工具",
   "footer.about": "关于 SolHub",
   "footer.privacy": "隐私说明",
   "footer.github": "GitHub 项目",
@@ -385,7 +385,7 @@ export const en: Dict = {
   "nav.login": "Log in",
   "nav.search": "Search websites, tools & keywords",
   "nav.searchPlaceholder": "Search websites, tools or keywords…",
-  "nav.submit": "Launch a Product",
+  "nav.submit": "Submit Product",
   "nav.menuOpen": "Open menu",
   "nav.menuClose": "Close menu",
   "nav.mobileNav": "Mobile navigation",
@@ -432,7 +432,7 @@ export const en: Dict = {
   "home.communityTitle": "Latest Community Submissions",
   "home.ctaTitle": "Built a website, app or AI tool?",
   "home.ctaDesc": "Submit it to SolHub so more developers and users can discover it. Submissions go public instantly.",
-  "home.ctaButton": "Launch a Product",
+  "home.ctaButton": "Submit Product",
 
   // Launches
   "launches.eyebrow": "Products",
@@ -562,7 +562,7 @@ export const en: Dict = {
   "about.verified": "Verified",
   "about.pending": "Pending",
   "about.unverified": "Unverified",
-  "about.verifiedText": "A SolHub editor actually visited the product site, verified the name, description and reachability, then marked it Verified. Verification attests to authenticity and reachability at a point in time, not to feature quality.",
+  "about.verifiedText": "A SolHub editor actually visited the product site, verified the name, description and reachability, then marked it Verified (manual verification). Verification attests to authenticity and reachability at a point in time, not to feature quality.",
   "about.pendingText": "This product is in SolHub's review queue, awaiting actual verification. It won't show Verified until then.",
   "about.unverifiedText": "This product has not passed SolHub verification. Unverified doesn't mean something is wrong — we simply haven't confirmed its site and description yet.",
 

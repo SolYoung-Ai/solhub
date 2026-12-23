@@ -11,6 +11,8 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 import McpConnect from "@/islands/McpConnect";
 import { MCP_CLIENTS } from "@/data/mcp-clients";
 import { p } from "@/lib/paths";
+import { products } from "@/data/products";
+import { catalogCounts } from "@/lib/catalog";
 import type { Locale } from "@/i18n";
 import { usesEnglishCopy } from "@/i18n";
 
@@ -21,11 +23,11 @@ interface Props {
 const locale = Astro.props.locale ?? "zh";
 const en = usesEnglishCopy(locale);
 const endpoint = "https://mcp.solhub.work/mcp";
-const endpointFallback = "https://mcp.solyoung.top/mcp";
+const catalogStats = catalogCounts(products);
 
 const metaDesc = en
-  ? "SolHub's official MCP server: connect Claude Code, Codex, Gemini CLI, Cursor, Copilot, Windsurf and 20+ AI clients to search 200+ products and tools, browse developers and events, and — after signing in — submit products or draft events."
-  : "SolHub 官方 MCP：把 Claude Code、Codex、Gemini CLI、Cursor、Copilot、Windsurf 等 20+ 款 AI 客户端接到 SolHub，直接搜索 200+ 产品与在线工具、浏览开发者与活动，登录后还能提交产品、发起活动。";
+  ? `SolHub's official MCP server: connect Claude Code, Codex, Gemini CLI, Cursor, Copilot, Windsurf and 20+ AI clients to search ${catalogStats.total} listings (${catalogStats.indie} indie products and ${catalogStats.company} editor-picked big-company tools), browse developers and events, and — after signing in — submit products or draft events.`
+  : `SolHub 官方 MCP：把 Claude Code、Codex、Gemini CLI、Cursor、Copilot、Windsurf 等 20+ 款 AI 客户端接到 SolHub，直接搜索 ${catalogStats.total} 个收录（${catalogStats.indie} 个独立产品、${catalogStats.company} 个编辑部精选的大厂产品）、浏览开发者与活动，登录后还能提交产品、发起活动。`;
 
 const worksWith = MCP_CLIENTS;
 
@@ -82,7 +84,7 @@ const tools = en
       {
         name: "search_products",
         kind: "public",
-        desc: "Search 200+ products and online tools by keyword, category or source. Returns name, summary, site and tags.",
+        desc: "Search SolHub listings (indie products and editor-picked big-company tools, labeled separately — not SolHub-owned tools) by keyword, category or source. Returns name, summary, site and tags.",
         auth: "Public",
       },
       {
@@ -114,7 +116,7 @@ const tools = en
       {
         name: "search_products",
         kind: "public",
-        desc: "搜索 200+ 产品与在线工具，支持关键词、分类、来源筛选，返回名称、简介、官网与标签。",
+        desc: "搜索 SolHub 收录（独立产品与编辑部精选的大厂产品，分开标注；非 SolHub 自有工具），支持关键词、分类、来源筛选，返回名称、简介、官网与标签。",
         auth: "公开",
       },
       {
@@ -147,7 +149,7 @@ const faqs = en
   ? [
       {
         q: "What is the SolHub MCP server?",
-        a: "It connects AI tools such as Claude Code, Codex, Cursor and VS Code to SolHub over the Model Context Protocol. Your assistant can search the product catalog, browse the developer directory and check events — and once you sign in, submit products or draft events.",
+        a: `It connects AI tools such as Claude Code, Codex, Cursor and VS Code to SolHub over the Model Context Protocol. Your assistant can search ${catalogStats.total} listings (${catalogStats.indie} indie products and ${catalogStats.company} editor-picked big-company tools), browse the developer directory and check events — and once you sign in, submit products or draft events.`,
       },
       {
         q: "Can my assistant submit or change things for me?",
@@ -173,7 +175,7 @@ const faqs = en
   : [
       {
         q: "SolHub MCP 服务器是什么？",
-        a: "它通过模型上下文协议（MCP）把 Claude Code、Codex、Cursor、VS Code 等 AI 工具接到 SolHub。助理可以搜 200+ 产品与在线工具、看开发者名录和活动；登录后还能代你提交产品、发起活动。",
+        a: `它通过模型上下文协议（MCP）把 Claude Code、Codex、Cursor、VS Code 等 AI 工具接到 SolHub。助理可以搜 ${catalogStats.total} 个收录（${catalogStats.indie} 个独立产品 + ${catalogStats.company} 个编辑部精选的大厂产品）、看开发者名录和活动；登录后还能代你提交产品、发起活动。`,
       },
       {
         q: "我的助理能替我发布或修改内容吗？",
@@ -270,9 +272,7 @@ const faqs = en
           </div>
 
           <p class="mt-3 text-[11.5px] text-muted-foreground">
-            {en ? "Sign in with SolHub" : "用 SolHub 账号登录"} · {en ? "No API key" : "无需 API 密钥"}
-            <span class="mx-1.5 opacity-40">·</span>
-            {en ? "Fallback" : "过渡备用"} <code class="font-mono text-foreground/70">{endpointFallback}</code>
+            {en ? "Sign in with SolHub" : "用 SolHub 账号登录"} · {en ? "No API key" : "无需 API 密钥"} · {en ? "Official endpoint: solhub.work" : "统一使用 solhub.work 域名"}
           </p>
 
           {/* 已适配客户端 */}

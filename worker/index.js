@@ -2911,9 +2911,24 @@ function toCard(p) {
   };
 }
 
-/** 从社区数据里挑出某人提交的产品，裁成卡片需要的字段。 */
+/** 产品目录统一分类口径：total = indie + company + official（与前端 src/lib/catalog.ts 一致） */
+const CATALOG_COMPANY_OVERRIDES = new Set(["gamma", "wispr-flow"]);
+const CATALOG_OFFICIAL_OVERRIDES = new Set(["solhub-mxbh9cwm"]);
+function catalogKind(p) {
+  const slug = String((p && p.slug) || "").toLowerCase();
+  if (CATALOG_OFFICIAL_OVERRIDES.has(slug) || (p && p.name === "SolHub" && p.submittedBy === "solyoung")) {
+    return "official";
+  }
+  if (CATALOG_COMPANY_OVERRIDES.has(slug) || (p && p.makerType === "company")) return "company";
+  return "indie";
+}
+
+/** 从社区数据里挑出某人提交的产品，裁成卡片需要的字段。
+    编辑部账号只统计独立产品，不把大厂产品算进编辑部收录数。 */
 function productsOf(community, login) {
-  return community.filter((p) => p.submittedBy === login).map(toCard);
+  return community
+    .filter((p) => p.submittedBy === login && (login !== "solhub_editor" || catalogKind(p) === "indie"))
+    .map(toCard);
 }
 
 /**
@@ -3382,6 +3397,8 @@ const LAUNCH_BOOST_KEEP = 200;
 const ARENA_KEY = "arena:weeks:v1";
 const ARENA_ENTRY_FEE = 200;
 const ARENA_PRIZE = 1000;
+/** 冠军最低门槛：本周新增收藏至少 +5，避免「新增 1 收藏发 1000 积分」 */
+const ARENA_MIN_DELTA = 5;
 const ARENA_KEEP_WEEKS = 8;
 const ARENA_TZ_OFFSET = 8 * 3600 * 1000;
 const ARENA_WEEK_MS = 7 * 24 * 3600 * 1000;
@@ -3530,7 +3547,7 @@ async function settleArenaWeeks(env, weeks, nowTs, favsIn) {
     }
     const paidKey = `arena:paid:${wk.key}`;
     const already = await kvGetJSON(env, paidKey, null);
-    if (best && best.delta > 0 && best.owner && !already) {
+    if (best && best.delta >= ARENA_MIN_DELTA && best.owner && !already) {
       const payoutTarget = best.ownerUid || best.owner;
       await addPoints(env, payoutTarget, ARENA_PRIZE, {
         type: "arena_prize",
@@ -4345,6 +4362,37 @@ async function rewardTaskSnapshot(env, identity, actor) {
   });
 }
 
+/** 未登录访客的任务预览：只展示任务定义与奖励规则，不暴露个人进度 */
+async function rewardTaskPreview(env) {
+  const defs = await rewardTasksConfigRead(env);
+  return defs
+    .filter((t) => t.enabled !== false)
+    .map((t) => {
+      const cond = REWARD_TASK_CONDITIONS[t.condition] || REWARD_TASK_CONDITIONS.profile;
+      return {
+        id: t.id,
+        stage: t.stage,
+        condition: t.condition,
+        action: cond.action,
+        item: t.reward.card || "",
+        reward: rewardTaskRewardView(t.reward),
+        title: t.title,
+        titleEn: t.titleEn,
+        desc: t.desc,
+        descEn: t.descEn,
+        target: t.target,
+        progress: 0,
+        rawProgress: 0,
+        unit: cond.unitZh,
+        unitEn: cond.unitEn,
+        value: t.value,
+        difficulty: t.difficulty,
+        status: "login_required",
+        claimedAt: "",
+      };
+    });
+}
+
 function rewardTaskDefFrom(defs, id) {
   return (Array.isArray(defs) ? defs : []).find((t) => t.id === id) || null;
 }
@@ -4440,27 +4488,30 @@ function publicProductStats(community) {
   const visible = (Array.isArray(community) ? community : []).filter((p) => p && p.slug && !p.hidden);
   let indie = 0;
   let company = 0;
+  let official = 0;
   let userSubmitted = 0;
   let editorial = 0;
   let indieUserSubmitted = 0;
   let indieEditorial = 0;
   for (const p of visible) {
-    const isCompany = p.makerType === "company";
+    const kind = catalogKind(p);
     const isEditorial = p.submittedBy === "solhub_editor";
-    if (isCompany) company += 1;
+    if (kind === "company") company += 1;
+    else if (kind === "official") official += 1;
     else indie += 1;
     if (isEditorial) {
       editorial += 1;
-      if (!isCompany) indieEditorial += 1;
+      if (kind === "indie") indieEditorial += 1;
     } else {
       userSubmitted += 1;
-      if (!isCompany) indieUserSubmitted += 1;
+      if (kind === "indie") indieUserSubmitted += 1;
     }
   }
   return {
     total: visible.length,
     indie,
     company,
+    official,
     userSubmitted,
     editorial,
     indieUserSubmitted,
@@ -6606,9 +6657,9 @@ async function handleApiInner(request, env, ctx) {
         category_group_name: CATEGORY_GROUP_NAMES[CATEGORY_GROUPS[p.category]] || "",
         tags: Array.isArray(p.tags) ? p.tags.slice(0, 6) : [],
         kind,
-        /* 出品方：网站首页只收 indie，产品页可按「独立开发者 / 平台工具」筛；
+        /* 出品方：网站首页只收 indie，产品页可按「独立开发者 / 大厂产品 / 官方」筛；
            老数据没有这个字段，按独立开发者算（和网站 makerType || "indie" 一致） */
-        maker_type: p.makerType === "company" ? "company" : "indie",
+        maker_type: catalogKind(p),
         /* 收录日期：小程序「最新收录」排序要用；托管工具取创建时间 */
         published_at: p.publishedAt || p.createdAt || "",
         verification_status: p.verificationStatus || "",
@@ -7976,7 +8027,7 @@ async function handleApiInner(request, env, ctx) {
       if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
       try {
         const identity = await getIdentity(request, env);
-        if (!identity) return json(request, { ok: true, loggedIn: false, tasks: [] });
+        if (!identity) return json(request, { ok: true, loggedIn: false, tasks: await rewardTaskPreview(env) });
         const actor = await actorOf(env, identity);
         const tasks = await rewardTaskSnapshot(env, identity, actor);
         return json(request, { ok: true, loggedIn: true, tasks });
@@ -8182,6 +8233,7 @@ async function handleApiInner(request, env, ctx) {
         week: { key: week.key, startAt: week.startAt, endAt: week.endAt },
         entryFee: ARENA_ENTRY_FEE,
         prize: ARENA_PRIZE,
+        minDelta: ARENA_MIN_DELTA,
         entries,
         history,
         me,

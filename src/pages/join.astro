@@ -3,6 +3,7 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 import JoinSignup from "@/islands/JoinSignup.tsx";
 import { p } from "@/lib/paths";
 import { products } from "@/data/products";
+import { verificationLevel } from "@/lib/verification";
 import { Activity, BadgeCheck, Code2, Gift, Megaphone, Sparkles, UserRound } from "lucide-react";
 import type { Locale } from "@/i18n";
 import { usesEnglishCopy } from "@/i18n";
@@ -14,7 +15,7 @@ const locale: Locale = Astro.props.locale ?? "zh";
 const en = usesEnglishCopy(locale);
 
 const productCount = products.length;
-const verifiedCount = products.filter((x) => x.verificationStatus === "verified").length;
+const verifiedCount = products.filter((x) => verificationLevel(x) === "manual").length;
 
 /* 三个数字：注册能拿到什么，一眼看完 */
 const numbers = [
@@ -104,8 +105,8 @@ const perks = [
   title={en ? "Join SolHub" : "加入 SolHub"}
   description={
     en
-      ? "A product catalog and online toolbox for indie developers: list your first 5 products free, go live on submit, and earn the verified badge."
-      : "面向独立开发者的产品目录与在线工具箱：前 5 个产品免费上架、提交即上线、验证邮箱点亮认证徽章。"
+      ? "A product catalog and discovery platform for indie developers: list your first 5 products free, go live after an automated reachability check, and earn the verified badge."
+      : "面向独立开发者的产品目录与发现平台：前 5 个产品免费上架、链接可达性检查通过即收录、验证邮箱点亮认证徽章。"
   }
   route="/join/"
   locale={locale}
@@ -121,8 +122,8 @@ const perks = [
           </h1>
           <p class="mt-3 max-w-lg text-[13px] leading-7 text-muted-foreground">
             {en
-              ? "SolHub is a product catalog and online toolbox for independent makers. Anything you publish goes live immediately, every link is opened and checked by hand, and tools run right in the page — no ad auctions, no review queue."
-              : "面向独立开发者的产品目录与在线工具箱。提交即上线、每个链接都人工打开核验过、工具直接在页面里运行——没有广告位竞价，也不排队等审核。"}
+              ? "SolHub is a product catalog for independent makers. Published links go through an automated reachability check and go live immediately; editors separately mark manually verified products. No paid organic rankings, no review queue."
+              : "面向独立开发者的产品目录与发现平台。提交后先经过自动可达性检查，链接可访问即收录上线；编辑另行人工访问核对的才会标「已核验」。不卖自然排名，也不排队等审核。"}
           </p>
 
           <!-- 现有规模（构建时真实统计，不写死） -->

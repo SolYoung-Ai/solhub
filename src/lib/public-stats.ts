@@ -16,6 +16,7 @@ export interface PublicProductStats {
   total: number;
   indie: number;
   company: number;
+  official?: number;
   userSubmitted: number;
   editorial: number;
   indieUserSubmitted: number;

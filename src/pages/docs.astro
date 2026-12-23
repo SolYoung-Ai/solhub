@@ -18,7 +18,6 @@ const locale = Astro.props.locale ?? "zh";
 const en = usesEnglishCopy(locale);
 
 const endpoint = "https://mcp.solhub.work/mcp";
-const fallback = "https://mcp.solyoung.top/mcp";
 
 const metaDesc = en
   ? "SolHub developer docs: MCP endpoint, authentication with a session token, all five tools with their parameters, JSON-RPC errors and rate limits."
@@ -55,7 +54,6 @@ const t = en
           "Point a client at the endpoint below. It speaks Streamable HTTP, stateless: every request stands on its own, and there is no SSE stream to keep open.",
         items: [
           ["Endpoint", endpoint],
-          ["Fallback host", fallback],
           ["Protocol version", "2025-03-26"],
           ["Methods", "initialize · ping · tools/list · tools/call"],
           ["Auth", "None for reads; a SolHub session token for writes"],
@@ -156,7 +154,6 @@ const t = en
           "把客户端指向下面的端点即可。走 Streamable HTTP，无状态：每个请求自带上下文，不需要维持 SSE 长连接。",
         items: [
           ["端点", endpoint],
-          ["备用域名", fallback],
           ["协议版本", "2025-03-26"],
           ["方法", "initialize · ping · tools/list · tools/call"],
           ["鉴权", "只读无需认证；写操作需会话令牌"],

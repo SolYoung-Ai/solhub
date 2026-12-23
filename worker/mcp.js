@@ -37,7 +37,7 @@ const TOOLS = [
   {
     name: "search_products",
     description:
-      "搜索 SolHub 产品库（官方目录 + 社区收录 + 在线工具，200+ 条）。可按关键词、分类、来源筛选；返回 slug、名称、简介、官网、分类、标签。适合找某个产品、按类别浏览、查某网站是否已收录。",
+      "搜索 SolHub 产品库（独立产品 + 编辑部精选的大厂产品，与大厂产品分开标注；非 SolHub 自有工具）。可按关键词、分类、来源筛选；返回 slug、名称、简介、官网、分类、标签。",
     inputSchema: {
       type: "object",
       properties: {

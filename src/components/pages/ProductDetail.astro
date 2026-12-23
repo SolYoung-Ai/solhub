@@ -10,6 +10,7 @@ import { formatDateIso, formatDateZh } from "@/lib/utils";
 import { p, absoluteUrl } from "@/lib/paths";
 import { jsonLd } from "@/lib/jsonld";
 import Badge from "@/components/Badge.astro";
+import { verificationLevel, verificationMethodText } from "@/lib/verification";
 import ProductCard from "@/components/ProductCard.astro";
 import AdSlot from "@/components/AdSlot.astro";
 import { ExternalLink, ShieldCheck, AlertCircle, ArrowUpRight, Bookmark } from "lucide-react";
@@ -29,18 +30,25 @@ const { product } = Astro.props;
 const locale = Astro.props.locale ?? "zh";
 const en = usesEnglishCopy(locale);
 
+const vlevel = verificationLevel(product);
 const statusMeta: Record<string, { title: string; text: string }> = {
-  verified: {
+  manual: {
     title: en ? "Verified" : "已核验",
     text: en
-      ? "SolHub editors actually visited the product's website, checked the name, description and reachability, then marked it Verified. Verification reflects truthfulness and reachability at the time of checking — not a quality guarantee."
-      : "SolHub 编辑已实际访问该产品官网，核对产品名称、描述与站点可用性后标记为 Verified。核验不代表产品功能质量的保证，仅代表核验时点上的真实性与可访问性。",
+      ? "A SolHub editor manually visited the product's website and checked the name, description and reachability. Manual verification reflects truthfulness and reachability at the time of checking — not a quality guarantee."
+      : "SolHub 编辑已实际访问该产品官网，核对产品名称、描述与站点可用性后标记为「已核验」。核验不代表产品功能质量的保证，仅代表核验时点上的真实性与可访问性。",
+  },
+  auto: {
+    title: en ? "Listed" : "已收录",
+    text: en
+      ? "This product is listed on SolHub. It passed an automated reachability check (HTTP status) only — no editor has manually verified its functionality or description."
+      : "该产品已收录到 SolHub，仅经过自动可达性检查（HTTP 状态），尚未由编辑人工访问核对，因此不显示「已核验」。",
   },
   pending: {
     title: en ? "Pending" : "待核验",
     text: en
       ? "This product is in SolHub's verification queue, waiting for an actual editor check. It will not show Verified before that."
-      : "该产品已进入 SolHub 核验队列，等待编辑实际核验。核验完成前不会显示 Verified 状态。",
+      : "该产品已进入 SolHub 核验队列，等待编辑实际核验。核验完成前不会显示「已核验」状态。",
   },
   unverified: {
     title: en ? "Unverified" : "未核验",
@@ -50,11 +58,27 @@ const statusMeta: Record<string, { title: string; text: string }> = {
   },
 };
 
-const meta = statusMeta[product.verificationStatus];
+const meta = statusMeta[vlevel];
 
+/* 相关推荐：优先同分类 / 共享标签，不再推无关的最新收录 */
 const related = rankProducts(products)
   .filter((p) => p.id !== product.id)
-  .slice(0, 2);
+  .map((p) => {
+    const sharedTags = (p.tags || []).filter((t) => (product.tags || []).includes(t)).length;
+    const score = (p.category === product.category ? 3 : 0) + Math.min(2, sharedTags);
+    return { p, score };
+  })
+  .sort((a, b) => b.score - a.score)
+  .slice(0, 2)
+  .map(({ p }) => p);
+
+const batchLabel = (() => {
+  const b = String(product.launchBatch || "");
+  if (b === "Editorial") return en ? "Editorial" : "编辑部精选";
+  if (b === "Community") return en ? "Community" : "社区提交";
+  if (b.startsWith("Curated")) return b.replace(/^Curated/, en ? "Curated" : "精选");
+  return b;
+})();
 
 const shortDesc = productShortDescription(
   product.slug,
@@ -74,10 +98,7 @@ const verifiedHost = (() => {
     return product.websiteUrl;
   }
 })();
-const methodEn =
-  product.verificationStatus === "verified"
-    ? `An editor visited ${verifiedHost} on ${product.verifiedAt ? formatDateIso(product.verifiedAt) : "the date shown above"} and compared the name and summary on this page with the site, confirming it was reachable at the time. That covers truthfulness and availability only — no functional test was carried out.`
-    : product.verificationMethod;
+const methodText = verificationMethodText(product, vlevel, en);
 
 /** 「未标明」是数据里的占位值，不是名字：英文页原样显示会露出一个中文占位符 */
 const developerLabel =
@@ -114,9 +135,9 @@ const schemaJsonLd = {
   <div class="container-page py-10">
     <!-- 面包屑 -->
     <nav class="mb-6 flex items-center gap-1.5 text-xs text-muted-foreground" aria-label={en ? "Breadcrumb" : "面包屑"}>
-      <a href={p("/", locale)} class="hover:text-foreground">Home</a>
+      <a href={p("/", locale)} class="hover:text-foreground">{en ? "Home" : "首页"}</a>
       <span aria-hidden="true">/</span>
-      <a href={p("/launches/", locale)} class="hover:text-foreground">Launches</a>
+      <a href={p("/launches/", locale)} class="hover:text-foreground">{en ? "Products" : "产品"}</a>
       <span aria-hidden="true">/</span>
       <span class="truncate text-foreground/80">{product.name}</span>
     </nav>
@@ -158,6 +179,12 @@ const schemaJsonLd = {
             </div>
           )
         }
+
+        {/* 产品截图位：暂无截图数据时使用品牌占位图（橙子 Logo + 产品名） */}
+        <div class="mt-6 flex h-44 items-center justify-center gap-3 overflow-hidden rounded-[18px] border border-border bg-[linear-gradient(135deg,rgba(240,133,63,0.16),rgba(255,196,132,0.08))] px-6 text-center sm:h-56">
+          <img src={p("/solhub-mark.png?v=2", locale)} alt="" width={40} height={40} class="h-10 w-10 shrink-0" loading="lazy" decoding="async" />
+          <span class="font-display text-lg font-extrabold tracking-tight text-foreground/80 sm:text-xl">{product.name}</span>
+        </div>
 
         <div class="mt-8">
           <h2 class="font-display text-lg font-bold text-foreground">{en ? "About this product" : "关于这个产品"}</h2>
@@ -229,15 +256,15 @@ const schemaJsonLd = {
             {en ? "Verification status" : "核验状态"}
           </h2>
           <div class="mt-3">
-            <Badge status={product.verificationStatus} isDemo={product.isDemo} locale={locale} />
+            <Badge status={product.verificationStatus} isDemo={product.isDemo} method={product.verificationMethod} showAuto locale={locale} />
           </div>
           <p class="mt-3 text-[13px] leading-6 text-muted-foreground">{meta.text}</p>
           {
-            product.verificationStatus === "verified" && product.verifiedAt && (
+            product.verificationStatus === "verified" && (product.verifiedAt || methodText) && (
               <p class="mt-3 break-words border-t border-border pt-3 text-xs text-muted-foreground [overflow-wrap:anywhere]">
-                {en ? "Verified at" : "核验时间"}：{en ? formatDateIso(product.verifiedAt) : formatDateZh(product.verifiedAt)}
+                {vlevel === "manual" ? (en ? "Verified at" : "核验时间") : (en ? "Checked at" : "检查时间")}：{en ? formatDateIso(product.verifiedAt || "") : formatDateZh(product.verifiedAt || "")}
                 <br />
-                {en ? "Method" : "核验方式"}：{en ? methodEn : product.verificationMethod}
+                {en ? "Method" : "核验方式"}：{methodText}
               </p>
             )
           }
@@ -292,15 +319,15 @@ const schemaJsonLd = {
           </div>
           <div class="flex items-center justify-between py-2">
             <dt class="text-muted-foreground">{en ? "Batch" : "精选批次"}</dt>
-            <dd class="font-medium text-foreground">{product.launchBatch}</dd>
+            <dd class="font-medium text-foreground">{batchLabel}</dd>
           </div>
         </dl>
 
         <div class="card p-5">
           <p class="text-[13px] leading-6 text-muted-foreground">
             {en
-              ? "Want on the list? Submit your product — it gets Verified only after passing a real check. Verification is manual today; automatic checks (Meta Tag / DNS TXT) are not enabled yet."
-              : "想加入产品列表？提交你的产品，通过核验后将获得 Verified 状态。当前核验为人工核验，自动核验（Meta Tag / DNS TXT）功能尚未启用。"}
+              ? "Want on the list? Submit your product — if the link opens it is automatically listed after an automated reachability check (HTTP status only). The “Verified” badge is granted only after an editor manually visits and checks it."
+              : "想加入产品列表？提交你的产品，链接可访问会先经过自动可达性检查（HTTP 状态）并自动收录；编辑人工访问核对后，才会标记「已核验」。"}
           </p>
           <a href={p("/submit/", locale)} class="btn btn-accent mt-3 w-full">
             {en ? "Submit product" : "提交产品"}

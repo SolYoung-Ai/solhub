@@ -1,0 +1,82 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import type { Locale } from "@/i18n";
+import { usesEnglishCopy } from "@/i18n";
+
+interface Props {
+  locale?: Locale;
+}
+
+const locale = Astro.props.locale ?? "zh";
+const en = usesEnglishCopy(locale);
+const updated = "2026-12-23";
+---
+
+<BaseLayout
+  title={en ? "Terms of Service" : "用户协议"}
+  description={
+    en
+      ? "SolHub Terms of Service: account responsibilities, product submissions, verification and ranking rules, and acceptable use."
+      : "SolHub 用户协议：账号责任、产品提交、核验与排名规则以及使用规范。"
+  }
+  route="/terms/"
+  locale={locale}
+>
+  <section class="border-b border-border bg-secondary/30 py-8 sm:py-10">
+    <div class="container-page">
+      <h1 class="font-display text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
+        {en ? "Terms of Service" : "用户协议"}
+      </h1>
+      <p class="mt-3 max-w-2xl text-[15px] leading-7 text-muted-foreground">
+        {en
+          ? "By creating an account or using SolHub (solhub.work), you agree to the terms below."
+          : "当你注册账号或使用 SolHub（solhub.work）时，即表示你同意以下条款。"}
+      </p>
+      <p class="mt-4 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground/80">
+        {en ? "Last updated" : "最后更新"} · {updated}
+      </p>
+    </div>
+  </section>
+
+  <section class="py-12">
+    <div class="container-page prose-solhub max-w-3xl">
+      <h2>{en ? "1. Accounts" : "一、账号"}</h2>
+      <p>
+        {en
+          ? "You are responsible for keeping your password safe and for all activity under your account. Use a valid email address; one person should not keep multiple accounts to game points, boosts or rankings."
+          : "你有责任妥善保管账号密码，并对账号下的操作负责。请使用真实有效的邮箱注册，不要用多个账号刷取积分、助推或排名。"}
+      </p>
+
+      <h2>{en ? "2. Product submissions" : "二、产品提交"}</h2>
+      <p>
+        {en
+          ? "You may submit products or tools you own or are authorized to promote. By submitting, you confirm the information is accurate and the link is accessible. We may edit descriptions, categories or icons for clarity, or remove content that is misleading, illegal or harmful."
+          : "你可以提交自己拥有或有权推广的产品与工具。提交即表示你确认信息真实、链接可访问。我们可能为清晰起见调整简介、分类或图标，也可能下架误导、违法或有害的内容。"}
+      </p>
+
+      <h2>{en ? "3. Verification, ranking and boosts" : "三、核验、排名与助推"}</h2>
+      <p>
+        {en
+          ? "“Human verified” means an editor has manually checked the product; automatic link reachability checks are labeled separately. Organic listings are not for sale. Paid boosts are always labeled and only affect the designated boosted placement for a limited time. We do not fabricate traffic, users or votes."
+          : "「人工核验」指编辑已实际访问并核对产品；自动可达性检查会单独标注。自然排名不售卖。付费助推会明确标注，且只在限定时段影响助推展示位。我们不虚构访问量、用户数或投票数。"}
+      </p>
+
+      <h2>{en ? "4. Acceptable use" : "四、使用规范"}</h2>
+      <p>
+        {en
+          ? "Do not submit malware, phishing, scams, infringing content or spam. Do not abuse the API, scrape at excessive rates, or interfere with the operation of the site."
+          : "请勿提交恶意软件、钓鱼、诈骗、侵权或垃圾内容；请勿滥用接口、高频抓取或干扰站点正常运行。"}
+      </p>
+
+      <h2>{en ? "5. Changes and contact" : "五、变更与联系"}</h2>
+      <p>
+        {en
+          ? "We may update these terms as the site evolves; material changes will be announced on the site. Questions or requests: solhub@agent.qq.com. See also our Privacy Policy."
+          : "随着站点发展，我们可能更新本协议，重要变更会在站内公告。如有疑问或请求，请联系 solhub@agent.qq.com。另请阅读《隐私政策》。"}
+      </p>
+      <p>
+        <a href={en ? "/en/privacy/" : "/privacy/"}>{en ? "Privacy Policy" : "《隐私政策》"}</a>
+      </p>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,84 @@
+---
+import type { Product } from "@/data/types";
+import { p } from "@/lib/paths";
+import { productCategoryName } from "@/data/product-categories";
+import { productCategoryNameLocalized } from "@/i18n/data";
+import { formatDateIso } from "@/lib/utils";
+import Badge from "./Badge.astro";
+import type { Locale } from "@/i18n";
+import { usesEnglishCopy } from "@/i18n";
+
+interface Props {
+  product: Product;
+  locale?: Locale;
+  eager?: boolean;
+}
+
+const { product, locale = "zh", eager = false } = Astro.props;
+const en = usesEnglishCopy(locale);
+
+function shortDesc(x: Product): string {
+  return (en ? x.shortDescriptionEn || x.shortDescription : x.shortDescription) || "";
+}
+
+function initials(name: string): string {
+  return name.trim().slice(0, 2).toUpperCase();
+}
+---
+
+<a
+  href={p(`/products/${product.slug}/`, locale)}
+  data-click={product.slug}
+  data-wall-item={product.slug}
+  class="card group relative flex h-full flex-col p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-border-strong hover:shadow-md"
+>
+  <div class="flex items-start gap-3">
+    {product.icon ? (
+      <img
+        src={product.icon}
+        alt=""
+        width="44"
+        height="44"
+        loading={eager ? "eager" : "lazy"}
+        fetchpriority={eager ? "high" : "auto"}
+        decoding="async"
+        class="h-11 w-11 shrink-0 rounded-[10px] border border-border bg-card object-cover"
+      />
+    ) : (
+      <span
+        class="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border border-border bg-secondary font-display text-[15px] font-bold text-foreground/70"
+        aria-hidden="true"
+      >
+        {initials(product.name)}
+      </span>
+    )}
+    <div class="min-w-0 flex-1 pr-5">
+      <h3 class="font-display flex items-start gap-1 text-[15px] font-bold leading-snug text-foreground transition-colors group-hover:text-accent">
+        <span class="line-clamp-2">{product.name}</span>
+        <span
+          class="hidden h-[15px] w-[15px] shrink-0 items-center justify-center leading-none text-accent"
+          data-boost-flame={product.slug}
+          title={en ? "Boosted — pinned to top" : "助推中 · 置顶展示"}
+          aria-label={en ? "Boosted" : "助推中"}
+        >
+          <svg viewBox="0 0 24 24" class="h-[14px] w-[14px]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" /></svg>
+        </span>
+      </h3>
+      <p class="mt-0.5 text-[11px] text-muted-foreground">
+        {productCategoryNameLocalized(product.category, productCategoryName(product.category), locale)}
+      </p>
+    </div>
+  </div>
+
+  {shortDesc(product) && (
+    <p class="mt-3 line-clamp-2 flex-1 text-sm leading-6 text-foreground/75">{shortDesc(product)}</p>
+  )}
+
+  <div class="mt-4 flex items-center justify-between gap-2 border-t border-border pt-3">
+    <Badge status={product.verificationStatus} isDemo={product.isDemo} method={product.verificationMethod} locale={locale} />
+    <span class="flex items-center gap-1 text-xs text-muted-foreground">
+      <span class="whitespace-nowrap">{formatDateIso(product.publishedAt)}</span>
+      <span class="text-muted-foreground/50 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true">→</span>
+    </span>
+  </div>
+</a>

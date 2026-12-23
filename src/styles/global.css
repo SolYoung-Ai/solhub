@@ -401,6 +401,29 @@ html[data-immersive] .play-back-float {
   }
 }
 
+/* ---------- 首页宽屏社区左栏（≥1440px） ----------
+ * 只在宽屏下出现在左侧导航旁：窄屏和手机隐藏，不参与 lg 双栏布局。
+ * 1440px 起首页三栏容器取消 68rem 居中限制、左对齐，给左栏腾出真实空间；
+ * 中间产品区 flex-1 自适应、右侧赞助位保持固定 240px，两者都不被压窄。 */
+.home-community-rail {
+  display: none;
+}
+@media (min-width: 1440px) {
+  html:not(.viewport-mobile) .home-community-rail {
+    display: block;
+  }
+  html:not(.viewport-mobile) .app-content .container-page.home-layout {
+    max-width: 120rem;
+    margin-left: 0;
+    margin-right: auto;
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+  html:not(.viewport-mobile) .home-layout {
+    gap: 0.75rem;
+  }
+}
+
 /* 钱包右栏：桌面独立上下滚动，细滚动条；手机端跟随整页滚动不吸顶。
    右栏内容（邀请卡 + 积分明细展开后）可能比左栏高，固定视口高度内滚动，
    避免把整页拉长，也不抢左侧卡面的主视觉。 */

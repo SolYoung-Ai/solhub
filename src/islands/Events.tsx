@@ -106,9 +106,17 @@ export default function Events({ locale = "zh" }: { locale?: Locale }) {
       </div>
 
       {loading ? (
-        <div className="flex items-center justify-center gap-2 py-20 text-[13px] text-muted-foreground">
-          <Loader2 className="h-4 w-4 animate-spin" />
-          {en ? "Loading…" : "加载中…"}
+        <div className="grid gap-4 sm:grid-cols-2" aria-busy="true">
+          {Array.from({ length: 4 }, (_, i) => (
+            <div key={i} className="card overflow-hidden">
+              <div className="aspect-[16/8] animate-pulse bg-secondary" />
+              <div className="space-y-2 p-4">
+                <div className="h-3 w-24 animate-pulse rounded-full bg-secondary" />
+                <div className="h-4 w-4/5 animate-pulse rounded-full bg-secondary" />
+                <div className="h-3 w-2/3 animate-pulse rounded-full bg-secondary" />
+              </div>
+            </div>
+          ))}
         </div>
       ) : error ? (
         <div className="card p-6 text-center text-[13px] text-muted-foreground">
@@ -167,8 +175,9 @@ function EventCardView({ event: e, locale }: { event: EventCard; locale: Locale 
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center bg-[linear-gradient(135deg,rgba(255,138,61,0.14),rgba(90,140,255,0.16))]">
-            <CalendarDays className="h-7 w-7 text-foreground/25" />
+          <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-[linear-gradient(135deg,rgba(240,133,63,0.18),rgba(255,196,132,0.10))] px-5 text-center">
+            <img src="/solhub-mark.png?v=2" alt="" width={38} height={38} loading="lazy" decoding="async" className="h-[38px] w-[38px] shrink-0" />
+            <span className="line-clamp-1 font-display text-[15px] font-bold tracking-tight text-foreground/80">{e.title}</span>
           </div>
         )}
         <span className="absolute left-3 top-3 rounded-full bg-background/85 px-2 py-0.5 text-[11px] font-medium text-foreground backdrop-blur">

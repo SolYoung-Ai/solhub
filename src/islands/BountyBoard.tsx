@@ -289,7 +289,11 @@ export default function BountyBoard({ locale = "zh" }: { locale?: Locale }) {
           </div>
         </div>
         <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted-foreground">
-          <span>{en ? `Per accepted feedback: ${data.rules.units.join(" / ")} points` : `每条反馈悬赏：${data.rules.units.join(" / ")} 积分`}</span>
+          <span>
+            {en
+              ? `Bounty amount is set by the poster (${data.rules.units.join(" / ")} point tiers when posting)`
+              : `悬赏积分由发布者设定（发布时可选 ${data.rules.units.join(" / ")} 积分档）`}
+          </span>
           <span>{en ? "Reviewers receive 90% (10% platform fee)" : "被采纳者得 90%（平台服务费 10%）"}</span>
           <span>{en ? `Up to ${data.rules.maxSlots} feedback slots per bounty` : `单个悬赏最多 ${data.rules.maxSlots} 条`}</span>
         </div>

@@ -139,7 +139,7 @@ export default function RewardTasks({
       case "submit": return p("/submit/", locale);
       case "bounty": return p("/world/?tab=bounty", locale);
       case "invite": return p("/wallet/", locale);
-      case "arena": return p("/arena/", locale);
+      case "arena": return p("/world/?tab=arena", locale);
       case "events": return p("/events/", locale);
       case "boost": return p("/world/?boost=1", locale);
       default: return p("/rewards/", locale);
@@ -208,6 +208,7 @@ export default function RewardTasks({
     const Icon = actionIcon(t.action);
     const claimed = t.status === "claimed";
     const claimable = t.status === "claimable";
+    const guest = t.status === "login_required" || !loggedIn;
     const pct = t.target > 0 ? Math.min(100, Math.round((t.progress / t.target) * 100)) : 0;
     const unit = en ? t.unitEn : t.unit;
     return (
@@ -250,6 +251,10 @@ export default function RewardTasks({
                 {en ? "Claimed" : "已领取"}
                 {t.claimedAt ? ` · ${timeText(t.claimedAt)}` : ""}
               </p>
+            ) : guest ? (
+              <p className="mt-2 text-[11px] text-muted-foreground">
+                {en ? `Target: ${t.target}${unit ? ` ${unit}` : ""} · sign in to see progress` : `目标：${t.target}${unit ? ` ${unit}` : ""} · 登录后查看个人进度`}
+              </p>
             ) : (
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <div className="h-1.5 w-full max-w-[180px] overflow-hidden rounded-full bg-secondary" aria-hidden="true">
@@ -268,7 +273,11 @@ export default function RewardTasks({
         </div>
 
         <div className="flex justify-end">
-          {claimed ? (
+          {guest && !claimed ? (
+            <a href={loginHref} className="btn btn-outline btn-sm min-w-[76px]">
+              {en ? "Sign in to claim" : "登录后领取"}
+            </a>
+          ) : claimed ? (
             <span className="inline-flex h-8 items-center gap-1 rounded-full border border-border bg-secondary/40 px-3 text-[11.5px] text-muted-foreground">
               <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
               {en ? "Done" : "已完成"}
@@ -346,18 +355,19 @@ export default function RewardTasks({
           )}
         </div>
 
-        {!loggedIn ? (
+        {!loggedIn && (
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-border bg-secondary/30 px-4 py-3">
             <p className="text-[12.5px] text-muted-foreground">
               {en
-                ? "Sign in to see your task progress and claim free benefit cards and points."
-                : "登录后查看任务进度，完成即可免费领取权益卡与积分。"}
+                ? "Preview below shows the tasks and rewards. Sign in to see your progress and claim free benefit cards and points."
+                : "下面可预览全部任务与奖励规则；登录后查看个人进度，完成即可免费领取权益卡与积分。"}
             </p>
             <a href={loginHref} className="btn btn-accent btn-sm">
               {en ? "Sign in" : "去登录"}
             </a>
           </div>
-        ) : view === "done" ? (
+        )}
+        {(loggedIn && view === "done") ? (
           <>
             <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
               <p className="text-[12px] text-muted-foreground">

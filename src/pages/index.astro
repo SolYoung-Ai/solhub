@@ -11,10 +11,13 @@ import SectionHeading from "@/components/SectionHeading.astro";
 import HeroSearch from "@/islands/HeroSearch.tsx";
 import HomeBuilders from "@/islands/HomeBuilders.tsx";
 import publicStats from "@/data/public-stats.json";
-import Typewriter from "@/islands/Typewriter.tsx";
+
 import MiniProgramPromo from "@/islands/MiniProgramPromo.tsx";
+import HomeCommunityRail from "@/islands/HomeCommunityRail.tsx";
+import { verificationLevel } from "@/lib/verification";
 import type { Locale } from "@/i18n";
 import { usesEnglishCopy, tr } from "@/i18n";
+import { catalogCounts, catalogKind } from "@/lib/catalog";
 
 interface Props {
   locale?: Locale;
@@ -26,7 +29,7 @@ const en = usesEnglishCopy(locale);
 /* 首页只收录独立开发者 / 小团队作品。
    公司或平台产品（GitHub、Notion、Figma 这类）不在发现页出现，
    但产品页仍可搜可筛（/launches/ 的「出品」筛选），页面和 SEO 都留着。 */
-const indieProducts = products.filter((x) => x.makerType !== "company");
+const indieProducts = products.filter((x) => catalogKind(x) === "indie");
 
 /* 发现页按收录时间从新到旧铺开：时间是静态数据，构建期就能定死，
    客户端不需要再重排（原来靠点击量重排，首屏会跳一次顺序）。
@@ -45,12 +48,27 @@ const initialList = indieProducts
   })
   .map(({ item }) => item);
 
+/* 今日果实：优先当天新收录且经人工核验，不够 3 个用最近收录补齐。 */
+const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai" }).format(new Date());
+const todaysVerified = initialList.filter(
+  (x) => String(x.publishedAt || "").slice(0, 10) === today && verificationLevel(x) === "manual",
+);
+const sideFruits = [...todaysVerified, ...initialList.filter((x) => !todaysVerified.includes(x))]
+  .slice(0, 3)
+  .map((x) => ({
+    slug: x.slug,
+    name: x.name,
+    desc: (en ? x.shortDescriptionEn || x.shortDescription : x.shortDescription) || "",
+    icon: x.icon,
+  }));
+
 /* 首屏那几句「有多少东西」的话必须是真数字，写死会在数据变动后变成假话。
    产品拆用户提交与编辑部自动收录；开发者/注册用户不从前端作者名去重瞎算，
    用 /stats/public 的同一口径（构建期快照兜底，挂载后刷新）。 */
 const totalProducts = initialList.length;
 const editorialProducts = initialList.filter((x) => x.submittedBy === "solhub_editor").length;
 const userSubmittedProducts = totalProducts - editorialProducts;
+const allCounts = catalogCounts(products);
 
 /* 分类胶囊：只取有产品的分类，按数量倒序，前 6 个。点进去走 /launches/?q=分类名，
    搜索索引里带 categoryName，所以这个跳转是真的能筛出来的。 */
@@ -90,6 +108,14 @@ const slogan = tr(
   siteConfig.sloganKo,
   siteConfig.sloganZhTw,
 );
+const heroSubtitleLines = tr(
+  locale,
+  "发现独立开发者创造的产品，使用简单、实用、免费的在线工具::让每一个好想法更快落地。",
+  "Explore products indie developers are building, use simple, practical, free online tools, ::and ship every good idea faster.",
+  "インディー開発者がつくるプロダクトを探し、シンプルで実用的な無料ツールを使い、::すべての良いアイデアをより速く形に。",
+  "인디 개발자가 만드는 프로덕트를 둘러보고, 단순하고 실용적인 무료 도구를 사용해,::모든 좋은 아이디어를 더 빠르게 현실로.",
+  "發現獨立開發者打造的產品，使用簡單、實用、免費的線上工具，::讓每一個好想法更快實現。",
+).split("::");
 
 ---
 
@@ -133,35 +159,12 @@ const slogan = tr(
       </div>
       {/* 开发者墙：五颗星 + 按开发者名录排名排序的头像 + 人数，整行跳 /developers/ */}
       <HomeBuilders client:visible locale={locale} fallbackCount={publicStats.registeredUsers} />
-      {/* 副标题：原来的主标题文案，逐字「打」出来；min-h 预留两行高度，
-          避免打字过程中把下方搜索框顶来顶去 */}
-      <p
-        class={`mx-auto mt-2 max-w-2xl text-[15px] leading-7 text-muted-foreground sm:text-base ${
-          en ? "min-h-[5.25rem] sm:min-h-[3.5rem]" : "min-h-[3.5rem]"
-        }`}
-      >
-        <Typewriter
-          client:load
-          lines={tr(
-              locale,
-              "发现独立开发者创造的产品，使用简单、实用、免费的在线工具::让每一个好想法更快落地。",
-              "Explore products indie developers are building, use simple, practical, free online tools, ::and ship every good idea faster.",
-              "インディー開発者がつくるプロダクトを探し、シンプルで実用的な無料ツールを使い、::すべての良いアイデアをより速く形に。",
-              "인디 개발자가 만드는 프로덕트를 둘러보고, 단순하고 실용적인 무료 도구를 사용해,::모든 좋은 아이디어를 더 빠르게 현실로.",
-              "發現獨立開發者打造的產品，使用簡單、實用、免費的線上工具，::讓每一個好想法更快實現。",
-            )
-              .split("::")}
-          speed={en ? 10 : 14}
-          punctuationPause={60}
-          startDelay={100}
-        />
+      {/* 副标题：直接完整显示，不再逐字打字，避免首屏长时间停在半句话 */}
+      <p class="mx-auto mt-2 max-w-2xl text-[15px] leading-7 text-muted-foreground sm:text-base">
+        {heroSubtitleLines.map((line) => (
+          <span class="sm:block">{line}</span>
+        ))}
       </p>
-      {/* 无 JS 时把 sr-only 的完整文案放出来（此时不会打字） */}
-      <noscript>
-        <style is:inline>
-          .tw-sr{position:static;width:auto;height:auto;margin:0;padding:0;overflow:visible;clip:auto;clip-path:none;white-space:normal;border:0}
-        </style>
-      </noscript>
 
       <div class="mx-auto mt-5 max-w-xl sm:mt-7">
         <HeroSearch client:load locale={locale} />
@@ -180,23 +183,35 @@ const slogan = tr(
           </a>
         ))}
       </div>
+      <p class="mt-2 text-center text-[11px] leading-5 text-muted-foreground/80">
+        {tr(
+          locale,
+          `分类计数仅统计独立产品；另有 ${allCounts.company} 个大厂产品与 ${allCounts.official} 个官方产品见产品页`,
+          `Category counts cover indie products only; ${allCounts.company} big-company tools and ${allCounts.official} official listing are on the products page`,
+          `カテゴリ数はインディープロダクトのみ。大手企業ツール ${allCounts.company} 件と公式 ${allCounts.official} 件はプロダクトページにあります`,
+          `카테고리 수는 인디 프로덕트만 집계합니다. 대기업 도구 ${allCounts.company}개와 공식 ${allCounts.official}개는 프로덕트 페이지에 있습니다`,
+          `分類計數僅統計獨立產品；另有 ${allCounts.company} 個大廠產品與 ${allCounts.official} 個官方產品見產品頁`,
+        )}
+      </p>
 
     </div>
   </section>
 
   <!-- ===== 全部产品（三列，按收录时间） ===== -->
   <section class="border-t border-border bg-secondary/30 pb-10 pt-6 sm:pb-16 sm:pt-8">
-    <div class="container-page lg:flex lg:items-start lg:gap-6">
+    <div class="container-page home-layout lg:flex lg:items-start lg:gap-6">
+      {/* 宽屏左栏：≥1440px 才显示（见 global.css 的 .home-community-rail） */}
+      <HomeCommunityRail client:visible locale={locale} fruits={sideFruits} />
       <div class="min-w-0 flex-1">
         <SectionHeading
           title={tr(locale, "全部产品 · 最新收录", "All products, newest first", "すべてのプロダクト · 新着順", "모든 프로덕트 · 최신 등록 순", "全部產品 · 最新收錄")}
           description={tr(
             locale,
-            `${totalProducts} 个独立产品（用户提交 ${userSubmittedProducts} 个 · 编辑部收录 ${editorialProducts} 个），按收录时间从新到旧排列，核验优先。积分可购买发射台助推，助推中的产品会标注小火苗并按剩余时间置顶（剩余越长越靠上）；公司产品在产品页单独可查。`,
-            `${totalProducts} indie products (${userSubmittedProducts} community submissions · ${editorialProducts} editorial listings), newest additions first, verified first. Points can buy a launchpad boost: boosted products are labeled "Boosted" and pinned to the top for a limited time. Company products are listed on the products page.`,
-            `${totalProducts} 件のインディープロダクト（ユーザー投稿 ${userSubmittedProducts} 件 · 編集部収録 ${editorialProducts} 件）を収録日の新しい順に並べています（認証優先）。ポイントでローンチパッドのブーストを購入でき、ブースト中のプロダクトは「ブースト」と表示され期間限定で上位に固定されます。企業プロダクトはプロダクトページで確認できます。`,
-            `${totalProducts}개의 인디 프로덕트(${userSubmittedProducts}개 사용자 제출 · ${editorialProducts}개 편집부 수록)를 최신 등록 순으로 정렬했습니다(인증 우선). 포인트로 런치패드 부스트를 구매할 수 있으며, 부스트 중인 프로덕트는 "부스트" 라벨과 함께 기간 한정으로 상단에 고정됩니다. 기업 프로덕트는 프로덕트 페이지에서 볼 수 있습니다.`,
-            `${totalProducts} 個獨立產品（使用者提交 ${userSubmittedProducts} 個 · 編輯部收錄 ${editorialProducts} 個），依收錄時間由新到舊排列，驗證優先。積分可購買發射台助推，助推中的產品會標註「助推」並暫時置頂；公司產品在產品頁單獨可查。`,
+            `${totalProducts} 个独立产品（用户提交 ${userSubmittedProducts} 个 · 编辑部收录 ${editorialProducts} 个），按收录时间从新到旧排列。全站共 ${allCounts.total} 个产品 = 独立产品 ${allCounts.indie} 个 + 大厂产品 ${allCounts.company} 个（编辑部精选的常用工具，非 SolHub 自有）+ SolHub 官方产品 ${allCounts.official} 个；大厂产品与官方产品在产品页单独可查。`,
+            `${totalProducts} indie products (${userSubmittedProducts} user submissions · ${editorialProducts} editorial listings), newest first. Across the site there are ${allCounts.total} listings = ${allCounts.indie} indie products + ${allCounts.company} big-company tools (editor-picked, not owned by SolHub) + ${allCounts.official} official SolHub listing; big-company and official listings are available on the products page.`,
+            `${totalProducts} 件のインディープロダクト（ユーザー投稿 ${userSubmittedProducts} 件 · 編集部収録 ${editorialProducts} 件）を収録日の新しい順に並べています。サイト全体は ${allCounts.total} 件 = インディー ${allCounts.indie} 件 + 大手企業ツール ${allCounts.company} 件（編集部が選定した便利ツールで SolHub 自社製品ではありません）+ SolHub 公式 ${allCounts.official} 件。大手企業ツールと公式はプロダクトページで確認できます。`,
+            `${totalProducts}개의 인디 프로덕트(${userSubmittedProducts}개 사용자 제출 · ${editorialProducts}개 편집부 수록)를 최신 등록 순으로 정렬했습니다. 전체 ${allCounts.total}개 = 인디 프로덕트 ${allCounts.indie}개 + 대기업 도구 ${allCounts.company}개(편집부가 고른 도구이며 SolHub 자체 제품이 아님) + SolHub 공식 ${allCounts.official}개. 대기업 도구와 공식 항목은 프로덕트 페이지에서 볼 수 있습니다.`,
+            `${totalProducts} 個獨立產品（使用者提交 ${userSubmittedProducts} 個 · 編輯部收錄 ${editorialProducts} 個），依收錄時間由新到舊排列。全站共 ${allCounts.total} 個 = 獨立產品 ${allCounts.indie} 個 + 大廠產品 ${allCounts.company} 個（編輯部精選的常用工具，非 SolHub 自有）+ SolHub 官方產品 ${allCounts.official} 個；大廠產品與官方產品在產品頁單獨可查。`,
           )}
           actionHref={p("/launches/", locale)}
           actionLabel={tr(locale, "筛选 / 搜索", "Filter & search", "絞り込み / 検索", "필터 / 검색", "篩選 / 搜尋")}
@@ -244,7 +259,7 @@ const slogan = tr(
         </p>
         <div class="relative mt-6 flex flex-wrap items-center justify-center gap-2">
           <a href={p("/submit/", locale)} class="btn btn-accent btn-lg !px-6">
-            {tr(locale, "发射你的产品", "Launch a Product", "プロダクトを公開", "프로덕트 런칭", "發射你的產品")}
+            {tr(locale, "提交产品", "Submit Product", "プロダクトを投稿", "제품 제출", "提交產品")}
             <span aria-hidden="true">→</span>
           </a>
         </div>

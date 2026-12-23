@@ -34,11 +34,11 @@ const COPY: Record<string, { zh: Identity; en: Identity }> = {
   solhub: {
     zh: {
       name: "SolHub 官方",
-      bio: "SolHub 的官方账号：官方自研产品都放在这里。",
+      bio: "SolHub 的官方账号：发布站方公告与产品更新。",
     },
     en: {
       name: "SolHub Official",
-      bio: "The official SolHub account: first-party products live here.",
+      bio: "The official SolHub account: site announcements and product updates.",
     },
   },
 };

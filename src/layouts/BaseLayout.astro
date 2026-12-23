@@ -59,9 +59,14 @@ const brandName =
     : locale === "zh-tw"
       ? siteConfig.brandZhTw
       : siteConfig.name;
-const pageTitle = title.includes(siteConfig.name)
-  ? title
-  : `${title} · ${siteConfig.name}`;
+const pageTitle = (() => {
+  if (locale === "zh" || locale === "zh-tw") {
+    if (/·\s*SolHub\s*$/.test(title)) return title.replace(/·\s*SolHub\s*$/, `· ${brandName}`);
+    if (title.includes(siteConfig.name)) return title;
+    return `${title} · ${brandName}`;
+  }
+  return title.includes(siteConfig.name) ? title : `${title} · ${siteConfig.name}`;
+})();
 const canonical = absoluteUrl(route, locale);
 /* OG 图片必须是绝对地址（抓取方在站外解析），统一指向 /og.jpg（1200×630，新 Logo 版；
    og-cover-apac.jpg / og-cover.jpg / og-cover-solhub1.jpg 均为同图，保留兼容旧链接）。 */

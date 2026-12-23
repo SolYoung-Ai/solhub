@@ -397,7 +397,7 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
           <p className="text-[12px] leading-5 text-foreground/80">
             {en
               ? "Log in to submit — every listing is tied to your account, so you can edit or remove it later."
-              : "提交前需要先登录：收录会挂在你自己的账号名下，之后可以自己修改或下架。"}
+              : "提交前需要先登录：收录会挂在你自己的账号名下，之后可以自己修改或下架。登录后回到本页，已填内容会自动保留。"}
           </p>
           <a
             href={p(`/login/?next=${encodeURIComponent(nextPath)}`, locale)}
@@ -453,7 +453,7 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
           <button
             type="button"
             onClick={() => setStep("form")}
-            className="mt-3 block text-[12px] text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+            className="btn btn-outline mt-2.5 w-full max-w-md"
           >
             {en ? "Fill in manually instead" : "我自己填"}
           </button>

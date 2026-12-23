@@ -44,6 +44,7 @@ export default function AuthPage({ locale = "zh", next = "" }: { locale?: Locale
   const [handle, setHandle] = useState("");
   const [code, setCode] = useState("");
   const [showPwd, setShowPwd] = useState(false);
+  const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   /* 未注册邮箱登录后切到注册的提示（正向引导，不用红色报错样式） */
@@ -98,6 +99,11 @@ export default function AuthPage({ locale = "zh", next = "" }: { locale?: Locale
     }
     if (mode === "register" && code.trim().length > 0 && !/^\d{6}$/.test(code.trim())) {
       return en ? "Please enter the full 6-digit code, or clear the field to skip verification." : "请输入完整的 6 位验证码，或清空该栏跳过验证。";
+    }
+    if (mode === "register" && !agreed) {
+      return en
+        ? "Please read and agree to the Terms of Service and Privacy Policy before creating an account."
+        : "请先阅读并同意《用户协议》和《隐私政策》后再注册。";
     }
     return null;
   };
@@ -173,10 +179,10 @@ export default function AuthPage({ locale = "zh", next = "" }: { locale?: Locale
     },
     {
       icon: <ShieldCheck className="h-4 w-4" aria-hidden="true" />,
-      title: en ? "Auto verification" : "自动核验",
+      title: en ? "Auto reachability check" : "自动可达性检查",
       desc: en
-        ? "Link reachability is checked automatically at submit time — no waiting for manual review."
-        : "提交时自动检测链接可达性，通过即上线，无需等待人工核验。",
+        ? "At submit time we run an automated HTTP reachability check (HTTP status only) so accessible links go live right away; manual verification is separate."
+        : "提交时自动做可达性检查（仅 HTTP 状态），链接可访问即可上线；人工核验另行标注。",
     },
     {
       icon: <CheckCircle2 className="h-4 w-4" aria-hidden="true" />,
@@ -222,6 +228,9 @@ export default function AuthPage({ locale = "zh", next = "" }: { locale?: Locale
           <div className="glass-panel rounded-[18px] p-6 sm:p-8">
             <div className="mb-5 flex flex-col items-center gap-2">
               <img src={p("/solhub-mark.png?v=2")} alt="SolHub" width={52} height={52} className="block h-[52px] w-[52px]" />
+              <p className="font-display text-[15px] font-extrabold tracking-tight text-foreground">
+                {locale === "zh" ? "SolHub-初创玩家" : locale === "zh-tw" ? "SolHub-初創玩家" : "SolHub"}
+              </p>
               <p className="font-display text-[12px] font-semibold tracking-tight text-muted-foreground">
                 {tr(
                   locale,
@@ -422,6 +431,59 @@ export default function AuthPage({ locale = "zh", next = "" }: { locale?: Locale
                 {/* 只有注册才给强度反馈：登录时对已有密码评头论足没有任何意义 */}
                 {mode !== "login" && <PasswordMeter value={password} en={en} />}
               </label>
+
+              {mode === "login" && (
+                <p className="text-right text-xs">
+                  <a
+                    href={p("/forgot-password/", locale)}
+                    className="text-muted-foreground underline-offset-4 transition-colors hover:text-accent hover:underline"
+                  >
+                    {en ? "Forgot password?" : "忘记密码？"}
+                  </a>
+                </p>
+              )}
+
+              {mode === "register" && (
+                <label className="flex items-start gap-2 text-[12px] leading-5 text-muted-foreground">
+                  <input
+                    type="checkbox"
+                    checked={agreed}
+                    onChange={(e) => {
+                      setAgreed(e.target.checked);
+                      setError(null);
+                    }}
+                    className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--color-accent)]"
+                    required
+                  />
+                  <span>
+                    {en ? (
+                      <>
+                        I have read and agree to the{" "}
+                        <a href={p("/terms/", locale)} target="_blank" rel="noopener noreferrer" className="text-foreground underline underline-offset-2 hover:text-accent">
+                          Terms of Service
+                        </a>{" "}
+                        and{" "}
+                        <a href={p("/privacy/", locale)} target="_blank" rel="noopener noreferrer" className="text-foreground underline underline-offset-2 hover:text-accent">
+                          Privacy Policy
+                        </a>
+                        .
+                      </>
+                    ) : (
+                      <>
+                        我已阅读并同意{" "}
+                        <a href={p("/terms/", locale)} target="_blank" rel="noopener noreferrer" className="text-foreground underline underline-offset-2 hover:text-accent">
+                          《用户协议》
+                        </a>{" "}
+                        和{" "}
+                        <a href={p("/privacy/", locale)} target="_blank" rel="noopener noreferrer" className="text-foreground underline underline-offset-2 hover:text-accent">
+                          《隐私政策》
+                        </a>
+                        。
+                      </>
+                    )}
+                  </span>
+                </label>
+              )}
 
               {notice && (
                 <p className="rounded-[10px] bg-accent/10 px-3 py-2.5 text-[13px] leading-5 text-accent" role="status">

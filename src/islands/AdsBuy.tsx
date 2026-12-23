@@ -48,6 +48,10 @@ function dayText(iso: string, en: boolean): string {
     : `${d.getMonth() + 1}月${d.getDate()}日`;
 }
 
+/* 与后端默认规则一致；用于未登录或加载中的公开规则展示 */
+const PUBLIC_PRICE = 1800;
+const PUBLIC_DAYS = 7;
+
 export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
   const en = usesEnglishCopy(locale);
   const [data, setData] = useState<AdsData | null>(null);
@@ -126,27 +130,71 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
     }
   };
 
+  const publicInfo = (
+    <div>
+      <div className="grid gap-3 sm:grid-cols-3">
+        <div className="card p-4">
+          <p className="text-[11px] text-muted-foreground">{en ? "Price" : "价格"}</p>
+          <p className="mt-1 font-display text-xl font-extrabold text-foreground">
+            {PUBLIC_PRICE}
+            <span className="ml-1 text-[11px] font-medium text-muted-foreground">{en ? `pts / ${PUBLIC_DAYS} days` : `积分 / ${PUBLIC_DAYS} 天`}</span>
+          </p>
+        </div>
+        <div className="card p-4">
+          <p className="text-[11px] text-muted-foreground">{en ? "Where" : "展示位置"}</p>
+          <p className="mt-1 text-[13px] font-semibold text-foreground">{en ? "Right rail, site-wide" : "全站右侧赞助栏"}</p>
+        </div>
+        <div className="card p-4">
+          <p className="text-[11px] text-muted-foreground">{en ? "Label" : "展示标识"}</p>
+          <p className="mt-1 text-[13px] font-semibold text-foreground">{en ? "Always marked Sponsored" : "始终标注「赞助」"}</p>
+        </div>
+      </div>
+      <section className="mt-4 overflow-hidden card">
+        <div className="border-b border-border bg-secondary/30 px-5 py-3.5">
+          <h2 className="font-display text-[15px] font-bold text-foreground">{en ? "How it works" : "购买流程与规则"}</h2>
+        </div>
+        <ol className="space-y-2.5 px-5 py-4 text-[13px] leading-6 text-foreground/80">
+          <li>{en ? "1. Sign in and pick a product listed under your account." : "1. 登录后，从自己名下的已收录产品里选一个要展示的产品。"}</li>
+          <li>{en ? "2. Pay 1800 points per week (or use a 7-day sponsor card)." : "2. 支付 1800 积分投放 7 天，或使用「赞助 7 天投放卡」免费抵扣。"}</li>
+          <li>{en ? "3. The card appears in the right rail across the site for 7 days, marked “Sponsored”." : "3. 卡片会在全站右侧赞助栏展示 7 天，并明确标注「赞助」。"}</li>
+          <li>{en ? "4. Paid slots never change organic product ranking or buy a verified badge." : "4. 付费赞助不改变自然产品排名，也买不到「已核验」徽章。"}</li>
+        </ol>
+      </section>
+    </div>
+  );
+
   if (state === "loading") {
     return (
-      <div className="flex items-center justify-center gap-2 py-24 text-[13px] text-muted-foreground">
-        <Loader2 className="h-4 w-4 animate-spin" /> {en ? "Loading…" : "加载中…"}
+      <div className="mx-auto max-w-3xl">
+        {publicInfo}
+        <p className="mt-4 flex items-center justify-center gap-2 text-[12px] text-muted-foreground">
+          <Loader2 className="h-3.5 w-3.5 animate-spin" /> {en ? "Checking sign-in status…" : "正在确认登录状态…"}
+        </p>
       </div>
     );
   }
 
   if (state === "guest") {
     return (
-      <div className="mx-auto max-w-md py-16 text-center">
-        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-[18px] border border-border bg-card text-accent">
-          <Megaphone className="h-6 w-6" aria-hidden="true" />
-        </span>
-        <h2 className="mt-4 font-display text-lg font-extrabold text-foreground">{en ? "Sign in to book a slot" : "登录后购买广告位"}</h2>
-        <p className="mx-auto mt-2 max-w-sm text-[13px] leading-6 text-muted-foreground">
-          {en ? "Slots are paid with points. Sign in to see your balance and products." : "广告位用积分购买，登录后能看到你的余额和可投放的产品。"}
-        </p>
-        <a href={p("/login/?next=/sponsor/", locale)} className="btn btn-accent btn-lg mt-5">
-          {en ? "Sign in" : "去登录"}
-        </a>
+      <div className="mx-auto max-w-3xl">
+        {publicInfo}
+        <div className="card mt-4 p-5 text-center">
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-[16px] border border-border bg-card text-accent">
+            <Megaphone className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <h2 className="mt-3 font-display text-base font-extrabold text-foreground">{en ? "Sign in to book a slot" : "登录后即可购买赞助位"}</h2>
+          <p className="mx-auto mt-1.5 max-w-md text-[13px] leading-6 text-muted-foreground">
+            {en ? "Choose one of your listed products and pay with points. New here? Create an account first." : "登录后选择名下已收录的产品并用积分投放；还没有账号可以先免费注册。"}
+          </p>
+          <div className="mt-4 flex flex-wrap justify-center gap-2">
+            <a href={p("/login/?next=/sponsor/", locale)} className="btn btn-accent btn-lg">
+              {en ? "Sign in" : "去登录"}
+            </a>
+            <a href={p("/login/?mode=register&next=/sponsor/", locale)} className="btn btn-outline btn-lg">
+              {en ? "Create account" : "注册账号"}
+            </a>
+          </div>
+        </div>
       </div>
     );
   }

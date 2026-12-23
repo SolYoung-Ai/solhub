@@ -523,6 +523,29 @@ export function productCategoryDescriptionLocalized(slug: string, zhDesc: string
  * 编辑部收录与作者投稿的条目（2026-12 起）英文文案都写在数据里而不是这张字典，
  * 不传就会被判成「没有英文」而回落中文——英文站整段中文就是这么来的。
  */
+/* 存量英文投稿补中文一句话简介（优先首页前排；按 slug 覆盖，不改数据源） */
+const zhShortOverrides: Record<string, string> = {
+  "pancake-moji-simulator-mxho02m4": "在煎饼上画巧克力、草莓或枫糖浆图案，并保存为 PNG。",
+  "word-relay-mxho1amt": "每次改一个字母，在每日单词阶梯里拼到目标单词。",
+  "signal-survey-mxho1zh1": "用常见或反常答案模式回答六道趣味题，可无限练习或重玩往期。",
+  "trench-signal-mxho22g7": "在七道每日趣味题中找冷门答案，也可挑战主题活动。",
+  "virtue-compass-mxho25fx": "回答日常情境题，查看 14 或 28 题测评里的七项美德分数。",
+  "voltreflex-mxkhwzh5": "测试 5 / 10 / 20 轮反应速度（毫秒），对比最快与平均反应。",
+  "mediatourl-mxkqrfii": "在浏览器里查看图片、截图和 PDF，再生成可分享链接。",
+  "email-validation-org-mxnt24q5": "发送前校验邮箱：网页检查、批量上传、REST API 与托管 MCP 服务。",
+  "translator-max-mxo3lvj2": "保留原始排版的 AI 文档翻译。",
+  "2tul-image-converter-mxskt1i5": "将 PNG 或 WebP 转成 JPEG，并预览透明区域会变成什么颜色。",
+  "web2labs-studio-mxtg289h": "把访谈剪成带字幕短片，对比金句与完整对话后再选择分享内容。",
+  "missed-call-revenue-calculator-mxvns0ka": "对比两种预约率，估算服务业多回拨未接来电可挽回的收入。",
+  "nano-banana-3-online-mxwemctb": "生成和编辑 1K / 2K 图片，支持多张参考图，在线体验 Nano Banana 系列模型。",
+  "gif-background-remover-mxwfn7fd": "免注册、无水印的在线 GIF 去背景工具，逐帧抠除背景并导出 GIF / WebP / APNG。",
+  "happywan-model-mxwfx6v8": "HappyWan AI 视频生成器，生成 2–45 秒带原生音频的 480p / 720p / 1080p 短片。",
+  "imagivid-mxwgn60s": "照片转视频 AI：把任意照片生成 5 或 10 秒带环境音的 MP4。",
+  "famix-instagram-carousel-maker-mxy7xa8e": "把一张宽幅设计切成 2–10 张带编号的 Instagram 轮播图。",
+  "anime-ai-studio-mxzipnp3": "在无限画布上，从想法生成 AI 动漫短剧与视频。",
+  "bakeprice-mxzk78qq": "面向家庭烘焙者和小型烘焙店的免费蛋糕定价计算器。",
+};
+
 export function productShortDescription(
   slug: string,
   zh: string,
@@ -534,7 +557,7 @@ export function productShortDescription(
   if (usesEnglishCopy(locale)) {
     return productShortEn[slug] ?? productShortEnAuto[slug] ?? (enFallback?.trim() ? enFallback : zh);
   }
-  if (zhFallback && !/[\u4e00-\u9fff]/.test(zh)) return zhFallback;
+  if (!/[\u4e00-\u9fff]/.test(zh)) return zhFallback || zhShortOverrides[slug] || zh;
   return zh;
 }
 

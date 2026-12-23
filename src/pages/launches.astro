@@ -7,6 +7,8 @@ import AdRail from "@/islands/AdRail.tsx";
 import AdSlot from "@/components/AdSlot.astro";
 import type { Locale } from "@/i18n";
 import { usesEnglishCopy } from "@/i18n";
+import { verificationLevel } from "@/lib/verification";
+import { rankProducts } from "@/lib/ranking";
 
 interface Props {
   locale?: Locale;
@@ -35,7 +37,7 @@ const TAG_LIMIT = 6;
 /* 返回 string 而非 string | undefined：Product.description 是必填字段，
    空值统一收敛成空串，组件里拿到的类型才与 Product 对齐。 */
 const clip = (s: string | undefined, limit: number): string => (!s ? "" : s.length <= limit ? s : s.slice(0, limit));
-const launchProducts: LaunchProduct[] = products.map((p) => ({
+const launchProductsRaw: LaunchProduct[] = products.map((p) => ({
   id: p.id,
   slug: p.slug,
   name: p.name,
@@ -50,11 +52,15 @@ const launchProducts: LaunchProduct[] = products.map((p) => ({
   tags: p.tags.slice(0, TAG_LIMIT),
   publishedAt: p.publishedAt,
   verificationStatus: p.verificationStatus,
+  verificationMethod: p.verificationMethod,
+  verificationLevel: verificationLevel(p),
   makerType: p.makerType,
   rankPosition: p.rankPosition,
   isDemo: p.isDemo,
   submittedBy: p.submittedBy,
 }));
+/* 服务端先按同一套推荐排序规则排好，客户端首帧用空点击量重排时顺序一致，不闪烁跳动 */
+const launchProducts: LaunchProduct[] = rankProducts(launchProductsRaw);
 
 ---
 
@@ -74,12 +80,17 @@ const launchProducts: LaunchProduct[] = products.map((p) => ({
           {en ? "Verified first" : "核验优先"}
         </span>
         <span class="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] text-muted-foreground">
-          {en ? "Editor's picks" : "编辑精选"}
+          {en ? "Ranked by real clicks" : "按真实点击量"}
         </span>
         <span class="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] text-muted-foreground">
-          {en ? "Ranked by clicks" : "按点击量排名"}
+          {en ? "Ties by editor's picks" : "同点击按编辑精选"}
         </span>
       </div>
+      <p class="mt-2 text-[11px] leading-5 text-muted-foreground">
+        {en
+          ? "Order: active boosts first; then verification tier; then real clicks (one per visitor per 10 minutes); ties use the editor's pick order, then listing date. “Big-company tools” are editor-picked common tools, not owned by SolHub."
+          : "排序依据：有效助推排最前；其次核验等级；再按真实点击量（同一访客 10 分钟计一次）；点击相同时按编辑精选顺序，最后按收录时间。大厂产品是编辑部精选的常用工具，非 SolHub 自有。"}
+      </p>
     </div>
   </section>
 
