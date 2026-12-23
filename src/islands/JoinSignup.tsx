@@ -251,7 +251,7 @@ export default function JoinSignup({ locale = "zh" }: Props) {
 
       {mode === "register" && (
         <ul className="mt-3 space-y-1">
-          {[en ? "First 5 products are free" : "前 5 个产品免费上架", en ? "Real links go live on submit" : "提交即上线"].map(
+          {[en ? "First 3 products are free" : "前 3 个产品免费上架", en ? "Real links go live on submit" : "提交即上线"].map(
             (t) => (
               <li key={t} className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
                 <Check className="h-3 w-3 shrink-0 text-success" aria-hidden="true" />

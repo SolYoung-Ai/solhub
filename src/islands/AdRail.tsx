@@ -72,7 +72,7 @@ export default function AdRail({ locale = "zh" }: { locale?: Locale }) {
     {
       icon: Rocket,
       title: en ? "Submit your product" : "免费提交产品",
-      desc: en ? "First 5 listings free — live once the link opens" : "前 5 个产品免费收录，链接可访问即上线",
+      desc: en ? "First 3 listings free — live once the link opens" : "前 3 个产品免费收录，链接可访问即上线",
       href: p("/submit/", locale),
       cta: en ? "Submit now" : "提交产品",
     },

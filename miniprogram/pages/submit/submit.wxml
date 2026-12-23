@@ -162,7 +162,7 @@
       <view class="btn btn-accent form-btn {{busy ? 'is-busy' : ''}}" bindtap="submit">
         {{busy ? '提交中…' : '提交并上线'}}
       </view>
-      <view class="form-hint submit-foot-hint">前 5 个产品免费，超出后按规则扣除积分；提交即代表你确认信息真实有效。</view>
+      <view class="form-hint submit-foot-hint">前 3 个产品免费，超出后按规则扣除积分；提交即代表你确认信息真实有效。</view>
     </view>
   </block>
 </view>

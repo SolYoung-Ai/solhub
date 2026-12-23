@@ -2069,7 +2069,7 @@ async function chatUserContext(env, sid, focusSlug) {
     const desc = clampStr(p.shortDescription, 60) || "（没写介绍）";
     lines.push(`${i + 1}) ${p.name}（slug: ${p.slug}）｜${cat}｜${desc}｜${p.hidden ? "已隐藏｜" : ""}${p.websiteUrl || ""}`);
   });
-  if (!visible.length) lines.push("（还没有产品。想上架就去 /submit/，前 5 个免费）");
+  if (!visible.length) lines.push("（还没有产品。想上架就去 /submit/，前 3 个免费）");
 
   /* 只带当前关注的那一个的正文，避免把 8 个产品的长描述全塞进上下文 */
   if (focusSlug) {
@@ -2133,7 +2133,7 @@ function chatSystemPrompt(locale, ctxText, siteText) {
       'For example: <solhub_action>{"type":"create_event","data":{"title":"...","summary":"...","description":"...","category":"meetup","durationDays":7,"tags":["AI"],"audience":"...","submit":true}}</solhub_action>',
       "Keep the visible reply short: say what you prepared and what it costs. If required info is missing (e.g. product URL or bounty budget), ask first — never invent it. Never emit a block for general advice or copywriting.",
       "Supported actions:",
-      "1) submit_product — data: name (required), websiteUrl (required, public http/https URL), shortDescription (one-liner, max 120 chars), description (longer intro), category (one slug: ai-chat, ai-agent, ai-create, design-inspiration, design-ui, design-assets, design-motion, design-tool, create-video, create-audio, create-practice, dev-env, dev-code, work-docs, work-write, work-flow, util-net, util-calc, util-social, fun-explore, fun-play, fun-test, personal-site, personal-growth), tags (array, max 8). Cost: first 5 products are free, 200 pts each after that.",
+      "1) submit_product — data: name (required), websiteUrl (required, public http/https URL), shortDescription (one-liner, max 120 chars), description (longer intro), category (one slug: ai-chat, ai-agent, ai-create, design-inspiration, design-ui, design-assets, design-motion, design-tool, create-video, create-audio, create-practice, dev-env, dev-code, work-docs, work-write, work-flow, util-net, util-calc, util-social, fun-explore, fun-play, fun-test, personal-site, personal-growth), tags (array, max 8). Cost: first 3 products are free, 200 pts each after that.",
       "2) create_event — data: title (required, 4–80 chars), summary (max 120), description (full details), category (recruit|meetup|workshop|contest|other), durationDays (7|15|30|60; fees 500/1000/1800/3000 pts), tags (max 6), audience, submit (true = submit for review and pay; default true; false only if the user asks for a draft).",
       "3) create_bounty — data: title (required, 4–60 chars), desc (required, at least 10 chars, what feedback is wanted), unit (100|200|400 pts per accepted reply, default 100), slots (1–5, default 1), productSlug (optional, only one of the user's own product slugs from the user context). Escrow total = unit × slots.",
       "",
@@ -2170,7 +2170,7 @@ function chatSystemPrompt(locale, ctxText, siteText) {
     '例如：<solhub_action>{"type":"create_event","data":{"title":"...","summary":"...","description":"...","category":"meetup","durationDays":7,"tags":["AI"],"audience":"...","submit":true}}</solhub_action>',
     "正文保持简短：说明你准备了什么、需要多少积分。缺必填信息（如产品官网、悬赏预算）就先追问，绝不编造。",
     "支持的动作：",
-    "1) submit_product：data 字段 name（必填，产品名）、websiteUrl（必填，http/https 公网可访问官网）、shortDescription（一句话介绍 ≤120 字）、description（详细介绍）、category（只能从这些选一个：ai-chat、ai-agent、ai-create、design-inspiration、design-ui、design-assets、design-motion、design-tool、create-video、create-audio、create-practice、dev-env、dev-code、work-docs、work-write、work-flow、util-net、util-calc、util-social、fun-explore、fun-play、fun-test、personal-site、personal-growth）、tags（字符串数组，最多 8 个）。费用：前 5 个产品免费，第 6 个起每个 200 积分。",
+    "1) submit_product：data 字段 name（必填，产品名）、websiteUrl（必填，http/https 公网可访问官网）、shortDescription（一句话介绍 ≤120 字）、description（详细介绍）、category（只能从这些选一个：ai-chat、ai-agent、ai-create、design-inspiration、design-ui、design-assets、design-motion、design-tool、create-video、create-audio、create-practice、dev-env、dev-code、work-docs、work-write、work-flow、util-net、util-calc、util-social、fun-explore、fun-play、fun-test、personal-site、personal-growth）、tags（字符串数组，最多 8 个）。费用：前 3 个产品免费，第 4 个起每个 200 积分。",
     "2) create_event：data 字段 title（必填，4–80 字）、summary（≤120 字）、description（完整活动正文）、category（recruit|meetup|workshop|contest|other）、durationDays（7|15|30|60，费用分别 500/1000/1800/3000 积分）、tags（最多 6 个）、audience（适合人群）、submit（true=提交审核并扣积分，默认 true；用户说先存草稿才用 false）。",
     "3) create_bounty：data 字段 title（必填，4–60 字）、desc（必填，≥10 字，说清要什么反馈）、unit（每条反馈悬赏 100|200|400 积分，默认 100）、slots（名额 1–5，默认 1）、productSlug（可选，只能填用户自己名下的产品 slug，从用户数据里选，不确定就省略）。托管费用 = unit × slots。",
     "",
@@ -4641,7 +4641,7 @@ const ADS_MAX_ACTIVE = 5;
    口径：每个账号名下「当前在架」的产品数（社区提交 + 托管工具），
    不是历史累计——删掉一个就腾出一个免费名额，避免误删或换产品被永久惩罚。
    免费额度与单价都放这里，前后端共用同一组常量（前端通过 /quota 读）。 */
-const FREE_PRODUCT_QUOTA = 5;
+const FREE_PRODUCT_QUOTA = 3;
 const EXTRA_PRODUCT_PRICE = 200;
 const QUOTA_KEY = "submit:count:v1"; // { <sid>: 累计成功上架次数 } 仅用于统计展示，不作为扣费依据
 
@@ -7294,8 +7294,8 @@ async function handleApiInner(request, env, ctx) {
       /* 黄V：邮箱已验证 + 名下有作品就点亮（幂等，条件后达成也能补判） */
       const verifiedGranted = await maybeGrantVerifiedBadge(env, identity.login, who.login);
 
-      /* 旧的「累计满 10 个奖励 500 积分」已移除：新收费口径下第 6~10 个
-         恰好要花 1000 积分，留着等于对冲收费、整个机制失效。 */
+      /* 旧的「累计满 10 个奖励 500 积分」已移除：新收费口径下第 4~10 个
+         恰好要花 1400 积分，留着等于对冲收费、整个机制失效。 */
 
       /* 尽力同步到仓库（供静态站构建期目录；PAT 缺失或失败不影响提交结果） */
       const synced = await syncCommunityToRepo(env, community, `community: add ${name} by @${who.login}`);

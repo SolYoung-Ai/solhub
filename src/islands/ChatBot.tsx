@@ -322,8 +322,8 @@ function ActionCard({
     rows.push({ k: en ? "Category" : "分类", v: cat ? (en ? cat.nameEn : cat.name) : action.data.category });
     if (action.data.tags.length) rows.push({ k: en ? "Tags" : "标签", v: action.data.tags.join(" / ") });
     costNote = en
-      ? "Listing fee: the first 5 products are free, 200 pts each after that (settled by the server on confirm)."
-      : "上架费用：前 5 个产品免费，第 6 个起每个 200 积分（确认后由服务端结算）。";
+      ? "Listing fee: the first 3 products are free, 200 pts each after that (settled by the server on confirm)."
+      : "上架费用：前 3 个产品免费，第 4 个起每个 200 积分（确认后由服务端结算）。";
   } else if (action.type === "create_event") {
     const cat = EVENT_CATEGORIES.find((c) => c.key === action.data.category);
     Icon = CalendarDays;

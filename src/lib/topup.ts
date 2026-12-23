@@ -11,7 +11,7 @@ export interface TopUpOpenOpts {
   need?: number;
   /** 当前余额（用来显示还差多少） */
   have?: number;
-  /** 触发原因，例如「发布第 6 个产品」 */
+  /** 触发原因，例如「发布第 4 个产品」 */
   reason?: string;
   /** 语言，不传时由弹窗按页面 <html lang> 推断 */
   locale?: Locale;
