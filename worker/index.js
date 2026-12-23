@@ -4431,8 +4431,9 @@ async function buildCreatorsList(env, imgBase) {
     seen.add(login);
     const name = u.displayName || login;
     const products = mergeProducts(productsOf(community, login), allClaimedSlugs(index, login, u), index);
-    /* 托管工具也算作品，否则官方号（只有工具）在名录里显示 0 件、沉到最底 */
-    const toolCount = hostedCardsOf(hostedIndex, login, imgBase).length;
+    /* 托管工具也算作品；官方/编辑部账号只统计独立产品，不把大厂产品或历史托管工具混进收录数 */
+    const isOfficialAccount = !!(u.official || login === "solhub" || login === "solhub_editor");
+    const toolCount = isOfficialAccount ? 0 : hostedCardsOf(hostedIndex, login, imgBase).length;
     /* 不做「未验证/空资料」过滤：除已删除的测试账号外，所有真实注册用户都进名录 */
     all.push({
       login,
@@ -11134,9 +11135,15 @@ async function handleApiInner(request, env, ctx) {
           mine = mergeProducts(productsOf(community, targetPid), allClaimedSlugs(index, targetPid, user), index);
         }
         mine = mine.filter((p) => !p.hidden);
+        const isOfficialProfile = !!((user && user.official) || ["solhub", "solhub_editor"].includes(targetPid));
+        /* 官方/编辑部主页只展示独立产品，与名录口径一致 */
+        if (isOfficialProfile) mine = mine.filter((p) => catalogKind(p) === "indie");
         const overrides = await readProductOverrides(env, mine.map((p) => p.slug));
         /* 作品 = 收录/认领的产品 + 上传的托管工具（官网作品数也是这个口径） */
-        const products = [...mine.map((p) => applyOverride(p, overrides)), ...hostedCardsOf(hostedIndex, targetPid, imgBase)];
+        const products = [
+          ...mine.map((p) => applyOverride(p, overrides)),
+          ...(isOfficialProfile ? [] : hostedCardsOf(hostedIndex, targetPid, imgBase)),
+        ];
         return json(request, {
           user: {
             ...author,
