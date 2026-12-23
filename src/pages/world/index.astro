@@ -1,5 +1,6 @@
 ---
 import type { Locale } from "@/i18n";
+import { tr } from "@/i18n";
 
 /**
  * 世界（/world/）—— 产品更新 + 开发者名录
@@ -14,6 +15,14 @@ import WorldHub from "@/islands/WorldHub.tsx";
 import AdRail from "@/islands/AdRail.tsx";
 
 const locale: Locale = Astro.props.locale ?? "zh";
+const makerLine = tr(
+  locale,
+  "每个初创玩家，都值得被看见。",
+  "Every early-stage maker deserves to be seen.",
+  "すべての初期プレイヤーは、見られる価値がある。",
+  "모든 초창기 플레이어는 주목받을 가치가 있습니다.",
+  "每個初創玩家，都值得被看見。",
+);
 
 ---
 
@@ -36,6 +45,7 @@ const locale: Locale = Astro.props.locale ?? "zh";
         <span class="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] text-muted-foreground">悬赏</span>
         <span class="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] text-muted-foreground">开发者</span>
       </div>
+      <p class="mt-2 text-[13px] leading-6 text-muted-foreground">{makerLine}</p>
     </div>
   </section>
 

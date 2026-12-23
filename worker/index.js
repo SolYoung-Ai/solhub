@@ -2322,7 +2322,8 @@ function verificationMailHtml(code, purposeText, siteName) {
     <span style="font-size:32px;font-weight:700;letter-spacing:6px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace">${code}</span>
   </div>
   <p style="margin:0 0 8px;line-height:1.7;color:#666;font-size:13px">验证码 <strong>10 分钟</strong>内有效，仅可使用一次。若非本人操作，请忽略本邮件。</p>
-  <p style="margin:0;line-height:1.7;color:#999;font-size:12px">${siteName} 只会用这个邮箱给你发送验证码与账户安全通知。</p>
+  <p style="margin:0 0 8px;line-height:1.7;color:#999;font-size:12px">${siteName} 只会用这个邮箱给你发送验证码与账户安全通知。</p>
+  <p style="margin:0;padding-top:12px;border-top:1px solid #eee;line-height:1.7;color:#999;font-size:12px">想法，在这里长成果实。 · 独立产品的果园</p>
 </div>`;
 }
 
@@ -2440,7 +2441,7 @@ async function resolveCurrentEmail(env, email) {
 
 /** 用途 → 邮件里的一句话说明 */
 function vcodePurposeText(purpose) {
-  if (purpose === "register") return "欢迎加入 SolHub，请输入下面的验证码完成注册。";
+  if (purpose === "register") return "欢迎加入 SolHub-初创玩家，请输入下面的验证码完成注册。";
   if (purpose === "verify") return "请输入下面的验证码确认你的邮箱归属。";
   if (purpose === "change") return "请输入下面的验证码以确认新邮箱归属，验证通过后邮箱才会切换。";
   return "请输入下面的验证码以重置你的 SolHub 密码。";
@@ -2545,7 +2546,7 @@ async function issueCode(request, env, purpose, target) {
   const sent = await sendMail(env, {
     to: target,
     subject: `【SolHub】邮箱验证码 ${code}`,
-    html: verificationMailHtml(code, vcodePurposeText(purpose), "SolHub"),
+    html: verificationMailHtml(code, vcodePurposeText(purpose), "SolHub-初创玩家"),
     text: `你的 SolHub 验证码是 ${code}，10 分钟内有效，仅可使用一次。${vcodePurposeText(purpose)}`,
   });
   if (!sent.ok) {

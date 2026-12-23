@@ -18,7 +18,23 @@ export const siteConfig = {
   name: "SolHub",
   /** 中文副品牌名：只在中文站作为副标题出现，不改英文主名 */
   nameZh: "初创玩家",
+  /** 中文站显示的品牌全名 */
+  brandZh: "SolHub-初创玩家",
+  brandZhTw: "SolHub-初創玩家",
+  /** 品牌主张：只做次要位置的英文版，主 slogan 见 slogan */
   tagline: "Discover. Build. Share.",
+  /** 主 slogan（品牌故事：玩家种下想法、产品长成果实、SolHub 是果园） */
+  slogan: "想法，在这里长成果实。",
+  sloganZhTw: "想法，在這裡長成果實。",
+  sloganEn: "Ideas grow into fruit here.",
+  sloganJa: "アイデアはここで実になる。",
+  sloganKo: "아이디어가 여기서 열매가 됩니다.",
+  /** 页脚一行品牌故事 */
+  story: "发现种子，造出果实，分享收获。",
+  storyZhTw: "發現種子，造出果實，分享收穫。",
+  storyEn: "Discover the seed, grow the fruit, share the harvest.",
+  storyJa: "種を見つけ、実を育て、収穫を分かち合う。",
+  storyKo: "씨앗을 발견하고, 열매를 키우고, 수확을 나누세요.",
   taglineZh: "发现好产品，使用好工具，让独立创作更高效。",
   /** 仅用于结构化数据（JSON-LD）的来源/服务地区字段，不在页面文案中渲染 */
   origin: "China",
@@ -26,9 +42,9 @@ export const siteConfig = {
   region: "Asia-Pacific",
   regionZh: "亚太",
   description:
-    "SolHub（初创玩家）是一个独立产品发现平台与在线工具箱：探索独立开发者正在创造的产品，使用简单、实用、免费的在线工具。",
+    "SolHub-初创玩家，独立产品的果园。想法，在这里长成果实。收录并人工核验独立产品与在线工具：不卖自然排名、不刷数据，付费助推全部标注。",
   descriptionEn:
-    "SolHub (初创玩家) is an indie-product discovery platform and free online toolbox: explore what indie developers are building, and use simple, practical, free online tools.",
+    "SolHub-初创玩家, an orchard of independent products. Ideas grow into fruit here. We curate and manually verify indie products and online tools — no paid organic rankings, no inflated data; paid boosts are always labeled.",
   /** 生产环境站点地址（与 astro.config.mjs 的 ASTRO_SITE 保持一致） */
   defaultSite: "https://solyoung.top",
   /** GitHub 项目仓库地址；配置后页脚显示 GitHub 入口 */

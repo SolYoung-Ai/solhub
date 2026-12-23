@@ -24,7 +24,7 @@ import { REF_STORE_KEY, resolveInviter } from "@/lib/wallet";
 import type { Locale } from "@/i18n";
 import { SegmentedControl } from "glisse";
 import "glisse/styles.css";
-import { usesEnglishCopy } from "@/i18n";
+import { usesEnglishCopy, tr } from "@/i18n";
 
 /**
  * 独立登录 / 注册页面（替代小弹窗）。
@@ -220,8 +220,18 @@ export default function AuthPage({ locale = "zh", next = "" }: { locale?: Locale
         {/* 右侧：表单卡片 —— 厚玻璃面板，边缘高光 + 大范围落影，浮在页面色场之上 */}
         <div className="order-1 lg:order-2">
           <div className="glass-panel rounded-[18px] p-6 sm:p-8">
-            <div className="mb-5 flex justify-center">
+            <div className="mb-5 flex flex-col items-center gap-2">
               <img src={p("/solhub-mark.png?v=2")} alt="SolHub" width={52} height={52} className="block h-[52px] w-[52px]" />
+              <p className="font-display text-[12px] font-semibold tracking-tight text-muted-foreground">
+                {tr(
+                  locale,
+                  "想法，在这里长成果实。",
+                  "Ideas grow into fruit here.",
+                  "アイデアはここで実になる。",
+                  "아이디어가 여기서 열매가 됩니다.",
+                  "想法，在這裡長成果實。",
+                )}
+              </p>
             </div>
             {/* Tab 切换：iOS 分段控件（凹槽 + 浮起的玻璃滑块）
                 glisse 的每段是定宽（--lg-tab-width），滑块和标签层都按这个值算

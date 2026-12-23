@@ -1,7 +1,7 @@
 ---
 import { siteConfig } from "@/data/site";
 import { p } from "@/lib/paths";
-import { getDict, translate, usesEnglishCopy } from "@/i18n";
+import { getDict, translate, usesEnglishCopy, tr } from "@/i18n";
 import type { Locale } from "@/i18n";
 
 interface Props {
@@ -10,6 +10,14 @@ interface Props {
 
 const { locale = "zh" } = Astro.props;
 const dict = getDict(locale);
+const story = tr(
+  locale,
+  siteConfig.story,
+  siteConfig.storyEn,
+  siteConfig.storyJa,
+  siteConfig.storyKo,
+  siteConfig.storyZhTw,
+);
 
 /* 页脚入口：收在「关于」下拉里（桌面与手机共用同一份数据）。
  * 顺序固定：开发者文档 → 隐私说明 → 安全与数据 → 帮助与反馈。
@@ -26,7 +34,12 @@ const menuLinks: MenuLink[] = [
 ---
 
 <footer class="border-t border-border bg-secondary/40">
-  <div class="container-page flex items-center justify-between gap-3 py-3 md:py-4">
+  <div class="container-page py-3 md:py-4">
+    {/* 品牌故事一行：种子 → 果实 → 收获，与 Logo 的果园意象呼应 */}
+    <p class="mb-2 text-center text-[11px] leading-5 tracking-[0.06em] text-muted-foreground/70 sm:text-left">
+      {story}
+    </p>
+    <div class="flex items-center justify-between gap-3">
     <div class="flex min-w-0 flex-1 items-center gap-2.5">
       <a href={p("/", locale)} class="flex shrink-0 items-center gap-1.5" aria-label="SolHub">
         <img src={p("/solhub-mark.png?v=2")} alt="" width={20} height={20} class="h-5 w-5 shrink-0" />
@@ -81,5 +94,6 @@ const menuLinks: MenuLink[] = [
         </ul>
       </div>
     </details>
+    </div>
   </div>
 </footer>

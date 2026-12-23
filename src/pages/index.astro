@@ -67,19 +67,28 @@ const catChips = productCategories
 
 const metaTitle = tr(
   locale,
-  siteConfig.name,
-  `${siteConfig.name} — Discover. Build. Share.`,
-  `${siteConfig.name} — 発見・つくる・共有`,
-  `${siteConfig.name} — 발견 · 구축 · 공유`,
-  `${siteConfig.name} — 探索 · 打造 · 分享`,
+  `${siteConfig.brandZh}｜${siteConfig.slogan}`,
+  `${siteConfig.name} — ${siteConfig.sloganEn}`,
+  `${siteConfig.name} — ${siteConfig.sloganJa}`,
+  `${siteConfig.name} — ${siteConfig.sloganKo}`,
+  `${siteConfig.brandZhTw}｜${siteConfig.sloganZhTw}`,
 );
 const metaDesc = tr(
   locale,
-  `值得被发现的产品，值得被使用的工具。SolHub（${siteConfig.nameZh}）是一个独立产品发现平台与在线工具箱：探索独立开发者正在创造的产品，使用简单、实用、免费的在线工具，让独立创作更高效。`,
-  "Products worth discovering, tools worth using. SolHub is an indie-product discovery platform and free online toolbox: explore what indie developers are building and use simple, practical, free tools.",
-  "発見される価値のあるプロダクト、使われる価値のあるツール。SolHub はインディープロダクトの発見プラットフォームであり、無料のオンラインツールボックスです。",
-  "발견될 가치가 있는 프로덕트, 쓰일 가치가 있는 도구. SolHub 는 인디 프로덕트 발견 플랫폼이자 무료 온라인 도구함입니다.",
-  "值得被看見的產品，值得被使用的工具。SolHub（初創玩家）是一個獨立產品探索平台與線上工具箱：探索獨立開發者正在打造的產品，使用簡單、實用、免費的線上工具，讓獨立創作更有效率。",
+  siteConfig.description,
+  siteConfig.descriptionEn,
+  "SolHub-初创玩家は、独立したプロダクトの果樹園です。アイデアはここで実になる。独立開発者のプロダクトとオンラインツールを収録し、人が実際に確認します。自然なランキングは販売せず、データを水増しせず、有料ブーストはすべて明記します。",
+  "SolHub-初创玩家는 독립 프로덕트의 과수원입니다. 아이디어가 여기서 열매가 됩니다. 독립 개발자의 프로덕트와 온라인 도구를 수집하고 직접 검증합니다. 자연 순위는 팔지 않으며, 데이터를 부풀리지 않고, 유료 부스트는 모두 표시합니다.",
+  "SolHub-初創玩家，獨立產品的果園。想法，在這裡長成果實。收錄並人工核驗獨立產品與線上工具：不賣自然排名、不刷數據，付費助推全部標註。",
+);
+
+const slogan = tr(
+  locale,
+  siteConfig.slogan,
+  siteConfig.sloganEn,
+  siteConfig.sloganJa,
+  siteConfig.sloganKo,
+  siteConfig.sloganZhTw,
 );
 
 ---
@@ -108,16 +117,29 @@ const metaDesc = tr(
           "SolHub · 發現 · 打造 · 分享",
         )}
       </p>
+      {/* 主 slogan 与橙子 Logo 同屏：手机竖排、桌面并排，避免中文长句撑出横向滚动 */}
+      <div class="mt-1 flex flex-col items-center justify-center gap-2 sm:flex-row sm:gap-3">
+        <img
+          src={p("/solhub-mark.png?v=2")}
+          alt=""
+          width={40}
+          height={40}
+          decoding="async"
+          class="h-9 w-9 shrink-0 sm:h-10 sm:w-10"
+        />
+        <h1 class="font-display text-[24px] font-extrabold leading-tight tracking-tight text-foreground sm:text-[32px]">
+          {slogan}
+        </h1>
+      </div>
       {/* 开发者墙：五颗星 + 按开发者名录排名排序的头像 + 人数，整行跳 /developers/ */}
       <HomeBuilders client:visible locale={locale} fallbackCount={publicStats.registeredUsers} />
-      {/* 语义上用 h1：这是首页唯一的一句主标题，爬虫与读屏都靠它判断页面主题。
-          字号/行高全部由 class 固定，换成 h1 不会改变视觉大小。 */}
-      <h1
+      {/* 副标题：原来的主标题文案，逐字「打」出来；min-h 预留两行高度，
+          避免打字过程中把下方搜索框顶来顶去 */}
+      <p
         class={`mx-auto mt-2 max-w-2xl text-[15px] leading-7 text-muted-foreground sm:text-base ${
           en ? "min-h-[5.25rem] sm:min-h-[3.5rem]" : "min-h-[3.5rem]"
         }`}
       >
-        {/* 文案逐字「打」出来；min-h 预留两行高度，避免打字过程中把下方搜索框顶来顶去 */}
         <Typewriter
           client:load
           lines={tr(
@@ -133,7 +155,7 @@ const metaDesc = tr(
           punctuationPause={60}
           startDelay={100}
         />
-      </h1>
+      </p>
       {/* 无 JS 时把 sr-only 的完整文案放出来（此时不会打字） */}
       <noscript>
         <style is:inline>

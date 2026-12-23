@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "SolHub · 独立产品发现平台",
+  "name": "SolHub-初创玩家",
   "short_name": "SolHub",
-  "description": "SolHub（初创玩家）是一个独立产品发现平台与在线工具箱：发现独立开发者的作品，使用免费在线工具。",
+  "description": "SolHub-初创玩家，独立产品的果园。想法，在这里长成果实。收录并人工核验独立产品与在线工具：不卖自然排名、不刷数据，付费助推全部标注。",
   "lang": "zh-CN",
   "dir": "ltr",
   "start_url": "/?from=app",

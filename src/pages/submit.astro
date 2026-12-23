@@ -3,7 +3,7 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 import SubmitForm from "@/islands/SubmitForm.tsx";
 import { Check } from "lucide-react";
 import type { Locale } from "@/i18n";
-import { usesEnglishCopy } from "@/i18n";
+import { usesEnglishCopy, tr } from "@/i18n";
 
 interface Props {
   locale?: Locale;
@@ -56,6 +56,16 @@ const why = en
       <h1 class="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
         {en ? "Submit a product" : "提交产品"}
       </h1>
+      <p class="mt-1.5 font-display text-[14px] font-semibold text-accent sm:text-[15px]">
+        {tr(
+          locale,
+          "种下产品，收获玩家。",
+          "Plant a product, harvest players.",
+          "プロダクトを植え、プレイヤーを収穫しよう。",
+          "제품을 심고 플레이어를 수확하세요.",
+          "種下產品，收穫玩家。",
+        )}
+      </p>
       <p class="mt-2 max-w-xl text-[15px] leading-6 text-muted-foreground">
         {en
           ? "Paste a URL — AI fills in the details for you. Links that open go live right away, no review queue."

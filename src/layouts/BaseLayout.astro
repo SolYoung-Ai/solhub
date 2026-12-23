@@ -52,15 +52,21 @@ const {
 const localeMetaInfo = localeMeta(locale);
 const htmlLang = localeMetaInfo.htmlLang;
 const ogLocale = localeMetaInfo.ogLocale;
-const pageTitle =
-  title === siteConfig.name || title.includes(siteConfig.name)
-    ? title
-    : `${title} · ${siteConfig.name}`;
+/* 中文站品牌全名「SolHub-初创玩家」；英文/日/韩只显示主名 SolHub */
+const brandName =
+  locale === "zh"
+    ? siteConfig.brandZh
+    : locale === "zh-tw"
+      ? siteConfig.brandZhTw
+      : siteConfig.name;
+const pageTitle = title.includes(siteConfig.name)
+  ? title
+  : `${title} · ${siteConfig.name}`;
 const canonical = absoluteUrl(route, locale);
 /* OG 图片必须是绝对地址（抓取方在站外解析），统一指向 /og.jpg（1200×630，新 Logo 版；
    og-cover-apac.jpg / og-cover.jpg / og-cover-solhub1.jpg 均为同图，保留兼容旧链接）。 */
 const ogImage = absoluteUrl("/og.jpg", "zh");
-const ogImageAlt = "SolHub — Launch your indie product from anywhere and get seen across China and Asia-Pacific";
+const ogImageAlt = "SolHub — Discover. Build. Share. Indie products worth discovering, and free online tools worth using.";
 /* 全站导航搜索索引不再在这里构建：它曾作为 props 序列化进每个页面的
    HeaderApp（HTML 转义后 175KB / gzip 51KB），而用户点开搜索才真正用得上。
    现在由 /search-index.<lang>.json 按需加载，见 src/lib/search-data.ts。 */
@@ -82,13 +88,13 @@ const apiOrigin = (() => {
 const orgJsonLd = {
   "@context": "https://schema.org",
   "@type": "WebSite",
-  name: siteConfig.name,
+  name: brandName,
   url: absoluteUrl("/", locale),
   description: usesEnglishCopy(locale) ? siteConfig.descriptionEn : siteConfig.description,
   inLanguage: usesEnglishCopy(locale) ? "en" : "zh-CN",
   publisher: {
     "@type": "Organization",
-    name: siteConfig.name,
+    name: brandName,
     url: absoluteUrl("/", "zh"),
     logo: absoluteUrl("/solhub-logo.png", "zh"),
     foundingLocation: { "@type": "Place", name: siteConfig.origin },
@@ -153,7 +159,7 @@ const orgJsonLd = {
 
     <!-- Open Graph -->
     <meta property="og:type" content={ogType} />
-    <meta property="og:site_name" content={siteConfig.name} />
+    <meta property="og:site_name" content={brandName} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
