@@ -10,8 +10,8 @@
    - ASSETS：带内容哈希的 _astro 资源、图标、数据快照、字体，缓存优先
    ============================================================ */
 
-/* v50（2026-12-23）：品牌图与小程序码资源加 ?v=2，绕开旧 logo 的浏览器长缓存。 */
-const VERSION = "v50";
+/* v51（2026-12-23）：favicon 改回透明底橙子并加 ?v=3，清掉旧的白底图标缓存。 */
+const VERSION = "v51";
 const STATIC = `solhub-static-${VERSION}`;
 const PAGES = `solhub-pages-${VERSION}`;
 const ASSETS = `solhub-assets-${VERSION}`;
