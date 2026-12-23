@@ -90,6 +90,43 @@ function json(request, data, status, setCookie) {
   return new Response(JSON.stringify(data), { status: status || 200, headers });
 }
 
+/* 公开只读接口的短时边缘缓存（/creators、/stats/public）。
+   之前每个访客都会穿透到 KV，晚间高峰一个小时能打出 1.9 万次读。
+   这里用 Cache API 按 URL 缓存 5 分钟；cache.match 加 300ms 超时兜底，
+   即使缓存层抖动也直接回源，不阻塞页面。CORS 头在命中时按当前请求重写。 */
+const PUBLIC_JSON_CACHE_HOST = "https://solhub-public-cache.internal/";
+async function publicCachedJson(request, env, ctx, cacheKey, ttlSec, producer) {
+  if (request.method !== "GET") return producer();
+  const store = typeof caches !== "undefined" && caches.default ? caches.default : null;
+  if (!store) return producer();
+  const key = new Request(PUBLIC_JSON_CACHE_HOST + encodeURIComponent(cacheKey), { method: "GET" });
+  let hit = null;
+  try {
+    hit = await Promise.race([
+      store.match(key),
+      new Promise((resolve) => setTimeout(() => resolve(null), 300)),
+    ]);
+  } catch { /* Cache API 异常时回源 */ }
+  if (hit) {
+    const headers = new Headers(hit.headers);
+    for (const [k, v] of Object.entries(corsFor(request))) headers.set(k, v);
+    headers.set("X-Solhub-Cache", "HIT");
+    return new Response(hit.body, { status: hit.status, statusText: hit.statusText, headers });
+  }
+  const res = await producer();
+  if (!res || !res.ok) return res;
+  let body;
+  try { body = await res.arrayBuffer(); } catch { return res; }
+  const headers = new Headers(res.headers);
+  headers.set("Cache-Control", `public, max-age=30, s-maxage=${ttlSec}, stale-while-revalidate=${ttlSec}`);
+  headers.set("X-Solhub-Cache", "MISS");
+  const out = new Response(body, { status: res.status, statusText: res.statusText, headers });
+  const put = store.put(key, new Response(body, { status: res.status, statusText: res.statusText, headers })).catch(() => {});
+  if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(put);
+  else await put;
+  return out;
+}
+
 function redirect(request, url, extraHeaders) {
   return new Response(null, {
     status: 302,
@@ -2986,14 +3023,131 @@ async function listKeys(env, prefix, cap) {
   return keys.slice(0, cap);
 }
 
+/* ---------------- 账号索引（取代每次 list user:/profile:/ban:） ----------------
+   KV 免费额度每天只有 1000 次 list。旧实现每次构建名录都 list 三个前缀，
+   按 60 秒缓存一天能打出 600+ 次 list、近 5 万次 get。
+   这里维护一个单键索引 profiles:index:v1：
+     { emails:[...], gh:[...], bans:[...] }
+   名录/搜索/后台直接读索引再批量 get，只有在索引首次不存在时才 bootstrap 一次。
+   所有新增/改邮箱/删除/封禁路径都会同步更新索引；写失败只记日志，不阻断主流程。 */
+const PROFILE_INDEX_KEY = "profiles:index:v1";
+const PROFILE_INDEX_CACHE_MS = 30 * 1000;
+let profileIndexCache = null; // { at, data }
+
+function normalizeProfileIndex(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  if (!Array.isArray(raw.emails) || !Array.isArray(raw.gh) || !Array.isArray(raw.bans)) return null;
+  const emails = [...new Set(raw.emails.map((v) => String(v || "").trim().toLowerCase()).filter(Boolean))];
+  const gh = [...new Set(raw.gh.map((v) => String(v || "").trim()).filter(Boolean))];
+  const bans = [...new Set(raw.bans.map((v) => String(v || "").trim().toLowerCase()).filter(Boolean))];
+  return { v: 1, emails, gh, bans, updatedAt: raw.updatedAt || "" };
+}
+
+async function readProfileIndex(env) {
+  if (profileIndexCache && Date.now() - profileIndexCache.at < PROFILE_INDEX_CACHE_MS) {
+    return profileIndexCache.data;
+  }
+  let data = null;
+  try {
+    const raw = await env.PROFILES.get(PROFILE_INDEX_KEY, { cacheTtl: 30 });
+    if (raw) { try { data = normalizeProfileIndex(JSON.parse(raw)); } catch { /* 索引损坏则重建 */ } }
+  } catch { /* 读取失败走 bootstrap */ }
+  if (!data) {
+    const [userKeys, ghKeys, banKeys] = await Promise.all([
+      listKeys(env, "user:", 5000),
+      listKeys(env, "profile:", 1000),
+      listKeys(env, "ban:", 1000),
+    ]);
+    console.log(`[kv] profiles-index bootstrap: list=3 users=${userKeys.length} gh=${ghKeys.length} bans=${banKeys.length}`);
+    data = normalizeProfileIndex({
+      emails: userKeys.map((k) => k.slice(5)),
+      gh: ghKeys.map((k) => k.slice(8)),
+      bans: banKeys.map((k) => k.slice(4)),
+      updatedAt: new Date().toISOString(),
+    });
+    try {
+      await env.PROFILES.put(PROFILE_INDEX_KEY, JSON.stringify(data));
+    } catch (err) {
+      console.warn("[profiles-index] bootstrap save failed:", String((err && err.message) || err));
+    }
+  }
+  profileIndexCache = { at: Date.now(), data };
+  return data;
+}
+
+async function mutateProfileIndex(env, mutate) {
+  try {
+    const cur = await readProfileIndex(env);
+    const next = { v: 1, emails: [...cur.emails], gh: [...cur.gh], bans: [...cur.bans] };
+    mutate(next);
+    const clean = normalizeProfileIndex(next);
+    profileIndexCache = { at: Date.now(), data: clean };
+    await env.PROFILES.put(PROFILE_INDEX_KEY, JSON.stringify(clean));
+    return clean;
+  } catch (err) {
+    console.warn("[profiles-index] update failed:", String((err && err.message) || err));
+    profileIndexCache = null;
+    return null;
+  }
+}
+
+async function profileIndexAddEmail(env, email) {
+  const e = String(email || "").trim().toLowerCase();
+  if (!e) return;
+  await mutateProfileIndex(env, (idx) => { if (!idx.emails.includes(e)) idx.emails.push(e); });
+}
+
+async function profileIndexReplaceEmail(env, oldEmail, newEmail) {
+  const oldE = String(oldEmail || "").trim().toLowerCase();
+  const newE = String(newEmail || "").trim().toLowerCase();
+  if (!oldE || !newE || oldE === newE) return;
+  await mutateProfileIndex(env, (idx) => {
+    idx.emails = idx.emails.filter((x) => x !== oldE);
+    if (!idx.emails.includes(newE)) idx.emails.push(newE);
+  });
+}
+
+async function profileIndexAddGh(env, login) {
+  const l = String(login || "").trim();
+  if (!l) return;
+  const cur = await readProfileIndex(env);
+  if (cur.gh.includes(l)) return;
+  await mutateProfileIndex(env, (idx) => { if (!idx.gh.includes(l)) idx.gh.push(l); });
+}
+
+async function profileIndexRemoveAccount(env, login, isEmail) {
+  const l = String(login || "").trim();
+  if (!l) return;
+  const low = l.toLowerCase();
+  await mutateProfileIndex(env, (idx) => {
+    idx.emails = idx.emails.filter((x) => x !== low);
+    idx.gh = idx.gh.filter((x) => x !== l && x !== l.toLowerCase());
+    idx.bans = idx.bans.filter((x) => x !== low);
+  });
+}
+
+async function profileIndexSetBan(env, logins, banned) {
+  const list = (Array.isArray(logins) ? logins : [logins])
+    .map((v) => String(v || "").trim().toLowerCase()).filter(Boolean);
+  if (!list.length) return;
+  await mutateProfileIndex(env, (idx) => {
+    if (banned) {
+      for (const l of list) if (!idx.bans.includes(l)) idx.bans.push(l);
+    } else {
+      idx.bans = idx.bans.filter((x) => !list.includes(x));
+    }
+  });
+}
+
 function hit(q, fields) {
   return fields.some((f) => f && String(f).toLowerCase().includes(q));
 }
 
 /** 搜索所有注册过的开发者（邮箱用户 + GitHub 用户） */
 async function searchUsers(env, q, limit, imgBase) {
-  const emailKeys = await listKeys(env, "user:", SEARCH_USER_SCAN);
-  const ghKeys = await listKeys(env, "profile:", 100);
+  const idx = await readProfileIndex(env);
+  const emailKeys = idx.emails.slice(0, SEARCH_USER_SCAN).map((e) => `user:${e}`);
+  const ghKeys = idx.gh.slice(0, 100).map((g) => `profile:${g}`);
   const raws = await kvGetMany(env, [...emailKeys, ...ghKeys]);
   const users = [];
   const seen = new Set();
@@ -3020,9 +3174,8 @@ async function searchUsers(env, q, limit, imgBase) {
       verified: !!u.verified,
     });
   });
-  const top = users.slice(0, limit);
-  const bans = await kvGetMany(env, top.map((x) => `ban:${x.login}`));
-  return top.filter((_, i) => !bans[i]);
+  const banned = new Set(idx.bans);
+  return users.filter((x) => !banned.has(String(x.login).toLowerCase())).slice(0, limit);
 }
 
 /* ---------------- 管理后台（/admin/*） ---------------- */
@@ -3061,8 +3214,9 @@ async function requireAdmin(request, env) {
 
 /** 枚举全部账号（邮箱用户 + GitHub 用户），附封禁/认证 */
 async function listAllUsers(env, cap, imgBase) {
-  const emailKeys = await listKeys(env, "user:", cap);
-  const ghKeys = await listKeys(env, "profile:", 100);
+  const idx = await readProfileIndex(env);
+  const emailKeys = idx.emails.slice(0, cap).map((e) => `user:${e}`);
+  const ghKeys = idx.gh.slice(0, 100).map((g) => `profile:${g}`);
   const raws = await kvGetMany(env, [...emailKeys, ...ghKeys]);
 
   const accounts = [];
@@ -3141,7 +3295,9 @@ const OFFICIAL_LOGIN = "solhub@solyoung.top";
    写入路径（改资料、认证、封禁、提交产品）会主动 dropCreatorsCache() 让它立刻失效；
    其它实例最多晚 60 秒，这是可接受的代价。 */
 
-const CREATORS_TTL_MS = 60 * 1000;
+/* 名录/统计 5 分钟实例内缓存 + 5 分钟边缘缓存：新账号最多晚 5 分钟出现，
+   但晚高峰不会每个访客都穿透到 KV 把免费额度打爆。 */
+const CREATORS_TTL_MS = 5 * 60 * 1000;
 /* 一次最多枚举多少账号。此前是 500 且没有分页，第 501 个账号会静默不出现在名录里。 */
 const CREATORS_SCAN = 2000;
 
@@ -4194,14 +4350,23 @@ function rewardTaskDefFrom(defs, id) {
 
 /** 全量构建一次名录（含封禁过滤）。只在缓存过期时执行。 */
 async function buildCreatorsList(env, imgBase) {
-  const [emailKeys, ghKeys, community, index, hostedIndex] = await Promise.all([
-    listKeys(env, "user:", CREATORS_SCAN),
-    listKeys(env, "profile:", 500),
+  const idx = await readProfileIndex(env);
+  const emailKeys = idx.emails.slice(0, CREATORS_SCAN).map((e) => `user:${e}`);
+  const ghKeys = idx.gh.slice(0, 500).map((g) => `profile:${g}`);
+  const [community, index, hostedIndex] = await Promise.all([
     readCommunity(env),
     readProductIndex(env),
     hostedIndexRead(env),
   ]);
-  const raws = await kvGetMany(env, [...emailKeys, ...ghKeys]);
+  /* 单次构建的 KV 读取上限：名录再大也只扫前 900 条，超限打日志自动停，
+     宁可少几个人，也不要一次扫描把当天额度打穿。 */
+  const allKeys = [...emailKeys, ...ghKeys];
+  const scanKeys = allKeys.slice(0, 900);
+  if (allKeys.length > scanKeys.length) {
+    console.warn(`[kv] creators scan capped: ${allKeys.length} -> ${scanKeys.length}`);
+  }
+  console.log(`[kv] creators rebuild: users=${emailKeys.length} gh=${ghKeys.length} reads=${scanKeys.length} list=0`);
+  const raws = await kvGetMany(env, scanKeys);
   const all = [];
   const seen = new Set();
   raws.forEach((raw, i) => {
@@ -4245,10 +4410,9 @@ async function buildCreatorsList(env, imgBase) {
     String(a.joinedAt).localeCompare(String(b.joinedAt)),
   );
 
-  /* 封禁过滤放在缓存里做：封禁是全局状态、极少变，
-     挪进缓存后每次请求就不用再批量查 ban:* 了。 */
-  const bans = await kvGetMany(env, all.map((x) => `ban:${x.login}`));
-  return all.filter((_, i) => !bans[i]);
+  /* 封禁名单随索引一起读，构建名录时不再逐个 get ban:* */
+  const banned = new Set(idx.bans);
+  return all.filter((x) => !banned.has(String(x.login).toLowerCase()));
 }
 
 async function creatorsList(env, imgBase) {
@@ -5343,6 +5507,7 @@ async function handleApiInner(request, env, ctx) {
       await cacheWrite(env, `user:${newEmail}`, JSON.stringify(user));
       await env.PROFILES.delete(oldKey);
       await cacheDrop(env, oldKey);
+      await profileIndexReplaceEmail(env, oldEmail, newEmail);
       /* 密码凭据也要跟着搬到新邮箱，否则换完邮箱就登不上了 */
       for (const ck of ["pw", "pwnew"]) {
         const movedCred = await kvGetJSON(env, `${ck}:${oldEmail}`, null, true);
@@ -5387,6 +5552,8 @@ async function handleApiInner(request, env, ctx) {
       if (ban) {
         await env.PROFILES.put(`ban:${newEmail}`, ban);
         await env.PROFILES.delete(`ban:${oldEmail}`);
+        await profileIndexSetBan(env, oldEmail, false);
+        await profileIndexSetBan(env, newEmail, true);
       }
       /* 通知旧邮箱（best-effort：提醒本人邮箱已被更换，不影响切换结果） */
       const notice = sendMail(env, {
@@ -5569,6 +5736,8 @@ async function handleApiInner(request, env, ctx) {
       await cacheDrop(env, `pw:${email}`);
       await cacheDrop(env, `pwnew:${email}`);
       if (handle) await cacheDrop(env, `handle:${handle}`);
+      await profileIndexRemoveAccount(env, email, true);
+      if (handle) await profileIndexRemoveAccount(env, handle, false);
 
       /* 6) 登录设备索引：按邮箱前缀全清，并把真实 session 键一起删掉 */
       try {
@@ -5719,6 +5888,7 @@ async function handleApiInner(request, env, ctx) {
            防止用不存在的邮箱批量注册刷邀请积分。 */
         ...(refCode && !emailVerified ? { pendingRef: refCode } : {}),
       }));
+      await profileIndexAddEmail(env, email);
       await writeUidRecord(env, uid, { email, handle });
       /* 密码凭据单独存一个键：改密码时只写它，不会把资料字段覆盖掉 */
       await writeCredential(env, email, salt, passHash, 0);
@@ -6121,6 +6291,7 @@ async function handleApiInner(request, env, ctx) {
             next.hasAvatar = !!nextAvatar;
           }
           await env.PROFILES.put(key, JSON.stringify(next));
+          await profileIndexAddGh(env, identity.login);
           dropCreatorsCache();
         }
         return json(request, { ok: true, ...allowed });
@@ -7174,14 +7345,10 @@ async function handleApiInner(request, env, ctx) {
       const gate = await requireAdmin(request, env);
       if (gate.error) return gate.error;
 
-      const [emailKeys, ghKeys, banKeys] = await Promise.all([
-        listKeys(env, "user:", 1000),
-        listKeys(env, "profile:", 100),
-        listKeys(env, "ban:", 1000),
-      ]);
+      const idx = await readProfileIndex(env);
       return json(request, {
-        users: emailKeys.length + ghKeys.length,
-        banned: banKeys.length,
+        users: idx.emails.length + idx.gh.length,
+        banned: idx.bans.length,
         admins: adminEmails(env),
         me: gate.identity.login,
       });
@@ -7237,6 +7404,9 @@ async function handleApiInner(request, env, ctx) {
             env.PROFILES.delete(`following:${login}`),
             env.PROFILES.delete(`followers:${login}`),
           ].filter(Boolean));
+          await profileIndexRemoveAccount(env, login, isEmailUser);
+          if (pid && pid !== login) await profileIndexRemoveAccount(env, pid, false);
+          dropCreatorsCache();
           return json(request, { ok: true });
         }
 
@@ -7259,6 +7429,8 @@ async function handleApiInner(request, env, ctx) {
           } else {
             for (const key2 of banKeys) await env.PROFILES.delete(`ban:${key2}`);
           }
+          await profileIndexSetBan(env, banKeys, !!body.banned);
+          dropCreatorsCache();
           return json(request, { ok: true, banned: !!body.banned });
         }
 
@@ -8576,34 +8748,36 @@ async function handleApiInner(request, env, ctx) {
        只用于列表展示，不返回邮箱、会话、封禁原因等私有字段。 */
     if (url.pathname === "/creators" && request.method === "GET") {
       if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
-      const qRaw = String(url.searchParams.get("q") || "").trim().slice(0, 60).toLowerCase();
-      const filter = String(url.searchParams.get("filter") || "all");
-      const limit = Math.min(Math.max(1, Number(url.searchParams.get("limit") || 100) || 100), 200);
-      const offset = Math.max(0, Number(url.searchParams.get("offset") || 0) || 0);
+      return publicCachedJson(request, env, ctx, `creators:${url.search}`, 300, async () => {
+        const qRaw = String(url.searchParams.get("q") || "").trim().slice(0, 60).toLowerCase();
+        const filter = String(url.searchParams.get("filter") || "all");
+        const limit = Math.min(Math.max(1, Number(url.searchParams.get("limit") || 100) || 100), 200);
+        const offset = Math.max(0, Number(url.searchParams.get("offset") || 0) || 0);
 
-      const base = await creatorsList(env, imgBase);
+        const base = await creatorsList(env, imgBase);
 
-      /* 命中搜索的才需要检查封禁 —— 封禁已在缓存构建时过滤掉了，这里不再重复查 */
-      let list = base;
-      if (qRaw) list = list.filter((c) => hit(qRaw, [c.name, c.login, c.bio, c.website, c.location]));
+        /* 命中搜索的才需要检查封禁 —— 封禁已在缓存构建时过滤掉了，这里不再重复查 */
+        let list = base;
+        if (qRaw) list = list.filter((c) => hit(qRaw, [c.name, c.login, c.bio, c.website, c.location]));
 
-      const counts = {
-        all: list.length,
-        verified: list.filter((x) => x.verified).length,
-        products: list.filter((x) => x.productCount > 0).length,
-      };
-      if (filter === "verified") list = list.filter((x) => x.verified);
-      else if (filter === "products") list = list.filter((x) => x.productCount > 0);
+        const counts = {
+          all: list.length,
+          verified: list.filter((x) => x.verified).length,
+          products: list.filter((x) => x.productCount > 0).length,
+        };
+        if (filter === "verified") list = list.filter((x) => x.verified);
+        else if (filter === "products") list = list.filter((x) => x.productCount > 0);
 
-      /* 分页：offset 是本页在「筛选后列表」里的下标，够翻到最后一个账号 */
-      const page = list.slice(offset, offset + limit);
-      return json(request, {
-        total: counts.all,
-        counts,
-        stats: creatorsPublicStats(base),
-        creators: page.map(({ _email, ...c }) => c),
-        hasMore: offset + page.length < list.length,
-        nextOffset: offset + page.length,
+        /* 分页：offset 是本页在「筛选后列表」里的下标，够翻到最后一个账号 */
+        const page = list.slice(offset, offset + limit);
+        return json(request, {
+          total: counts.all,
+          counts,
+          stats: creatorsPublicStats(base),
+          creators: page.map(({ _email, ...c }) => c),
+          hasMore: offset + page.length < list.length,
+          nextOffset: offset + page.length,
+        });
       });
     }
 
@@ -8613,8 +8787,10 @@ async function handleApiInner(request, env, ctx) {
        产品 = 用户提交 + 编辑部自动收录分开计数，排除 hidden。 */
     if (url.pathname === "/stats/public" && request.method === "GET") {
       if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
-      const stats = await publicSiteStats(env, imgBase);
-      return json(request, { ok: true, stats });
+      return publicCachedJson(request, env, ctx, "stats:public", 300, async () => {
+        const stats = await publicSiteStats(env, imgBase);
+        return json(request, { ok: true, stats });
+      });
     }
 
     /* ---------- 点击量：产品页「按点击量排名」的唯一数据源 ----------
@@ -10984,7 +11160,8 @@ async function handleApiInner(request, env, ctx) {
       const dryRun = body.dryRun !== false; /* 默认只看不写 */
       const cap = Math.min(Math.max(1, Number(body.cap || 500) || 500), 2000);
 
-      const keys = await listKeys(env, "user:", cap);
+      const idx = await readProfileIndex(env);
+      const keys = idx.emails.slice(0, cap).map((e) => `user:${e}`);
       const raws = await kvGetMany(env, keys);
       const report = { dryRun, scanned: keys.length, moved: 0, kept: 0, empty: 0, freedBytes: 0, bytes: [] };
 
@@ -11052,7 +11229,8 @@ async function handleApiInner(request, env, ctx) {
       if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
       if (!adminKeyOk(request, env)) return json(request, { error: "需要管理口令", needKey: true }, 401);
 
-      const userKeys = await listKeys(env, "user:", 500);
+      const idx = await readProfileIndex(env);
+      const userKeys = idx.emails.slice(0, 500).map((e) => `user:${e}`);
       const raws = await kvGetMany(env, userKeys);
       const handles = new Map(); // email → handle
       const report = { users: [], posts: 0, comments: 0, follows: 0 };
