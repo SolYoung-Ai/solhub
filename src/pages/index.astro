@@ -112,32 +112,9 @@ const heroSubtitleLines = tr(
   <!-- ===== Hero ===== -->
   <section class="relative overflow-hidden">
     <div class="container-page relative py-8 text-center sm:pb-10 sm:pt-14">
-      {/* 手机上 10px + 0.22em 字间距的整句约 400px 宽，360~390 的视口会被这句话撑出
-          横向滚动条（整页右侧被切）。手机上收窄字距并允许折行，sm 以上恢复原样。 */}
-      <p class="mb-2 font-mono text-[11px] font-semibold uppercase leading-6 tracking-[0.12em] text-accent sm:mb-4 sm:text-[11px] sm:tracking-[0.22em]">
-        {tr(
-          locale,
-          "SolHub · 发现 · 打造 · 分享",
-          "SolHub · Discover · Build · Share",
-          "SolHub · 発見 · つくる · 共有",
-          "SolHub · 발견 · 구축 · 공유",
-          "SolHub · 發現 · 打造 · 分享",
-        )}
-      </p>
-      {/* 主 slogan 与橙子 Logo 同屏：手机竖排、桌面并排，避免中文长句撑出横向滚动 */}
-      <div class="mt-1 flex flex-col items-center justify-center gap-2 sm:flex-row sm:gap-3">
-        <img
-          src={p("/solhub-mark.png?v=2")}
-          alt=""
-          width={40}
-          height={40}
-          decoding="async"
-          class="h-9 w-9 shrink-0 sm:h-10 sm:w-10"
-        />
-        <h1 class="font-display text-[24px] font-extrabold leading-tight tracking-tight text-foreground sm:text-[32px]">
-          {slogan}
-        </h1>
-      </div>
+      {/* 顶部「SolHub · 发现 · 打造 · 分享」与橙子 slogan 区块已按需求去掉；
+          h1 仅保留给读屏与搜索引擎，页面视觉上不再显示 */}
+      <h1 class="sr-only">{slogan}</h1>
       {/* 开发者墙：五颗星 + 按开发者名录排名排序的头像 + 人数，整行跳 /developers/ */}
       <HomeBuilders client:visible locale={locale} fallbackCount={publicStats.registeredUsers} />
       {/* 副标题：直接完整显示，不再逐字打字，避免首屏长时间停在半句话 */}
