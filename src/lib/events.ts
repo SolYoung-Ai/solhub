@@ -344,6 +344,28 @@ export async function aiDraftEvent(
   }
 }
 
+/** 活动封面（裁切后的 data URL）→ /icon 短链，避免把大图直接塞进活动记录 */
+export async function uploadEventCover(dataUrl: string): Promise<{ ok: boolean; url?: string; error?: string }> {
+  try {
+    const res = await request(
+      `${base()}/icon`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ dataUrl }),
+      },
+      { retries: 0 },
+    );
+    const data = (await res.json().catch(() => ({}))) as { ok?: boolean; url?: string; error?: string };
+    if (!res.ok || !data.url) {
+      return { ok: false, error: data.error || "封面上传失败，请重试" };
+    }
+    return { ok: true, url: String(data.url) };
+  } catch {
+    return { ok: false, error: "网络错误，封面上传失败" };
+  }
+}
+
 export function eventAction(id: string, action: "submit" | "offline" | "restore") {
   return call<{ message: string }>(`/events/${encodeURIComponent(id)}/${action}`, {
     method: "POST",

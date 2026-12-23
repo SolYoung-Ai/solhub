@@ -2723,6 +2723,9 @@ function eventInputError(body) {
   if (body.capacity !== "" && body.capacity != null && (!Number.isFinite(cap) || cap < 0 || cap > 10000)) return "名额需要是 0–10000 的整数";
   const mode = String(body.registrationMode || "open");
   if (!["open", "approval"].includes(mode)) return "报名方式不合法";
+  const cover = String(body.cover || "").trim();
+  if (cover && !/^https?:\/\//i.test(cover)) return "封面图地址不合法";
+  if (cover.length > 500) return "封面图地址过长";
   return "";
 }
 

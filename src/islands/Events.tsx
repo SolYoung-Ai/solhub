@@ -166,7 +166,7 @@ function EventCardView({ event: e, locale }: { event: EventCard; locale: Locale 
       href={p(`/events/detail/?slug=${encodeURIComponent(e.slug)}`, locale)}
       className="card group flex flex-col overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:border-border-strong hover:shadow-md"
     >
-      <div className="relative aspect-[16/8] overflow-hidden bg-secondary">
+      <div className="relative aspect-[2/1] overflow-hidden bg-secondary">
         {e.cover ? (
           <img
             src={e.cover}

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { usesEnglishCopy } from "@/i18n";
-import { ArrowLeft, GripVertical, Loader2, Plus, Sparkles, Trash2 } from "lucide-react";
+import { ArrowLeft, GripVertical, ImagePlus, Loader2, Plus, Sparkles, Trash2, X } from "lucide-react";
 import { p } from "@/lib/paths";
 import type { Locale } from "@/i18n";
 import { fetchMe, type AuthUser } from "@/lib/auth";
@@ -14,10 +14,16 @@ import {
   EVENT_CATEGORIES,
   EVENT_PLANS,
   getEvent,
+  uploadEventCover,
   type EventAiDraft,
   type EventField,
   type EventPayload,
 } from "@/lib/events";
+
+/** 活动封面统一比例：2:1（1200×600），与活动列表卡片一致 */
+const COVER_ASPECT = 2 / 1;
+const COVER_OUT_W = 1200;
+const COVER_OUT_H = 600;
 
 const DEFAULT_FIELDS: EventField[] = [
   { key: "intro", label: "报名原因", type: "textarea", required: true, placeholder: "用一段话说清你为什么想参加" },
@@ -57,6 +63,9 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
   const [summary, setSummary] = useState("");
   const [description, setDescription] = useState("");
   const [cover, setCover] = useState("");
+  const [coverErr, setCoverErr] = useState("");
+  const [cropSrc, setCropSrc] = useState("");
+  const coverInputRef = useRef<HTMLInputElement>(null);
   const [category, setCategory] = useState("other");
   const [tags, setTags] = useState("");
   const [days, setDays] = useState(7);
@@ -69,6 +78,27 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
   const [customText, setCustomText] = useState("");
   const [requireProduct, setRequireProduct] = useState(false);
   const [fields, setFields] = useState<EventField[]>(DEFAULT_FIELDS);
+  function pickCoverFile(file: File | undefined) {
+    if (!file) return;
+    setCoverErr("");
+    if (!/^image\//i.test(file.type)) {
+      setCoverErr(en ? "Please choose an image file (PNG / JPG / WebP)." : "请选择图片文件（PNG / JPG / WebP）。");
+      return;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      setCoverErr(en ? "Image must be under 8MB." : "图片超过 8MB，请换一张。");
+      return;
+    }
+    if (cropSrc) URL.revokeObjectURL(cropSrc);
+    setCropSrc(URL.createObjectURL(file));
+    if (coverInputRef.current) coverInputRef.current.value = "";
+  }
+
+  function closeCrop() {
+    if (cropSrc) URL.revokeObjectURL(cropSrc);
+    setCropSrc("");
+  }
+
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [overIndex, setOverIndex] = useState<number | null>(null);
   const dragFromRef = useRef<number | null>(null);
@@ -207,11 +237,24 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
     const bad = fields.find((f) => !f.label.trim());
     if (bad) return setError(en ? "Every form field needs a label" : "每个报名字段都要有名称");
 
+    setBusy(true);
+    /* 封面：裁切结果是本地 data URL，保存前先上传成 /icon 短链，避免把大图塞进活动记录 */
+    let coverUrl = cover.trim();
+    if (coverUrl.startsWith("data:")) {
+      const up = await uploadEventCover(coverUrl);
+      if (!up.ok || !up.url) {
+        setBusy(false);
+        setError(up.error || (en ? "Cover upload failed, please retry." : "封面上传失败，请重试。"));
+        return;
+      }
+      coverUrl = up.url;
+    }
+
     const payload: EventPayload = {
       title: title.trim(),
       summary: summary.trim(),
       description: description.trim(),
-      cover: cover.trim(),
+      cover: coverUrl,
       category,
       tags: tags.split(/[,，\s]+/).map((t) => t.trim()).filter(Boolean).slice(0, 6),
       durationDays: days,
@@ -226,7 +269,6 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
       ...(!eventId && cardOff > 0 && pickedCard ? { cardId: pickedCard.id } : {}),
     };
 
-    setBusy(true);
     const res = eventId ? await editEvent(eventId, payload) : await createEvent(payload);
     setBusy(false);
     if (!res.ok) {
@@ -553,9 +595,63 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
           </Field>
         </div>
 
-        <Field label={en ? "Cover image URL" : "封面图地址"} hint={en ? "External image URL" : "外链图片地址，可留空"}>
-          <input value={cover} onChange={(e) => setCover(e.target.value)} className={input} placeholder="https://…" />
-        </Field>
+        {/* 活动封面：上传图片 + 2:1 裁切，不再让用户贴外链 */}
+        <div>
+          <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-2">
+            <span className="text-[12px] font-medium text-foreground/80">
+              {en ? "Cover image" : "活动封面"}
+            </span>
+            <span className="text-[11px] text-muted-foreground">
+              {en ? "2:1 ratio · 1200×600 · optional" : "固定比例 2:1（1200×600）· 选填"}
+            </span>
+          </div>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+            <div className="relative aspect-[2/1] w-full max-w-[280px] shrink-0 overflow-hidden rounded-[12px] border border-border bg-secondary/40">
+              {cover ? (
+                <img src={cover} alt="" className="h-full w-full object-cover" />
+              ) : (
+                <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 text-center text-muted-foreground">
+                  <ImagePlus className="h-5 w-5" aria-hidden="true" />
+                  <span className="text-[11px] leading-4">{en ? "No cover yet" : "暂无封面"}</span>
+                </div>
+              )}
+            </div>
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[10px] border border-border bg-card px-3 text-[12px] font-medium text-foreground/80 transition-colors hover:border-foreground/25">
+                  <ImagePlus className="h-3.5 w-3.5" aria-hidden="true" />
+                  {cover ? (en ? "Replace cover" : "更换封面") : en ? "Upload cover" : "上传封面"}
+                  <input
+                    ref={coverInputRef}
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => pickCoverFile(e.target.files?.[0])}
+                  />
+                </label>
+                {cover && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCover("");
+                      setCoverErr("");
+                    }}
+                    className="inline-flex h-8 items-center gap-1 rounded-[10px] px-2.5 text-[12px] text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    {en ? "Remove" : "移除"}
+                  </button>
+                )}
+              </div>
+              <p className="text-[11px] leading-5 text-muted-foreground">
+                {en
+                  ? "Pick an image and crop it to 2:1 — drag to reposition and zoom. Shown on event cards and the detail page."
+                  : "上传图片后会打开裁切框，按 2:1 拖动位置、滑动缩放，确认后才生效；活动卡片和详情页都会按这个比例展示。"}
+              </p>
+              {coverErr && <p className="text-[12px] text-destructive">{coverErr}</p>}
+            </div>
+          </div>
+        </div>
 
         <Field label={en ? "Who it is for" : "适合人群"}>
           <input value={audience} onChange={(e) => setAudience(e.target.value)} maxLength={120} className={input} placeholder={en ? "Designers, indie hackers…" : "设计师、独立开发者…"} />
@@ -750,6 +846,19 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
           </p>
         )}
       </div>
+
+      {cropSrc && (
+        <CoverCropModal
+          src={cropSrc}
+          en={en}
+          onCancel={closeCrop}
+          onConfirm={(dataUrl) => {
+            setCover(dataUrl);
+            setCoverErr("");
+            closeCrop();
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -774,5 +883,218 @@ function Field({
       </span>
       {children}
     </label>
+  );
+}
+
+function clamp(v: number, min: number, max: number) {
+  return Math.min(max, Math.max(min, v));
+}
+
+/** 活动封面裁切弹窗：固定 2:1 比例，拖动定位 + 滑块缩放，确认后导出 1200×600 JPEG */
+function CoverCropModal({
+  src,
+  en,
+  onCancel,
+  onConfirm,
+}: {
+  src: string;
+  en: boolean;
+  onCancel: () => void;
+  onConfirm: (dataUrl: string) => void;
+}) {
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const [img, setImg] = useState<{ el: HTMLImageElement; w: number; h: number } | null>(null);
+  const [boxW, setBoxW] = useState(0);
+  const [zoom, setZoom] = useState(1);
+  const [pos, setPos] = useState({ x: 0, y: 0 });
+  const dragRef = useRef<{ sx: number; sy: number; px: number; py: number; maxX: number; maxY: number } | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    const el = new Image();
+    el.onload = () => {
+      if (!alive) return;
+      setImg({ el, w: el.naturalWidth || 1, h: el.naturalHeight || 1 });
+      setZoom(1);
+      setPos({ x: 0, y: 0 });
+    };
+    el.onerror = () => {
+      if (alive) setImg(null);
+    };
+    el.src = src;
+    return () => {
+      alive = false;
+    };
+  }, [src]);
+
+  useEffect(() => {
+    const measure = () => setBoxW(viewportRef.current?.clientWidth || 0);
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onCancel();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onCancel]);
+
+  const boxH = boxW / COVER_ASPECT;
+  const baseScale = img && boxW ? Math.max(boxW / img.w, boxH / img.h) : 1;
+  const scale = baseScale * zoom;
+  const dispW = img ? img.w * scale : 0;
+  const dispH = img ? img.h * scale : 0;
+  const maxX = Math.max(0, (dispW - boxW) / 2);
+  const maxY = Math.max(0, (dispH - boxH) / 2);
+  const tx = pos.x * maxX;
+  const ty = pos.y * maxY;
+
+  const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (!img) return;
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    dragRef.current = { sx: e.clientX, sy: e.clientY, px: pos.x, py: pos.y, maxX, maxY };
+  };
+  const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const d = dragRef.current;
+    if (!d) return;
+    const nx = d.maxX > 0 ? clamp(d.px + (e.clientX - d.sx) / d.maxX, -1, 1) : 0;
+    const ny = d.maxY > 0 ? clamp(d.py + (e.clientY - d.sy) / d.maxY, -1, 1) : 0;
+    setPos({ x: nx, y: ny });
+  };
+  const onPointerUp = (e: ReactPointerEvent<HTMLDivElement>) => {
+    dragRef.current = null;
+    try {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    } catch {
+      /* 已释放 */
+    }
+  };
+
+  function exportDataUrl(): string {
+    if (!img) return "";
+    const out = document.createElement("canvas");
+    out.width = COVER_OUT_W;
+    out.height = COVER_OUT_H;
+    const ctx = out.getContext("2d");
+    if (!ctx) return "";
+    const sx = clamp((dispW - boxW) / 2 - tx, 0, img.w) / scale;
+    const sy = clamp((dispH - boxH) / 2 - ty, 0, img.h) / scale;
+    const sw = clamp(boxW / scale, 0, img.w - sx);
+    const sh = clamp(boxH / scale, 0, img.h - sy);
+    if (sw <= 0 || sh <= 0) return "";
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, COVER_OUT_W, COVER_OUT_H);
+    ctx.drawImage(img.el, sx, sy, sw, sh, 0, 0, COVER_OUT_W, COVER_OUT_H);
+    const limit = 640 * 1024;
+    let dataUrl = "";
+    for (const q of [0.86, 0.78, 0.7]) {
+      dataUrl = out.toDataURL("image/jpeg", q);
+      if (dataUrl.length <= limit) break;
+    }
+    if (dataUrl.length > limit) {
+      const small = document.createElement("canvas");
+      small.width = 960;
+      small.height = 480;
+      const c2 = small.getContext("2d");
+      if (c2) {
+        c2.fillStyle = "#ffffff";
+        c2.fillRect(0, 0, 960, 480);
+        c2.drawImage(out, 0, 0, 960, 480);
+        for (const q of [0.82, 0.72, 0.64]) {
+          dataUrl = small.toDataURL("image/jpeg", q);
+          if (dataUrl.length <= limit) break;
+        }
+      }
+    }
+    return dataUrl;
+  }
+
+  return (
+    <div
+      className="fixed inset-0 z-[110] flex items-center justify-center bg-black/55 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-label={en ? "Crop cover" : "裁切封面"}
+      onClick={onCancel}
+    >
+      <div className="card w-full max-w-[600px] p-4 sm:p-5" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="font-display text-[15px] font-bold text-foreground">
+              {en ? "Crop cover (2:1)" : "裁切封面（2:1）"}
+            </p>
+            <p className="mt-0.5 text-[11px] text-muted-foreground">
+              {en ? "Drag to reposition, slide to zoom." : "拖动图片调整位置，滑动滑块缩放。"}
+            </p>
+          </div>
+          <button type="button" onClick={onCancel} aria-label={en ? "Close" : "关闭"} className="icon-btn text-muted-foreground">
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        <div
+          ref={viewportRef}
+          className="relative mx-auto mt-4 aspect-[2/1] w-full max-w-[540px] touch-none select-none overflow-hidden rounded-[12px] border border-border bg-secondary/50 cursor-grab active:cursor-grabbing"
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerUp}
+        >
+          {img && boxW > 0 ? (
+            <img
+              src={src}
+              alt=""
+              draggable={false}
+              className="pointer-events-none absolute left-1/2 top-1/2 max-w-none select-none"
+              style={{
+                width: Math.round(dispW),
+                height: Math.round(dispH),
+                transform: `translate(-50%, -50%) translate(${Math.round(tx)}px, ${Math.round(ty)}px)`,
+              }}
+            />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center text-[12px] text-muted-foreground">
+              {en ? "Loading image…" : "图片加载中…"}
+            </div>
+          )}
+          <div className="pointer-events-none absolute inset-0 rounded-[12px] ring-1 ring-inset ring-white/40" />
+        </div>
+
+        <div className="mx-auto mt-4 flex max-w-[540px] items-center gap-3">
+          <span className="shrink-0 text-[11px] text-muted-foreground">{en ? "Zoom" : "缩放"}</span>
+          <input
+            type="range"
+            min={1}
+            max={3}
+            step={0.01}
+            value={zoom}
+            onChange={(e) => setZoom(Number(e.target.value))}
+            className="h-1.5 min-w-0 flex-1 accent-[var(--accent)]"
+            aria-label={en ? "Zoom" : "缩放"}
+          />
+        </div>
+
+        <div className="mt-4 flex items-center justify-end gap-2 border-t border-border pt-4">
+          <button type="button" onClick={onCancel} className="btn btn-outline btn-sm">
+            {en ? "Cancel" : "取消"}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              const dataUrl = exportDataUrl();
+              if (dataUrl) onConfirm(dataUrl);
+            }}
+            disabled={!img}
+            className="btn btn-accent btn-sm disabled:opacity-50"
+          >
+            {en ? "Use this cover" : "使用这张封面"}
+          </button>
+        </div>
+      </div>
+    </div>
   );
 }

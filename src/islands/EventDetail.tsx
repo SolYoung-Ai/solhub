@@ -212,7 +212,7 @@ export default function EventDetail({ locale = "zh" }: { locale?: Locale }) {
       </a>
 
       <div className="overflow-hidden card">
-        <div className="relative h-[180px] w-full bg-secondary sm:h-[230px]">
+        <div className="relative aspect-[2/1] max-h-[380px] w-full overflow-hidden bg-secondary">
           {event.cover ? (
             <img src={event.cover} alt="" className="h-full w-full object-cover" />
           ) : (
