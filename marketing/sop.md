@@ -39,7 +39,16 @@
 - 不投明显不相关的泛目录 / 链接农场（只为数量乱投会伤 SEO 和品牌）。
 - 不买加速 / 不买号 / 不刷数据 / 不群发。
 - 遇到登录、验证码、反爬、风控：停止该渠道，记录到 CSV 与日报，不反复重试。
-- 不在任务中擅自修改 solhub.work 站点加 badge / 回链；这类目录只登记到 `needs_badge`，等用户决定。
+- 不在任务中擅自修改 solhub.work 站点加 badge / 回链；这类目录只登记到 `needs_badge`，等用户决定（例外见下方「邮件认领自动化」：用户已于 2026-12-24 授权在页脚加小徽章）。
+
+## 邮件认领自动化（2026-12-24 起）
+
+每天由定时任务「SolHub 聚合站邮件自动处理」读 `solhub@agent.qq.com` 收件箱（agently-cli，需 `HTTPS_PROXY/HTTP_PROXY=http://127.0.0.1:12450`、非沙箱），规则：
+
+- 聚合站/目录自动邮件（认领 claim、邮箱确认、审核/上线、验证徽章、免费排队、magic link/验证码登录）：**免费（$0）就自动处理**，绝不付费；付费墙 → `skip_paid`；验证码/反爬不硬闯 → `blocked_captcha`。
+- 真实个人/合作方来信：只起草回复（附中文翻译）给用户审核，不自动发送；不删除/移动邮件。
+- 站点徽章：免费收录或 dofollow 需要时可在全站页脚加对方徽章，**必须小巧（高度 ≤ 约 28px）**，保留已有徽章；改 `src/components/Footer.astro`（README 徽章同步改 `README.md`）→ `npm test` + `BASE_PATH=/ npm run build` → commit/push → `worker/` 下 `wrangler pages deploy ../dist --project-name solhub --branch main --commit-dirty=true` → curl 验证 `https://solhub.work/`。不得改动站点其他功能。
+- 处理结果写入 `directories.csv` 与 `reports/<日期>.md`。
 
 ## 四、相关文件
 
