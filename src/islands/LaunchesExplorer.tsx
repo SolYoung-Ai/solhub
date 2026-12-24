@@ -1,5 +1,5 @@
 import { memo, useMemo, useRef, useState, useEffect, useCallback } from "react";
-import { ArrowRight, Bookmark, Flame, Globe } from "lucide-react";
+import { ArrowRight, Bookmark, Flame, Globe, ShieldCheck } from "lucide-react";
 import type { Product } from "@/data/types";
 import { rankProducts } from "@/lib/ranking";
 import {
@@ -23,7 +23,6 @@ import { productCategoryNameLocalized, productShortDescription } from "@/i18n/da
 import { tagLocalized } from "@/data/tags-en";
 import { verificationLevel, type VerificationLevel } from "@/lib/verification";
 import { catalogKind } from "@/lib/catalog";
-import { verificationBadgeSrc } from "@/components/VerifiedBadge";
 import SearchInput from "@/components/SearchInput";
 import CategoryBar from "@/components/CategoryBar";
 import { usesEnglishCopy } from "@/i18n";
@@ -96,14 +95,10 @@ function VerificationBadge({ level, isDemo, locale }: { level: VerificationLevel
         <span className="badge border-border-strong bg-secondary text-muted-foreground">{en ? "Demo data" : "演示数据"}</span>
       )}
       {show && (
-        <img
-          src={verificationBadgeSrc(level, locale)}
-          alt={cfg.label}
-          height={20}
-          loading="lazy"
-          decoding="async"
-          className="h-5 w-auto shrink-0"
-        />
+        <span className={cx("badge inline-flex items-center gap-1", cfg.cls)}>
+          {level === "manual" && <ShieldCheck className="h-3 w-3" aria-hidden="true" />}
+          {cfg.label}
+        </span>
       )}
     </span>
   );

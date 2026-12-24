@@ -145,12 +145,10 @@ const catNames = Object.fromEntries(productCategories.map((c) => [c.slug, c.name
           demo.textContent = "演示数据";
           wrap.appendChild(demo);
         }
-        var file = status === "verified" ? "verified" : status === "pending" ? "pending" : "unverified";
-        var img = document.createElement("img");
-        img.src = "/badges/solhub-" + file + "-zh.svg?v=1";
-        img.alt = cfg.text;
-        img.className = "h-5 w-auto shrink-0";
-        wrap.appendChild(img);
+        var span = document.createElement("span");
+        span.className = "badge " + cfg.cls;
+        span.textContent = cfg.text;
+        wrap.appendChild(span);
         return wrap;
       }
 
