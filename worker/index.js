@@ -4557,6 +4557,8 @@ function creatorsPublicStats(list) {
     registeredUsers: emailUsers.length,
     developers: emailUsers.filter((c) => c.productCount > 0).length,
     officialAccounts: all.filter((c) => c && c.official).length,
+    /* 已认证开发者（非官方账号）：首页开发者墙展示口径 */
+    verifiedDevelopers: all.filter((c) => c && c.verified && !c.official).length,
   };
 }
 

@@ -7,14 +7,11 @@ import type { Locale } from "@/i18n";
 import { tr } from "@/i18n";
 
 /**
- * 首页眉标下方的「开发者墙」：五颗星 + 叠放头像 + 人数。
+ * 首页眉标下方的「开发者墙」：五颗星 + 叠放的已认证开发者头像 + 人数。
  *
- * 人数与名录同口径：用 /stats/public 的注册用户数（含官方/编辑部，与名录总数一致），
- * 不再按产品作者名去重，避免把编辑部自动收录的原作者算成开发者。
- * 头像取 /creators 名录排序最前的几位，摘掉官方号。
- *
- * 整行是一个链接，点进开发者名录；头像只作装饰（alt 为空），
- * 读屏读到的是「已有 N 位注册用户加入」。
+ * 只展示已认证开发者（非官方 / 编辑部账号）：头像取 /creators 已认证列表前几位，
+ * 人数与 /stats/public 的 verifiedDevelopers 同口径（不含官方账号）。
+ * 整行是一个链接，点进开发者名录；头像只作装饰（alt 为空）。
  */
 
 /* 最多展示 7 个头像，和参考样式一致，再多在 360px 屏上会挤 */
@@ -29,7 +26,7 @@ export default function HomeBuilders({
   fallbackCount = 0,
 }: {
   locale?: Locale;
-  /** 接口挂掉时的人数兜底（首页构建期快照里的注册用户数） */
+  /** 接口挂掉时的人数兜底（首页构建期快照里的已认证开发者数） */
   fallbackCount?: number;
 }) {
   const [creators, setCreators] = useState<Creator[]>([]);
@@ -38,16 +35,17 @@ export default function HomeBuilders({
 
   useEffect(() => {
     let alive = true;
-    void fetchCreators({ limit: SHOW + 4 }).then((list) => {
+    void Promise.all([
+      fetchCreators({ filter: "verified", limit: SHOW + 6 }),
+      fetchPublicStats(),
+    ]).then(([list, stats]) => {
       if (!alive) return;
-      /* 官方账号不是「真实用户」，剔掉后再取名次最前的 SHOW 位 */
-      const people = list.creators.filter((c) => !c.official).slice(0, SHOW);
+      /* 只要已认证、非官方/编辑部的开发者 */
+      const people = list.creators.filter((c) => c.verified && !c.official).slice(0, SHOW);
       setCreators(people);
-      setLoaded(true);
-    });
-    void fetchPublicStats().then((stats) => {
-      if (!alive || !stats) return;
-      setTotal(stats.registeredUsers);
+      /* 统计优先用 /stats/public 的 verifiedDevelopers；旧接口或失败时用名录计数兜底 */
+      const fromList = Math.max(0, (list.counts.verified || 0) - (list.stats.officialAccounts || 0));
+      setTotal(stats?.verifiedDevelopers ?? fromList);
       setLoaded(true);
     });
     return () => {
@@ -64,11 +62,11 @@ export default function HomeBuilders({
   const pre = tr(locale, "已有", "Join", "累計", "", "已有");
   const post = tr(
     locale,
-    "位注册用户加入",
-    "registered users",
-    "人の登録ユーザーが参加",
-    "명의 등록 사용자 참여 중",
-    "位註冊使用者加入",
+    "位认证开发者",
+    "verified developers",
+    "人の認証済み開発者",
+    "명의 인증 개발자",
+    "位認證開發者",
   );
 
   return (

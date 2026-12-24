@@ -27,6 +27,8 @@ export interface PublicSiteStats {
   registeredUsers: number;
   developers: number;
   officialAccounts: number;
+  /** 已认证开发者（不含官方 / 编辑部账号） */
+  verifiedDevelopers?: number;
   products: PublicProductStats;
 }
 

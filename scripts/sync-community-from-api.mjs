@@ -163,6 +163,7 @@ try {
     registeredUsers: n(s.registeredUsers),
     developers: n(s.developers),
     officialAccounts: n(s.officialAccounts),
+    verifiedDevelopers: n(s.verifiedDevelopers),
     products: {
       total: n(p.total),
       indie: n(p.indie),
