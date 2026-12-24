@@ -216,7 +216,7 @@ export const ko: Record<string, string> = {
   "about.r1": "도메인 자동 인증: Meta 태그·DNS TXT 인증에는 백엔드 검증 서비스가 필요해 현재는 사람이 인증합니다.",
   "about.r2": "전체 투표·즐겨찾기·댓글·계정 시스템: 실제 사용자 기반이 필요합니다. 로컬 즐겨찾기는 현재 브라우저에 저장됩니다.",
   "about.teamTitle": "운영",
-  "about.team1": "SolHub 는 SolYoung(인디 개발자 宋杨)이 구축하고 운영하며 SolYoung Studio 와 같은 브랜드 체계에 속합니다. 우리는 정말 가치 있는 프로덕트와 도구는 발견될 가치가 있다고 믿습니다.",
+  "about.team1": "SolHub 는 SolYoung 팀이 구축하고 운영합니다. 우리는 정말 가치 있는 프로덕트와 도구는 발견될 가치가 있다고 믿습니다.",
   "about.submitCta": "프로덕트 등록",
   "about.verified": "인증됨",
   "about.pending": "인증 대기",

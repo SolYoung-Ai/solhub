@@ -65,7 +65,25 @@ const links = [
           ))
         }
       </nav>
-      <p class="shrink-0 text-[11px] text-muted-foreground/70">© {siteConfig.copyrightYear} {brand}</p>
+      <span class="flex shrink-0 items-center gap-2.5">
+        <a
+          href={siteConfig.githubUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="leading-none opacity-90 transition-opacity hover:opacity-100"
+          title={en ? "SolHub on GitHub" : "GitHub 上的 SolHub"}
+        >
+          <img
+            src="https://img.shields.io/badge/GitHub-SolYoung--Ai%2Fsolhub-181717?logo=github&logoColor=white"
+            alt="SolHub on GitHub"
+            width="180"
+            height="20"
+            class="h-4 w-auto"
+            loading="lazy"
+          />
+        </a>
+        <p class="text-[11px] text-muted-foreground/70">© {siteConfig.copyrightYear} {brand}</p>
+      </span>
     </div>
 
     {/* 目录徽章：用于维持免费收录与 dofollow 回链（Nick Launches / Launch Llama / AllMCPs）；保持小巧（16px 高） */}

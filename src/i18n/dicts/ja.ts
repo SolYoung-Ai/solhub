@@ -216,7 +216,7 @@ export const ja: Record<string, string> = {
   "about.r1": "ドメインの自動認証：Meta タグ／DNS TXT 認証にはバックエンドの検証サービスが必要で、現在は人による認証です。",
   "about.r2": "グローバル投票／お気に入り／コメント／アカウントシステム：実際のユーザー基盤が必要です。ローカルのお気に入りは現在のブラウザに保存されます。",
   "about.teamTitle": "運営について",
-  "about.team1": "SolHub は SolYoung（インディー開発者 宋杨）が構築・運営しており、SolYoung Studio と同じブランド体系に属します。私たちは、本当に価値のあるプロダクトとツールは発見される価値があると信じています。",
+  "about.team1": "SolHub は SolYoung チームが構築・運営しています。私たちは、本当に価値のあるプロダクトとツールは発見される価値があると信じています。",
   "about.submitCta": "プロダクトを投稿",
   "about.verified": "認証済み",
   "about.pending": "認証待ち",
