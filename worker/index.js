@@ -12031,8 +12031,48 @@ const PAGES_ORIGIN = "https://solhub.pages.dev";
  *    返回预先构建好的同款兜底页（HTTP 200，带全站导航/页脚/产品版式），
  *    页面脚本再按 slug 拉 /api/product/<slug> 填内容；下次构建后自动走正式静态页。
  */
+/** 产品不存在 / 已下架：返回站内 404 页，禁止缓存 */
+async function productNotFound(request) {
+  const headers = new Headers({
+    "Content-Type": "text/html; charset=utf-8",
+    "Cache-Control": "no-store",
+  });
+  if (request.method === "HEAD") return new Response(null, { status: 404, headers });
+  try {
+    const nf = await fetch(PAGES_ORIGIN + "/404.html", { headers: { "User-Agent": "SolHub-404" } });
+    if (nf.ok) return new Response(await nf.text(), { status: 404, headers });
+  } catch { /* 忽略，回退纯文本 */ }
+  return new Response(
+    '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>页面不存在 · SolHub</title></head><body><h1>页面不存在</h1><p><a href="/">返回首页</a></p></body></html>',
+    { status: 404, headers },
+  );
+}
+
 async function serveProductPage(request, env) {
   const url = new URL(request.url);
+  const m = url.pathname.match(/^\/products\/([^/]+)\/?$/);
+  let slug = "";
+  if (m) {
+    try {
+      slug = decodeURIComponent(m[1]);
+    } catch {
+      slug = "";
+    }
+  }
+
+  /* 公开目录里没有（已下架 / 隐藏 / 不存在）直接 404，不能先回源 Pages：
+     旧静态页可能还留在边缘缓存里，先回源会把已下架的大厂产品继续放出去。 */
+  if (slug) {
+    let listed = null;
+    try {
+      const community = await readCommunity(env);
+      if (Array.isArray(community) && community.length > 0) {
+        listed = community.some((p) => isListedProduct(p) && p.slug === slug);
+      }
+    } catch { /* 读目录失败就按原流程回源 */ }
+    if (listed === false) return productNotFound(request);
+  }
+
   const upstream = await fetch(PAGES_ORIGIN + url.pathname + url.search, {
     method: request.method,
     headers: {
@@ -12042,15 +12082,8 @@ async function serveProductPage(request, env) {
     redirect: "manual",
   });
   if (upstream.status !== 404) return upstream;
+  if (!slug) return upstream;
 
-  const m = url.pathname.match(/^\/products\/([^/]+)\/?$/);
-  if (!m) return upstream;
-  let slug = "";
-  try {
-    slug = decodeURIComponent(m[1]);
-  } catch {
-    return upstream;
-  }
   let exists = false;
   try {
     const community = await readCommunity(env);
