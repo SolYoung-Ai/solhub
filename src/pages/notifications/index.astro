@@ -1,0 +1,31 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import NotificationsPage from "@/islands/NotificationsPage.tsx";
+import type { Locale } from "@/i18n";
+import { usesEnglishCopy } from "@/i18n";
+
+interface Props {
+  locale?: Locale;
+}
+const locale: Locale = Astro.props.locale ?? "zh";
+const en = usesEnglishCopy(locale);
+---
+
+<BaseLayout
+  title={en ? "Notifications · SolHub" : "通知 · SolHub"}
+  description={en ? "Favorites, comments, bounty and Arena updates for your SolHub account." : "SolHub 账号通知：收藏、评论、悬赏与擂台结果。"}
+  route="/notifications/"
+  locale={locale}
+>
+  <div class="container-page py-8 sm:py-10">
+    <div class="mx-auto mb-5 max-w-2xl">
+      <h1 class="font-display text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
+        {en ? "Notifications" : "通知"}
+      </h1>
+      <p class="mt-1 text-[13px] text-muted-foreground">
+        {en ? "Favorites, bounty updates and Arena results." : "产品被收藏、悬赏收到反馈或被采纳、擂台结果都会通知你。"}
+      </p>
+    </div>
+    <NotificationsPage client:load locale={locale} />
+  </div>
+</BaseLayout>

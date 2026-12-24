@@ -7,7 +7,6 @@ import {
   ChevronsRight,
   Compass,
   CircleHelp,
-  Gift,
   Globe,
   LogOut,
   Moon,
@@ -18,6 +17,7 @@ import {
   ShieldCheck,
   Sun,
   Bot,
+  Bell,
   Megaphone,
   UserCog,
   UserRound,
@@ -29,9 +29,10 @@ import InstallApp from "@/components/InstallApp";
 import Avatar from "@/components/Avatar";
 import { searchIndex } from "@/lib/search";
 import { loadSearchIndex, prefetchSearchIndex } from "@/lib/search-data";
-import { avatarOf, fetchMe, logout, type AuthUser } from "@/lib/auth";
+import { avatarOf, fetchMe, logout, readCachedMe, subscribeAuth, type AuthUser } from "@/lib/auth";
 import { cx } from "@/lib/utils";
 import { p } from "@/lib/paths";
+import { fetchNotifications } from "@/lib/notifications";
 import { LOCALES, getDict, localeMeta, tr, translate, usesEnglishCopy } from "@/i18n";
 import type { Locale } from "@/i18n";
 
@@ -61,6 +62,11 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
      正常情况点开时已经就绪。null = 还在路上。 */
   const [searchData, setSearchData] = useState<SearchIndexEntry[] | null>(null);
   const [user, setUser] = useState<AuthUser | null>(null);
+  /* 登录态确认中：先显示本地缓存用户，未确认前不渲染「登录」入口，
+     避免已登录时顶栏同时闪出登录链接和头像。 */
+  const [authReady, setAuthReady] = useState(false);
+  /* 未读通知数：登录后定时刷新 + 回到标签页时刷新，给社区回访一个触发点 */
+  const [unread, setUnread] = useState(0);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   /* 手机底栏：按桌面侧栏的完整顺序铺开，放不下就整条横滑。
      滑块不再按「第几格 × 等分宽度」算 —— 横滑后每格固定宽，
@@ -148,8 +154,51 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
   }, [currentRoute, locale]);
 
   useEffect(() => {
-    void fetchMe().then(setUser);
+    let alive = true;
+    setUser(readCachedMe());
+    const load = () => {
+      void fetchMe().then((u) => {
+        if (!alive) return;
+        setUser(u);
+        setAuthReady(true);
+      });
+    };
+    load();
+    const off = subscribeAuth(load);
+    return () => {
+      alive = false;
+      off();
+    };
   }, []);
+
+  useEffect(() => {
+    if (!user) {
+      setUnread(0);
+      return;
+    }
+    let alive = true;
+    const loadUnread = () => {
+      void fetchNotifications(6000).then((r) => {
+        if (alive && r.ok) setUnread(r.unread);
+      });
+    };
+    loadUnread();
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") loadUnread();
+    }, 60000);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") loadUnread();
+    };
+    const onRead = () => setUnread(0);
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("solhub:notifications-read", onRead);
+    return () => {
+      alive = false;
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("solhub:notifications-read", onRead);
+    };
+  }, [user?.login]);
 
   useEffect(() => {
     if (!userMenuOpen) return;
@@ -353,6 +402,29 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
             </span>
             <span className="side-label hidden min-w-0 truncate xl:block">{en ? "Search" : "搜索"}</span>
           </button>
+          {authReady && user && (
+            <a
+              href={p("/notifications/", locale)}
+              title={en ? "Notifications" : "通知"}
+              className="side-row group flex items-center justify-center gap-2.5 rounded-[10px] border border-transparent px-2 py-[7px] text-[15px] text-foreground/60 transition-colors hover:bg-secondary/70 hover:text-foreground xl:justify-start"
+            >
+              <span
+                className="relative flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-[10px] text-foreground/45 transition-colors group-hover:text-foreground/70"
+                aria-hidden="true"
+              >
+                <Bell className="h-[16px] w-[16px]" strokeWidth={1.8} />
+                {unread > 0 && (
+                  <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[9px] font-bold leading-none text-white">
+                    {unread > 99 ? "99+" : unread}
+                  </span>
+                )}
+              </span>
+              <span className="side-label hidden min-w-0 truncate xl:block">
+                {en ? "Notifications" : "通知"}
+                {unread > 0 && <span className="ml-1.5 text-[11px] font-semibold text-accent">{unread}</span>}
+              </span>
+            </a>
+          )}
 
           {/* 主行动：紧跟导航区（对应 X 的「发帖」大按钮位置），
               不压在最底部 —— 底部只留辅助控件和账号，视觉重量更轻 */}
@@ -380,7 +452,9 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
             </div>
 
             {/* 账号 */}
-            {user ? (
+            {!authReady && !user ? (
+              <span className="h-9" aria-hidden="true" />
+            ) : user ? (
               <div className="relative">
                 <button
                   type="button"
@@ -447,7 +521,22 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
           <ThemeButton en={en} />
           {!noEn && <LangMenu locale={locale} currentRoute={currentRoute} placement="down" />}
 
-          {user ? (
+          {authReady && user && (
+            <a
+              href={p("/notifications/", locale)}
+              aria-label={en ? "Notifications" : "通知"}
+              className="icon-btn relative text-muted-foreground"
+            >
+              <Bell className="h-4 w-4" />
+              {unread > 0 && (
+                <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-accent ring-2 ring-background" />
+              )}
+            </a>
+          )}
+
+          {!authReady && !user ? (
+            <span className="h-8 w-8 shrink-0" aria-hidden="true" />
+          ) : user ? (
             <div className="relative flex h-8 w-8 shrink-0 items-center justify-center">
               <button
                 type="button"
@@ -563,7 +652,7 @@ function UserMenuItems({
         onClick={onNavigate}
         className="flex items-center gap-2 px-3 py-2 text-[13px] text-foreground/80 hover:bg-secondary"
       >
-        <Wallet className="h-3.5 w-3.5" /> {en ? "My wallet" : "我的钱包"}
+        <Wallet className="h-3.5 w-3.5" /> {en ? "My points" : "我的积分"}
       </a>
       <a
         href={p("/sponsor/mine/", locale)}
@@ -571,13 +660,6 @@ function UserMenuItems({
         className="flex items-center gap-2 px-3 py-2 text-[13px] text-foreground/80 hover:bg-secondary"
       >
         <Megaphone className="h-3.5 w-3.5" /> {en ? "My slots" : "我的赞助"}
-      </a>
-      <a
-        href={p("/rewards/?tab=mine", locale)}
-        onClick={onNavigate}
-        className="flex items-center gap-2 px-3 py-2 text-[13px] text-foreground/80 hover:bg-secondary"
-      >
-        <Gift className="h-3.5 w-3.5" /> {en ? "My benefits" : "我的权益"}
       </a>
       <a
         href={p("/account/", locale)}

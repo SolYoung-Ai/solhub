@@ -17,7 +17,7 @@ import { fetchRewards, type RewardCard } from "@/lib/rewards";
 import { isValidHttpUrl } from "@/lib/utils";
 import { request } from "@/lib/net";
 import { openTopUp } from "@/lib/topup";
-import { fetchMe, type AuthUser } from "@/lib/auth";
+import { fetchMe, readCachedMe, subscribeAuth, type AuthUser } from "@/lib/auth";
 import { Message } from "@/components/tool-ui";
 import { analyzeSite, takeBrief, type SiteBrief } from "@/lib/site-brief";
 import { shrinkImage, shrinkScreenshot } from "@/lib/image";
@@ -83,7 +83,8 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
   const [showPreview, setShowPreview] = useState(false);
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [result, setResult] = useState<SubmitResult | null>(null);
-  const [me, setMe] = useState<AuthUser | null>(null);
+  /* undefined = 登录态确认中；null = 确定未登录 */
+  const [me, setMe] = useState<AuthUser | null | undefined>(undefined);
   const [quota, setQuota] = useState<QuotaInfo | null>(null);
   /* 发布卡（抽到的权益卡）：超出免费额度时抵扣 200 积分上架费 */
   const [publishCards, setPublishCards] = useState<RewardCard[]>([]);
@@ -282,22 +283,29 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
       /* 坏数据或隐私模式：当作没有草稿 */
     }
 
-    void fetchMe().then((u) => {
-      setMe(u);
-      if (u) {
-        void fetchRewards()
-          .then((d) => {
-            const cards = (d.inventory?.cards || []).filter((c) => c.item === "launch" && !c.used);
-            setPublishCards(cards);
-            if (!cards.length) setUsePublishCard(false);
-          })
-          .catch(() => {});
-        void request(`${base()}/quota`, {}, { retries: 0 })
-          .then((r) => (r.ok ? r.json() : null))
-          .then((d) => { if (d && d.ok) setQuota(d as QuotaInfo); })
-          .catch(() => { /* 配额拉取失败不影响表单使用 */ });
-      }
-    });
+    setMe(readCachedMe() ?? undefined);
+    let alive = true;
+    const loadUser = () => {
+      void fetchMe().then((u) => {
+        if (!alive) return;
+        setMe(u);
+        if (u) {
+          void fetchRewards()
+            .then((d) => {
+              const cards = (d.inventory?.cards || []).filter((c) => c.item === "launch" && !c.used);
+              setPublishCards(cards);
+              if (!cards.length) setUsePublishCard(false);
+            })
+            .catch(() => {});
+          void request(`${base()}/quota`, {}, { retries: 0 })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((d) => { if (d && d.ok) setQuota(d as QuotaInfo); })
+            .catch(() => { /* 配额拉取失败不影响表单使用 */ });
+        }
+      });
+    };
+    loadUser();
+    const offAuth = subscribeAuth(loadUser);
     /* 从「AI 分析」页带过来的结果：预填空白字段，读完即删。
        带了结果就不用再问一遍网址——用户刚在分析页填过，直接进第二步。 */
     const carried = takeBrief();
@@ -305,6 +313,10 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
       applyBrief(carried);
       setStep("form");
     }
+    return () => {
+      alive = false;
+      offAuth();
+    };
   }, []);
 
   /* 每次改动都落一次草稿；提交成功后清掉，免得下次回来又是旧内容 */
@@ -365,6 +377,7 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
   const handleSubmit = async () => {
     /* 只接受登录提交：产品必须挂在自己账号下，才能后续修改或下架。
        以前未登录会拼一封 mailto 邮件，2026-12-12 起取消，邮件地址也一并撤掉。 */
+    if (me === undefined) return;
     if (!me) {
       setStatus("error");
       setResult({
@@ -467,7 +480,7 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
   return (
     <div className="space-y-4">
       {/* 只接受登录提交：先把「要登录」讲在第一步之前，别让人填完一整页才被拦 */}
-      {!me && (
+      {me === null && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-border bg-secondary/40 px-4 py-3">
           <p className="text-[12px] leading-5 text-foreground/80">
             {en
@@ -640,7 +653,7 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
               {en ? `Use a Publish pass (you have ${publishCards.length})` : `使用发布卡（你有 ${publishCards.length} 张，价值 200 积分）`}
             </span>
             <span className="block text-[11px] text-muted-foreground">
-              {en ? "Covers 200 pts of the listing fee when the free slots run out." : "超出 3 个免费名额后，上架抵扣 200 积分；免费名额内也会消耗，建议免费名额用完再用。"} · <a className="text-accent hover:underline" href="/rewards/?tab=mine">{en ? "My benefits" : "我的权益"}</a>
+              {en ? "Covers 200 pts of the listing fee when the free slots run out." : "超出 3 个免费名额后，上架抵扣 200 积分；免费名额内也会消耗，建议免费名额用完再用。"} · <a className="text-accent hover:underline" href="/wallet/#benefits">{en ? "My benefits" : "我的权益"}</a>
             </span>
           </span>
         </label>
@@ -873,7 +886,11 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
           </Field>
 
           <div className="flex flex-wrap items-center gap-3 border-t border-border pt-4">
-            {!me ? (
+            {me === undefined ? (
+              <button type="button" disabled className="btn btn-accent btn-lg !px-6 opacity-70">
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> {en ? "Checking sign-in…" : "正在确认登录状态…"}
+              </button>
+            ) : !me ? (
               <a href={p(`/login/?next=${encodeURIComponent(nextPath)}`, locale)} className="btn btn-accent btn-lg">
                 {en ? "Log in to submit" : "登录后提交"}
               </a>

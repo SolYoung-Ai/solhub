@@ -122,12 +122,12 @@ export const EVENT_CATEGORIES = [
   { key: "other", zh: "其他", en: "Other" },
 ] as const;
 
-/** 活动时长与价格：与 worker/index.js 的 EVENT_DURATIONS 必须一致 */
+/** 活动时长与价格：与 worker/index.js 的 EVENT_DURATIONS 必须一致（冷启动期发布免费） */
 export const EVENT_PLANS = [
-  { days: 7, price: 500 },
-  { days: 15, price: 1000 },
-  { days: 30, price: 1800 },
-  { days: 60, price: 3000 },
+  { days: 7, price: 0 },
+  { days: 15, price: 0 },
+  { days: 30, price: 0 },
+  { days: 60, price: 0 },
 ] as const;
 
 export function categoryLabel(key: string, en = false): string {

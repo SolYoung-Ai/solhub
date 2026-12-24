@@ -223,7 +223,7 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
     const plan = EVENT_PLANS.find((p) => p.days === days);
     if (!plan) return setError(en ? "Choose a duration" : "请选择活动时长");
     const pickedCard = launchCards.find((c) => c.item === "event");
-    const cardOff = !eventId && !user?.isAdmin && useLaunchCard && pickedCard ? 1000 : 0;
+    const cardOff = !eventId && !user?.isAdmin && plan.price > 0 && useLaunchCard && pickedCard ? 1000 : 0;
     const due = Math.max(0, plan.price - cardOff);
     if (!eventId && !user?.isAdmin && balance !== null && balance < due) {
       setError(
@@ -547,12 +547,21 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
                     {plan.days} {en ? "days" : "天"}
                   </span>
                   <span className={active ? "block text-[12px] font-medium text-accent" : "block text-[12px] text-muted-foreground"}>
-                    {user?.isAdmin ? (en ? "Free (admin)" : "官方免费") : `${plan.price} ${en ? "pts" : "积分"}`}
+                    {user?.isAdmin
+                      ? en ? "Free (admin)" : "官方免费"
+                      : plan.price === 0
+                        ? en ? "Free for now" : "冷启动期免费"
+                        : `${plan.price} ${en ? "pts" : "积分"}`}
                   </span>
                 </button>
               );
             })}
           </div>
+          {(EVENT_PLANS.find((p) => p.days === days)?.price || 0) === 0 && (
+            <p className="mt-2 text-[12px] text-muted-foreground">
+              {en ? "Events are free to publish during our cold-start period." : "冷启动期活动发布免费，审核通过后开始计时。"}
+            </p>
+          )}
           {!user?.isAdmin && (
             <p className="mt-2 text-[12px] text-muted-foreground">
               {en ? "Balance " : "当前余额 "}
@@ -791,7 +800,7 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
           />
         </Field>
 
-        {!eventId && !user?.isAdmin && launchCards.length > 0 && (
+        {!eventId && !user?.isAdmin && launchCards.length > 0 && (EVENT_PLANS.find((p) => p.days === days)?.price || 0) > 0 && (
           <label className="flex cursor-pointer items-start gap-2 rounded-[10px] border border-accent/40 bg-accent/[0.05] px-3 py-2 text-[12px]">
             <input
               type="checkbox"
@@ -806,7 +815,7 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
                   : `使用活动发布卡（你有 ${launchCards.length} 张，抵 1000 积分）`}
               </span>
               <span className="block text-[11px] text-muted-foreground">
-                {en ? "Offsets up to 1000 pts of the event fee — a 15-day event is free." : "抵扣活动发布费 1000 积分，15 天档活动免费发布；更长档位补差价。"} · <a className="text-accent hover:underline" href="/rewards/?tab=mine">{en ? "My benefits" : "我的权益"}</a>
+                {en ? "Offsets up to 1000 pts of the event fee — a 15-day event is free." : "抵扣活动发布费 1000 积分，15 天档活动免费发布；更长档位补差价。"} · <a className="text-accent hover:underline" href="/wallet/#benefits">{en ? "My benefits" : "我的权益"}</a>
               </span>
             </span>
           </label>

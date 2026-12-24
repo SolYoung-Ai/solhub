@@ -100,7 +100,7 @@ function shortAgo(iso: string, en: boolean): string {
 const EMPTY: CreatorList = {
   total: 0,
   counts: { all: 0, verified: 0, products: 0 },
-  stats: { registeredUsers: 0, developers: 0, officialAccounts: 0 },
+  stats: { registeredUsers: 0, developers: 0, officialAccounts: 0, verifiedDevelopers: 0 },
   creators: [],
 };
 
@@ -629,8 +629,8 @@ export default function Creators({
                     : "加载中…"
                   : data.stats.registeredUsers > 0
                     ? en
-                      ? `${data.stats.registeredUsers} registered · ${data.stats.developers} developers`
-                      : `${data.stats.registeredUsers} 位注册用户 · ${data.stats.developers} 位开发者`
+                      ? `${data.stats.registeredUsers} registered · ${data.stats.verifiedDevelopers} verified developers`
+                      : `${data.stats.registeredUsers} 位注册用户 · ${data.stats.verifiedDevelopers} 位已认证开发者`
                     : en
                       ? `${data.counts.all} developers`
                       : `${data.counts.all} 位开发者`}

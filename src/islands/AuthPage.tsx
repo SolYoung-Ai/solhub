@@ -78,7 +78,7 @@ export default function AuthPage({ locale = "zh", next = "" }: { locale?: Locale
       window.sessionStorage.removeItem("solhub:next");
       return safeNextPath(raw, locale, window.location.origin);
     } catch { /* ignore */ }
-    return p("/my-submissions/", locale);
+    return p("/", locale);
   };
 
   const validate = (): string | null => {

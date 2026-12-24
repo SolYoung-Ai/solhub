@@ -10,7 +10,7 @@
 
 import { request, NET_ERROR } from "@/lib/net";
 import { base } from "@/lib/api-base";
-import { setAuthToken, clearAuthToken, getAuthToken } from "@/lib/session";
+import { setAuthToken, clearAuthToken, getAuthToken, emitAuthChange, subscribeAuth } from "@/lib/session";
 
 export interface AuthUser {
   /** 公开标识：邮箱用户为 handle（如 solyoung），GitHub 用户为用户名 */
@@ -40,19 +40,25 @@ export interface AuthUser {
 }
 
 /* 登录态本地缓存：网络抖动导致拉取失败时回退使用，避免把「连不上」误判成「未登录」。
-   sessionStorage 按标签页隔离，关闭标签页即失效。 */
+   存 localStorage（跨标签页、刷新后仍在），不可用时回退 sessionStorage。 */
 const ME_CACHE_KEY = "solhub:me";
 
-function readCachedMe(): AuthUser | null {
+export function readCachedMe(): AuthUser | null {
   try {
-    const raw = sessionStorage.getItem(ME_CACHE_KEY);
+    const raw = localStorage.getItem(ME_CACHE_KEY) || sessionStorage.getItem(ME_CACHE_KEY);
     return raw ? (JSON.parse(raw) as AuthUser) : null;
   } catch {
     return null;
   }
 }
 
-function writeCachedMe(user: AuthUser | null): void {
+export function writeCachedMe(user: AuthUser | null): void {
+  try {
+    if (user) localStorage.setItem(ME_CACHE_KEY, JSON.stringify(user));
+    else localStorage.removeItem(ME_CACHE_KEY);
+  } catch {
+    /* 隐私模式 / 配额不足时忽略 */
+  }
   try {
     if (user) sessionStorage.setItem(ME_CACHE_KEY, JSON.stringify(user));
     else sessionStorage.removeItem(ME_CACHE_KEY);
@@ -60,6 +66,9 @@ function writeCachedMe(user: AuthUser | null): void {
     /* 隐私模式 / 配额不足时忽略 */
   }
 }
+
+/** 订阅登录态变化（登录 / 退出 / 其它标签页变更），组件重新拉取当前用户。 */
+export { subscribeAuth };
 
 export interface AuthMeState {
   /** 当前登录用户（可能是本地缓存回退值） */
@@ -77,42 +86,61 @@ export interface AuthMeState {
  *  - user 为 null 且 failed=false → 确定未登录（服务端返回 401）
  *  - failed=true                  → 网络/服务异常（user 可能来自本地缓存）
  */
-export async function fetchMeState(): Promise<AuthMeState> {
-  if (typeof window === "undefined") return { user: null, failed: false, stale: false };
-  /* 没有本地令牌时（移动端 iOS Safari 因 ITP 拿不到跨站 Cookie），
-     /me 这种带凭证的跨站请求会被浏览器直接掐掉并抛错。
-     此时用户本来就没登录态可丢，直接当「未登录」处理，
-     免得误导成「连不上认证服务」。有令牌却失败才是真的网络问题。 */
-  const hasToken = !!getAuthToken();
-  const opts = hasToken
-    ? { timeoutMs: 10000, retries: 1 }
-    : { timeoutMs: 6000, retries: 0 };
-  try {
-    const res = await request(
-      `${base()}/me`,
-      { cache: "no-store" },
-      opts,
-    );
-    if (!res.ok) {
-      /* 401 = 确定未登录，顺手清掉旧缓存 */
-      writeCachedMe(null);
-      clearAuthToken();
-      return { user: null, failed: false, stale: false };
+let meInflight: Promise<AuthMeState> | null = null;
+
+export function fetchMeState(): Promise<AuthMeState> {
+  if (typeof window === "undefined") return Promise.resolve({ user: null, failed: false, stale: false });
+  if (meInflight) return meInflight;
+  meInflight = (async (): Promise<AuthMeState> => {
+    /* 没有本地令牌时（移动端 iOS Safari 因 ITP 拿不到跨站 Cookie），
+       /me 这种带凭证的跨站请求会被浏览器直接掐掉并抛错。
+       此时用户本来就没登录态可丢，直接当「未登录」处理，
+       免得误导成「连不上认证服务」。有令牌却失败才是真的网络问题。 */
+    const hasToken = !!getAuthToken();
+    const opts = hasToken
+      ? { timeoutMs: 10000, retries: 1 }
+      : { timeoutMs: 6000, retries: 0 };
+    const fallback = (): AuthMeState => {
+      /* 网络/服务异常：有缓存就回退到上次已知的登录态，别把已登录用户踢下线 */
+      const cached = readCachedMe();
+      if (cached) return { user: cached, failed: true, stale: true };
+      return { user: null, failed: hasToken, stale: false };
+    };
+    try {
+      const res = await request(
+        `${base()}/me`,
+        { cache: "no-store" },
+        opts,
+      );
+      if (!res.ok) {
+        /* 只有 401 才是「确定未登录」，可以清缓存与令牌；
+           5xx / 429 等一律按服务异常处理，保留登录态。 */
+        if (res.status === 401) {
+          writeCachedMe(null);
+          clearAuthToken();
+          return { user: null, failed: false, stale: false };
+        }
+        return fallback();
+      }
+      const data = await res.json();
+      const user = (data?.user ?? null) as AuthUser | null;
+      /* 桌面端可能只有 HttpOnly Cookie 会话、本地没令牌：服务端把当前会话令牌带回来，
+         回填到本地，后续 X-Solhub-Session 请求与多标签页都能复用同一登录态。 */
+      if (user && typeof data?.sessionToken === "string" && data.sessionToken && !getAuthToken()) {
+        setAuthToken({ type: "email", token: data.sessionToken });
+      }
+      writeCachedMe(user);
+      return { user, failed: false, stale: false };
+    } catch {
+      if (!hasToken) {
+        /* 没令牌还失败：多半是移动端 ITP 拦截了跨站凭证请求，按未登录处理 */
+        return { user: null, failed: false, stale: false };
+      }
+      return fallback();
     }
-    const data = await res.json();
-    const user = (data?.user ?? null) as AuthUser | null;
-    writeCachedMe(user);
-    return { user, failed: false, stale: false };
-  } catch {
-    if (!hasToken) {
-      /* 没令牌还失败：多半是移动端 ITP 拦截了跨站凭证请求，按未登录处理 */
-      return { user: null, failed: false, stale: false };
-    }
-    /* 网络失败：回退到上次已知的登录态 */
-    const cached = readCachedMe();
-    if (cached) return { user: cached, failed: true, stale: true };
-    return { user: null, failed: true, stale: false };
-  }
+  })();
+  void meInflight.finally(() => { meInflight = null; });
+  return meInflight;
 }
 
 /** 获取当前登录用户；网络异常时回退到本地缓存（需要区分时用 fetchMeState）。 */
@@ -154,7 +182,9 @@ export async function registerEmail(
     }, { omitCredentials: true });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) return { ok: false, error: data.error || `注册失败（${res.status}）` };
+    if (data.user) writeCachedMe(data.user as AuthUser);
     if (data.token) setAuthToken({ type: "email", token: data.token });
+    else emitAuthChange();
     return { ok: true, user: data.user };
   } catch {
     return { ok: false, error: NET_ERROR };
@@ -320,7 +350,9 @@ export async function loginEmail(email: string, password: string): Promise<AuthR
         movedTo: typeof data.movedTo === "string" ? data.movedTo : undefined,
       };
     }
+    if (data.user) writeCachedMe(data.user as AuthUser);
     if (data.token) setAuthToken({ type: "email", token: data.token });
+    else emitAuthChange();
     return { ok: true, user: data.user };
   } catch {
     return { ok: false, error: NET_ERROR };
@@ -381,7 +413,9 @@ export async function logout(): Promise<void> {
   } catch {
     /* 忽略网络错误 */
   } finally {
+    writeCachedMe(null);
     clearAuthToken();
+    emitAuthChange();
   }
 }
 

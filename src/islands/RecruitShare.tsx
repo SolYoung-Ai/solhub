@@ -133,7 +133,7 @@ export default function RecruitShare({ locale = "zh" }: Props) {
               {en ? " pts" : " 积分"}
             </span>
             <a href={p("/wallet/", locale)} className="text-accent hover:underline">
-              {en ? "Open wallet →" : "打开我的钱包 →"}
+              {en ? "Open my points →" : "打开我的积分 →"}
             </a>
           </div>
 

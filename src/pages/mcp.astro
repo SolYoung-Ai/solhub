@@ -26,8 +26,8 @@ const endpoint = "https://mcp.solhub.work/mcp";
 const catalogStats = catalogCounts(products);
 
 const metaDesc = en
-  ? `SolHub's official MCP server: connect Claude Code, Codex, Gemini CLI, Cursor, Copilot, Windsurf and 20+ AI clients to search ${catalogStats.total} listings (${catalogStats.indie} indie products and ${catalogStats.company} editor-picked big-company tools), browse developers and events, and — after signing in — submit products or draft events.`
-  : `SolHub 官方 MCP：把 Claude Code、Codex、Gemini CLI、Cursor、Copilot、Windsurf 等 20+ 款 AI 客户端接到 SolHub，直接搜索 ${catalogStats.total} 个收录（${catalogStats.indie} 个独立产品、${catalogStats.company} 个编辑部精选的大厂产品）、浏览开发者与活动，登录后还能提交产品、发起活动。`;
+  ? `SolHub's official MCP server: connect Claude Code, Codex, Gemini CLI, Cursor, Copilot, Windsurf and 20+ AI clients to search ${catalogStats.total} listings (${catalogStats.indie} indie products, ${catalogStats.company} editor-picked big-company tools and ${catalogStats.official} official SolHub listings), browse developers and events, and — after signing in — submit products or draft events.`
+  : `SolHub 官方 MCP：把 Claude Code、Codex、Gemini CLI、Cursor、Copilot、Windsurf 等 20+ 款 AI 客户端接到 SolHub，直接搜索 ${catalogStats.total} 个收录（${catalogStats.indie} 个独立产品、${catalogStats.company} 个编辑部精选的大厂产品、${catalogStats.official} 个 SolHub 官方产品）、浏览开发者与活动，登录后还能提交产品、发起活动。`;
 
 const worksWith = MCP_CLIENTS;
 
@@ -108,7 +108,7 @@ const tools = en
       {
         name: "create_event",
         kind: "login",
-        desc: "Create a free event draft, or submit for review with points — 500 / 1000 / 1800 / 3000 for 7 / 15 / 30 / 60 days.",
+        desc: "Create an event draft, or submit for review — publishing events is free during our cold-start period (7 / 15 / 30 / 60 days).",
         auth: "Sign-in",
       },
     ]
@@ -140,7 +140,7 @@ const tools = en
       {
         name: "create_event",
         kind: "login",
-        desc: "创建活动草稿（免费），或提交审核消耗积分：7 / 15 / 30 / 60 天分别 500 / 1000 / 1800 / 3000 积分。",
+        desc: "创建活动草稿或提交审核：冷启动期发布活动免费（可选 7 / 15 / 30 / 60 天）。",
         auth: "需登录",
       },
     ];
@@ -149,7 +149,7 @@ const faqs = en
   ? [
       {
         q: "What is the SolHub MCP server?",
-        a: `It connects AI tools such as Claude Code, Codex, Cursor and VS Code to SolHub over the Model Context Protocol. Your assistant can search ${catalogStats.total} listings (${catalogStats.indie} indie products and ${catalogStats.company} editor-picked big-company tools), browse the developer directory and check events — and once you sign in, submit products or draft events.`,
+        a: `It connects AI tools such as Claude Code, Codex, Cursor and VS Code to SolHub over the Model Context Protocol. Your assistant can search ${catalogStats.total} listings (${catalogStats.indie} indie products, ${catalogStats.company} editor-picked big-company tools and ${catalogStats.official} official SolHub listings), browse the developer directory and check events — and once you sign in, submit products or draft events.`,
       },
       {
         q: "Can my assistant submit or change things for me?",
@@ -175,7 +175,7 @@ const faqs = en
   : [
       {
         q: "SolHub MCP 服务器是什么？",
-        a: `它通过模型上下文协议（MCP）把 Claude Code、Codex、Cursor、VS Code 等 AI 工具接到 SolHub。助理可以搜 ${catalogStats.total} 个收录（${catalogStats.indie} 个独立产品 + ${catalogStats.company} 个编辑部精选的大厂产品）、看开发者名录和活动；登录后还能代你提交产品、发起活动。`,
+        a: `它通过模型上下文协议（MCP）把 Claude Code、Codex、Cursor、VS Code 等 AI 工具接到 SolHub。助理可以搜 ${catalogStats.total} 个收录（${catalogStats.indie} 个独立产品 + ${catalogStats.company} 个编辑部精选的大厂产品 + ${catalogStats.official} 个 SolHub 官方产品）、看开发者名录和活动；登录后还能代你提交产品、发起活动。`,
       },
       {
         q: "我的AI助理能替我发布或修改内容吗？",

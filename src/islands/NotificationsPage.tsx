@@ -1,0 +1,153 @@
+import { useEffect, useState } from "react";
+import { ArrowRight, Bell, Heart, Loader2, Trophy, MessageSquare, CheckCheck } from "lucide-react";
+import { p } from "@/lib/paths";
+import { fetchNotifications, markNotificationsRead, type NotificationItem } from "@/lib/notifications";
+import type { Locale } from "@/i18n";
+import { usesEnglishCopy } from "@/i18n";
+
+function ago(iso: string, en: boolean): string {
+  const t = Date.parse(iso);
+  if (!Number.isFinite(t)) return "";
+  const diff = Math.max(0, Date.now() - t);
+  if (diff < 60_000) return en ? "just now" : "刚刚";
+  const min = Math.floor(diff / 60_000);
+  if (min < 60) return en ? `${min}m ago` : `${min} 分钟前`;
+  const hr = Math.floor(min / 60);
+  if (hr < 24) return en ? `${hr}h ago` : `${hr} 小时前`;
+  const day = Math.floor(hr / 24);
+  if (day < 30) return en ? `${day}d ago` : `${day} 天前`;
+  const d = new Date(t);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function iconFor(type: string) {
+  if (type === "favorite") return Heart;
+  if (type === "arena") return Trophy;
+  if (type === "bounty_reply" || type === "bounty_accept") return MessageSquare;
+  return Bell;
+}
+
+export default function NotificationsPage({ locale = "zh" }: { locale?: Locale }) {
+  const en = usesEnglishCopy(locale);
+  const [loading, setLoading] = useState(true);
+  const [guest, setGuest] = useState(false);
+  const [error, setError] = useState(false);
+  const [items, setItems] = useState<NotificationItem[]>([]);
+
+  const load = async () => {
+    setLoading(true);
+    setError(false);
+    const res = await fetchNotifications();
+    setLoading(false);
+    if (!res.ok) {
+      if (res.unauthorized) setGuest(true);
+      else setError(true);
+      return;
+    }
+    setItems(res.items);
+    if (res.unread > 0) {
+      void markNotificationsRead({ all: true }).then(() => {
+        window.dispatchEvent(new Event("solhub:notifications-read"));
+      });
+    }
+  };
+
+  useEffect(() => {
+    void load();
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center gap-2 py-24 text-[13px] text-muted-foreground">
+        <Loader2 className="h-4 w-4 animate-spin" /> {en ? "Loading notifications…" : "正在加载通知…"}
+      </div>
+    );
+  }
+
+  if (guest) {
+    return (
+      <div className="mx-auto max-w-md py-16 text-center">
+        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-[18px] border border-border bg-card text-accent">
+          <Bell className="h-6 w-6" aria-hidden="true" />
+        </span>
+        <h1 className="mt-4 font-display text-xl font-extrabold text-foreground">{en ? "Sign in to see notifications" : "登录后查看通知"}</h1>
+        <p className="mt-2 text-[13px] leading-6 text-muted-foreground">
+          {en
+            ? "Comment, favorite, bounty and Arena updates will show up here."
+            : "评论、收藏、悬赏与擂台结果会在这里通知你。"}
+        </p>
+        <a href={p("/login/?next=/notifications/", locale)} className="btn btn-accent btn-lg mt-5">
+          {en ? "Sign in" : "去登录"}
+        </a>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="mx-auto max-w-md py-16 text-center">
+        <p className="text-sm font-medium text-foreground">{en ? "Notifications failed to load" : "通知没能加载出来"}</p>
+        <button type="button" onClick={() => void load()} className="btn btn-outline mt-4 btn-lg">
+          {en ? "Retry" : "重试"}
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto max-w-2xl">
+      <div className="mb-4 flex items-center justify-between gap-2">
+        <p className="text-[12px] text-muted-foreground">
+          {en ? `${items.length} notifications` : `共 ${items.length} 条通知`}
+        </p>
+        {items.length > 0 && (
+          <button
+            type="button"
+            onClick={() => {
+              setItems((prev) => prev.map((n) => ({ ...n, read: true })));
+              void markNotificationsRead({ all: true }).then(() => {
+                window.dispatchEvent(new Event("solhub:notifications-read"));
+              });
+            }}
+            className="inline-flex items-center gap-1.5 text-[12px] text-accent hover:underline"
+          >
+            <CheckCheck className="h-3.5 w-3.5" aria-hidden="true" />
+            {en ? "Mark all read" : "全部已读"}
+          </button>
+        )}
+      </div>
+      {items.length === 0 ? (
+        <div className="card px-5 py-14 text-center text-[13px] text-muted-foreground">
+          {en ? "Nothing yet — favorites, bounty replies and Arena results will appear here." : "暂时没有通知：产品被收藏、悬赏收到反馈或被采纳、擂台结果都会出现在这里。"}
+        </div>
+      ) : (
+        <ul className="overflow-hidden card divide-y divide-border">
+          {items.map((n) => {
+            const Icon = iconFor(n.type);
+            return (
+              <li key={n.id}>
+                <a
+                  href={n.href || "#"}
+                  className={`flex items-start gap-3 px-4 py-3.5 transition-colors hover:bg-secondary/40 ${n.read ? "" : "bg-accent/[0.04]"}`}
+                >
+                  <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent">
+                    <Icon className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center gap-2">
+                      <span className="truncate text-[13px] font-semibold text-foreground">{n.title}</span>
+                      {!n.read && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-label={en ? "Unread" : "未读"} />}
+                    </span>
+                    {n.body && <span className="mt-0.5 block text-[12px] leading-5 text-muted-foreground">{n.body}</span>}
+                    <span className="mt-1 block text-[11px] text-muted-foreground/80">{ago(n.at, en)}</span>
+                  </span>
+                  <ArrowRight className="mt-1.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}

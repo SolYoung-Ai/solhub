@@ -33,7 +33,7 @@ export default function MyRewards({
   onOpenTasks?: () => void;
 }) {
   const en = usesEnglishCopy(locale);
-  const loginHref = p(`/login/?next=${encodeURIComponent("/rewards/")}`, locale);
+  const loginHref = p(`/login/?next=${encodeURIComponent("/wallet/")}`, locale);
 
   const [loading, setLoading] = useState(true);
   const [loggedIn, setLoggedIn] = useState(false);

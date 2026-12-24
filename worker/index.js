@@ -2281,7 +2281,7 @@ function chatSystemPrompt(locale, ctxText, siteText) {
       "Keep the visible reply short: say what you prepared and what it costs. If required info is missing (e.g. product URL or bounty budget), ask first — never invent it. Never emit a block for general advice or copywriting.",
       "Supported actions:",
       "1) submit_product — data: name (required), websiteUrl (required, public http/https URL), shortDescription (one-liner, max 120 chars), description (longer intro), category (one slug: ai-chat, ai-agent, ai-create, design-inspiration, design-ui, design-assets, design-motion, design-tool, create-video, create-audio, create-practice, dev-env, dev-code, work-docs, work-write, work-flow, util-net, util-calc, util-social, fun-explore, fun-play, fun-test, personal-site, personal-growth), tags (array, max 8). Cost: first 3 products are free, 200 pts each after that.",
-      "2) create_event — data: title (required, 4–80 chars), summary (max 120), description (full details), category (recruit|meetup|workshop|contest|other), durationDays (7|15|30|60; fees 500/1000/1800/3000 pts), tags (max 6), audience, submit (true = submit for review and pay; default true; false only if the user asks for a draft).",
+      "2) create_event — data: title (required, 4–80 chars), summary (max 120), description (full details), category (recruit|meetup|workshop|contest|other), durationDays (7|15|30|60; free during cold start), tags (max 6), audience, submit (true = submit for review; default true; false only if the user asks for a draft).",
       "3) create_bounty — data: title (required, 4–60 chars), desc (required, at least 10 chars, what feedback is wanted), unit (100|200|400 pts per accepted reply, default 100), slots (1–5, default 1), productSlug (optional, only one of the user's own product slugs from the user context). Escrow total = unit × slots.",
       "",
       manual,
@@ -2318,7 +2318,7 @@ function chatSystemPrompt(locale, ctxText, siteText) {
     "正文保持简短：说明你准备了什么、需要多少积分。缺必填信息（如产品官网、悬赏预算）就先追问，绝不编造。",
     "支持的动作：",
     "1) submit_product：data 字段 name（必填，产品名）、websiteUrl（必填，http/https 公网可访问官网）、shortDescription（一句话介绍 ≤120 字）、description（详细介绍）、category（只能从这些选一个：ai-chat、ai-agent、ai-create、design-inspiration、design-ui、design-assets、design-motion、design-tool、create-video、create-audio、create-practice、dev-env、dev-code、work-docs、work-write、work-flow、util-net、util-calc、util-social、fun-explore、fun-play、fun-test、personal-site、personal-growth）、tags（字符串数组，最多 8 个）。费用：前 3 个产品免费，第 4 个起每个 200 积分。",
-    "2) create_event：data 字段 title（必填，4–80 字）、summary（≤120 字）、description（完整活动正文）、category（recruit|meetup|workshop|contest|other）、durationDays（7|15|30|60，费用分别 500/1000/1800/3000 积分）、tags（最多 6 个）、audience（适合人群）、submit（true=提交审核并扣积分，默认 true；用户说先存草稿才用 false）。",
+    "2) create_event：data 字段 title（必填，4–80 字）、summary（≤120 字）、description（完整活动正文）、category（recruit|meetup|workshop|contest|other）、durationDays（7|15|30|60，冷启动期免费发布）、tags（最多 6 个）、audience（适合人群）、submit（true=提交审核，默认 true；用户说先存草稿才用 false）。",
     "3) create_bounty：data 字段 title（必填，4–60 字）、desc（必填，≥10 字，说清要什么反馈）、unit（每条反馈悬赏 100|200|400 积分，默认 100）、slots（名额 1–5，默认 1）、productSlug（可选，只能填用户自己名下的产品 slug，从用户数据里选，不确定就省略）。托管费用 = unit × slots。",
     "",
     manual,
@@ -2789,7 +2789,8 @@ const EVENTS_MAX = 200;
 const EVENT_CATEGORIES = ["recruit", "meetup", "workshop", "contest", "other"];
 /* 活动时长与价格：用户不能自定义起止日期，只能选这四档。
    时间从「审核通过」那一刻起算，避免排队审核把 7 天的活动吃掉一半。 */
-const EVENT_DURATIONS = { 7: 500, 15: 1000, 30: 1800, 60: 3000 };
+/* 冷启动期活动发布免费：仍保留时长档位与后续恢复收费的入口 */
+const EVENT_DURATIONS = { 7: 0, 15: 0, 30: 0, 60: 0 };
 const eventKey = (id) => `event:${id}`;
 const eventRegsKey = (id) => `eventreg:${id}`;
 
@@ -2863,7 +2864,7 @@ function eventInputError(body) {
   if (summary.length > 120) return "一句话简介不能超过 120 个字";
   if (String(body.description || "").length > 8000) return "正文不能超过 8000 个字";
   const days = Number(body.durationDays);
-  if (!EVENT_DURATIONS[days]) return "请选择活动时长（7 / 15 / 30 / 60 天）";
+  if (!(days in EVENT_DURATIONS)) return "请选择活动时长（7 / 15 / 30 / 60 天）";
   const cat = String(body.category || "other");
   if (!EVENT_CATEGORIES.includes(cat)) return "分类不合法";
   const cap = Number(body.capacity);
@@ -3703,6 +3704,59 @@ async function readVerifiedFavCounts(env) {
   return rec && typeof rec === "object" && rec.v && typeof rec.v === "object" ? rec.v : {};
 }
 
+/* ---------------- 站内通知 ----------------
+   存储：notif:<uid> = [{ id, type, title, body, href, at, read }]，最多 50 条，90 天过期。
+   触发点：产品被收藏、悬赏收到反馈 / 反馈被采纳、擂台结算。 */
+const NOTIF_MAX = 50;
+const NOTIF_TTL = 60 * 60 * 24 * 90;
+function notifKey(uid) {
+  return `notif:${String(uid || "").toLowerCase()}`;
+}
+async function readNotifications(env, uid) {
+  if (!env.PROFILES || !isUid(uid)) return [];
+  const list = await kvGetJSON(env, notifKey(uid), []);
+  return Array.isArray(list) ? list.filter((n) => n && n.id && typeof n === "object") : [];
+}
+async function pushNotification(env, uid, item) {
+  const target = String(uid || "").toLowerCase();
+  if (!env || !env.PROFILES || !isUid(target) || !item) return;
+  try {
+    const list = await readNotifications(env, target);
+    const entry = {
+      id: `n${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
+      type: String(item.type || "system").slice(0, 24),
+      title: String(item.title || "").slice(0, 80),
+      body: String(item.body || "").slice(0, 160),
+      href: String(item.href || "").slice(0, 240),
+      at: new Date().toISOString(),
+      read: false,
+    };
+    if (!entry.title) return;
+    await kvPutJSON(env, notifKey(target), [entry, ...list].slice(0, NOTIF_MAX), { expirationTtl: NOTIF_TTL });
+  } catch (err) {
+    console.error("[notify] 写入失败:", err && err.message ? err.message : err);
+  }
+}
+/** 按产品 slug 找归属账号 UID：先社区提交，再目录收录；老记录回退解析历史标识 */
+async function productOwnerUid(env, slug) {
+  try {
+    const [community, index] = await Promise.all([readCommunity(env), readProductIndex(env)]);
+    const p = (Array.isArray(community) ? community : []).find((x) => x && x.slug === slug)
+      || (Array.isArray(index) ? index : []).find((x) => x && x.slug === slug);
+    if (!p) return "";
+    if (isUid(p.ownerUid)) return String(p.ownerUid).toLowerCase();
+    if (isUid(p.developerUid)) return String(p.developerUid).toLowerCase();
+    for (const raw of [p.submittedBy, p.developerLogin]) {
+      if (!raw) continue;
+      const uid = await resolveAccountUid(env, raw);
+      if (uid) return uid;
+    }
+    return "";
+  } catch {
+    return "";
+  }
+}
+
 /** 当前登录者的公开身份（sid 只用于存储与扣费，绝不直接回给前端） */
 async function actorOf(env, identity) {
   const sid = identity.sid || identity.login;
@@ -3758,6 +3812,17 @@ async function settleArenaWeeks(env, weeks, nowTs, favsIn) {
         ref: wk.key,
       }, { opId: `arena-prize:${wk.key}` });
       await kvPutJSON(env, paidKey, { at: new Date(now).toISOString(), slug: best.slug, owner: payoutTarget, points: ARENA_PRIZE });
+      try {
+        const winnerUid = isUid(payoutTarget) ? String(payoutTarget).toLowerCase() : await resolveAccountUid(env, payoutTarget);
+        if (winnerUid) {
+          await pushNotification(env, winnerUid, {
+            type: "arena",
+            title: "擂台结果：你的产品夺冠了",
+            body: `第 ${wk.key} 期「${best.name || best.slug}」新增 ${best.delta} 收藏，+${ARENA_PRIZE} 积分已到账`,
+            href: "/world/?tab=arena",
+          });
+        }
+      } catch { /* 通知失败不影响结算 */ }
       wk.winner = {
         slug: best.slug,
         name: best.name || best.slug,
@@ -6389,6 +6454,29 @@ async function handleApiInner(request, env, ctx) {
       });
     }
 
+    /* ---------- 站内通知（收藏 / 悬赏 / 擂台结果） ---------- */
+    if (url.pathname === "/notifications" && request.method === "GET") {
+      const identity = await getIdentity(request, env);
+      if (!identity) return json(request, { error: "请先登录" }, 401);
+      const uid = identityUid(identity);
+      const items = uid ? await readNotifications(env, uid) : [];
+      return json(request, { ok: true, items, unread: items.filter((n) => !n.read).length });
+    }
+    if (url.pathname === "/notifications/read" && request.method === "POST") {
+      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
+      const identity = await getIdentity(request, env);
+      if (!identity) return json(request, { error: "请先登录" }, 401);
+      const uid = identityUid(identity);
+      if (!uid) return json(request, { ok: true, unread: 0 });
+      const body = await request.json().catch(() => ({}));
+      const id = String((body && body.id) || "").trim();
+      const all = !!(body && body.all) || !id;
+      const list = await readNotifications(env, uid);
+      const next = list.map((n) => (all || n.id === id ? { ...n, read: true } : n));
+      await kvPutJSON(env, notifKey(uid), next, { expirationTtl: NOTIF_TTL });
+      return json(request, { ok: true, unread: next.filter((n) => !n.read).length });
+    }
+
     /* ---------- 当前用户 ---------- */
     if (url.pathname === "/me") {
       const identity = await getIdentity(request, env);
@@ -6402,7 +6490,10 @@ async function handleApiInner(request, env, ctx) {
         const me = { ...identity.user, handle, login: handle, email, authType: "email", isAdmin: admin };
         /* 头像外置后前端拿到的仍是可用的短链接（头像本身不再进 JSON） */
         me.avatar = avatarUrl(imgBase, handle, me.avatar, me.hasAvatar);
-        return json(request, { authenticated: true, isAdmin: admin, user: me });
+        /* 回传当前会话令牌：桌面端可能只有 HttpOnly Cookie，前端拿到后写入本地，
+           后续带 X-Solhub-Session 的请求与多标签页/新开标签都能复用同一登录态。 */
+        const sessionToken = readBearerSession(request) || readCookie(request, SESSION_COOKIE) || "";
+        return json(request, { authenticated: true, isAdmin: admin, user: me, sessionToken });
       }
     }
 
@@ -8769,6 +8860,17 @@ async function handleApiInner(request, env, ctx) {
         accepted: false,
       });
       await kvPutJSON(env, BOUNTY_KEY, list);
+      try {
+        const ownerUid = isUid(b.ownerUid) ? String(b.ownerUid).toLowerCase() : await resolveAccountUid(env, b.owner || b.ownerHandle);
+        if (ownerUid && ownerUid !== actor.uid) {
+          await pushNotification(env, ownerUid, {
+            type: "bounty_reply",
+            title: "你的悬赏收到新反馈",
+            body: `@${actor.handle || actor.name} 回复了「${b.title || "悬赏"}」`,
+            href: "/world/?tab=bounty",
+          });
+        }
+      } catch { /* 通知失败不影响主流程 */ }
       return json(request, { ok: true, bounty: publicBounty(b, actor.sid, actor.uid) });
     }
 
@@ -8840,6 +8942,17 @@ async function handleApiInner(request, env, ctx) {
         b.closedAt = new Date(now).toISOString();
       }
       await kvPutJSON(env, BOUNTY_KEY, list);
+      try {
+        const targetUid = isUid(reply.userUid) ? String(reply.userUid).toLowerCase() : await resolveAccountUid(env, reply.user);
+        if (targetUid && targetUid !== actor.uid) {
+          await pushNotification(env, targetUid, {
+            type: "bounty_accept",
+            title: "你的悬赏反馈被采纳了",
+            body: `「${b.title || "悬赏"}」采纳了你的反馈，+${payout} 积分已到账`,
+            href: "/wallet/",
+          });
+        }
+      } catch { /* 通知失败不影响主流程 */ }
       const wallet = claim.wallet ? publicWallet(claim.wallet) : await walletSnapshot(env, payoutTarget);
       return json(request, { ok: true, payout, remaining: b.remaining, status: b.status, balance: wallet.balance, bounty: publicBounty(b, actor.sid, actor.uid) });
     }
@@ -9044,10 +9157,11 @@ async function handleApiInner(request, env, ctx) {
 
         const counts = {
           all: list.length,
-          verified: list.filter((x) => x.verified).length,
+          /* 已认证口径与 /stats/public 的 verifiedDevelopers 一致：排除官方/编辑部账号 */
+          verified: list.filter((x) => x.verified && !x.official).length,
           products: list.filter((x) => x.productCount > 0).length,
         };
-        if (filter === "verified") list = list.filter((x) => x.verified);
+        if (filter === "verified") list = list.filter((x) => x.verified && !x.official);
         else if (filter === "products") list = list.filter((x) => x.productCount > 0);
 
         /* 分页：offset 是本页在「筛选后列表」里的下标，够翻到最后一个账号 */
@@ -9178,6 +9292,7 @@ async function handleApiInner(request, env, ctx) {
 
       /* 擂台计票只认「登录 + 邮箱已验证」账号：每个账号对每个产品只算一票 */
       let acctDelta = 0;
+      let fanUid = "";
       try {
         const identity = await getIdentity(request, env);
         if (identity && identity.user && identity.user.emailVerified) {
@@ -9188,6 +9303,7 @@ async function handleApiInner(request, env, ctx) {
               if (!(await env.PROFILES.get(akey))) {
                 await env.PROFILES.put(akey, JSON.stringify({ at: new Date(now).toISOString() }));
                 acctDelta = 1;
+                fanUid = uid;
               }
             } else if (await env.PROFILES.get(akey)) {
               await env.PROFILES.delete(akey);
@@ -9245,6 +9361,19 @@ async function handleApiInner(request, env, ctx) {
       } catch (err) {
         console.error("[fav] 写入失败:", err && err.message ? err.message : err);
         return json(request, { ok: true, counted: false, count: cur });
+      }
+      if (acctDelta > 0 && on) {
+        try {
+          const ownerUid = await productOwnerUid(env, slug);
+          if (ownerUid && ownerUid !== fanUid) {
+            await pushNotification(env, ownerUid, {
+              type: "favorite",
+              title: "你的产品收到新收藏",
+              body: `有开发者收藏了 ${slug}`,
+              href: `/products/${slug}/`,
+            });
+          }
+        } catch { /* 通知失败不影响收藏 */ }
       }
       return json(request, { ok: true, counted: true, count: Number(top[slug]) || 0 });
     }
@@ -9957,7 +10086,7 @@ async function handleApiInner(request, env, ctx) {
       const ppPlans = paypalPlanList(env);
       if (!payApiKey(env)) {
         if (ppPlans.length) return json(request, { ok: true, capability: "ENABLED", plans: [], paypal: ppPlans, reason: "" });
-        return json(request, { ok: false, error: "充值通道正在开通中" }, 503);
+        return json(request, { ok: false, error: "充值通道暂时不可用，请稍后重试或使用兑换码" }, 503);
       }
       const p = await payPlans(env);
       if (!p.ok) {
@@ -10004,7 +10133,7 @@ async function handleApiInner(request, env, ctx) {
         });
       }
 
-      if (!payApiKey(env)) return json(request, { error: "充值通道正在开通中，请先使用兑换码" }, 503);
+      if (!payApiKey(env)) return json(request, { error: "充值通道暂时不可用，请稍后重试或使用兑换码" }, 503);
 
       const p = await payPlans(env);
       if (!p.ok) return json(request, { error: p.error }, 502);
@@ -10153,7 +10282,7 @@ async function handleApiInner(request, env, ctx) {
            而不是永远只回一句「未到账」。 */
     if (url.pathname === "/pay/check" && request.method === "POST") {
       if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
-      if (!payApiKey(env)) return json(request, { error: "充值通道正在开通中" }, 503);
+      if (!payApiKey(env)) return json(request, { error: "充值通道暂时不可用，请稍后重试或使用兑换码" }, 503);
       const identity = await getIdentity(request, env);
       if (!identity) return json(request, { error: "请先登录" }, 401);
       const sid = identity.login;
@@ -10531,7 +10660,7 @@ async function handleApiInner(request, env, ctx) {
           patch.category = String(merged.category || "other");
           patch.tags = Array.isArray(merged.tags) ? merged.tags.map((t) => String(t).trim()).filter(Boolean).slice(0, 6) : [];
           patch.durationDays = Number(merged.durationDays) || ev.durationDays;
-          patch.price = admin ? 0 : EVENT_DURATIONS[patch.durationDays] || ev.price || 0;
+          patch.price = admin ? 0 : (EVENT_DURATIONS[patch.durationDays] ?? ev.price ?? 0);
           patch.capacity = Number.isFinite(cap) ? Math.max(0, Math.floor(cap)) : 0;
           patch.registrationMode = String(merged.registrationMode || "open");
         } else if (ev.ownerType === "official" && admin && body.featured != null) {

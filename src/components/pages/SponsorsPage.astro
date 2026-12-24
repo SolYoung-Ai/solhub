@@ -146,6 +146,16 @@ const copy = en
         }
       </dl>
 
+      <div class="mt-5 max-w-2xl rounded-[14px] border border-border bg-card px-4 py-3.5 text-[12px] leading-6 text-muted-foreground sm:px-5">
+        <p class="font-semibold text-foreground">{en ? "Placement, duration and exposure" : "展示位置、时长与曝光"}</p>
+        <ul class="mt-1.5 list-disc space-y-1 pl-4">
+          <li>{en ? "Placement: the right-hand sponsor rail on Home, Products, Community, Events, Developers and My points pages (desktop; up to 6 cards per page, ranked by bid)." : "展示位置：首页、产品、社区、活动、开发者、我的积分等页面的右侧赞助栏（桌面端），每页最多 6 张卡，按出价排序。"}</li>
+          <li>{en ? `Duration: ${AD_DAYS} days from going live; then the card is removed automatically.` : `展示时长：上线起连续 ${AD_DAYS} 天，到期自动下架。`}</li>
+          <li>{en ? "Card: logo, name, one-line copy and a direct link, permanently marked as a sponsored slot." : "卡片样式：Logo、名称、一句话文案与直达链接，始终标注为赞助位。"}</li>
+          <li>{en ? "Exposure: we don't have historical impression/click statistics to promise a number yet. Actual views depend on site traffic — you are buying placement and duration, not guaranteed impressions." : "预计曝光：站内暂无历史曝光 / 点击统计，不承诺具体曝光量；实际曝光取决于站点流量，这里是按展示位置与时长购买，不是按曝光量售卖。"}</li>
+        </ul>
+      </div>
+
       <!-- 全页唯一的大按钮：桌面走 mailto，手机复制邮箱（见页尾脚本） -->
       <div class="mt-7">
         <a

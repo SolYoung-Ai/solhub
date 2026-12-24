@@ -93,7 +93,7 @@ export function safeNextPath(
     const cleanPath = path.startsWith("/") ? path.slice(1) : path;
     return `${cleanBase}${langPrefix}${cleanPath}`;
   };
-  const fallback = build("/my-submissions/");
+  const fallback = build("/");
   const value = String(raw || "").trim();
   if (!value || !value.startsWith("/") || value.includes("\\") || /[\u0000-\u001f\u007f]/.test(value)) {
     return fallback;

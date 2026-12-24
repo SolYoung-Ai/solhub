@@ -1214,9 +1214,6 @@
     "slug": "figma",
     "name": "Figma",
     "icon": "/icons/figma.png",
-    "screenshots": [
-      "https://solhub.work/icon/6859f8d430568b3b"
-    ],
     "shortDescription": "浏览器里的协作设计工具，界面设计、原型与设计系统的行业默认选择。",
     "description": "Figma 把界面设计搬进浏览器并且做成多人实时协作，这两点改变了设计团队的协作方式：同一个文件里可以同时有设计师、产品与工程师，评论、原型与交付都在一处。它也是设计系统与组件的载体，配合插件生态覆盖从线框到高保真、从 Figma 到代码的链路。2026 年它也把 AI 能力接进了生成与改写环节。",
     "shortDescriptionEn": "The browser-based design tool that became the industry default.",
@@ -1834,9 +1831,6 @@
     "slug": "simular-box",
     "name": "box by Simular",
     "icon": "/icons/simular-box.png",
-    "screenshots": [
-      "https://solhub.work/icon/ca878b2b3acc02d2"
-    ],
     "shortDescription": "给 AI Agent 一台云端 Linux 桌面：一行配置接进 Claude Code / Codex / Cursor，让 Agent 真的动手操作电脑。",
     "description": "box 是 Simular 做的云端 Linux 桌面，专门给编码 Agent 用：通过 MCP 接入后，Claude Code、Codex、Cursor 这类 Agent 可以在隔离的云桌面里打开浏览器、装依赖、跑应用，而不是只改文件。加进项目只要一行配置，适合需要「让 Agent 自己把结果验证一遍」的开发流程。",
     "shortDescriptionEn": "A cloud Linux desktop for AI agents, connected to Claude Code, Codex, or Cursor with one line of config.",
@@ -1865,9 +1859,6 @@
     "slug": "awwwards-sites-of-the-month",
     "name": "Awwwards · Sites of the Month",
     "icon": "/icons/awwwards.png",
-    "screenshots": [
-      "https://solhub.work/icon/e127cf887ddc4527"
-    ],
     "shortDescription": "Awwwards 月度最佳网站榜单：全球评委选出的当月网页设计标杆，一页看完。",
     "description": "Awwwards 是全球网页设计奖项，这个页面是它的「月度最佳网站」合集，按月收录评委选出的站点，每条都能直接打开看实现。想找版式、动效与交互的参照时，比零散收藏更集中，也能当作品集参考——看别人的首屏怎么讲故事。",
     "shortDescriptionEn": "A monthly collection of the best websites chosen by Awwwards' global jury, all on one page.",
@@ -2420,9 +2411,6 @@
     "slug": "neal-fun",
     "name": "Neal.fun",
     "icon": "/icons/neal.png",
-    "screenshots": [
-      "https://solhub.work/icon/6d203e69147e97f9"
-    ],
     "shortDescription": "Neal Agarwal 的互动实验合集：宇宙尺寸、密码游戏、太空电梯，每个页面都能玩。",
     "description": "Neal.fun 是 Neal Agarwal 的互动实验合集：从地球评测、宇宙尺寸、密码游戏到太空电梯和互联网公路旅行，每个页面都是能点能玩的脑洞小项目。适合想找新奇网页的人，随手点开一个就能消磨半小时。",
     "shortDescriptionEn": "A collection of interactive experiments by Neal Agarwal, from the size of the universe to password games.",
@@ -2882,9 +2870,6 @@
     "slug": "aileak-free",
     "name": "aileak.zip /free",
     "icon": "/icons/aileak-free.png",
-    "screenshots": [
-      "https://solhub.work/icon/56b2d495ad092982"
-    ],
     "shortDescription": "收罗全网免费 AI 替代：66 个条目按「能干什么活」排列，不是跑分排行。",
     "description": "把付费 AI 产品对应的「活」拆出来，逐条给出能顶上的免费额度或开源工具，覆盖对话、写代码、出图、配音、音乐、视频、写作、搜索与笔记九类。可按分类筛选，也能按显存或「本地能跑」过滤，适合预算为零、又想把活干完的人。",
     "shortDescriptionEn": "A collection of free AI alternatives, with 66 entries sorted by the job they do.",
@@ -3751,9 +3736,6 @@
     "slug": "chatgpt",
     "name": "ChatGPT",
     "icon": "/icons/chatgpt.png",
-    "screenshots": [
-      "https://solhub.work/icon/e354c39496be64dc"
-    ],
     "shortDescription": "通用 AI 对话助手：回答问题、写作、改代码、整理思路。",
     "description": "ChatGPT 是 OpenAI 的通用对话式 AI，覆盖问答、写作、翻译、代码、头脑风暴和文件分析等场景。浏览器和手机都能用，也有面向开发者的 API。",
     "shortDescriptionEn": "A general-purpose AI chat assistant for answers, writing, code and thinking things through.",
@@ -4309,9 +4291,6 @@
     "slug": "downdetector",
     "name": "Downdetector",
     "icon": "/icons/downdetector.png",
-    "screenshots": [
-      "https://solhub.work/icon/fe0738247b82df7f"
-    ],
     "shortDescription": "看网站或服务现在是不是挂了，以及别人报障的情况。",
     "description": "Downdetector 汇总用户提交的故障报告，显示某网站或服务最近是否大量报错、问题集中在哪个功能；当你怀疑是自己网络还是对方服务器出问题时，先看这里最快。",
     "shortDescriptionEn": "Check whether a site or service is down and see what others report.",
@@ -4812,9 +4791,6 @@
     "slug": "lifex",
     "name": "LifeX",
     "icon": "/icons/lifex.png",
-    "screenshots": [
-      "https://solhub.work/icon/dd5bbd8bd5018638"
-    ],
     "shortDescription": "把人生当成游戏来经营：任务、目标、技能、收支与健康，都在一个本地单机应用里推进。",
     "description": "LifeX 是把人生当成一场游戏来经营的本地单机人生操作系统。日常作息与任务、长期目标拆解、学习/创造/健康三类技能、现实收支与游戏金币、成就和限时活动放在同一套节奏里：完成小事得经验升级，目标能拆成可推进的阶段任务，还提供今日任务建议、目标停滞提醒与周复盘/月度成长报告（AI 建议需自行配置 API Key）。数据只保存在本机，不需要注册账号，打开就能用，免费。",
     "shortDescriptionEn": "A local, single-player life operating system that turns tasks, goals, skills, finances, and health into a game.",
@@ -4844,9 +4820,6 @@
     "slug": "text-match-cuts",
     "name": "Text Match Cuts",
     "icon": "/icons/text-match-cuts.png",
-    "screenshots": [
-      "https://solhub.work/icon/9c25db9b507fad88"
-    ],
     "shortDescription": "把一个关键词做成报纸剪报的文字匹配剪辑：网页里打字、实时预览，直接下载 HD/2K/4K 视频，免费无水印。",
     "description": "Text Match Cuts 是浏览器内的「文字匹配剪辑」生成器，专门做那种一个高亮词死死定在画面中央、四周报纸页面不停闪过的视频效果。输入一个词，选报纸/纸张样式、字体、颜色和速度，预览确认后直接录成 HD、2K 或 4K 视频下载：无账号、无水印、不限次数，全部渲染在本机完成，文字和视频从不上传。适合片头、转场和标题卡快速出片。",
     "shortDescriptionEn": "A browser tool that turns one keyword into a newspaper-clipping text match cut video, free and watermark-free.",
@@ -5595,9 +5568,6 @@
     "slug": "deletetweets-mxf798ep",
     "name": "DeleteTweets",
     "icon": "https://solhub-auth.solyoung.top/icon/0239b16006954c04",
-    "screenshots": [
-      "https://solhub.work/icon/24a6c05d54eea35a"
-    ],
     "shortDescription": "Bulk delete X posts privately from your browser.",
     "description": "DeleteTweets bulk-removes X posts, retweets, replies, and likes with keyword, date, and engagement filters, archive import, backups, and local browser processing.",
     "shortDescriptionZh": "在浏览器本地批量删除 X 帖子的工具。",
@@ -6708,9 +6678,6 @@
     "slug": "wikitv",
     "name": "WikiTV",
     "icon": "/icons/wikitv.png",
-    "screenshots": [
-      "https://solhub.work/icon/b4f1553b1dae2099"
-    ],
     "shortDescription": "把任意维基百科条目变成一集现场生成的电视节目，边写边播，约 15 秒出第一张画面。",
     "description": "WikiTV 把维基百科变成一台电视：搜索或浏览任意条目后点击 Watch，AI 会依据条目撰写一集节目，并在你观看时实时生成画面。\n\n提供 22 种节目风格可选，比如黑色电影旁白；每集可以分段继续观看或下载，覆盖各语言维基百科条目，适合探索冷门知识。",
     "shortDescriptionEn": "Watch any Wikipedia article as a short TV episode, written and filmed live while you watch.",
@@ -7709,9 +7676,6 @@
     "slug": "suzu-transcribe",
     "name": "Suzu Transcribe",
     "icon": "/icons/suzu-transcribe.png",
-    "screenshots": [
-      "https://solhub.work/icon/ef38d31e2391839c"
-    ],
     "shortDescription": "粘贴 YouTube 链接或上传音频，把一首歌转写成按乐器分谱的完整乐谱。",
     "description": "Suzu Transcribe 由独立开发者 Alex Chien 打造：粘贴 YouTube 链接或上传音频文件后，模型会听完整段录音并逐段写出各件乐器的谱子。\n\n生成的乐谱可以在浏览器里边播边跟随高亮，支持五线谱或交响乐团舞台视图，AI 没把握的小节会被标出来方便核对；可导出 PDF、MuseScore、MusicXML 或 MIDI，单曲最长 10 分钟，首首免费。",
     "shortDescriptionEn": "Turn a song into a full score with one staff per instrument by pasting a YouTube link or uploading audio.",
@@ -8420,9 +8384,6 @@
     "slug": "background-noise-remover-mxuz2j6z",
     "name": "Background Noise Remover",
     "icon": "https://backgroundnoiseremover.net/og.png",
-    "screenshots": [
-      "https://solhub.work/icon/63fbed7d03ed358e"
-    ],
     "shortDescription": "在线去除音频和视频背景噪音，先免费试听30秒",
     "description": "上传音频或视频，自动分离人声并压低风扇、电流、风声等背景噪音。视频只在浏览器提取音轨上传，画面不重新编码，下载后画质不变。支持2GB、60分钟文件，免费试听30秒无需注册。",
     "websiteUrl": "https://backgroundnoiseremover.net/?utm_source=solhub.work&utm_medium=referral&utm_campaign=directory",
@@ -9829,9 +9790,6 @@
     "slug": "voicestudio",
     "name": "VoiceStudio",
     "icon": "/icons/voicestudio.png",
-    "screenshots": [
-      "https://solhub.work/icon/f9989ad69b44d630"
-    ],
     "shortDescription": "完全本地运行的开源 ElevenLabs 替代品，支持语音克隆、配音、听写、转录和有声书制作，覆盖 646 种语言。",
     "description": "VoiceStudio 是一个完全本地运行的开源 AI 语音工作台，目标是在不依赖云端的情况下完成语音克隆、音色设计、视频配音、听写、转录和有声书旁白。\n\n它支持 646 种语言，可运行在笔记本、台式机、服务器、平板和手机等多种设备上，界面提供二十多种语言；项目以 AGPL-3.0 开源，同时提供社区版、Pro 与 Cloud 选项。",
     "shortDescriptionEn": "A fully local, open-source ElevenLabs alternative for voice cloning, dubbing, transcription and audiobooks in 646 languages.",
@@ -9892,9 +9850,6 @@
     "id": "duiyidui-order-check-aylawang666-chatgpt-mxwspzl6",
     "slug": "duiyidui-order-check-aylawang666-chatgpt-mxwspzl6",
     "name": "对一对 · 订单核对助手",
-    "screenshots": [
-      "https://solhub.work/icon/e0fc6984dadf1bbc"
-    ],
     "shortDescription": "从 Excel 或 WPS 粘贴订单和收款明细，找出漏单、重号和金额差异，免费导出 CSV。",
     "description": "订单表和收款表合计都是 942.40 元，为什么还有 4 个编号要复核？打开官网就能用示例看清差异。\n\n从两张表各复制编号和金额两列，按编号核对同一币种的应收与实收。结果标出原表行号，重复编号单独列出，不自动合并。每张表最多 10,000 行，核对过程在本机浏览器内完成，无需登录。\n\n如果每月都要合并多张表，或需要处理分笔收款、退款，可在官网咨询付费定制。咨询时无需提供客户明细。",
     "websiteUrl": "https://duiyidui-order-check.aylawang666.chatgpt.site/",
@@ -10703,9 +10658,6 @@
     "slug": "famix-instagram-carousel-maker-mxy7xa8e",
     "name": "Famix Instagram Carousel Maker",
     "icon": "https://famix.io/wp-content/uploads/2026/09/transparent-logo-1.png",
-    "screenshots": [
-      "https://solhub.work/icon/8d17b9f5b76aee68"
-    ],
     "shortDescription": "Turn a wide design into 2 to 10 numbered Instagram slides.",
     "description": "A panorama, illustrated tutorial or product walkthrough can run across several Instagram slides. Open one wide image, choose how many panels to make, and review the sequence before downloading the numbered PNGs. Check the breaks between panels so that prices and headings stay readable as people swipe. The tool runs in your browser and is free to use.",
     "websiteUrl": "https://famix.io/tools/instagram/carousel-maker/",
@@ -10843,8 +10795,8 @@
     "publishedAt": "2026-12-23",
     "launchBatch": "Community",
     "verificationStatus": "verified",
-    "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
-    "verifiedAt": "2026-12-23",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
+    "verifiedAt": "2026-12-24",
     "isDemo": false
   },
   {
@@ -10869,8 +10821,8 @@
     "publishedAt": "2026-12-23",
     "launchBatch": "Community",
     "verificationStatus": "verified",
-    "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
-    "verifiedAt": "2026-12-23",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
+    "verifiedAt": "2026-12-24",
     "isDemo": false
   },
   {
@@ -10900,8 +10852,8 @@
     "publishedAt": "2026-12-23",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://trawltools.com/（HTTP 200），核对页面标题「Self-Hosted Scraping for Apps and AI Agents - TRAWL」与简介/内容一致后收录（2026-12-23）。",
-    "verifiedAt": "2026-12-23",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
+    "verifiedAt": "2026-12-24",
     "isDemo": false,
     "makerType": "indie"
   },
@@ -10932,8 +10884,8 @@
     "publishedAt": "2026-12-23",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://reverseapi.dev/（HTTP 200），核对页面标题「Turn websites into APIs · Reverse API Engineer」与简介/内容一致后收录（2026-12-23）。",
-    "verifiedAt": "2026-12-23",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
+    "verifiedAt": "2026-12-24",
     "isDemo": false,
     "makerType": "indie"
   },
@@ -10963,8 +10915,8 @@
     "publishedAt": "2026-12-23",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://semblense.ricobeck.de/（HTTP 200），核对页面标题「Semblense for Immich — Your Immich library, on your Mac」与简介/内容一致后收录（2026-12-23）。",
-    "verifiedAt": "2026-12-23",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
+    "verifiedAt": "2026-12-24",
     "isDemo": false,
     "makerType": "indie"
   },
@@ -10994,8 +10946,8 @@
     "publishedAt": "2026-12-23",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://www.designshippers.com/apple/（HTTP 200），核对页面标题「Apple’s First Offices · Cupertino, 1977–78」与简介/内容一致后收录（2026-12-23）。",
-    "verifiedAt": "2026-12-23",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
+    "verifiedAt": "2026-12-24",
     "isDemo": false,
     "makerType": "indie"
   },
@@ -11025,8 +10977,8 @@
     "publishedAt": "2026-12-23",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://www.hyvector.com/（HTTP 200），核对页面标题「Hyvector - Free Browser-Based SVG & Vector Graphics Editor」与简介/内容一致后收录（2026-12-23）。",
-    "verifiedAt": "2026-12-23",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
+    "verifiedAt": "2026-12-24",
     "isDemo": false,
     "makerType": "indie"
   },
@@ -11057,8 +11009,8 @@
     "publishedAt": "2026-12-23",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://github.com/lone-lang/lone（HTTP 200），核对页面标题「GitHub - lone-lang/lone: The standalone Linux Lisp · GitHub」与简介/内容一致后收录（2026-12-23）。",
-    "verifiedAt": "2026-12-23",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
+    "verifiedAt": "2026-12-24",
     "isDemo": false,
     "makerType": "indie"
   },
@@ -11447,9 +11399,6 @@
     "slug": "keyvalstore",
     "name": "Keyvalstore",
     "icon": "/icons/keyvalstore.svg",
-    "screenshots": [
-      "https://solhub.work/icon/e59280c42d87c2a7"
-    ],
     "shortDescription": "给人类和 AI 智能体用的 HTTP 键值存储：把笔记、任务进度和结果存到一个 key 下，随时取回继续工作流。",
     "description": "Keyvalstore 是一个极简的 HTTP 键值存储服务，主打“给人和 AI 智能体共用”：你可以把笔记、任务进度和中间结果保存在某个 key 下。\n\n之后通过 HTTP 就能把这些内容取回来，用于恢复中断的工作流，或在同事与 AI 智能体之间交接任务；它不需要复杂配置，适合当作轻量的共享状态层。",
     "shortDescriptionEn": "An HTTP key-value store for humans and AI agents to save notes, task progress and results under a key and resume work later.",
@@ -11585,9 +11534,6 @@
     "slug": "unwind-kit-my04c5io",
     "name": "Unwind Kit",
     "icon": "https://www.unwindkit.com/images/experiences/home/og/cover.jpg",
-    "screenshots": [
-      "https://solhub.work/icon/189c9be8d1d74b2b"
-    ],
     "shortDescription": "打开浏览器就能玩的解压玩具和小游戏，无需下载或注册。",
     "description": "Unwind Kit 是一个免费的在线互动游乐场。轻点、拖动或画圈，画面和声音会跟着手势变化。想在工作间隙放松一下，可以随手玩几秒，也可以慢慢创作一段节奏，或挑战自己的游戏纪录。无需下载或注册。",
     "websiteUrl": "https://www.unwindkit.com/",
@@ -11748,7 +11694,7 @@
     "publishedAt": "2026-12-24",
     "launchBatch": "Community",
     "verificationStatus": "verified",
-    "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-24",
     "isDemo": false
   },
@@ -11776,7 +11722,7 @@
     "publishedAt": "2026-12-24",
     "launchBatch": "Community",
     "verificationStatus": "verified",
-    "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-24",
     "isDemo": false
   },
@@ -11803,7 +11749,7 @@
     "publishedAt": "2026-12-24",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://www.adriankrebs.ch/hn-lab-sentiment/（HTTP 200），核对页面标题「Hacker News sentiment towards AI labs」与简介/内容一致后收录（2026-12-24）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-24",
     "isDemo": false,
     "makerType": "indie"
@@ -11831,7 +11777,7 @@
     "publishedAt": "2026-12-24",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://random.earth/（HTTP 200），核对页面标题「random.earth - Discover amazing places」与简介/内容一致后收录（2026-12-24）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-24",
     "isDemo": false,
     "makerType": "indie"
@@ -11859,7 +11805,7 @@
     "publishedAt": "2026-12-24",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://pzlgames.com/games/rarewords/（HTTP 200），核对页面标题「Rarewords: The Daily Rare Words Game — PZL games」与简介/内容一致后收录（2026-12-24）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-24",
     "isDemo": false,
     "makerType": "indie"
@@ -11887,7 +11833,7 @@
     "publishedAt": "2026-12-24",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://karimmaassen.com/cubicles/（HTTP 200），核对页面标题「Cubicles」与简介/内容一致后收录（2026-12-24）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-24",
     "isDemo": false,
     "makerType": "indie"
@@ -11916,7 +11862,7 @@
     "publishedAt": "2026-12-24",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://github.com/otthe/elda（HTTP 200），核对页面标题「GitHub - otthe/elda: Erlang with simpler syntax and a live-reloading shell · GitHub」与简介/内容一致后收录（2026-12-24）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-24",
     "isDemo": false,
     "makerType": "indie"
@@ -11945,7 +11891,7 @@
     "publishedAt": "2026-12-24",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://github.com/Cevanos/CeDesk（HTTP 200），核对页面标题「GitHub - Cevanos/CeDesk: Open-source help desk: tickets, email, customer portal, SLAs, automations, 」与简介/内容一致后收录（2026-12-24）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-24",
     "isDemo": false,
     "makerType": "indie"
@@ -11974,7 +11920,7 @@
     "publishedAt": "2026-12-24",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://github.com/ianchitdas/Jade（HTTP 200），核对页面标题「GitHub - ianchitdas/Jade: Jade is an AI-native desktop workspace that gives humans and AI agents a s」与简介/内容一致后收录（2026-12-24）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-24",
     "isDemo": false,
     "makerType": "indie"
@@ -12031,7 +11977,7 @@
     "publishedAt": "2026-12-24",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://pinnacle-os.eu/（HTTP 200），核对页面标题「Pinnacle, an operating system in Rust」与简介/内容一致后收录（2026-12-24）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-24",
     "isDemo": false,
     "makerType": "indie"
@@ -12059,7 +12005,7 @@
     "publishedAt": "2026-12-24",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://adam.am/saysans/（HTTP 200），核对页面标题「Say Sans: see how English sounds」与简介/内容一致后收录（2026-12-24）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-24",
     "isDemo": false,
     "makerType": "indie"
@@ -12088,7 +12034,7 @@
     "publishedAt": "2026-12-24",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://github.com/ParzivalHack/VideoShell（HTTP 200），核对页面标题「GitHub - ParzivalHack/VideoShell: VideoShell easily turns your terminal session into a shareable MP4」与简介/内容一致后收录（2026-12-24）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-24",
     "isDemo": false,
     "makerType": "indie"
@@ -12117,7 +12063,7 @@
     "publishedAt": "2026-12-24",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://wavespace.mondobe.com/（HTTP 200），核对页面标题「Wavespace」与简介/内容一致后收录（2026-12-24）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-24",
     "isDemo": false,
     "makerType": "indie"
@@ -12146,7 +12092,7 @@
     "publishedAt": "2026-12-24",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://plattegruber.github.io/kitbash-ui/（HTTP 200），核对页面标题「Kitbash example」与简介/内容一致后收录（2026-12-24）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-24",
     "isDemo": false,
     "makerType": "indie"
@@ -12174,7 +12120,7 @@
     "publishedAt": "2026-12-24",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://eieio.games/shellvetica/（HTTP 200），核对页面标题「The Shellvetica Font Operating System」与简介/内容一致后收录（2026-12-24）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-24",
     "isDemo": false,
     "makerType": "indie"
@@ -12203,7 +12149,7 @@
     "publishedAt": "2026-12-24",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://vehpus.github.io/singing-synthesis/（HTTP 200），核对页面标题「MusicXML Singer」与简介/内容一致后收录（2026-12-24）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-24",
     "isDemo": false,
     "makerType": "indie"
@@ -12232,7 +12178,7 @@
     "publishedAt": "2026-12-24",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://cherrypick.tolgahanbora.com/（HTTP 200），核对页面标题「Cherrypick — Free Visual Reference Board for AI & Design」与简介/内容一致后收录（2026-12-24）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-24",
     "isDemo": false,
     "makerType": "indie"
@@ -12261,7 +12207,7 @@
     "publishedAt": "2026-12-24",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://github.com/erfanzar/inferrax（HTTP 200），核对页面标题「GitHub - erfanzar/inferrax: Independent Rust + Metal 4.1 LLM inference and serving engine for Apple 」与简介/内容一致后收录（2026-12-24）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-24",
     "isDemo": false,
     "makerType": "indie"
@@ -12290,7 +12236,7 @@
     "publishedAt": "2026-12-24",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://github.com/manurueda/dardo（HTTP 200），核对页面标题「GitHub - manurueda/dardo: Tell your Mac what to do. An open-source voice and screen agent in Rust th」与简介/内容一致后收录（2026-12-24）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-24",
     "isDemo": false,
     "makerType": "indie"
@@ -12318,7 +12264,7 @@
     "publishedAt": "2026-12-24",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://shipquest.app/（HTTP 200），核对页面标题「ShipQuest — Find demand before you build」与简介/内容一致后收录（2026-12-24）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-24",
     "isDemo": false,
     "makerType": "indie"
@@ -12347,9 +12293,93 @@
     "publishedAt": "2026-12-24",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://summer.janjongboom.com/（HTTP 200），核对页面标题「Summer Challenge · Practice」与简介/内容一致后收录（2026-12-24）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-24",
     "isDemo": false,
     "makerType": "indie"
+  },
+  {
+    "id": "dengxu-live-demo-t6m2k-h-shaoyong1024-ch-my1cotyo",
+    "slug": "dengxu-live-demo-t6m2k-h-shaoyong1024-ch-my1cotyo",
+    "name": "灯序离线会务台",
+    "icon": "https://solhub.work/icon/09df782aac8a48fe",
+    "screenshots": [
+      "https://solhub.work/icon/d7df45f39e9a4e8d",
+      "https://solhub.work/icon/8eda405bdbf94fd5",
+      "https://solhub.work/icon/a7c6ef316b9944d2",
+      "https://solhub.work/icon/9d1581e00f674172"
+    ],
+    "shortDescription": "给行政和会务团队的年会双屏工具。电脑上切节目、倒计时，观众只看舞台画面。官网有 20 秒免费试演，付费团队版支持离线使用。",
+    "description": "主持人临时把合影提前，工作人员可以在电脑上直接点选节目，不必在大屏上翻找文件。\n\n用 Windows 电脑连接投影或大屏，按 Win + P 选择「扩展」，把观众窗口拖到副屏。控制台留在电脑上，可切换迎宾、节目提示和倒计时。\n\n团队版解压后用新版 Chrome 或 Edge 打开，不用安装，可断网运行。内部免费活动可导入最多 2,000 个匿名编号，每轮抽取 1–8 个，同场不重复。支持导出 CSV 明细和备份恢复。\n\n官网提供 20 秒样例试演。团队版首单 499 元，仅限首个成交团队。一个团队可以在多场活动使用当前版本，不含设备、定制和驻场服务。正式活动前请在现场设备上试屏。\n\n本产品由 AI 辅助开发。",
+    "websiteUrl": "https://dengxu-live-demo-t6m2k.h-shaoyong1024.chatgpt.site/",
+    "category": "work-flow",
+    "tags": [
+      "年会",
+      "会务",
+      "双屏",
+      "倒计时",
+      "节目切换",
+      "离线工具",
+      "办公效率"
+    ],
+    "developerName": "灯序",
+    "developerLogin": "u1808825260",
+    "submittedBy": "u1808825260",
+    "publishedAt": "2026-12-24",
+    "launchBatch": "Community",
+    "verificationStatus": "verified",
+    "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
+    "verifiedAt": "2026-12-24",
+    "isDemo": false
+  },
+  {
+    "id": "sleepcalcpro-my1ct9q9",
+    "slug": "sleepcalcpro-my1ct9q9",
+    "name": "SleepCalcPro",
+    "shortDescription": "按90分钟睡眠周期算出最佳入睡和起床时间的免费计算器",
+    "description": "输入起床时间或入睡时间，SleepCalcPro 按90分钟睡眠周期倒推最佳就寝或起床时刻，并支持自定义入睡耗时。另有午睡时长、睡眠债计算和常见起床时间对照表，全部在浏览器本地计算，无需注册。",
+    "websiteUrl": "https://sleepcalcpro.com",
+    "category": "util-calc",
+    "tags": [
+      "睡眠计算",
+      "作息规划",
+      "免费工具",
+      "无需注册"
+    ],
+    "developerName": "SleepCalcPro",
+    "developerLogin": "hello",
+    "submittedBy": "hello",
+    "publishedAt": "2026-12-24",
+    "launchBatch": "Community",
+    "verificationStatus": "verified",
+    "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
+    "verifiedAt": "2026-12-24",
+    "isDemo": false
+  },
+  {
+    "id": "inkorbit-reading-deed-my1of7k9",
+    "slug": "inkorbit-reading-deed-my1of7k9",
+    "name": "谁在弹琴 · 英文科幻精读",
+    "icon": "https://inkorbit-reading.deed.page/cover.png",
+    "shortDescription": "用 314 个英文词追查一架自己响起来的钢琴，边读边核对译文，做三道带解析的阅读题。",
+    "description": "太空城里，市场的卷帘门一开，隔壁的钢琴就会响。调律师双手还揣在口袋里。谁在弹琴？\n\n选自英文科幻小说《钢琴里的天气》第一章。先读五节短文，再按需展开中文译文与语言点。看句首的 From 怎样引出倒装，试着从上下文分清 felt 是动词还是名词。三道阅读题答完就能看解析、回到原句或重做。\n\n网页免费，无需登录。可继续免费读完十二章英文原作，另有可选的付费离线 EPUB 与中文选段伴读。小说、封面、译文和练习均由 AI 生成。",
+    "websiteUrl": "https://inkorbit-reading.deed.page/",
+    "category": "create-practice",
+    "tags": [
+      "英语精读",
+      "科幻",
+      "阅读",
+      "双语",
+      "英语学习"
+    ],
+    "developerName": "墨轨小铺 · Ink Orbit",
+    "developerLogin": "inkorbit_studio",
+    "submittedBy": "inkorbit_studio",
+    "publishedAt": "2026-12-24",
+    "launchBatch": "Community",
+    "verificationStatus": "verified",
+    "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
+    "verifiedAt": "2026-12-24",
+    "isDemo": false
   }
 ]

@@ -1,13 +1,8 @@
 ---
 /**
- * 我的权益（/rewards/）
- *
- * 2026-12-24：任务中心已并入社区「任务」tab（/world/?tab=tasks），
- * 这里只保留「我的权益卡」资产页；旧链接 /rewards/?tab=tasks 自动跳到社区任务。
+ * 旧「我的权益」入口已并入「我的积分」（/wallet/#benefits）。
+ * 保留此路由做客户端重定向，旧链接、书签与站外引用不会 404。
  */
-import BaseLayout from "@/layouts/BaseLayout.astro";
-import MyRewards from "@/islands/MyRewards.tsx";
-import AdRail from "@/islands/AdRail.tsx";
 import { p } from "@/lib/paths";
 import type { Locale } from "@/i18n";
 import { usesEnglishCopy } from "@/i18n";
@@ -17,54 +12,23 @@ interface Props {
 }
 const locale: Locale = Astro.props.locale ?? "zh";
 const en = usesEnglishCopy(locale);
-const tasksHref = p("/world/?tab=tasks", locale);
+const target = `${p("/wallet/", locale)}#benefits`;
 ---
 
-<BaseLayout
-  title={en ? "My benefits · SolHub" : "我的权益 · SolHub"}
-  description={
-    en
-      ? "Benefit cards you earned from SolHub tasks and events: use them directly for arena entries, boosts, AI chats, bounties, sponsor slots and more."
-      : "你通过 SolHub 任务与活动获得的权益卡：可直接抵擂台报名、产品助推、AI 对话、悬赏托管、赞助位与活动发布。"
-  }
-  route="/rewards/"
-  locale={locale}
->
-  {/* 与 /launches/、/events/ 同一套页头：标题 + 胶囊 + 底部分界线 */}
-  <section class="border-b border-border bg-secondary/30 py-6 sm:py-8">
-    <div class="container-page">
-      <div class="flex flex-wrap items-center gap-2">
-        <h1 class="font-display text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
-          {en ? "My benefits" : "我的权益"}
-        </h1>
-        <span class="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] text-muted-foreground">{en ? "Benefit cards" : "权益卡"}</span>
-        <span class="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] text-muted-foreground">{en ? "Free, no trading" : "免费获得 · 不可交易"}</span>
-        <span class="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] text-muted-foreground">{en ? "Use at checkout" : "场景直接抵扣"}</span>
-        <a
-          href={tasksHref}
-          class="ml-auto inline-flex h-8 items-center gap-1 rounded-full border border-border bg-card px-3 text-[12px] font-medium text-foreground/80 transition-colors hover:border-foreground/25 hover:text-foreground"
-        >
-          {en ? "Go to tasks" : "去做任务"}
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <section class="pt-6 pb-8 sm:pt-8 sm:pb-12">
-    <div class="container-page">
-      <div class="lg:flex lg:items-stretch lg:gap-6">
-        <div class="min-w-0 flex-1">
-          <MyRewards client:load locale={locale} />
-        </div>
-        <AdRail client:idle locale={locale} />
-      </div>
-    </div>
-  </section>
-  {/* 任务中心已搬到社区：旧的「任务 / 卡 / 市场」tab 链接自动跳过去 */}
-  <script is:inline define:vars={{ tasksHref }}>
-    (function () {
-      var tab = new URLSearchParams(location.search).get("tab");
-      if (tab && tab !== "mine") location.replace(tasksHref);
-    })();
-  </script>
-</BaseLayout>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <meta http-equiv="refresh" content={`0;url=${target}`} />
+    <link rel="canonical" href={target} />
+    <title>{en ? "My points · SolHub" : "我的积分 · SolHub"}</title>
+  </head>
+  <body>
+    <p>
+      <a href={target}>{en ? "Continue to My points →" : "前往我的积分 →"}</a>
+    </p>
+    <script is:inline define:vars={{ target }}>
+      location.replace(target);
+    </script>
+  </body>
+</html>

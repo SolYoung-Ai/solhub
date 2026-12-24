@@ -1,6 +1,8 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import Wallet from "@/islands/Wallet.tsx";
+import MyRewards from "@/islands/MyRewards.tsx";
+import { p } from "@/lib/paths";
 import type { Locale } from "@/i18n";
 import { usesEnglishCopy } from "@/i18n";
 
@@ -8,29 +10,49 @@ interface Props {
   locale?: Locale;
 }
 const locale: Locale = Astro.props.locale ?? "zh";
+const en = usesEnglishCopy(locale);
 ---
 
 <BaseLayout
-  title={usesEnglishCopy(locale) ? "My wallet · SolHub" : "我的钱包 · SolHub"}
+  title={en ? "My points · SolHub" : "我的积分 · SolHub"}
   description={
-    usesEnglishCopy(locale)
-      ? "Your SolHub points: top up, balance and activity — spend points on listings past your free quota or on sponsored slots."
-      : "SolHub 积分钱包：余额、可用积分、邀请码与邀请奖励，可用于免费额度外的产品上架与赞助位。"
+    en
+      ? "Your SolHub points in one place: balance, activity, top-up, redeem codes, ways to earn and benefit cards."
+      : "SolHub 我的积分：余额、流水、充值、兑换码、赚积分与权益卡一页看全。"
   }
   route="/wallet/"
   locale={locale}
 >
   <div class="container-page py-10">
-    <div class="mb-6">
-      <h1 class="font-display text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
-        {usesEnglishCopy(locale) ? "My wallet" : "我的钱包"}
-      </h1>
-      <p class="mt-1 text-[13px] text-muted-foreground">
-        {usesEnglishCopy(locale)
-          ? "Top up points with Alipay or PayPal — spend them on extra listings, events or sponsored slots."
-          : "用支付宝或 PayPal 充值积分，可用于上架更多产品、发布活动或投放赞助位。"}
-      </p>
+    <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <h1 class="font-display text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
+          {en ? "My points" : "我的积分"}
+        </h1>
+        <p class="mt-1 text-[13px] text-muted-foreground">
+          {en
+            ? "Balance, activity, top-up, redeem codes, ways to earn and benefit cards — all on this page."
+            : "余额、流水、充值、兑换码、赚积分与权益卡，一页看全。"}
+        </p>
+      </div>
+      <a href={p("/world/?tab=tasks", locale)} class="btn btn-outline btn-sm">
+        {en ? "Earn points with tasks" : "做任务赚积分"}
+      </a>
     </div>
     <Wallet client:load locale={locale} />
+    <section id="benefits" class="mt-8 scroll-mt-24">
+      <div class="mb-3 flex flex-wrap items-center gap-2">
+        <h2 class="font-display text-lg font-extrabold tracking-tight text-foreground">
+          {en ? "Benefit cards" : "权益卡"}
+        </h2>
+        <span class="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] text-muted-foreground">
+          {en ? "Free, no trading" : "免费获得 · 不可交易"}
+        </span>
+        <span class="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] text-muted-foreground">
+          {en ? "Use at checkout" : "场景直接抵扣"}
+        </span>
+      </div>
+      <MyRewards client:load locale={locale} />
+    </section>
   </div>
 </BaseLayout>

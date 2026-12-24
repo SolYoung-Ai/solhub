@@ -88,6 +88,7 @@ export default function TopUp({ locale = "zh" }: Props) {
   const [data, setData] = useState<WalletData | null>(null);
   const [plans, setPlans] = useState<PayPlan[]>([]);
   const [ppPlans, setPpPlans] = useState<PaypalPlan[]>([]);
+  const [plansState, setPlansState] = useState<"loading" | "ready" | "error">("loading");
 
   const [pick, setPick] = useState<number | null>(null);
   const [pickMethod, setPickMethod] = useState<"alipay" | "paypal">("alipay");
@@ -155,6 +156,9 @@ export default function TopUp({ locale = "zh" }: Props) {
     if (planRes?.ok) {
       setPlans(planRes.plans);
       setPpPlans(planRes.paypal || []);
+      setPlansState("ready");
+    } else {
+      setPlansState("error");
     }
     if (res.ok) {
       setData(res.data);
@@ -494,7 +498,7 @@ export default function TopUp({ locale = "zh" }: Props) {
     );
   }
 
-  /* ---------------- 充值通道未开通 ---------------- */
+  /* ---------------- 套餐未取到（加载失败） ---------------- */
   if (!tiers.length) {
     return (
       <div className="mx-auto max-w-[560px]">
@@ -509,16 +513,27 @@ export default function TopUp({ locale = "zh" }: Props) {
             <Clock className="h-5 w-5" aria-hidden="true" />
           </span>
           <h2 className="mt-4 font-display text-[18px] font-bold text-foreground">
-            {en ? "Top-up isn't live yet" : "充值通道正在开通中"}
+            {plansState === "loading"
+              ? en ? "Loading top-up plans…" : "正在获取充值套餐…"
+              : en ? "Couldn't load top-up plans" : "暂时无法获取充值套餐"}
           </h2>
           <p className="mt-2 text-[13px] leading-6 text-muted-foreground">
-            {en
-              ? "Payment channels aren't configured yet. Redeem codes in your wallet still work."
-              : "支付通道还没有配置完成，当前可以先在钱包页使用兑换码。"}
+            {plansState === "loading"
+              ? en
+                ? "Fetching the latest plans for Alipay and PayPal."
+                : "正在获取支付宝 / PayPal 的最新充值套餐。"
+              : en
+                ? "The payment channel is available, but plans failed to load. Try again — redeem codes in your wallet still work."
+                : "支付通道正常，只是套餐没有加载出来。请重试；钱包页的兑换码仍然可用。"}
           </p>
-          <a href={p("/wallet/", locale)} className="btn btn-outline btn-lg mt-5 sm:px-6">
-            {en ? "Back to wallet" : "返回钱包"}
-          </a>
+          <div className="mt-5 flex flex-wrap justify-center gap-2">
+            <button type="button" onClick={() => void load()} className="btn btn-accent btn-lg sm:px-6">
+              {en ? "Retry" : "重试"}
+            </button>
+            <a href={p("/wallet/", locale)} className="btn btn-outline btn-lg sm:px-6">
+              {en ? "Back to wallet" : "返回钱包"}
+            </a>
+          </div>
         </section>
       </div>
     );

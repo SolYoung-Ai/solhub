@@ -91,6 +91,8 @@ export default function Wallet({ locale = "zh" }: Props) {
   const [plans, setPlans] = useState<PayPlan[]>([]);
   /* PayPal 收款链接档位（美元）：来自 Worker 的 PAYPAL_LINKS */
   const [ppPlans, setPpPlans] = useState<PaypalPlan[]>([]);
+  /* 充值套餐加载状态：区分「加载中」和「失败」，不要用空数组显示成通道未开通 */
+  const [plansState, setPlansState] = useState<"loading" | "ready" | "error">("loading");
 
   /* 合并支付宝档（¥）与 PayPal 档（$），按积分去重排序 */
   const tiers = useMemo(() => {
@@ -116,6 +118,9 @@ export default function Wallet({ locale = "zh" }: Props) {
     if (planRes && planRes.ok) {
       setPlans(planRes.plans);
       setPpPlans(planRes.paypal || []);
+      setPlansState("ready");
+    } else {
+      setPlansState("error");
     }
     if (res.ok) {
       setData(res.data);
@@ -196,7 +201,7 @@ export default function Wallet({ locale = "zh" }: Props) {
         <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-[18px] border border-border bg-card text-accent">
           <WalletIcon className="h-6 w-6" aria-hidden="true" />
         </span>
-        <h1 className="mt-4 font-display text-xl font-extrabold text-foreground">{en ? "Sign in to open your wallet" : "登录后查看我的钱包"}</h1>
+        <h1 className="mt-4 font-display text-xl font-extrabold text-foreground">{en ? "Sign in to see your points" : "登录后查看我的积分"}</h1>
         <p className="mx-auto mt-2 max-w-sm text-[13px] leading-6 text-muted-foreground">
           {en
             ? "Your points, balance and activity live with your SolHub account."
@@ -306,12 +311,23 @@ export default function Wallet({ locale = "zh" }: Props) {
               {notice.text}
             </p>
           )}
-          {tiers.length === 0 ? (
-            <p className="text-[12px] leading-5 text-muted-foreground">
-              {en
-                ? "Top-up isn't live yet — existing redeem codes below still work."
-                : "充值通道正在开通中，暂时先用下面的兑换码。"}
+          {plansState === "loading" ? (
+            <p className="flex items-center gap-2 text-[12px] leading-5 text-muted-foreground">
+              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+              {en ? "Loading top-up plans…" : "正在获取充值套餐…"}
             </p>
+          ) : plansState === "error" || tiers.length === 0 ? (
+            <>
+              <p className="text-[12px] leading-5 text-muted-foreground">
+                {en
+                  ? "Couldn't load top-up plans right now. Refresh to retry — top-up is still available, and redeem codes below work too."
+                  : "暂时无法获取充值套餐，请刷新重试；充值功能正常，也可以继续使用下面的兑换码。"}
+              </p>
+              <a href={p("/wallet/topup/", locale)} className="btn btn-accent btn-lg mt-4 w-full sm:w-auto sm:px-6">
+                {en ? "Open top-up page" : "进入充值页"}
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+            </>
           ) : (
             <>
               <p className="text-[13px] leading-6 text-muted-foreground">

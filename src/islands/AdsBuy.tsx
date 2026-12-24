@@ -176,10 +176,19 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
         </div>
         <ol className="space-y-2.5 px-5 py-4 text-[13px] leading-6 text-foreground/80">
           <li>{en ? "1. Sign in and pick a product listed under your account." : "1. 登录后，从自己名下的已收录产品里选一个要展示的产品。"}</li>
-          <li>{en ? "2. Pay 1800 points per week (or use a 7-day sponsor card)." : "2. 支付 1800 积分投放 7 天，或使用「赞助 7 天投放卡」免费抵扣。"}</li>
-          <li>{en ? "3. The card appears in the right rail across the site for 7 days, marked “Sponsored”." : "3. 卡片会在全站右侧赞助栏展示 7 天，并明确标注「赞助」。"}</li>
+          <li>{en ? `2. Pay ${PUBLIC_PRICE} points per week (or use a 7-day sponsor card).` : `2. 支付 ${PUBLIC_PRICE} 积分投放 ${PUBLIC_DAYS} 天，或使用「赞助 ${PUBLIC_DAYS} 天投放卡」免费抵扣。`}</li>
+          <li>{en ? "3. The card appears in the right rail across the site for 7 days, marked “Sponsored”." : `3. 卡片会在全站右侧赞助栏展示 ${PUBLIC_DAYS} 天，并明确标注「赞助」。`}</li>
           <li>{en ? "4. Paid slots never change organic product ranking or buy a verified badge." : "4. 付费赞助不改变自然产品排名，也买不到「已核验」徽章。"}</li>
         </ol>
+        <div className="border-t border-border bg-secondary/30 px-5 py-4 text-[12px] leading-6 text-muted-foreground">
+          <p className="font-semibold text-foreground">{en ? "What you get" : "展示说明与预期"}</p>
+          <ul className="mt-1.5 space-y-1">
+            <li>{en ? "Placement: right-hand sponsor rail on Home, Products, Community, Events, Developers and My points pages (up to 6 cards per page)." : "展示位置：首页、产品、社区、活动、开发者、我的积分等页面的右侧赞助栏，每页最多 6 格。"}</li>
+            <li>{en ? `Duration: ${PUBLIC_DAYS} days from booking, then automatically removed; renew anytime.` : `展示时长：投放后连续 ${PUBLIC_DAYS} 天，到期自动下架，可随时续投。`}</li>
+            <li>{en ? "Card: your product icon, name, one-line pitch and a direct link, always labeled “Sponsored”." : "卡片样式：产品图标、名称、一句话介绍与直达链接，始终标注「赞助」。"}</li>
+            <li>{en ? "Exposure: we don't have historical impression/click statistics to promise a number yet. Actual views depend on page traffic; no guaranteed impressions are sold." : "预计曝光：站内暂无历史曝光 / 点击统计，因此不承诺具体曝光量；实际曝光取决于页面访问量，按展示位置和时长售卖，不保证曝光数字。"}</li>
+          </ul>
+        </div>
       </section>
     </div>
   );
@@ -502,7 +511,7 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
               {en ? `Use a 7-day sponsor card (you have ${adCards.length})` : `使用赞助 7 天投放卡（你有 ${adCards.length} 张）`}
             </span>
             <span className="block text-[11px] text-muted-foreground">
-              {en ? "Free 7-day slot — no points deducted." : "投放 7 天不扣积分，卡会即时标记为已使用。"} · <a className="text-accent hover:underline" href="/rewards/?tab=mine">{en ? "My benefits" : "我的权益"}</a>
+              {en ? "Free 7-day slot — no points deducted." : "投放 7 天不扣积分，卡会即时标记为已使用。"} · <a className="text-accent hover:underline" href="/wallet/#benefits">{en ? "My benefits" : "我的权益"}</a>
             </span>
           </span>
         </label>

@@ -22,7 +22,7 @@ describe("登录回跳 safeNextPath", () => {
       "",
       "world/",
     ]) {
-      expect(safeNextPath(raw, "zh"), raw).toBe("/my-submissions/");
+      expect(safeNextPath(raw, "zh"), raw).toBe("/");
     }
   });
 

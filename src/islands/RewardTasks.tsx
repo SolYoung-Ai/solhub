@@ -425,7 +425,7 @@ export default function RewardTasks({
               type="button"
               onClick={() => {
                 if (onOpenMine) onOpenMine();
-                else window.location.href = p("/rewards/?tab=mine", locale);
+                else window.location.href = p("/wallet/", locale) + "#benefits";
               }}
               className="inline-flex items-center gap-1 font-semibold underline underline-offset-2"
             >

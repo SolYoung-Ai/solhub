@@ -100,7 +100,7 @@ export interface CreatorList {
   total: number;
   counts: { all: number; verified: number; products: number };
   /** 账号统计：注册用户（含官方/编辑部，与列表总数一致）、其中已提交产品的开发者 */
-  stats: { registeredUsers: number; developers: number; officialAccounts: number };
+  stats: { registeredUsers: number; developers: number; officialAccounts: number; verifiedDevelopers: number };
   creators: Creator[];
   /** 还有下一页（服务端按 offset 分页，避免名录一多就只给前 N 个人） */
   hasMore?: boolean;
@@ -134,7 +134,7 @@ export async function fetchCreators(
   const empty: CreatorList = {
     total: 0,
     counts: { all: 0, verified: 0, products: 0 },
-    stats: { registeredUsers: 0, developers: 0, officialAccounts: 0 },
+    stats: { registeredUsers: 0, developers: 0, officialAccounts: 0, verifiedDevelopers: 0 },
     creators: [],
     hasMore: false,
   };
@@ -153,6 +153,7 @@ export async function fetchCreators(
         registeredUsers: Number(data.stats?.registeredUsers) || 0,
         developers: Number(data.stats?.developers) || 0,
         officialAccounts: Number(data.stats?.officialAccounts) || 0,
+        verifiedDevelopers: Number(data.stats?.verifiedDevelopers) || 0,
       },
       creators: Array.isArray(data.creators) ? data.creators : [],
       hasMore: !!data.hasMore,

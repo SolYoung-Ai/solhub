@@ -105,7 +105,7 @@ export const ja: Record<string, string> = {
 
   // ツール一覧
   "tools.eyebrow": "ツール",
-  "tools.title": "無料オンラインツールボックス",
+  "tools.title": "オンラインツール",
   "tools.desc": "シンプルで実用的、そして無料。すべてのツールはすぐ使えてログイン不要。入力はブラウザ内だけで処理され、サーバーには送信されません。",
   "tools.all": "すべて",
   "tools.communityTitle": "コミュニティツール",
@@ -230,7 +230,7 @@ export const ja: Record<string, string> = {
   "footer.products": "プロダクト",
   "footer.discover": "発見",
   "footer.launches": "プロダクト",
-  "footer.tools": "無料オンラインツールボックス",
+  "footer.tools": "オンラインツール",
   "footer.about": "SolHub について",
   "footer.privacy": "プライバシー",
   "footer.github": "GitHub プロジェクト",
@@ -262,7 +262,7 @@ export const ja: Record<string, string> = {
   "toolui.limitsTitle": "制限とプライバシー",
   "toolui.faqTitle": "よくある質問",
   "toolui.relatedTitle": "関連ツール",
-  "toolui.backAll": "ツールボックスに戻る",
+  "toolui.backAll": "ツールに戻る",
   "toolui.breadcrumbHome": "ホーム",
   "toolui.breadcrumbTools": "ツール",
   "toolui.copyOutput": "結果をコピー",

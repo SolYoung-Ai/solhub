@@ -639,7 +639,7 @@ export default function BountyBoard({ locale = "zh" }: { locale?: Locale }) {
                     {en ? `Use a bounty card (you have ${bountyCards.length})` : `使用悬赏次卡（你有 ${bountyCards.length} 张）`}
                   </span>
                   <span className="block text-[11px] text-muted-foreground">
-                    {en ? "Covers up to 400 pts of escrow (no change if smaller; pay the rest)." : "最多抵扣 400 积分托管（托管不足 400 按实际抵扣、不找零；超出部分补差价）。"} · <a className="text-accent hover:underline" href="/rewards/?tab=mine">{en ? "My benefits" : "我的权益"}</a>
+                    {en ? "Covers up to 400 pts of escrow (no change if smaller; pay the rest)." : "最多抵扣 400 积分托管（托管不足 400 按实际抵扣、不找零；超出部分补差价）。"} · <a className="text-accent hover:underline" href="/wallet/#benefits">{en ? "My benefits" : "我的权益"}</a>
                   </span>
                 </span>
               </label>

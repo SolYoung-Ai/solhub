@@ -667,10 +667,11 @@ html.dark .app-topbar {
     border: 0;
     border-top: 1px solid rgb(16 16 20 / 0.08);
     border-radius: 0;
-    background-color: rgb(255 255 255 / 0.92);
+    /* 底栏用接近不透明的实底：半透明会让滚过的正文透过底栏与标签叠成「重影」 */
+    background-color: rgb(255 255 255 / 0.99);
     background-image: none;
     box-shadow: 0 -1px 2px rgb(9 9 11 / 0.03);
-    backdrop-filter: blur(24px) saturate(180%);
+    isolation: isolate;
   }
 }
 @media (min-width: 1024px) {
@@ -711,6 +712,12 @@ html.dark .app-topbar {
   border-radius: 15px;
   -webkit-tap-highlight-color: transparent;
   transition: color 0.2s ease, transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+  text-shadow: none;
+  -webkit-font-smoothing: antialiased;
+}
+.app-tabbar a span {
+  white-space: nowrap;
+  text-shadow: none;
 }
 /* 图标跟着按下去再弹回来，和侧栏 .side-row 一个手感 */
 .app-tabbar a svg,
@@ -727,7 +734,7 @@ html.dark .app-topbar {
 }
 html.dark .app-tabbar {
   border-top-color: rgb(255 255 255 / 0.10);
-  background-color: rgb(24 22 20 / 0.94);
+  background-color: rgb(24 22 20 / 0.99);
   background-image: none;
   box-shadow: 0 -1px 2px rgb(0 0 0 / 0.5);
 }
@@ -903,9 +910,11 @@ html.viewport-mobile .app-shell {
 html.viewport-mobile .app-sidebar {
   display: none !important;
 }
-html.viewport-mobile .app-topbar,
-html.viewport-mobile .app-tabbar {
+html.viewport-mobile .app-topbar {
   display: flex !important;
+}
+html.viewport-mobile .app-tabbar {
+  display: grid !important;
 }
 html.viewport-mobile .app-search-layer {
   left: 0;
@@ -1011,6 +1020,8 @@ html.viewport-mobile .app-tabbar {
   }
   .btn {
     @apply inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full px-4 text-sm font-medium transition-all duration-200 ease-out select-none disabled:pointer-events-none disabled:opacity-50;
+    appearance: none;
+    -webkit-appearance: none;
   }
   /* 按钮只有一个形状家族：全站胶囊，只分三档高度，避免同一屏出现 32/34/36/40px
      多种按钮和内边距。 */
@@ -1808,7 +1819,12 @@ html.dark .btn-outline:hover {
 /* 实心按钮：加一层"湿润"顶光 + 底缘内阴影，才不像一张贴纸 */
 .btn-primary,
 .btn-accent {
-  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.22) 0%, transparent 58%);
+  /* 显式写死底色与字色：避免移动端 Safari 原生按钮样式/层叠顺序导致只铺一半底色 */
+  appearance: none;
+  -webkit-appearance: none;
+  background-color: var(--color-accent);
+  color: var(--color-accent-foreground);
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.16) 0%, transparent 55%);
 }
 
 /* ---------- ③ 镜面高光：跟着指针走 ---------- */
@@ -2121,9 +2137,15 @@ html.dark .profile-cover {
   -ms-overflow-style: none;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-x: contain;
+  /* 手机横滑时尾部留出可滑到的余量，最后一个分类不会被容器边缘截断 */
+  scroll-padding-inline: 16px;
+  padding-inline-end: 20px;
 }
 .chips-scroll::-webkit-scrollbar {
   display: none;
+}
+.segmented {
+  scroll-padding-inline: 12px;
 }
 
 

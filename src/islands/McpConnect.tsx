@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Check, Copy, ExternalLink, KeyRound, LogIn, Search, Send, ShieldCheck, Users } from "lucide-react";
-import { getAuthToken } from "@/lib/session";
+import { getAuthToken, subscribeAuth } from "@/lib/session";
+import { fetchMe } from "@/lib/auth";
 import { p } from "@/lib/paths";
 import { MCP_CLIENTS } from "@/data/mcp-clients";
 import type { Locale } from "@/i18n";
@@ -420,6 +421,8 @@ const EXAMPLES = (locale: Locale) => {
 export default function McpConnect({ locale, endpoint }: Props) {
   const zh = locale === "zh";
   const [token, setToken] = useState("");
+  /* 登录态确认中：避免已登录时先闪一下「未登录 · 仅只读」 */
+  const [tokenReady, setTokenReady] = useState(false);
   const [copied, setCopied] = useState("");
   const [selected, setSelected] = useState("claude-code");
   const list = clients(locale);
@@ -427,7 +430,22 @@ export default function McpConnect({ locale, endpoint }: Props) {
   const examples = EXAMPLES(locale);
 
   useEffect(() => {
-    setToken(getAuthToken()?.token || "");
+    let alive = true;
+    const load = () => {
+      setToken(getAuthToken()?.token || "");
+      /* 本地可能只有 HttpOnly Cookie 会话：通过 /me 回填令牌后再读 */
+      void fetchMe().then(() => {
+        if (!alive) return;
+        setToken(getAuthToken()?.token || "");
+        setTokenReady(true);
+      });
+    };
+    load();
+    const off = subscribeAuth(load);
+    return () => {
+      alive = false;
+      off();
+    };
   }, []);
 
   async function copy(text: string, key: string) {
@@ -536,7 +554,7 @@ export default function McpConnect({ locale, endpoint }: Props) {
                 : `Pick your AI tool (${list.length} supported). Signed-in commands include your token automatically.`}
             </p>
           </div>
-          {!token && (
+          {tokenReady && !token && (
             <a
               href={p("/login/", locale)}
               className="btn btn-outline btn-sm"
@@ -658,21 +676,29 @@ export default function McpConnect({ locale, endpoint }: Props) {
 
           <div className="flex flex-col justify-center rounded-[16px] border border-border bg-secondary/30 p-4">
             <div className="flex items-center gap-2">
-              <span className={`h-2 w-2 rounded-full ${token ? "bg-success" : "bg-muted-foreground/50"}`}></span>
+              <span className={`h-2 w-2 rounded-full ${!tokenReady ? "bg-muted-foreground/30" : token ? "bg-success" : "bg-muted-foreground/50"}`}></span>
               <span className="text-[13px] font-semibold text-foreground">
-                {token ? (zh ? "已登录 · 读写全开" : "Signed in · read + write") : zh ? "未登录 · 仅只读" : "Not signed in · read only"}
+                {!tokenReady
+                  ? zh ? "正在确认登录状态…" : "Checking sign-in…"
+                  : token
+                    ? zh ? "已登录 · 读写全开" : "Signed in · read + write"
+                    : zh ? "未登录 · 仅只读" : "Not signed in · read only"}
               </span>
             </div>
             <p className="mt-1.5 text-[11px] leading-5 text-muted-foreground">
-              {token
+              {!tokenReady
                 ? zh
-                  ? "安装命令已自动带上你的会话令牌，复制上面的命令即可。"
-                  : "The commands above already include your session token — just copy and run."
-                : zh
-                  ? "登录 SolHub 后回到本页，安装命令会自动带上令牌。"
-                  : "Sign in to SolHub and come back — the install commands will include your token."}
+                  ? "正在读取你的 SolHub 登录态。"
+                  : "Reading your SolHub session."
+                : token
+                  ? zh
+                    ? "安装命令已自动带上你的会话令牌，复制上面的命令即可。"
+                    : "The commands above already include your session token — just copy and run."
+                  : zh
+                    ? "登录 SolHub 后回到本页，安装命令会自动带上令牌。"
+                    : "Sign in to SolHub and come back — the install commands will include your token."}
             </p>
-            {!token && (
+            {tokenReady && !token && (
               <a href={p("/login/", locale)} className="btn btn-primary btn-sm mt-3 self-start">
                 <LogIn size={14} aria-hidden />
                 {zh ? "登录 SolHub" : "Sign in"}

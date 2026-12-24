@@ -105,7 +105,7 @@ export const ko: Record<string, string> = {
 
   // 도구 목록
   "tools.eyebrow": "도구",
-  "tools.title": "무료 온라인 도구함",
+  "tools.title": "온라인 도구",
   "tools.desc": "단순하고 실용적이며 무료입니다. 모든 도구를 바로 쓸 수 있고 로그인이 필요 없습니다. 입력값은 브라우저 안에서만 처리되며 서버로 전송되지 않습니다.",
   "tools.all": "전체",
   "tools.communityTitle": "커뮤니티 도구",
@@ -230,7 +230,7 @@ export const ko: Record<string, string> = {
   "footer.products": "프로덕트",
   "footer.discover": "발견",
   "footer.launches": "프로덕트",
-  "footer.tools": "무료 온라인 도구함",
+  "footer.tools": "온라인 도구",
   "footer.about": "SolHub 소개",
   "footer.privacy": "개인정보 처리방침",
   "footer.github": "GitHub 프로젝트",
@@ -262,7 +262,7 @@ export const ko: Record<string, string> = {
   "toolui.limitsTitle": "제한과 개인정보",
   "toolui.faqTitle": "자주 묻는 질문",
   "toolui.relatedTitle": "관련 도구",
-  "toolui.backAll": "도구함으로 돌아가기",
+  "toolui.backAll": "도구로 돌아가기",
   "toolui.breadcrumbHome": "홈",
   "toolui.breadcrumbTools": "도구",
   "toolui.copyOutput": "결과 복사",
