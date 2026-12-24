@@ -171,25 +171,22 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
     { label: translate(dict, "nav.launches"), path: "/launches/", icon: Package, match: (r) => r.startsWith("/launches/") },
     /* 热点占的是原来的赞助位。赞助墙 2026-11 已整体下线（页面、首页板块、
        页脚与账号菜单入口一并移除），恢复时把 src/pages/sponsors/ 一起还原。 */
-    /* 世界：更新流 / 开发者在 /world/ 里用 tab 切。
+    /* 社区：发射台 / 擂台 / 悬赏 / 任务在 /world/ 里用 tab 切。
        热点栏 2026-12-10 已整体下线，这里不再有热点入口。 */
-    { label: translate(dict, "nav.world"), path: "/world/", icon: Globe, match: (r) => r.startsWith("/world/") || r.startsWith("/developers/") },
-    /* 开发者（2026-12-08 晚）：名录并回「世界」第三栏 —— 十来人撑不起一级入口，
-       导航收回 6 格，手机底栏不用横滑。/developers/ 仍作为独立落地页存在。 */
+    { label: translate(dict, "nav.world"), path: "/world/", icon: Globe, match: (r) => r.startsWith("/world/") },
+    /* 开发者（2026-12-24）：名录从社区里单拎出来成一级入口；任务中心并进社区「任务」tab，
+       主导航不再放「权益」（/rewards/ 保留为「我的权益」页面，从头像菜单进入） */
+    { label: translate(dict, "nav.developers"), path: "/developers/", icon: UserRound, match: (r) => r.startsWith("/developers/") },
     { label: translate(dict, "nav.events"), path: "/events/", icon: CalendarDays, match: (r) => r.startsWith("/events/") },
-    /* AI：分析和对话共用一格（2026-12-09 起加对话）。两栏在页内切换，
-       导航仍是 6 格 —— 第 7 格会让手机底栏变成横向滚动条。 */
+    /* AI：分析和对话共用一格（2026-12-09 起加对话）。两栏在页内切换。 */
     { label: translate(dict, "nav.analyze"), path: "/chat/", icon: Bot, match: (r) => r.startsWith("/chat/") || r.startsWith("/analyze/") },
-    /* 权益（2026-12-19）：任务免费领权益卡（旧抽卡/市场已下线）；
-       2026-12-24 起挪到 MCP 上面，与「活动 / AI助理」这类运营向入口排在一起 */
-    { label: translate(dict, "nav.rewards"), path: "/rewards/", icon: Gift, match: (r) => r.startsWith("/rewards/") },
     { label: translate(dict, "nav.mcp"), path: "/mcp/", icon: PlugZap, match: (r) => r.startsWith("/mcp/") },
     /* 「我」已从主导航移除（2026-11-26）：和侧栏底部的头像/账号菜单重复，
        个人中心改为只从账号菜单进入，主导航专注内容栏目。 */
   ];
 
   /* 手机底栏与桌面侧栏共用同一份 NAV：顺序完全一致、一个都不漏。
-     共 6 格，390px 下刚好放得下；更窄的屏仍可横滑。 */
+     共 7 格；更窄的屏可横滑。 */
   const tabs = NAV;
   const activeTab = tabs.findIndex((item) => item.match(currentRoute));
 
@@ -482,7 +479,7 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
       </header>
 
       {/* ==================== 手机：底部标签栏 ==================== */}
-      {/* 与桌面侧栏同一份 NAV、同一个顺序（发现 → 产品 → 社区 → 活动 → AI助理 → 权益 → MCP）。
+      {/* 与桌面侧栏同一份 NAV、同一个顺序（发现 → 产品 → 社区 → 开发者 → 活动 → AI助理 → MCP）。
           7 格等分；当前栏目由上面的 effect 自动滚进可视区。 */}
       <nav
         ref={tabbarRef}

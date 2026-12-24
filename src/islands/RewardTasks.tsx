@@ -89,7 +89,7 @@ export default function RewardTasks({
   onOpenMine?: () => void;
 }) {
   const en = usesEnglishCopy(locale);
-  const loginHref = p(`/login/?next=${encodeURIComponent("/rewards/")}`, locale);
+  const loginHref = p(`/login/?next=${encodeURIComponent("/world/?tab=tasks")}`, locale);
 
   const [loading, setLoading] = useState(true);
   const [loggedIn, setLoggedIn] = useState(false);
@@ -135,14 +135,14 @@ export default function RewardTasks({
   const actionHref = (action: string): string => {
     switch (action) {
       case "profile": return p("/account/", locale);
-      case "creators": return p("/world/?tab=creators", locale);
+      case "creators": return p("/developers/", locale);
       case "submit": return p("/submit/", locale);
       case "bounty": return p("/world/?tab=bounty", locale);
       case "invite": return p("/wallet/", locale);
       case "arena": return p("/world/?tab=arena", locale);
       case "events": return p("/events/", locale);
       case "boost": return p("/world/?boost=1", locale);
-      default: return p("/rewards/", locale);
+      default: return p("/world/?tab=tasks", locale);
     }
   };
 

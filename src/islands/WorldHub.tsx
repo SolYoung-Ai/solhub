@@ -1,19 +1,21 @@
 /**
- * 世界（/world/）
+ * 社区（/world/）
  * =================
  *
  * 四栏，用 tab 切：
  *  - 发射台：已收录独立产品自动组成的时间流 + 积分助推（默认）
  *  - 擂台：每周新品擂台（报名 200 积分，本周新增收藏最高者拿 1000 积分）
  *  - 悬赏：用积分托管换真实反馈
- *  - 开发者：独立开发者名录（/developers/ 仍作为独立落地页保留）
+ *  - 任务：站内任务中心（完成任务免费领权益卡与积分）
+ *
+ * 开发者名录已单拎为一级导航「开发者」（/developers/）；
+ * 旧链接 /world/?tab=creators、/world/?u=、/world/?h= 会就地跳到 /developers/。
  *
  * 旧「更新」栏（作者手动发动态）已于 2026-12-16 下线：
  * 作者来 SolHub 是来拿流量的，不会额外写动态；内容改由产品收录行为自动产生。
  *
- * tab 状态仍放 URL（?tab=arena|bounty|creators），分享出去能直达对应栏目；
- * 只在切换时 replaceState，不触发整页请求。带 ?u= / ?h= 进来时落到开发者栏，
- * 由 Creators 自己读参数渲染主页。
+ * tab 状态仍放 URL（?tab=arena|bounty|tasks），分享出去能直达对应栏目；
+ * 只在切换时 replaceState，不触发整页请求。
  */
 
 import { useEffect, useRef, useState } from "react";
@@ -21,29 +23,26 @@ import CategoryBar from "@/components/CategoryBar";
 import LaunchFeed from "./LaunchFeed";
 import ArenaPanel from "./ArenaPanel";
 import BountyBoard from "./BountyBoard";
-import Creators from "./Creators";
+import RewardTasks from "./RewardTasks";
 import { p } from "@/lib/paths";
 import type { Locale } from "@/i18n";
 import { usesEnglishCopy } from "@/i18n";
 
-type Tab = "launchpad" | "arena" | "bounty" | "creators";
+type Tab = "launchpad" | "arena" | "bounty" | "tasks";
 
 const TABS: { key: Tab; zh: string; en: string }[] = [
   { key: "launchpad", zh: "发射台", en: "Launchpad" },
   { key: "arena", zh: "擂台", en: "Arena" },
   { key: "bounty", zh: "悬赏", en: "Bounties" },
-  { key: "creators", zh: "开发者", en: "Developers" },
+  { key: "tasks", zh: "任务", en: "Tasks" },
 ];
 
 function tabFromUrl(): Tab {
   if (typeof window === "undefined") return "launchpad";
-  const qs = new URLSearchParams(window.location.search);
-  const tab = qs.get("tab");
-  /* 带 handle 的地址（旧链接、产品页里的开发者入口）一律落到开发者栏 */
-  if (qs.get("u") || qs.get("h")) return "creators";
-  if (tab === "creators") return "creators";
+  const tab = new URLSearchParams(window.location.search).get("tab");
   if (tab === "arena") return "arena";
   if (tab === "bounty") return "bounty";
+  if (tab === "tasks") return "tasks";
   return "launchpad";
 }
 
@@ -54,15 +53,24 @@ export default function WorldHub({ locale = "zh" }: { locale?: Locale }) {
      避免每次切换都要等一次跨境接口，弱网下也不容易打开失败。
      离开超过 60 秒再切回来会强制重挂一次，顺便刷新余额与榜单。 */
   const [mounted, setMounted] = useState<Tab[]>(() => [tabFromUrl()]);
-  const [rev, setRev] = useState<Record<Tab, number>>({ launchpad: 0, arena: 0, bounty: 0, creators: 0 });
+  const [rev, setRev] = useState<Record<Tab, number>>({ launchpad: 0, arena: 0, bounty: 0, tasks: 0 });
   const lastSeen = useRef<Partial<Record<Tab, number>>>({ [tabFromUrl()]: Date.now() });
+
+  /* 开发者名录已单拎到 /developers/：旧链接（?tab=creators / ?u= / ?h=）直接带参数过去 */
+  useEffect(() => {
+    const qs = new URLSearchParams(window.location.search);
+    if (qs.get("tab") === "creators" || qs.get("u") || qs.get("h")) {
+      const dest = p("/developers/", locale);
+      const search = qs.toString();
+      window.location.replace(search ? `${dest}?${search}` : dest);
+    }
+  }, [locale]);
 
   useEffect(() => {
     const onPop = () => {
       const next = tabFromUrl();
       setTab(next);
       setMounted((prev) => (prev.includes(next) ? prev : [...prev, next]));
-      /* 地址栏参数可能变了（例如从 ?u= 的主页后退），重挂对应栏目让它重读参数 */
       setRev((prev) => ({ ...prev, [next]: (prev[next] || 0) + 1 }));
       lastSeen.current[next] = Date.now();
     };
@@ -80,18 +88,29 @@ export default function WorldHub({ locale = "zh" }: { locale?: Locale }) {
     }
     lastSeen.current[next] = now;
     const url = new URL(window.location.href);
-    /* 换栏目时清掉上个栏目带的 handle，否则切回默认栏还挂着 ?u= */
-    const hadTarget = url.searchParams.has("u") || url.searchParams.has("h");
     url.searchParams.delete("u");
     url.searchParams.delete("h");
     if (next === "launchpad") url.searchParams.delete("tab");
     else url.searchParams.set("tab", next);
     window.history.replaceState({}, "", url);
-    /* 从某位开发者的主页离开：下次点回开发者栏要回名录，而不是停在旧主页 */
-    if (tab === "creators" && hadTarget && next !== "creators") {
-      setRev((prev) => ({ ...prev, creators: (prev.creators || 0) + 1 }));
-    }
   };
+
+  const hint =
+    tab === "launchpad"
+      ? en
+        ? "New products land here automatically · boost with points"
+        : "新收录产品自动上墙，可用积分助推"
+      : tab === "arena"
+        ? en
+          ? "200 pts entry · 1000 pts weekly prize"
+          : "报名 200 积分 · 每周冠军 1000 积分"
+        : tab === "bounty"
+          ? en
+            ? "Escrow points for real customer feedback"
+            : "用积分托管，换真实用户反馈"
+          : en
+            ? "Complete tasks to earn benefit cards and points for free"
+            : "完成任务免费领权益卡与积分";
 
   return (
     <div>
@@ -104,28 +123,7 @@ export default function WorldHub({ locale = "zh" }: { locale?: Locale }) {
             items={TABS.map((t) => ({ key: t.key, label: en ? t.en : t.zh }))}
           />
         </div>
-        {tab === "creators" ? (
-          <a
-            href={p("/developers/", locale)}
-            className="text-[11px] text-muted-foreground transition-colors hover:text-accent"
-          >
-            {en ? "Open the directory page ↗" : "名录独立页 ↗"}
-          </a>
-        ) : (
-          <span className="text-[11px] text-muted-foreground">
-            {tab === "launchpad"
-              ? en
-                ? "New products land here automatically · boost with points"
-                : "新收录产品自动上墙，可用积分助推"
-              : tab === "arena"
-                ? en
-                  ? "200 pts entry · 1000 pts weekly prize"
-                  : "报名 200 积分 · 每周冠军 1000 积分"
-                : en
-                  ? "Escrow points for real customer feedback"
-                  : "用积分托管，换真实用户反馈"}
-          </span>
-        )}
+        <span className="text-[11px] text-muted-foreground">{hint}</span>
       </div>
 
       {mounted.includes("launchpad") && (
@@ -143,9 +141,9 @@ export default function WorldHub({ locale = "zh" }: { locale?: Locale }) {
           <BountyBoard key={`bounty-${rev.bounty}`} locale={locale} />
         </div>
       )}
-      {mounted.includes("creators") && (
-        <div className={tab === "creators" ? "" : "hidden"}>
-          <Creators key={`creators-${rev.creators}`} locale={locale} />
+      {mounted.includes("tasks") && (
+        <div className={tab === "tasks" ? "" : "hidden"}>
+          <RewardTasks key={`tasks-${rev.tasks}`} locale={locale} />
         </div>
       )}
     </div>

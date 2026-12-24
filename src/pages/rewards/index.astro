@@ -1,13 +1,14 @@
 ---
 /**
- * 权益（/rewards/）—— 任务中心 + 我的权益卡
+ * 我的权益（/rewards/）
  *
- * 权益卡改为「完成站内任务免费领取」，在对应功能场景直接抵扣；
- * 幸运开卡抽奖与权益卡市场已于 2026-12-19 下线（不可交易、不可折现）。
+ * 2026-12-24：任务中心已并入社区「任务」tab（/world/?tab=tasks），
+ * 这里只保留「我的权益卡」资产页；旧链接 /rewards/?tab=tasks 自动跳到社区任务。
  */
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import RewardsHub from "@/islands/RewardsHub.tsx";
+import MyRewards from "@/islands/MyRewards.tsx";
 import AdRail from "@/islands/AdRail.tsx";
+import { p } from "@/lib/paths";
 import type { Locale } from "@/i18n";
 import { usesEnglishCopy } from "@/i18n";
 
@@ -16,14 +17,15 @@ interface Props {
 }
 const locale: Locale = Astro.props.locale ?? "zh";
 const en = usesEnglishCopy(locale);
+const tasksHref = p("/world/?tab=tasks", locale);
 ---
 
 <BaseLayout
-  title={en ? "Task center · SolHub" : "任务中心 · SolHub"}
+  title={en ? "My benefits · SolHub" : "我的权益 · SolHub"}
   description={
     en
-      ? "Task center: earn benefit cards and points for free by completing staged tasks on SolHub — starter, growth, community and advanced. Claimed tasks move to Completed. Cards cannot be traded; use them directly for arena entries, boosts, AI chats, bounties and more."
-      : "任务中心：完成分阶段任务（新手 / 成长 / 社区共建 / 高阶）免费领取权益卡与积分，奖励随任务价值与难度提升。领取后的任务自动移入「已完成」。权益卡不可交易、不可折现，可直接抵擂台报名、产品助推、AI 对话、悬赏托管、赞助位与活动发布。"
+      ? "Benefit cards you earned from SolHub tasks and events: use them directly for arena entries, boosts, AI chats, bounties, sponsor slots and more."
+      : "你通过 SolHub 任务与活动获得的权益卡：可直接抵擂台报名、产品助推、AI 对话、悬赏托管、赞助位与活动发布。"
   }
   route="/rewards/"
   locale={locale}
@@ -33,12 +35,17 @@ const en = usesEnglishCopy(locale);
     <div class="container-page">
       <div class="flex flex-wrap items-center gap-2">
         <h1 class="font-display text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
-          {en ? "Task center" : "任务中心"}
+          {en ? "My benefits" : "我的权益"}
         </h1>
-        <span class="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] text-muted-foreground">{en ? "Staged tasks" : "分阶段任务"}</span>
-        <span class="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] text-muted-foreground">{en ? "Cards & points" : "领卡 · 领积分"}</span>
+        <span class="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] text-muted-foreground">{en ? "Benefit cards" : "权益卡"}</span>
         <span class="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] text-muted-foreground">{en ? "Free, no trading" : "免费获得 · 不可交易"}</span>
         <span class="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] text-muted-foreground">{en ? "Use at checkout" : "场景直接抵扣"}</span>
+        <a
+          href={tasksHref}
+          class="ml-auto inline-flex h-8 items-center gap-1 rounded-full border border-border bg-card px-3 text-[12px] font-medium text-foreground/80 transition-colors hover:border-foreground/25 hover:text-foreground"
+        >
+          {en ? "Go to tasks" : "去做任务"}
+        </a>
       </div>
     </div>
   </section>
@@ -47,10 +54,17 @@ const en = usesEnglishCopy(locale);
     <div class="container-page">
       <div class="lg:flex lg:items-stretch lg:gap-6">
         <div class="min-w-0 flex-1">
-          <RewardsHub client:load locale={locale} />
+          <MyRewards client:load locale={locale} />
         </div>
         <AdRail client:idle locale={locale} />
       </div>
     </div>
   </section>
+  {/* 任务中心已搬到社区：旧的「任务 / 卡 / 市场」tab 链接自动跳过去 */}
+  <script is:inline define:vars={{ tasksHref }}>
+    (function () {
+      var tab = new URLSearchParams(location.search).get("tab");
+      if (tab && tab !== "mine") location.replace(tasksHref);
+    })();
+  </script>
 </BaseLayout>

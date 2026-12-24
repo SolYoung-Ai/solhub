@@ -88,7 +88,7 @@ export default function MyRewards({
       case "ad7": return p("/sponsor/", locale);
       case "launch": return p("/submit/", locale);
       case "event": return p("/events/create/", locale);
-      default: return p("/rewards/?tab=tasks", locale);
+      default: return p("/world/?tab=tasks", locale);
     }
   };
   const label = (key: string) => {
@@ -179,7 +179,7 @@ export default function MyRewards({
               type="button"
               onClick={() => {
                 if (onOpenTasks) onOpenTasks();
-                else window.location.href = p("/rewards/?tab=tasks", locale);
+                else window.location.href = p("/world/?tab=tasks", locale);
               }}
               className="btn btn-accent btn-sm mt-3"
             >
