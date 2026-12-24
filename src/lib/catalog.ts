@@ -5,8 +5,9 @@
  * - Gamma、Wispr Flow 属于大厂 / 成熟团队产品，历史上标成了 indie；
  * - SolHub 自己的卡片由站长提交，也不应计入独立产品。
  *
- * 所有页面（首页 / 产品页 / 世界页 / 统计）都通过这里取分类，保证：
- * total = indie + company + official
+ * 按网站定位，company（大厂 / 编辑部精选产品）已全部下架：公开列表与接口
+ * 一律过滤掉 company，只保留 indie + official。catalogKind 仍保留 company
+ * 判定，供过滤与内部统计使用。
  */
 export type CatalogKind = "indie" | "company" | "official";
 

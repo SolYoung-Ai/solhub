@@ -230,11 +230,6 @@ const ProductRow = memo(function ProductRow({
             <span className="badge hidden border-border-strong bg-secondary/60 text-muted-foreground sm:inline-flex">
               {en ? "Website" : "网站"}
             </span>
-            {kind === "company" && (
-              <span className="badge hidden border-border bg-secondary/60 text-muted-foreground sm:inline-flex">
-                {en ? "Big-company tools" : "大厂产品"}
-              </span>
-            )}
             {kind === "official" && (
               <span className="badge hidden border-accent/30 bg-accent/10 text-accent sm:inline-flex">
                 {en ? "Official" : "官方"}
@@ -304,7 +299,7 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
     const cancel = whenIdle(() => {
       fetchLiveCommunity()
         .then((list) => {
-          if (alive && list) setLiveCommunity(list);
+          if (alive && list) setLiveCommunity(list.filter((p) => catalogKind(p) !== "company"));
         })
         .catch(() => {});
     });
@@ -359,9 +354,9 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
       const category = normalizeCategory(p.category);
       return category === p.category ? p : { ...p, category };
     };
-    if (!liveCommunity) return products.map(fix);
-    /* 目录收录的（无 submittedBy）留在构建期数据里，社区条目整体换成实时的 */
-    return [...products.filter((p) => !p.submittedBy), ...liveCommunity].map(fix);
+    if (!liveCommunity) return products.filter((p) => catalogKind(p) !== "company").map(fix);
+    /* 目录收录的（无 submittedBy）留在构建期数据里，社区条目整体换成实时的；大厂产品已下架，统一兜底过滤 */
+    return [...products.filter((p) => !p.submittedBy && catalogKind(p) !== "company"), ...liveCommunity.filter((p) => catalogKind(p) !== "company")].map(fix);
   }, [products, liveCommunity]);
 
   const ranked = useMemo(() => rankProducts(catalog, clicks, boosts), [catalog, clicks, boosts]);
@@ -375,8 +370,8 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
   const [group, setGroup] = useState<string>("all");
   const [category, setCategory] = useState<string>("all");
   const [sort, setSort] = useState<"ranked" | "newest">("ranked");
-  /* 出品方：独立开发者 / 大厂产品（编辑部精选，非 SolHub 自有）/ 官方 */
-  const [maker, setMaker] = useState<"all" | "indie" | "company" | "official">("all");
+  /* 出品方：独立开发者 / 官方（SolHub 自有） */
+  const [maker, setMaker] = useState<"all" | "indie" | "official">("all");
   const [query, setQuery] = useState("");
   const [urlReady, setUrlReady] = useState(false);
 
@@ -386,7 +381,7 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
     const q = params.get("q");
     if (q) setQuery(q);
     const m = params.get("maker");
-    if (m === "indie" || m === "company" || m === "official") setMaker(m);
+    if (m === "indie" || m === "official") setMaker(m);
     const g = params.get("group");
     if (g) setGroup(g);
     const c = params.get("category");
@@ -505,15 +500,13 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
   const total = shown.length;
   const makerCounts = useMemo(() => {
     let indie = 0;
-    let company = 0;
     let official = 0;
     for (const p of catalog) {
       const k = catalogKind(p);
-      if (k === "company") company += 1;
-      else if (k === "official") official += 1;
+      if (k === "official") official += 1;
       else indie += 1;
     }
-    return { indie, company, official };
+    return { indie, official };
   }, [catalog]);
 
   /* 首屏只铺 PAGE_SIZE 行，其余点「加载更多」追加。
@@ -527,7 +520,7 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
   }, [maker, group, category, query]);
   const visibleRows = filtering ? shown : shown.slice(0, limit);
   const remaining = total - visibleRows.length;
-  /* 排名号按当前筛选结果重新连续编号，避免筛到大厂产品时出现 #39、#215 这种跳跃 */
+  /* 排名号按当前筛选结果重新连续编号，避免筛选后出现 #39、#215 这种跳跃 */
   const rankMap = useMemo(() => {
     const map = new Map<string, number>();
     if (sort === "ranked") filteredProducts.forEach((r, i) => map.set(r.id, i + 1));
@@ -615,7 +608,7 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
             clearLabel={usesEnglishCopy(locale) ? "Clear search" : "清除搜索"}
           />
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            {/* 出品方筛选：默认全部；首页只放独立产品，大厂产品与官方从这里查 */}
+            {/* 出品方筛选：默认全部；产品库只收独立产品与 SolHub 官方产品 */}
             <div className="flex items-center gap-2">
               <span className="text-xs text-muted-foreground">{usesEnglishCopy(locale) ? "Maker" : "出品"}</span>
               <CategoryBar
@@ -625,7 +618,6 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
                 items={[
                   { key: "all", label: usesEnglishCopy(locale) ? "All" : "全部" },
                   { key: "indie", label: usesEnglishCopy(locale) ? "Indie" : "独立开发者" },
-                  { key: "company", label: usesEnglishCopy(locale) ? "Big-company tools" : "大厂产品" },
                   { key: "official", label: usesEnglishCopy(locale) ? "Official" : "官方" },
                 ]}
               />
@@ -686,9 +678,9 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
 
       <p className="mt-4 text-center text-xs text-muted-foreground">
         {usesEnglishCopy(locale)
-          ? `${total} listed${!filtering ? ` (${makerCounts.indie} indie products · ${makerCounts.company} big-company tools · ${makerCounts.official} official)` : ""} · verification reflects actual SolHub checks`
+          ? `${total} listed${!filtering ? ` (${makerCounts.indie} indie products · ${makerCounts.official} official)` : ""} · verification reflects actual SolHub checks`
           : !filtering
-            ? `共 ${total} 个（独立产品 ${makerCounts.indie} · 大厂产品 ${makerCounts.company} · 官方 ${makerCounts.official}）· 核验状态以 SolHub 实际核验为准`
+            ? `共 ${total} 个（独立产品 ${makerCounts.indie} · 官方 ${makerCounts.official}）· 核验状态以 SolHub 实际核验为准`
             : `共 ${total} 个 · 核验状态以 SolHub 实际核验为准`}
       </p>
     </div>

@@ -57,7 +57,7 @@ export interface Product {
   /**
    * 出品方类型：indie = 独立开发者 / 小团队作品，company = 公司或平台产品
    * （GitHub、Notion、Figma 这类）。缺省视为 indie。
-   * 首页只收录 indie，大厂产品仍留在产品页可搜可筛。
+   * 数据层字段保留用于归档；company 产品已全部下架，公开列表与接口不再展示。
    */
   makerType?: "indie" | "company";
   /** 作者主动隐藏的产品：不在首页 / 产品页 / 搜索等公开列表展示 */

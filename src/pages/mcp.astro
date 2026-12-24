@@ -26,8 +26,8 @@ const endpoint = "https://mcp.solhub.work/mcp";
 const catalogStats = catalogCounts(products);
 
 const metaDesc = en
-  ? `SolHub's official MCP server: connect Claude Code, Codex, Gemini CLI, Cursor, Copilot, Windsurf and 20+ AI clients to search ${catalogStats.total} listings (${catalogStats.indie} indie products, ${catalogStats.company} editor-picked big-company tools and ${catalogStats.official} official SolHub listings), browse developers and events, and — after signing in — submit products or draft events.`
-  : `SolHub 官方 MCP：把 Claude Code、Codex、Gemini CLI、Cursor、Copilot、Windsurf 等 20+ 款 AI 客户端接到 SolHub，直接搜索 ${catalogStats.total} 个收录（${catalogStats.indie} 个独立产品、${catalogStats.company} 个编辑部精选的大厂产品、${catalogStats.official} 个 SolHub 官方产品）、浏览开发者与活动，登录后还能提交产品、发起活动。`;
+  ? `SolHub's official MCP server: connect Claude Code, Codex, Gemini CLI, Cursor, Copilot, Windsurf and 20+ AI clients to search ${catalogStats.total} listings (${catalogStats.indie} indie products and ${catalogStats.official} official SolHub listing), browse developers and events, and — after signing in — submit products or draft events.`
+  : `SolHub 官方 MCP：把 Claude Code、Codex、Gemini CLI、Cursor、Copilot、Windsurf 等 20+ 款 AI 客户端接到 SolHub，直接搜索 ${catalogStats.total} 个收录（${catalogStats.indie} 个独立产品、${catalogStats.official} 个 SolHub 官方产品）、浏览开发者与活动，登录后还能提交产品、发起活动。`;
 
 const worksWith = MCP_CLIENTS;
 
@@ -84,7 +84,7 @@ const tools = en
       {
         name: "search_products",
         kind: "public",
-        desc: "Search SolHub listings (indie products and editor-picked big-company tools, labeled separately — not SolHub-owned tools) by keyword, category or source. Returns name, summary, site and tags.",
+        desc: "Search SolHub listings (indie products and small-team tools, plus listings labeled as official SolHub products) by keyword, category or kind. Returns name, summary, site and tags.",
         auth: "Public",
       },
       {
@@ -116,7 +116,7 @@ const tools = en
       {
         name: "search_products",
         kind: "public",
-        desc: "搜索 SolHub 收录（独立产品与编辑部精选的大厂产品，分开标注；非 SolHub 自有工具），支持关键词、分类、来源筛选，返回名称、简介、官网与标签。",
+        desc: "搜索 SolHub 收录（独立产品与小团队作品，以及标注为官方的 SolHub 自有产品），支持关键词、分类、形态筛选，返回名称、简介、官网与标签。",
         auth: "公开",
       },
       {
@@ -149,7 +149,7 @@ const faqs = en
   ? [
       {
         q: "What is the SolHub MCP server?",
-        a: `It connects AI tools such as Claude Code, Codex, Cursor and VS Code to SolHub over the Model Context Protocol. Your assistant can search ${catalogStats.total} listings (${catalogStats.indie} indie products, ${catalogStats.company} editor-picked big-company tools and ${catalogStats.official} official SolHub listings), browse the developer directory and check events — and once you sign in, submit products or draft events.`,
+        a: `It connects AI tools such as Claude Code, Codex, Cursor and VS Code to SolHub over the Model Context Protocol. Your assistant can search ${catalogStats.total} listings (${catalogStats.indie} indie products and ${catalogStats.official} official SolHub listing), browse the developer directory and check events — and once you sign in, submit products or draft events.`,
       },
       {
         q: "Can my assistant submit or change things for me?",
@@ -175,7 +175,7 @@ const faqs = en
   : [
       {
         q: "SolHub MCP 服务器是什么？",
-        a: `它通过模型上下文协议（MCP）把 Claude Code、Codex、Cursor、VS Code 等 AI 工具接到 SolHub。助理可以搜 ${catalogStats.total} 个收录（${catalogStats.indie} 个独立产品 + ${catalogStats.company} 个编辑部精选的大厂产品 + ${catalogStats.official} 个 SolHub 官方产品）、看开发者名录和活动；登录后还能代你提交产品、发起活动。`,
+        a: `它通过模型上下文协议（MCP）把 Claude Code、Codex、Cursor、VS Code 等 AI 工具接到 SolHub。助理可以搜 ${catalogStats.total} 个收录（${catalogStats.indie} 个独立产品 + ${catalogStats.official} 个 SolHub 官方产品）、看开发者名录和活动；登录后还能代你提交产品、发起活动。`,
       },
       {
         q: "我的AI助理能替我发布或修改内容吗？",

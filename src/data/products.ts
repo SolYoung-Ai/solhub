@@ -2,6 +2,7 @@ import type { Product, ProductKind } from "./types";
 import communityProducts from "./community.json";
 import iconMap from "./icon-map.json";
 import { normalizeCategory } from "./product-categories";
+import { catalogKind } from "@/lib/catalog";
 
 /**
  * SolHub 产品数据。
@@ -38,9 +39,9 @@ function withThumb(p: Product): Product {
   return { ...base, icon: base.icon.replace("/icons/", "/icons/w/").replace(/\.png$/i, ".webp") };
 }
 
-/* 作者主动隐藏的产品（hidden=true）不进入静态构建的公开列表，与 /community 接口口径一致 */
+/* 作者主动隐藏（hidden=true）与已下架的大厂/编辑部精选产品不进入静态构建的公开列表，与 /community 接口口径一致 */
 export const products: Product[] = (communityProducts as Product[])
-  .filter((p) => p && p.slug && !p.hidden)
+  .filter((p) => p && p.slug && !p.hidden && catalogKind(p) !== "company")
   .map(withThumb);
 
 export function getProduct(slug: string): Product | undefined {

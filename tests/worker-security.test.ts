@@ -814,7 +814,7 @@ describe("开发者名录展示所有真实注册账号", () => {
     editor.official = true;
     await putJSON(kv, "user:solhub_editor@official.local", editor);
 
-    // 社区产品：用户提交、编辑部收录、公司产品、隐藏产品分开计数
+    // 社区产品：用户提交、编辑部收录分开计数；公司产品已下架、隐藏产品不公开，都不计入
     await putJSON(kv, "catalog:community:v1", [
       { id: "p-real", slug: "p-real", name: "Real Product", shortDescription: "x", submittedBy: "realuser", developerLogin: "realuser", makerType: "indie" },
       { id: "p-ed", slug: "p-ed", name: "Editorial Product", shortDescription: "x", submittedBy: "solhub_editor", developerLogin: "solhub_editor", makerType: "indie" },
@@ -838,11 +838,11 @@ describe("开发者名录展示所有真实注册账号", () => {
       developers: 2,
       officialAccounts: 1,
       products: {
-        total: 3,
+        total: 2,
         indie: 2,
-        company: 1,
+        company: 0,
         userSubmitted: 1,
-        editorial: 2,
+        editorial: 1,
         indieUserSubmitted: 1,
         indieEditorial: 1,
       },

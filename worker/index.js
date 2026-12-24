@@ -3115,7 +3115,7 @@ function toCard(p) {
   };
 }
 
-/** 产品目录统一分类口径：total = indie + company + official（与前端 src/lib/catalog.ts 一致） */
+/** 产品目录统一分类口径（与前端 src/lib/catalog.ts 一致）。company 为历史大厂/编辑部精选产品，已全部下架，不再对外返回。 */
 const CATALOG_COMPANY_OVERRIDES = new Set(["gamma", "wispr-flow"]);
 const CATALOG_OFFICIAL_OVERRIDES = new Set(["solhub-mxbh9cwm"]);
 function catalogKind(p) {
@@ -3125,6 +3125,11 @@ function catalogKind(p) {
   }
   if (CATALOG_COMPANY_OVERRIDES.has(slug) || (p && p.makerType === "company")) return "company";
   return "indie";
+}
+
+/** 对外可见的产品：作者未隐藏，且不是已下架的大厂/编辑部精选产品。 */
+function isListedProduct(p) {
+  return !!p && !!p.slug && !p.hidden && catalogKind(p) !== "company";
 }
 
 /** 从社区数据里挑出某人提交的产品，裁成卡片需要的字段。
@@ -4767,9 +4772,9 @@ function creatorsPublicStats(list) {
   };
 }
 
-/** 公开产品口径：与 /community、/launchpad 一致，排除 hidden；用户提交与编辑部自动收录分开 */
+/** 公开产品口径：与 /community、/launchpad 一致，排除 hidden 与已下架的大厂产品；用户提交与编辑部自动收录分开 */
 function publicProductStats(community) {
-  const visible = (Array.isArray(community) ? community : []).filter((p) => p && p.slug && !p.hidden);
+  const visible = (Array.isArray(community) ? community : []).filter((p) => isListedProduct(p));
   let indie = 0;
   let company = 0;
   let official = 0;
@@ -7103,7 +7108,7 @@ async function handleApiInner(request, env, ctx) {
     if (url.pathname === "/community" && request.method === "GET") {
       const community = await readCommunity(env);
       const products = community
-        .filter((p) => p && p.slug && !p.hidden)
+        .filter((p) => isListedProduct(p))
         .map((p) => ({
           id: p.id || p.slug,
           slug: p.slug,
@@ -7129,8 +7134,8 @@ async function handleApiInner(request, env, ctx) {
           verifiedAt: p.verifiedAt || "",
           ...(typeof p.rankPosition === "number" ? { rankPosition: p.rankPosition } : {}),
           ...(p.kind === "site" || p.kind === "tool" ? { kind: p.kind } : {}),
-          /* indie = 独立开发者作品，company = 公司/平台产品（首页只展示 indie） */
-          ...(p.makerType === "indie" || p.makerType === "company" ? { makerType: p.makerType } : {}),
+          /* indie = 独立开发者作品；大厂/编辑部精选产品已全部下架，不会再返回 company */
+          ...(p.makerType === "indie" ? { makerType: p.makerType } : {}),
           isDemo: !!p.isDemo,
           /* 提交者用 handle/PID（公开标识），和主页、详情页用的是同一个值 */
           submittedBy: p.submittedBy || "",
@@ -7169,8 +7174,16 @@ async function handleApiInner(request, env, ctx) {
           isDemo: !!p.isDemo,
           submittedBy: p.submittedBy || "",
         });
-        const communityList = (Array.isArray(community) ? community : []).filter((p) => p && p.slug && !p.hidden);
-        const hit = communityList.find((p) => p.slug === slug) || (index || []).find((p) => p && p.slug === slug);
+        const communityList = (Array.isArray(community) ? community : []).filter((p) => isListedProduct(p));
+        /* 官方索引没有 makerType，靠社区里的 company slug 兜住，避免已下架的大厂产品借索引复活 */
+        const delisted = new Set(
+          (Array.isArray(community) ? community : [])
+            .filter((p) => p && p.slug && catalogKind(p) === "company")
+            .map((p) => p.slug),
+        );
+        const hit =
+          communityList.find((p) => p.slug === slug) ||
+          (index || []).find((p) => p && p.slug === slug && catalogKind(p) !== "company" && !delisted.has(p.slug));
         if (!hit) return json(request, { error: "产品不存在" }, 404);
         const cat = hit.category || "other";
         const related = communityList
@@ -7224,8 +7237,7 @@ async function handleApiInner(request, env, ctx) {
         category_group_name: CATEGORY_GROUP_NAMES[CATEGORY_GROUPS[canonicalCategory(p.category)]] || "",
         tags: Array.isArray(p.tags) ? p.tags.slice(0, 6) : [],
         kind,
-        /* 出品方：网站首页只收 indie，产品页可按「独立开发者 / 大厂产品 / 官方」筛；
-           老数据没有这个字段，按独立开发者算（和网站 makerType || "indie" 一致） */
+        /* 出品方：产品库只保留独立产品与 SolHub 官方产品（大厂/编辑部精选产品已下架） */
         maker_type: catalogKind(p),
         /* 收录日期：小程序「最新收录」排序要用；托管工具取创建时间 */
         published_at: p.publishedAt || p.createdAt || "",
@@ -7236,8 +7248,13 @@ async function handleApiInner(request, env, ctx) {
         curator: p.submittedBy && p.submittedBy !== p.developerLogin ? p.submittedBy : "",
       });
 
+      const delisted = new Set(
+        (Array.isArray(community) ? community : [])
+          .filter((p) => p && p.slug && catalogKind(p) === "company")
+          .map((p) => p.slug),
+      );
       for (const p of (community.length ? community : index)) {
-        if (!p || !p.slug || p.hidden) continue;
+        if (!isListedProduct(p) || delisted.has(p.slug)) continue;
         push(card(p, kindOf(p)));
       }
       for (const t of hosted) {
@@ -11387,14 +11404,20 @@ async function handleApiInner(request, env, ctx) {
         });
       }
 
-      /* 只允许买自己名下的产品位：社区提交的（submittedBy）或官方目录里登记的开发者 */
+      /* 只允许买自己名下的产品位：社区提交的（submittedBy）或官方目录里登记的开发者；
+         已下架的大厂产品没有公开详情页，不放进广告位可选项 */
       const options = [];
+      const delisted = new Set(
+        (Array.isArray(community) ? community : [])
+          .filter((p) => p && p.slug && catalogKind(p) === "company")
+          .map((p) => p.slug),
+      );
       for (const p of community) {
-        if (!p || !p.slug || !(await communityProductOwnedBy(env, p, identity))) continue;
+        if (!isListedProduct(p) || !(await communityProductOwnedBy(env, p, identity))) continue;
         options.push({ slug: p.slug, name: p.name, desc: p.shortDescription || "", icon: absIcon(p.icon), url: `${SITE_BASE}/products/${p.slug}/` });
       }
       for (const p of index) {
-        if (!p || !p.slug || !(await productOwnedBy(env, p, identity))) continue;
+        if (!p || !p.slug || catalogKind(p) === "company" || delisted.has(p.slug) || !(await productOwnedBy(env, p, identity))) continue;
         options.push({ slug: p.slug, name: p.name, desc: p.shortDescription || "", icon: absIcon(p.icon), url: `${SITE_BASE}/products/${p.slug}/` });
       }
       const seenSlug = new Set();
@@ -11552,13 +11575,18 @@ async function handleApiInner(request, env, ctx) {
         kvGetJSON(env, ADS_KEY, []) || [],
         walletSnapshot(env, sid),
       ]);
+      const delisted = new Set(
+        (Array.isArray(community) ? community : [])
+          .filter((p) => p && p.slug && catalogKind(p) === "company")
+          .map((p) => p.slug),
+      );
       let product = null;
       for (const p of community) {
-        if (p && p.slug === slug && await communityProductOwnedBy(env, p, identity)) { product = p; break; }
+        if (isListedProduct(p) && p.slug === slug && await communityProductOwnedBy(env, p, identity)) { product = p; break; }
       }
       if (!product) {
         for (const p of index) {
-          if (p && p.slug === slug && await productOwnedBy(env, p, identity)) { product = p; break; }
+          if (p && p.slug === slug && catalogKind(p) !== "company" && !delisted.has(p.slug) && await productOwnedBy(env, p, identity)) { product = p; break; }
         }
       }
       if (!product) return json(request, { error: "只能投放你自己名下的产品" }, 403);
@@ -12026,7 +12054,7 @@ async function serveProductPage(request, env) {
   let exists = false;
   try {
     const community = await readCommunity(env);
-    exists = (Array.isArray(community) ? community : []).some((p) => p && p.slug === slug && !p.hidden);
+    exists = (Array.isArray(community) ? community : []).some((p) => isListedProduct(p) && p.slug === slug);
   } catch {
     /* 读目录失败就按不存在处理，让原 404 返回 */
   }
@@ -12064,7 +12092,7 @@ const MANUAL_VERIFY_RE = /人工核验|人工访问|实际访问|实测访|编�
 
 /** 还没核验过的社区产品：已核验（人工/定时）与演示数据跳过 */
 function needsAutoVerify(p) {
-  if (!p || !p.slug || p.hidden || p.isDemo) return false;
+  if (!isListedProduct(p) || p.isDemo) return false;
   if (p.verificationStatus !== "verified" && p.verificationStatus !== "pending") return false;
   const method = String(p.verificationMethod || "");
   if (method.includes(AUTO_VERIFY_METHOD_PREFIX)) return false;
