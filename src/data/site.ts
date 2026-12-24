@@ -12,7 +12,7 @@
  * 2026-12-09 起改用 Agent Mail 邮箱：收录申请类邮件由每天中午的自动化读取、
  * 核验、收录并回信，人不必守着收件箱。
  */
-export const ADMIN_EMAIL = "hello@solhub.work";
+export const ADMIN_EMAIL = "solhub@agent.qq.com";
 
 export const siteConfig = {
   name: "SolHub",

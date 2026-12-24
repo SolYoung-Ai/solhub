@@ -32,7 +32,7 @@ import { loadSearchIndex, prefetchSearchIndex } from "@/lib/search-data";
 import { avatarOf, fetchMe, logout, type AuthUser } from "@/lib/auth";
 import { cx } from "@/lib/utils";
 import { p } from "@/lib/paths";
-import { LOCALES, brandName, getDict, localeMeta, tr, translate, usesEnglishCopy } from "@/i18n";
+import { LOCALES, getDict, localeMeta, tr, translate, usesEnglishCopy } from "@/i18n";
 import type { Locale } from "@/i18n";
 
 interface Props {
@@ -285,8 +285,8 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
               aria-label="SolHub"
             >
               <img src="/solhub-mark.png?v=3" alt="" width={32} height={32} className="logo-wiggle shrink-0" />
-              <span className="side-label hidden whitespace-nowrap font-display text-[17px] font-bold leading-none tracking-tight text-foreground xl:block">
-                {brandName(locale)}
+              <span className="side-label hidden font-display text-[20px] font-bold leading-none tracking-tight text-foreground xl:block">
+                SolHub
               </span>
             </a>
 
@@ -429,7 +429,7 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
       <header className="app-topbar sticky top-0 z-40 flex h-[52px] items-center gap-2 px-3 lg:hidden">
         <a href={p("/", locale)} className="group flex items-center gap-2" aria-label="SolHub">
           <img src="/solhub-mark.png?v=3" alt="" width={26} height={26} className="logo-wiggle shrink-0" />
-          <span className="whitespace-nowrap font-display text-[14px] font-bold leading-none tracking-tight text-foreground">{brandName(locale)}</span>
+          <span className="font-display text-[17px] font-bold leading-none tracking-tight text-foreground">SolHub</span>
         </a>
 
         <div className="topbar-tools ml-auto flex items-center gap-1">

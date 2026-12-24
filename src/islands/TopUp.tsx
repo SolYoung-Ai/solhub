@@ -832,8 +832,8 @@ export default function TopUp({ locale = "zh" }: Props) {
                     <dt className="font-medium text-foreground">{en ? "Payment issue?" : "付款遇到问题怎么办？"}</dt>
                     <dd className="mt-1 text-muted-foreground">
                       {en ? "Email " : "发邮件至 "}
-                      <a href="mailto:hello@solhub.work" className="text-foreground underline decoration-accent/50 underline-offset-2">
-                        hello@solhub.work
+                      <a href="mailto:solhub@agent.qq.com" className="text-foreground underline decoration-accent/50 underline-offset-2">
+                        solhub@agent.qq.com
                       </a>
                       {en
                         ? " with the plan and approximate time — we'll check the payment status and credit it manually if needed."

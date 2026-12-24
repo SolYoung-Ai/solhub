@@ -30,7 +30,7 @@ import { brandName, usesEnglishCopy } from "@/i18n";
 const STORE_KEY = "solhub:onboard:v1";
 const OPEN_EVENT = "solhub:open-onboarding";
 /** 技术负责人邮箱：任何与站内相关的问题都可以直接发到这里（引导最后一步展示） */
-const CONTACT_EMAIL = "hello@solhub.work";
+const CONTACT_EMAIL = "solhub@agent.qq.com";
 
 type Step = {
   icon: typeof Compass;
