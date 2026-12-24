@@ -4,11 +4,11 @@ mcp.so,https://mcp.so/,https://mcp.so/submit,MCP 目录,en,maybe_login,free,skip
 Glama MCP,https://glama.ai/mcp/servers,https://glama.ai/mcp/servers,MCP 目录,en,login,free,blocked_login,,未提交,2026-12-19 核对：Add Server 弹出注册/登录表单（含 I'm not a robot 验证），需用户 GitHub/邮箱登录
 PulseMCP,https://www.pulsemcp.com/,https://www.pulsemcp.com/submit,MCP 目录,en,none,free,blocked_paused,,未提交,2026-12-19 核对：提交页显示 submissions temporarily paused（2026-09-03 起暂停收新提交），恢复后再投；官方建议先发布到 Official MCP Registry 会被自动抓取
 Smithery,https://smithery.ai/,https://smithery.ai/,MCP 目录,en,login,free,todo,,,核对免费上架入口
-MCPServers.org,https://mcpservers.org/,https://mcpservers.org/submit,MCP 目录,en,none,free,submitted,2026-12-19,已提交成功，页面提示最长 2 周内完成审核，结果邮件通知 solhub@agent.qq.com,免登录表单自动提交；选免费方案 $0；分类 search；Remote URL https://mcp.solhub.work/mcp；认证方式 API Key/Token
+MCPServers.org,https://mcpservers.org/,https://mcpservers.org/submit,MCP 目录,en,none,free,live,2026-12-19,✅ 已审核通过并上线：https://mcpservers.org/servers/solhub-work-mcp（2026-12-20 收到 approved 邮件，2026-12-24 复核页面公开可访问，显示 5 个工具与远程端点 https://mcp.solhub.work/mcp）,免登录表单自动提交；选免费方案 $0；分类 search；Remote URL https://mcp.solhub.work/mcp；认证方式 API Key/Token；2026-12-24：邮件中的赞助推广为付费未选
 MCP Market,https://mcpmarket.com/,https://mcpmarket.com/,MCP 目录,en,login,free,todo,,,核对免费提交入口
 Uneed,https://www.uneed.best/,https://www.uneed.best/submit-a-tool,产品目录,en,login,free_queue,todo,,,只排免费队列，不买加速
 Microlaunch,https://microlaunch.net/,https://microlaunch.net/submit,产品目录,en,login,free,todo,,,核对最新提交规则
-Fazier,https://fazier.com/,https://fazier.com/submit,产品目录,en,login,free_tier,todo,,,只走免费档
+Fazier,https://fazier.com/,https://fazier.com/submit,产品目录,en,login,free_tier,submitted,2026-12-14,✅ 免费发布已排期：https://fazier.com/launches/solhub（发布日 2027-01-14，页面 2026-12-24 复核 HTTP 200）,只走免费档；2026-12-24 核对收件箱 12-14 确认邮件为旧邮件（listing 已存在，无需重复确认）；docs 记录已发 3 条评论、页脚徽章曾挂（c957cd0 后已移除）；全程未付款
 BetaList,https://betalist.com/,https://betalist.com/submit,产品目录,en,login,free_queue,todo,,,免费队列可能等数周；可接受
 Peerlist,https://peerlist.io/,https://peerlist.io/launchpad,产品目录,en,login,free,todo,,,Peerlist Launchpad 发项目
 SaaSHub,https://www.saashub.com/,https://www.saashub.com/submit,产品目录,en,login,free,todo,,,提交 SolHub / 相关产品
@@ -93,3 +93,4 @@ OpenTools,https://opentools.ai/,https://opentools.ai/friends/launch-mcp,MCP 目�
 Launch Llama Tools,https://tools.launchllama.co/,https://tools.launchllama.co/submit,发布平台,en,login,free,needs_badge,2026-12-16,SolHub 已收录（由上一轮提交）,2026-12-24 已在全站页脚挂 Launch Llama 徽章 + Launch MCP 伴随链接；如需在后台点 Check my badge，需邮箱+密码登录（未创建密码）；自动巡检会检测徽章
 PeerPush,https://peerpush.com/,https://peerpush.com/submit,产品目录,en,login_email_code,free,submitted,2026-12-20,SolHub 已在免费队列（排队约 4 个月）,"2026-12-24 用 solhub@agent.qq.com + 邮箱验证码登录，页面显示 ""This product is already waiting in the launch queue under another account / already on your account""，已确认归属；免费队列 $0，未购买 $45 Standard Launch"
 Tiny Startups,https://www.tinystartups.com/,https://www.tinystartups.com/,发布平台,en,login,mixed,blocked_expired,2026-12-15,审批链接已过期（14 天有效）,2026-12-24 打开原文 Approve 链接提示 This link has expired；站内工具/deal 位为 £69 付费，需重新提交后再评估免费队列
+FoundrList,https://foundrlist.com/,https://foundrlist.com/agent,产品目录,en,login,free,ignored_expired,2026-12-14,收件箱 12-14「Confirm your email」邮件验证码已过期（15 分钟有效），未操作,2026-12-24 核对：docs/directory-submissions.csv #20 记录账号已验证、资料与 Logo 已填但 Ghosty 不可用导致草稿未发布；需登录后手动完成免费周榜排期
