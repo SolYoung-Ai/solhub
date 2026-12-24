@@ -19,11 +19,11 @@ const en = usesEnglishCopy(locale);
 ---
 
 <BaseLayout
-  title={en ? "Benefits · SolHub" : "权益 · SolHub"}
+  title={en ? "Task center · SolHub" : "任务中心 · SolHub"}
   description={
     en
-      ? "Earn benefit cards and points for free by completing staged tasks on SolHub — starter, growth, community and advanced. Claimed tasks move to Completed. Cards cannot be traded; use them directly for arena entries, boosts, AI chats, bounties and more."
-      : "完成分阶段任务（新手 / 成长 / 社区共建 / 高阶）免费领取权益卡与积分，奖励随任务价值与难度提升。领取后的任务自动移入「已完成」。权益卡不可交易、不可折现，可直接抵擂台报名、产品助推、AI 对话、悬赏托管、赞助位与活动发布。"
+      ? "Task center: earn benefit cards and points for free by completing staged tasks on SolHub — starter, growth, community and advanced. Claimed tasks move to Completed. Cards cannot be traded; use them directly for arena entries, boosts, AI chats, bounties and more."
+      : "任务中心：完成分阶段任务（新手 / 成长 / 社区共建 / 高阶）免费领取权益卡与积分，奖励随任务价值与难度提升。领取后的任务自动移入「已完成」。权益卡不可交易、不可折现，可直接抵擂台报名、产品助推、AI 对话、悬赏托管、赞助位与活动发布。"
   }
   route="/rewards/"
   locale={locale}
@@ -33,7 +33,7 @@ const en = usesEnglishCopy(locale);
     <div class="container-page">
       <div class="flex flex-wrap items-center gap-2">
         <h1 class="font-display text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
-          {en ? "Benefits" : "权益"}
+          {en ? "Task center" : "任务中心"}
         </h1>
         <span class="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] text-muted-foreground">{en ? "Staged tasks" : "分阶段任务"}</span>
         <span class="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] text-muted-foreground">{en ? "Cards & points" : "领卡 · 领积分"}</span>

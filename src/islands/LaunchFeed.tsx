@@ -141,10 +141,10 @@ export default function LaunchFeed({
           : useBoostCard
             ? en
               ? "Boosted for 24h with your boost card — no points deducted."
-              : "已用助推 24 小时卡完成助推（未扣积分），产品在发射台顶部展示 24 小时。"
+              : "已用助推 24 小时卡完成助推（未扣积分），产品在产品动态顶部展示 24 小时。"
             : en
-              ? `Boosted! It now sits at the top of the launchpad for ${opt.hours}h.`
-              : `助推成功，已经在发射台顶部展示 ${opt.hours} 小时。`,
+              ? `Boosted! It now sits at the top of Product updates for ${opt.hours}h.`
+              : `助推成功，已经在产品动态顶部展示 ${opt.hours} 小时。`,
       });
       setUseBoostCard(false);
       const fresh = await fetchBoostMine().catch(() => null);
@@ -161,7 +161,7 @@ export default function LaunchFeed({
         openTopUp({
           need: typeof e.data.need === "number" ? e.data.need : opt.price,
           have: typeof e.data.balance === "number" ? e.data.balance : boostData?.balance,
-          reason: en ? "Launchpad boost" : "发射台助推",
+          reason: en ? "Product updates boost" : "产品动态助推",
           locale,
         });
       }
@@ -214,7 +214,7 @@ export default function LaunchFeed({
   if (state === "error" || !page) {
     return (
       <div className="card px-5 py-14 text-center">
-        <p className="text-sm font-medium text-foreground">{en ? "Could not load the launchpad" : "发射台加载失败"}</p>
+        <p className="text-sm font-medium text-foreground">{en ? "Could not load product updates" : "产品动态加载失败"}</p>
         <button type="button" onClick={() => void load()} className="btn btn-outline mt-4">
           {en ? "Retry" : "重试"}
         </button>
@@ -363,7 +363,7 @@ export default function LaunchFeed({
           <Sparkles className="mx-auto h-6 w-6 text-accent" aria-hidden="true" />
           <p className="mt-3 text-sm font-medium text-foreground">{en ? "No products yet" : "还没有收录产品"}</p>
           <p className="mt-1 text-[12px] text-muted-foreground">
-            {en ? "Launch the first one — it will show up here automatically." : "发布第一个产品，它会自动出现在发射台。"}
+            {en ? "Launch the first one — it will show up here automatically." : "发布第一个产品，它会自动出现在产品动态。"}
           </p>
           <a href={p("/submit/", locale)} className="btn btn-accent mt-4">
             {en ? "Submit a product" : "去提交产品"}
@@ -404,8 +404,8 @@ export default function LaunchFeed({
                 </h3>
                 <p className="mt-0.5 text-[11.5px] text-muted-foreground">
                   {en
-                    ? "Pins your product to the top of the launchpad with a Boosted badge."
-                    : "让产品排在发射台最前并带「助推」标；助推中可续费顺延时长，无需等待冷却。"}
+                    ? "Pins your product to the top of Product updates with a Boosted badge."
+                    : "让产品排在产品动态最前并带「助推」标；助推中可续费顺延时长，无需等待冷却。"}
                 </p>
               </div>
               <button
@@ -452,7 +452,7 @@ export default function LaunchFeed({
                     <strong className="font-display text-[15px] tabular-nums text-foreground">{balance.toLocaleString("en-US")}</strong>
                     <button
                       type="button"
-                      onClick={() => openTopUp({ reason: en ? "Launchpad boost" : "发射台助推", locale })}
+                      onClick={() => openTopUp({ reason: en ? "Product updates boost" : "产品动态助推", locale })}
                       className="text-[11px] font-medium text-accent hover:underline"
                     >
                       {en ? "Top up" : "充值"}
@@ -584,7 +584,7 @@ export default function LaunchFeed({
                             openTopUp({
                               need: pickedOpt.price,
                               have: balance,
-                              reason: en ? "Launchpad boost" : "发射台助推",
+                              reason: en ? "Product updates boost" : "产品动态助推",
                               locale,
                             })
                           }

@@ -29,7 +29,7 @@ import { usesEnglishCopy } from "@/i18n";
 type Tab = "launchpad" | "arena" | "bounty" | "creators";
 
 const TABS: { key: Tab; zh: string; en: string }[] = [
-  { key: "launchpad", zh: "发射台", en: "Launchpad" },
+  { key: "launchpad", zh: "产品动态", en: "Product updates" },
   { key: "arena", zh: "擂台", en: "Arena" },
   { key: "bounty", zh: "悬赏", en: "Bounties" },
   { key: "creators", zh: "开发者", en: "Developers" },

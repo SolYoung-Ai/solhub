@@ -51,7 +51,7 @@ export default function RewardsHub({ locale = "zh" }: { locale?: Locale }) {
       <div className="mb-5 flex flex-wrap items-center gap-3">
         <div className="max-w-full overflow-x-auto pb-0.5 [scrollbar-width:none]">
           <CategoryBar
-            ariaLabel={en ? "Rewards sections" : "权益栏目"}
+            ariaLabel={en ? "Task center sections" : "任务中心栏目"}
             value={tab}
             onChange={(v) => pick(v as Tab)}
             items={TABS.map((t) => ({ key: t.key, label: en ? t.en : t.zh }))}

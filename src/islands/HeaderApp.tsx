@@ -177,11 +177,11 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
     /* 开发者（2026-12-08 晚）：名录并回「世界」第三栏 —— 十来人撑不起一级入口，
        导航收回 6 格，手机底栏不用横滑。/developers/ 仍作为独立落地页存在。 */
     { label: translate(dict, "nav.events"), path: "/events/", icon: CalendarDays, match: (r) => r.startsWith("/events/") },
-    /* 权益（2026-12-19）：紧跟在「活动」下面，任务免费领权益卡（旧抽卡/市场已下线） */
-    { label: translate(dict, "nav.rewards"), path: "/rewards/", icon: Gift, match: (r) => r.startsWith("/rewards/") },
     /* AI：分析和对话共用一格（2026-12-09 起加对话）。两栏在页内切换，
        导航仍是 6 格 —— 第 7 格会让手机底栏变成横向滚动条。 */
     { label: translate(dict, "nav.analyze"), path: "/chat/", icon: Bot, match: (r) => r.startsWith("/chat/") || r.startsWith("/analyze/") },
+    /* 任务中心（原权益）：放在 MCP 上面，任务免费领权益卡（旧抽卡/市场已下线） */
+    { label: translate(dict, "nav.rewards"), path: "/rewards/", icon: Gift, match: (r) => r.startsWith("/rewards/") },
     { label: translate(dict, "nav.mcp"), path: "/mcp/", icon: PlugZap, match: (r) => r.startsWith("/mcp/") },
     /* 「我」已从主导航移除（2026-11-26）：和侧栏底部的头像/账号菜单重复，
        个人中心改为只从账号菜单进入，主导航专注内容栏目。 */
