@@ -1,14 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
-  ArrowUpRight,
   Ticket,
-  Check,
   Gift,
   Loader2,
   ShieldCheck,
   Sparkles,
-  UserPlus,
   X,
   Wallet as WalletIcon,
 } from "lucide-react";
@@ -24,7 +21,6 @@ import {
   type WalletData,
   type WalletLedgerItem,
 } from "@/lib/wallet";
-import { copyText } from "@/lib/utils";
 import GoldBadge from "@/components/GoldBadge";
 import BlueBadge from "@/components/BlueBadge";
 import { p } from "@/lib/paths";
@@ -77,7 +73,6 @@ export default function Wallet({ locale = "zh" }: Props) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [data, setData] = useState<WalletData | null>(() => cachedWallet());
   const [state, setState] = useState<"loading" | "ready" | "guest" | "error">("loading");
-  const [copied, setCopied] = useState<"" | "code" | "link">("");
   /* 积分明细默认一直展开，只展示最近 10 条；「查看更多」用弹层看全部，避免把权益卡顶走 */
   const [ledgerAllOpen, setLedgerAllOpen] = useState(false);
   /* 兑换码 */
@@ -166,15 +161,6 @@ export default function Wallet({ locale = "zh" }: Props) {
   }, [state, en, load]);
 
 
-  const copy = async (what: "code" | "link") => {
-    const text = what === "code" ? data?.code || "" : data?.link || "";
-    if (!text) return;
-    const ok = await copyText(text);
-    if (!ok) return;
-    setCopied(what);
-    window.setTimeout(() => setCopied(""), 1600);
-  };
-
   const submitRedeem = async () => {
     const code = redeemInput.trim();
     if (!code || redeemBusy) return;
@@ -240,7 +226,6 @@ export default function Wallet({ locale = "zh" }: Props) {
   }
 
   /* 后端字段理论上齐全，但老缓存 / 灰度期间可能缺项，这里兜一层，别整页白屏 */
-  const invitedRows = Array.isArray(data.invited) ? data.invited : [];
   const ledgerRows = Array.isArray(data.ledger) ? data.ledger : [];
 
   const ledgerItem = (it: WalletLedgerItem) => (
@@ -445,61 +430,10 @@ export default function Wallet({ locale = "zh" }: Props) {
       </section>
       </div>
 
-      {/* ==================== 右栏：开发者计划 + 积分明细（可独立滚动） ==================== */}
+      {/* ==================== 右栏：积分明细（可独立滚动） ==================== */}
       <div className="wallet-rail min-w-0">
-      {/* ---------------- 开发者计划 ---------------- */}
-      <section className="overflow-hidden card">
-        <div className="flex items-start gap-2.5 border-b border-border bg-secondary/30 px-4 py-3.5">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-accent/12 text-accent">
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-          </span>
-          <div className="min-w-0">
-            <h2 className="font-display text-[13px] font-bold text-foreground">
-              {en ? "Developer Program" : "开发者计划"}
-            </h2>
-            <p className="mt-0.5 text-[12px] leading-[18px] text-muted-foreground">
-              {en
-                ? "Share SolHub with another developer."
-                : "把 SolHub 分享给其他开发者。"}
-            </p>
-          </div>
-        </div>
-
-        <div className="px-4 py-3.5">
-          <button type="button" onClick={() => void copy("link")} className="btn btn-accent btn-sm w-full">
-            {copied === "link" ? <Check className="h-3.5 w-3.5" /> : <UserPlus className="h-3.5 w-3.5" />}
-            {copied === "link" ? (en ? "Invite link copied" : "邀请链接已复制") : en ? "Copy invite link" : "一键复制邀请链接"}
-          </button>
-        </div>
-
-        {invitedRows.length > 0 && (
-          <div className="flex flex-wrap items-center gap-1.5 border-t border-border px-4 py-2.5">
-            <span className="text-[11px] text-muted-foreground">{en ? "Invited" : "已邀请"}</span>
-            {invitedRows.slice(0, 8).map((it) => (
-              <a
-                key={it.login + it.at}
-                href={p(`/developers/?u=${encodeURIComponent(it.login)}`, locale)}
-                className="rounded-full border border-border bg-secondary/60 px-2 py-0.5 text-[11px] text-foreground/80 hover:border-accent/40 hover:text-accent"
-              >
-                @{it.login}
-              </a>
-            ))}
-            {data.invitedCount > 8 && (
-              <span className="text-[11px] text-muted-foreground">{en ? `+${data.invitedCount - 8} more` : `等 ${data.invitedCount} 人`}</span>
-            )}
-          </div>
-        )}
-
-        <div className="border-t border-border px-4 py-2.5">
-          <a href={p("/join/", locale)} className="inline-flex items-center gap-1 text-[12px] text-accent hover:underline">
-            {en ? "Join the developer program" : "了解开发者计划"}
-            <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-          </a>
-        </div>
-      </section>
-
       {/* ---------------- 积分明细（默认展开，只展示最近 10 条；更多用弹层看全部） ---------------- */}
-      <section className="mt-3 overflow-hidden card">
+      <section className="overflow-hidden card">
         <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
           <span className="min-w-0">
             <span className="font-display text-[13px] font-bold text-foreground">{en ? "Points activity" : "积分明细"}</span>
