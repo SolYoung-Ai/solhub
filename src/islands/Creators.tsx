@@ -540,7 +540,7 @@ export default function Creators({
                             <p className="flex items-center gap-1.5 text-[15px] font-bold text-foreground">
                               <span className="truncate">{prod.name}</span>
                               {prod.verificationStatus === "verified" && (
-                                <VerifiedBadge label={en ? "Verified" : "已核验"} className="mt-0.5 shrink-0" />
+                                <VerifiedBadge label={en ? "Verified" : "已核验"} locale={locale} className="mt-0.5" height={20} />
                               )}
                             </p>
                             <p className="mt-0.5 line-clamp-2 text-[12px] leading-5 text-muted-foreground">

@@ -235,12 +235,18 @@ const t = {
           var tags = Array.isArray(p.tags) ? p.tags.filter(Boolean).slice(0, 8) : [];
           var added = dayOf(p.publishedAt);
 
-          var verify =
+          var verifyHtml =
             p.verificationStatus === "verified"
-              ? { text: L.verified, cls: "border-success/40 bg-success/10 text-success" }
+              ? '<img src="' +
+                base +
+                'badges/solhub-verified-' +
+                (lang === "en" ? "en" : "zh") +
+                '.svg?v=1" alt="' +
+                esc(L.verified) +
+                '" class="h-5 w-auto shrink-0" />'
               : p.verificationStatus === "pending"
-                ? { text: L.pending, cls: "border-accent/40 bg-accent/10 text-accent" }
-                : { text: L.unverified, cls: "border-border bg-secondary/50 text-muted-foreground" };
+                ? '<span class="badge border-accent/40 bg-accent/10 text-accent">' + esc(L.pending) + "</span>"
+                : '<span class="badge border-border bg-secondary/50 text-muted-foreground">' + esc(L.unverified) + "</span>";
 
                   var initial = esc(String(name).slice(0, 1).toUpperCase());
           var icon = p.icon
@@ -312,11 +318,7 @@ const t = {
             (cat
               ? '<span class="badge border-border bg-secondary/50 text-muted-foreground">' + esc(cat) + "</span>"
               : "") +
-            '<span class="badge ' +
-            verify.cls +
-            '">' +
-            esc(verify.text) +
-            "</span>" +
+            verifyHtml +
             "</div></div></div>" +
             '<div class="mt-4 flex flex-wrap gap-2">' +
             (website

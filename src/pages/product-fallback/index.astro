@@ -145,10 +145,18 @@ const catNames = Object.fromEntries(productCategories.map((c) => [c.slug, c.name
           demo.textContent = "演示数据";
           wrap.appendChild(demo);
         }
-        var span = document.createElement("span");
-        span.className = "badge " + cfg.cls;
-        span.textContent = cfg.text;
-        wrap.appendChild(span);
+        if (status === "verified") {
+          var img = document.createElement("img");
+          img.src = "/badges/solhub-verified-zh.svg?v=1";
+          img.alt = "已核验";
+          img.className = "h-5 w-auto shrink-0";
+          wrap.appendChild(img);
+        } else {
+          var span = document.createElement("span");
+          span.className = "badge " + cfg.cls;
+          span.textContent = cfg.text;
+          wrap.appendChild(span);
+        }
         return wrap;
       }
 

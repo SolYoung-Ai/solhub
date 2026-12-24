@@ -312,7 +312,7 @@ const schemaJsonLd = {
             {en ? "Verification status" : "核验状态"}
           </h2>
           <div class="mt-3">
-            <Badge status={product.verificationStatus} isDemo={product.isDemo} method={product.verificationMethod} showAuto locale={locale} />
+            <Badge status={product.verificationStatus} isDemo={product.isDemo} method={product.verificationMethod} showAuto locale={locale} badgeHeight={32} />
           </div>
           <p class="mt-3 text-[13px] leading-6 text-muted-foreground">{meta.text}</p>
           {

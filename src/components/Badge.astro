@@ -4,6 +4,7 @@ import { getIcon } from "@/lib/icons";
 import { verificationLevel } from "@/lib/verification";
 import { getDict, translate, usesEnglishCopy } from "@/i18n";
 import type { Locale } from "@/i18n";
+import { verifiedBadgeSrc } from "./VerifiedBadge";
 
 interface Props {
   status: VerificationStatus;
@@ -12,9 +13,11 @@ interface Props {
   /** 详情页显示「已收录」；列表卡默认不把自动收录挂成徽章 */
   showAuto?: boolean;
   locale?: Locale;
+  /** 「已核验」徽章渲染高度（px）；列表卡用默认 20，详情页可放大 */
+  badgeHeight?: number;
 }
 
-const { status, isDemo = false, method = "", showAuto = false, locale = "zh" } = Astro.props;
+const { status, isDemo = false, method = "", showAuto = false, locale = "zh", badgeHeight = 20 } = Astro.props;
 const dict = getDict(locale);
 const en = usesEnglishCopy(locale);
 const level = verificationLevel({ verificationStatus: status, verificationMethod: method, isDemo });
@@ -66,11 +69,23 @@ const showBadge = level !== "auto" || showAuto;
     )
   }
   {
-    showBadge && (
-      <span class:list={["badge", cfg.classes]} title={translate(dict, cfg.titleKey)}>
-        <Icon className="h-3 w-3" aria-hidden="true" />
-        {cfg.label}
-      </span>
-    )
+    showBadge &&
+      (level === "manual" ? (
+        <img
+          src={verifiedBadgeSrc(locale)}
+          alt={cfg.label}
+          title={translate(dict, cfg.titleKey)}
+          height={badgeHeight}
+          loading="lazy"
+          decoding="async"
+          class="w-auto shrink-0"
+          style={`height:${badgeHeight}px`}
+        />
+      ) : (
+        <span class:list={["badge", cfg.classes]} title={translate(dict, cfg.titleKey)}>
+          <Icon className="h-3 w-3" aria-hidden="true" />
+          {cfg.label}
+        </span>
+      ))
   }
 </span>
