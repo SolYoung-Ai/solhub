@@ -15,7 +15,7 @@ import publicStats from "@/data/public-stats.json";
 import MiniProgramPromo from "@/islands/MiniProgramPromo.tsx";
 import type { Locale } from "@/i18n";
 import { usesEnglishCopy, tr } from "@/i18n";
-import { catalogCounts, catalogKind } from "@/lib/catalog";
+import { catalogKind } from "@/lib/catalog";
 
 interface Props {
   locale?: Locale;
@@ -49,7 +49,6 @@ const initialList = indieProducts
 /* 首屏那几句「有多少东西」的话必须是真数字，写死会在数据变动后变成假话。
    产品拆用户提交与编辑部自动收录；开发者/注册用户不从前端作者名去重瞎算，
    用 /stats/public 的同一口径（构建期快照兜底，挂载后刷新）。 */
-const allCounts = catalogCounts(products);
 
 /* 分类胶囊：只取有产品的分类，按数量倒序，前 6 个。点进去走 /launches/?q=分类名，
    搜索索引里带 categoryName，所以这个跳转是真的能筛出来的。 */
@@ -141,17 +140,6 @@ const heroSubtitleLines = tr(
           </a>
         ))}
       </div>
-      <p class="mt-2 text-center text-[11px] leading-5 text-muted-foreground/80">
-        {tr(
-          locale,
-          `分类计数仅统计独立产品；另有 ${allCounts.company} 个大厂产品与 ${allCounts.official} 个官方产品见产品页`,
-          `Category counts cover indie products only; ${allCounts.company} big-company tools and ${allCounts.official} official listing are on the products page`,
-          `カテゴリ数はインディープロダクトのみ。大手企業ツール ${allCounts.company} 件と公式 ${allCounts.official} 件はプロダクトページにあります`,
-          `카테고리 수는 인디 프로덕트만 집계합니다. 대기업 도구 ${allCounts.company}개와 공식 ${allCounts.official}개는 프로덕트 페이지에 있습니다`,
-          `分類計數僅統計獨立產品；另有 ${allCounts.company} 個大廠產品與 ${allCounts.official} 個官方產品見產品頁`,
-        )}
-      </p>
-
     </div>
   </section>
 
