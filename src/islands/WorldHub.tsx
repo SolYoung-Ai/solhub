@@ -29,7 +29,7 @@ import { usesEnglishCopy } from "@/i18n";
 type Tab = "launchpad" | "arena" | "bounty" | "creators";
 
 const TABS: { key: Tab; zh: string; en: string }[] = [
-  { key: "launchpad", zh: "产品动态", en: "Product updates" },
+  { key: "launchpad", zh: "发射台", en: "Launchpad" },
   { key: "arena", zh: "擂台", en: "Arena" },
   { key: "bounty", zh: "悬赏", en: "Bounties" },
   { key: "creators", zh: "开发者", en: "Developers" },
@@ -98,7 +98,7 @@ export default function WorldHub({ locale = "zh" }: { locale?: Locale }) {
       <div className="mb-5 flex flex-wrap items-center gap-3">
         <div className="max-w-full overflow-x-auto pb-0.5 [scrollbar-width:none]">
           <CategoryBar
-            ariaLabel={en ? "World sections" : "世界栏目"}
+            ariaLabel={en ? "Community sections" : "社区栏目"}
             value={tab}
             onChange={(v) => pick(v as Tab)}
             items={TABS.map((t) => ({ key: t.key, label: en ? t.en : t.zh }))}

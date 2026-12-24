@@ -216,7 +216,7 @@ function MyProducts({ locale = "zh" }: { locale?: Locale }) {
     setNotice(null);
     try {
       await publishUpdate(slug, updateText.trim());
-      setNotice(en ? "Update published to World." : "更新已发布到「世界」。");
+      setNotice(en ? "Update published to Community." : "更新已发布到「社区」。");
       setUpdateSlug(null);
       setUpdateText("");
     } catch (err) {
@@ -448,7 +448,7 @@ function MyProducts({ locale = "zh" }: { locale?: Locale }) {
                             setNotice(null);
                           }}
                           className="btn btn-outline btn-xs"
-                          title={en ? "Post a short update to World" : "在世界页发一条产品更新"}
+                          title={en ? "Post a short update to Community" : "在社区页发一条产品更新"}
                         >
                           <Rss className="h-3 w-3" /> {en ? "Post update" : "发更新"}
                         </button>

@@ -476,7 +476,7 @@ function ActionCard({
                     openTopUp({
                       need: need ?? fee,
                       have: balance,
-                      reason: en ? "Assistant action" : "助理代发布",
+                      reason: en ? "AI Assistant action" : "AI助理代发布",
                       locale,
                     })
                   }
@@ -727,7 +727,7 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
       setErr(res.error || (en ? "Something went wrong. Try again." : "没成功，再试一次。"));
       setErrCode(res.code);
       if (res.code === "insufficient_points") {
-        openTopUp({ need: 10, have: quota.balance, reason: en ? "Assistant reply" : "助理对话", locale });
+        openTopUp({ need: 10, have: quota.balance, reason: en ? "AI Assistant reply" : "AI助理对话", locale });
       }
     }
   };
@@ -1544,7 +1544,7 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
             {errCode === "insufficient_points" && (
               <button
                 type="button"
-                onClick={() => openTopUp({ need: 10, have: quota.balance, reason: en ? "Assistant reply" : "助理对话", locale })}
+                onClick={() => openTopUp({ need: 10, have: quota.balance, reason: en ? "AI Assistant reply" : "AI助理对话", locale })}
                 className="ml-2 font-medium underline"
               >
                 {en ? "Top up points" : "充值积分"}

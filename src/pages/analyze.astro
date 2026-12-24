@@ -26,14 +26,14 @@ const target = en ? "/en/chat/" : "/chat/";
     <meta name="robots" content="noindex, follow" />
     <meta http-equiv="refresh" content={`0; url=${target}`} />
     <link rel="canonical" href={`https://solhub.work${target}`} />
-    <title>{en ? "Moved to Assistant · SolHub" : "已并入助理 · SolHub"}</title>
+    <title>{en ? "Moved to AI Assistant · SolHub" : "已并入AI助理 · SolHub"}</title>
     <script is:inline define:vars={{ target }}>
       window.location.replace(target);
     </script>
   </head>
   <body style="font-family:-apple-system,'PingFang SC',sans-serif;padding:40px;color:#6b625b">
     <p>
-      {en ? "The analyzer now lives inside the Assistant. " : "分析功能已并入助理。"}
+      {en ? "The analyzer now lives inside the AI Assistant. " : "分析功能已并入AI助理。"}
       <a href={target}>{en ? "Continue" : "继续"}</a>
     </p>
   </body>

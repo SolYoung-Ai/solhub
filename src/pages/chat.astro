@@ -12,11 +12,11 @@ const en = usesEnglishCopy(locale);
 ---
 
 <BaseLayout
-  title={en ? "Assistant · SolHub" : "助理 · SolHub"}
+  title={en ? "AI Assistant · SolHub" : "AI助理 · SolHub"}
   description={
     en
       ? "Ask about anything on SolHub: how listing works, what points pay for, how to word your product, where to post it. It reads the site manual and your own listings. 10 free messages a day."
-      : "站内助理：上架规则、积分怎么花、产品介绍怎么写、发到哪，直接问。它读过站内手册和你的产品，回答能具体到你的数据；还能帮你准备好上架产品、创建活动、发布悬赏，确认后自动提交。每天前 10 条免费，之后每条 10 积分。"
+      : "站内AI助理：上架规则、积分怎么花、产品介绍怎么写、发到哪，直接问。它读过站内手册和你的产品，回答能具体到你的数据；还能帮你准备好上架产品、创建活动、发布悬赏，确认后自动提交。每天前 10 条免费，之后每条 10 积分。"
   }
   route="/chat/"
   locale={locale}
@@ -25,7 +25,7 @@ const en = usesEnglishCopy(locale);
   {/* 对话是一整屏应用：内容列自己撑满视口，卡片 flex-1 吃掉剩余高度，底部不留空白 */}
   <div class="mx-auto flex w-full min-h-0 flex-1 flex-col px-3 pb-4 pt-4 sm:px-6 sm:pb-5 sm:pt-5" style="max-width:1180px">
     {/* 标题只留语义，不占版面：对话卡片自己的空态已经有引导文案 */}
-    <h1 class="sr-only">{en ? "Assistant chat" : "助理对话"}</h1>
+    <h1 class="sr-only">{en ? "AI Assistant chat" : "AI助理对话"}</h1>
 
     <ChatBot client:load locale={locale} />
   </div>

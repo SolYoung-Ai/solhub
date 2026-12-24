@@ -180,7 +180,8 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
     /* AI：分析和对话共用一格（2026-12-09 起加对话）。两栏在页内切换，
        导航仍是 6 格 —— 第 7 格会让手机底栏变成横向滚动条。 */
     { label: translate(dict, "nav.analyze"), path: "/chat/", icon: Bot, match: (r) => r.startsWith("/chat/") || r.startsWith("/analyze/") },
-    /* 任务中心（原权益）：放在 MCP 上面，任务免费领权益卡（旧抽卡/市场已下线） */
+    /* 权益（2026-12-19）：任务免费领权益卡（旧抽卡/市场已下线）；
+       2026-12-24 起挪到 MCP 上面，与「活动 / AI助理」这类运营向入口排在一起 */
     { label: translate(dict, "nav.rewards"), path: "/rewards/", icon: Gift, match: (r) => r.startsWith("/rewards/") },
     { label: translate(dict, "nav.mcp"), path: "/mcp/", icon: PlugZap, match: (r) => r.startsWith("/mcp/") },
     /* 「我」已从主导航移除（2026-11-26）：和侧栏底部的头像/账号菜单重复，
@@ -481,7 +482,7 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
       </header>
 
       {/* ==================== 手机：底部标签栏 ==================== */}
-      {/* 与桌面侧栏同一份 NAV、同一个顺序（发现 → 产品 → 世界 → 活动 → 奖励 → 分析 → MCP）。
+      {/* 与桌面侧栏同一份 NAV、同一个顺序（发现 → 产品 → 社区 → 活动 → AI助理 → 权益 → MCP）。
           7 格等分；当前栏目由上面的 effect 自动滚进可视区。 */}
       <nav
         ref={tabbarRef}

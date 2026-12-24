@@ -586,7 +586,7 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
                 <>
                   {" "}
                   <a href={p("/chat/", locale)} className="font-medium underline">
-                    {en ? "Ask the Assistant" : "去问助理"}
+                    {en ? "Ask the Assistant" : "去问AI助理"}
                   </a>
                 </>
               )}

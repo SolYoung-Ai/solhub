@@ -75,15 +75,15 @@ const STEPS: Step[] = [
   {
     icon: Globe,
     zh: {
-      title: "社区：产品动态、擂台、悬赏",
-      body: "新收录的产品自动进入「产品动态」，不用手动报名；「擂台」每周换一期榜单，按真实反馈排名；「悬赏」是站内任务，按条结算积分。想立刻被看见，也可以给产品加 24 小时助推。",
-      points: ["产品动态自动上榜", "擂台每周换榜", "悬赏答题赚积分"],
+      title: "社区：上榜、擂台、悬赏",
+      body: "新收录的产品自动进入「发射台」，不用手动报名；「擂台」每周换一期榜单，按真实反馈排名；「悬赏」是站内任务，按条结算积分。想立刻被看见，也可以给产品加 24 小时助推。",
+      points: ["发射台自动上榜", "擂台每周换榜", "悬赏答题赚积分"],
       cta: "逛逛社区",
     },
     en: {
-      title: "Community: product updates, arena, bounties",
-      body: "New listings land in Product updates automatically — no sign-up needed. The arena resets every week and ranks by real feedback, while bounties pay points for answers. Want attention right now? Boost a product for 24 hours.",
-      points: ["Auto-listed in Product updates", "Arena resets weekly", "Earn points from bounties"],
+      title: "Community: launchpad, arena, bounties",
+      body: "New listings land on the launchpad automatically — no sign-up needed. The arena resets every week and ranks by real feedback, while bounties pay points for answers. Want attention right now? Boost a product for 24 hours.",
+      points: ["Auto-listed on the launchpad", "Arena resets weekly", "Earn points from bounties"],
       cta: "Open Community",
     },
     path: "/world/",
@@ -91,10 +91,10 @@ const STEPS: Step[] = [
   {
     icon: Sparkles,
     zh: {
-      title: "AI 助理：一个对话框搞定运营",
+      title: "AI助理：一个对话框搞定运营",
       body: "贴一个网址，它帮你看站点定位和文案；也能直接写出各平台的发布稿，回答站内规则、积分怎么花这类问题。它会读站内手册和你自己的产品，所以答案能具体到你的数据。",
       points: ["站点诊断与定位", "多平台文案一次生成", "每天 10 条免费，之后 10 积分/条"],
-      cta: "试试 AI 助理",
+      cta: "试试AI助理",
     },
     en: {
       title: "AI Assistant: one chat for the whole job",
@@ -108,13 +108,13 @@ const STEPS: Step[] = [
     icon: Wallet,
     zh: {
       title: "积分怎么赚、怎么花",
-      body: "积分来自免费工具、悬赏回答和钱包充值；完成任务中心的任务还能免费领权益卡（擂台报名、产品助推、AI 对话、悬赏托管等）。积分可直接花在赞助位（价格与规则见 /sponsor/）、产品助推与 AI 助理对话超免费额度后的部分。",
+      body: "积分来自免费工具、悬赏回答和钱包充值；完成权益中心的任务还能免费领权益卡（擂台报名、产品助推、AI 对话、悬赏托管等）。积分可直接花在赞助位（价格与规则见 /sponsor/）、产品助推与AI助理对话超免费额度后的部分。",
       points: ["助推 24 小时", "赞助位（/sponsor/）", "任务免费领权益卡"],
       cta: "看积分与权益",
     },
     en: {
       title: "How points work",
-      body: "Points come from free tools, bounty answers and wallet top-ups — and completing tasks in Task center earns free benefit cards (arena entries, boosts, AI chats, bounty escrow). Spend points on sponsor slots (pricing and rules on /sponsor/), product boosts, or AI Assistant replies past the free quota.",
+      body: "Points come from free tools, bounty answers and wallet top-ups — and completing tasks in Benefits earns free benefit cards (arena entries, boosts, AI chats, bounty escrow). Spend points on sponsor slots (pricing and rules on /sponsor/), product boosts, or assistant replies past the free quota.",
       points: ["24-hour product boost", "Sponsor slots (/sponsor/)", "Free cards from tasks"],
       cta: "See points and benefits",
     },

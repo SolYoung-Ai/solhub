@@ -487,7 +487,7 @@ export default function TopUp({ locale = "zh" }: Props) {
           <p className="mt-4 text-[12px] leading-5 text-muted-foreground">
             {en
               ? "Points are in your wallet now — use them for boosts, sponsor cards, AI analyses and assistant replies."
-              : "积分已计入钱包，可用于助推、赞助卡、AI 分析与助理对话。"}
+              : "积分已计入钱包，可用于助推、赞助卡、AI 分析与AI助理对话。"}
           </p>
         </section>
       </div>
@@ -825,7 +825,7 @@ export default function TopUp({ locale = "zh" }: Props) {
                     <dd className="mt-1 text-muted-foreground">
                       {en
                         ? "24-hour product boosts, sponsor slots (pricing on /sponsor/), AI analyses, extra listings, events and assistant replies."
-                        : "产品 24 小时助推、赞助位（价格见 /sponsor/）、AI 分析、额外上架、活动发布与助理对话等。"}
+                        : "产品 24 小时助推、赞助位（价格见 /sponsor/）、AI 分析、额外上架、活动发布与AI助理对话等。"}
                     </dd>
                   </div>
                   <div className="px-5 py-3.5">
