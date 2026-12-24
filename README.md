@@ -1,5 +1,7 @@
 # SolHub — Discover. Build. Share.
 
+[![AllMCPs Verified](https://allmcps.com/api/badge/solhub)](https://allmcps.com/mcp/solhub?verify=da972f85-486f-4c78-86b3-aa7f62081fb4)
+
 **SolHub** 是一个独立产品发现平台与在线工具箱：探索独立开发者正在创造的产品，使用简单、实用、免费的在线工具。
 
 - 静态生成，优先适配 GitHub Pages
