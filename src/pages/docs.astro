@@ -281,8 +281,8 @@ const tools: Tool[] = [
     name: "submit_product",
     auth: "login",
     what: en
-      ? "Submit a product to the community catalog. Accessibility check, duplicate check and Verified badge handled server-side."
-      : "把产品提交到社区目录。可访问性检测、防重复、黄V判定都在服务端完成。",
+      ? "Submit a product to the community catalog. Accessibility check, duplicate check and Verified badge handled server-side. Returns badgeSnippet (HTML for the product website footer) and badgeInstructions."
+      : "把产品提交到社区目录。可访问性检测、防重复、黄V判定都在服务端完成；返回 badgeSnippet（产品官网页脚用的 SolHub 徽章 HTML）与 badgeInstructions。",
     params: [
       { k: "name", type: "string", req: true, d: en ? "Product name, max 80 chars" : "产品名称，最多 80 字" },
       { k: "websiteUrl", type: "string", req: true, d: en ? "Public http(s) URL" : "公网 http(s) 网址" },
@@ -291,8 +291,8 @@ const tools: Tool[] = [
       { k: "tags", type: "string[]", d: en ? "Up to 8 tags" : "标签，最多 8 个" },
     ],
     returns: en
-      ? "ok, message, product, verifiedGranted, milestoneGranted"
-      : "ok、message、product、verifiedGranted、milestoneGranted",
+      ? "ok, message, product, verifiedGranted, milestoneGranted, badgeSnippet, badgeInstructions"
+      : "ok、message、product、verifiedGranted、milestoneGranted、badgeSnippet、badgeInstructions",
   },
   {
     name: "create_event",

@@ -321,8 +321,8 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
         </div>
         <p className="mt-2 rounded-[10px] border border-border bg-secondary/30 px-2.5 py-2 text-[11px] leading-[1.5] text-muted-foreground">
           {en
-            ? "Your card appears at the top of this right rail on the home, products, events, developers and rewards pages for the full period, always labeled “Sponsored”."
-            : "投放后在首页、产品、活动、开发者、权益等页面的右侧栏展示，始终标注「赞助」，不改变自然排名。"}
+            ? "Your card appears at the top of this right rail on the home, products, community, events, developers and my-benefits pages for the full period, always labeled “Sponsored”."
+            : "投放后在首页、产品、社区、活动、开发者、我的权益等页面的右侧栏展示，始终标注「赞助」，不改变自然排名。"}
         </p>
       </div>
     </aside>
