@@ -68,6 +68,43 @@ const links = [
       <p class="shrink-0 text-[11px] text-muted-foreground/70">© {siteConfig.copyrightYear} {brand}</p>
     </div>
 
+    {/* 目录徽章：用于维持免费收录与 dofollow 回链（Nick Launches / Launch Llama / AllMCPs） */}
+    <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5" aria-label={en ? "Directory badges" : "收录目录徽章"}>
+      <a href="https://nicklaunches.com/products/solhub/" target="_blank" rel="noopener" class="shrink-0">
+        <img
+          src="https://nicklaunches.com/badges/featured.png"
+          alt="SolHub on Nick Launches"
+          width="244"
+          height="56"
+          class="h-7 w-auto"
+          loading="lazy"
+        />
+      </a>
+      <span class="inline-flex shrink-0 flex-col items-start leading-none">
+        <a href="https://tools.launchllama.co/products/solhub" target="_blank" rel="noopener noreferrer">
+          <img
+            src="https://tools.launchllama.co/featured-badge.png?v=2"
+            alt="Launch Llama Tools"
+            width="200"
+            height="52"
+            class="h-7 w-auto"
+            loading="lazy"
+          />
+        </a>
+        <a
+          href="https://mcpshelf.co/?utm_source=badge&utm_medium=referral"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="mt-[-1px] text-[7px] font-semibold tracking-wide text-muted-foreground/70"
+        >
+          Launch MCP
+        </a>
+      </span>
+      <a href="https://allmcps.com/mcp/solhub?verify=da972f85-486f-4c78-86b3-aa7f62081fb4" target="_blank" rel="noopener" class="shrink-0">
+        <img src="https://allmcps.com/api/badge/solhub" alt="Solhub on AllMCPs" height="20" class="h-5 w-auto" loading="lazy" />
+      </a>
+    </div>
+
     {
       siteConfig.icp && (
         <p class="mt-1.5 text-[10.5px] text-muted-foreground/60">
