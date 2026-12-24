@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowUpRight, CalendarDays, Compass, Rocket, Sparkles, Upload, UserPlus, Users } from "lucide-react";
+import { ArrowUpRight, CalendarDays, Compass, Plus, Rocket, Sparkles, Upload, UserPlus, Users } from "lucide-react";
 import { base } from "@/lib/api-base";
 import { p } from "@/lib/paths";
 import type { Locale } from "@/i18n";
@@ -8,9 +8,9 @@ import { usesEnglishCopy } from "@/i18n";
 /**
  * 右栏固定位（全站带右栏的页面共用：产品 / 活动 / 开发者 / 权益）
  *
- * 只展示：读 /sponsor/active 渲染当前在投的赞助卡；剩余位置全部用
- * 编辑精选 / 官方内容卡补满，不再展示「你的产品在这里」「1800 积分/周」这类
- * 空赞助待售卡 —— 价格与购买入口只留在 /sponsor/。
+ * 只展示：读 /sponsor/active 渲染当前在投的赞助卡；有可售空位时只保留 1 张
+ * 「你的产品在这里」赞助位卡（让用户知道能投放），其余位置全部用编辑精选 /
+ * 官方内容卡补满。
  *
  * 宽度固定 240px 且只在 lg 以上出现；手机端整块隐藏。
  */
@@ -31,6 +31,9 @@ interface Ad {
 export default function AdRail({ locale = "zh" }: { locale?: Locale }) {
   const en = usesEnglishCopy(locale);
   const [ads, setAds] = useState<Ad[]>([]);
+  const [price, setPrice] = useState(1800);
+  const [days, setDays] = useState(7);
+  const [slots, setSlots] = useState(5);
 
   useEffect(() => {
     let alive = true;
@@ -40,6 +43,9 @@ export default function AdRail({ locale = "zh" }: { locale?: Locale }) {
         .then((data) => {
           if (!alive || !data) return;
           if (Array.isArray(data.ads)) setAds(data.ads.filter((a: Ad) => a && a.name));
+          if (Number(data.price) > 0) setPrice(Number(data.price));
+          if (Number(data.days) > 0) setDays(Number(data.days));
+          if (Number(data.slots) > 0) setSlots(Number(data.slots));
         })
         .catch(() => {});
     };
@@ -56,7 +62,11 @@ export default function AdRail({ locale = "zh" }: { locale?: Locale }) {
   }, []);
 
   const shownAds = ads.slice(0, FILL_COUNT);
-  const houseSlots = Math.max(0, FILL_COUNT - shownAds.length);
+  const remaining = Math.max(0, FILL_COUNT - shownAds.length);
+  /* 折中方案：有可售空位时只恢复 1 张赞助位卡，其余空位继续用编辑精选/官方内容补满 */
+  const canSell = shownAds.length < Math.max(1, slots);
+  const saleSlots = canSell ? Math.min(1, remaining) : 0;
+  const houseSlots = Math.max(0, remaining - saleSlots);
 
   /* 官方内容 / 编辑精选：替代空赞助位，不带价格 */
   const houseAds = [
@@ -159,6 +169,39 @@ export default function AdRail({ locale = "zh" }: { locale?: Locale }) {
             </div>
           );
         })}
+
+        {Array.from({ length: saleSlots }, (_, i) => (
+          <a
+            key={`slot-${i}`}
+            href={p("/sponsor/", locale)}
+            className="card group flex h-full min-h-0 flex-col overflow-hidden border-dashed bg-card/60 transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/50"
+          >
+            <div className="flex flex-1 flex-col px-3 pb-2 pt-2.5">
+              <div className="mb-1.5 flex items-start gap-2">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] border border-dashed border-border text-muted-foreground">
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="flex items-center gap-1 truncate text-[12.5px] font-bold leading-[1.3] text-foreground">
+                    {en ? "Your product here" : "你的产品在这里"}
+                    <Sparkles className="h-3 w-3 shrink-0 text-accent" aria-hidden="true" />
+                  </p>
+                  <p className="mt-0.5 line-clamp-2 text-[11.5px] leading-[1.4] text-muted-foreground">
+                    {en ? `${price} pts / ${days} days · site-wide` : `每周 ${price} 积分 · 全站展示`}
+                  </p>
+                </div>
+              </div>
+              <span className="mt-auto flex h-6 w-full items-center justify-center gap-1 rounded-full bg-accent text-[11px] font-medium text-accent-foreground transition-opacity group-hover:opacity-90">
+                {en ? "Get this slot" : "购买这个位置"}
+                <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+              </span>
+            </div>
+            <div className="mt-auto flex items-center justify-between border-t border-dashed border-border px-3 py-1 text-[10px] text-muted-foreground">
+              <span className="rounded-full border border-border px-1.5 py-px">{en ? "Slot" : "赞助位"}</span>
+              <span className="truncate">{en ? "Available" : "待售"}</span>
+            </div>
+          </a>
+        ))}
 
         {Array.from({ length: houseSlots }, (_, i) => {
           const item = houseAds[i % houseAds.length];
