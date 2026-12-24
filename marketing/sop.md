@@ -32,6 +32,11 @@
 - MCP 目录描述：
   `SolHub is a human-verified directory of 260+ indie products and free online tools. This remote MCP server (https://mcp.solhub.work/mcp) lets AI agents search products and tools, browse indie developers, and check community events. Read-only tools work without login; submitting products or hosting events uses a SolHub session token (Bearer).`
 - 联系邮箱：`solhub@agent.qq.com`
+- **聚合站 / 目录提交 Logo（2026-12-24 用户要求：必须用新橙子 Logo）**：
+  - 表单的 logo / icon / avatar 字段统一填：`https://solhub.work/solhub-mark.png`（192×192 新橙子标志，透明底）
+  - 需要更大尺寸时可填：`https://solhub.work/favicon.png`（256×256）或 `https://solhub.work/apple-touch-icon.png`（180×180）
+  - 需要横版字标（banner / hero）时：深色底用 `https://solhub.work/solhub-logo.png`（白字横版 1384×512），浅色底用 `https://solhub.work/solhub-logo-horizontal-dark.png`
+  - 禁止再用旧 Logo 或站点截图里的旧标；上传本地文件时用 `public/solhub-mark.png`
 
 ## 三、红线
 
@@ -43,7 +48,7 @@
 
 ## 邮件认领自动化（2026-12-24 起）
 
-每天由定时任务「SolHub 聚合站邮件自动处理」读 `solhub@agent.qq.com` 收件箱（agently-cli，需 `HTTPS_PROXY/HTTP_PROXY=http://127.0.0.1:12450`、非沙箱），规则：
+每天由既有定时任务「每日邮件处理与回复草稿审核」（6a4bb780）读 `solhub@agent.qq.com` 收件箱（agently-cli，需 `HTTPS_PROXY/HTTP_PROXY=http://127.0.0.1:12450`、非沙箱），顺便自动处理聚合站邮件，不另建定时任务；规则：
 
 - 聚合站/目录自动邮件（认领 claim、邮箱确认、审核/上线、验证徽章、免费排队、magic link/验证码登录）：**免费（$0）就自动处理**，绝不付费；付费墙 → `skip_paid`；验证码/反爬不硬闯 → `blocked_captcha`。
 - 真实个人/合作方来信：只起草回复（附中文翻译）给用户审核，不自动发送；不删除/移动邮件。
