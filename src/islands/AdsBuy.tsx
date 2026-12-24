@@ -73,7 +73,7 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
   const [adCards, setAdCards] = useState<RewardCard[]>([]);
   const [useAdCard, setUseAdCard] = useState(false);
   const [railAds, setRailAds] = useState<RailAd[]>([]);
-  const [railSlots, setRailSlots] = useState(5);
+  const [railSlots, setRailSlots] = useState(6);
 
   const load = useCallback(async () => {
     try {
@@ -194,39 +194,42 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
 
   const railPreview = (
     <aside className="hidden w-[240px] shrink-0 lg:block" aria-label={en ? "Slot preview" : "赞助位预览"}>
-      <div className="sticky top-4">
+      <div className="sticky top-4 max-h-[calc(100dvh-2rem)] overflow-y-auto pr-0.5 [scrollbar-width:thin]">
         <div className="mb-2 flex items-center justify-between">
           <p className="font-display text-[13px] font-bold text-foreground">{en ? "Slot preview" : "赞助位预览"}</p>
           <span className="rounded-full border border-border bg-card px-2 py-px text-[10px] text-muted-foreground">
             {en ? "Right rail · site-wide" : "全站右栏"}
           </span>
         </div>
-        <div className="grid grid-cols-1 gap-2">
+        <div
+          className="grid grid-cols-1 gap-2"
+          style={{ gridTemplateRows: `repeat(${railTotal}, 102px)` }}
+        >
           {/* 你的卡片：选中产品后按真实样式预览 */}
-          <div className="card relative flex flex-col overflow-hidden border-accent/60 ring-2 ring-accent/15">
-            <span className="absolute right-2 top-2 z-10 rounded-full bg-accent px-1.5 py-px text-[9px] font-semibold leading-4 text-accent-foreground">
+          <div className="card relative flex h-full min-h-0 flex-col overflow-hidden border-accent/60 ring-2 ring-accent/15">
+            <span className="absolute right-1.5 top-1.5 z-10 rounded-full bg-accent px-1.5 py-px text-[9px] font-semibold leading-4 text-accent-foreground">
               {en ? "Your card" : "你的卡片"}
             </span>
-            <div className="flex flex-1 flex-col px-3 pb-2 pt-2.5">
-              <div className="mb-1.5 flex items-start gap-2">
+            <div className="flex flex-1 flex-col px-2.5 pb-1.5 pt-2">
+              <div className="mb-1 flex items-start gap-2">
                 {pickedOption?.icon ? (
                   <img
                     src={pickedOption.icon}
                     alt=""
                     loading="lazy"
                     decoding="async"
-                    className="h-8 w-8 shrink-0 rounded-[10px] border border-border bg-card object-cover"
+                    className="h-7 w-7 shrink-0 rounded-[8px] border border-border bg-card object-cover"
                   />
                 ) : (
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] border border-accent/25 bg-accent/10 text-accent">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] border border-accent/25 bg-accent/10 text-accent">
                     <Megaphone className="h-3.5 w-3.5" aria-hidden="true" />
                   </span>
                 )}
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-[12.5px] font-bold leading-[1.3] text-foreground">
+                <div className="min-w-0 flex-1 pr-10">
+                  <p className="truncate text-[12px] font-bold leading-[1.25] text-foreground">
                     {pickedOption ? pickedOption.name : en ? "Your product" : "你的产品"}
                   </p>
-                  <p className="mt-0.5 line-clamp-2 text-[11.5px] leading-[1.4] text-muted-foreground">
+                  <p className="mt-0.5 line-clamp-2 text-[10.5px] leading-[1.35] text-muted-foreground">
                     {pickedOption
                       ? pickedOption.desc
                       : en
@@ -235,12 +238,12 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
                   </p>
                 </div>
               </div>
-              <span className="mt-auto flex h-6 w-full items-center justify-center gap-1 rounded-full bg-accent text-[11px] font-medium text-accent-foreground">
+              <span className="mt-auto flex h-5 w-full items-center justify-center gap-1 rounded-full bg-accent text-[10.5px] font-medium text-accent-foreground">
                 {en ? "Visit" : "访问"}
                 <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
               </span>
             </div>
-            <div className="mt-auto flex items-center justify-between border-t border-border px-3 py-1 text-[10px] text-muted-foreground">
+            <div className="mt-auto flex items-center justify-between border-t border-border px-2.5 py-0.5 text-[9.5px] text-muted-foreground">
               <span className="rounded-full border border-accent/40 px-1.5 py-px text-accent">{en ? "Sponsored" : "赞助"}</span>
               <span className="truncate">{en ? `${data?.days ?? PUBLIC_DAYS} days` : `展示 ${data?.days ?? PUBLIC_DAYS} 天`}</span>
             </div>
@@ -248,38 +251,38 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
 
           {/* 当前在投的其他赞助卡 */}
           {otherRailAds.map((ad) => (
-            <div key={`rail-${ad.id}`} className="card relative flex flex-col overflow-hidden">
-              <span className="absolute right-2 top-2 z-10 rounded-full border border-border bg-background/85 px-1.5 py-px text-[9px] font-medium leading-4 text-muted-foreground backdrop-blur">
+            <div key={`rail-${ad.id}`} className="card relative flex h-full min-h-0 flex-col overflow-hidden">
+              <span className="absolute right-1.5 top-1.5 z-10 rounded-full border border-border bg-background/85 px-1.5 py-px text-[9px] font-medium leading-4 text-muted-foreground backdrop-blur">
                 {en ? "Sponsored" : "赞助"}
               </span>
-              <div className="flex flex-1 flex-col px-3 pb-2 pt-2.5">
-                <div className="mb-1.5 flex items-start gap-2">
+              <div className="flex flex-1 flex-col px-2.5 pb-1.5 pt-2">
+                <div className="mb-1 flex items-start gap-2">
                   {ad.icon ? (
                     <img
                       src={ad.icon}
                       alt=""
                       loading="lazy"
                       decoding="async"
-                      className="h-8 w-8 shrink-0 rounded-[10px] border border-border bg-card object-cover"
+                      className="h-7 w-7 shrink-0 rounded-[8px] border border-border bg-card object-cover"
                     />
                   ) : (
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] border border-border bg-secondary text-[12px] font-bold text-foreground/70">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] border border-border bg-secondary text-[11px] font-bold text-foreground/70">
                       {ad.name.slice(0, 1)}
                     </span>
                   )}
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-[12.5px] font-bold leading-[1.3] text-foreground">{ad.name}</p>
-                    <p className="mt-0.5 line-clamp-2 text-[11.5px] leading-[1.4] text-muted-foreground">
+                  <div className="min-w-0 flex-1 pr-10">
+                    <p className="truncate text-[12px] font-bold leading-[1.25] text-foreground">{ad.name}</p>
+                    <p className="mt-0.5 line-clamp-2 text-[10.5px] leading-[1.35] text-muted-foreground">
                       {en ? ad.descEn || ad.desc : ad.desc}
                     </p>
                   </div>
                 </div>
-                <span className="mt-auto flex h-6 w-full items-center justify-center gap-1 rounded-full border border-border text-[11px] font-medium text-foreground">
+                <span className="mt-auto flex h-5 w-full items-center justify-center gap-1 rounded-full border border-border text-[10.5px] font-medium text-foreground">
                   {en ? "Visit" : "访问"}
                   <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
                 </span>
               </div>
-              <div className="mt-auto flex items-center justify-between border-t border-border px-3 py-1 text-[10px] text-muted-foreground">
+              <div className="mt-auto flex items-center justify-between border-t border-border px-2.5 py-0.5 text-[9.5px] text-muted-foreground">
                 <span className="rounded-full border border-border px-1.5 py-px">{en ? "Sponsored" : "赞助"}</span>
                 {ad.ownerHandle && <span className="truncate">@{ad.ownerHandle}</span>}
               </div>
@@ -288,35 +291,35 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
 
           {/* 其余空位：待售赞助位（与全站右栏一致，不再夹官方内容卡） */}
           {Array.from({ length: railSaleFill }, (_, i) => (
-            <div key={`slot-${i}`} className="card flex flex-col overflow-hidden border-dashed bg-card/60">
-              <div className="flex flex-1 flex-col px-3 pb-2 pt-2.5">
-                <div className="mb-1.5 flex items-start gap-2">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] border border-dashed border-border text-muted-foreground">
-                    <Plus className="h-4 w-4" aria-hidden="true" />
+            <div key={`slot-${i}`} className="card flex h-full min-h-0 flex-col overflow-hidden border-dashed bg-card/60">
+              <div className="flex flex-1 flex-col px-2.5 pb-1.5 pt-2">
+                <div className="mb-1 flex items-start gap-2">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] border border-dashed border-border text-muted-foreground">
+                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="flex items-center gap-1 truncate text-[12.5px] font-bold leading-[1.3] text-foreground">
+                    <p className="flex items-center gap-1 truncate text-[12px] font-bold leading-[1.25] text-foreground">
                       {en ? "Your product here" : "你的产品在这里"}
                       <Sparkles className="h-3 w-3 shrink-0 text-accent" aria-hidden="true" />
                     </p>
-                    <p className="mt-0.5 line-clamp-2 text-[11.5px] leading-[1.4] text-muted-foreground">
+                    <p className="mt-0.5 line-clamp-2 text-[10.5px] leading-[1.35] text-muted-foreground">
                       {en ? `${data?.price ?? PUBLIC_PRICE} pts / ${data?.days ?? PUBLIC_DAYS} days · site-wide` : `每周 ${data?.price ?? PUBLIC_PRICE} 积分 · 全站展示`}
                     </p>
                   </div>
                 </div>
-                <span className="mt-auto flex h-6 w-full items-center justify-center gap-1 rounded-full border border-border text-[11px] font-medium text-foreground">
+                <span className="mt-auto flex h-5 w-full items-center justify-center gap-1 rounded-full border border-border text-[10.5px] font-medium text-foreground">
                   {en ? "Buy this slot" : "购买这个位置"}
                   <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
                 </span>
               </div>
-              <div className="mt-auto flex items-center justify-between border-t border-dashed border-border px-3 py-1 text-[10px] text-muted-foreground">
+              <div className="mt-auto flex items-center justify-between border-t border-dashed border-border px-2.5 py-0.5 text-[9.5px] text-muted-foreground">
                 <span className="rounded-full border border-border px-1.5 py-px">{en ? "Slot" : "赞助位"}</span>
                 <span className="truncate">{en ? "Available" : "待售"}</span>
               </div>
             </div>
           ))}
         </div>
-        <p className="mt-2.5 rounded-[10px] border border-border bg-secondary/30 px-2.5 py-2 text-[11px] leading-[1.5] text-muted-foreground">
+        <p className="mt-2 rounded-[10px] border border-border bg-secondary/30 px-2.5 py-2 text-[11px] leading-[1.5] text-muted-foreground">
           {en
             ? "Your card appears at the top of this right rail on the home, products, events, developers and rewards pages for the full period, always labeled “Sponsored”."
             : "投放后在首页、产品、活动、开发者、权益等页面的右侧栏展示，始终标注「赞助」，不改变自然排名。"}
