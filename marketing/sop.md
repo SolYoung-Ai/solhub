@@ -52,7 +52,7 @@
 
 - 聚合站/目录自动邮件（认领 claim、邮箱确认、审核/上线、验证徽章、免费排队、magic link/验证码登录）：**免费（$0）就自动处理**，绝不付费；付费墙 → `skip_paid`；验证码/反爬不硬闯 → `blocked_captcha`。
 - 真实个人/合作方来信：只起草回复（附中文翻译）给用户审核，不自动发送；不删除/移动邮件。
-- 站点徽章：免费收录或 dofollow 需要时可在全站页脚加对方徽章，**必须小巧（高度 ≤ 约 28px）**，保留已有徽章；改 `src/components/Footer.astro`（README 徽章同步改 `README.md`）→ `npm test` + `BASE_PATH=/ npm run build` → commit/push → `worker/` 下 `wrangler pages deploy ../dist --project-name solhub --branch main --commit-dirty=true` → curl 验证 `https://solhub.work/`。不得改动站点其他功能。
+- 站点徽章：免费收录或 dofollow 需要时可在全站页脚加对方徽章，**必须很小（高度 16px / Tailwind `h-4`，行内紧凑排列、不换行堆高；用户 2026-12-24 二次要求再小）**，保留已有徽章；改 `src/components/Footer.astro`（README 徽章同步改 `README.md`）→ `npm test` + `BASE_PATH=/ npm run build` → commit/push → `worker/` 下 `wrangler pages deploy ../dist --project-name solhub --branch main --commit-dirty=true` → curl 验证 `https://solhub.work/`。不得改动站点其他功能。
 - 处理结果写入 `directories.csv` 与 `reports/<日期>.md`。
 
 ## 四、相关文件
