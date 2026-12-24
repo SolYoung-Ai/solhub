@@ -194,7 +194,7 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
 
   const railPreview = (
     <aside className="hidden w-[240px] shrink-0 lg:block" aria-label={en ? "Slot preview" : "赞助位预览"}>
-      <div className="sticky top-4 max-h-[calc(100dvh-2rem)] overflow-y-auto pr-0.5 [scrollbar-width:thin]">
+      <div className="sticky top-4 flex h-[calc(100dvh-2rem)] flex-col">
         <div className="mb-2 flex items-center justify-between">
           <p className="font-display text-[13px] font-bold text-foreground">{en ? "Slot preview" : "赞助位预览"}</p>
           <span className="rounded-full border border-border bg-card px-2 py-px text-[10px] text-muted-foreground">
@@ -202,8 +202,8 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
           </span>
         </div>
         <div
-          className="grid grid-cols-1 gap-2"
-          style={{ gridTemplateRows: `repeat(${railTotal}, 102px)` }}
+          className="grid min-h-0 flex-1 grid-cols-1 gap-2 overflow-y-auto pr-0.5 [scrollbar-width:thin]"
+          style={{ gridTemplateRows: `repeat(${railTotal}, minmax(104px, 1fr))` }}
         >
           {/* 你的卡片：选中产品后按真实样式预览 */}
           <div className="card relative flex h-full min-h-0 flex-col overflow-hidden border-accent/60 ring-2 ring-accent/15">
@@ -307,8 +307,8 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
                     </p>
                   </div>
                 </div>
-                <span className="mt-auto flex h-5 w-full items-center justify-center gap-1 rounded-full border border-border text-[10.5px] font-medium text-foreground">
-                  {en ? "Buy this slot" : "购买这个位置"}
+                <span className="mt-auto inline-flex items-center gap-0.5 self-start text-[10.5px] font-medium text-muted-foreground">
+                  {en ? "Book this slot" : "购买这个位置"}
                   <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
                 </span>
               </div>
