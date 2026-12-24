@@ -70,6 +70,20 @@ const links = [
 
     {/* 目录徽章：用于维持免费收录与 dofollow 回链（Nick Launches / Launch Llama / AllMCPs）；保持小巧（16px 高） */}
     <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 opacity-85" aria-label={en ? "Directory badges" : "收录目录徽章"}>
+      <a
+        href={`${p("/about/", locale)}#verification`}
+        class="shrink-0 leading-none"
+        title={en ? "How SolHub verification works" : "了解 SolHub 核验机制"}
+      >
+        <img
+          src={p(`/badges/solhub-verified-${en ? "en" : "zh"}.svg?v=1`)}
+          alt={en ? "SolHub Verified" : "SolHub 已核验"}
+          width="240"
+          height="56"
+          class="h-5 w-auto"
+          loading="lazy"
+        />
+      </a>
       <a href="https://nicklaunches.com/products/solhub/" target="_blank" rel="noopener" class="shrink-0 leading-none">
         <img
           src="https://nicklaunches.com/badges/featured.png"
