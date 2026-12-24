@@ -4,13 +4,12 @@ import {
   ArrowUpRight,
   Ticket,
   Check,
-  ChevronDown,
-  ChevronUp,
   Gift,
   Loader2,
   ShieldCheck,
   Sparkles,
   UserPlus,
+  X,
   Wallet as WalletIcon,
 } from "lucide-react";
 import { fetchMe, type AuthUser } from "@/lib/auth";
@@ -79,8 +78,8 @@ export default function Wallet({ locale = "zh" }: Props) {
   const [data, setData] = useState<WalletData | null>(() => cachedWallet());
   const [state, setState] = useState<"loading" | "ready" | "guest" | "error">("loading");
   const [copied, setCopied] = useState<"" | "code" | "link">("");
-  /* 积分明细是否展开（默认收起，只露标题 + 一条摘要） */
-  const [ledgerOpen, setLedgerOpen] = useState(false);
+  /* 积分明细默认一直展开，只展示最近 10 条；「查看更多」用弹层看全部，避免把权益卡顶走 */
+  const [ledgerAllOpen, setLedgerAllOpen] = useState(false);
   /* 兑换码 */
   const [redeemInput, setRedeemInput] = useState("");
   const [redeemBusy, setRedeemBusy] = useState(false);
@@ -133,6 +132,20 @@ export default function Wallet({ locale = "zh" }: Props) {
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    if (!ledgerAllOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLedgerAllOpen(false);
+    };
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [ledgerAllOpen]);
 
   /* 从支付宝回来（或每次进钱包）对一次账：把已付款但还没入账的额度补进来。
      后端按「支付宝累计发放量 − 已结算水位」补差额，重复跑也不会重复加。 */
@@ -230,7 +243,26 @@ export default function Wallet({ locale = "zh" }: Props) {
   const invitedRows = Array.isArray(data.invited) ? data.invited : [];
   const ledgerRows = Array.isArray(data.ledger) ? data.ledger : [];
 
+  const ledgerItem = (it: WalletLedgerItem) => (
+    <li key={it.id} className="flex items-center gap-2.5 px-4 py-2.5">
+      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent">
+        <Gift className="h-3 w-3" aria-hidden="true" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-[12px] font-medium text-foreground">{it.note || ledgerLabel(it.type, en)}</p>
+        <p className="mt-0.5 text-[11px] text-muted-foreground">
+          {ledgerLabel(it.type, en)} · {dayText(it.at, en)}
+        </p>
+      </div>
+      <span className={`shrink-0 font-display text-[12px] font-extrabold ${it.amount >= 0 ? "text-success" : "text-destructive"}`}>
+        {it.amount >= 0 ? "+" : ""}
+        {fmt(it.amount)}
+      </span>
+    </li>
+  );
+
   return (
+    <>
     <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
       {/* ==================== 左栏：卡面 + 兑换码 ==================== */}
       <div className="min-w-0">
@@ -466,62 +498,82 @@ export default function Wallet({ locale = "zh" }: Props) {
         </div>
       </section>
 
-      {/* ---------------- 积分明细（可展开看最近 10 次） ---------------- */}
+      {/* ---------------- 积分明细（默认展开，只展示最近 10 条；更多用弹层看全部） ---------------- */}
       <section className="mt-3 overflow-hidden card">
-        <button
-          type="button"
-          onClick={() => setLedgerOpen((v) => !v)}
-          aria-expanded={ledgerOpen}
-          className="flex w-full items-center justify-between gap-2 px-4 py-3 text-left"
-        >
+        <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
           <span className="min-w-0">
             <span className="font-display text-[13px] font-bold text-foreground">{en ? "Points activity" : "积分明细"}</span>
-            {ledgerRows.length > 0 && !ledgerOpen && (
+            {ledgerRows.length > 0 && (
               <span className="ml-1.5 text-[11px] text-muted-foreground">
-                {en ? `${Math.min(ledgerRows.length, 10)} recent` : `最近 ${Math.min(ledgerRows.length, 10)} 次`}
+                {en ? `Latest ${Math.min(ledgerRows.length, 10)}` : `最近 ${Math.min(ledgerRows.length, 10)} 次`}
               </span>
             )}
           </span>
-          <span className="flex shrink-0 items-center gap-0.5 text-[11px] text-muted-foreground">
-            {ledgerOpen ? (en ? "Collapse" : "收起") : en ? "Expand" : "展开"}
-            {ledgerOpen ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
-          </span>
-        </button>
-        {ledgerOpen && (
-          <div className="border-t border-border">
-            {ledgerRows.length === 0 ? (
-              <div className="px-4 py-10 text-center">
-                <ShieldCheck className="mx-auto h-6 w-6 text-muted-foreground/50" aria-hidden="true" />
-                <p className="mt-2 text-[12px] font-medium text-foreground/70">{en ? "No activity yet" : "还没有积分记录"}</p>
-                <p className="mt-1 text-[12px] text-muted-foreground">
-                  {en ? "Top up or redeem a code — activity will show up here." : "充值或兑换积分后，记录会出现在这里。"}
-                </p>
-              </div>
-            ) : (
-              <ul className="divide-y divide-border">
-                {ledgerRows.slice(0, 10).map((it: WalletLedgerItem) => (
-                  <li key={it.id} className="flex items-center gap-2.5 px-4 py-2.5">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent">
-                      <Gift className="h-3 w-3" aria-hidden="true" />
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-[12px] font-medium text-foreground">{it.note || ledgerLabel(it.type, en)}</p>
-                      <p className="mt-0.5 text-[11px] text-muted-foreground">
-                        {ledgerLabel(it.type, en)} · {dayText(it.at, en)}
-                      </p>
-                    </div>
-                    <span className={`shrink-0 font-display text-[12px] font-extrabold ${it.amount >= 0 ? "text-success" : "text-destructive"}`}>
-                      {it.amount >= 0 ? "+" : ""}
-                      {fmt(it.amount)}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
+        </div>
+        <div>
+          {ledgerRows.length === 0 ? (
+            <div className="px-4 py-10 text-center">
+              <ShieldCheck className="mx-auto h-6 w-6 text-muted-foreground/50" aria-hidden="true" />
+              <p className="mt-2 text-[12px] font-medium text-foreground/70">{en ? "No activity yet" : "还没有积分记录"}</p>
+              <p className="mt-1 text-[12px] text-muted-foreground">
+                {en ? "Top up or redeem a code — activity will show up here." : "充值或兑换积分后，记录会出现在这里。"}
+              </p>
+            </div>
+          ) : (
+            <ul className="divide-y divide-border">
+              {ledgerRows.slice(0, 10).map(ledgerItem)}
+            </ul>
+          )}
+        </div>
+        {ledgerRows.length > 10 && (
+          <div className="border-t border-border px-4 py-2.5 text-center">
+            <button
+              type="button"
+              onClick={() => setLedgerAllOpen(true)}
+              className="inline-flex items-center gap-1 text-[12px] font-medium text-accent hover:underline"
+            >
+              {en ? `View more · all ${ledgerRows.length}` : `查看更多 · 共 ${ledgerRows.length} 条`}
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
           </div>
         )}
       </section>
       </div>
     </div>
+    {ledgerAllOpen && (
+      <div
+        className="fixed inset-0 z-[90] flex items-end justify-center bg-black/45 p-0 sm:items-center sm:p-4"
+        role="dialog"
+        aria-modal="true"
+        aria-label={en ? "All points activity" : "全部积分明细"}
+        onClick={() => setLedgerAllOpen(false)}
+      >
+        <div
+          className="flex max-h-[86dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-[18px] border border-border bg-card shadow-xl sm:rounded-[18px]"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
+            <div className="min-w-0">
+              <p className="font-display text-[15px] font-bold text-foreground">{en ? "All points activity" : "全部积分明细"}</p>
+              <p className="mt-0.5 text-[11px] text-muted-foreground">
+                {en ? `${ledgerRows.length} records` : `共 ${ledgerRows.length} 条记录`}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setLedgerAllOpen(false)}
+              aria-label={en ? "Close" : "关闭"}
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:text-foreground"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+          <ul className="min-h-0 flex-1 divide-y divide-border overflow-y-auto">
+            {ledgerRows.map(ledgerItem)}
+          </ul>
+        </div>
+      </div>
+    )}
+    </>
   );
 }

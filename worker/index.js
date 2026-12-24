@@ -11403,7 +11403,8 @@ async function handleApiInner(request, env, ctx) {
         invitePoints: INVITE_POINTS,
         invitedCount: invited.length,
         invited: invited.slice(0, 20),
-        ledger: detail.ledger.slice(0, 50),
+        /* 近期 10 条在页面上直接展示，其余放在「查看更多」弹层里；最多返回账本保留的 200 条 */
+        ledger: detail.ledger.slice(0, LEDGER_MAX),
       });
     }
 
