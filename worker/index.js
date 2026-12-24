@@ -5148,55 +5148,241 @@ async function claimRewardCardOnce(env, identity, cardId) {
 
 const PAY_TIER_POINTS = [1000, 3000, 5000];
 
-/* ---------------- PayPal 充值（收款链接 / 付款按钮） ----------------
-   PayPal 个人卖家账户（paypal.cn）后台生成「付款链接」，每个档位一条链接。
-   把链接与对应积分写进 Worker 环境变量 PAYPAL_LINKS（JSON）：
-     {"1000":"https://www.paypal.com/ncp/payment/XXXX","3000":"...","5000":"..."}
-   买家在 PayPal 页面付款时可以在备注里留下 SolHub 账号邮箱（custom 字段也能带 login）。
-   由于个人卖家链接没有可靠的服务器回调签名可验，入账走「备注认领 + 后台确认」：
-     1. 付款后钱包页出现「我已付款」 → /pay/paypal/claim 写入待确认记录 pay:pp:<login>；
-     2. 站长在 PayPal 交易记录里看到金额与备注，到 /admin 点「确认到账」→ /admin/paypal/confirm
-        调 addPoints（ref=paypal:<txn>），幂等，不会重复加分；
-     3. 确认前 /pay/paypal/status 会告诉用户「已收到，正在确认」。
-   这样不依赖任何 PayPal API 密钥，也不会因为买家伪造页面请求而白送积分。 */
+/* ---------------- PayPal 充值（Orders API 动态下单） ----------------
+   旧版用个人卖家静态「付款链接」，实测不会把 custom/invoice 参数带回交易，
+   Webhook 也拿不到账号映射，导致用户已扣款但积分不到账。
+   现在走 PayPal 官方 Orders API：
+     1. 登录用户点充值 → 服务端创建订单（custom_id = 账号 UID，金额按档位）→ 返回 PayPal 批准页；
+     2. 买家付款后回到 /wallet/topup/?paid=1&pp=1（或点「我已完成付款」/ 弹窗轮询），
+        前端调 /pay/paypal/capture，服务端向 PayPal 查单并在 APPROVED 时 capture → 按 capture id 入账；
+     3. PAYMENT.CAPTURE.COMPLETED / CHECKOUT.ORDER.APPROVED Webhook 作兜底自动入账。
+   入账走 paypalGrant（DO 内幂等），同一 capture id 重复到达不会重复加分。
+   站长仍可在 /admin 按交易号手动确认（/admin/paypal/confirm）处理历史订单。 */
 const PAYPAL_USD = { 1000: 2, 3000: 4, 5000: 6 };
-
-function paypalLinks(env) {
-  const raw = env.PAYPAL_LINKS;
-  if (!raw) return {};
-  try {
-    const parsed = JSON.parse(String(raw));
-    const out = {};
-    for (const pts of PAY_TIER_POINTS) {
-      const url = parsed && typeof parsed[String(pts)] === "string" ? parsed[String(pts)].trim() : "";
-      if (/^https?:\/\//i.test(url)) out[String(pts)] = url;
-    }
-    return out;
-  } catch {
-    return {};
-  }
+function paypalConfigured(env) {
+  return !!(String(env.PAYPAL_CLIENT_ID || "").trim() && String(env.PAYPAL_CLIENT_SECRET || "").trim());
 }
 
 function paypalPlanList(env) {
-  const links = paypalLinks(env);
-  return PAY_TIER_POINTS.filter((pts) => links[String(pts)]).map((pts) => ({
+  if (!paypalConfigured(env)) return [];
+  return PAY_TIER_POINTS.map((pts) => ({
     points: pts,
     price: PAYPAL_USD[pts],
     currency: "USD",
-    url: links[String(pts)],
+    url: "",
   }));
 }
 
-/** PayPal 付款链接：把 SolHub 登录账号塞进 custom 参数（PayPal 会把 custom 回传给收款方） */
-function paypalUrlWithLogin(baseUrl, login) {
+/** 统一调用 PayPal REST（自动带 access token，15 秒超时）；返回 { ok, status, data, error } */
+async function paypalApiRequest(env, method, path, body, extraHeaders) {
+  const auth = await paypalAccessToken(env);
+  if (auth.error) return { ok: false, status: 0, data: {}, error: auth.error };
   try {
-    const u = new URL(baseUrl);
-    u.searchParams.set("custom", login);
-    /* PayPal 付款链接会把 custom 与 invoice 原样带进交易与 webhook，双保险 */
-    u.searchParams.set("invoice", `solhub-${login}`);
-    return u.toString();
+    const headers = {
+      Authorization: `Bearer ${auth.token}`,
+      "Content-Type": "application/json",
+      ...(extraHeaders || {}),
+    };
+    const init = { method, headers, signal: AbortSignal.timeout(15000) };
+    if (body !== undefined && method !== "GET") init.body = JSON.stringify(body);
+    const res = await fetch(`${paypalApiBase(env)}${path}`, init);
+    const data = await res.json().catch(() => ({}));
+    return { ok: res.ok, status: res.status, data };
   } catch {
-    return baseUrl;
+    return { ok: false, status: 0, data: {}, error: "paypal request failed" };
+  }
+}
+
+const PAYPAL_ORDER_TTL = 60 * 60 * 24 * 14;
+
+/** 创建 PayPal 订单：custom_id 绑定账号 UID，返回批准付款的跳转链接 */
+async function createPaypalOrder(env, identity, points) {
+  const price = PAYPAL_USD[points];
+  if (!price) return { ok: false, error: "这个档位不存在" };
+  const uid = identityUid(identity);
+  if (!uid) return { ok: false, error: "账号信息异常，请退出后重新登录再试" };
+  const origin = paySiteOrigin(env);
+  const invoiceId = `solhub-${uid}-${Date.now().toString(36)}`;
+  const r = await paypalApiRequest(env, "POST", "/v2/checkout/orders", {
+    intent: "CAPTURE",
+    purchase_units: [
+      {
+        reference_id: "solhub-points",
+        custom_id: uid,
+        invoice_id: invoiceId,
+        description: `SolHub ${points} points`,
+        amount: { currency_code: "USD", value: price.toFixed(2) },
+      },
+    ],
+    application_context: {
+      brand_name: "SolHub",
+      landing_page: "NO_PREFERENCE",
+      user_action: "PAY_NOW",
+      return_url: `${origin}/wallet/topup/?paid=1&pp=1`,
+      cancel_url: `${origin}/wallet/topup/?pp=cancel`,
+    },
+  });
+  if (!r.ok || !r.data || !r.data.id) {
+    console.error("[paypal] create order failed:", r.status, JSON.stringify(r.data || {}).slice(0, 300));
+    return { ok: false, error: "PayPal 下单失败，请稍后重试或改用支付宝" };
+  }
+  const links = Array.isArray(r.data.links) ? r.data.links : [];
+  const approve =
+    links.find((l) => l && (l.rel === "approve" || l.rel === "payer-action") && l.href) ||
+    links.find((l) => l && l.href && /checkoutnow|payment/i.test(l.href));
+  if (!approve || !approve.href) {
+    console.error("[paypal] create order missing approve link");
+    return { ok: false, error: "PayPal 下单失败，请稍后重试或改用支付宝" };
+  }
+  const sid = identity.login;
+  await kvPutJSON(
+    env,
+    `pay:pp:order:${sid}`,
+    {
+      at: new Date().toISOString(),
+      points,
+      price,
+      currency: "USD",
+      provider: "paypal",
+      paypalOrderId: r.data.id,
+      invoiceId,
+      status: "created",
+    },
+    { expirationTtl: PAYPAL_ORDER_TTL },
+  );
+  await kvPutJSON(
+    env,
+    `pay:pp:orderid:${r.data.id}`,
+    { uid, sid, points, price },
+    { expirationTtl: PAYPAL_ORDER_TTL },
+  );
+  return { ok: true, id: r.data.id, url: approve.href, price, currency: "USD", points };
+}
+
+/** 订单已完成：从 PayPal 订单/捕获响应里取 capture id 并入账（幂等） */
+async function paypalGrantCompletedOrder(env, uid, orderId, data, fallbackPoints) {
+  const pu = Array.isArray(data && data.purchase_units) ? data.purchase_units[0] : null;
+  if (!pu) return { ok: false, error: "no purchase unit" };
+  const customId = String(pu.custom_id || "").trim().toLowerCase();
+  if (customId && customId !== uid) {
+    return { ok: false, error: "custom_id mismatch" };
+  }
+  const captures = pu.payments && Array.isArray(pu.payments.captures) ? pu.payments.captures : [];
+  const cap = captures.find((c) => c && c.status === "COMPLETED") || captures[0];
+  if (!cap || !cap.id) return { ok: false, error: "no capture id" };
+  if (cap.status && cap.status !== "COMPLETED") return { ok: false, error: `capture ${cap.status}` };
+  const amount = (cap.amount && cap.amount.value) || (pu.amount && pu.amount.value) || "";
+  const currency = (cap.amount && cap.amount.currency_code) || (pu.amount && pu.amount.currency_code) || "USD";
+  const points = paypalPointsByAmount(amount, currency) || Number(fallbackPoints) || 0;
+  if (!points) return { ok: false, error: "amount not mapped" };
+  const account = await billingAccount(env, uid);
+  await paypalGrant(env, account.uid, points, cap.id, `PayPal 充值 ${points} 积分`);
+  return { ok: true, uid: account.uid, email: account.email, points, txn: cap.id, orderId };
+}
+
+/** 查询并（在买家已批准时）capture 当前账号的 PayPal 订单；返回 granted / pending / none */
+async function paypalCaptureForAccount(env, identity) {
+  const sid = identity.login;
+  const order = await kvGetJSON(env, `pay:pp:order:${sid}`, null, true);
+  if (!order || !order.paypalOrderId) {
+    if (order && order.status === "pending") {
+      return { ok: true, status: "pending", points: order.points, price: order.price, currency: "USD" };
+    }
+    return { ok: true, status: "none" };
+  }
+  let account;
+  try {
+    account = await billingAccount(env, sid);
+  } catch {
+    return { ok: false, status: "error", error: "账号异常，请重新登录" };
+  }
+  const uid = account.uid;
+  const lockKey = `pay:lock:pp:${sid}`;
+  if (await env.PROFILES.get(lockKey)) {
+    return { ok: true, status: "pending", busy: true, points: order.points, price: order.price, currency: "USD" };
+  }
+  await env.PROFILES.put(lockKey, "1", { expirationTtl: 30 });
+  try {
+    if (order.txn) {
+      const st = await billingCall(env, "paypalState", {
+        uid,
+        legacy: account.legacy,
+        txn: order.txn,
+      }).catch(() => null);
+      if (st && st.grant) {
+        const snap = await walletSnapshot(env, sid);
+        return {
+          ok: true,
+          status: "granted",
+          points: order.points,
+          price: order.price,
+          currency: "USD",
+          txn: order.txn,
+          balance: snap.balance,
+        };
+      }
+    }
+    const getRes = await paypalApiRequest(
+      env,
+      "GET",
+      `/v2/checkout/orders/${encodeURIComponent(order.paypalOrderId)}`,
+    );
+    if (!getRes.ok || !getRes.data || !getRes.data.id) {
+      return { ok: true, status: "pending", points: order.points, price: order.price, currency: "USD" };
+    }
+    let data = getRes.data;
+    const pu0 = Array.isArray(data.purchase_units) ? data.purchase_units[0] : null;
+    const customId = String((pu0 && pu0.custom_id) || "").trim().toLowerCase();
+    if (customId && customId !== uid) {
+      console.error("[paypal] order owner mismatch", order.paypalOrderId, customId, uid);
+      return { ok: false, status: "error", error: "订单归属不匹配，请联系站长" };
+    }
+    if (data.status === "APPROVED") {
+      const capRes = await paypalApiRequest(
+        env,
+        "POST",
+        `/v2/checkout/orders/${encodeURIComponent(order.paypalOrderId)}/capture`,
+        {},
+        { Prefer: "return=representation" },
+      );
+      if (capRes.ok && capRes.data && capRes.data.id) {
+        data = capRes.data;
+      } else if (capRes.status === 422) {
+        /* 可能已经被并发请求 capture 过：重新读一次订单状态 */
+        const again = await paypalApiRequest(
+          env,
+          "GET",
+          `/v2/checkout/orders/${encodeURIComponent(order.paypalOrderId)}`,
+        );
+        if (again.ok && again.data && again.data.id) data = again.data;
+      } else {
+        console.error("[paypal] capture failed:", capRes.status, JSON.stringify(capRes.data || {}).slice(0, 300));
+      }
+    }
+    if (data.status === "COMPLETED") {
+      const done = await paypalGrantCompletedOrder(env, uid, order.paypalOrderId, data, order.points);
+      if (done.ok) {
+        await kvPutJSON(
+          env,
+          `pay:pp:order:${sid}`,
+          { ...order, status: "granted", txn: done.txn, grantedAt: new Date().toISOString() },
+          { expirationTtl: PAYPAL_ORDER_TTL },
+        );
+        const snap = await walletSnapshot(env, sid);
+        return {
+          ok: true,
+          status: "granted",
+          points: done.points,
+          price: order.price,
+          currency: "USD",
+          txn: done.txn,
+          balance: snap.balance,
+        };
+      }
+    }
+    return { ok: true, status: "pending", points: order.points, price: order.price, currency: "USD" };
+  } finally {
+    await env.PROFILES.delete(lockKey).catch(() => {});
   }
 }
 
@@ -5249,7 +5435,10 @@ async function paypalStatus(env, sid) {
     }
     if (grant) return { status: "granted", points: grant.points, txn };
   }
-  return { status: String(order.status || "pending"), points: order.points, price: order.price, currency: order.currency, at: order.at };
+  if (order.status === "granted") {
+    return { status: "granted", points: order.points, price: order.price, currency: order.currency, txn: order.txn, at: order.at };
+  }
+  return { status: "pending", points: order.points, price: order.price, currency: order.currency, at: order.at };
 }
 
 /* ---------------- PayPal 自动到账（Webhook 验签） ----------------
@@ -5260,10 +5449,11 @@ async function paypalStatus(env, sid) {
    PayPal 收到款后 POST /pay/paypal/webhook：
      1. 用 PAYPAL-TRANSMISSION-* 头调 /v1/notifications/verify-webhook-signature；
      2. 验签 SUCCESS 后从 event_type 判断：
+        - CHECKOUT.ORDER.APPROVED：买家已批准，主动 capture 并入账（买家关掉页面也能到账）；
         - PAYMENT.CAPTURE.COMPLETED：完整支付，按金额找档位，入账；
         - PAYMENT.CAPTURE.REFUNDED：退款，按原交易号扣回（不扣成负）。
-     3. custom / custom_id 里带的是 SolHub 登录邮箱；没有时从 payer.email_address 兜底。
-   幂等：pay:pp:granted:<capture_id>，重复事件不会重复加分。 */
+     3. custom_id 里带的是账号 UID；兼容历史邮箱；缺失时按 order_id 映射 / payer.email_address 兜底。
+   幂等：paypalGrant 在 DO 内按 capture id 记账，重复事件不会重复加分。 */
 
 function paypalApiBase(env) {
   return String(env.PAYPAL_API_BASE || "https://api-m.paypal.com").replace(/\/+$/, "");
@@ -5334,11 +5524,14 @@ async function paypalVerifyWebhook(env, headers, rawBody) {
   }
 }
 
-/** 从 PayPal 事件里找用户邮箱：custom 字段优先，payer.email_address 兜底 */
+/** 从 PayPal 事件里找用户标识：custom 字段优先，payer.email_address 兜底 */
 function paypalPayerLogin(event) {
   const res = (event && event.resource) || {};
   const rawCustom = String(res.custom || res.custom_id || res.invoice_id || "").trim();
   const custom = rawCustom.replace(/^solhub-/i, "");
+  /* invoice_id 形如 solhub-<uid>-<timestamp>：取出开头的 UUID */
+  const uidPrefix = custom.match(/^([0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})/i);
+  if (uidPrefix && isUid(uidPrefix[1])) return uidPrefix[1].toLowerCase();
   if (isUid(custom)) return custom.toLowerCase();
   if (custom && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(custom)) return custom.toLowerCase();
   const payerEmail = String(
@@ -5392,7 +5585,53 @@ async function paypalHandleEvent(env, event) {
     };
   }
 
-  const custId = paypalPayerLogin(event);
+  /* 买家在 PayPal 页面批准后：若用户没回到站点，这里主动 capture 并入账 */
+  if (type === "CHECKOUT.ORDER.APPROVED") {
+    const orderId = String(res.id || "").trim();
+    if (!orderId) return { ok: true, handled: false, reason: "no order id" };
+    let uid = "";
+    const pu = Array.isArray(res.purchase_units) ? res.purchase_units[0] : null;
+    const custom = String((pu && pu.custom_id) || "").trim().toLowerCase();
+    if (isUid(custom)) uid = custom;
+    if (!uid) {
+      const rec = await kvGetJSON(env, `pay:pp:orderid:${orderId}`, null, true);
+      if (rec && rec.uid) uid = String(rec.uid).toLowerCase();
+    }
+    if (!uid) return { ok: true, handled: false, reason: "order owner not found" };
+    const capRes = await paypalApiRequest(
+      env,
+      "POST",
+      `/v2/checkout/orders/${encodeURIComponent(orderId)}/capture`,
+      {},
+      { Prefer: "return=representation" },
+    );
+    let data = capRes.ok ? capRes.data : null;
+    if (!data || !data.id) {
+      const again = await paypalApiRequest(env, "GET", `/v2/checkout/orders/${encodeURIComponent(orderId)}`);
+      if (again.ok && again.data && again.data.id) data = again.data;
+    }
+    if (!data || data.status !== "COMPLETED") {
+      return { ok: true, handled: false, reason: "order not completed" };
+    }
+    const done = await paypalGrantCompletedOrder(env, uid, orderId, data, 0);
+    if (!done.ok) return { ok: true, handled: false, reason: done.error || "grant failed" };
+    return { ok: true, handled: true, type, login: done.email, points: done.points, txn: done.txn, dup: false };
+  }
+
+  let custId = paypalPayerLogin(event);
+  if (!custId) {
+    /* 兜底：通过 capture 关联的 order_id 反查下单时记录的账号 */
+    const orderId = String(
+      (res.supplementary_data &&
+        res.supplementary_data.related_ids &&
+        res.supplementary_data.related_ids.order_id) ||
+        "",
+    ).trim();
+    if (orderId) {
+      const rec = await kvGetJSON(env, `pay:pp:orderid:${orderId}`, null, true);
+      if (rec && rec.uid) custId = String(rec.uid).toLowerCase();
+    }
+  }
   if (!custId) return { ok: true, handled: false, reason: "no payer email" };
 
   if (type === "PAYMENT.CAPTURE.COMPLETED") {
@@ -5405,6 +5644,21 @@ async function paypalHandleEvent(env, event) {
     const txn = String(res.id || event.id || "");
     if (!txn) return { ok: true, handled: false, reason: "no capture id" };
     const r = await paypalGrant(env, custId, points, txn, `PayPal 充值 ${points} 积分`);
+    try {
+      const rec = isUid(custId) ? await readUidRecord(env, custId) : null;
+      const email = rec && rec.email ? String(rec.email).toLowerCase() : "";
+      if (email) {
+        const prev = await kvGetJSON(env, `pay:pp:order:${email}`, null, true);
+        if (prev && prev.paypalOrderId) {
+          await kvPutJSON(
+            env,
+            `pay:pp:order:${email}`,
+            { ...prev, status: "granted", txn, grantedAt: new Date().toISOString() },
+            { expirationTtl: PAYPAL_ORDER_TTL },
+          );
+        }
+      }
+    } catch { /* 状态回写失败不影响已入账 */ }
     return { ok: true, handled: true, type, login: custId, points, txn, dup: r.dup };
   }
 
@@ -10113,23 +10367,17 @@ async function handleApiInner(request, env, ctx) {
       const provider = String(body.provider || "alipay").toLowerCase();
 
       if (provider === "paypal") {
-        const ppPlan = paypalPlanList(env).find((x) => x.points === points);
-        if (!ppPlan) return json(request, { error: "PayPal 充值暂未开放，请稍后再试" }, 503);
-        const sid = identity.login;
-        await kvPutJSON(env, `pay:pp:order:${sid}`, {
-          at: new Date().toISOString(),
-          points: ppPlan.points,
-          price: ppPlan.price,
-          currency: "USD",
-          status: "pending",
-        }, { expirationTtl: 60 * 60 * 24 * 14 });
+        if (!paypalConfigured(env)) return json(request, { error: "PayPal 充值暂未开放，请稍后再试" }, 503);
+        const pp = await createPaypalOrder(env, identity, points);
+        if (!pp.ok) return json(request, { error: pp.error || "PayPal 下单失败，请稍后再试" }, 502);
         return json(request, {
           ok: true,
           provider: "paypal",
-          url: paypalUrlWithLogin(ppPlan.url, identityUid(identity)),
-          price: ppPlan.price,
+          orderId: pp.id,
+          url: pp.url,
+          price: pp.price,
           currency: "USD",
-          points: ppPlan.points,
+          points: pp.points,
         });
       }
 
@@ -10265,6 +10513,24 @@ async function handleApiInner(request, env, ctx) {
         status: "pending",
       }, { expirationTtl: 60 * 60 * 24 * 14 });
       return json(request, { ok: true, status: "pending", message: "已记录，站长确认付款后积分自动到账" });
+    }
+
+    /* 用户付款返回 / 点「我已付款」/ 页面轮询：服务端向 PayPal 查单并 capture 入账 */
+    if (url.pathname === "/pay/paypal/capture" && request.method === "POST") {
+      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
+      const identity = await getIdentity(request, env);
+      if (!identity) return json(request, { error: "请先登录" }, 401);
+      try {
+        const out = await paypalCaptureForAccount(env, identity);
+        if (!out.ok) return json(request, { ok: false, error: out.error || "PayPal 查单失败" }, 400);
+        return json(request, { ok: true, ...out });
+      } catch (err) {
+        if (err instanceof BillingRequestError) {
+          return json(request, { ok: false, error: "这笔 PayPal 交易已绑定其它账号，请联系站长处理" }, 409);
+        }
+        console.error("[paypal] capture endpoint error:", err && err.message ? err.message : err);
+        return json(request, { ok: false, error: "PayPal 入账失败，请稍后重试或联系站长" }, 502);
+      }
     }
 
     if (url.pathname === "/pay/paypal/status" && request.method === "GET") {

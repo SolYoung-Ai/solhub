@@ -38,16 +38,10 @@ SITE_ORIGIN = "https://solhub.work"
 # 档位 → 支付宝套餐编号（套餐配好后填 JSON，例如 {"1000":"sku_xxx"}）。
 # 留空时由顾客在支付宝页面自选套餐。
 # OPCPAY_SKUS = ""
-# PayPal 个人卖家「付款链接」档位（JSON，键是积分数，值是 PayPal 收款链接）。
-# 在 PayPal 后台（付款链接与按钮）为 $2 / $4 / $6 各建一条，把网址贴进来：
-PAYPAL_LINKS = '{"1000":"https://www.paypal.com/ncp/payment/MNVNXQYAQDN4E","3000":"https://www.paypal.com/ncp/payment/DYV2F5JZEEPT4","5000":"https://www.paypal.com/ncp/payment/4QH8FEAWLU6Y8"}'
-# PayPal 自动到账（Webhook）：开发者后台「Live」应用里创建
+# PayPal 充值：走官方 Orders API（/v2/checkout/orders）动态下单，$2 / $4 / $6 对应 1000 / 3000 / 5000 积分。
 # PAYPAL_CLIENT_ID 与 PAYPAL_CLIENT_SECRET 用 wrangler secret put 写入（不要明文写进仓库）
 # PAYPAL_WEBHOOK_ID 是 Live 应用里订阅 /pay/paypal/webhook 后生成的 Webhook ID
 # PAYPAL_API_BASE 默认 https://api-m.paypal.com（沙盒测试用 https://api-m.sandbox.paypal.com）
-# PayPal 个人卖家「付款链接」档位（JSON，键是积分数，值是 PayPal 收款链接）。
-# 在 PayPal 后台（付款链接与按钮）为 $2 / $4 / $6 各建一条，把网址贴进来：
-# PAYPAL_LINKS = {"1000":"https://www.paypal.com/ncp/payment/XXXX","3000":"...","5000":"..."}
 
 # 定时任务：每天北京时间 14:00（UTC 06:00）自动打开最新收录的产品官网做可达性核验，
 # 能正常打开的升级为「已核验」。实现见 worker/index.js 的 runScheduledVerification。

@@ -4,10 +4,9 @@ import type { Locale } from "@/i18n";
 import { usesEnglishCopy } from "@/i18n";
 import { p } from "@/lib/paths";
 import {
+  capturePaypalOrder,
   checkRecharge,
-  claimPaypalPaid,
   createRechargeOrder,
-  fetchPaypalStatus,
   fetchPayPlans,
   fetchWallet,
   syncRecharge,
@@ -120,9 +119,6 @@ export default function TopUpDialog({ locale: propLocale }: { locale?: Locale })
   useEffect(() => {
     if (!open) return;
     void load();
-    void fetchPaypalStatus().then((st) => {
-      if (st && st.status === "pending") setPpPending(true);
-    }).catch(() => {});
   }, [open, load]);
 
   /* Esc 关闭 */
@@ -165,13 +161,13 @@ export default function TopUpDialog({ locale: propLocale }: { locale?: Locale })
     };
   }, [alipayOrder, en, load, balance]);
 
-  /* PayPal 面板打开期间每 5 秒查一次（Webhook 自动入账后自动关面板） */
+  /* PayPal 面板打开期间每 5 秒查单：买家批准后服务端自动 capture 并入账 */
   useEffect(() => {
     if (!ppOrder) return;
     let alive = true;
     const id = window.setInterval(async () => {
-      const st = await fetchPaypalStatus().catch(() => null);
-      if (!alive || !st) return;
+      const st = await capturePaypalOrder().catch(() => null);
+      if (!alive || !st || !st.ok) return;
       if (st.status === "granted") {
         setPpOrder(null);
         setPpPending(false);
@@ -219,17 +215,35 @@ export default function TopUpDialog({ locale: propLocale }: { locale?: Locale })
 
   const markPayPalPaid = async () => {
     if (!ppOrder) return;
-    const r = await claimPaypalPaid(ppOrder.points);
-    if (!r.ok) {
-      setMsg({ tone: "warn", text: r.error || (en ? "Could not record, try again." : "登记失败，请重试") });
+    const st = await capturePaypalOrder().catch(() => null);
+    if (!st) {
+      setMsg({ tone: "warn", text: en ? "Network error — try again." : "网络错误，请重试。" });
       return;
     }
-    setPpPending(true);
+    if (st.ok && st.status === "granted") {
+      setPpOrder(null);
+      setPpPending(false);
+      setMsg({ tone: "ok", text: en ? "PayPal payment confirmed — points credited." : "PayPal 付款已确认，积分已到账。" });
+      void load();
+      return;
+    }
+    if (st.ok && st.busy) {
+      setMsg({ tone: "info", text: en ? "Still confirming — try again in a few seconds." : "正在确认中，请稍等几秒再点一次。" });
+      return;
+    }
+    if (!st.ok) {
+      setMsg({ tone: "warn", text: st.error || (en ? "PayPal check failed, try again." : "PayPal 核对失败，请重试。") });
+      return;
+    }
+    if (st.status === "none") {
+      setMsg({ tone: "info", text: en ? "No pending PayPal order — recreate the order." : "没有待确认的 PayPal 订单，请重新下单。" });
+      return;
+    }
     setMsg({
       tone: "info",
       text: en
-        ? "Recorded. Points land automatically once PayPal confirms — usually within seconds."
-        : "已记录。PayPal 确认付款后积分会自动到账，通常几秒内。",
+        ? "No PayPal payment detected yet. Finish paying in the PayPal page; if you already paid, wait a few seconds and tap again."
+        : "还没检测到 PayPal 付款。请先在 PayPal 页面完成支付；若已扣款，等几秒再点一次。",
     });
   };
 

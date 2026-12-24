@@ -295,7 +295,7 @@ export async function checkRecharge(): Promise<RechargeCheckResult> {
 
 
 
-/* ---------------- PayPal 充值（收款链接 + 后台确认） ---------------- */
+/* ---------------- PayPal 充值（Orders API 动态下单 + 服务端 capture 入账） ---------------- */
 
 export interface PaypalStatus {
   status: "none" | "pending" | "granted" | string;
@@ -304,24 +304,29 @@ export interface PaypalStatus {
   currency?: string;
   txn?: string;
   at?: string;
+  balance?: number;
+  busy?: boolean;
 }
 
-export async function claimPaypalPaid(points: number, txn = ""): Promise<{ ok: boolean; error?: string }> {
+export interface PaypalCaptureResult extends PaypalStatus {
+  ok: boolean;
+  error?: string;
+}
+
+/**
+ * 向 PayPal 查单并在买家已批准时完成 capture：返回 granted / pending / none。
+ * 支付返回页、轮询、「我已付款」都走这个接口，后端按 capture id 幂等入账。
+ */
+export async function capturePaypalOrder(): Promise<PaypalCaptureResult> {
   try {
-    const res = await request(
-      `${base()}/pay/paypal/claim`,
-      {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ points, txn }),
-      },
-      { retries: 0 },
-    );
-    const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
-    if (!res.ok || !data.ok) return { ok: false, error: data.error || `登记失败（${res.status}）` };
-    return { ok: true };
+    const res = await request(`${base()}/pay/paypal/capture`, { method: "POST" }, { retries: 0, timeoutMs: 20000 });
+    const data = (await res.json().catch(() => ({}))) as Partial<PaypalCaptureResult>;
+    if (!res.ok || !data.ok) {
+      return { ok: false, status: "error", error: data.error || `PayPal 查询失败（${res.status}）` };
+    }
+    return { ...data, ok: true, status: String(data.status || "pending") };
   } catch {
-    return { ok: false, error: "网络错误，请稍后重试" };
+    return { ok: false, status: "error", error: "网络错误，请稍后重试" };
   }
 }
 

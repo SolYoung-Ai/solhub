@@ -13,10 +13,9 @@ import {
 } from "lucide-react";
 import { fetchMe } from "@/lib/auth";
 import {
+  capturePaypalOrder,
   checkRecharge,
-  claimPaypalPaid,
   createRechargeOrder,
-  fetchPaypalStatus,
   fetchPayPlans,
   fetchWallet,
   syncRecharge,
@@ -222,9 +221,12 @@ export default function TopUp({ locale = "zh" }: Props) {
         await finish({ points: r.added, method: "alipay" }, r.balance);
         return;
       }
-      const st = await fetchPaypalStatus().catch(() => null);
-      if (!alive || settledRef.current || !st || st.status !== "granted") return;
-      await finish({ points: st.points || 0, price: st.price, currency: "$", method: "paypal" });
+      const st = await capturePaypalOrder().catch(() => null);
+      if (!alive || settledRef.current || !st || !st.ok || st.status !== "granted") return;
+      await finish(
+        { points: st.points || 0, price: st.price, currency: "$", method: "paypal" },
+        st.balance || 0,
+      );
     })();
     return () => {
       alive = false;
@@ -298,17 +300,18 @@ export default function TopUp({ locale = "zh" }: Props) {
     };
   }, [stage, pickMethod, payOrder, en, finish]);
 
-  /* PayPal 面板打开期间每 5 秒查一次：Webhook 确认后自动进成功态 */
+  /* PayPal 面板打开期间每 5 秒查一次：买家批准后服务端自动 capture 并入账 */
   useEffect(() => {
     if (stage !== "pay" || pickMethod !== "paypal" || !ppOrder) return;
     let alive = true;
     const id = window.setInterval(async () => {
-      const st = await fetchPaypalStatus().catch(() => null);
-      if (!alive || settledRef.current || !st) return;
+      const st = await capturePaypalOrder().catch(() => null);
+      if (!alive || settledRef.current || !st || !st.ok) return;
       if (st.status === "granted") {
-        await finish({ points: ppOrder.points, price: ppOrder.price, currency: "$", method: "paypal" });
-      } else if (st.status === "pending") {
-        setPpPending(true);
+        await finish(
+          { points: st.points || ppOrder.points, price: st.price ?? ppOrder.price, currency: "$", method: "paypal" },
+          st.balance || 0,
+        );
       }
     }, 5000);
     return () => {
@@ -371,22 +374,38 @@ export default function TopUp({ locale = "zh" }: Props) {
   const markPayPalPaid = async () => {
     if (!ppOrder) return;
     setMsg(null);
-    const r = await claimPaypalPaid(ppOrder.points);
-    if (!r.ok) {
-      setMsg({ tone: "warn", text: r.error || (en ? "Could not record it, try again." : "登记失败，请重试") });
+    const st = await capturePaypalOrder().catch(() => null);
+    if (!st) {
+      setMsg({ tone: "warn", text: en ? "Network error — try again." : "网络错误，请重试。" });
       return;
     }
-    const st = await fetchPaypalStatus().catch(() => null);
-    if (st?.status === "granted") {
-      await finish({ points: ppOrder.points, price: ppOrder.price, currency: "$", method: "paypal" });
+    if (st.ok && st.status === "granted") {
+      await finish(
+        { points: st.points || ppOrder.points, price: st.price ?? ppOrder.price, currency: "$", method: "paypal" },
+        st.balance || 0,
+      );
       return;
     }
-    setPpPending(true);
+    if (st.ok && st.busy) {
+      setMsg({ tone: "info", text: en ? "Still confirming — try again in a few seconds." : "正在确认中，请稍等几秒再点一次。" });
+      return;
+    }
+    if (!st.ok) {
+      setMsg({ tone: "warn", text: st.error || (en ? "PayPal check failed, try again." : "PayPal 核对失败，请重试。") });
+      return;
+    }
+    if (st.status === "none") {
+      setMsg({
+        tone: "info",
+        text: en ? "No pending PayPal order — go back and create a new order." : "没有待确认的 PayPal 订单，请返回重新下单。",
+      });
+      return;
+    }
     setMsg({
       tone: "info",
       text: en
-        ? "Recorded. Points land as soon as PayPal confirms — usually within seconds."
-        : "已记录。PayPal 确认付款后积分会自动到账，通常几秒内。",
+        ? "No PayPal payment detected yet. Finish paying in the PayPal page; if you already paid, wait a few seconds and tap again."
+        : "还没检测到 PayPal 付款。请先在 PayPal 页面完成支付；若已扣款，等几秒再点一次。",
     });
   };
 
@@ -1062,8 +1081,8 @@ export default function TopUp({ locale = "zh" }: Props) {
 
                 <p className="mt-3 text-[12px] leading-5 text-muted-foreground">
                   {en
-                    ? "Points usually land within a few seconds after checkout. Only tap “I've paid” if they don't arrive after a minute."
-                    : "付款完成后通常几秒内到账；超过 1 分钟还没到账，再点「我已完成付款」。"}
+                    ? "After you approve the payment, points land automatically within seconds. If they don't appear after a minute, tap “I've paid” to check again."
+                    : "在 PayPal 页面确认付款后通常几秒内自动到账；超过 1 分钟还没到账，点「我已完成付款」再查一次。"}
                 </p>
               </div>
             </section>
