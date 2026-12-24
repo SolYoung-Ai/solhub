@@ -248,9 +248,9 @@ export default function Wallet({ locale = "zh" }: Props) {
 
   return (
     <>
-    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
-      {/* ==================== 左栏：卡面 + 兑换码 ==================== */}
-      <div className="min-w-0">
+    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-stretch">
+      {/* ==================== 左栏：卡面 + 充值 + 兑换码 ==================== */}
+      <div className="flex min-w-0 flex-col">
       {/* ---------------- 卡面 ---------------- */}
       <div
         className="relative flex min-h-[210px] flex-col overflow-hidden rounded-[18px] px-6 pb-6 pt-5 text-white shadow-[0_24px_60px_-28px_rgba(70,35,10,.6)] sm:min-h-[236px] sm:px-8 sm:pb-7 sm:pt-6"
@@ -378,12 +378,12 @@ export default function Wallet({ locale = "zh" }: Props) {
       </section>
 
       {/* ---------------- 兑换码（左栏） ---------------- */}
-      <section className="mt-4 overflow-hidden card">
+      <section className="mt-4 flex flex-1 flex-col overflow-hidden card">
         <div className="flex items-center gap-2 border-b border-border px-5 py-3.5">
           <Ticket className="h-4 w-4 text-accent" aria-hidden="true" />
           <h2 className="font-display text-[15px] font-bold text-foreground">{en ? "Redeem a code" : "兑换码"}</h2>
         </div>
-        <div className="px-5 py-4">
+        <div className="flex flex-1 flex-col justify-center px-5 py-4">
           <div className="flex flex-col gap-2 sm:flex-row">
             <input
               value={redeemInput}
