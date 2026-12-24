@@ -8,9 +8,9 @@
       "https://solhub.work/icon/a12baa1a5f231d72"
     ],
     "shortDescription": "在电脑浏览器里把 Excel、WPS 报价表中的商品图按货号批量保存，同款正反面自动编号。免费版每批 20 个带图行，可继续分批导出。",
-    "description": "供应商发来带图的 .xlsx 报价单，解压后图片顺序却和货号对不上。下载免费试用包，解压并用电脑浏览器打开里面的 HTML，先用内置样表试一次：选好货号列和图片列，可预览每一行会生成的文件名——同款的两张图会存成 HM-42.png、HM-42_2.png。\n\n导出的 ZIP 里有图片和 Excel、CSV 核对清单，方便按原表行号检查缺图、重号和缺货号。文件在本机处理，只处理工作簿中实际保存的图片，不下载外链。发给客户前请核对特殊字符改名和表内裁剪过的原图。\n\n链接是面包多的免费试用页，领取按平台提示操作。免费版每批可导出 20 个带图行，可修改起始行继续；另有 19.90 元整表版。",
+    "description": "供应商发来带图的 .xlsx 报价单，解压后图片顺序却和货号对不上。下载免费试用包，解压并用电脑浏览器打开里面的 HTML，先用内置样表试一次：选好货号列和图片列，可预览每一行会生成的文件名——同款的两张图会存成 HM-42.png、HM-42_2.png。\n\n使用场景：同一货号的正反面图分别保存；筛过款的报价表，可以只交付可见行。\n\n导出的 ZIP 里有图片和 Excel、CSV 核对清单，方便按原表行号检查缺图、重号和缺货号。文件在本机处理，只处理工作簿中实际保存的图片，不下载外链。发给客户前请核对特殊字符改名和表内裁剪过的原图。\n\n链接是面包多的免费试用页，领取按平台提示操作。免费版每批可导出 20 个带图行，可修改起始行继续分批；整表一次导出为可选的 19.90 元版本。",
     "shortDescriptionEn": "Batch-save product images from Excel or WPS quote sheets in your desktop browser, named by SKU — front and back shots are numbered automatically. The free tier exports 20 image rows per batch, and you can continue in further batches.",
-    "descriptionEn": "Supplier quote sheets arrive as .xlsx files with images embedded, but once the images are extracted their order no longer matches the SKUs. Download the free trial, unzip it and open the HTML file in a desktop browser. Start with the built-in sample sheet: pick the SKU column and the image column, then preview the file name each row will produce — two shots of the same item become HM-42.png and HM-42_2.png.\n\nThe exported ZIP contains the images plus an Excel and a CSV checklist, so you can trace missing images, duplicate numbers and blank SKUs back to the original row number. Everything is processed locally: only images actually embedded in the workbook are handled, external image links are never downloaded. Before sending files to a client, double-check renames containing special characters and any images cropped inside the sheet.\n\nThe link points to the creator's free trial page on Mbd.pub; claim it following the platform's prompts. The free tier exports 20 image rows per batch and lets you change the starting row to continue; a full-workbook edition is available for ¥19.90.",
+    "descriptionEn": "Supplier quote sheets arrive as .xlsx files with images embedded, but once the images are extracted their order no longer matches the SKUs. Download the free trial, unzip it and open the HTML file in a desktop browser. Start with the built-in sample sheet: pick the SKU column and the image column, then preview the file name each row will produce — two shots of the same item become HM-42.png and HM-42_2.png.\n\nTypical use: save the front and back shots of the same SKU separately; for a quote sheet filtered to selected styles, you can deliver only the visible rows.\n\nThe exported ZIP contains the images plus an Excel and a CSV checklist, so you can trace missing images, duplicate numbers and blank SKUs back to the original row number. Everything is processed locally: only images actually embedded in the workbook are handled, external image links are never downloaded. Before sending files to a client, double-check renames containing special characters and any images cropped inside the sheet.\n\nThe link points to the creator's free trial page on Mbd.pub; claim it following the platform's prompts. The free tier exports 20 image rows per batch and lets you change the starting row to continue in further batches; exporting the whole sheet in one go is an optional ¥19.90 edition.",
     "websiteUrl": "https://mbd.pub/o/bread/YZaXkpZuZg==",
     "category": "work-docs",
     "tags": [
@@ -11638,6 +11638,146 @@
     "verificationStatus": "verified",
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-23",
+    "isDemo": false
+  },
+  {
+    "id": "medical-krillion-my0ivykq",
+    "slug": "medical-krillion-my0ivykq",
+    "name": "Medical Krillion",
+    "screenshots": [
+      "https://solhub.work/icon/c6eeb6a973c54828"
+    ],
+    "shortDescription": "免费的每日医学问答小游戏：每天 7 题、每题 30 秒，有效但较少人想到的答案能赢得更多磷虾积分。",
+    "description": "Medical Krillion 是在浏览器里直接玩的每日医学知识问答游戏。每天所有玩家回答同一组 7 道题，每题 30 秒，一轮约 4 分钟；有效但较少人想到的答案能获得更多磷虾积分。题目涉及解剖、医学词汇、肿瘤、传染病、眼耳鼻喉、内分泌以及细胞与基因等主题。它面向医护和护理学生、医生、护士、急救人员、药剂师，以及对人体知识感兴趣的人，支持手机、平板和电脑，无需安装或注册。请注意：这是医学主题游戏，不是医疗建议，也不能用于诊断或治疗。",
+    "websiteUrl": "https://medical-krillion.com/",
+    "category": "fun-play",
+    "tags": [
+      "medical quiz",
+      "medical education",
+      "healthcare",
+      "trivia game",
+      "daily game",
+      "free game"
+    ],
+    "developerName": "Medical Krillion",
+    "developerLogin": "a19212457847",
+    "submittedBy": "a19212457847",
+    "publishedAt": "2026-12-23",
+    "launchBatch": "Community",
+    "verificationStatus": "verified",
+    "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
+    "verifiedAt": "2026-12-23",
+    "isDemo": false
+  },
+  {
+    "id": "teleflot-my0jrozt",
+    "slug": "teleflot-my0jrozt",
+    "name": "Teleflot",
+    "icon": "https://teleflot.com/apple-touch-icon.png",
+    "screenshots": [
+      "https://solhub.work/icon/d5f23b4f6dd84e78"
+    ],
+    "shortDescription": "在浏览器里按天租用真实的 Android 手机，安装自己的 APK、复现问题，也能在发布前检查短视频和商品页。",
+    "description": "一个页面在电脑上排版正常，换到手机上，键盘弹出来却挡住了购买按钮。遇到这种问题，开发者和运营人员可以用 Teleflot 打开一台真实的 Android 手机，亲手走一遍用户会走的流程。\n\n开发团队可以从浏览器上传 APK，查看实时画面，通过可视化编辑器把常用检查步骤保存下来。下次更新后，在多台手机上重复运行，逐台查看结果。\n\n对负责多个品牌的团队，可以用不同设备分别检查自有或获授权账号的内容。例如，对照两种语言的短视频草稿，看看字幕有没有被界面遮住，再核对商品链接是否跳到了正确的页面。\n\n平台提供中文界面，每台手机每 24 小时 1 美元。符合条件的 Google 账号在有空闲体验设备时，可免费试用一次 30 分钟，无需绑卡。",
+    "websiteUrl": "https://teleflot.com/zh",
+    "category": "dev-code",
+    "tags": [
+      "Android",
+      "真机测试",
+      "移动开发",
+      "跨境电商",
+      "内容审核"
+    ],
+    "developerName": "Teleflot 团队",
+    "developerLogin": "teleflot",
+    "submittedBy": "teleflot",
+    "publishedAt": "2026-12-23",
+    "launchBatch": "Community",
+    "verificationStatus": "verified",
+    "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
+    "verifiedAt": "2026-12-23",
+    "isDemo": false
+  },
+  {
+    "id": "beav-my0m3kil",
+    "slug": "beav-my0m3kil",
+    "name": "Beav",
+    "icon": "https://beav.pro/beavicon.png",
+    "screenshots": [
+      "https://solhub.work/icon/1ceafea1415c4cb6"
+    ],
+    "shortDescription": "小红书 AI 运营工作台，用自己的素材一键生成整套图文，也能制作数字人视频",
+    "description": "给一家手作包店做选题，读者最常追问的可能是“放进水杯，还装得下相机吗？” 把问题和自己拍的空包、装入水杯、合上拉链三张照片放在一起，就能把抽象的容量介绍改成一次看得见的实测。\n\nBeav 是面向自媒体创作者的桌面应用。做小红书 AI 运营时，可以用参考库整理问题，挑选素材，一键生成封面、配图和正文。发布前逐张核对照片与文字，把没实测过的尺寸删掉。还可以转写剪辑口播、制作数字人视频，或把定稿扫码传到手机。支持 macOS、Windows 和 Linux，托管 AI 功能按积分使用。\n\nBeav is a desktop workspace for Xiaohongshu creators. Organize reference notes, build a carousel from original photos, edit a recorded explanation and make talking avatar videos.",
+    "websiteUrl": "https://beav.pro/",
+    "category": "ai-create",
+    "tags": [
+      "小红书AI运营",
+      "图文创作",
+      "数字人视频",
+      "口播剪辑",
+      "素材管理"
+    ],
+    "developerName": "Beav 团队",
+    "developerLogin": "beavpro",
+    "submittedBy": "beavpro",
+    "publishedAt": "2026-12-23",
+    "launchBatch": "Community",
+    "verificationStatus": "verified",
+    "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
+    "verifiedAt": "2026-12-23",
+    "isDemo": false
+  },
+  {
+    "id": "ai-body-shape-analyzer-my0wp523",
+    "slug": "ai-body-shape-analyzer-my0wp523",
+    "name": "AI Body Shape Analyzer",
+    "shortDescription": "Free AI body shape analyzer from one photo, with outfit ideas.",
+    "description": "AI Body Shape Analyzer estimates your body shape from one clear, front-facing full-body photo. The AI compares visible shoulder, waist, and hip balance and returns the closest of five common categories—hourglass, pear, apple, rectangle, or inverted triangle—along with practical styling ideas for tops, bottoms, dresses, and outerwear. No tape measure, account, or payment is required for the current free analyzer. Results are style-oriented visual estimates only.",
+    "websiteUrl": "https://aibodyshapeanalyzer.com",
+    "category": "ai",
+    "tags": [
+      "body shape",
+      "body type",
+      "fashion",
+      "style tips",
+      "AI photo analysis"
+    ],
+    "developerName": "Pengliang Li",
+    "developerLogin": "lipengliang20123_f",
+    "submittedBy": "lipengliang20123_f",
+    "publishedAt": "2026-12-24",
+    "launchBatch": "Community",
+    "verificationStatus": "verified",
+    "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
+    "verifiedAt": "2026-12-24",
+    "isDemo": false
+  },
+  {
+    "id": "deepseek-prompt-my0wp9ql",
+    "slug": "deepseek-prompt-my0wp9ql",
+    "name": "DeepSeek Prompt",
+    "screenshots": [
+      "https://solhub.work/icon/4ecc19dd7ee74ced"
+    ],
+    "shortDescription": "Curated DeepSeek prompt templates for writing, coding, and creative work.",
+    "description": "DeepSeek Prompt is a prompt library and management platform with AI prompt templates for writing, programming, and creative tasks, plus an AI prompt optimizer and a Chrome extension for faster reuse.",
+    "websiteUrl": "https://deepseekprompt.top",
+    "category": "ai",
+    "tags": [
+      "DeepSeek",
+      "prompts",
+      "prompt templates",
+      "AI writing",
+      "productivity"
+    ],
+    "developerName": "Pengliang Li",
+    "developerLogin": "lipengliang20123_f",
+    "submittedBy": "lipengliang20123_f",
+    "publishedAt": "2026-12-24",
+    "launchBatch": "Community",
+    "verificationStatus": "verified",
+    "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
+    "verifiedAt": "2026-12-24",
     "isDemo": false
   }
 ]
