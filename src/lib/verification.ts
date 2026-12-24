@@ -19,11 +19,14 @@ export type VerificationLike = Pick<Product, "verificationStatus"> & {
 
 const MANUAL_RE = /人工核验|人工访问|实际访问|实测访|编辑于|已实际访问/;
 const AUTO_RE = /自动核验|自动检测|自动可达|抓取\s*https?:\/\/|HTTP\s*200|官网链接自动/;
+/* 每天 14:00 定时打开官网的自动核验：能打开就算「已核验」，展示同绿色徽章 */
+const SCHEDULED_VERIFY_RE = /定时自动核验/;
 
 export function verificationLevel(product: VerificationLike): VerificationLevel {
   if (product.isDemo || product.verificationStatus === "unverified") return "unverified";
   if (product.verificationStatus === "pending") return "pending";
   const method = String(product.verificationMethod || "");
+  if (SCHEDULED_VERIFY_RE.test(method)) return "manual";
   if (MANUAL_RE.test(method) && !/^编辑部自动核验/.test(method)) return "manual";
   if (AUTO_RE.test(method)) return "auto";
   /* 没有任何人工核验证据的 verified 记录，一律按「已收录」展示，不冒充已核验 */
@@ -34,6 +37,11 @@ export function verificationLevel(product: VerificationLike): VerificationLevel 
 export function verificationMethodText(product: VerificationLike, level: VerificationLevel, en: boolean): string {
   const raw = String(product.verificationMethod || "").trim();
   if (!raw) return "";
+  if (SCHEDULED_VERIFY_RE.test(raw)) {
+    const m = raw.match(/HTTP\s*(\d{3})/);
+    if (en) return `Automated verification: site opened${m ? ` (HTTP ${m[1]})` : ""}`;
+    return raw;
+  }
   if (en) {
     if (level === "manual") {
       return `Manual verification: ${raw}`;

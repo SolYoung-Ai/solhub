@@ -49,8 +49,10 @@ PAYPAL_LINKS = '{"1000":"https://www.paypal.com/ncp/payment/MNVNXQYAQDN4E","3000
 # 在 PayPal 后台（付款链接与按钮）为 $2 / $4 / $6 各建一条，把网址贴进来：
 # PAYPAL_LINKS = {"1000":"https://www.paypal.com/ncp/payment/XXXX","3000":"...","5000":"..."}
 
-# 定时任务：已随热点功能于 2026-12-10 一并移除（scheduled handler 同时删除）。
-# 将来若再加定时任务，恢复 [triggers] crons 并重新实现 scheduled。
+# 定时任务：每天北京时间 14:00（UTC 06:00）自动打开最新收录的产品官网做可达性核验，
+# 能正常打开的升级为「已核验」。实现见 worker/index.js 的 runScheduledVerification。
+[triggers]
+crons = ["0 6 * * *"]
 
 [[kv_namespaces]]
 binding = "PROFILES"

@@ -11514,7 +11514,146 @@ async function serveProductPage(request, env) {
   }
 }
 
+/* ---------------- 定时核验：每天 14:00（Asia/Shanghai）打开最新收录的产品官网 ----------------
+   口径：对「已收录 / 待核验」（尚未人工或定时核验过）的社区产品，逐个请求官网；
+   能正常打开（2xx/3xx，403 防盗链也放过）就升级为「已核验」，记录核验时间与方法。
+   打不开的保持原状态，下次再试。每次只查最新的一批（按从未尝试优先、收录时间倒序），
+   避免一次跑太多触发子请求上限；失败记录里的尝试时间让它们排到队尾，不会饿死旧产品。 */
+const AUTO_VERIFY_BATCH = 30;
+const AUTO_VERIFY_CONCURRENCY = 6;
+const AUTO_VERIFY_TIMEOUT_MS = 8000;
+const AUTO_VERIFY_METHOD_PREFIX = "定时自动核验：";
+const AUTO_VERIFY_ATTEMPTS_KEY = "verify:attempts:v1";
+const MANUAL_VERIFY_RE = /人工核验|人工访问|实际访问|实测访|编辑于|已实际访问/;
+
+/** 还没核验过的社区产品：已核验（人工/定时）与演示数据跳过 */
+function needsAutoVerify(p) {
+  if (!p || !p.slug || p.hidden || p.isDemo) return false;
+  if (p.verificationStatus !== "verified" && p.verificationStatus !== "pending") return false;
+  const method = String(p.verificationMethod || "");
+  if (method.includes(AUTO_VERIFY_METHOD_PREFIX)) return false;
+  if (MANUAL_VERIFY_RE.test(method) && !/^编辑部自动核验/.test(method)) return false;
+  return true;
+}
+
+/** 打开产品官网：HEAD 优先，部分站点不支持 HEAD 时退回 GET；重定向逐跳做内网校验 */
+async function probeWebsiteReachable(rawUrl) {
+  const guard = assertPublicUrl(rawUrl);
+  if (!guard.ok) return { ok: false, reason: guard.error };
+  for (const method of ["HEAD", "GET"]) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), AUTO_VERIFY_TIMEOUT_MS);
+    try {
+      const out = await fetchGuarded(guard.url.toString(), {
+        method,
+        signal: ctrl.signal,
+        headers: { "User-Agent": "SolHub-Verifier/1.0 (+https://solhub.work/)" },
+      });
+      if (out.res) {
+        const status = out.res.status;
+        try {
+          if (out.res.body && typeof out.res.body.cancel === "function") await out.res.body.cancel();
+        } catch { /* 丢弃响应体失败不影响判定 */ }
+        if (reachableStatus(status)) return { ok: true, status };
+        if (method === "GET") return { ok: false, status };
+      }
+    } catch { /* 超时 / 网络错误：继续尝试下一种方法 */ } finally {
+      clearTimeout(timer);
+    }
+  }
+  return { ok: false };
+}
+
+async function runScheduledVerification(env) {
+  if (!env || !env.PROFILES) return { checked: 0, verified: 0 };
+  const community = await readCommunity(env);
+  if (!Array.isArray(community)) return { checked: 0, verified: 0 };
+  const attempts = (await kvGetJSON(env, AUTO_VERIFY_ATTEMPTS_KEY, {})) || {};
+  const now = Date.now();
+
+  const candidates = community
+    .map((p, idx) => ({ p, idx }))
+    .filter(({ p }) => needsAutoVerify(p) && p.websiteUrl)
+    .sort((a, b) => {
+      const at = Number(attempts[a.p.slug] || 0);
+      const bt = Number(attempts[b.p.slug] || 0);
+      if (at !== bt) return at - bt; // 从未尝试过的排最前
+      return String(b.p.publishedAt || "").localeCompare(String(a.p.publishedAt || "")); // 最新收录优先
+    })
+    .slice(0, AUTO_VERIFY_BATCH);
+
+  let changed = 0;
+  const stamp = new Date().toISOString().slice(0, 10);
+  const passed = [];
+  let cursor = 0;
+  const worker = async () => {
+    while (cursor < candidates.length) {
+      const { p } = candidates[cursor++];
+      attempts[p.slug] = now;
+      const probe = await probeWebsiteReachable(p.websiteUrl);
+      if (probe.ok) passed.push({ slug: p.slug, status: probe.status });
+    }
+  };
+  await Promise.all(
+    Array.from({ length: Math.min(AUTO_VERIFY_CONCURRENCY, candidates.length) }, () => worker()),
+  );
+
+  /* 探测期间可能有用户编辑/提交：重新读一份最新社区目录再按 slug 合并，
+     只改核验状态字段，避免整表覆盖掉并发写入。 */
+  let latest = community;
+  if (passed.length > 0) {
+    try {
+      latest = await readCommunity(env);
+      if (!Array.isArray(latest) || !latest.length) latest = community;
+    } catch { latest = community; }
+    const bySlug = new Map(passed.map((x) => [x.slug, x]));
+    for (const p of latest) {
+      if (!p || !bySlug.has(p.slug)) continue;
+      const hit = bySlug.get(p.slug);
+      if (!needsAutoVerify(p)) continue;
+      p.verificationStatus = "verified";
+      p.verificationMethod = `${AUTO_VERIFY_METHOD_PREFIX}官网可正常打开（HTTP ${hit.status}）`;
+      p.verifiedAt = stamp;
+      p.verifiedBy = "solhub-cron";
+      changed += 1;
+    }
+  }
+
+  if (changed > 0) {
+    await kvPutJSON(env, KV_COMMUNITY, latest);
+    try {
+      await syncCommunityToRepo(
+        env,
+        latest,
+        `chore: auto-verify ${changed} reachable product(s)`,
+      );
+    } catch { /* 仓库同步失败不影响 KV 主存储 */ }
+  }
+
+  /* 只保留仍需核验产品的尝试时间，避免记录表无限膨胀 */
+  const still = new Set(
+    latest.filter((p) => needsAutoVerify(p) && p.websiteUrl).map((p) => p.slug),
+  );
+  const nextAttempts = {};
+  for (const [slug, ts] of Object.entries(attempts)) {
+    if (still.has(slug)) nextAttempts[slug] = ts;
+  }
+  try {
+    await kvPutJSON(env, AUTO_VERIFY_ATTEMPTS_KEY, nextAttempts);
+  } catch { /* 尝试记录写失败不影响本次核验结果 */ }
+
+  return { checked: candidates.length, verified: changed };
+}
+
 export default {
+  async scheduled(event, env, ctx) {
+    const run = runScheduledVerification(env).catch((err) => {
+      console.error("[auto-verify] 定时核验失败:", err && err.message ? err.message : err);
+    });
+    if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(run);
+    else await run;
+  },
+
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname.startsWith("/products/")) {

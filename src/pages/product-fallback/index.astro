@@ -162,7 +162,7 @@ const catNames = Object.fromEntries(productCategories.map((c) => [c.slug, c.name
         var status = p.verificationStatus || "unverified";
         var verifyTexts = {
           verified:
-            "SolHub 编辑已实际访问该产品官网，核对产品名称、描述与站点可用性后标记为 Verified。核验不代表产品功能质量的保证，仅代表核验时点上的真实性与可访问性。",
+            "该产品经由 SolHub 编辑实际访问官网核对，或由系统定时自动打开官网确认可正常访问后标记为 Verified。核验不代表产品功能质量的保证，仅代表核验时点上的真实性与可访问性。",
           pending:
             "该产品已进入 SolHub 核验队列，等待编辑实际核验。核验完成前不会显示 Verified 状态。",
           unverified:
