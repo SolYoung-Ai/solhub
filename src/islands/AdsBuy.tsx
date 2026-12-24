@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { ArrowUpRight, Check, Coins, Loader2, Megaphone, Rocket, Sparkles, Users } from "lucide-react";
+import { ArrowUpRight, Check, Coins, Loader2, Megaphone, Plus, Sparkles } from "lucide-react";
 import { request } from "@/lib/net";
 import { base } from "@/lib/api-base";
 import { p } from "@/lib/paths";
@@ -73,6 +73,7 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
   const [adCards, setAdCards] = useState<RewardCard[]>([]);
   const [useAdCard, setUseAdCard] = useState(false);
   const [railAds, setRailAds] = useState<RailAd[]>([]);
+  const [railSlots, setRailSlots] = useState(5);
 
   const load = useCallback(async () => {
     try {
@@ -108,6 +109,7 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (d && Array.isArray(d.ads)) setRailAds(d.ads.filter((a: RailAd) => a && a.name));
+        if (d && Number(d.slots) > 0) setRailSlots(Number(d.slots));
       })
       .catch(() => {});
   }, [load]);
@@ -185,29 +187,10 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
   /* 左栏选中的产品（未登录 / 加载中时为空，预览卡显示占位） */
   const pickedOption = data?.options.find((o) => o.slug === picked) || null;
 
-  /* 右栏实时预览：按全站右侧赞助栏的真实样式，展示「你的卡片」会出现在哪里。
-     上面是已选产品的预览卡（橙色高亮），下面依次是当前在投赞助卡与官方内容补位。 */
-  const houseSamples = [
-    {
-      key: "picks",
-      icon: Sparkles,
-      title: en ? "Editor's picks" : "编辑精选",
-      desc: en ? "Checked by our editors" : "编辑部人工核验的内容",
-    },
-    {
-      key: "newest",
-      icon: Rocket,
-      title: en ? "Newest listings" : "最新收录",
-      desc: en ? "Fresh products listed recently" : "刚上架的新产品",
-    },
-    {
-      key: "devs",
-      icon: Users,
-      title: en ? "Developer directory" : "开发者名录",
-      desc: en ? "Makers ranked by products" : "按收录数排名的创作者",
-    },
-  ];
-  const houseFill = Math.max(0, 5 - 1 - Math.min(railAds.length, 3));
+  /* 右栏实时预览：整列只拼赞助栏——「你的卡片」+ 当前在投赞助卡 + 其余待售空位 */
+  const railTotal = Math.max(1, Math.min(6, railSlots));
+  const otherRailAds = railAds.slice(0, Math.max(0, railTotal - 1));
+  const railSaleFill = Math.max(0, railTotal - 1 - otherRailAds.length);
 
   const railPreview = (
     <aside className="hidden w-[240px] shrink-0 lg:block" aria-label={en ? "Slot preview" : "赞助位预览"}>
@@ -264,7 +247,7 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
           </div>
 
           {/* 当前在投的其他赞助卡 */}
-          {railAds.slice(0, 3).map((ad) => (
+          {otherRailAds.map((ad) => (
             <div key={`rail-${ad.id}`} className="card relative flex flex-col overflow-hidden">
               <span className="absolute right-2 top-2 z-10 rounded-full border border-border bg-background/85 px-1.5 py-px text-[9px] font-medium leading-4 text-muted-foreground backdrop-blur">
                 {en ? "Sponsored" : "赞助"}
@@ -303,29 +286,35 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
             </div>
           ))}
 
-          {/* 其余位置由官方内容补位（示意） */}
-          {Array.from({ length: houseFill }, (_, i) => {
-            const item = houseSamples[i % houseSamples.length];
-            const Icon = item.icon;
-            return (
-              <div key={`house-${item.key}`} className="card flex flex-col overflow-hidden opacity-70">
-                <div className="flex flex-1 flex-col px-3 pb-2 pt-2.5">
-                  <div className="mb-1.5 flex items-start gap-2">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] border border-accent/25 bg-accent/10 text-accent">
-                      <Icon className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-[12.5px] font-bold leading-[1.3] text-foreground">{item.title}</p>
-                      <p className="mt-0.5 line-clamp-2 text-[11.5px] leading-[1.4] text-muted-foreground">{item.desc}</p>
-                    </div>
-                  </div>
-                  <span className="mt-auto flex h-6 w-full items-center justify-center rounded-full border border-border text-[11px] font-medium text-foreground">
-                    {en ? "Learn more" : "了解"} 
+          {/* 其余空位：待售赞助位（与全站右栏一致，不再夹官方内容卡） */}
+          {Array.from({ length: railSaleFill }, (_, i) => (
+            <div key={`slot-${i}`} className="card flex flex-col overflow-hidden border-dashed bg-card/60">
+              <div className="flex flex-1 flex-col px-3 pb-2 pt-2.5">
+                <div className="mb-1.5 flex items-start gap-2">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] border border-dashed border-border text-muted-foreground">
+                    <Plus className="h-4 w-4" aria-hidden="true" />
                   </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="flex items-center gap-1 truncate text-[12.5px] font-bold leading-[1.3] text-foreground">
+                      {en ? "Your product here" : "你的产品在这里"}
+                      <Sparkles className="h-3 w-3 shrink-0 text-accent" aria-hidden="true" />
+                    </p>
+                    <p className="mt-0.5 line-clamp-2 text-[11.5px] leading-[1.4] text-muted-foreground">
+                      {en ? `${data?.price ?? PUBLIC_PRICE} pts / ${data?.days ?? PUBLIC_DAYS} days · site-wide` : `每周 ${data?.price ?? PUBLIC_PRICE} 积分 · 全站展示`}
+                    </p>
+                  </div>
                 </div>
+                <span className="mt-auto flex h-6 w-full items-center justify-center gap-1 rounded-full border border-border text-[11px] font-medium text-foreground">
+                  {en ? "Buy this slot" : "购买这个位置"}
+                  <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                </span>
               </div>
-            );
-          })}
+              <div className="mt-auto flex items-center justify-between border-t border-dashed border-border px-3 py-1 text-[10px] text-muted-foreground">
+                <span className="rounded-full border border-border px-1.5 py-px">{en ? "Slot" : "赞助位"}</span>
+                <span className="truncate">{en ? "Available" : "待售"}</span>
+              </div>
+            </div>
+          ))}
         </div>
         <p className="mt-2.5 rounded-[10px] border border-border bg-secondary/30 px-2.5 py-2 text-[11px] leading-[1.5] text-muted-foreground">
           {en

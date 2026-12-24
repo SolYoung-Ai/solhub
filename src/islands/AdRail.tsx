@@ -1,21 +1,20 @@
 import { useEffect, useState } from "react";
-import { ArrowUpRight, CalendarDays, Compass, Plus, Rocket, Sparkles, Upload, UserPlus, Users } from "lucide-react";
+import { ArrowUpRight, Plus, Sparkles } from "lucide-react";
 import { base } from "@/lib/api-base";
 import { p } from "@/lib/paths";
 import type { Locale } from "@/i18n";
 import { usesEnglishCopy } from "@/i18n";
 
 /**
- * 右栏固定位（全站带右栏的页面共用：产品 / 活动 / 开发者 / 权益）
+ * 右栏固定位（全站带右栏的页面共用：首页 / 产品 / 活动 / 开发者 / 权益）
  *
- * 只展示：读 /sponsor/active 渲染当前在投的赞助卡；有可售空位时只保留 1 张
- * 「你的产品在这里」赞助位卡（让用户知道能投放），其余位置全部用编辑精选 /
- * 官方内容卡补满。
+ * 整列只放赞助栏：读 /sponsor/active 渲染当前在投的赞助卡；
+ * 没卖完的位置全部渲染成「你的产品在这里」可售赞助位卡，不再夹杂官方内容卡。
  *
  * 宽度固定 240px 且只在 lg 以上出现；手机端整块隐藏。
  */
 
-const FILL_COUNT = 6;
+const MAX_SLOTS = 6;
 
 interface Ad {
   id: string;
@@ -61,72 +60,19 @@ export default function AdRail({ locale = "zh" }: { locale?: Locale }) {
     };
   }, []);
 
-  const shownAds = ads.slice(0, FILL_COUNT);
-  const remaining = Math.max(0, FILL_COUNT - shownAds.length);
-  /* 折中方案：有可售空位时只恢复 1 张赞助位卡，其余空位继续用编辑精选/官方内容补满 */
-  const canSell = shownAds.length < Math.max(1, slots);
-  const saleSlots = canSell ? Math.min(1, remaining) : 0;
-  const houseSlots = Math.max(0, remaining - saleSlots);
-
-  /* 官方内容 / 编辑精选：替代空赞助位，不带价格 */
-  const houseAds = [
-    {
-      icon: Sparkles,
-      title: en ? "Editor's picks" : "编辑精选",
-      desc: en ? "Indie products and tools checked by our editors" : "编辑部人工核验过的独立产品与工具",
-      href: p("/launches/?sort=ranked", locale),
-      cta: en ? "See picks" : "去看精选",
-    },
-    {
-      icon: Rocket,
-      title: en ? "Newest listings" : "最新收录",
-      desc: en ? "Fresh products, sorted by listing time" : "刚上架的新产品，按收录时间排",
-      href: p("/launches/?sort=newest", locale),
-      cta: en ? "Browse new" : "逛新品",
-    },
-    {
-      icon: CalendarDays,
-      title: en ? "Events & recruiting" : "活动与招募",
-      desc: en ? "Official recruiting, contests and meetups" : "官方招募、比赛与线下聚会",
-      href: p("/events/", locale),
-      cta: en ? "Open events" : "看活动",
-    },
-    {
-      icon: Users,
-      title: en ? "Developer directory" : "开发者名录",
-      desc: en ? "Meet makers ranked by listed products" : "按收录数排名，发现优秀创作者",
-      href: p("/developers/", locale),
-      cta: en ? "Open directory" : "逛名录",
-    },
-    {
-      icon: Compass,
-      title: en ? "World · Launchpad" : "世界 · 发射台",
-      desc: en ? "New indie products land here automatically" : "新产品自动上榜，看看大家在做什么",
-      href: p("/world/?tab=launchpad", locale),
-      cta: en ? "Open launchpad" : "去发射台",
-    },
-    {
-      icon: Upload,
-      title: en ? "Submit your product" : "提交你的产品",
-      desc: en ? "First 3 listings free — live once the link opens" : "前 3 个产品免费收录，链接可访问即上线",
-      href: p("/submit/", locale),
-      cta: en ? "Submit now" : "提交产品",
-    },
-    {
-      icon: UserPlus,
-      title: en ? "Join SolHub" : "加入初创玩家",
-      desc: en ? "Create a developer profile and light up your badge" : "注册开发者账号，完善资料并点亮认证",
-      href: p("/join/", locale),
-      cta: en ? "Join free" : "免费加入",
-    },
-  ];
+  const slotCount = Math.min(MAX_SLOTS, Math.max(1, slots));
+  const shownAds = ads.slice(0, slotCount);
+  const saleSlots = Math.max(0, slotCount - shownAds.length);
 
   return (
     <aside
       className="hidden w-[240px] shrink-0 self-stretch lg:flex lg:min-h-[calc(100dvh-2rem)] lg:flex-col"
-      aria-label={en ? "Picks and sponsored" : "精选与赞助"}
+      aria-label={en ? "Sponsored slots" : "赞助位"}
     >
-      <div className="sticky top-4 grid h-[calc(100dvh-2rem)] grid-cols-1 grid-rows-[repeat(6,minmax(122px,1fr))] gap-2 overflow-y-auto pr-0.5 [scrollbar-width:thin]">
+      <div
+        className="sticky top-4 grid h-[calc(100dvh-2rem)] grid-cols-1 gap-2 overflow-y-auto pr-0.5 [scrollbar-width:thin]"
+        style={{ gridTemplateRows: `repeat(${Math.max(1, shownAds.length + saleSlots)}, minmax(122px, 1fr))` }}
+      >
         {shownAds.map((ad) => {
           const descText = en ? ad.descEn || ad.desc : ad.desc;
           return (
@@ -202,38 +148,6 @@ export default function AdRail({ locale = "zh" }: { locale?: Locale }) {
             </div>
           </a>
         ))}
-
-        {Array.from({ length: houseSlots }, (_, i) => {
-          const item = houseAds[i % houseAds.length];
-          const Icon = item.icon;
-          return (
-            <a
-              key={`house-${i}`}
-              href={item.href}
-              className="card group flex h-full min-h-0 flex-col overflow-hidden border-border bg-card transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/40"
-            >
-              <div className="flex flex-1 flex-col px-3 pb-2 pt-2.5">
-                <div className="mb-1.5 flex items-start gap-2">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] border border-accent/25 bg-accent/10 text-accent">
-                    <Icon className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-[12.5px] font-bold leading-[1.3] text-foreground">{item.title}</p>
-                    <p className="mt-0.5 line-clamp-2 text-[11.5px] leading-[1.4] text-muted-foreground">{item.desc}</p>
-                  </div>
-                </div>
-                <span className="mt-auto flex h-6 w-full items-center justify-center gap-1 rounded-full border border-border text-[11px] font-medium text-foreground transition-colors group-hover:border-accent/50 group-hover:text-accent">
-                  {item.cta}
-                  <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-                </span>
-              </div>
-              <div className="mt-auto flex items-center justify-between border-t border-border px-3 py-1 text-[10px] text-muted-foreground">
-                <span className="rounded-full border border-border px-1.5 py-px">{en ? "Picks" : "精选"}</span>
-                <span className="truncate">SolHub</span>
-              </div>
-            </a>
-          );
-        })}
       </div>
     </aside>
   );
