@@ -299,14 +299,153 @@ async function saveProductIcon(env, dataUrl) {
   return id;
 }
 
+/* 失败截图识别：Cloudflare 盾/验证码/浏览器检查页、停用页、打不开的错误页，
+   这类页面截出来是白屏或 “Checking your browser”，宁可不要截图也不展示。 */
+const CAPTURE_BAD_PAGE_RE =
+  /just a moment|checking your browser|cf-browser-verification|cf_chl_opt|challenge-platform|enable javascript and cookies to continue|attention required.{0,3}cloudflare|ddos protection by cloudflare|verify you are human|please stand by, while we are checking your browser|performing security verification|this site can.?t be reached|access denied/i;
+
+/** 预检官网页面：要求 2xx/3xx 且最终页面不是盾/验证/错误页，且是 HTML */
+async function pageLooksCaptureSafe(websiteUrl) {
+  const guard = assertPublicUrl(websiteUrl);
+  if (!guard.ok) return false;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 8000);
+  try {
+    const out = await fetchGuarded(guard.url.toString(), {
+      method: "GET",
+      signal: ctrl.signal,
+      headers: {
+        "User-Agent":
+          "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36",
+        Accept: "text/html,application/xhtml+xml",
+      },
+    });
+    const res = out.res;
+    if (!res) return false;
+    if (res.status < 200 || res.status >= 400) {
+      try { res.body && res.body.cancel && res.body.cancel(); } catch { /* 忽略 */ }
+      return false;
+    }
+    if (String(res.headers.get("cf-mitigated") || "").toLowerCase().includes("challenge")) {
+      try { res.body && res.body.cancel && res.body.cancel(); } catch { /* 忽略 */ }
+      return false;
+    }
+    const ct = String(res.headers.get("content-type") || "").toLowerCase();
+    if (ct && !ct.includes("text/html") && !ct.includes("application/xhtml")) {
+      try { res.body && res.body.cancel && res.body.cancel(); } catch { /* 忽略 */ }
+      return false;
+    }
+    let text = "";
+    const reader = res.body && typeof res.body.getReader === "function" ? res.body.getReader() : null;
+    if (reader) {
+      const dec = new TextDecoder();
+      while (text.length < 24000) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        text += dec.decode(value, { stream: true });
+      }
+      try { await reader.cancel(); } catch { /* 忽略 */ }
+    }
+    return !CAPTURE_BAD_PAGE_RE.test(text);
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** 纯白/近乎空白的 PNG（thum.io 抓失败的典型结果）判定：非白像素 < 0.5% 视为失败图。
+    只解析 8-bit RGB/RGBA 非隔行 PNG；其他格式不做判定，交给预检兜底。 */
+async function pngLooksBlank(bytes) {
+  if (!bytes || bytes.length < 33) return false;
+  if (!(bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47)) return false;
+  const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let pos = 8;
+  let width = 0, height = 0, bitDepth = 0, colorType = 0, interlace = 0;
+  const idats = [];
+  while (pos + 8 <= bytes.length) {
+    const len = dv.getUint32(pos);
+    const type = String.fromCharCode(bytes[pos + 4], bytes[pos + 5], bytes[pos + 6], bytes[pos + 7]);
+    const start = pos + 8;
+    if (start + len + 4 > bytes.length) break;
+    if (type === "IHDR") {
+      width = dv.getUint32(start);
+      height = dv.getUint32(start + 4);
+      bitDepth = bytes[start + 8];
+      colorType = bytes[start + 9];
+      interlace = bytes[start + 12];
+    } else if (type === "IDAT") {
+      idats.push(bytes.subarray(start, start + len));
+    } else if (type === "IEND") {
+      break;
+    }
+    pos = start + len + 4;
+  }
+  if (!width || !height || bitDepth !== 8 || interlace !== 0 || (colorType !== 2 && colorType !== 6)) return false;
+  const bpp = colorType === 6 ? 4 : 3;
+  const stride = width * bpp;
+  const rawLen = (stride + 1) * height;
+  if (rawLen > 20 * 1024 * 1024) return false;
+  let total = 0;
+  for (const c of idats) total += c.length;
+  const compressed = new Uint8Array(total);
+  let off = 0;
+  for (const c of idats) {
+    compressed.set(c, off);
+    off += c.length;
+  }
+  let inflated;
+  try {
+    const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream("deflate"));
+    inflated = new Uint8Array(await new Response(stream).arrayBuffer());
+  } catch {
+    return false;
+  }
+  if (inflated.length < rawLen) return false;
+  const out = new Uint8Array(stride * height);
+  let p = 0;
+  for (let y = 0; y < height; y++) {
+    const ft = inflated[p++];
+    const row = y * stride;
+    for (let x = 0; x < stride; x++) {
+      const raw = inflated[p++];
+      const a = x >= bpp ? out[row + x - bpp] : 0;
+      const b = y > 0 ? out[row - stride + x] : 0;
+      const c = x >= bpp && y > 0 ? out[row - stride + x - bpp] : 0;
+      let val = raw;
+      if (ft === 1) val = raw + a;
+      else if (ft === 2) val = raw + b;
+      else if (ft === 3) val = raw + ((a + b) >> 1);
+      else if (ft === 4) {
+        const pa = Math.abs(b - c), pb = Math.abs(a - c), pc = Math.abs(a + b - 2 * c);
+        val = raw + (pa <= pb && pa <= pc ? a : pb <= pc ? b : c);
+      }
+      out[row + x] = val & 255;
+    }
+  }
+  let sampled = 0, nonWhite = 0;
+  for (let y = 0; y < height; y++) {
+    const row = y * stride;
+    for (let x = 0; x < width; x++) {
+      const i = row + x * bpp;
+      const luma = 0.299 * out[i] + 0.587 * out[i + 1] + 0.114 * out[i + 2];
+      sampled += 1;
+      if (luma < 230) nonWhite += 1;
+    }
+  }
+  return sampled > 0 && nonWhite / sampled < 0.005;
+}
+
 /**
  * 自动抓取官网首页截图（免费方案：thum.io，无密钥；失败返回空串，不阻塞提交）。
+ * 抓之前先预检目标页（打不开 / 盾 / 验证页直接放弃），抓到后再拒绝纯白失败图。
  * 下载的图片转存到 picon 短链，避免页面直接依赖第三方或重复抓取。
  */
 async function captureSiteScreenshot(env, websiteUrl, request) {
   try {
     if (!env || !env.PROFILES || !/^https?:\/\//i.test(String(websiteUrl || ""))) return "";
     const target = String(websiteUrl).trim();
+    if (!(await pageLooksCaptureSafe(target))) return "";
     const src = `https://image.thum.io/get/width/1000/crop/625/noanimate/${target}`;
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 12000);
@@ -324,6 +463,7 @@ async function captureSiteScreenshot(env, websiteUrl, request) {
     const bytes = new Uint8Array(buf);
     const mime = sniffImageMime(bytes);
     if (!mime) return "";
+    if (await pngLooksBlank(bytes)) return "";
     const dataUrl = `data:${mime};base64,${toB64(bytes)}`;
     const id = await saveProductIcon(env, dataUrl);
     return id ? `${apiBaseOf(request, env)}/icon/${id}` : "";

@@ -118,6 +118,126 @@ function sniffImageMime(b) {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/* 与 Worker captureSiteScreenshot 同一口径：失败截图（盾/验证页/错误页/纯白图）不落库 */
+const BAD_PAGE_RE =
+  /just a moment|checking your browser|cf-browser-verification|cf_chl_opt|challenge-platform|enable javascript and cookies to continue|attention required.{0,3}cloudflare|ddos protection by cloudflare|verify you are human|please stand by, while we are checking your browser|performing security verification|this site can.?t be reached|access denied/i;
+
+async function pageLooksCaptureSafe(url) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 8000);
+  try {
+    const res = await fetch(url, {
+      redirect: "follow",
+      signal: ctrl.signal,
+      headers: {
+        "user-agent":
+          "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36",
+        accept: "text/html,application/xhtml+xml",
+      },
+    });
+    if (!res.ok) return false;
+    if (String(res.headers.get("cf-mitigated") || "").toLowerCase().includes("challenge")) return false;
+    const ct = String(res.headers.get("content-type") || "").toLowerCase();
+    if (ct && !ct.includes("text/html") && !ct.includes("application/xhtml")) return false;
+    let text = "";
+    if (res.body) {
+      const reader = res.body.getReader();
+      const dec = new TextDecoder();
+      while (text.length < 24000) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        text += dec.decode(value, { stream: true });
+      }
+      try { await reader.cancel(); } catch {}
+    }
+    return !BAD_PAGE_RE.test(text);
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** 纯白/近乎空白的 PNG（缩略失败图）判定：非白像素 < 0.5% 视为失败 */
+async function pngLooksBlank(bytes) {
+  if (!bytes || bytes.length < 33) return false;
+  if (!(bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47)) return false;
+  const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let pos = 8;
+  let width = 0, height = 0, bitDepth = 0, colorType = 0, interlace = 0;
+  const idats = [];
+  while (pos + 8 <= bytes.length) {
+    const len = dv.getUint32(pos);
+    const type = String.fromCharCode(bytes[pos + 4], bytes[pos + 5], bytes[pos + 6], bytes[pos + 7]);
+    const start = pos + 8;
+    if (start + len + 4 > bytes.length) break;
+    if (type === "IHDR") {
+      width = dv.getUint32(start);
+      height = dv.getUint32(start + 4);
+      bitDepth = bytes[start + 8];
+      colorType = bytes[start + 9];
+      interlace = bytes[start + 12];
+    } else if (type === "IDAT") {
+      idats.push(bytes.subarray(start, start + len));
+    } else if (type === "IEND") {
+      break;
+    }
+    pos = start + len + 4;
+  }
+  if (!width || !height || bitDepth !== 8 || interlace !== 0 || (colorType !== 2 && colorType !== 6)) return false;
+  const bpp = colorType === 6 ? 4 : 3;
+  const stride = width * bpp;
+  const rawLen = (stride + 1) * height;
+  let total = 0;
+  for (const c of idats) total += c.length;
+  const compressed = new Uint8Array(total);
+  let off = 0;
+  for (const c of idats) {
+    compressed.set(c, off);
+    off += c.length;
+  }
+  let inflated;
+  try {
+    const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream("deflate"));
+    inflated = new Uint8Array(await new Response(stream).arrayBuffer());
+  } catch {
+    return false;
+  }
+  if (inflated.length < rawLen) return false;
+  const out = new Uint8Array(stride * height);
+  let p = 0;
+  for (let y = 0; y < height; y++) {
+    const ft = inflated[p++];
+    const row = y * stride;
+    for (let x = 0; x < stride; x++) {
+      const raw = inflated[p++];
+      const a = x >= bpp ? out[row + x - bpp] : 0;
+      const b = y > 0 ? out[row - stride + x] : 0;
+      const c = x >= bpp && y > 0 ? out[row - stride + x - bpp] : 0;
+      let val = raw;
+      if (ft === 1) val = raw + a;
+      else if (ft === 2) val = raw + b;
+      else if (ft === 3) val = raw + ((a + b) >> 1);
+      else if (ft === 4) {
+        const pa = Math.abs(b - c), pb = Math.abs(a - c), pc = Math.abs(a + b - 2 * c);
+        val = raw + (pa <= pb && pa <= pc ? a : pb <= pc ? b : c);
+      }
+      out[row + x] = val & 255;
+    }
+  }
+  let sampled = 0, nonWhite = 0;
+  for (let y = 0; y < height; y++) {
+    const row = y * stride;
+    for (let x = 0; x < width; x++) {
+      const i = row + x * bpp;
+      const luma = 0.299 * out[i] + 0.587 * out[i + 1] + 0.114 * out[i + 2];
+      sampled += 1;
+      if (luma < 230) nonWhite += 1;
+    }
+  }
+  return sampled > 0 && nonWhite / sampled < 0.005;
+}
+
 /** curl 抓一张截图；返回 { buf, mime } 或 { tooBig: true } 或 null */
 async function curlShot(target, spec) {
   const dir = await mkdtemp(path.join(tmpdir(), "solhub-shot-"));
@@ -146,16 +266,23 @@ async function curlShot(target, spec) {
 }
 
 async function capture(target) {
+  if (!(await pageLooksCaptureSafe(target))) return null;
   const specs = ["width/1000/crop/625", "width/800/crop/500"];
   for (let i = 0; i < specs.length; i += 1) {
     const res = await curlShot(target, specs[i]);
-    if (res && !res.tooBig) return res;
+    if (res && !res.tooBig) {
+      if (await pngLooksBlank(res.buf)) return null;
+      return res;
+    }
     if (res && res.tooBig) continue;
     /* 失败可能是 thum.io 首次抓取较慢：稍等重试一次同一档 */
     if (i === 0) {
       await sleep(1500);
       const retry = await curlShot(target, specs[0]);
-      if (retry && !retry.tooBig) return retry;
+      if (retry && !retry.tooBig) {
+        if (await pngLooksBlank(retry.buf)) return null;
+        return retry;
+      }
     }
   }
   return null;
