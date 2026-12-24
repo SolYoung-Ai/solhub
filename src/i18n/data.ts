@@ -63,6 +63,7 @@ export const categoryDescEn: Record<string, string> = {
 export const productCatEn: Record<string, { name: string; description: string }> = {
   /* 二级分类（2026-12-10 两级改造后的现行键） */
   "ai-chat": { name: "AI Chat & Search", description: "Ask, search the web, or compute — open and go." },
+  "ai-tools": { name: "AI efficiency & prompts", description: "Prompts, image analysis and general AI helpers." },
   "ai-agent": { name: "AI Agents", description: "Let AI carry out tasks: a cloud box, a workflow, or a readiness check for your site." },
   "ai-create": { name: "AI Generation", description: "Generate games, interfaces or assets from one sentence." },
   "design-inspiration": { name: "Inspiration", description: "Galleries of real sites, interfaces and footers — for finding a direction." },
@@ -90,7 +91,6 @@ export const productCatEn: Record<string, { name: string; description: string }>
   /* 旧键保留：本地数据或历史链接里可能还有旧 slug，别让它们掉成原始英文 */
   "creator-space": { name: "Personal Digital Space", description: "Personal sites, portfolios and digital archives." },
   services: { name: "Design & Services", description: "Web building, branding and business collaboration services." },
-  "ai-tools": { name: "AI Tools", description: "Products and tools powered by AI." },
   productivity: { name: "Productivity", description: "Products that help you get work done more efficiently." },
   "creator-tools": { name: "Creator Tools", description: "Tools for photo, video and design creators." },
   "fun-tools": { name: "Fun Tools", description: "Tests, entertainment and light interactive products." },
@@ -426,6 +426,7 @@ export const productCatJa: Record<string, string> = {
   "design-assets": "素材・アイコン",
   "design-motion": "モーション・シェーダー",
   "design-tool": "デザインツール",
+  "ai-tools": "AI 効率・プロンプト",
   "create-video": "動画・画像",
   "create-audio": "音声・音楽",
   "create-practice": "練習・リファレンス",
@@ -453,6 +454,7 @@ export const productCatKo: Record<string, string> = {
   "design-assets": "소재·아이콘",
   "design-motion": "모션·셰이더",
   "design-tool": "디자인 도구",
+  "ai-tools": "AI 효율·프롬프트",
   "create-video": "영상·이미지",
   "create-audio": "오디오·음악",
   "create-practice": "연습·레퍼런스",
@@ -480,6 +482,7 @@ export const productCatTw: Record<string, string> = {
   "design-assets": "素材與圖示",
   "design-motion": "動效與著色器",
   "design-tool": "設計工具",
+  "ai-tools": "AI 效率與提示詞",
   "create-video": "影片與影像",
   "create-audio": "音訊與音樂",
   "create-practice": "練習與參考",
@@ -491,7 +494,7 @@ export const productCatTw: Record<string, string> = {
   "util-net": "網路與安全",
   "util-calc": "計算器",
   "util-social": "社群帳號工具",
-  "fun-explore": "探索與地圖",
+  "fun-explore": "趣味探索",
   "fun-play": "遊戲與互動",
   "fun-test": "測驗與評量",
   "personal-site": "個人首頁",

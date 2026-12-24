@@ -1467,13 +1467,12 @@ const CATEGORY_NAMES = {
   "ai-chat": "AI 对话与搜索",
   "ai-agent": "AI 智能体",
   "ai-create": "AI 生成",
-  "ai-tools": "AI 工具",
+  "ai-tools": "AI 效率与提示词",
   /* 设计 */
   "design-inspiration": "灵感与画廊",
   "design-ui": "组件与模板",
   "design-assets": "素材与图标",
   "design-motion": "动效与着色器",
-  "design-tool": "做图工具",
   /* 创作 */
   "create-video": "视频与影像",
   "create-audio": "音频与音乐",
@@ -1486,11 +1485,12 @@ const CATEGORY_NAMES = {
   "work-write": "写作与翻译",
   "work-flow": "协作与个人管理",
   /* 在线工具 */
+  "design-tool": "做图工具",
   "util-net": "网络与安全",
   "util-calc": "计算器",
   "util-social": "社交账号工具",
-  /* 娱乐 */
-  "fun-explore": "探索与地图",
+  /* 趣味 */
+  "fun-explore": "趣味探索",
   "fun-play": "游戏与互动",
   "fun-test": "测试与测评",
   /* 个人与增长 */
@@ -1523,18 +1523,18 @@ const LEGACY_CATEGORY_NAMES = {
 const CATEGORY_GROUPS = {
   "ai-chat": "ai", "ai-agent": "ai", "ai-create": "ai", "ai-tools": "ai",
   "design-inspiration": "design", "design-ui": "design", "design-assets": "design",
-  "design-motion": "design", "design-tool": "design",
+  "design-motion": "design",
   "create-video": "create", "create-audio": "create", "create-practice": "create",
   "dev-env": "dev", "dev-code": "dev",
   "work-docs": "work", "work-write": "work", "work-flow": "work",
-  "util-net": "utility", "util-calc": "utility", "util-social": "utility",
+  "design-tool": "utility", "util-net": "utility", "util-calc": "utility", "util-social": "utility",
   "fun-explore": "fun", "fun-play": "fun", "fun-test": "fun",
-  "personal-site": "personal", "personal-growth": "personal",
+  "personal-site": "design", "personal-growth": "work",
 };
 
 const CATEGORY_GROUP_NAMES = {
   ai: "AI", design: "设计", create: "创作", dev: "开发",
-  work: "效率", utility: "在线工具", fun: "娱乐", personal: "个人与增长",
+  work: "效率", utility: "在线工具", fun: "趣味",
 };
 
 /* 「工具类」分类：和网站 src/data/products.ts 的 TOOL_CATEGORIES 保持一致。
@@ -1549,7 +1549,7 @@ const TOOL_CATEGORIES = new Set([
   "fun-play", "fun-test",
 ]);
 
-/** 分类别名合并：旧 category=ai 与 ai-tools 统一为「AI 工具」 */
+/** 分类别名合并：旧 category=ai 与 ai-tools 统一为「AI 效率与提示词」 */
 function canonicalCategory(slug) {
   const v = String(slug || "").trim();
   return v === "ai" || v === "ai-tools" ? "ai-tools" : v;
