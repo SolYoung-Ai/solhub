@@ -15,7 +15,6 @@ import {
   type PayPlan,
 } from "@/lib/wallet";
 import { bestPoints } from "@/lib/recharge";
-import { pointsWorth } from "@/lib/points-worth";
 
 /**
  * 充值积分弹窗（全局复用）
@@ -351,10 +350,6 @@ export default function TopUpDialog({ locale: propLocale }: { locale?: Locale })
                 {tiers.map((t) => {
                   const active = pick === t.points;
                   const isBest = t.points === best;
-                  const w = pointsWorth(t.points);
-                  const worth = en
-                    ? `${w.aiAnalyze} AI analyses · ${w.listing} listings · ${w.chat} chat msgs · ${w.adWeeks}w sponsor · ${w.eventWeeks}w event`
-                    : `${w.aiAnalyze} 次 AI 分析 · ${w.listing} 次上架 · ${w.chat} 条对话 · ${w.adWeeks} 周赞助卡 · ${w.eventWeeks} 周活动`;
                   return (
                     <button
                       key={t.points}
@@ -383,7 +378,6 @@ export default function TopUpDialog({ locale: propLocale }: { locale?: Locale })
                         {t.alipayPrice !== undefined && t.paypalPrice !== undefined ? <span className="mx-1 text-muted-foreground/60">/</span> : null}
                         {t.paypalPrice !== undefined ? `$${t.paypalPrice}` : ""}
                       </span>
-                      <span className="mt-1.5 text-[10px] leading-4 text-muted-foreground">{worth}</span>
                     </button>
                   );
                 })}

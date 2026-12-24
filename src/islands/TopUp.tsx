@@ -24,7 +24,6 @@ import {
   type PayPlan,
   type WalletData,
 } from "@/lib/wallet";
-import { pointsWorth } from "@/lib/points-worth";
 import { bestPoints } from "@/lib/recharge";
 import { p } from "@/lib/paths";
 import type { Locale } from "@/i18n";
@@ -490,8 +489,8 @@ export default function TopUp({ locale = "zh" }: Props) {
           </div>
           <p className="mt-4 text-[12px] leading-5 text-muted-foreground">
             {en
-              ? "Points are in your wallet now — use them for boosts, sponsor cards, AI analyses and assistant replies."
-              : "积分已计入钱包，可用于助推、赞助卡、AI 分析与AI助理对话。"}
+              ? "Points are in your wallet now."
+              : "积分已计入钱包。"}
           </p>
         </section>
       </div>
@@ -615,7 +614,6 @@ export default function TopUp({ locale = "zh" }: Props) {
                     {tiers.map((t) => {
                       const active = pick === t.points;
                       const isBest = t.points === bestTierPoints && tiers.length > 1;
-                      const w = pointsWorth(t.points);
                       /* 价格按当前支付方式显示当前币种，另一币种作为次要信息 */
                       const primary =
                         pickMethod === "paypal"
@@ -674,12 +672,6 @@ export default function TopUp({ locale = "zh" }: Props) {
                           <div className="mt-2.5 flex items-baseline gap-1.5">
                             <span className="text-[16px] font-semibold text-foreground">{primary}</span>
                             {secondary && <span className="text-[12px] text-muted-foreground">{secondary}</span>}
-                          </div>
-                          {/* 权益按项拆开：flex-wrap 只在项之间换行，不会把「3」和「次上架」拆到两行 */}
-                          <div className="mt-3 flex flex-wrap gap-x-2 gap-y-1 border-t border-border/70 pt-2.5 text-[12px] leading-[18px] text-muted-foreground">
-                            <span className="whitespace-nowrap">{w.chat} {en ? "chats" : "条对话"}</span>
-                            <span className="whitespace-nowrap">{w.aiAnalyze} {en ? "AI reviews" : "次 AI 分析"}</span>
-                            <span className="whitespace-nowrap">{w.listing} {en ? "listings" : "次上架"}</span>
                           </div>
                         </button>
                       );
@@ -833,14 +825,6 @@ export default function TopUp({ locale = "zh" }: Props) {
                       {en
                         ? "Alipay payments are detected within seconds. PayPal payments are confirmed by webhook right after checkout — no manual step needed."
                         : "支付宝扫码付款后通常几秒内自动入账；PayPal 付款后由后台确认，同样自动入账，无需手动操作。"}
-                    </dd>
-                  </div>
-                  <div className="px-5 py-3.5">
-                    <dt className="font-medium text-foreground">{en ? "What can points be used for?" : "积分能用来做什么？"}</dt>
-                    <dd className="mt-1 text-muted-foreground">
-                      {en
-                        ? "24-hour product boosts, sponsor slots (pricing on /sponsor/), AI analyses, extra listings, events and assistant replies."
-                        : "产品 24 小时助推、赞助位（价格见 /sponsor/）、AI 分析、额外上架、活动发布与AI助理对话等。"}
                     </dd>
                   </div>
                   <div className="px-5 py-3.5">
