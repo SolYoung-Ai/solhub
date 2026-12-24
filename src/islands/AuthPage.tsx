@@ -24,7 +24,7 @@ import { REF_STORE_KEY, resolveInviter } from "@/lib/wallet";
 import type { Locale } from "@/i18n";
 import { SegmentedControl } from "glisse";
 import "glisse/styles.css";
-import { usesEnglishCopy, tr } from "@/i18n";
+import { brandName, usesEnglishCopy, tr } from "@/i18n";
 
 /**
  * 独立登录 / 注册页面（替代小弹窗）。
@@ -229,7 +229,7 @@ export default function AuthPage({ locale = "zh", next = "" }: { locale?: Locale
             <div className="mb-5 flex flex-col items-center gap-2">
               <img src={p("/solhub-mark.png?v=3")} alt="SolHub" width={52} height={52} className="block h-[52px] w-[52px]" />
               <p className="font-display text-[15px] font-extrabold tracking-tight text-foreground">
-                {locale === "zh" ? "SolHub-初创玩家" : locale === "zh-tw" ? "SolHub-初創玩家" : "SolHub"}
+                {brandName(locale)}
               </p>
               <p className="font-display text-[12px] font-semibold tracking-tight text-muted-foreground">
                 {tr(

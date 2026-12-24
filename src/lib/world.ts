@@ -91,6 +91,8 @@ export interface Creator {
   verified?: boolean;
   /** true = 官方账号（蓝V） */
   official?: boolean;
+  /** true = 编辑部代收录账号（SolHub 编辑部） */
+  editorial?: boolean;
   productCount: number;
 }
 

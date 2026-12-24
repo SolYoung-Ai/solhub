@@ -9,7 +9,8 @@ interface Props {
   locale?: Locale;
 }
 
-const { size = 28, withText = true, textClass = "text-[19px]" } = Astro.props;
+const { size = 28, withText = true, textClass = "text-[19px]", locale = "zh" } = Astro.props;
+const brand = locale === "zh" ? "SolHub-初创玩家" : locale === "zh-tw" ? "SolHub-初創玩家" : "SolHub";
 ---
 
 <span class="inline-flex items-center gap-2 leading-none" aria-label="SolHub">
@@ -23,7 +24,7 @@ const { size = 28, withText = true, textClass = "text-[19px]" } = Astro.props;
   {
     withText && (
       <span class={`font-display ${textClass} font-bold leading-none tracking-tight text-foreground`}>
-        SolHub
+        {brand}
       </span>
     )
   }

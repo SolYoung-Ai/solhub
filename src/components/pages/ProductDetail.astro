@@ -77,10 +77,10 @@ const related = rankProducts(products)
 
 const batchLabel = (() => {
   const b = String(product.launchBatch || "");
-  if (b === "Editorial") return en ? "Editorial" : "编辑部精选";
-  if (b === "Community") return en ? "Community" : "社区提交";
+  if (b === "Editorial") return en ? "Editorial listing" : "编辑部收录";
+  if (b === "Community") return en ? "Community submission" : "社区提交";
   if (b.startsWith("Curated")) return b.replace(/^Curated/, en ? "Curated" : "精选");
-  return b;
+  return b || (en ? "Community submission" : "社区提交");
 })();
 
 const shortDesc = productShortDescription(
@@ -374,7 +374,7 @@ const schemaJsonLd = {
             <dd class="font-medium text-foreground">{en ? formatDateIso(product.publishedAt) : formatDateZh(product.publishedAt)}</dd>
           </div>
           <div class="flex items-center justify-between py-2">
-            <dt class="text-muted-foreground">{en ? "Batch" : "精选批次"}</dt>
+            <dt class="text-muted-foreground">{en ? "Source" : "收录来源"}</dt>
             <dd class="font-medium text-foreground">{batchLabel}</dd>
           </div>
         </dl>

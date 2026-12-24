@@ -7,6 +7,7 @@ import {
   productCategoryName,
   productGroups,
   groupOfCategory,
+  normalizeCategory,
 } from "@/data/product-categories";
 import { formatDateIso } from "@/lib/utils";
 import { p } from "@/lib/paths";
@@ -354,9 +355,13 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
   }, []);
 
   const catalog = useMemo(() => {
-    if (!liveCommunity) return products;
+    const fix = <T extends { category: string }>(p: T): T => {
+      const category = normalizeCategory(p.category);
+      return category === p.category ? p : { ...p, category };
+    };
+    if (!liveCommunity) return products.map(fix);
     /* 目录收录的（无 submittedBy）留在构建期数据里，社区条目整体换成实时的 */
-    return [...products.filter((p) => !p.submittedBy), ...liveCommunity];
+    return [...products.filter((p) => !p.submittedBy), ...liveCommunity].map(fix);
   }, [products, liveCommunity]);
 
   const ranked = useMemo(() => rankProducts(catalog, clicks, boosts), [catalog, clicks, boosts]);

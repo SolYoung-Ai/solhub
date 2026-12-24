@@ -824,16 +824,16 @@ export default function TopUp({ locale = "zh" }: Props) {
                     <dt className="font-medium text-foreground">{en ? "What can points be used for?" : "积分能用来做什么？"}</dt>
                     <dd className="mt-1 text-muted-foreground">
                       {en
-                        ? "24-hour product boosts, sponsor cards (1800 pts/week), AI analyses, extra listings, events and assistant replies."
-                        : "产品 24 小时助推、赞助卡（1800 积分/周）、AI 分析、额外上架、活动发布与助理对话等。"}
+                        ? "24-hour product boosts, sponsor slots (pricing on /sponsor/), AI analyses, extra listings, events and assistant replies."
+                        : "产品 24 小时助推、赞助位（价格见 /sponsor/）、AI 分析、额外上架、活动发布与助理对话等。"}
                     </dd>
                   </div>
                   <div className="px-5 py-3.5">
                     <dt className="font-medium text-foreground">{en ? "Payment issue?" : "付款遇到问题怎么办？"}</dt>
                     <dd className="mt-1 text-muted-foreground">
                       {en ? "Email " : "发邮件至 "}
-                      <a href="mailto:solyoungwork@qq.com" className="text-foreground underline decoration-accent/50 underline-offset-2">
-                        solyoungwork@qq.com
+                      <a href="mailto:hello@solhub.work" className="text-foreground underline decoration-accent/50 underline-offset-2">
+                        hello@solhub.work
                       </a>
                       {en
                         ? " with the plan and approximate time — we'll check the payment status and credit it manually if needed."

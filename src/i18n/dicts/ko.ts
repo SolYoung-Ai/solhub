@@ -234,7 +234,7 @@ export const ko: Record<string, string> = {
   "footer.about": "SolHub 소개",
   "footer.privacy": "개인정보 처리방침",
   "footer.github": "GitHub 프로젝트",
-  "footer.copyright": "© {year} SolHub · built by SolYoung",
+  "footer.copyright": "© {year} SolHub",
 
   // 404
   "404.title": "페이지를 찾을 수 없습니다",

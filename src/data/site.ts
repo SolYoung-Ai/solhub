@@ -12,7 +12,7 @@
  * 2026-12-09 起改用 Agent Mail 邮箱：收录申请类邮件由每天中午的自动化读取、
  * 核验、收录并回信，人不必守着收件箱。
  */
-export const ADMIN_EMAIL = "solhub@agent.qq.com";
+export const ADMIN_EMAIL = "hello@solhub.work";
 
 export const siteConfig = {
   name: "SolHub",
@@ -54,6 +54,8 @@ export const siteConfig = {
   /** 赞助合作专用邮箱：与账号/隐私的 contactEmail 分开，避免商务邮件混进注销请求 */
   sponsorEmail: ADMIN_EMAIL,
   copyrightYear: 2026,
+  /** ICP 备案号（有就写，留空则页脚不展示） */
+  icp: "",
 };
 
 /**

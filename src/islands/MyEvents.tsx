@@ -65,7 +65,7 @@ export default function MyEvents({ locale = "zh" }: { locale?: Locale }) {
     return (
       <div className="container-page py-20 text-center">
         <p className="text-[15px] font-medium text-foreground">{en ? "Log in to see your events" : "登录后查看你的活动"}</p>
-        <a href={p("/login/", locale)} className="btn mt-4 px-4 text-xs">
+        <a href={p("/login/", locale)} className="btn btn-accent mt-4 px-4 text-xs">
           {en ? "Log in" : "去登录"}
         </a>
       </div>
@@ -81,7 +81,7 @@ export default function MyEvents({ locale = "zh" }: { locale?: Locale }) {
             {en ? "Events you created and events you joined." : "你发起的活动，以及你报名参加的活动。"}
           </p>
         </div>
-        <a href={p("/events/create/", locale)} className="btn px-4 text-xs">
+        <a href={p("/events/create/", locale)} className="btn btn-accent px-4 text-xs">
           <Plus className="mr-1.5 h-3.5 w-3.5" />
           {en ? "Create" : "发起活动"}
         </a>

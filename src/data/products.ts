@@ -1,6 +1,7 @@
 import type { Product, ProductKind } from "./types";
 import communityProducts from "./community.json";
 import iconMap from "./icon-map.json";
+import { normalizeCategory } from "./product-categories";
 
 /**
  * SolHub 产品数据。
@@ -29,10 +30,12 @@ import iconMap from "./icon-map.json";
  * 去多握一次跨境 TLS：首屏 48 行里这类外链最多时有 9 个，各自独立 DNS+TCP+TLS。
  */
 function withThumb(p: Product): Product {
+  const category = normalizeCategory(p.category);
+  const base = category === p.category ? p : { ...p, category };
   const local = (iconMap as Record<string, string>)[p.slug];
-  if (local) return { ...p, icon: local };
-  if (!p.icon || !p.icon.startsWith("/icons/") || !/\.png$/i.test(p.icon)) return p;
-  return { ...p, icon: p.icon.replace("/icons/", "/icons/w/").replace(/\.png$/i, ".webp") };
+  if (local) return { ...base, icon: local };
+  if (!base.icon || !base.icon.startsWith("/icons/") || !/\.png$/i.test(base.icon)) return base;
+  return { ...base, icon: base.icon.replace("/icons/", "/icons/w/").replace(/\.png$/i, ".webp") };
 }
 
 /* 作者主动隐藏的产品（hidden=true）不进入静态构建的公开列表，与 /community 接口口径一致 */
@@ -50,7 +53,7 @@ export function getProduct(slug: string): Product | undefined {
  * 在线工具 / 做图工具 / 创作 / 开发这几支，灵感画廊与个人主页都算 site。
  */
 const TOOL_CATEGORIES = new Set([
-  "ai-chat", "ai-agent", "ai-create",
+  "ai-chat", "ai-agent", "ai-create", "ai-tools",
   "design-tool", "design-assets",
   "create-video", "create-audio", "create-practice",
   "dev-code",

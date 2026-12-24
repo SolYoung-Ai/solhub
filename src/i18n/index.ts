@@ -78,6 +78,13 @@ export function usesEnglishCopy(locale: Locale): boolean {
   return locale === "en" || locale === "ja" || locale === "ko";
 }
 
+/** Logo 旁的品牌名：全站统一显示「SolHub-初创玩家」（繁体对应「初創玩家」） */
+export function brandName(locale: Locale): string {
+  if (locale === "zh") return "SolHub-初创玩家";
+  if (locale === "zh-tw") return "SolHub-初創玩家";
+  return "SolHub";
+}
+
 export const zh: Dict = {
   // 通用
   "common.open": "打开",
@@ -307,7 +314,7 @@ export const zh: Dict = {
   "footer.about": "关于 SolHub",
   "footer.privacy": "隐私说明",
   "footer.github": "GitHub 项目",
-  "footer.copyright": "© {year} SolHub · built by SolYoung",
+  "footer.copyright": "© {year} SolHub-初创玩家",
 
   // 404
   "404.title": "页面不存在",
@@ -575,7 +582,7 @@ export const en: Dict = {
   "footer.about": "About SolHub",
   "footer.privacy": "Privacy",
   "footer.github": "GitHub project",
-  "footer.copyright": "© {year} SolHub · built by SolYoung",
+  "footer.copyright": "© {year} SolHub",
 
   // 404
   "404.title": "Page not found",

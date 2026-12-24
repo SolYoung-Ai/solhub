@@ -27,6 +27,7 @@ export default function Events({ locale = "zh" }: { locale?: Locale }) {
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [past, setPast] = useState<EventCard[]>([]);
   const [state, setState] = useState("all");
   const [category, setCategory] = useState("all");
   const [q, setQ] = useState("");
@@ -56,6 +57,17 @@ export default function Events({ locale = "zh" }: { locale?: Locale }) {
       alive = false;
     };
   }, [state, category, debounced]);
+
+  /* 往期回顾：单独拉已结束活动，用于列表底部展示历史活动 */
+  useEffect(() => {
+    let alive = true;
+    void listEvents({ state: "ended", limit: 4 }).then((res) => {
+      if (alive && res.ok && res.data) setPast(res.data.events || []);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   const states = useMemo(
     () => [
@@ -109,7 +121,7 @@ export default function Events({ locale = "zh" }: { locale?: Locale }) {
         <div className="grid gap-4 sm:grid-cols-2" aria-busy="true">
           {Array.from({ length: 4 }, (_, i) => (
             <div key={i} className="card overflow-hidden">
-              <div className="aspect-[16/8] animate-pulse bg-secondary" />
+              <div className="aspect-[2/1] animate-pulse bg-secondary" />
               <div className="space-y-2 p-4">
                 <div className="h-3 w-24 animate-pulse rounded-full bg-secondary" />
                 <div className="h-4 w-4/5 animate-pulse rounded-full bg-secondary" />
@@ -146,6 +158,42 @@ export default function Events({ locale = "zh" }: { locale?: Locale }) {
             {en ? `${total} event${total === 1 ? "" : "s"}` : `共 ${total} 场活动`}
           </p>
         </>
+      )}
+
+      {!loading && !error && state === "all" && category === "all" && !debounced && (
+        past.length > 0 ? (
+          <section className="mt-10 border-t border-border pt-6">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="font-display text-lg font-bold text-foreground">{en ? "Past events" : "往期回顾"}</h2>
+              <button
+                type="button"
+                onClick={() => setState("ended")}
+                className="text-[12px] text-accent hover:underline"
+              >
+                {en ? "View all" : "查看全部"}
+              </button>
+            </div>
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              {past.slice(0, 4).map((e) => (
+                <EventCardView key={e.id} event={e} locale={locale} />
+              ))}
+            </div>
+          </section>
+        ) : (
+          <section className="mt-10 flex flex-col items-start gap-3 rounded-[18px] border border-dashed border-border p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0">
+              <p className="font-display text-[15px] font-bold text-foreground">{en ? "Next event — coming soon" : "下一场预告"}</p>
+              <p className="mt-1 text-[12px] leading-5 text-muted-foreground">
+                {en
+                  ? "The next event is being prepared and will appear here once announced. You can also host one yourself."
+                  : "下一场活动正在筹备中，公布后会第一时间出现在这里；你也可以现在发起一场。"}
+              </p>
+            </div>
+            <a href={p("/events/create/", locale)} className="btn btn-outline btn-sm shrink-0">
+              {en ? "Host an event" : "发起活动"}
+            </a>
+          </section>
+        )
       )}
     </div>
   );

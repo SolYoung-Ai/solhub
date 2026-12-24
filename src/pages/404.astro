@@ -147,7 +147,7 @@ const t = {
       <div class="container-page flex h-14 items-center justify-between gap-4">
         <a href={base} class="flex items-center gap-2 hover:opacity-80">
           <img src={`${base}favicon.png?v=4`} alt="" class="h-6 w-6" />
-          <span class="font-display text-[15px] font-bold tracking-tight text-foreground">SolHub</span>
+          <span class="font-display text-[15px] font-bold tracking-tight text-foreground">{en ? "SolHub" : "SolHub-初创玩家"}</span>
         </a>
         <nav class="flex items-center gap-4 text-[12px] text-muted-foreground" aria-label={en ? "Shortcuts" : "快捷入口"}>
           <a href={`${base}launches/`} class="hover:text-foreground" data-en="Products">{en ? "Products" : "产品"}</a>

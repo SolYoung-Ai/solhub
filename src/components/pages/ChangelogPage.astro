@@ -1,0 +1,231 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import type { Locale } from "@/i18n";
+
+interface Props {
+  locale?: Locale;
+}
+
+type Entry = { date: string; title: string; points: string[] };
+type Copy = { title: string; desc: string; items: Entry[] };
+
+const locale: Locale = Astro.props.locale ?? "zh";
+
+const COPY: Record<string, Copy> = {
+  zh: {
+    title: "更新日志",
+    desc: "SolHub 最近的功能与体验更新；只记录已在线上生效的改动。",
+    items: [
+      {
+        date: "2026-12-24",
+        title: "品牌与首屏体验",
+        points: [
+          "全站启用新橙子品牌图，导航、页脚、登录页、404 与分享图统一更新。",
+          "首页收敛为一句定位 + 一个「提交产品」主按钮，小程序横幅降级为可关闭细条。",
+          "全站按钮统一：主操作橙色实心、次级描边；页脚链接常驻展开。",
+        ],
+      },
+      {
+        date: "2026-12-24",
+        title: "活动体验升级",
+        points: [
+          "「我的活动」改为卡片布局，展示封面、状态、时间与报名数。",
+          "活动封面支持上传图片，并提供 2:1（1200×600）拖动缩放裁切。",
+          "活动页与擂台补充往期回顾 / 精选，开发者名录隐藏测试账号并标注编辑部条目。",
+        ],
+      },
+      {
+        date: "2026-12-24",
+        title: "规则与额度",
+        points: [
+          "免费产品上架额度调整为前 3 个，第 4 个起每个 200 积分，全站说明同步更新。",
+          "修复悬赏次卡抵扣算例（与 100 / 200 / 400 积分档一致）。",
+          "历史分类「ai」并入「AI 工具」；产品详情统一标注「编辑部收录 / 社区提交」。",
+        ],
+      },
+      {
+        date: "2026-12-23",
+        title: "产品详情页真实截图",
+        points: [
+          "产品详情页用真实官网截图作为封面，多图时支持左右滑动轮播。",
+          "提交表单支持上传最多 4 张产品截图，用户上传优先于自动抓取。",
+          "无截图的产品不再显示大块占位图。",
+        ],
+      },
+    ],
+  },
+  en: {
+    title: "Changelog",
+    desc: "Recent product and experience updates shipped on SolHub.",
+    items: [
+      {
+        date: "2026-12-24",
+        title: "Brand and first-screen polish",
+        points: [
+          "New orange brand mark rolled out across navigation, footer, login, 404 and share images.",
+          "Homepage reduced to one positioning line and one primary Submit product CTA; the mini program banner is now a dismissible slim strip.",
+          "Buttons unified: primary is always solid orange, secondary is outlined; footer links are always visible.",
+        ],
+      },
+      {
+        date: "2026-12-24",
+        title: "Events upgrade",
+        points: [
+          "My events now uses a card layout with cover, status, dates and signup count.",
+          "Event covers are uploaded and cropped to 2:1 (1200×600) with drag and zoom.",
+          "Events and Arena show past highlights; the developer directory hides test accounts and labels editorial entries.",
+        ],
+      },
+      {
+        date: "2026-12-24",
+        title: "Rules and quotas",
+        points: [
+          "Free listing quota is now 3 products per account; 200 points each from the 4th.",
+          "Fixed the bounty pass escrow example to match the 100 / 200 / 400 tiers.",
+          "Legacy category ai merged into AI tools; product pages now label Editorial listing / Community submission consistently.",
+        ],
+      },
+      {
+        date: "2026-12-23",
+        title: "Real screenshots on product pages",
+        points: [
+          "Product detail pages use real homepage screenshots as covers, with a swipeable carousel for multiple images.",
+          "The submit form accepts up to 4 screenshots, and user uploads take priority over auto-capture.",
+          "Products without screenshots no longer show a large placeholder cover.",
+        ],
+      },
+    ],
+  },
+  "zh-tw": {
+    title: "更新日誌",
+    desc: "SolHub 最近的功能與體驗更新；只記錄已於線上生效的改動。",
+    items: [
+      {
+        date: "2026-12-24",
+        title: "品牌與首屏體驗",
+        points: [
+          "全站啟用新橙子品牌圖，導覽、頁尾、登入頁、404 與分享圖統一更新。",
+          "首頁收斂為一句定位 + 一個「提交產品」主按鈕，小程式橫幅降級為可關閉細條。",
+          "全站按鈕統一：主操作橙色實心、次級描邊；頁尾連結常駐展開。",
+        ],
+      },
+      {
+        date: "2026-12-24",
+        title: "活動體驗升級",
+        points: [
+          "「我的活動」改為卡片版面，展示封面、狀態、時間與報名人數。",
+          "活動封面支援上傳圖片，並提供 2:1（1200×600）拖曳縮放裁切。",
+          "活動頁與擂台補充往期回顧 / 精選，開發者名錄隱藏測試帳號並標註編輯部條目。",
+        ],
+      },
+      {
+        date: "2026-12-24",
+        title: "規則與額度",
+        points: [
+          "免費產品上架額度調整為前 3 個，第 4 個起每個 200 積分，全站說明同步更新。",
+          "修正懸賞次卡抵扣算例（與 100 / 200 / 400 積分檔一致）。",
+          "歷史分類「ai」併入「AI 工具」；產品詳情統一標註「編輯部收錄 / 社區提交」。",
+        ],
+      },
+    ],
+  },
+  ja: {
+    title: "更新履歴",
+    desc: "SolHub の最近の機能・体験アップデート。",
+    items: [
+      {
+        date: "2026-12-24",
+        title: "ブランドとファーストスクリーン",
+        points: [
+          "新しいオレンジのブランドマークをナビ・フッター・ログイン・404・共有画像に反映。",
+          "ホームはキャッチコピー1行と「プロダクトを投稿」CTA に整理。ミニプログラム告知は閉じられる細いバーに変更。",
+          "ボタンを統一：主要操作はオレンジ塗り、副操作はアウトライン。フッターリンクは常時表示。",
+        ],
+      },
+      {
+        date: "2026-12-24",
+        title: "イベント機能の改善",
+        points: [
+          "「マイイベント」をカード表示に変更し、カバー・状態・日時・申込数を表示。",
+          "イベントカバーのアップロードと 2:1（1200×600）のドラッグ・ズーム切り抜きに対応。",
+          "イベントページとアリーナに過去ハイライトを追加。開発者一覧はテストアカウントを非表示にし、編集部項目を明示。",
+        ],
+      },
+      {
+        date: "2026-12-24",
+        title: "ルールと上限",
+        points: [
+          "無料掲載枠を 1 アカウント 3 件に変更（4 件目から 200 ポイント）。",
+          "バウンティカードの計算例を 100 / 200 / 400 の各枠に合わせて修正。",
+          "旧カテゴリ ai を AI ツールに統合し、製品詳細の掲載元表記を統一。",
+        ],
+      },
+    ],
+  },
+  ko: {
+    title: "업데이트 로그",
+    desc: "SolHub의 최근 기능 및 경험 업데이트입니다.",
+    items: [
+      {
+        date: "2026-12-24",
+        title: "브랜드와 첫 화면",
+        points: [
+          "새 오렌지 브랜드 마크를 내비게이션, 푸터, 로그인, 404, 공유 이미지에 적용했습니다.",
+          "홈을 한 줄 포지셔닝과 '제품 제출' 기본 CTA로 정리하고, 미니프로그램 배너는 닫을 수 있는 얇은 바로 변경했습니다.",
+          "버튼 통일: 주요 동작은 주황색 실선, 보조 동작은 외곽선. 푸터 링크는 항상 표시됩니다.",
+        ],
+      },
+      {
+        date: "2026-12-24",
+        title: "이벤트 업그레이드",
+        points: [
+          "내 이벤트를 카드 레이아웃으로 변경해 커버, 상태, 날짜, 신청 수를 표시합니다.",
+          "이벤트 커버 업로드와 2:1(1200×600) 드래그·줌 자르기를 지원합니다.",
+          "이벤트와 아레나에 지난 하이라이트를 추가하고, 개발자 목록에서 테스트 계정을 숨기며 편집부 항목을 표시합니다.",
+        ],
+      },
+      {
+        date: "2026-12-24",
+        title: "규칙과 할당량",
+        points: [
+          "무료 제품 등록 한도를 계정당 3개로 변경했습니다(4번째부터 200포인트).",
+          "바운티 카드 계산 예시를 100 / 200 / 400 등급에 맞게 수정했습니다.",
+          "기존 카테고리 ai를 AI 도구로 통합하고 제품 상세의 등록 출처 표기를 통일했습니다.",
+        ],
+      },
+    ],
+  },
+};
+
+const copy = COPY[locale] ?? COPY.en;
+---
+
+<BaseLayout
+  title={`${copy.title} · SolHub`}
+  description={copy.desc}
+  route="/changelog/"
+  locale={locale}
+>
+  <div class="container-page max-w-3xl py-10 sm:py-14">
+    <h1 class="font-display text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">{copy.title}</h1>
+    <p class="mt-2 text-[13px] leading-7 text-muted-foreground">{copy.desc}</p>
+    <ol class="mt-8 space-y-5">
+      {
+        copy.items.map((it) => (
+          <li class="card p-5">
+            <p class="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">{it.date}</p>
+            <h2 class="mt-1 font-display text-[16px] font-bold tracking-tight text-foreground">{it.title}</h2>
+            <ul class="mt-2.5 space-y-1.5 text-[13px] leading-6 text-muted-foreground">
+              {it.points.map((t) => (
+                <li class="flex gap-2">
+                  <span class="mt-[9px] h-1 w-1 shrink-0 rounded-full bg-accent" aria-hidden="true"></span>
+                  <span>{t}</span>
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</BaseLayout>

@@ -1,7 +1,7 @@
 ---
 import { siteConfig } from "@/data/site";
 import { p } from "@/lib/paths";
-import { getDict, translate, usesEnglishCopy, tr } from "@/i18n";
+import { brandName, usesEnglishCopy, tr } from "@/i18n";
 import type { Locale } from "@/i18n";
 
 interface Props {
@@ -9,7 +9,8 @@ interface Props {
 }
 
 const { locale = "zh" } = Astro.props;
-const dict = getDict(locale);
+const en = usesEnglishCopy(locale);
+const brand = brandName(locale);
 const story = tr(
   locale,
   siteConfig.story,
@@ -19,82 +20,60 @@ const story = tr(
   siteConfig.storyZhTw,
 );
 
-/* 页脚入口：收在「关于」下拉里（桌面与手机共用同一份数据）。
- * 顺序固定：开发者文档 → 隐私说明 → 安全与数据 → 帮助与反馈。
- * 「关于」页仍保留在站内（/about/），只是不再占菜单位；GitHub 仓库入口已移除。
- * 开发者招募（/join/）与「安装到桌面 App」已从菜单撤下：前者入口在「关于」页，后者不再对外露出。 */
-type MenuLink = { label: string; href: string; external?: boolean };
-
-const menuLinks: MenuLink[] = [
-  { label: usesEnglishCopy(locale) ? "About SolHub" : "关于 SolHub-初创玩家", href: p("/about/", locale) },
-  { label: usesEnglishCopy(locale) ? "Developer docs" : "开发者文档", href: p("/docs/", locale) },
-  { label: translate(dict, "footer.privacy"), href: p("/privacy/", locale) },
-  { label: usesEnglishCopy(locale) ? "Security & data" : "安全与数据", href: p("/security/", locale) },
-  { label: usesEnglishCopy(locale) ? "Help & feedback" : "帮助与反馈", href: p("/help/", locale) },
+/* 页脚全部入口常驻展开（不再收进「关于」下拉） */
+const links = [
+  { label: en ? "Products" : "产品", href: p("/launches/", locale) },
+  { label: en ? "Events" : "活动", href: p("/events/", locale) },
+  { label: en ? "World" : "世界", href: p("/world/", locale) },
+  { label: en ? "Benefits" : "权益", href: p("/rewards/", locale) },
+  { label: en ? "Changelog" : "更新日志", href: p("/changelog/", locale) },
+  { label: en ? "Terms" : "用户协议", href: p("/terms/", locale) },
+  { label: en ? "Privacy" : "隐私说明", href: p("/privacy/", locale) },
+  { label: en ? "Help & feedback" : "帮助与反馈", href: p("/help/", locale) },
+  { label: en ? "Developer docs" : "开发者文档", href: p("/docs/", locale) },
+  { label: en ? "About" : "关于", href: p("/about/", locale) },
 ];
 ---
 
-<footer class="border-t border-border bg-secondary/40">
-  <div class="container-page py-3 md:py-4">
-    {/* 品牌故事一行：种子 → 果实 → 收获，与 Logo 的果园意象呼应 */}
-    <p class="mb-2 text-center text-[11px] leading-5 tracking-[0.06em] text-muted-foreground/70 sm:text-left">
-      {story}
-    </p>
-    <div class="flex items-center justify-between gap-3">
-    <div class="flex min-w-0 flex-1 items-center gap-2.5">
-      <a href={p("/", locale)} class="flex shrink-0 items-center gap-1.5" aria-label="SolHub">
-        <img src={p("/solhub-mark.png?v=3")} alt="" width={20} height={20} class="h-5 w-5 shrink-0" />
-        <span class="font-display text-[12px] font-bold tracking-tight text-foreground/85">SolHub</span>
-      </a>
-      <span class="hidden h-3.5 w-px shrink-0 bg-border sm:block" aria-hidden="true"></span>
-      <p class="min-w-0 flex-1 truncate text-[11px] text-muted-foreground/70 md:text-[11px]">
-        <a href="https://solyoung.top/" target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-accent">
-          {translate(dict, "footer.copyright", { year: siteConfig.copyrightYear })}
+<footer class="border-t border-border bg-secondary/30">
+  <div class="container-page py-5 md:py-6">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <div class="min-w-0">
+        <a href={p("/", locale)} class="inline-flex items-center gap-2" aria-label={brand}>
+          <img src={p("/solhub-mark.png?v=3")} alt="" width={22} height={22} class="h-5 w-5 shrink-0" />
+          <span class="font-display text-[13px] font-bold tracking-tight text-foreground/90">{brand}</span>
         </a>
-      </p>
-    </div>
-
-
-    <details class="group relative shrink-0">
-      <summary
-        class="chip list-none !h-7 !px-3 !text-[11.5px] !text-muted-foreground [&::-webkit-details-marker]:hidden"
-      >
-        {usesEnglishCopy(locale) ? "About" : "关于"}
-        <svg
-          class="h-3 w-3 opacity-60 transition-transform duration-200 group-open:rotate-180"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <path d="m18 15-6-6-6 6" />
-        </svg>
-      </summary>
-
-      <div
-        class="glass-sheet absolute bottom-full right-0 z-40 mb-2 w-40 overflow-hidden rounded-[18px] p-1.5 md:w-44"
-      >
-        <ul>
-          {
-            menuLinks.map((link) => (
-              <li>
-                <a
-                  href={link.href}
-                  target={link.external ? "_blank" : undefined}
-                  rel={link.external ? "noopener noreferrer" : undefined}
-                  class="block rounded-[10px] px-2.5 py-2 text-[12px] text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-                >
-                  {link.label}
-                </a>
-              </li>
-            ))
-          }
-        </ul>
+        <p class="mt-2 max-w-md text-[11px] leading-5 text-muted-foreground/80">{story}</p>
       </div>
-    </details>
+      <div class="flex shrink-0 flex-col gap-1.5 text-[11px] sm:items-end">
+        <a href={`mailto:${siteConfig.contactEmail}`} class="font-medium text-foreground/80 transition-colors hover:text-accent">
+          {siteConfig.contactEmail}
+        </a>
+        <p class="text-muted-foreground/70">© {siteConfig.copyrightYear} {brand}</p>
+      </div>
     </div>
+
+    <nav
+      class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-border pt-3 text-[11.5px] text-muted-foreground"
+      aria-label={en ? "Footer" : "页脚导航"}
+    >
+      {
+        links.map((link) => (
+          <a href={link.href} class="transition-colors hover:text-foreground">
+            {link.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    {
+      siteConfig.icp && (
+        <p class="mt-2 text-[10.5px] text-muted-foreground/60">
+          <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" class="hover:text-foreground">
+            {siteConfig.icp}
+          </a>
+        </p>
+      )
+    }
   </div>
 </footer>

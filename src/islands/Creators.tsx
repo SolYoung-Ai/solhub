@@ -353,7 +353,7 @@ export default function Creators({
               className="inline-flex items-center gap-1.5 text-[13px] font-medium text-foreground transition-colors hover:text-accent"
             >
               <img src={p("/solhub-mark.png?v=3")} alt="" width={16} height={16} className="shrink-0" />
-              SolHub
+              {en ? "SolHub" : locale === "zh-tw" ? "SolHub-初創玩家" : "SolHub-初创玩家"}
             </a>
           ) : (
             <button
@@ -740,6 +740,11 @@ export default function Creators({
                         <span className="hidden truncate text-[12px] text-muted-foreground sm:inline">
                           @{cleanHandle(c.login)}
                         </span>
+                        {c.editorial && (
+                          <span className="shrink-0 rounded-full bg-accent/12 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-accent">
+                            {en ? "Editorial" : "编辑部"}
+                          </span>
+                        )}
                       </div>
                       <p className="mt-0.5 truncate text-[12px] text-muted-foreground sm:hidden">
                         @{cleanHandle(c.login)}

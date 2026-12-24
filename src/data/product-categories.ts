@@ -52,6 +52,7 @@ export const productCategories: ProductCategory[] = [
   { slug: "ai-chat", group: "ai", name: "AI 对话与搜索", nameEn: "AI chat & search", description: "问答、联网搜索与结构化计算，打开就能问。" },
   { slug: "ai-agent", group: "ai", name: "AI 智能体", nameEn: "AI agents", description: "让 AI 自己执行任务：给它一台机器、一套工作流，或检测你的站对它友不友好。" },
   { slug: "ai-create", group: "ai", name: "AI 生成", nameEn: "AI generation", description: "用一句话生成游戏、界面或素材。" },
+  { slug: "ai-tools", group: "ai", name: "AI 工具", nameEn: "AI tools", description: "通用 AI 工具与应用，包括提示词模板与图像分析等。" },
 
   /* ---------- 设计 ---------- */
   { slug: "design-inspiration", group: "design", name: "灵感与画廊", nameEn: "Inspiration", description: "真实网站、界面与页脚的灵感画廊，找方向用。" },
@@ -88,6 +89,15 @@ export const productCategories: ProductCategory[] = [
   { slug: "personal-site", group: "personal", name: "个人主页", nameEn: "Personal sites", description: "个人数字空间、作品集与个人宣言。" },
   { slug: "personal-growth", group: "personal", name: "增长与营销", nameEn: "Growth", description: "账号数据、市场情报与面向投资人的材料。" },
 ];
+
+/** 历史分类别名合并：category=ai 与旧版 ai-tools 统一归到「AI 工具」 */
+const CATEGORY_ALIASES: Record<string, string> = {
+  ai: "ai-tools",
+  "ai-tools": "ai-tools",
+};
+export function normalizeCategory(slug: string): string {
+  return CATEGORY_ALIASES[slug] || slug;
+}
 
 export function productCategoryName(slug: string): string {
   return productCategories.find((c) => c.slug === slug)?.name ?? slug;

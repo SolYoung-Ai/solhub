@@ -5,24 +5,17 @@ import { products } from "@/data/products";
 import { p } from "@/lib/paths";
 import ProductWall from "@/components/ProductWall.astro";
 import AdRail from "@/islands/AdRail.tsx";
-import { productCategories } from "@/data/product-categories";
-import { productCategoryNameLocalized } from "@/i18n/data";
 import SectionHeading from "@/components/SectionHeading.astro";
-import HeroSearch from "@/islands/HeroSearch.tsx";
-import HomeBuilders from "@/islands/HomeBuilders.tsx";
-import publicStats from "@/data/public-stats.json";
-
 import MiniProgramPromo from "@/islands/MiniProgramPromo.tsx";
 import type { Locale } from "@/i18n";
-import { usesEnglishCopy, tr } from "@/i18n";
-import { catalogCounts, catalogKind } from "@/lib/catalog";
+import { tr } from "@/i18n";
+import { catalogKind } from "@/lib/catalog";
 
 interface Props {
   locale?: Locale;
 }
 
 const locale = Astro.props.locale ?? "zh";
-const en = usesEnglishCopy(locale);
 
 /* 首页只收录独立开发者 / 小团队作品。
    公司或平台产品（GitHub、Notion、Figma 这类）不在发现页出现，
@@ -45,24 +38,6 @@ const initialList = indieProducts
     return b.index - a.index;
   })
   .map(({ item }) => item);
-
-/* 首屏那几句「有多少东西」的话必须是真数字，写死会在数据变动后变成假话。
-   产品拆用户提交与编辑部自动收录；开发者/注册用户不从前端作者名去重瞎算，
-   用 /stats/public 的同一口径（构建期快照兜底，挂载后刷新）。 */
-const allCounts = catalogCounts(products);
-
-/* 分类胶囊：只取有产品的分类，按数量倒序，前 6 个。点进去走 /launches/?q=分类名，
-   搜索索引里带 categoryName，所以这个跳转是真的能筛出来的。 */
-const catChips = productCategories
-  .map((c) => ({
-    ...c,
-    /* 分类名按语言取：英文/日/韩走 productCatEn，繁体暂用中文（分类短、字形差异小） */
-    label: productCategoryNameLocalized(c.slug, c.name, locale),
-    count: indieProducts.filter((x) => x.category === c.slug).length,
-  }))
-  .filter((c) => c.count > 0)
-  .sort((a, b) => b.count - a.count)
-  .slice(0, 6);
 
 const metaTitle = tr(
   locale,
@@ -89,15 +64,6 @@ const slogan = tr(
   siteConfig.sloganKo,
   siteConfig.sloganZhTw,
 );
-const heroSubtitleLines = tr(
-  locale,
-  "发现独立开发者创造的产品，使用简单、实用、免费的在线工具::让每一个好想法更快落地。",
-  "Explore products indie developers are building, use simple, practical, free online tools, ::and ship every good idea faster.",
-  "インディー開発者がつくるプロダクトを探し、シンプルで実用的な無料ツールを使い、::すべての良いアイデアをより速く形に。",
-  "인디 개발자가 만드는 프로덕트를 둘러보고, 단순하고 실용적인 무료 도구를 사용해,::모든 좋은 아이디어를 더 빠르게 현실로.",
-  "發現獨立開發者打造的產品，使用簡單、實用、免費的線上工具，::讓每一個好想法更快實現。",
-).split("::");
-
 ---
 
 <BaseLayout
@@ -106,54 +72,23 @@ const heroSubtitleLines = tr(
   route="/"
   locale={locale}
 >
-  <!-- ===== 小程序宣传条：桌面端通栏固定在顶部并铺到侧栏后面；二维码可点击放大 ===== -->
-  <MiniProgramPromo client:load locale={locale} />
-
-  <!-- ===== Hero ===== -->
+  <!-- ===== Hero：首屏只留一句定位 + 一个主 CTA ===== -->
   <section class="relative overflow-hidden">
-    <div class="container-page relative py-8 text-center sm:pb-10 sm:pt-14">
-      {/* 顶部「SolHub · 发现 · 打造 · 分享」与橙子 slogan 区块已按需求去掉；
-          h1 仅保留给读屏与搜索引擎，页面视觉上不再显示 */}
-      <h1 class="sr-only">{slogan}</h1>
-      {/* 开发者墙：五颗星 + 按开发者名录排名排序的头像 + 人数，整行跳 /developers/ */}
-      <HomeBuilders client:visible locale={locale} fallbackCount={publicStats.registeredUsers} />
-      {/* 副标题：直接完整显示，不再逐字打字，避免首屏长时间停在半句话 */}
-      <p class="mx-auto mt-2 max-w-2xl text-[15px] leading-7 text-muted-foreground sm:text-base">
-        {heroSubtitleLines.map((line) => (
-          <span class="sm:block">{line}</span>
-        ))}
-      </p>
-
-      <div class="mx-auto mt-5 max-w-xl sm:mt-7">
-        <HeroSearch client:load locale={locale} />
+    <div class="container-page relative py-16 text-center sm:py-24">
+      <h1 class="mx-auto max-w-3xl font-display text-[28px] font-extrabold leading-tight tracking-tight text-foreground sm:text-[46px]">
+        {slogan}
+      </h1>
+      <div class="mt-8 flex justify-center">
+        <a href={p("/submit/", locale)} class="btn btn-accent btn-lg !px-7">
+          {tr(locale, "提交产品", "Submit Product", "プロダクトを投稿", "제품 제출", "提交產品")}
+          <span aria-hidden="true">→</span>
+        </a>
       </div>
-
-      {/* 分类胶囊：首屏原来只有搜索框，下面一大片空白。这里放「点一下就能筛」的入口，
-          既填了空间又真的有用——点进去是 /launches/?q=分类名，搜索索引带分类名，能筛出来。 */}
-      <div class="chips-scroll mt-5 flex snap-x flex-nowrap items-center justify-start gap-2 overflow-x-auto px-1 sm:mt-6 sm:flex-wrap sm:justify-center sm:overflow-visible">
-        {catChips.map((c) => (
-          <a
-            href={`${p("/launches/", locale)}?q=${encodeURIComponent(c.label)}`}
-            class="chip snap-start"
-          >
-            {c.label}
-            <span class="chip-count">{c.count}</span>
-          </a>
-        ))}
-      </div>
-      <p class="mt-2 text-center text-[11px] leading-5 text-muted-foreground/80">
-        {tr(
-          locale,
-          `分类计数仅统计独立产品；另有 ${allCounts.company} 个大厂产品与 ${allCounts.official} 个官方产品见产品页`,
-          `Category counts cover indie products only; ${allCounts.company} big-company tools and ${allCounts.official} official listing are on the products page`,
-          `カテゴリ数はインディープロダクトのみ。大手企業ツール ${allCounts.company} 件と公式 ${allCounts.official} 件はプロダクトページにあります`,
-          `카테고리 수는 인디 프로덕트만 집계합니다. 대기업 도구 ${allCounts.company}개와 공식 ${allCounts.official}개는 프로덕트 페이지에 있습니다`,
-          `分類計數僅統計獨立產品；另有 ${allCounts.company} 個大廠產品與 ${allCounts.official} 個官方產品見產品頁`,
-        )}
-      </p>
-
     </div>
   </section>
+
+  <!-- 小程序横幅降级为一条可关闭的细条，不再占据首屏 -->
+  <MiniProgramPromo client:load locale={locale} />
 
   <!-- ===== 全部产品（三列，按收录时间） ===== -->
   <section class="border-t border-border bg-secondary/30 pb-10 pt-6 sm:pb-16 sm:pt-8">
@@ -169,7 +104,7 @@ const heroSubtitleLines = tr(
           <ProductWall products={initialList} locale={locale} />
         </div>
       </div>
-      {/* 右侧赞助位：与产品页 / 活动页共用同一个组件，手机端自己隐藏 */}
+      {/* 右侧官方内容 / 编辑精选位：与产品页 / 活动页共用同一个组件，手机端自己隐藏 */}
       <AdRail client:visible locale={locale} />
     </div>
   </section>

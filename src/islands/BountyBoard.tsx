@@ -129,8 +129,8 @@ export default function BountyBoard({ locale = "zh" }: { locale?: Locale }) {
         tone: "ok",
         text: useBountyCard && bountyCards[0]
           ? en
-            ? "Bounty is live — your bounty card covered 400 points of escrow."
-            : "悬赏已发布，已使用悬赏次卡抵扣 400 积分托管。"
+            ? "Bounty is live — your bounty card covered part of the escrow."
+            : "悬赏已发布，已使用悬赏次卡抵扣托管积分。"
           : en
             ? "Bounty is live — feedback can be submitted now."
             : "悬赏已发布，大家现在就可以提交反馈了。",
@@ -233,7 +233,8 @@ export default function BountyBoard({ locale = "zh" }: { locale?: Locale }) {
   const total = unit * slots;
   const balance = me?.balance ?? 0;
   const hasBountyCard = bountyCards.length > 0;
-  const cardOff = useBountyCard && hasBountyCard ? 200 : 0;
+  /* 悬赏次卡面额 400 积分，最多抵掉实际托管总额（不找零，超过部分补差价） */
+  const cardOff = useBountyCard && hasBountyCard ? Math.min(total, 400) : 0;
   const due = Math.max(0, total - cardOff);
   const enough = balance >= due;
   const openCount = data.items.filter((b) => b.status === "open").length;
@@ -638,7 +639,7 @@ export default function BountyBoard({ locale = "zh" }: { locale?: Locale }) {
                     {en ? `Use a bounty card (you have ${bountyCards.length})` : `使用悬赏次卡（你有 ${bountyCards.length} 张）`}
                   </span>
                   <span className="block text-[11px] text-muted-foreground">
-                    {en ? "Offsets 400 points of escrow." : "抵扣 400 积分托管（不足部分补差价）。"} · <a className="text-accent hover:underline" href="/rewards/?tab=mine">{en ? "My benefits" : "我的权益"}</a>
+                    {en ? "Covers up to 400 pts of escrow (no change if smaller; pay the rest)." : "最多抵扣 400 积分托管（托管不足 400 按实际抵扣、不找零；超出部分补差价）。"} · <a className="text-accent hover:underline" href="/rewards/?tab=mine">{en ? "My benefits" : "我的权益"}</a>
                   </span>
                 </span>
               </label>
@@ -650,7 +651,7 @@ export default function BountyBoard({ locale = "zh" }: { locale?: Locale }) {
                 <Coins className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
                 {cardOff > 0 ? (
                   <>
-                    {total} − 400 = {due} {en ? "pts" : "积分"}
+                    {total} − {cardOff} = {due} {en ? "pts" : "积分"}
                   </>
                 ) : (
                   <>

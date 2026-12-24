@@ -314,14 +314,23 @@ export default function RewardTasks({
       <div className="reward-panel p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <h2 className="flex items-center gap-1.5 text-[14px] font-bold text-foreground">
-              <Sparkles className="h-4 w-4 text-accent" aria-hidden="true" />
+            <h2 className="text-[14px] font-bold text-foreground">
               {en ? "Tasks" : "任务中心"}
             </h2>
             <p className="mt-1 max-w-[560px] text-[12px] leading-[1.7] text-muted-foreground">
               {en
                 ? "Complete real actions on SolHub to earn benefit cards and points for free. Cards cannot be traded or cashed out — use them directly where they apply."
                 : "完成站内真实行为，免费领取权益卡与积分；想领的任务越多、难度越高，奖励越丰厚。权益卡不可交易、不可折现，领取后在对应功能里直接抵扣。"}
+            </p>
+            <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+              <span>{en ? "Legend" : "图例"}</span>
+              <span className="inline-flex items-center gap-1">
+                {en ? "Value" : "价值"} <Dots level={5} tone="value" />
+              </span>
+              <span className="inline-flex items-center gap-1">
+                {en ? "Difficulty" : "难度"} <Dots level={5} tone="difficulty" />
+              </span>
+              <span>{en ? "1–5 dots, more = higher" : "圆点 1–5 个，越多越高"}</span>
             </p>
           </div>
           {loggedIn && (

@@ -235,7 +235,7 @@ export const zhTw: Record<string, string> = {
   "footer.about": "關於 SolHub",
   "footer.privacy": "隱私說明",
   "footer.github": "GitHub 專案",
-  "footer.copyright": "© {year} SolHub · built by SolYoung",
+  "footer.copyright": "© {year} SolHub-初創玩家",
 
   // 404
   "404.title": "找不到頁面",

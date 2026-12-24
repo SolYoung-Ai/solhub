@@ -1327,6 +1327,7 @@ const CATEGORY_NAMES = {
   "ai-chat": "AI 对话与搜索",
   "ai-agent": "AI 智能体",
   "ai-create": "AI 生成",
+  "ai-tools": "AI 工具",
   /* 设计 */
   "design-inspiration": "灵感与画廊",
   "design-ui": "组件与模板",
@@ -1380,7 +1381,7 @@ const LEGACY_CATEGORY_NAMES = {
 
 /** 二级分类 → 一级分组（slug 与网站 product-categories.ts 的 group 一致） */
 const CATEGORY_GROUPS = {
-  "ai-chat": "ai", "ai-agent": "ai", "ai-create": "ai",
+  "ai-chat": "ai", "ai-agent": "ai", "ai-create": "ai", "ai-tools": "ai",
   "design-inspiration": "design", "design-ui": "design", "design-assets": "design",
   "design-motion": "design", "design-tool": "design",
   "create-video": "create", "create-audio": "create", "create-practice": "create",
@@ -1399,7 +1400,7 @@ const CATEGORY_GROUP_NAMES = {
 /* 「工具类」分类：和网站 src/data/products.ts 的 TOOL_CATEGORIES 保持一致。
    社区目录里的条目没有 kind 字段，形态只能按分类推断，否则小程序「工具」一栏永远为空。 */
 const TOOL_CATEGORIES = new Set([
-  "ai-chat", "ai-agent", "ai-create",
+  "ai-chat", "ai-agent", "ai-create", "ai-tools",
   "design-tool", "design-assets",
   "create-video", "create-audio", "create-practice",
   "dev-code",
@@ -1408,9 +1409,15 @@ const TOOL_CATEGORIES = new Set([
   "fun-play", "fun-test",
 ]);
 
+/** 分类别名合并：旧 category=ai 与 ai-tools 统一为「AI 工具」 */
+function canonicalCategory(slug) {
+  const v = String(slug || "").trim();
+  return v === "ai" || v === "ai-tools" ? "ai-tools" : v;
+}
+
 /** 展示用分类名：新分类优先，其次存量旧分类，最后原样回 slug（不丢信息也不要空白） */
 function categoryLabel(slug) {
-  const v = String(slug || "").trim();
+  const v = canonicalCategory(slug);
   if (!v) return "未分类";
   return CATEGORY_NAMES[v] || LEGACY_CATEGORY_NAMES[v] || v;
 }
@@ -4454,6 +4461,12 @@ function rewardTaskDefFrom(defs, id) {
 }
 
 /** 全量构建一次名录（含封禁过滤）。只在缓存过期时执行。 */
+/** 测试 / 自动化账号：不进公开开发者名录（例如 solhubwork_* 自动注册的测试号） */
+function isTestAccountLogin(login) {
+  const v = String(login || "").toLowerCase();
+  return v.startsWith("solhubwork_") || /^(test|demo|qa)[_-]?\d*$/.test(v);
+}
+
 async function buildCreatorsList(env, imgBase) {
   const idx = await readProfileIndex(env);
   const emailKeys = idx.emails.slice(0, CREATORS_SCAN).map((e) => `user:${e}`);
@@ -4484,6 +4497,7 @@ async function buildCreatorsList(env, imgBase) {
       ? (u.handle || handleFromEmail(u.email || (emailKeys[i] || "").slice(5)))
       : ghKeys[i - emailKeys.length];
     if (!login || seen.has(login)) return;
+    if (isTestAccountLogin(login)) return;
     seen.add(login);
     const name = u.displayName || login;
     /* 官方/编辑部账号只统计独立产品：不把大厂产品、认领项或历史托管工具混进收录数 */
@@ -4507,6 +4521,8 @@ async function buildCreatorsList(env, imgBase) {
       verified: !!u.verified,
       /* 蓝V：官方账号（solhub / solhub_editor），与创作者的黄V分开 */
       official: !!u.official,
+      /* 编辑部代收录账号单独标注，避免被当成个人开发者排行 */
+      editorial: login === "solhub_editor",
       productCount: products.length + toolCount,
       /* 仅内部用于区分邮箱注册用户与 GitHub 账号，接口返回前会移除 */
       _email: isEmail,
@@ -6615,7 +6631,7 @@ async function handleApiInner(request, env, ctx) {
           shortDescriptionZh: p.shortDescriptionZh || "",
           descriptionZh: p.descriptionZh || "",
           websiteUrl: p.websiteUrl || "",
-          category: p.category || "other",
+          category: canonicalCategory(p.category) || "other",
           tags: Array.isArray(p.tags) ? p.tags : [],
           developerName: p.developerName || "SolHub",
           developerLogin: p.developerLogin || p.submittedBy || "",
@@ -6654,7 +6670,7 @@ async function handleApiInner(request, env, ctx) {
           shortDescriptionZh: p.shortDescriptionZh || "",
           descriptionZh: p.descriptionZh || "",
           websiteUrl: p.websiteUrl || "",
-          category: p.category || "other",
+          category: canonicalCategory(p.category) || "other",
           tags: Array.isArray(p.tags) ? p.tags : [],
           developerName: p.developerName || "SolHub",
           developerLogin: p.developerLogin || p.submittedBy || "",
@@ -6699,7 +6715,7 @@ async function handleApiInner(request, env, ctx) {
       };
       /* 形态按分类推断，口径与网站 src/data/products.ts 的 productKind() 一致 */
       const kindOf = (p) =>
-        p.kind === "tool" || TOOL_CATEGORIES.has(p.category) ? "tool" : "site";
+        p.kind === "tool" || TOOL_CATEGORIES.has(canonicalCategory(p.category)) ? "tool" : "site";
       const seen = new Set();
       const out = [];
       const push = (item) => {
@@ -6714,11 +6730,11 @@ async function handleApiInner(request, env, ctx) {
         description: p.description || "",
         url: abs(p.websiteUrl),
         icon: abs(p.icon),
-        category: p.category || "other",
+        category: canonicalCategory(p.category) || "other",
         category_name: categoryLabel(p.category),
         /* 一级分组：小程序按「AI / 设计 / 创作…」铺分类 chips，和网站同一套层级 */
-        category_group: CATEGORY_GROUPS[p.category] || "",
-        category_group_name: CATEGORY_GROUP_NAMES[CATEGORY_GROUPS[p.category]] || "",
+        category_group: CATEGORY_GROUPS[canonicalCategory(p.category)] || "",
+        category_group_name: CATEGORY_GROUP_NAMES[CATEGORY_GROUPS[canonicalCategory(p.category)]] || "",
         tags: Array.isArray(p.tags) ? p.tags.slice(0, 6) : [],
         kind,
         /* 出品方：网站首页只收 indie，产品页可按「独立开发者 / 大厂产品 / 官方」筛；
@@ -7882,7 +7898,7 @@ async function handleApiInner(request, env, ctx) {
               icon: absIcon(p.icon),
               desc: p.shortDescription || "",
               descEn: p.shortDescriptionEn || "",
-              category: p.category || "",
+              category: canonicalCategory(p.category) || "",
               developerName: p.developerName || "",
               developerHandle: p.developerLogin || p.submittedBy || "",
               publishedAt: String(p.publishedAt || "").slice(0, 10),
@@ -7918,7 +7934,7 @@ async function handleApiInner(request, env, ctx) {
           icon: absIcon(p.icon),
           desc: p.shortDescription || "",
           descEn: p.shortDescriptionEn || "",
-          category: p.category || "",
+          category: canonicalCategory(p.category) || "",
           developerName: p.developerName || "",
           developerHandle: p.developerLogin || p.submittedBy || "",
           publishedAt: String(p.publishedAt || "").slice(0, 10),
@@ -8513,7 +8529,7 @@ async function handleApiInner(request, env, ctx) {
       }
       const snap = await walletSnapshot(env, actor.sid);
       if (snap.balance < due) {
-        return json(request, { error: `积分不够：发布需要托管 ${total} 积分${usedCard ? `（已用悬赏次卡抵 ${REWARD_ITEMS.bounty.cost}）` : ""}，当前 ${snap.balance}`, balance: snap.balance, need: due }, 402);
+        return json(request, { error: `积分不够：发布需要托管 ${total} 积分${usedCard ? `（已用悬赏次卡抵 ${Math.min(total, REWARD_ITEMS.bounty.cost)}）` : ""}，当前 ${snap.balance}`, balance: snap.balance, need: due }, 402);
       }
       if (usedCard && cardUse) {
         const inv = await rewardInventoryRead(env, actor.sid);

@@ -6,7 +6,7 @@
  * - 未使用的卡点「使用」跳到对应功能页直接抵扣（AI 对话 10 次卡先启用为剩余次数）
  */
 import { useEffect, useState } from "react";
-import { AlertCircle, ArrowRight, Gift, Loader2, RefreshCw, Sparkles } from "lucide-react";
+import { AlertCircle, ArrowRight, Gift, Loader2, RefreshCw } from "lucide-react";
 import { p } from "@/lib/paths";
 import { cx } from "@/lib/utils";
 import { MarketError } from "@/lib/launchpad";
@@ -147,8 +147,7 @@ export default function MyRewards({
     <div className="space-y-4">
       <div className="reward-panel p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="flex items-center gap-1.5 text-[14px] font-bold text-foreground">
-            <Sparkles className="h-4 w-4 text-accent" aria-hidden="true" />
+          <h2 className="text-[14px] font-bold text-foreground">
             {en ? "My benefits" : "我的权益"}
           </h2>
           <span className="text-[11.5px] text-muted-foreground">

@@ -234,7 +234,7 @@ export const ja: Record<string, string> = {
   "footer.about": "SolHub について",
   "footer.privacy": "プライバシー",
   "footer.github": "GitHub プロジェクト",
-  "footer.copyright": "© {year} SolHub · built by SolYoung",
+  "footer.copyright": "© {year} SolHub",
 
   // 404
   "404.title": "ページが見つかりません",

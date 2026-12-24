@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { p, stripBase } from "@/lib/paths";
 import type { Locale } from "@/i18n";
-import { usesEnglishCopy } from "@/i18n";
+import { brandName, usesEnglishCopy } from "@/i18n";
 
 /**
  * 新手引导：六步向导，每步只讲一件事 + 一个直达入口。
@@ -30,7 +30,7 @@ import { usesEnglishCopy } from "@/i18n";
 const STORE_KEY = "solhub:onboard:v1";
 const OPEN_EVENT = "solhub:open-onboarding";
 /** 技术负责人邮箱：任何与站内相关的问题都可以直接发到这里（引导最后一步展示） */
-const CONTACT_EMAIL = "solyoungwork@qq.com";
+const CONTACT_EMAIL = "hello@solhub.work";
 
 type Step = {
   icon: typeof Compass;
@@ -108,14 +108,14 @@ const STEPS: Step[] = [
     icon: Wallet,
     zh: {
       title: "积分怎么赚、怎么花",
-      body: "积分来自免费工具、悬赏回答和钱包充值；完成权益中心的任务还能免费领权益卡（擂台报名、产品助推、AI 对话、悬赏托管等）。积分可直接花在全站右栏赞助卡（1800 积分/周）、产品助力与助理对话超免费额度后的部分。",
-      points: ["助推 24 小时", "赞助卡 1800 积分/周", "任务免费领权益卡"],
+      body: "积分来自免费工具、悬赏回答和钱包充值；完成权益中心的任务还能免费领权益卡（擂台报名、产品助推、AI 对话、悬赏托管等）。积分可直接花在赞助位（价格与规则见 /sponsor/）、产品助推与助理对话超免费额度后的部分。",
+      points: ["助推 24 小时", "赞助位（/sponsor/）", "任务免费领权益卡"],
       cta: "看积分与权益",
     },
     en: {
       title: "How points work",
-      body: "Points come from free tools, bounty answers and wallet top-ups — and completing tasks in Benefits earns free benefit cards (arena entries, boosts, AI chats, bounty escrow). Spend points on a sponsor card in the site-wide rail (1800 pts/week), product boosts, or assistant replies past the free quota.",
-      points: ["24-hour product boost", "Sponsor card: 1800 pts/week", "Free cards from tasks"],
+      body: "Points come from free tools, bounty answers and wallet top-ups — and completing tasks in Benefits earns free benefit cards (arena entries, boosts, AI chats, bounty escrow). Spend points on sponsor slots (pricing and rules on /sponsor/), product boosts, or assistant replies past the free quota.",
+      points: ["24-hour product boost", "Sponsor slots (/sponsor/)", "Free cards from tasks"],
       cta: "See points and benefits",
     },
     path: "/rewards/",
@@ -222,7 +222,7 @@ export default function WelcomeDialog({ locale = "zh" }: { locale?: Locale }) {
               <div>
                 <div className="flex items-center gap-2">
                   <img src={p("/solhub-mark.png?v=3")} alt="" width={24} height={24} className="h-6 w-6" />
-                  <span className="font-display text-[13px] font-bold text-foreground">SolHub</span>
+                  <span className="font-display text-[13px] font-bold text-foreground">{brandName(locale)}</span>
                 </div>
                 <p className="mt-1 text-[11px] text-muted-foreground">{en ? "Quick tour" : "新手引导"}</p>
                 <nav className="mt-5 space-y-0.5" aria-label={en ? "Guide steps" : "引导步骤"}>

@@ -42,7 +42,7 @@ const TOOLS = [
       type: "object",
       properties: {
         q: { type: "string", description: "关键词，匹配名称/简介/标签/分类" },
-        category: { type: "string", description: "分类 slug，如 ai-tools、design-tools、dev-tools" },
+        category: { type: "string", description: "分类 slug，如 ai-chat、ai-tools、design-ui、dev-code" },
         kind: { type: "string", enum: ["site", "tool"], description: "site=产品/网站，tool=在线工具" },
         limit: { type: "number", minimum: 1, maximum: 99, description: "最多返回条数，默认 20" },
       },
@@ -83,7 +83,7 @@ const TOOLS = [
         name: { type: "string", description: "产品名称（必填）" },
         websiteUrl: { type: "string", description: "官网 URL，需 http(s):// 开头且公网可访问（必填）" },
         shortDescription: { type: "string", description: "一句话简介，不超过 120 字" },
-        category: { type: "string", description: "分类 slug，如 ai-tools / dev-tools / design-tools" },
+        category: { type: "string", description: "分类 slug，如 ai-chat / ai-tools / design-ui / dev-code" },
         tags: { type: "array", items: { type: "string" }, description: "标签，最多 8 个" },
       },
       required: ["name", "websiteUrl"],

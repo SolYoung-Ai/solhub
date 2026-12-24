@@ -271,7 +271,14 @@ const catNames = Object.fromEntries(productCategories.map((c) => [c.slug, c.name
           rows.push(["收录方", "@" + p.submittedBy]);
         }
         rows.push(["收录时间", dayOf(p.publishedAt)]);
-        rows.push(["精选批次", p.launchBatch || "Community"]);
+        rows.push([
+          "收录来源",
+          p.launchBatch === "Editorial"
+            ? "编辑部收录"
+            : p.launchBatch === "Community"
+              ? "社区提交"
+              : String(p.launchBatch || "社区提交"),
+        ]);
 
         var dl = document.getElementById("fb-meta");
         dl.innerHTML = "";

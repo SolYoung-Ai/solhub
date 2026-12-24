@@ -150,6 +150,9 @@ export default function ArenaPanel({ locale = "zh" }: { locale?: Locale }) {
   const enough = (me?.balance ?? 0) >= data.entryFee || (useCard && hasCard);
   const lastWinner = data.history[0];
   const minDelta = data.minDelta ?? 5;
+  const pastHighlights = data.history.slice(0, 3);
+  /* 旧赛季（+1 收藏就能拿 1000 积分）的历史记录，展示时标注旧规则，避免和现行门槛混淆 */
+  const isOldRule = (h: { winner: { delta?: number } }) => Number(h?.winner?.delta || 0) < minDelta;
 
   return (
     <div className="space-y-4">
@@ -250,6 +253,11 @@ export default function ArenaPanel({ locale = "zh" }: { locale?: Locale }) {
               <span className="text-[11px] text-muted-foreground">
                 {en ? `+${lastWinner.winner.delta} favorites · won ${lastWinner.prize} pts` : `新增 ${lastWinner.winner.delta} 收藏 · 已发 ${lastWinner.prize} 积分`}
               </span>
+              {isOldRule(lastWinner) && (
+                <span className="rounded-full bg-secondary px-2 py-0.5 text-[10.5px] text-muted-foreground">
+                  {en ? "Old rule (+1 favorite could win, retired)" : "旧规则（+1 收藏即获奖，已停用）"}
+                </span>
+              )}
             </div>
           </div>
         </section>
@@ -269,6 +277,12 @@ export default function ArenaPanel({ locale = "zh" }: { locale?: Locale }) {
               {en
                 ? `Be the first — 200 points to enter; reach +${minDelta} new favorites this week to win 1000 points.`
                 : `第一个报名就是暂列第一：报名 200 积分，本周新增收藏达到 ${minDelta} 个即可竞争 1000 积分。`}
+              {pastHighlights.length > 0 && (
+                <>
+                  {" "}
+                  {en ? "Past winners are featured below." : "也可以先看看下方的往期精选。"}
+                </>
+              )}
             </p>
             <div className="mt-4">
               {me ? (
@@ -322,12 +336,46 @@ export default function ArenaPanel({ locale = "zh" }: { locale?: Locale }) {
         )}
       </section>
 
-      {data.history.length > 1 && (
-        <p className="px-1 text-[11px] text-muted-foreground">
-          {en
-            ? `Recent winners: ${data.history.slice(0, 3).map((h) => `${h.winner.name} (${h.weekKey})`).join(" · ")}`
-            : `近期冠军：${data.history.slice(0, 3).map((h) => `${h.winner.name}（${h.weekKey}）`).join(" · ")}`}
-        </p>
+      {pastHighlights.length > 0 && (
+        <section className="card overflow-hidden">
+          <div className="flex items-center justify-between border-b border-border bg-secondary/30 px-4 py-3">
+            <h3 className="font-display text-[14px] font-bold text-foreground">
+              {en ? "Past highlights" : "往期精选"}
+            </h3>
+            <span className="text-[11px] text-muted-foreground">
+              {en ? "Earlier seasons · winners" : "往期赛季冠军"}
+            </span>
+          </div>
+          <ul className="divide-y divide-border">
+            {pastHighlights.map((h) => (
+              <li key={h.weekKey} className="flex items-center gap-3 px-4 py-3">
+                <ListingIcon icon={h.winner.icon} name={h.winner.name} size="h-9 w-9 text-[13px]" />
+                <div className="min-w-0 flex-1">
+                  <a
+                    href={p(`/products/${h.winner.slug}/`, locale)}
+                    className="block truncate text-[13px] font-semibold text-foreground hover:text-accent"
+                  >
+                    {h.winner.name}
+                  </a>
+                  <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-muted-foreground">
+                    <span>{h.weekKey}</span>
+                    {h.winner.ownerHandle && <span>@{h.winner.ownerHandle}</span>}
+                    <span>
+                      {en
+                        ? `+${h.winner.delta} favorites · ${h.prize} pts`
+                        : `新增 ${h.winner.delta} 收藏 · ${h.prize} 积分`}
+                    </span>
+                    {isOldRule(h) && (
+                      <span className="rounded-full bg-secondary px-1.5 py-px text-[10px]">
+                        {en ? "Old rule" : "旧规则"}
+                      </span>
+                    )}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       {/* 报名弹窗 */}
