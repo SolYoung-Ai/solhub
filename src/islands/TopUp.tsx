@@ -1028,39 +1028,39 @@ export default function TopUp({ locale = "zh" }: Props) {
                   </span>
                 </div>
 
-                <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-start">
-                  <ol className="flex-1 space-y-2 text-[13px] leading-[22px] text-foreground/80">
-                    {[
-                      en ? "Tap “Open PayPal checkout” below" : "点下方「打开 PayPal 收款页」",
-                      en ? "Pay with your PayPal balance or a credit / debit card" : "用 PayPal 余额或信用卡 / 借记卡完成付款",
-                      en ? "Return here — points land automatically" : "返回本页，积分会自动到账",
-                    ].map((text, i) => (
-                      <li key={text} className="flex items-start gap-2.5">
-                        <span className="mt-[2px] flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-secondary text-[11px] font-semibold text-foreground/70">
-                          {i + 1}
-                        </span>
-                        <span>{text}</span>
-                      </li>
-                    ))}
-                  </ol>
-                  <div className="flex w-full shrink-0 gap-2 sm:w-auto sm:flex-col">
-                    <a
-                      href={ppOrder.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn btn-primary h-12 flex-1 text-[15px] font-semibold sm:w-full"
-                    >
-                      <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                      {en ? "Open PayPal checkout" : "打开 PayPal 收款页"}
-                    </a>
-                    <button
-                      type="button"
-                      onClick={() => void markPayPalPaid()}
-                      className="btn btn-outline h-12 flex-1 text-[15px] sm:w-full"
-                    >
-                      {en ? "I've paid" : "我已完成付款"}
-                    </button>
-                  </div>
+                <ol className="mt-4 space-y-2 text-[13px] leading-[22px] text-foreground/80">
+                  {[
+                    en ? "Tap “Open PayPal checkout” below" : "点下方「打开 PayPal 付款页」",
+                    en ? "Pay with your PayPal balance or a credit / debit card" : "用 PayPal 余额或信用卡 / 借记卡完成付款",
+                    en ? "Return here — points land automatically" : "返回本页，积分会自动到账",
+                  ].map((text, i) => (
+                    <li key={text} className="flex items-start gap-2.5">
+                      <span className="mt-[2px] flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-secondary text-[11px] font-semibold text-foreground/70">
+                        {i + 1}
+                      </span>
+                      <span>{text}</span>
+                    </li>
+                  ))}
+                </ol>
+
+                <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:items-center">
+                  <a
+                    href={ppOrder.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-primary h-11 text-[14px] font-semibold sm:px-6"
+                  >
+                    <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                    {en ? "Open PayPal checkout" : "打开 PayPal 付款页"}
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => void markPayPalPaid()}
+                    className="btn btn-outline h-11 text-[14px] sm:px-5"
+                  >
+                    <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                    {en ? "I've paid — check" : "我已付款，检查一下"}
+                  </button>
                 </div>
 
                 <div className="mt-4 flex items-center gap-2 rounded-[10px] bg-accent/[0.07] px-3 py-2 text-[13px] text-foreground/80">
