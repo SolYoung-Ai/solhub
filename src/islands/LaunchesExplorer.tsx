@@ -23,7 +23,7 @@ import { productCategoryNameLocalized, productShortDescription } from "@/i18n/da
 import { tagLocalized } from "@/data/tags-en";
 import { verificationLevel, type VerificationLevel } from "@/lib/verification";
 import { catalogKind } from "@/lib/catalog";
-import { verifiedBadgeSrc } from "@/components/VerifiedBadge";
+import { verificationBadgeSrc } from "@/components/VerifiedBadge";
 import SearchInput from "@/components/SearchInput";
 import CategoryBar from "@/components/CategoryBar";
 import { usesEnglishCopy } from "@/i18n";
@@ -95,19 +95,16 @@ function VerificationBadge({ level, isDemo, locale }: { level: VerificationLevel
       {isDemo && (
         <span className="badge border-border-strong bg-secondary text-muted-foreground">{en ? "Demo data" : "演示数据"}</span>
       )}
-      {show &&
-        (level === "manual" ? (
-          <img
-            src={verifiedBadgeSrc(locale)}
-            alt={cfg.label}
-            height={20}
-            loading="lazy"
-            decoding="async"
-            className="h-5 w-auto shrink-0"
-          />
-        ) : (
-          <span className={cx("badge inline-flex items-center gap-1", cfg.cls)}>{cfg.label}</span>
-        ))}
+      {show && (
+        <img
+          src={verificationBadgeSrc(level, locale)}
+          alt={cfg.label}
+          height={20}
+          loading="lazy"
+          decoding="async"
+          className="h-5 w-auto shrink-0"
+        />
+      )}
     </span>
   );
 }

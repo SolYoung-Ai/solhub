@@ -236,17 +236,17 @@ const t = {
           var added = dayOf(p.publishedAt);
 
           var verifyHtml =
-            p.verificationStatus === "verified"
-              ? '<img src="' +
-                base +
-                'badges/solhub-verified-' +
-                (lang === "en" ? "en" : "zh") +
-                '.svg?v=1" alt="' +
-                esc(L.verified) +
-                '" class="h-5 w-auto shrink-0" />'
-              : p.verificationStatus === "pending"
-                ? '<span class="badge border-accent/40 bg-accent/10 text-accent">' + esc(L.pending) + "</span>"
-                : '<span class="badge border-border bg-secondary/50 text-muted-foreground">' + esc(L.unverified) + "</span>";
+            '<img src="' +
+            base +
+            'badges/solhub-' +
+            (p.verificationStatus === "verified" ? "verified" : p.verificationStatus === "pending" ? "pending" : "unverified") +
+            "-" +
+            (lang === "en" ? "en" : "zh") +
+            '.svg?v=1" alt="' +
+            esc(
+              p.verificationStatus === "verified" ? L.verified : p.verificationStatus === "pending" ? L.pending : L.unverified,
+            ) +
+            '" class="h-5 w-auto shrink-0" />';
 
                   var initial = esc(String(name).slice(0, 1).toUpperCase());
           var icon = p.icon

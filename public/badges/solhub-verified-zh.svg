@@ -4,7 +4,7 @@
       <stop offset="0" stop-color="#2A211B"/>
       <stop offset="1" stop-color="#1E1713"/>
     </linearGradient>
-    <linearGradient id="green" x1="0" y1="0" x2="1" y2="1">
+    <linearGradient id="right" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#4E9223"/>
       <stop offset="1" stop-color="#34701A"/>
     </linearGradient>
@@ -21,7 +21,7 @@
   </defs>
   <g clip-path="url(#clip)">
     <rect width="134.58" height="56.0" fill="url(#dark)"/>
-    <rect x="134.58" width="95.20" height="56.0" fill="url(#green)"/>
+    <rect x="134.58" width="95.20" height="56.0" fill="url(#right)"/>
     <rect x="134.08" y="0" width="1" height="56.0" fill="#fff" opacity=".14"/>
     <g transform="translate(12.00 15.50) scale(0.5208)">
       <path d="M27.2 13.6C28.4 7.4 34.2 3.6 41.4 4.1c-.9 7-5.9 11.8-13.4 12.1" fill="url(#leaf)"/>

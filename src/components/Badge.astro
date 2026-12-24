@@ -1,10 +1,9 @@
 ---
 import type { VerificationStatus } from "@/data/types";
-import { getIcon } from "@/lib/icons";
 import { verificationLevel } from "@/lib/verification";
 import { getDict, translate, usesEnglishCopy } from "@/i18n";
 import type { Locale } from "@/i18n";
-import { verifiedBadgeSrc } from "./VerifiedBadge";
+import { verificationBadgeSrc } from "./VerifiedBadge";
 
 interface Props {
   status: VerificationStatus;
@@ -13,7 +12,7 @@ interface Props {
   /** 详情页显示「已收录」；列表卡默认不把自动收录挂成徽章 */
   showAuto?: boolean;
   locale?: Locale;
-  /** 「已核验」徽章渲染高度（px）；列表卡用默认 20，详情页可放大 */
+  /** 核验徽章渲染高度（px）；列表卡用默认 20，详情页可放大 */
   badgeHeight?: number;
 }
 
@@ -24,36 +23,15 @@ const level = verificationLevel({ verificationStatus: status, verificationMethod
 
 const configs: Record<
   "manual" | "auto" | "pending" | "unverified",
-  { label: string; icon: string; classes: string; titleKey: string }
+  { label: string; titleKey: string }
 > = {
-  manual: {
-    label: en ? "Verified" : "已核验",
-    icon: "ShieldCheck",
-    classes: "border-success/30 bg-success/10 text-success",
-    titleKey: "about.verifiedText",
-  },
-  auto: {
-    label: en ? "Listed" : "已收录",
-    icon: "ShieldCheck",
-    classes: "border-border-strong bg-secondary/60 text-muted-foreground",
-    titleKey: "about.verifiedText",
-  },
-  pending: {
-    label: en ? "Pending" : "待核验",
-    icon: "Clock",
-    classes: "border-warning/30 bg-warning/10 text-warning",
-    titleKey: "about.pendingText",
-  },
-  unverified: {
-    label: en ? "Unverified" : "未核验",
-    icon: "ShieldAlert",
-    classes: "border-border-strong bg-secondary/60 text-muted-foreground",
-    titleKey: "about.unverifiedText",
-  },
+  manual: { label: en ? "Verified" : "已核验", titleKey: "about.verifiedText" },
+  auto: { label: en ? "Listed" : "已收录", titleKey: "about.verifiedText" },
+  pending: { label: en ? "Pending" : "待核验", titleKey: "about.pendingText" },
+  unverified: { label: en ? "Unverified" : "未核验", titleKey: "about.unverifiedText" },
 };
 
 const cfg = configs[level];
-const Icon = getIcon(cfg.icon);
 const showBadge = level !== "auto" || showAuto;
 ---
 
@@ -69,23 +47,17 @@ const showBadge = level !== "auto" || showAuto;
     )
   }
   {
-    showBadge &&
-      (level === "manual" ? (
-        <img
-          src={verifiedBadgeSrc(locale)}
-          alt={cfg.label}
-          title={translate(dict, cfg.titleKey)}
-          height={badgeHeight}
-          loading="lazy"
-          decoding="async"
-          class="w-auto shrink-0"
-          style={`height:${badgeHeight}px`}
-        />
-      ) : (
-        <span class:list={["badge", cfg.classes]} title={translate(dict, cfg.titleKey)}>
-          <Icon className="h-3 w-3" aria-hidden="true" />
-          {cfg.label}
-        </span>
-      ))
+    showBadge && (
+      <img
+        src={verificationBadgeSrc(level, locale)}
+        alt={cfg.label}
+        title={translate(dict, cfg.titleKey)}
+        height={badgeHeight}
+        loading="lazy"
+        decoding="async"
+        class="w-auto shrink-0"
+        style={`height:${badgeHeight}px`}
+      />
+    )
   }
 </span>
