@@ -1200,3 +1200,34 @@ describe("积分与排行防刷加固", () => {
     expect(replay.body.balance).toBe(balance);
   });
 });
+
+describe("高频接口限流与登录态负缓存", () => {
+  it("同一 IP 高频刷 /me 会被 429 拦住，失效会话不会每次都读 KV", async () => {
+    const { env, kv } = makeEnv();
+    const ip = "203.0.113.201";
+    const codes: number[] = [];
+    for (let i = 0; i < 32; i += 1) {
+      const r = await request(env, "/me", {
+        headers: { "CF-Connecting-IP": ip },
+        cookie: "bad-session-token",
+      });
+      codes.push(r.status);
+    }
+    expect(codes.slice(0, 30).every((c) => c === 401)).toBe(true);
+    expect(codes[31]).toBe(429);
+
+    /* 同一失效 token 的第二次请求命中负缓存，不再产生任何 KV read */
+    let reads = 0;
+    const origGet = kv.get.bind(kv);
+    kv.get = async (key: string) => {
+      reads += 1;
+      return origGet(key);
+    };
+    const again = await request(env, "/me", {
+      headers: { "CF-Connecting-IP": "203.0.113.202" },
+      cookie: "bad-session-token",
+    });
+    expect(again.status).toBe(401);
+    expect(reads).toBe(0);
+  });
+});

@@ -94,12 +94,17 @@ function json(request, data, status, setCookie) {
    之前每个访客都会穿透到 KV，晚间高峰一个小时能打出 1.9 万次读。
    这里用 Cache API 按 URL 缓存 5 分钟；cache.match 加 300ms 超时兜底，
    即使缓存层抖动也直接回源，不阻塞页面。CORS 头在命中时按当前请求重写。 */
-const PUBLIC_JSON_CACHE_HOST = "https://solhub-public-cache.internal/";
 async function publicCachedJson(request, env, ctx, cacheKey, ttlSec, producer) {
   if (request.method !== "GET") return producer();
   const store = typeof caches !== "undefined" && caches.default ? caches.default : null;
   if (!store) return producer();
-  const key = new Request(PUBLIC_JSON_CACHE_HOST + encodeURIComponent(cacheKey), { method: "GET" });
+  /* Cache API 只缓存当前 zone 的 URL：以前用 *.internal 主机名，在 solhub-auth 等域名上
+     put 会静默失败（每次请求都 MISS 回源）。这里改成复用请求自身的域名 + 专用前缀。 */
+  const keyUrl = new URL(request.url);
+  keyUrl.pathname = `/__solhub_cache/${encodeURIComponent(cacheKey)}`;
+  keyUrl.search = "";
+  keyUrl.hash = "";
+  const key = new Request(keyUrl.toString(), { method: "GET" });
   let hit = null;
   try {
     hit = await Promise.race([
@@ -1024,11 +1029,15 @@ async function createSession(request, env, email, credOverride) {
   };
 }
 
-async function getSessionUser(request, env) {
+async function getSessionUser(request, env, opts) {
   const id = readCookie(request, SESSION_COOKIE) || readBearerSession(request);
   if (!id) return null;
   const raw = await env.PROFILES.get(`session:${id}`);
-  if (!raw) return null;
+  if (!raw) {
+    /* 给调用方区分「会话确实不存在」与「KV 读异常」，供负缓存判断 */
+    if (opts) opts.missing = true;
+    return null;
+  }
   try {
     const s = JSON.parse(raw);
     let email = "";
@@ -1047,14 +1056,15 @@ async function getSessionUser(request, env) {
       email = await resolveCurrentEmail(env, s.email || "");
     }
     if (!email) return null;
-    /* 资料 / 封禁 / 两代密码凭据互相独立，并行读取。
-       串行 4 次 KV 往返在跨境访问时就是几百毫秒，世界页每个登录态接口都要经过这里。 */
-    const [userRaw, banned, latest, cur] = await Promise.all([
+    /* 资料 / 封禁 / 最新密码凭据并行读取。
+       pwnew 是最新凭据，存在时无需再读一份旧的 pw:*（每次认证少一次 KV 读）；
+       只有老账号还没写 pwnew 时才回退读 pw。 */
+    const [userRaw, banned, latest] = await Promise.all([
       env.PROFILES.get(`user:${email}`, { cacheTtl: 30 }),
       env.PROFILES.get(`ban:${email}`),
       readCredentialKey(env, `pwnew:${email}`),
-      readCredentialKey(env, `pw:${email}`),
     ]);
+    const cur = latest ? null : await readCredentialKey(env, `pw:${email}`);
     if (!userRaw) return null;
     /* 被封禁的账号立即掉线（按匿名处理） */
     if (banned) return null;
@@ -1120,6 +1130,75 @@ async function getSessionUser(request, env) {
 
 async function getIdentity(request, env) {
   const session = await getSessionUser(request, env);
+  if (session) return { type: "email", uid: session.uid, login: session.email, user: session };
+  return null;
+}
+
+/* 只读接口的登录态实例内缓存（/me、/quota、/rewards 等）。
+   一次页面加载会让多个 island 同时拉 /me，每个请求都要读 session、uid、user、ban、
+   pwnew 五六个 KV 键；2026-12-25 09:50-10:10 单个异常客户端循环请求 /me 9 千多次，
+   一上午就打出 7 万多 reads。这里缓存：
+     - 成功会话 15 秒
+     - 明确不存在的 session id（401 空读）60 秒
+   写操作仍走 getIdentity() 每次回源校验；退出登录时顺手清掉同实例缓存。
+   KV 异常返回的 null 不缓存，避免误把已登录用户晾一分钟。 */
+const SESSION_CACHE_TTL_MS = 15 * 1000;
+const SESSION_MISS_TTL_MS = 60 * 1000;
+const SESSION_CACHE_MAX = 2000;
+const sessionLookupCache = new Map(); // sessionId -> { at, user, uidRec }
+
+function seedSessionMemo(user, uidRec) {
+  if (!user) return null;
+  const email = String(user.email || "").toLowerCase();
+  if (email) {
+    memoResolveEmail.set(email, Promise.resolve(email));
+    if (isUid(user.uid)) memoEnsureUid.set(email, Promise.resolve(user.uid));
+  }
+  if (isUid(user.uid) && uidRec) {
+    memoUidRecord.set(String(user.uid).toLowerCase(), Promise.resolve(uidRec));
+  }
+  return user;
+}
+
+function sweepSessionCache(now) {
+  if (sessionLookupCache.size <= SESSION_CACHE_MAX) return;
+  for (const [key, rec] of sessionLookupCache) {
+    if (now - rec.at >= SESSION_MISS_TTL_MS) sessionLookupCache.delete(key);
+  }
+  while (sessionLookupCache.size > SESSION_CACHE_MAX) {
+    const first = sessionLookupCache.keys().next().value;
+    if (first === undefined) break;
+    sessionLookupCache.delete(first);
+  }
+}
+
+async function getSessionUserCached(request, env) {
+  const id = readCookie(request, SESSION_COOKIE) || readBearerSession(request);
+  if (!id) return null;
+  const now = Date.now();
+  const hit = sessionLookupCache.get(id);
+  if (hit) {
+    if (hit.user && now - hit.at < SESSION_CACHE_TTL_MS) return seedSessionMemo(hit.user, hit.uidRec);
+    if (!hit.user && now - hit.at < SESSION_MISS_TTL_MS) return null;
+    sessionLookupCache.delete(id);
+  }
+  const opts = {};
+  const user = await getSessionUser(request, env, opts);
+  let uidRec = null;
+  /* 只有拿到用户或确认会话不存在才写缓存；KV 异常（opts.missing 为空且 user 为空）不缓存 */
+  if (user || opts.missing) {
+    if (user && isUid(user.uid)) {
+      const pending = memoUidRecord.get(String(user.uid).toLowerCase());
+      if (pending) { try { uidRec = await pending; } catch { /* 忽略 */ } }
+    }
+    sessionLookupCache.set(id, { at: now, user, uidRec });
+    sweepSessionCache(now);
+  }
+  return seedSessionMemo(user, uidRec);
+}
+
+async function getIdentityCached(request, env) {
+  const session = await getSessionUserCached(request, env);
   if (session) return { type: "email", uid: session.uid, login: session.email, user: session };
   return null;
 }
@@ -1294,6 +1373,65 @@ async function rateLimitClear(key) {
 /** 距离限流窗口结束还有多少秒 */
 function retryAfterSec(startedAt, windowSec) {
   return Math.max(1, Math.ceil((startedAt + windowSec * 1000 - Date.now()) / 1000));
+}
+
+/* API 实例内限流：不读写 KV（要保的正是 KV reads 额度），挡住单客户端死循环/脚本刷接口。
+   线上请求由 Cloudflare 注入 CF-Connecting-IP，必带；本地/单测没有这个头时不限流，
+   避免把测试请求误杀。 */
+const API_RATE_BUCKETS = new Map();
+function apiRateLimited(request, bucket, limit, windowMs) {
+  const ip = String(request.headers.get("CF-Connecting-IP") || "").trim();
+  if (!ip) return null;
+  const now = Date.now();
+  if (API_RATE_BUCKETS.size > 5000) {
+    for (const [k, v] of API_RATE_BUCKETS) if (now >= v.resetAt) API_RATE_BUCKETS.delete(k);
+  }
+  const key = `${bucket}:${ip.slice(0, 64)}`;
+  let rec = API_RATE_BUCKETS.get(key);
+  if (!rec || now >= rec.resetAt) {
+    rec = { count: 0, resetAt: now + windowMs };
+    API_RATE_BUCKETS.set(key, rec);
+  }
+  rec.count += 1;
+  if (rec.count <= limit) return null;
+  const res = json(request, {
+    ok: false,
+    error: "请求过于频繁，请稍后再试",
+    code: "rate_limited",
+  }, 429);
+  res.headers.set("Retry-After", String(Math.max(1, Math.ceil((rec.resetAt - now) / 1000))));
+  return res;
+}
+async function apiRateLimitResponse(request, env, url) {
+  const path = url.pathname;
+  const rules = {
+    "/me": ["me", 30, 60],
+    "/quota": ["quota", 20, 30],
+    "/rewards": ["rewards", 20, 30],
+    "/rewards/tasks": ["rewards-tasks", 20, 30],
+    "/search": ["search", 20, 20],
+    "/notifications": ["notifications", 30, 30],
+  };
+  const rule = rules[path];
+  if (!rule) return apiRateLimited(request, "api", 300, 60_000);
+  const [bucket, localMax, globalMax] = rule;
+  const local = apiRateLimited(request, bucket, localMax, 60_000);
+  if (local) return local;
+  const ip = String(request.headers.get("CF-Connecting-IP") || "").trim();
+  if (!ip || !env.BILLING) return null;
+  /* 本地计数超过 4 次/分钟才查一次账务 DO 做跨机房统一限流：
+     正常页面加载通常 1~4 次 /me，不额外增加 DO 往返；异常循环会被全局封顶。 */
+  const localCount = (API_RATE_BUCKETS.get(`${bucket}:${ip.slice(0, 64)}`) || {}).count || 0;
+  if (localCount <= 4) return null;
+  const gate = await gateAllowed(env, `api:${bucket}:${ip.slice(0, 64)}`, 60, globalMax);
+  if (gate.allowed) return null;
+  const res = json(request, {
+    ok: false,
+    error: "请求过于频繁，请稍后再试",
+    code: "rate_limited",
+  }, 429);
+  res.headers.set("Retry-After", String(Math.max(1, Math.ceil(gate.retryAfter || 30))));
+  return res;
 }
 
 /** 验证码尝试限流：按 IP / 邮箱双维度计数，失败一次记一次（15 分钟窗口） */
@@ -3224,8 +3362,6 @@ async function toggleInList(env, key, value) {
 
 /* ---------------- 搜索：开发者 ---------------- */
 
-const SEARCH_USER_SCAN = 500; // 一次最多扫描的用户记录数
-
 /** 批量读 KV（每批 40 并发，避免瞬时过多子请求） */
 async function kvGetMany(env, keys) {
   const out = [];
@@ -3316,6 +3452,29 @@ async function mutateProfileIndex(env, mutate) {
   }
 }
 
+/* 一次性批量读全部用户记录（user:* / profile:*）并在实例内缓存 5 分钟：
+   名录、开发者搜索、后台账号列表共用同一份结果，避免每次请求都把索引里的账号
+   逐个 get 一遍（此前每次名录重建约 85~900 次读取，且很多是已删除账号的空读）。
+   写入路径通过 dropCreatorsCache() 一并失效；其它实例最多晚 5 分钟。 */
+const USER_RECORDS_TTL_MS = 5 * 60 * 1000;
+let userRecordsCache = null;
+async function readUserRecordsCached(env) {
+  const now = Date.now();
+  if (userRecordsCache && now - userRecordsCache.at < USER_RECORDS_TTL_MS) return userRecordsCache;
+  const idx = await readProfileIndex(env);
+  const emailKeys = idx.emails.slice(0, CREATORS_SCAN).map((e) => `user:${e}`);
+  const ghKeys = idx.gh.slice(0, 500).map((g) => `profile:${g}`);
+  const allKeys = [...emailKeys, ...ghKeys];
+  const scanKeys = allKeys.slice(0, 900);
+  if (allKeys.length > scanKeys.length) {
+    console.warn(`[kv] users scan capped: ${allKeys.length} -> ${scanKeys.length}`);
+  }
+  console.log(`[kv] users scan: users=${emailKeys.length} gh=${ghKeys.length} reads=${scanKeys.length} list=0`);
+  const raws = await kvGetMany(env, scanKeys);
+  userRecordsCache = { at: now, idx, emailKeys, ghKeys, raws };
+  return userRecordsCache;
+}
+
 async function profileIndexAddEmail(env, email) {
   const e = String(email || "").trim().toLowerCase();
   if (!e) return;
@@ -3370,10 +3529,7 @@ function hit(q, fields) {
 
 /** 搜索所有注册过的开发者（邮箱用户 + GitHub 用户） */
 async function searchUsers(env, q, limit, imgBase) {
-  const idx = await readProfileIndex(env);
-  const emailKeys = idx.emails.slice(0, SEARCH_USER_SCAN).map((e) => `user:${e}`);
-  const ghKeys = idx.gh.slice(0, 100).map((g) => `profile:${g}`);
-  const raws = await kvGetMany(env, [...emailKeys, ...ghKeys]);
+  const { idx, emailKeys, ghKeys, raws } = await readUserRecordsCached(env);
   const users = [];
   const seen = new Set();
   raws.forEach((raw, i) => {
@@ -3439,16 +3595,15 @@ async function requireAdmin(request, env) {
 
 /** 枚举全部账号（邮箱用户 + GitHub 用户），附封禁/认证 */
 async function listAllUsers(env, cap, imgBase) {
-  const idx = await readProfileIndex(env);
-  const emailKeys = idx.emails.slice(0, cap).map((e) => `user:${e}`);
-  const ghKeys = idx.gh.slice(0, 100).map((g) => `profile:${g}`);
-  const raws = await kvGetMany(env, [...emailKeys, ...ghKeys]);
+  const { idx, emailKeys, ghKeys, raws } = await readUserRecordsCached(env);
+  const bannedSet = new Set((idx.bans || []).map((v) => String(v || "").trim().toLowerCase()));
 
   const accounts = [];
-  raws.forEach((raw, i) => {
+  for (let i = 0; i < raws.length && accounts.length < cap; i += 1) {
+    const raw = raws[i];
     const isEmail = i < emailKeys.length;
     const login = isEmail ? (emailKeys[i] || "").slice(5) : (ghKeys[i - emailKeys.length] || "").slice(8);
-    if (!login) return;
+    if (!login) continue;
     let u = {};
     if (raw) { try { u = JSON.parse(raw); } catch {} }
     const handle = isEmail ? (u.handle || handleFromEmail(login)) : login;
@@ -3467,14 +3622,27 @@ async function listAllUsers(env, cap, imgBase) {
       /* 邮箱账号才有「邮箱验证」概念；历史 GitHub 账号返回 undefined，管理台不显示 */
       emailVerified: isEmail ? !!u.emailVerified : undefined,
     });
-  });
+  }
 
-  const logins = accounts.map((a) => a.login);
-  const bans = await kvGetMany(env, logins.map((l) => `ban:${l}`));
+  /* 封禁名单先看索引；只有确实在名单里的账号才回读 ban:* 拿原因，
+     没封禁时（当前 0 条）不再为每个账号发一次空读 */
+  const suspects = accounts.filter(
+    (a) => bannedSet.has(String(a.login).toLowerCase()) || bannedSet.has(String(a.handle || "").toLowerCase()),
+  );
+  const banMap = new Map();
+  if (suspects.length) {
+    const keys = [];
+    for (const a of suspects) keys.push(`ban:${a.login}`, `ban:${a.handle}`);
+    const raws2 = await kvGetMany(env, keys);
+    suspects.forEach((a, i) => {
+      const rawBan = raws2[i * 2] || raws2[i * 2 + 1] || "";
+      if (!rawBan) return;
+      try { banMap.set(a.login, JSON.parse(rawBan)); } catch { banMap.set(a.login, { reason: "" }); }
+    });
+  }
 
-  return accounts.map((a, i) => {
-    let ban = null;
-    if (bans[i]) { try { ban = JSON.parse(bans[i]); } catch { ban = { reason: "" }; } }
+  return accounts.map((a) => {
+    const ban = banMap.get(a.login) || (bannedSet.has(String(a.login).toLowerCase()) || bannedSet.has(String(a.handle || "").toLowerCase()) ? { reason: "" } : null);
     return {
       ...a,
       banned: !!ban,
@@ -3530,6 +3698,8 @@ let creatorsCache = null; // { at: number, list: Array }
 
 function dropCreatorsCache() {
   creatorsCache = null;
+  /* 名录与用户记录扫描共享同一批写入失效点，一起清掉 */
+  userRecordsCache = null;
 }
 
 
@@ -4678,23 +4848,13 @@ function isTestAccountLogin(login) {
 }
 
 async function buildCreatorsList(env, imgBase) {
-  const idx = await readProfileIndex(env);
-  const emailKeys = idx.emails.slice(0, CREATORS_SCAN).map((e) => `user:${e}`);
-  const ghKeys = idx.gh.slice(0, 500).map((g) => `profile:${g}`);
-  const [community, index, hostedIndex] = await Promise.all([
+  const [records, community, index, hostedIndex] = await Promise.all([
+    readUserRecordsCached(env),
     readCommunity(env),
     readProductIndex(env),
     hostedIndexRead(env),
   ]);
-  /* 单次构建的 KV 读取上限：名录再大也只扫前 900 条，超限打日志自动停，
-     宁可少几个人，也不要一次扫描把当天额度打穿。 */
-  const allKeys = [...emailKeys, ...ghKeys];
-  const scanKeys = allKeys.slice(0, 900);
-  if (allKeys.length > scanKeys.length) {
-    console.warn(`[kv] creators scan capped: ${allKeys.length} -> ${scanKeys.length}`);
-  }
-  console.log(`[kv] creators rebuild: users=${emailKeys.length} gh=${ghKeys.length} reads=${scanKeys.length} list=0`);
-  const raws = await kvGetMany(env, scanKeys);
+  const { idx, emailKeys, ghKeys, raws } = records;
   const all = [];
   const seen = new Set();
   raws.forEach((raw, i) => {
@@ -4877,13 +5037,14 @@ const QUOTA_KEY = "submit:count:v1"; // { <sid>: 累计成功上架次数 } 仅�
  * 计算某账号当前在架的产品数（社区提交 + 托管工具）。
  * sid 用登录身份（email），社区产品归属用的是 handle —— 两者必须分别传。
  */
-async function ownedProductCount(env, sid, handle) {
+async function ownedProductCount(env, sid, handle, knownIdentity) {
   const [community, hosted] = await Promise.all([
     readCommunity(env),
     kvGetJSON(env, `hosted:user:${sid}`, []) || [],
   ]);
-  let identity = null;
-  if (isEmailLogin(sid)) {
+  /* 调用方（/quota）已经拿到登录态时直接复用，避免重复读 user:* 与别名解析 */
+  let identity = knownIdentity || null;
+  if (!identity && isEmailLogin(sid)) {
     const email = (await resolveCurrentEmail(env, sid)) || sid;
     const user = await kvGetJSON(env, `user:${email}`, null, true);
     const uid = user ? await ensureUserUid(env, email, user) : "";
@@ -5977,6 +6138,10 @@ async function handleApiInner(request, env, ctx) {
       return new Response(null, { status: 204, headers: corsFor(request) });
     }
 
+    /* 高频/高成本接口限流：必须放在鉴权和任何 KV 读之前，429 本身不产生 KV read */
+    const rateLimited = await apiRateLimitResponse(request, env, url);
+    if (rateLimited) return rateLimited;
+
     /* CSRF 兜底：浏览器跨站发起的写请求一定带 Origin，白名单外直接拒。
        会话 Cookie 是 SameSite=None（跨站要用），单靠 CORS 只挡「读响应」、
        挡不住「请求本身被发出去」，这里在入口补一道。
@@ -6592,6 +6757,7 @@ async function handleApiInner(request, env, ctx) {
     /* ---------- 退出登录 ---------- */
     if (url.pathname === "/auth/logout" && request.method === "POST") {
       const id = readCookie(request, SESSION_COOKIE) || readBearerSession(request);
+      if (id) sessionLookupCache.delete(id);
       if (id && env.PROFILES) {
         /* 先读一次拿到 email，好把 usess 索引一起清掉；会话记录坏了也必须能登出，
            所以解析失败只跳过索引清理，不阻断删除会话。 */
@@ -6738,7 +6904,7 @@ async function handleApiInner(request, env, ctx) {
 
     /* ---------- 当前用户 ---------- */
     if (url.pathname === "/me") {
-      const identity = await getIdentity(request, env);
+      const identity = await getIdentityCached(request, env);
       if (!identity) return json(request, { authenticated: false }, 401);
       if (identity.type === "email") {
         const email = identity.user.email;
@@ -6759,14 +6925,15 @@ async function handleApiInner(request, env, ctx) {
     /* ---------- 上架配额：前端提交页展示「前 N 免费 / 第 N+1 起 X 积分」 ---------- */
     if (url.pathname === "/quota" && request.method === "GET") {
       if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
-      const identity = await getIdentity(request, env);
+      const identity = await getIdentityCached(request, env);
       if (!identity) return json(request, { error: "请先登录" }, 401);
       const handle = (identity.user && identity.user.handle) || handleFromEmail(identity.login);
-      const [owned, snap, account] = await Promise.all([
-        ownedProductCount(env, identity.login, handle),
+      /* 登录态里已经带了完整资料，不再重复读一次 user:*；ownedProductCount 复用 identity 省掉别名解析 */
+      const [owned, snap] = await Promise.all([
+        ownedProductCount(env, identity.login, handle, identity),
         walletSnapshot(env, identity.login),
-        kvGetJSON(env, isEmailLogin(identity.login) ? `user:${identity.login}` : `profile:${identity.login}`, null, true),
       ]);
+      const account = identity.user || null;
       const freeLeft = Math.max(0, FREE_PRODUCT_QUOTA - owned.total);
       return json(request, {
         ok: true,
@@ -8600,7 +8767,7 @@ async function handleApiInner(request, env, ctx) {
         inventory: { cards: [], history: [] },
       };
       try {
-        const identity = await getIdentity(request, env);
+        const identity = await getIdentityCached(request, env);
         if (!identity) return json(request, base);
         const actor = await actorOf(env, identity);
         const [snap, inv] = await Promise.all([
@@ -11709,8 +11876,12 @@ async function handleApiInner(request, env, ctx) {
       if (!qRaw) return json(request, { query: "", users: [] });
 
       const q = qRaw.toLowerCase();
-      const users = await searchUsers(env, q, limit, imgBase);
-      return json(request, { query: qRaw, users });
+      /* 搜索一次要扫全部账号记录（走 5 分钟实例缓存），结果再按关键词短缓存，
+         避免外部脚本换 q 刷爆 reads */
+      return publicCachedJson(request, env, ctx, `search:${q}:${limit}`, 300, async () => {
+        const users = await searchUsers(env, q, limit, imgBase);
+        return json(request, { query: qRaw, users });
+      });
     }
 
     /* 帖子（信息流 / 发帖 / 点赞 / 评论）已下线，接口一并移除。
