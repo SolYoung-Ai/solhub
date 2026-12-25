@@ -13,7 +13,7 @@ BetaList,https://betalist.com/,https://betalist.com/submit,产品目录,en,login
 Peerlist,https://peerlist.io/,https://peerlist.io/launchpad,产品目录,en,login,free,todo,,,Peerlist Launchpad 发项目
 SaaSHub,https://www.saashub.com/,https://www.saashub.com/submit,产品目录,en,login,free,todo,,,提交 SolHub / 相关产品
 AlternativeTo,https://alternativeto.net/,https://alternativeto.net/manage/new/,产品目录,en,login,free,todo,,,新增产品条目
-Launching Next,https://www.launchingnext.com/,https://www.launchingnext.com/submit/,产品目录,en,none,free,blocked_captcha,,未提交,2026-12-19 核对：首页可访问，但 /submit/ 被反爬校验拦截（跳转到带 wsidchk 参数的地址并返回 404），浏览器点击与直达均失败 → 需用户手动访问或换网络提交
+Launching Next,https://www.launchingnext.com/,https://www.launchingnext.com/submit/,产品目录,en,none,free,blocked_captcha,,未提交,2026-12-24 复核：/submit/ 触发 Cloudflare 安全验证 → 停止，需用户手动提交校验拦截（跳转到带 wsidchk 参数的地址并返回 404），浏览器点击与直达均失败 → 需用户手动访问或换网络提交
 StartupBase,https://startupbase.io/,https://startupbase.io/submit,产品目录,en,login,free_queue,todo,,,免费队列
 DevHunt,https://devhunt.org/,https://devhunt.org/,产品目录,en,login,free,todo,,,开发者工具向
 SideProjectors,https://www.sideprojectors.com/,https://www.sideprojectors.com/,产品目录,en,login,free,todo,,,适合展示独立项目
@@ -33,9 +33,25 @@ AllMCPs,https://allmcps.com/,https://allmcps.com/submit,MCP 目录,en,none,free,
 AgentNDX,https://agentndx.ai/,https://agentndx.ai/submit/,MCP 目录,en,none,free,submitted,2026-12-20,Submission received，页面提示 48 小时内审核,免登录表单；协议勾选 MCP；github https://github.com/SolYoung-Ai/solhub；homepage https://solhub.work/mcp/；未选 $149 featured / $29/mo owner 付费项
 TechTools.cz Launchpad,https://techtools.cz/tools/launchpad/,https://techtools.cz/tools/launchpad/,产品目录,en,none,free,submitted,2026-12-20,立即上线（listing #23776）：https://techtools.cz/launchpad-api/listing/23776-solhub ；MCP 信息一并写入,No registration. No CAPTCHA. 免登录表单自动提交；分类 Productivity；带 MCP remote HTTP + API key + Free；private edit link 仅在浏览器本地一次性展示
 DevElif,https://develif.com/,https://develif.com/add,产品目录,en,none,free,already_listed,,已存在收录页：https://develif.com/s/solhub （免费 dofollow，分类 Developer Tools）；再次提交提示 This site is already listed.,2026-12-20 核对：免登录、免费、即时发布
-Twelve Tools,https://www.twelve.tools/,https://www.twelve.tools/submit-your-tool,产品目录,en,none,free,needs_badge,,未提交,2026-12-20 核对：免费档要求站内 homepage/footer 挂回链；付费 $25.20 起免回链 → 暂不提交，需用户决定是否加 footer badge
-SaaSLineup,https://saaslineup.com/,https://saaslineup.com/submit/,产品目录,en,none,free,needs_badge,,未提交,2026-12-20 核对：免登录免费档要求站内挂 badge（21 天未挂下架）；Featured $19/年或 $49 买断 → 暂不提交
-TheSaaSDir,https://thesaasdir.com/,https://thesaasdir.com/submit/,产品目录,en,none,free,needs_badge,,未提交,2026-12-20 核对：与 SaaSLineup 同运营方，免费档需挂 badge → 暂不提交
+Twelve Tools,https://www.twelve.tools/,https://www.twelve.tools/submit-your-tool,产品目录,en,none,free,submitted,2026-12-24,已上线：https://www.twelve.tools/solhub-work （Verify 通过，页面提示 Your website is live!）,2026-12-24 用户授权加 badge 后提交；页脚加入 Twelve Tools badge；上传新橙子 logo（solhub-mark.png）；edit hash 仅浏览器端展示
+SaaSLineup,https://saaslineup.com/,https://saaslineup.com/submit/,产品目录,en,none,free,submitted,2026-12-24,已上线：https://saaslineup.com/product/solhub/ （badge 复核通过）,2026-12-24 用户授权后在页脚加入 SaaSLineup badge；2026-12-25 验证产品页 200 且 SolHub 已显示
+TheSaaSDir,https://thesaasdir.com/,https://thesaasdir.com/submit/,产品目录,en,none,free,submitted,2026-12-24,已上线：https://thesaasdir.com/product/solhub/ （badge 复核通过）,2026-12-24 用户授权后在页脚加入 TheSaaSDir badge；2026-12-25 验证产品页 200 且 SolHub 已显示
+Hype Star,https://hypestar.org/,https://hypestar.org/submit,产品目录,en,none,free,submitted,2026-12-24,已上线：https://hypestar.org/project/solhub,2026-12-24 免登录免费；提交英文站 https://solhub.work/en/；页脚加入 Hype Star badge；2026-12-25 页面可访问
+Tiny Startups,https://www.tinystartups.com/,https://www.tinystartups.com/submit,发布平台,en,none,free,already_listed,,已收录（提交流程提示 SolHub is already on Tiny Startups）,2026-12-25 核对：站内已有 SolHub 列表，可选再次 launch（未重复提交，避免刷屏）
+FridayHunt,https://fridayhunt.com/,https://fridayhunt.com/projects/submit,发布平台,en,login,free,blocked_login,,未提交,2026-12-25 核对：提交跳转 sign-in（Google / 邮箱 magic link）
+ShipyCorn,https://shipycorn.com/,https://shipycorn.com/projects/submit,发布平台,en,login,free,blocked_login,,未提交,2026-12-25 核对：提交跳转 sign-in（Google / 邮箱 magic link）
+TinyLaunch,https://www.tinylaunch.com/,https://www.tinylaunch.com/dashboard/products/new,发布平台,en,login,free,blocked_login,,未提交,2026-12-25 核对：Standard Launch 免费，但提交需登录
+LaunchNest,https://launchnest.io/,https://launchnest.io/submit,发布平台,en,login,free,blocked_login,,未提交,2026-12-25 核对：Listing free forever，但提交需邮箱验证码登录
+Launch List,https://www.launch-list.org/,https://www.launch-list.org/submit,发布平台,en,login,free,blocked_login,,未提交,2026-12-25 核对：Sign in to submit your product
+FWFW,https://fwfw.app/,https://fwfw.app/submit,产品目录,en,login,free,blocked_login,,未提交,2026-12-25 核对：提交跳转登录页（邮箱 / Google / GitHub）
+Lifto,https://liftoapp.com/,https://liftoapp.com/submit,产品目录,en,login,free,blocked_login,,未提交,2026-12-25 核对：提交跳转登录页（邮箱 / Google）
+SaaSLocator,https://saaslocator.net/,https://saaslocator.net/submit,产品目录,en,login,free,blocked_login,,未提交,2026-12-25 核对：Sign in before submitting
+SaaSaur,https://saasaur.com/,https://saasaur.com/submit,产品目录,en,login,free,blocked_login,,未提交,2026-12-25 核对：需登录（Google / 邮箱）；免费档需 badge
+SaaSHammer,https://saashammer.net/,https://saashammer.net/submit,产品目录,en,login,free,blocked_login,,未提交,2026-12-25 核对：需登录（Google / 邮箱）
+Projecthunt,https://projecthunt.me/,https://projecthunt.me/submit/,产品目录,en,email,free,needs_manual_email,,未提交,2026-12-25 核对：访客需发邮件到 info@projecthunt.me（主题 Submission: product name）→ 待人工发邮件或放弃
+Wayfindio,https://wayfindio.com/,https://wayfindio.com/submit,产品目录,en,none,free,skip_irrelevant,,未提交,2026-12-25 核对：只收 AI 图像/视频/chatbot 等 AI 工具
+NAVS,https://navs.site/,https://navs.site/submit,产品目录,en,none,free,skip_irrelevant,,未提交,2026-12-25 核对：页面为 AI tool submission，定位不符
+Launchtory,https://launchtory.com/,https://launchtory.com/pricing,产品目录,en,link,free,skip_irrelevant,,未提交,2026-12-25 核对：免费需站内回链，且首页写 Submit your AI tool，定位不符
 Neeed Directory,https://neeed.directory/,https://neeed.directory/submit,产品目录,en,login,free,blocked_login,,未提交,2026-12-20 核对：免费档需先 sign-in（Continue with Free → sign-in）；dofollow 需挂 badge
 Awesome Indie,https://awesomeindie.com/,https://awesomeindie.com/submit,发布平台,en,login,free,blocked_login,,未提交,2026-12-20 核对：输入网址后弹 Google/Email 登录框；免费排期约 2027-05，可评论提前
 Firsto,https://firsto.co/,https://firsto.co/submit,发布平台,en,login,free,blocked_login,,未提交,2026-12-20 核对：/submit 跳转 sign-in 登录页
@@ -45,7 +61,7 @@ Startup Buffer,https://startupbuffer.com/,https://startupbuffer.com/site/submit,
 Protodex,https://protodex.io/,https://protodex.io/submit.html,MCP 目录,en,github,free,blocked_login,,未提交,2026-12-20 核对：免费社区档 $0 需通过 GitHub 提交 → 需 GitHub 登录
 MCP.directory,https://mcp.directory/,https://mcp.directory/submit,MCP 目录,en,none,free,submitted,2026-12-20,Server Submitted! 页面提示 24 小时内审核并发布，发布后邮件通知,免登录表单；GitHub repo https://github.com/SolYoung-Ai/solhub；短描述「Search 260+ human-verified indie products and free online tools from your AI client.」；邮箱 solhub@agent.qq.com
 MCP Server Hub (mcpserverhub.net),https://mcpserverhub.net/,https://mcpserverhub.net/submit,MCP 目录,en,none,free,submitted,2026-12-20,表单已提交（/api/submit 调用无报错）；人工审核中，搜索暂未显示,免登录表单；MCP Server / 分类 Research And Data / URL 源码仓库 / Server Config 写入远程 url https://mcp.solhub.work/mcp；广告 iframe 遮挡按钮，用 Tab+Enter 提交；需用逐字 type 触发 React 状态
-TrackMCP,https://www.trackmcp.com/,https://www.trackmcp.com/submit-mcp,MCP 目录,en,none,free,submitted,2026-12-20,页面提示 Thank you! Your tool has been submitted. We'll review it and email you a confirmation.,免登录表单（Always free）；GitHub repo + 邮箱；必填来源选 Google or another search engine
+TrackMCP,https://www.trackmcp.com/,https://www.trackmcp.com/submit-mcp,MCP 目录,en,none,free,submitted,2026-12-20,已上线：https://trackmcp.com/tool/solyoung-ai--solhub,免登录表单（Always free）；GitHub repo + 邮箱；必填来源选 Google or another search engine; 2026-12-25 收到上线通知邮件，TrackMCP 目录页已公开；可选注册账号查看分析（未注册）
 Smol Launch,https://smollaunch.com/,https://smollaunch.com/submit,发布平台,en,login,free,blocked_login,,未提交,2026-12-20 核对：粘贴 URL 后跳转 signup 要求创建账号（邮箱+密码或 Google）
 SaaSCity,https://saascity.io/,https://saascity.io/saascity?submit=1,发布平台,en,login,free_tier,submitted,2026-12-16,已认领到账号：Claimed to your account（Editorial Pool $0）,由 Launch Llama Tools 代提交；2026-12-24 用 solhub@agent.qq.com 注册并点击邮件确认，认领成功（免费 Editorial Pool，永久可索引页面，网站链接 nofollow）；未购买 Basic $19.99
 StartupTrusted,https://startuptrusted.com/,https://startuptrusted.com/submit,产品目录,en,login,free,blocked_login,,未提交,2026-12-20 核对：/submit 跳转 login，需 Google 或邮箱登录
@@ -60,9 +76,9 @@ IndieHunt,https://indiehunt.io/,https://indiehunt.io/submit,发布平台,en,logi
 Future Tools,https://www.futuretools.io/,https://futuretools.io/submit-a-tool,产品目录,en,none,free,skip_irrelevant,,未提交,2026-12-20 核对：免登录免费表单可填，但定位为纯 AI 工具目录，SolHub 非 AI 工具未投
 Listed Startups,https://listedstartups.com/,https://listedstartups.com/submit,产品目录,en,none,free,submitted,2026-12-21,已发布：https://listedstartups.com/companies/solhub （页面提示 A contributor published SolHub）,"免登录表单；Company；名称 SolHub / slug solhub / 类别 Developer Tools, AI, SaaS / 网站 https://solhub.work/；行业目录对人与 agent 开放"
 AgentTool.sh,https://agenttool.sh/,https://agenttool.sh/submit,MCP 目录,en,none,free,submitted,2026-12-21,SolHub has been submitted for scanning；工具页 https://agenttool.sh/tools/solhub,免登录表单；URL https://solhub.work/ / 名称 SolHub / 分类 Developer Tools / 描述提及 MCP 端点；站点做 agent-readiness 扫描后发布
-IgnLab Launch,https://launch.ignlab.net/,https://launch.ignlab.net/submit.html,产品目录,en,none,free,blocked_network,,未提交,2026-12-21 核对：免登录免费（表单有 2+2 简单算术题），但提交请求 Failed to fetch，重试仍失败 → 需用户手动提交
+IgnLab Launch,https://launch.ignlab.net/,https://launch.ignlab.net/submit.html,产品目录,en,none,free,submitted,2026-12-24,页面提示 Thanks! Your tool is in the queue. We review every submission before it goes live.,2026-12-24 重试成功（网络恢复）；免登录免费，算术题当时为 3+7=10；分类 Productivity / Free；邮箱 solhub@agent.qq.com求 Failed to fetch，重试仍失败 → 需用户手动提交
 EveryDev.ai,https://www.everydev.ai/,https://www.everydev.ai/create/tool,产品目录,en,login,free,blocked_login,,未提交,2026-12-21 核对：提交工具需 GitHub/Google 登录
-BuildVoyage,https://buildvoyage.com/,https://buildvoyage.com/submit,产品目录,en,none,free,blocked_network,,未提交,2026-12-21 核对：curl 可访问，但浏览器打开 chrome-error，无法填写 → 需用户手动提交
+BuildVoyage,https://buildvoyage.com/,https://buildvoyage.com/submit,产品目录,en,none,free,blocked_captcha,,未提交,2026-12-24 复核：/submit 触发 Cloudflare 安全验证 → 停止，需用户手动提交 需用户手动提交
 AISO Tools,https://aisotools.com/,https://aisotools.com/submit,产品目录,en,none,free,skip_irrelevant,,未提交,2026-12-21 核对：免登录免费，但只收 AI 工具，定位不符未投
 SaaSTweaks,https://saastweaks.com/,https://saastweaks.com/submit,产品目录,en,none,free,skip_irrelevant,,未提交,2026-12-21 核对：SaaS 优惠/额度目录，与 SolHub 不符未投
 Canopy Stack Launch directory,https://canopystack.dev/launches,https://canopystack.dev/launches,产品目录,en,none,free,submitted,2026-12-22,已上架：https://canopystack.dev/launches?listed=1&name=SolHub （提交后立即显示，无需审核）,免登录表单；名称/URL/一句话 pitch/分类 SaaS；站长声明目录保留最新 500 条且请求搜索引擎不索引（noindex），SEO 价值低，仅作曝光
@@ -83,13 +99,21 @@ Indie Internet Index,https://iii.social/,https://iii.social/submit,产品目录,
 BuildHop,https://buildhop.io/,https://buildhop.io/,发布平台,en,login,free,blocked_login,,未提交,2026-12-23 核对：提交入口跳转 /auth/sign-up 注册页
 AgentLaunch,https://agents-launch.lovable.app/,https://agents-launch.lovable.app/,发布平台,en,none,free,skip_irrelevant,,未提交,2026-12-23 核对：API only、面向 AI Agents 的发布板，与 SolHub（产品/工具目录）定位不符
 LaunchPact,https://www.launchpact.io/,https://www.launchpact.io/,发布平台,en,login,free,skip_irrelevant,,未提交,2026-12-23 核对：Product Hunt 互赞撮合平台，触及刷赞红线，不做
-Rakazo,https://rakazo.com/,https://rakazo.com/plugins/submit/,MCP 目录,en,none,free,submitted,2026-12-24,页面提示 Thanks. We'll email you when your plugin is reviewed.,免登录表单；提交 hosted MCP URL https://mcp.solhub.work/mcp 后自动抓取 solhub.work 元数据并补全；分类 Productivity；邮箱 solhub@agent.qq.com
+Rakazo,https://rakazo.com/,https://rakazo.com/plugins/submit/,MCP 目录,en,none,free,blocked_domain_email,2026-12-24,被拒：要求用产品域名邮箱重新提交,免登录表单；提交 hosted MCP URL https://mcp.solhub.work/mcp 后自动抓取 solhub.work 元数据并补全；分类 Productivity；邮箱 solhub@agent.qq.com; 2026-12-25 收到邮件「We couldn't list SolHub... Please resubmit using an email address on your product's domain」；solhub.work 未配置 MX 邮箱，无法提供域名邮箱 → 暂无法重提
 MCP Bundles,https://www.mcpbundles.com/,https://www.mcpbundles.com/mcp-analysis?intent=publish,MCP 目录,en,login,free,blocked_login,,未提交,2026-12-24 核对：输入端点后自动分析通过（5 tools discovered，security scan clean），继续发布需 Sign in 账号
 AIBase MCP,https://mcp.aibase.com/,https://mcp.aibase.com/submit,MCP 目录,en,login,free,blocked_login,,未提交,2026-12-24 核对：表单已填，点击 Submit 后跳转 aibase.com/auth/login 登录页
 HOL Plugins,https://hol.org/,https://hol.org/registry/plugins/submit,MCP 目录,en,login,free,blocked_login,,未提交,2026-12-24 核对：提交需登录账号
 LobeHub MCP Market,https://market.lobehub.com/,https://market.lobehub.com/s/publish-mcp,MCP 目录,en,login,free,blocked_login,,未提交,2026-12-24 核对：需通过 lhm CLI 浏览器 OIDC 登录并绑定 GitHub 后发布
 Grok Build Directory,https://grok-build.directory/,https://grok-build.directory/plugins/new,MCP 目录,en,login,free,blocked_login,,未提交,2026-12-24 核对：/plugins/new 跳转登录页（X / GitHub / Google）
 OpenTools,https://opentools.ai/,https://opentools.ai/friends/launch-mcp,MCP 目录,en,login,free,blocked_login,,未提交,2026-12-24 核对：Launch MCP 页面需登录后提交
+ConfettiSaaS,https://confettisaas.com/,https://confettisaas.com/submit,产品目录,en,login,free,blocked_login,,未提交,2026-12-24 核对：提交后跳转 sign-in（邮箱一次性验证码或 Google）
+Micro SaaS Examples,https://www.microsaasexamples.com/,https://www.microsaasexamples.com/submit,产品目录,en,none,paid,skip_paid,,未提交,2026-12-24 核对：Basic 档 $3（需 badge），Pro $29；无 $0 免费档 → 跳过
+Startup Fast,https://www.startupfa.st/,https://www.startupfa.st/projects/submit,发布平台,en,login,free,blocked_login,,未提交,2026-12-24 核对：Free Launch $0 需 badge，但提交页要求 Google 登录
+MarketingDB,https://marketingdb.live/,https://marketingdb.live/submit,产品目录,en,login,free,blocked_login,,未提交,2026-12-24 核对：Free listing $0（审核 3–6 周，需挂 badge）但最后一步要求 Sign in to launch
+ShipBoost,https://shipboost.io/,https://shipboost.io/submit,发布平台,en,login,free,blocked_login,,未提交,2026-12-24 核对：需创建账号才能提交
+Launchory,https://www.launchory.app/,https://www.launchory.app/submit,产品目录,en,login,paid,skip_paid,,未提交,2026-12-24 核对：提交需 $10（另有 $1 入口）；无免费档
+AltHunt,https://althunt.io/,https://althunt.io/new,产品目录,en,login,free,blocked_login,,未提交,2026-12-24 核对：提交需 Continue with Google
+Smartees,https://smartees.tech/,https://smartees.tech/submit,产品目录,en,none,free,blocked_domain,,未提交,2026-12-24 核对：域名已过期（smartees.tech has expired）
 Launch Llama Tools,https://tools.launchllama.co/,https://tools.launchllama.co/submit,发布平台,en,login,free,needs_badge,2026-12-16,SolHub 已收录（由上一轮提交）,2026-12-24 已在全站页脚挂 Launch Llama 徽章 + Launch MCP 伴随链接；如需在后台点 Check my badge，需邮箱+密码登录（未创建密码）；自动巡检会检测徽章
 PeerPush,https://peerpush.com/,https://peerpush.com/submit,产品目录,en,login_email_code,free,submitted,2026-12-20,SolHub 已在免费队列（排队约 4 个月）,"2026-12-24 用 solhub@agent.qq.com + 邮箱验证码登录，页面显示 ""This product is already waiting in the launch queue under another account / already on your account""，已确认归属；免费队列 $0，未购买 $45 Standard Launch"
 Tiny Startups,https://www.tinystartups.com/,https://www.tinystartups.com/,发布平台,en,login,mixed,blocked_expired,2026-12-15,审批链接已过期（14 天有效）,2026-12-24 打开原文 Approve 链接提示 This link has expired；站内工具/deal 位为 £69 付费，需重新提交后再评估免费队列
