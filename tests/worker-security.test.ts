@@ -1279,3 +1279,105 @@ describe("产品更新发布与删除", () => {
     expect(after.body.total).toBe(0);
   });
 });
+
+describe("管理后台充值订单", () => {
+  it("仅管理员可查看订单；支付宝订单核销后到账并标记已到账", async () => {
+    const { env, kv, billing } = makeEnv();
+    env.ADMIN_KEY = "test-admin-key";
+    env.OPCPAY_KEY = "opcpay-key";
+    await seedAccount(kv, { email: "admin@example.com", handle: "adminuser", uid: UID_A });
+    await seedSession(kv, "admin-session", { uid: UID_A, email: "admin@example.com" });
+    await seedAccount(kv, { email: "buyer2@example.com", handle: "buyer2", uid: UID_V });
+
+    await putJSON(kv, "pay:order:buyer2@example.com", {
+      idem: "ord-1",
+      sku: "sku-1000",
+      points: 1000,
+      price: 12,
+      at: "2026-12-26T01:00:00.000Z",
+      expire: "",
+    });
+    await putJSON(kv, "pay:pp:order:buyer2@example.com", {
+      at: "2026-12-26T02:00:00.000Z",
+      points: 3000,
+      price: 4,
+      currency: "USD",
+      provider: "paypal",
+      paypalOrderId: "PP-ORDER-1",
+      invoiceId: "inv-1",
+      status: "created",
+    });
+    await putJSON(kv, "pay:pp:orderid:PP-ORDER-1", {
+      uid: UID_V,
+      sid: "buyer2@example.com",
+      points: 3000,
+      price: 4,
+    });
+
+    const auth = { cookie: "admin-session", headers: { "X-Admin-Key": "test-admin-key" } };
+    const noKey = await request(env, "/admin/orders", { cookie: "admin-session" });
+    expect(noKey.status).toBe(401);
+    const list = await request(env, "/admin/orders", auth);
+    expect(list.status).toBe(200);
+    expect(list.body.total).toBe(2);
+    expect(list.body.pending).toBe(2);
+    const alipay = list.body.orders.find((o: any) => o.provider === "alipay");
+    expect(alipay).toMatchObject({
+      login: "buyer2@example.com",
+      points: 1000,
+      amount: 12,
+      currency: "CNY",
+      status: "created",
+    });
+    const paypal = list.body.orders.find((o: any) => o.provider === "paypal");
+    expect(paypal).toMatchObject({
+      login: "buyer2@example.com",
+      points: 3000,
+      amount: 4,
+      currency: "USD",
+      paypalOrderId: "PP-ORDER-1",
+    });
+    /* pay:pp:orderid:* 是反查映射，不能被当成订单返回 */
+    expect(list.body.orders.some((o: any) => String(o.key).includes("orderid"))).toBe(false);
+
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.endsWith("/access")) {
+        return new Response(JSON.stringify({ remaining: 1000, capability_status: "ENABLED" }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      if (url.endsWith("/consume")) {
+        return new Response(JSON.stringify({ status: "SUCCEEDED", confirmed: true }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      throw new Error(`unexpected fetch: ${url}`);
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const noKeySettle = await request(env, "/admin/orders/settle", {
+      method: "POST",
+      cookie: "admin-session",
+      body: { login: "buyer2@example.com" },
+    });
+    expect(noKeySettle.status).toBe(401);
+
+    const settle = await request(env, "/admin/orders/settle", {
+      method: "POST",
+      body: { login: "buyer2@example.com" },
+      ...auth,
+    });
+    expect(settle.status).toBe(200);
+    expect(settle.body).toMatchObject({ ok: true, added: 1000, balance: 1000 });
+    expect((await billing.snapshot(UID_V)).wallet.balance).toBe(1000);
+
+    const after = await request(env, "/admin/orders", auth);
+    const alipayAfter = after.body.orders.find((o: any) => o.provider === "alipay");
+    expect(alipayAfter.status).toBe("granted");
+    expect(alipayAfter.grantedAt).toBeTruthy();
+    expect(after.body.pending).toBe(1);
+  });
+});

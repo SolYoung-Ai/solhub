@@ -6018,6 +6018,49 @@ async function paySettle(env, sid) {
 }
 
 /**
+ * 管理后台「充值订单」视图：汇总 KV 里当前保留的下单记录。
+ * - 支付宝/一人付：pay:order:<email>，每账号覆盖写最近一笔，管理端核销成功后补 status=granted；
+ * - PayPal：pay:pp:order:<email>，status 为 created / pending / granted。
+ * 注意前缀必须带末尾冒号：pay:pp:orderid:<id> 是 PayPal 订单反查映射，不能被误收。
+ * 这是「最近/待处理订单」运营视图，不是永久账单（PayPal 键有 14 天 TTL，支付宝键每账号只留最近一笔）。
+ */
+async function listAdminPayOrders(env) {
+  const groups = [
+    { prefix: "pay:order:", provider: "alipay" },
+    { prefix: "pay:pp:order:", provider: "paypal" },
+  ];
+  const out = [];
+  for (const group of groups) {
+    const names = await listKeys(env, group.prefix, 500);
+    if (!names.length) continue;
+    const raws = await kvGetMany(env, names);
+    names.forEach((name, i) => {
+      const raw = raws[i];
+      if (!raw) return;
+      let rec;
+      try { rec = JSON.parse(raw); } catch { return; }
+      out.push({
+        key: name,
+        login: name.slice(group.prefix.length),
+        provider: group.provider,
+        points: Number(rec.points) || 0,
+        amount: rec.price === undefined || rec.price === null ? "" : rec.price,
+        currency: rec.currency || (group.provider === "alipay" ? "CNY" : "USD"),
+        at: rec.at || "",
+        status: rec.status || "created",
+        txn: String(rec.txn || ""),
+        paypalOrderId: String(rec.paypalOrderId || ""),
+        invoiceId: String(rec.invoiceId || ""),
+        grantedAt: rec.grantedAt || "",
+        expire: rec.expire || "",
+      });
+    });
+  }
+  out.sort((a, b) => String(b.at).localeCompare(String(a.at)));
+  return out.slice(0, 200);
+}
+
+/**
  * 结算一次邀请：被邀请人注册成功后调用。
  * - 码无效 / 邀请人不存在 / 自己邀自己 → 静默忽略（注册不能因为推荐失败而失败）
  * - 同一个被邀请人只发一次（ref:claim:<sid> 是幂等标记）
@@ -10473,6 +10516,70 @@ async function handleApiInner(request, env, ctx) {
       const row = await kvGetJSON(env, aiMineItemKey(sid, id), null, true);
       if (!row || !row.data) return json(request, { error: "这条分析不存在或已删除" }, 404);
       return json(request, { ok: true, ...row });
+    }
+
+    /* ---------- 充值订单：列表（支付宝 + PayPal 当前订单汇总） ---------- */
+    if (url.pathname === "/admin/orders" && request.method === "GET") {
+      const gate = await requireAdmin(request, env);
+      if (gate.error) return gate.error;
+      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
+      const orders = await listAdminPayOrders(env);
+      const pending = orders.filter((o) => o.status !== "granted").length;
+      return json(request, { ok: true, total: orders.length, pending, orders });
+    }
+
+    /* ---------- 充值订单：支付宝订单查询并核销（复用用户侧同一套幂等核销） ---------- */
+    if (url.pathname === "/admin/orders/settle" && request.method === "POST") {
+      const gate = await requireAdmin(request, env);
+      if (gate.error) return gate.error;
+      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
+      let body = {};
+      try { body = await request.json(); } catch { body = {}; }
+      const login = String(body.login || "").trim().toLowerCase();
+      if (!login) return json(request, { error: "缺少用户邮箱" }, 400);
+      let r;
+      try {
+        r = await paySettle(env, login);
+      } catch (err) {
+        return json(request, { ok: false, error: (err && err.message) || "核销失败，账号可能不存在" }, 400);
+      }
+      if (r.error) return json(request, { ok: false, error: r.error, busy: !!r.busy }, 502);
+      /* 核销到账后给下单键补标记，管理列表即可区分「待核销 / 已到账」 */
+      if (Number(r.added) > 0) {
+        const orderKey = `pay:order:${login}`;
+        const rec = await kvGetJSON(env, orderKey, null, true);
+        if (rec) {
+          await kvPutJSON(env, orderKey, {
+            ...rec,
+            status: "granted",
+            grantedAt: new Date().toISOString(),
+            grantedPoints: Number(r.added) || 0,
+          });
+        }
+      }
+      return json(request, { ok: true, added: Number(r.added) || 0, busy: !!r.busy, balance: r.balance ?? null });
+    }
+
+    /* ---------- 充值订单：PayPal 查单并 capture 入账（与用户点「我已付款」走同一路径） ---------- */
+    if (url.pathname === "/admin/orders/paypal-sync" && request.method === "POST") {
+      const gate = await requireAdmin(request, env);
+      if (gate.error) return gate.error;
+      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
+      let body = {};
+      try { body = await request.json(); } catch { body = {}; }
+      const login = String(body.login || "").trim().toLowerCase();
+      if (!login) return json(request, { error: "缺少用户邮箱" }, 400);
+      try {
+        const out = await paypalCaptureForAccount(env, { login });
+        if (!out.ok) return json(request, { ok: false, error: out.error || "PayPal 查单失败" }, 400);
+        return json(request, { ok: true, ...out });
+      } catch (err) {
+        if (err instanceof BillingRequestError) {
+          return json(request, { ok: false, error: "这笔 PayPal 交易已绑定其它账号，请核对后用交易号手动确认" }, 409);
+        }
+        console.error("[admin] paypal-sync error:", err && err.message ? err.message : err);
+        return json(request, { ok: false, error: "PayPal 入账失败，请稍后重试或用交易号手动确认" }, 502);
+      }
     }
 
     /* ---------- 钱包：管理员手动调整积分 ----------

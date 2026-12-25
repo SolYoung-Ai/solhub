@@ -171,6 +171,56 @@ export const adminVerifyProduct = (slug: string, verified: boolean) =>
     body: JSON.stringify({ verified }),
   });
 
+/* ---------------- 充值订单（/admin/orders） ---------------- */
+
+export interface AdminOrder {
+  /** KV 完整键名，用作 React key */
+  key: string;
+  /** 下单账号（邮箱） */
+  login: string;
+  provider: "alipay" | "paypal";
+  points: number;
+  amount: number | string;
+  /** 支付宝为 CNY（¥），PayPal 为 USD（$） */
+  currency: string;
+  at: string;
+  /** created / pending / granted；支付宝订单核销后由管理接口补 granted */
+  status: string;
+  txn: string;
+  paypalOrderId: string;
+  invoiceId: string;
+  grantedAt: string;
+  expire: string;
+}
+
+export const adminOrders = () =>
+  call<{ total: number; pending: number; orders: AdminOrder[] }>("/admin/orders");
+
+/** 支付宝订单：向支付渠道查询并核销，成功后幂等发放积分 */
+export const adminOrderSettle = (login: string) =>
+  call<{ ok: boolean; added: number; busy: boolean; balance: number | null }>("/admin/orders/settle", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ login }),
+  });
+
+/** PayPal 订单：向 PayPal 查单，已批准则 capture 并入账 */
+export const adminOrderPaypalSync = (login: string) =>
+  call<{
+    ok: boolean;
+    status?: string;
+    points?: number;
+    price?: number;
+    currency?: string;
+    txn?: string;
+    balance?: number;
+    busy?: boolean;
+  }>("/admin/orders/paypal-sync", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ login }),
+  });
+
 /* ---------------- 积分兑换码 ---------------- */
 
 export interface AdminRedeemCode {

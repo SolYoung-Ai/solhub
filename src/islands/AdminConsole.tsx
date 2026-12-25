@@ -6,11 +6,10 @@ import {
   Copy,
   Download,
   KeyRound,
-  ListChecks,
   Loader2,
   Lock,
   LockOpen,
-  Package,
+  RefreshCw,
   Search,
   ShieldCheck,
   Ticket,
@@ -21,25 +20,25 @@ import {
 import { p } from "@/lib/paths";
 import GoldBadge from "@/components/GoldBadge";
 import Avatar from "@/components/Avatar";
-import AdminTasks from "@/islands/AdminTasks";
 import { copyText } from "@/lib/utils";
 import {
   adminBan,
   adminDeleteUser,
-  adminProducts,
+  adminOrderPaypalSync,
+  adminOrderSettle,
+  adminOrders,
   adminRedeemCreate,
   adminRedeemList,
   adminResetPassword,
   adminStats,
   adminUsers,
-  adminVerifyProduct,
   adminVerifyUser,
   adminWalletAdjust,
   adminPaypalConfirm,
   setAdminKey,
   unlockAdmin,
+  type AdminOrder,
   type AdminRedeemCode,
-  type AdminProduct,
   type AdminStats,
   type AdminUser,
 } from "@/lib/admin";
@@ -62,16 +61,26 @@ function Tag({ tone, children }: { tone: "accent" | "gold" | "danger" | "muted" 
   );
 }
 
+function formatAdminTime(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
 export default function AdminConsole({ locale = "zh" }: { locale?: Locale }) {
   const [gate, setGate] = useState<"loading" | "unauthorized" | "forbidden" | "locked" | "ok">("loading");
   const [pass, setPass] = useState("");
   const [passBusy, setPassBusy] = useState(false);
   const [passErr, setPassErr] = useState<string | null>(null);
   const [stats, setStats] = useState<AdminStats | null>(null);
-  const [tab, setTab] = useState<"users" | "products" | "redeem" | "tasks">("users");
+  const [tab, setTab] = useState<"users" | "orders" | "redeem">("users");
   const [q, setQ] = useState("");
   const [users, setUsers] = useState<AdminUser[]>([]);
-  const [products, setProducts] = useState<AdminProduct[]>([]);
+  /* 充值订单（支付宝 pay:order:* + PayPal pay:pp:order:*） */
+  const [orders, setOrders] = useState<AdminOrder[]>([]);
+  const [ordersBusy, setOrdersBusy] = useState(false);
+  const [orderActionKey, setOrderActionKey] = useState<string | null>(null);
   /* 兑换码生成 */
   const [redeemPoints, setRedeemPoints] = useState(1000);
   const [redeemCount, setRedeemCount] = useState(1);
@@ -215,7 +224,7 @@ export default function AdminConsole({ locale = "zh" }: { locale?: Locale }) {
     setAdminKey("");
     setStats(null);
     setUsers([]);
-    setProducts([]);
+    setOrders([]);
     setPass("");
     setPassErr(null);
     setGate("locked");
@@ -230,14 +239,60 @@ export default function AdminConsole({ locale = "zh" }: { locale?: Locale }) {
     else setError(res.error || "加载失败");
   }, []);
 
-  const loadProducts = useCallback(async () => {
-    setBusy(true);
-    const res = await adminProducts();
-    setBusy(false);
-    if (res.status === "ok" && res.data) setProducts(res.data.products);
+  const loadOrders = useCallback(async () => {
+    setOrdersBusy(true);
+    const res = await adminOrders();
+    setOrdersBusy(false);
+    if (res.status === "ok" && res.data) setOrders(res.data.orders || []);
     else if (res.status === "locked") setGate("locked");
     else setError(res.error || "加载失败");
   }, []);
+
+  /** 支付宝订单：向渠道查询并核销，已付款才到账（与用户侧 /pay/sync 同一套幂等逻辑） */
+  const settleOrder = async (o: AdminOrder) => {
+    if (orderActionKey) return;
+    if (!window.confirm(`向支付渠道查询并核销 ${o.login} 的 ${o.points} 积分订单？仅已付款才会到账。`)) return;
+    setOrderActionKey(o.key);
+    setError(null);
+    try {
+      const res = await adminOrderSettle(o.login);
+      if (res.status === "locked") return setGate("locked");
+      if (res.status !== "ok" || !res.data) {
+        setError(res.error || "核销失败");
+        return;
+      }
+      const d = res.data;
+      if (d.added > 0) flash(`已核销到账 +${d.added} 积分${d.balance !== null ? `（余额 ${d.balance}）` : ""}`);
+      else if (d.busy) flash("订单处理中，请稍后再次刷新");
+      else flash("未查询到已付款金额，暂未到账");
+      await loadOrders();
+    } finally {
+      setOrderActionKey(null);
+    }
+  };
+
+  /** PayPal 订单：向 PayPal 查单，已批准则 capture 入账 */
+  const syncOrder = async (o: AdminOrder) => {
+    if (orderActionKey) return;
+    setOrderActionKey(o.key);
+    setError(null);
+    try {
+      const res = await adminOrderPaypalSync(o.login);
+      if (res.status === "locked") return setGate("locked");
+      if (res.status !== "ok" || !res.data) {
+        setError(res.error || "PayPal 查单失败");
+        return;
+      }
+      const d = res.data;
+      if (d.status === "granted") flash(`PayPal 已入账${d.points ? ` +${d.points} 积分` : ""}${d.balance !== undefined ? `（余额 ${d.balance}）` : ""}`);
+      else if (d.status === "pending") flash(d.busy ? "PayPal 查单处理中，请稍后再试" : "PayPal 尚未完成付款，暂未到账");
+      else if (d.status === "none") flash("该账号没有待处理的 PayPal 订单");
+      else flash("已同步 PayPal 订单状态");
+      await loadOrders();
+    } finally {
+      setOrderActionKey(null);
+    }
+  };
 
   useEffect(() => {
     void loadStats();
@@ -246,9 +301,9 @@ export default function AdminConsole({ locale = "zh" }: { locale?: Locale }) {
   useEffect(() => {
     if (gate !== "ok") return;
     if (tab === "users") void loadUsers(q);
-    if (tab === "products") void loadProducts();
+    if (tab === "orders") void loadOrders();
     if (tab === "redeem") void loadRedeem();
-  }, [gate, tab, q, loadUsers, loadProducts]);
+  }, [gate, tab, q, loadUsers, loadOrders, loadRedeem]);
 
   const run = async (fn: () => Promise<{ status: string; error?: string }>, okMsg: string, after?: () => void) => {
     setBusy(true);
@@ -340,10 +395,9 @@ export default function AdminConsole({ locale = "zh" }: { locale?: Locale }) {
   }
 
   const TABS = [
-    { key: "users" as const, label: "用户", icon: UserRound },
-    { key: "products" as const, label: "产品", icon: Package },
-    { key: "redeem" as const, label: "积分", icon: Ticket },
-    { key: "tasks" as const, label: "任务", icon: ListChecks },
+    { key: "users" as const, label: "注册用户", icon: UserRound },
+    { key: "orders" as const, label: "充值订单", icon: Wallet },
+    { key: "redeem" as const, label: "兑换码", icon: Ticket },
   ];
 
   return (
@@ -395,7 +449,7 @@ export default function AdminConsole({ locale = "zh" }: { locale?: Locale }) {
       </div>
 
       {/* 搜索（用户） */}
-      {tab !== "products" && tab !== "redeem" && tab !== "tasks" && (
+      {tab === "users" && (
         <div className="py-3">
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -522,88 +576,97 @@ export default function AdminConsole({ locale = "zh" }: { locale?: Locale }) {
         </ul>
       )}
 
-      {/* 产品列表 */}
-      {/* 兑换码 */}
-      {tab === "redeem" && (
+      {/* 充值订单 */}
+      {tab === "orders" && (
         <div className="border-t border-border pt-4">
-          <div className="card p-4">
-            <p className="text-[13px] font-semibold text-foreground">生成积分兑换码</p>
-            <p className="mt-0.5 text-[12px] text-muted-foreground">
-              选额度 → 生成 → 复制发给用户。每张码只能用一次，用户兑换后自动进钱包明细。
-            </p>
-
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              {[1000, 3000, 5000].map((v) => (
-                <button
-                  key={v}
-                  type="button"
-                  onClick={() => setRedeemPoints(v)}
-                  className={`rounded-full border px-3.5 py-1.5 text-[12px] font-medium transition-colors ${
-                    redeemPoints === v
-                      ? "border-accent bg-accent/10 text-accent"
-                      : "border-border text-muted-foreground hover:border-accent/40 hover:text-foreground"
-                  }`}
-                >
-                  {v} 积分
-                </button>
-              ))}
-              <span className="ml-1 text-[12px] text-muted-foreground">数量</span>
-              <input
-                type="number"
-                min={1}
-                max={100}
-                value={redeemCount}
-                onChange={(e) => setRedeemCount(Math.min(100, Math.max(1, Number(e.target.value) || 1)))}
-                className="w-16 rounded-[10px] border border-border bg-secondary/40 px-2 py-1.5 text-center text-[12px] outline-none focus:border-accent"
-              />
-              <button type="button" onClick={() => void createRedeem()} disabled={redeemBusy} className="btn btn-accent btn-sm">
-                {redeemBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Ticket className="h-3.5 w-3.5" />}
-                {redeemBusy ? "生成中…" : "生成"}
-              </button>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2 text-[12px]">
+              <span className="rounded-full border border-border px-2.5 py-1 text-muted-foreground">
+                订单 <b className="text-foreground">{orders.length}</b>
+              </span>
+              <span className="rounded-full border border-border px-2.5 py-1 text-muted-foreground">
+                待处理 <b className="text-foreground">{orders.filter((o) => o.status !== "granted").length}</b>
+              </span>
             </div>
+            <button
+              type="button"
+              onClick={() => void loadOrders()}
+              disabled={ordersBusy}
+              className="inline-flex items-center gap-1 text-[12px] text-accent hover:underline disabled:opacity-50"
+            >
+              <RefreshCw className={`h-3 w-3 ${ordersBusy ? "animate-spin" : ""}`} /> 刷新
+            </button>
+          </div>
+          <p className="mt-2 text-[12px] text-muted-foreground">
+            汇总当前保留的充值订单：支付宝每个账号只保留最近一笔，PayPal 订单保留 14 天。这里是待处理 / 近期订单视图，不是永久账单。
+          </p>
 
-            {freshCodes.length > 0 && (
-              <div className="mt-4 rounded-[10px] border border-success/30 bg-success/5 p-3">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-[12px] font-semibold text-success">刚生成的 {freshCodes.length} 张（{freshCodes[0].points} 积分 / 张）</p>
-                  <div className="flex shrink-0 items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => void copyText(freshCodes.map((c) => c.code).join("\n")).then((ok) => ok && flash("已复制全部兑换码"))}
-                      className="btn btn-outline btn-xs"
-                    >
-                      <Copy className="h-3 w-3" /> 复制全部
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        downloadCsv(freshCodes, `solhub-redeem-${freshCodes[0].points}-${new Date().toISOString().slice(0, 10)}.csv`)
-                      }
-                      className="btn btn-outline btn-xs"
-                    >
-                      <Download className="h-3 w-3" /> CSV
-                    </button>
-                  </div>
-                </div>
-                <ul className="mt-2 grid gap-1.5 sm:grid-cols-2">
-                  {freshCodes.map((c) => (
-                    <li key={c.code} className="flex items-center justify-between gap-2 rounded-[14px] border border-border bg-card px-2.5 py-1.5">
-                      <code className="font-mono text-[12px] tracking-wide text-foreground">{c.code}</code>
+          {ordersBusy && orders.length === 0 && (
+            <div className="flex items-center justify-center gap-2 py-14 text-sm text-muted-foreground">
+              <Loader2 className="h-4 w-4 animate-spin" /> 加载中…
+            </div>
+          )}
+          {!ordersBusy && orders.length === 0 && (
+            <p className="py-14 text-center text-sm text-muted-foreground">暂无充值订单</p>
+          )}
+          {orders.length > 0 && (
+            <ul className="mt-3 divide-y divide-border border-y border-border">
+              {orders.map((o) => {
+                const granted = o.status === "granted";
+                const busyThis = orderActionKey === o.key;
+                const amountText = o.amount === "" ? "" : `${o.currency === "CNY" ? "¥" : "$"}${o.amount}`;
+                return (
+                  <li key={o.key} className="flex items-start gap-3 py-3">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="truncate text-[13px] font-bold text-foreground">{o.login}</span>
+                        <Tag tone={o.provider === "alipay" ? "accent" : "muted"}>
+                          {o.provider === "alipay" ? "支付宝" : "PayPal"}
+                        </Tag>
+                        {granted ? (
+                          <Tag tone="gold">已到账</Tag>
+                        ) : o.status === "pending" ? (
+                          <Tag tone="warn">待确认</Tag>
+                        ) : (
+                          <Tag tone="warn">待核销</Tag>
+                        )}
+                      </div>
+                      <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] text-muted-foreground">
+                        <span className="font-semibold text-foreground">{o.points} 积分</span>
+                        {amountText && <span>{amountText}</span>}
+                        {o.at && <span>下单 {formatAdminTime(o.at)}</span>}
+                        {granted && o.grantedAt && <span>到账 {formatAdminTime(o.grantedAt)}</span>}
+                      </div>
+                      {(o.txn || o.paypalOrderId || o.invoiceId) && (
+                        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[11px] text-muted-foreground">
+                          {o.txn && <span>交易号 {o.txn}</span>}
+                          {!o.txn && o.paypalOrderId && <span>订单 {o.paypalOrderId}</span>}
+                          {o.invoiceId && <span>账单 {o.invoiceId}</span>}
+                        </div>
+                      )}
+                    </div>
+                    {!granted && (
                       <button
                         type="button"
-                        onClick={() => void copyText(c.code).then((ok) => ok && flash("已复制 " + c.code))}
-                        className="text-muted-foreground hover:text-accent"
-                        aria-label="复制兑换码"
+                        disabled={!!orderActionKey}
+                        onClick={() => (o.provider === "alipay" ? void settleOrder(o) : void syncOrder(o))}
+                        className="btn btn-outline btn-xs shrink-0"
                       >
-                        <Copy className="h-3.5 w-3.5" />
+                        {busyThis ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
+                        {o.provider === "alipay"
+                          ? busyThis
+                            ? "核销中…"
+                            : "查询并核销"
+                          : busyThis
+                            ? "同步中…"
+                            : "同步 PayPal"}
                       </button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </div>
-
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
           <div className="mt-4 card p-4">
             <p className="text-[13px] font-semibold text-foreground">手动调整积分</p>
             <p className="mt-0.5 text-[12px] text-muted-foreground">
@@ -704,6 +767,89 @@ export default function AdminConsole({ locale = "zh" }: { locale?: Locale }) {
               {ppNotice && <span className="text-[12px] text-muted-foreground">{ppNotice}</span>}
             </div>
           </div>
+        </div>
+      )}
+
+      {/* 兑换码 */}
+      {tab === "redeem" && (
+        <div className="border-t border-border pt-4">
+          <div className="card p-4">
+            <p className="text-[13px] font-semibold text-foreground">生成积分兑换码</p>
+            <p className="mt-0.5 text-[12px] text-muted-foreground">
+              选额度 → 生成 → 复制发给用户。每张码只能用一次，用户兑换后自动进钱包明细。
+            </p>
+
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              {[1000, 3000, 5000].map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  onClick={() => setRedeemPoints(v)}
+                  className={`rounded-full border px-3.5 py-1.5 text-[12px] font-medium transition-colors ${
+                    redeemPoints === v
+                      ? "border-accent bg-accent/10 text-accent"
+                      : "border-border text-muted-foreground hover:border-accent/40 hover:text-foreground"
+                  }`}
+                >
+                  {v} 积分
+                </button>
+              ))}
+              <span className="ml-1 text-[12px] text-muted-foreground">数量</span>
+              <input
+                type="number"
+                min={1}
+                max={100}
+                value={redeemCount}
+                onChange={(e) => setRedeemCount(Math.min(100, Math.max(1, Number(e.target.value) || 1)))}
+                className="w-16 rounded-[10px] border border-border bg-secondary/40 px-2 py-1.5 text-center text-[12px] outline-none focus:border-accent"
+              />
+              <button type="button" onClick={() => void createRedeem()} disabled={redeemBusy} className="btn btn-accent btn-sm">
+                {redeemBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Ticket className="h-3.5 w-3.5" />}
+                {redeemBusy ? "生成中…" : "生成"}
+              </button>
+            </div>
+
+            {freshCodes.length > 0 && (
+              <div className="mt-4 rounded-[10px] border border-success/30 bg-success/5 p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[12px] font-semibold text-success">刚生成的 {freshCodes.length} 张（{freshCodes[0].points} 积分 / 张）</p>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => void copyText(freshCodes.map((c) => c.code).join("\n")).then((ok) => ok && flash("已复制全部兑换码"))}
+                      className="btn btn-outline btn-xs"
+                    >
+                      <Copy className="h-3 w-3" /> 复制全部
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        downloadCsv(freshCodes, `solhub-redeem-${freshCodes[0].points}-${new Date().toISOString().slice(0, 10)}.csv`)
+                      }
+                      className="btn btn-outline btn-xs"
+                    >
+                      <Download className="h-3 w-3" /> CSV
+                    </button>
+                  </div>
+                </div>
+                <ul className="mt-2 grid gap-1.5 sm:grid-cols-2">
+                  {freshCodes.map((c) => (
+                    <li key={c.code} className="flex items-center justify-between gap-2 rounded-[14px] border border-border bg-card px-2.5 py-1.5">
+                      <code className="font-mono text-[12px] tracking-wide text-foreground">{c.code}</code>
+                      <button
+                        type="button"
+                        onClick={() => void copyText(c.code).then((ok) => ok && flash("已复制 " + c.code))}
+                        className="text-muted-foreground hover:text-accent"
+                        aria-label="复制兑换码"
+                      >
+                        <Copy className="h-3.5 w-3.5" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
 
           <div className="mt-4">
             <div className="flex items-center justify-between">
@@ -746,57 +892,6 @@ export default function AdminConsole({ locale = "zh" }: { locale?: Locale }) {
             )}
           </div>
         </div>
-      )}
-
-      {/* 权益任务配置 */}
-      {tab === "tasks" && <AdminTasks onLocked={() => setGate("locked")} />}
-
-      {tab === "products" && (
-        <ul className="divide-y divide-border border-t border-border">
-          {busy && products.length === 0 && (
-            <li className="flex items-center justify-center gap-2 py-14 text-sm text-muted-foreground">
-              <Loader2 className="h-4 w-4 animate-spin" /> 加载中…
-            </li>
-          )}
-          {products.map((prod) => (
-            <li key={prod.slug} className="flex items-start gap-3 py-4">
-              {prod.icon ? (
-                <img src={prod.icon} alt="" className="h-10 w-10 shrink-0 rounded-[10px] border border-border object-cover" />
-              ) : (
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-border bg-secondary">
-                  <Package className="h-4 w-4 text-muted-foreground" />
-                </div>
-              )}
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="truncate font-bold text-foreground">{prod.name}</span>
-                  {prod.verified ? <Tag tone="gold">Verified</Tag> : <Tag tone="muted">未 Verified</Tag>}
-                  <Tag tone="muted">{prod.source === "catalog" ? "官方目录" : "用户上传"}</Tag>
-                </div>
-                <div className="mt-0.5 truncate text-[13px] text-muted-foreground">
-                  {prod.slug}
-                  {prod.submittedBy ? ` · 提交者 ${prod.submittedBy}` : ""}
-                </div>
-                <div className="mt-2">
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() =>
-                      void run(
-                        () => adminVerifyProduct(prod.slug, !prod.verified),
-                        prod.verified ? `已取消 ${prod.name} 的 Verified` : `已把 ${prod.name} 设为 Verified`,
-                        () => void loadProducts(),
-                      )
-                    }
-                    className="btn btn-outline btn-xs"
-                  >
-                    <BadgeCheck className="h-3.5 w-3.5" /> {prod.verified ? "取消 Verified" : "设为 Verified"}
-                  </button>
-                </div>
-              </div>
-            </li>
-          ))}
-        </ul>
       )}
     </div>
   );
