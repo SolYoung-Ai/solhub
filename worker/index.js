@@ -3693,8 +3693,12 @@ const OFFICIAL_LOGIN = "solhub@solyoung.top";
 const CREATORS_TTL_MS = 5 * 60 * 1000;
 /* 一次最多枚举多少账号。此前是 500 且没有分页，第 501 个账号会静默不出现在名录里。 */
 const CREATORS_SCAN = 2000;
+/* 名录与统计的整包快照：每小时由定时任务刷新一次，所有机房/请求只读这一份，
+   不再各自逐键扫 80+ 个 user:*，否则多机房各算一遍就能把 KV reads 打穿。 */
+const CREATORS_SNAPSHOT_KEY = "public:creators:v1";
 
 let creatorsCache = null; // { at: number, list: Array }
+let creatorsSnapshotDirty = false;
 
 function dropCreatorsCache() {
   creatorsCache = null;
@@ -3702,6 +3706,8 @@ function dropCreatorsCache() {
   userRecordsCache = null;
   /* 资料 / 认证 / 封禁等写入后清掉实例内登录态缓存，避免 /me 15 秒内还显示旧资料 */
   sessionLookupCache.clear();
+  /* 本实例已知数据变化：下次读名录/统计时重建快照，其它实例最多次日/整点刷新 */
+  creatorsSnapshotDirty = true;
 }
 
 
@@ -4924,12 +4930,39 @@ async function buildCreatorsList(env, imgBase) {
   return all.filter((x) => !banned.has(String(x.login).toLowerCase()));
 }
 
+/** 重建整包快照并写入单个 KV 键（名录 + 公开账号统计）。 */
+async function refreshCreatorsSnapshot(env, imgBase) {
+  const list = await buildCreatorsList(env, imgBase);
+  const stats = creatorsPublicStats(list);
+  creatorsCache = { at: Date.now(), list };
+  creatorsSnapshotDirty = false;
+  const snap = { builtAt: new Date().toISOString(), stats, list };
+  try {
+    await kvPutJSON(env, CREATORS_SNAPSHOT_KEY, snap);
+  } catch (err) {
+    console.warn("[creators] snapshot save failed:", String((err && err.message) || err));
+  }
+  return snap;
+}
+
+/** 读整包快照：平时只读 public:creators:v1 一个键；缺失或本实例写入变更后重建一次。 */
+async function readCreatorsSnapshot(env, imgBase) {
+  if (creatorsSnapshotDirty) return refreshCreatorsSnapshot(env, imgBase);
+  const raw = await kvGetJSON(env, CREATORS_SNAPSHOT_KEY, null);
+  if (raw && Array.isArray(raw.list)) {
+    const list = raw.list;
+    const stats = raw.stats && typeof raw.stats === "object" ? raw.stats : creatorsPublicStats(list);
+    return { builtAt: raw.builtAt || "", stats, list };
+  }
+  return refreshCreatorsSnapshot(env, imgBase);
+}
+
 async function creatorsList(env, imgBase) {
   const now = Date.now();
   if (creatorsCache && now - creatorsCache.at < CREATORS_TTL_MS) return creatorsCache.list;
-  const list = await buildCreatorsList(env, imgBase);
-  creatorsCache = { at: now, list };
-  return list;
+  const snap = await readCreatorsSnapshot(env, imgBase);
+  creatorsCache = { at: now, list: snap.list };
+  return snap.list;
 }
 
 /** 账号口径：与名录列表一致，官方/编辑部账号也计入，避免总数与列表对不上 */
@@ -4982,12 +5015,12 @@ function publicProductStats(community) {
 }
 
 async function publicSiteStats(env, imgBase) {
-  const [creators, community] = await Promise.all([
-    creatorsList(env, imgBase),
+  const [snap, community] = await Promise.all([
+    readCreatorsSnapshot(env, imgBase),
     readCommunity(env),
   ]);
   return {
-    ...creatorsPublicStats(creators),
+    ...(snap.stats || creatorsPublicStats(snap.list)),
     products: publicProductStats(community),
   };
 }
@@ -12436,8 +12469,20 @@ async function runScheduledVerification(env) {
 
 export default {
   async scheduled(event, env, ctx) {
-    const run = runScheduledVerification(env).catch((err) => {
-      console.error("[auto-verify] 定时核验失败:", err && err.message ? err.message : err);
+    const cron = String((event && event.cron) || "");
+    /* 两个定时任务共用入口：每日核验（0 6 * * *）与名录快照刷新（每小时）。
+       快照刷新只做一次整包扫描并写单键，避免各机房请求各自逐键读用户记录。 */
+    const snapshotCron = cron && cron !== "0 6 * * *";
+    const run = (snapshotCron
+      ? refreshCreatorsSnapshot(env, String(env.SITE_ORIGIN || SITE_BASE)).then((snap) => {
+          console.log(`[creators] snapshot refreshed: users=${snap.list.length}`);
+        })
+      : runScheduledVerification(env)
+    ).catch((err) => {
+      console.error(
+        snapshotCron ? "[creators] 快照刷新失败:" : "[auto-verify] 定时核验失败:",
+        err && err.message ? err.message : err,
+      );
     });
     if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(run);
     else await run;

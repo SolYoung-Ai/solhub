@@ -43,10 +43,13 @@ SITE_ORIGIN = "https://solhub.work"
 # PAYPAL_WEBHOOK_ID 是 Live 应用里订阅 /pay/paypal/webhook 后生成的 Webhook ID
 # PAYPAL_API_BASE 默认 https://api-m.paypal.com（沙盒测试用 https://api-m.sandbox.paypal.com）
 
-# 定时任务：每天北京时间 14:00（UTC 06:00）自动打开最新收录的产品官网做可达性核验，
-# 能正常打开的升级为「已核验」。实现见 worker/index.js 的 runScheduledVerification。
+# 定时任务：
+# - 每天北京时间 14:00（UTC 06:00）自动打开最新收录的产品官网做可达性核验，
+#   能正常打开的升级为「已核验」。实现见 worker/index.js 的 runScheduledVerification。
+# - 每小时整点刷新一次公开名录/统计快照（public:creators:v1），让 /creators、/stats/public
+#   只读单个索引键，不再每个机房各自逐键扫描全部 user:*。
 [triggers]
-crons = ["0 6 * * *"]
+crons = ["0 6 * * *", "0 * * * *"]
 
 [[kv_namespaces]]
 binding = "PROFILES"
