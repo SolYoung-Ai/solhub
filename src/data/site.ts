@@ -49,6 +49,9 @@ export const siteConfig = {
   defaultSite: "https://solyoung.top",
   /** GitHub 项目仓库地址；配置后页脚显示 GitHub 入口 */
   githubUrl: "https://github.com/SolYoung-Ai/solhub",
+  /** 官方 X / Twitter 账号 */
+  xUrl: "https://x.com/solhubwork",
+  xHandle: "@solhubwork",
   /** 联系人邮箱 */
   contactEmail: ADMIN_EMAIL,
   /** 赞助合作专用邮箱：与账号/隐私的 contactEmail 分开，避免商务邮件混进注销请求 */
