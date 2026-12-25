@@ -3719,10 +3719,21 @@ const UPDATES_TEXT_MAX = 200;
 const UPDATES_PER_DAY = 5;
 const UPDATES_COOLDOWN_MS = 10 * 60 * 1000;
 
+/* 更新列表很短、读多写少：实例内缓存 10 秒，避免产品详情页 / 主页每次访问都读一次
+   updates:index:v1；发布 / 删除后立即清缓存，其它实例最多晚 10 秒。 */
+const UPDATES_CACHE_TTL_MS = 10 * 1000;
+let updatesCache = null;
+function dropUpdatesCache() {
+  updatesCache = null;
+}
 async function readUpdates(env) {
+  if (updatesCache && Date.now() - updatesCache.at < UPDATES_CACHE_TTL_MS) return updatesCache.list;
   const list = await kvGetJSON(env, UPDATES_KEY, []);
-  if (!Array.isArray(list)) return [];
-  return list.filter((u) => u && typeof u.id === "string" && typeof u.text === "string" && u.slug);
+  const clean = Array.isArray(list)
+    ? list.filter((u) => u && typeof u.id === "string" && typeof u.text === "string" && u.slug)
+    : [];
+  updatesCache = { at: Date.now(), list: clean };
+  return clean;
 }
 
 /** 按北京时间切天：读者和作者都在 UTC+8，"今天发了几条"要按本地日历算 */
@@ -9472,23 +9483,26 @@ async function handleApiInner(request, env, ctx) {
          handleOf 查 user:<sid>.handle，没有就退回 email 的本地部分（不是完整邮箱）。 */
       const items = await Promise.all(
         filtered.slice(offset, offset + limit).map(async (u) => {
-          let pub = u.login || "";
-          let email = u.login || "";
-          try {
-            if (isUid(u.ownerUid)) {
-              const mapped = await kvGetJSON(env, `uid:${String(u.ownerUid).toLowerCase()}`, null, true);
-              if (mapped && mapped.email) email = mapped.email;
-            } else if (isEmailLogin(email)) {
-              email = (await resolveCurrentEmail(env, email)) || email;
+          /* 新条目在发布时已写入公开 handle，直接使用，避免每条更新再读 uid / user 两个键 */
+          let pub = String(u.authorHandle || "").trim();
+          if (!pub) {
+            let email = u.login || "";
+            try {
+              if (isUid(u.ownerUid)) {
+                const mapped = await kvGetJSON(env, `uid:${String(u.ownerUid).toLowerCase()}`, null, true);
+                if (mapped && mapped.email) email = mapped.email;
+              } else if (isEmailLogin(email)) {
+                email = (await resolveCurrentEmail(env, email)) || email;
+              }
+              const user = await kvGetJSON(env, `user:${email}`, null, true);
+              pub = (user && user.handle) || String(email || "").split("@")[0];
+            } catch {
+              pub = String(email || "").split("@")[0];
             }
-            const user = await kvGetJSON(env, `user:${email}`, null, true);
-            pub = (user && user.handle) || String(email || "").split("@")[0];
-          } catch {
-            pub = String(email || "").split("@")[0];
           }
           /* login 一律不回；loginId 只给前端判断「这条是不是我发的」 */
           const { login: _drop, ...rest } = u;
-          return { ...rest, loginId: pub };
+          return { ...rest, loginId: pub || u.authorHandle || "" };
         }),
       );
 
@@ -9552,12 +9566,16 @@ async function handleApiInner(request, env, ctx) {
         websiteUrl: product.websiteUrl,
         login: identity.login,
         ownerUid: identityUid(identity),
+        /* 公开 handle 随条目存一份：返回列表时不用再逐条查 uid / user */
+        authorHandle: (identity.user && identity.user.handle) || handleFromEmail(identity.login),
         developerName: product.developerName,
         text,
         createdAt: new Date(now).toISOString(),
       };
       await kvPutJSON(env, UPDATES_KEY, [entry, ...list].slice(0, UPDATES_MAX));
-      return json(request, { ok: true, update: entry });
+      dropUpdatesCache();
+      const { login: _login, ...pubEntry } = entry;
+      return json(request, { ok: true, update: { ...pubEntry, loginId: entry.authorHandle } });
     }
 
     if (url.pathname.startsWith("/updates/") && request.method === "DELETE") {
@@ -9573,6 +9591,7 @@ async function handleApiInner(request, env, ctx) {
         return json(request, { error: "只能删除自己发的更新" }, 403);
       }
       await kvPutJSON(env, UPDATES_KEY, list.filter((u) => u.id !== id));
+      dropUpdatesCache();
       return json(request, { ok: true });
     }
 

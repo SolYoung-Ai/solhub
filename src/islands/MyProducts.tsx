@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   Check,
   ExternalLink,
@@ -20,7 +20,7 @@ import { productCategories } from "@/data/product-categories";
 import { productCategoryNameLocalized } from "@/i18n/data";
 import { p } from "@/lib/paths";
 import { request } from "@/lib/net";
-import { publishUpdate } from "@/lib/updates";
+import { deleteUpdate, fetchUpdates, formatUpdateTime, publishUpdate, type ProductUpdate } from "@/lib/updates";
 import { base } from "@/lib/api-base";
 import { fetchMeState, type AuthUser } from "@/lib/auth";
 import { ensureHttps } from "@/lib/utils";
@@ -89,10 +89,20 @@ function MyProducts({ locale = "zh" }: { locale?: Locale }) {
   const [actionError, setActionError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
-  /* 发一条产品更新（世界 · 更新）：挂在产品上，200 字以内，不放链接 */
+  /* 发一条产品更新：挂在产品上，200 字以内，不放链接；发布后展示在产品详情页和开发者主页 */
   const [updateSlug, setUpdateSlug] = useState<string | null>(null);
   const [updateText, setUpdateText] = useState("");
   const [updateBusy, setUpdateBusy] = useState(false);
+  const [myUpdates, setMyUpdates] = useState<ProductUpdate[]>([]);
+  const [expandedUpdates, setExpandedUpdates] = useState<string[]>([]);
+  const [deletingUpdate, setDeletingUpdate] = useState<string | null>(null);
+
+  const loadUpdates = useCallback(async (who: string) => {
+    try {
+      const page = await fetchUpdates({ login: who, limit: 60 });
+      setMyUpdates(page.items);
+    } catch { /* 更新列表拉取失败不影响产品管理 */ }
+  }, []);
 
   const loadProducts = useCallback(async () => {
     try {
@@ -116,13 +126,14 @@ function MyProducts({ locale = "zh" }: { locale?: Locale }) {
       setLoadFailed(false);
       setUser(me);
       if (!me) return;
-      await loadProducts();
+      const who = me.handle || me.login;
+      await Promise.all([loadProducts(), who ? loadUpdates(who) : Promise.resolve()]);
     } catch {
       setLoadFailed(true);
     } finally {
       setLoading(false);
     }
-  }, [loadProducts]);
+  }, [loadProducts, loadUpdates]);
 
   useEffect(() => { void load(); }, [load]);
 
@@ -215,14 +226,33 @@ function MyProducts({ locale = "zh" }: { locale?: Locale }) {
     setActionError(null);
     setNotice(null);
     try {
-      await publishUpdate(slug, updateText.trim());
-      setNotice(en ? "Update published to Community." : "更新已发布到「社区」。");
+      const created = await publishUpdate(slug, updateText.trim());
+      if (created) setMyUpdates((prev) => [created, ...prev]);
+      setNotice(en
+        ? "Update published — shown on the product page and your developer profile."
+        : "更新已发布：已展示在产品详情页与开发者主页。");
       setUpdateSlug(null);
       setUpdateText("");
     } catch (err) {
       setActionError(err instanceof Error ? err.message : (en ? "Failed to publish." : "发布失败，稍后再试。"));
     } finally {
       setUpdateBusy(false);
+    }
+  };
+
+  const removeUpdate = async (id: string) => {
+    if (!confirm(en ? "Delete this update? This cannot be undone." : "确定删除这条更新？删除后不可恢复。")) return;
+    setDeletingUpdate(id);
+    setActionError(null);
+    setNotice(null);
+    try {
+      await deleteUpdate(id);
+      setMyUpdates((prev) => prev.filter((u) => u.id !== id));
+      setNotice(en ? "Update deleted." : "更新已删除。");
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : (en ? "Delete failed." : "删除失败，请稍后重试。"));
+    } finally {
+      setDeletingUpdate(null);
     }
   };
 
@@ -246,6 +276,15 @@ function MyProducts({ locale = "zh" }: { locale?: Locale }) {
       setBusySlug(null);
     }
   };
+
+  const updatesBySlug = useMemo(() => {
+    const map: Record<string, ProductUpdate[]> = {};
+    for (const u of myUpdates) {
+      if (!u?.slug) continue;
+      (map[u.slug] ||= []).push(u);
+    }
+    return map;
+  }, [myUpdates]);
 
   if (loading) {
     return (
@@ -448,7 +487,7 @@ function MyProducts({ locale = "zh" }: { locale?: Locale }) {
                             setNotice(null);
                           }}
                           className="btn btn-outline btn-xs"
-                          title={en ? "Post a short update to Community" : "在社区页发一条产品更新"}
+                          title={en ? "Post an update to the product page and your developer profile" : "发布一条更新，展示在产品详情页与开发者主页"}
                         >
                           <Rss className="h-3 w-3" /> {en ? "Post update" : "发更新"}
                         </button>
@@ -495,7 +534,9 @@ function MyProducts({ locale = "zh" }: { locale?: Locale }) {
                     <div className="mt-2 flex flex-wrap items-center gap-2">
                       <span className="text-[11px] tabular-nums text-muted-foreground">{updateText.length}/200</span>
                       <span className="text-[11px] text-muted-foreground">
-                        {en ? "No links. Up to 5 per day." : "不放链接，每天最多 5 条。"}
+                        {en
+                          ? "No links. Up to 5 per day. Shown on the product page and your developer profile — you can delete anytime."
+                          : "不放链接，每天最多 5 条；展示在产品详情页与开发者主页，可随时删除。"}
                       </span>
                       <div className="ml-auto flex gap-2">
                         <button
@@ -514,6 +555,62 @@ function MyProducts({ locale = "zh" }: { locale?: Locale }) {
                         </button>
                       </div>
                     </div>
+                  </div>
+                )}
+                {!editingThis && (updatesBySlug[prod.slug]?.length ?? 0) > 0 && (
+                  <div className="mt-3 rounded-[10px] border border-border bg-secondary/20 p-3">
+                    <div className="flex items-center gap-1.5 text-[12px] font-medium text-foreground/80">
+                      <Rss className="h-3.5 w-3.5" aria-hidden="true" />
+                      {en ? "Published updates" : "已发更新"}
+                      <span className="text-[11px] font-normal tabular-nums text-muted-foreground">
+                        {updatesBySlug[prod.slug].length}
+                      </span>
+                    </div>
+                    <ul className="mt-2 space-y-1.5">
+                      {(expandedUpdates.includes(prod.slug)
+                        ? updatesBySlug[prod.slug]
+                        : updatesBySlug[prod.slug].slice(0, 3)
+                      ).map((u) => (
+                        <li key={u.id} className="flex items-start gap-2 rounded-[8px] bg-card px-2.5 py-2">
+                          <div className="min-w-0 flex-1">
+                            <p className="whitespace-pre-wrap break-words text-[12px] leading-5 text-foreground/85">{u.text}</p>
+                            <p className="mt-0.5 text-[11px] text-muted-foreground">{formatUpdateTime(u.createdAt, en)}</p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => void removeUpdate(u.id)}
+                            disabled={deletingUpdate === u.id}
+                            className="btn btn-outline btn-xs shrink-0 text-destructive hover:bg-destructive/10"
+                            title={en ? "Delete this update" : "删除这条更新"}
+                            aria-label={en ? "Delete update" : "删除这条更新"}
+                          >
+                            {deletingUpdate === u.id ? (
+                              <Loader2 className="h-3 w-3 animate-spin" />
+                            ) : (
+                              <Trash2 className="h-3 w-3" />
+                            )}
+                            {en ? "Delete" : "删除"}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                    {updatesBySlug[prod.slug].length > 3 && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpandedUpdates((prev) =>
+                            prev.includes(prod.slug)
+                              ? prev.filter((s) => s !== prod.slug)
+                              : [...prev, prod.slug],
+                          )
+                        }
+                        className="mt-2 text-[11px] font-medium text-accent hover:underline"
+                      >
+                        {expandedUpdates.includes(prod.slug)
+                          ? (en ? "Show less" : "收起")
+                          : (en ? `Show all ${updatesBySlug[prod.slug].length}` : `展开全部 ${updatesBySlug[prod.slug].length} 条`)}
+                      </button>
+                    )}
                   </div>
                 )}
               </li>

@@ -8637,8 +8637,8 @@
     "publishedAt": "2026-12-23",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://github.com/Eginn-33/DuoInput（HTTP 200），核对页面标题「GitHub - Eginn-33/DuoInput: Share one keyboard and mouse between Mac and Windows. Free, open-source 」与简介/内容一致后收录（2026-12-23）。",
-    "verifiedAt": "2026-12-23",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
+    "verifiedAt": "2026-12-25",
     "isDemo": false,
     "makerType": "indie"
   },
@@ -8669,8 +8669,8 @@
     "publishedAt": "2026-12-23",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://github.com/Prestical/BreadPilot（HTTP 200），核对页面标题「GitHub - Prestical/BreadPilot: Describe your idea for hardware project, learn how to build step by s」与简介/内容一致后收录（2026-12-23）。",
-    "verifiedAt": "2026-12-23",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
+    "verifiedAt": "2026-12-25",
     "isDemo": false,
     "makerType": "indie"
   },
@@ -8700,8 +8700,8 @@
     "publishedAt": "2026-12-23",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://arkham.github.io/seiko-7009/（HTTP 200），核对页面标题「Seiko 7009A · Movement Studio」与简介/内容一致后收录（2026-12-23）。",
-    "verifiedAt": "2026-12-23",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
+    "verifiedAt": "2026-12-25",
     "isDemo": false,
     "makerType": "indie"
   },
@@ -9930,8 +9930,8 @@
     "publishedAt": "2026-12-24",
     "launchBatch": "Community",
     "verificationStatus": "verified",
-    "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
-    "verifiedAt": "2026-12-24",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
+    "verifiedAt": "2026-12-25",
     "isDemo": false
   },
   {
@@ -9955,8 +9955,8 @@
     "publishedAt": "2026-12-24",
     "launchBatch": "Community",
     "verificationStatus": "verified",
-    "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
-    "verifiedAt": "2026-12-24",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
+    "verifiedAt": "2026-12-25",
     "isDemo": false
   },
   {
@@ -9981,8 +9981,8 @@
     "publishedAt": "2026-12-24",
     "launchBatch": "Community",
     "verificationStatus": "verified",
-    "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
-    "verifiedAt": "2026-12-24",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
+    "verifiedAt": "2026-12-25",
     "isDemo": false
   },
   {
@@ -10009,8 +10009,8 @@
     "publishedAt": "2026-12-24",
     "launchBatch": "Community",
     "verificationStatus": "verified",
-    "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
-    "verifiedAt": "2026-12-24",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
+    "verifiedAt": "2026-12-25",
     "isDemo": false
   },
   {
@@ -10037,8 +10037,8 @@
     "publishedAt": "2026-12-24",
     "launchBatch": "Community",
     "verificationStatus": "verified",
-    "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
-    "verifiedAt": "2026-12-24",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
+    "verifiedAt": "2026-12-25",
     "isDemo": false
   },
   {
@@ -10065,7 +10065,7 @@
     "publishedAt": "2026-12-25",
     "launchBatch": "Community",
     "verificationStatus": "verified",
-    "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-25",
     "isDemo": false
   },
@@ -10096,7 +10096,7 @@
     "publishedAt": "2026-12-25",
     "launchBatch": "Community",
     "verificationStatus": "verified",
-    "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-25",
     "isDemo": false
   },
@@ -10123,7 +10123,7 @@
     "publishedAt": "2026-12-25",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://mackgrenfell.com/berlin-wall（HTTP 200），核对页面标题「The Berlin Wall, reconstructed」与简介/内容一致后收录（2026-12-25）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-25",
     "isDemo": false,
     "makerType": "indie"
@@ -10151,7 +10151,7 @@
     "publishedAt": "2026-12-25",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://pcp.cx/（HTTP 200），核对页面标题「PCP — Pirate Context Protocol for AI agents」与简介/内容一致后收录（2026-12-25）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-25",
     "isDemo": false,
     "makerType": "indie"
@@ -10180,7 +10180,7 @@
     "publishedAt": "2026-12-25",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://github.com/guilt/buse（HTTP 200），核对页面标题「GitHub - guilt/buse: Cross-platform userspace block device framework (Linux ublk / macOS DiskImages 」与简介/内容一致后收录（2026-12-25）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-25",
     "isDemo": false,
     "makerType": "indie"
@@ -10209,7 +10209,7 @@
     "publishedAt": "2026-12-25",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://wikimile.com/（HTTP 200），核对页面标题「Wikimile | A Walking Game to Collect Wikipedia Cards」与简介/内容一致后收录（2026-12-25）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-25",
     "isDemo": false,
     "makerType": "indie"
@@ -10238,7 +10238,7 @@
     "publishedAt": "2026-12-25",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://www.elarisbrowser.com/（HTTP 200），核对页面标题「Elaris — Independent browser powered by Ladybird」与简介/内容一致后收录（2026-12-25）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-25",
     "isDemo": false,
     "makerType": "indie"
@@ -10267,7 +10267,7 @@
     "publishedAt": "2026-12-25",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://github.com/pg83/str（HTTP 200），核对页面标题「GitHub - pg83/str: Standalone x86-64 string and memory library in a custom SIMD DSL, pure-Python ELF」与简介/内容一致后收录（2026-12-25）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-25",
     "isDemo": false,
     "makerType": "indie"
@@ -10296,7 +10296,7 @@
     "publishedAt": "2026-12-25",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://github.com/anthod0/fast-prompt-guard（HTTP 200），核对页面标题「GitHub - anthod0/fast-prompt-guard: Sub-millisecond, ~1 MB pure TypeScript prompt injection detector」与简介/内容一致后收录（2026-12-25）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-25",
     "isDemo": false,
     "makerType": "indie"
@@ -10324,7 +10324,7 @@
     "publishedAt": "2026-12-25",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://kestrel.gg/（HTTP 200），核对页面标题「Kestrel: free daily crossword to play with friends」与简介/内容一致后收录（2026-12-25）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-25",
     "isDemo": false,
     "makerType": "indie"
@@ -10353,7 +10353,7 @@
     "publishedAt": "2026-12-25",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://github.com/JayadityaVetsa/PatchProof（HTTP 200），核对页面标题「GitHub - JayadityaVetsa/PatchProof: Verify changed regression tests against real before-and-after Gi」与简介/内容一致后收录（2026-12-25）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-25",
     "isDemo": false,
     "makerType": "indie"
@@ -10382,7 +10382,7 @@
     "publishedAt": "2026-12-25",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://mor.llc/apps/maclock（HTTP 200），核对页面标题「MacLock | Free App Blocker and Screen Lock Timer for Mac」与简介/内容一致后收录（2026-12-25）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-25",
     "isDemo": false,
     "makerType": "indie"
@@ -10411,7 +10411,7 @@
     "publishedAt": "2026-12-25",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://trylle.com/xlab/tinyarm（HTTP 200），核对页面标题「xlab/tinyarm | Trylle」与简介/内容一致后收录（2026-12-25）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-25",
     "isDemo": false,
     "makerType": "indie"
@@ -10440,7 +10440,7 @@
     "publishedAt": "2026-12-25",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://alfanick.github.io/gpt-printer/（HTTP 200），核对页面标题「GPT Printer — Print to ChatGPT on Linux」与简介/内容一致后收录（2026-12-25）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-25",
     "isDemo": false,
     "makerType": "indie"
@@ -10469,7 +10469,7 @@
     "publishedAt": "2026-12-25",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://bee-san.github.io/tron-ui/（HTTP 200），核对页面标题「TRON UI: Tron Legacy components for React and plain CSS」与简介/内容一致后收录（2026-12-25）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-25",
     "isDemo": false,
     "makerType": "indie"
@@ -10497,7 +10497,7 @@
     "publishedAt": "2026-12-25",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://eagleclaw0075.github.io/hn-oracle/（HTTP 200），核对页面标题「HN Oracle — How Well Does Hacker News Predict the Future?」与简介/内容一致后收录（2026-12-25）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-25",
     "isDemo": false,
     "makerType": "indie"
@@ -10526,7 +10526,7 @@
     "publishedAt": "2026-12-25",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://singularityrecord.com/（HTTP 200），核对页面标题「Singularity Record」与简介/内容一致后收录（2026-12-25）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-25",
     "isDemo": false,
     "makerType": "indie"
@@ -10555,7 +10555,7 @@
     "publishedAt": "2026-12-25",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://claspware.com/plainreq（HTTP 200），核对页面标题「PlainReq — Local Git-Native API Client for VS Code, Pro $29 One-Time」与简介/内容一致后收录（2026-12-25）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-25",
     "isDemo": false,
     "makerType": "indie"
@@ -10584,7 +10584,7 @@
     "publishedAt": "2026-12-25",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://coppsary.github.io/skylight.website/（HTTP 200），核对页面标题「Skylight: a dynamic island for Windows, Mac and Linux」与简介/内容一致后收录（2026-12-25）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-25",
     "isDemo": false,
     "makerType": "indie"
@@ -10613,7 +10613,7 @@
     "publishedAt": "2026-12-25",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://www.wpmapplugins.com/（HTTP 200），核对页面标题「Interactive Map Plugins for WordPress | WP Map Plugins」与简介/内容一致后收录（2026-12-25）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-25",
     "isDemo": false,
     "makerType": "indie"
@@ -10641,7 +10641,7 @@
     "publishedAt": "2026-12-25",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://onekeystroke.com/sound-lab（HTTP 200），核对页面标题「Sound lab: make your own keyboard sounds – Keystroke」与简介/内容一致后收录（2026-12-25）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-25",
     "isDemo": false,
     "makerType": "indie"
@@ -10670,7 +10670,7 @@
     "publishedAt": "2026-12-25",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://oncebitten.dev/（HTTP 200），核对页面标题「Stop your coding agent from running a command you ruled out.」与简介/内容一致后收录（2026-12-25）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-25",
     "isDemo": false,
     "makerType": "indie"

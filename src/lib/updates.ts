@@ -77,3 +77,19 @@ export async function deleteUpdate(id: string): Promise<void> {
     throw new Error(String(data?.error || "删除失败"));
   }
 }
+
+/** 更新时间的统一展示：近 7 天用相对时间，更早用月/日。 */
+export function formatUpdateTime(iso: string, en: boolean): string {
+  const t = Date.parse(iso);
+  if (!Number.isFinite(t)) return "";
+  const diff = Date.now() - t;
+  if (diff < 60_000) return en ? "just now" : "刚刚";
+  const min = Math.floor(diff / 60_000);
+  if (min < 60) return en ? `${min}m ago` : `${min} 分钟前`;
+  const hr = Math.floor(min / 60);
+  if (hr < 24) return en ? `${hr}h ago` : `${hr} 小时前`;
+  const day = Math.floor(hr / 24);
+  if (day < 7) return en ? `${day}d ago` : `${day} 天前`;
+  const d = new Date(t);
+  return `${d.getMonth() + 1}/${d.getDate()}`;
+}

@@ -1231,3 +1231,51 @@ describe("高频接口限流与登录态负缓存", () => {
     expect(reads).toBe(0);
   });
 });
+
+describe("产品更新发布与删除", () => {
+  it("作者可发布、列表不回邮箱、可删除", async () => {
+    const { env, kv } = makeEnv();
+    await seedAccount(kv, { email: "maker@example.com", handle: "maker", uid: UID_A });
+    await seedSession(kv, "maker-session", { uid: UID_A, email: "maker@example.com" });
+    await putJSON(kv, "catalog:community:v1", [
+      {
+        id: "p1",
+        slug: "p1",
+        name: "My Product",
+        shortDescription: "x",
+        submittedBy: "maker",
+        developerLogin: "maker",
+        makerType: "indie",
+        websiteUrl: "https://example.com",
+      },
+    ]);
+
+    const created = await request(env, "/updates", {
+      method: "POST",
+      cookie: "maker-session",
+      body: { slug: "p1", text: "v2 is out" },
+    });
+    expect(created.status).toBe(200);
+    expect(created.body.update.authorHandle).toBe("maker");
+    expect(created.body.update.login).toBeUndefined();
+
+    const list = await request(env, "/updates?slug=p1&limit=3");
+    expect(list.status).toBe(200);
+    expect(list.body.total).toBe(1);
+    expect(list.body.items[0]).toMatchObject({ slug: "p1", text: "v2 is out", loginId: "maker" });
+    expect(list.body.items[0].login).toBeUndefined();
+    expect(JSON.stringify(list.body)).not.toContain("maker@example.com");
+
+    const own = await request(env, "/updates?login=maker&limit=20");
+    expect(own.status).toBe(200);
+    expect(own.body.total).toBe(1);
+
+    const del = await request(env, `/updates/${created.body.update.id}`, {
+      method: "DELETE",
+      cookie: "maker-session",
+    });
+    expect(del.status).toBe(200);
+    const after = await request(env, "/updates?slug=p1&limit=3");
+    expect(after.body.total).toBe(0);
+  });
+});
