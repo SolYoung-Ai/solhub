@@ -10026,5 +10026,32 @@
     "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
     "verifiedAt": "2026-12-24",
     "isDemo": false
+  },
+  {
+    "id": "tsfanyi-my2c6gax",
+    "slug": "tsfanyi-my2c6gax",
+    "name": "天使翻译在线估价",
+    "screenshots": [
+      "https://solhub.work/icon/d001704c40c1410a"
+    ],
+    "shortDescription": "填入原文字数、选择语种和服务档位，估算翻译预算与工期。文件可在浏览器内统计字数，无需上传。",
+    "description": "周五要给客户一份英文手册，采购今天就要报预算，可原稿还在改。先把现有的字数填进去，选好翻译方向和服务档位，看看大致费用和工期。等最后两章定稿，再用新字数算一遍。\n\n手册里如果有扫描表格或接线图，记得单独说明哪些图注要翻、译文是否要放回原图。这些工作量很难从字数里看出来。页面提供的是估算，正式报价和交期需要结合原稿确认。",
+    "websiteUrl": "https://www.tsfanyi.com/quote/",
+    "category": "work-write",
+    "tags": [
+      "翻译估价",
+      "字数统计",
+      "翻译工期",
+      "技术文档"
+    ],
+    "developerName": "天使翻译",
+    "developerLogin": "angeltranslation",
+    "submittedBy": "angeltranslation",
+    "publishedAt": "2026-12-25",
+    "launchBatch": "Community",
+    "verificationStatus": "verified",
+    "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
+    "verifiedAt": "2026-12-25",
+    "isDemo": false
   }
 ]

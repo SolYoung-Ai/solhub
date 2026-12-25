@@ -312,7 +312,7 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
                       <Sparkles className="h-3 w-3 shrink-0 text-accent" aria-hidden="true" />
                     </p>
                     <p className="mt-0.5 line-clamp-2 text-[10.5px] leading-[1.35] text-muted-foreground">
-                      {en ? `${data?.price ?? PUBLIC_PRICE} pts / ${data?.days ?? PUBLIC_DAYS} days · site-wide` : `每周 ${data?.price ?? PUBLIC_PRICE} 积分 · 全站展示`}
+                      {en ? "Site-wide placement" : "全站展示"}
                     </p>
                   </div>
                 </div>

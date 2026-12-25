@@ -32,8 +32,6 @@ interface Ad {
 export default function AdRail({ locale = "zh" }: { locale?: Locale }) {
   const en = usesEnglishCopy(locale);
   const [ads, setAds] = useState<Ad[]>([]);
-  const [price, setPrice] = useState(1800);
-  const [days, setDays] = useState(7);
   const [slots, setSlots] = useState(6);
 
   useEffect(() => {
@@ -44,8 +42,6 @@ export default function AdRail({ locale = "zh" }: { locale?: Locale }) {
         .then((data) => {
           if (!alive || !data) return;
           if (Array.isArray(data.ads)) setAds(data.ads.filter((a: Ad) => a && a.name));
-          if (Number(data.price) > 0) setPrice(Number(data.price));
-          if (Number(data.days) > 0) setDays(Number(data.days));
           if (Number(data.slots) > 0) setSlots(Number(data.slots));
         })
         .catch(() => {});
@@ -135,7 +131,7 @@ export default function AdRail({ locale = "zh" }: { locale?: Locale }) {
                     {en ? "Your product here" : "你的产品在这里"}
                   </p>
                   <p className="mt-0.5 line-clamp-2 text-[11.5px] leading-[1.4] text-muted-foreground">
-                    {en ? `${price} pts / ${days} days · site-wide` : `每周 ${price} 积分 · 全站展示`}
+                    {en ? "Site-wide placement" : "全站展示"}
                   </p>
                 </div>
               </div>
