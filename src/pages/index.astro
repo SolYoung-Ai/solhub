@@ -4,7 +4,6 @@ import { siteConfig } from "@/data/site";
 import { products } from "@/data/products";
 import { p } from "@/lib/paths";
 import ProductWall from "@/components/ProductWall.astro";
-import ProductWallCard from "@/components/ProductWallCard.astro";
 import AdRail from "@/islands/AdRail.tsx";
 import { productCategories } from "@/data/product-categories";
 import { productCategoryNameLocalized } from "@/i18n/data";
@@ -46,17 +45,6 @@ const initialList = indieProducts
     return b.index - a.index;
   })
   .map(({ item }) => item);
-
-/* 「今日上新」：取最新收录日期的那一批（最多 6 个）单独置顶展示，
-   主榜单里剔除已在这排出现的产品，避免同一产品重复曝光。 */
-const latestDay = initialList[0]?.publishedAt ? initialList[0].publishedAt.slice(0, 10) : "";
-const todayList = latestDay
-  ? initialList.filter((p) => (p.publishedAt || "").slice(0, 10) === latestDay).slice(0, 6)
-  : [];
-const buildDay = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Shanghai" });
-const latestIsToday = !!latestDay && latestDay === buildDay;
-const todaySlugs = new Set(todayList.map((p) => p.slug));
-const restList = initialList.filter((p) => !todaySlugs.has(p.slug));
 
 /* 首屏那几句「有多少东西」的话必须是真数字，写死会在数据变动后变成假话。
    产品拆用户提交与编辑部自动收录；开发者/注册用户不从前端作者名去重瞎算，
@@ -159,23 +147,6 @@ const heroSubtitleLines = tr(
   <section class="border-t border-border bg-secondary/30 pb-10 pt-6 sm:pb-16 sm:pt-8">
     <div class="container-page lg:flex lg:items-start lg:gap-6">
       <div class="min-w-0 flex-1">
-        {todayList.length > 0 && (
-          <div class="mb-8">
-            <div class="mb-3 flex flex-wrap items-center gap-2">
-              <span class="inline-flex items-center gap-1.5 rounded-full bg-accent/12 px-2.5 py-1 text-[12px] font-semibold text-accent">
-                {latestIsToday
-                  ? tr(locale, "今日上新", "New today", "本日の新着", "오늘의 신규", "今日上新")
-                  : tr(locale, "最近上新", "Recently added", "最新の追加", "최근 추가", "最近上新")}
-              </span>
-              <span class="text-[12px] text-muted-foreground">
-                {tr(locale, `最新收录 ${todayList.length} 个`, `${todayList.length} recently added`, `最新 ${todayList.length} 件`, `최근 ${todayList.length}개`, `最新收錄 ${todayList.length} 個`)}
-              </span>
-            </div>
-            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {todayList.map((product, i) => <ProductWallCard product={product} locale={locale} eager={i < 3} />)}
-            </div>
-          </div>
-        )}
         <SectionHeading
           title={tr(locale, "全部产品 · 最新收录", "All products, newest first", "すべてのプロダクト · 新着順", "모든 프로덕트 · 최신 등록 순", "全部產品 · 最新收錄")}
           actionHref={p("/launches/", locale)}
@@ -183,7 +154,7 @@ const heroSubtitleLines = tr(
         />
         {/* 全量一次渲染完，翻到底就是全部产品。不要再加分页。 */}
         <div class="mt-5">
-          <ProductWall products={restList} locale={locale} />
+          <ProductWall products={initialList} locale={locale} />
         </div>
       </div>
       {/* 右侧赞助位：与产品页 / 活动页共用同一个组件，手机端自己隐藏 */}
