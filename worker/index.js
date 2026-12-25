@@ -3700,6 +3700,8 @@ function dropCreatorsCache() {
   creatorsCache = null;
   /* 名录与用户记录扫描共享同一批写入失效点，一起清掉 */
   userRecordsCache = null;
+  /* 资料 / 认证 / 封禁等写入后清掉实例内登录态缓存，避免 /me 15 秒内还显示旧资料 */
+  sessionLookupCache.clear();
 }
 
 
