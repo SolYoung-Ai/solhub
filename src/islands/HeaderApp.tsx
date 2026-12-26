@@ -26,7 +26,6 @@ import {
   NavBell,
   NavCommunity,
   NavDiscover,
-  NavEvents,
   NavMcp,
   NavPlus,
   NavProducts,
@@ -238,9 +237,9 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
        页脚与账号菜单入口一并移除），恢复时把 src/pages/sponsors/ 一起还原。 */
     /* 社区：发射台 / 擂台 / 悬赏 / 任务在 /world/ 里用 tab 切。
        热点栏 2026-12-10 已整体下线，这里不再有热点入口。 */
-    { label: translate(dict, "nav.world"), path: "/world/", icon: NavCommunity, match: (r) => r.startsWith("/world/") },
-    { label: translate(dict, "nav.events"), path: "/events/", icon: NavEvents, match: (r) => r.startsWith("/events/") },
-    /* 开发者（2026-12-24）：名录从社区里单拎出来成一级入口，放在「活动」下面；任务中心并进社区「任务」tab，
+    /* 活动（2026-12-27）并入社区「活动」tab，不再占一级导航；/events/ 页面与旧链接保留 */
+    { label: translate(dict, "nav.world"), path: "/world/", icon: NavCommunity, match: (r) => r.startsWith("/world/") || r.startsWith("/events/") },
+    /* 开发者（2026-12-24）：名录从社区里单拎出来成一级入口；任务中心并进社区「任务」tab，
        主导航不再放「权益」（/rewards/ 保留为「我的权益」页面，从头像菜单进入） */
     { label: translate(dict, "nav.developers"), path: "/developers/", icon: NavUser, match: (r) => r.startsWith("/developers/") },
     /* AI：分析和对话共用一格（2026-12-09 起加对话）。两栏在页内切换。 */
