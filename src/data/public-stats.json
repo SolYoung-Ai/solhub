@@ -1,15 +1,15 @@
 {
-  "registeredUsers": 81,
-  "developers": 49,
+  "registeredUsers": 96,
+  "developers": 60,
   "officialAccounts": 2,
-  "verifiedDevelopers": 50,
+  "verifiedDevelopers": 61,
   "products": {
-    "total": 350,
-    "indie": 349,
+    "total": 384,
+    "indie": 384,
     "company": 0,
-    "userSubmitted": 77,
-    "editorial": 273,
-    "indieUserSubmitted": 76,
-    "indieEditorial": 273
+    "userSubmitted": 91,
+    "editorial": 293,
+    "indieUserSubmitted": 91,
+    "indieEditorial": 293
   }
 }

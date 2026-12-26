@@ -8124,7 +8124,59 @@ async function handleApiInner(request, env, ctx) {
           break;
         }
       }
-      if (idx === -1) return json(request, { error: "产品不存在或不是你的" }, 404);
+      if (idx === -1) {
+        /* 社区目录里没有：可能是官方目录索引（catalog:index:v1）里的作品。
+           这类条目过去在「我的产品」里可见，但隐藏 / 删除都会落到这里，之前直接 404
+           （表现为「产品不存在或不是你的」）。这里补齐目录条目的隐藏与移除。 */
+        const [index, mine] = await Promise.all([
+          readProductIndex(env),
+          kvGetJSON(env, `user:${identity.login}`, null),
+        ]);
+        const claimedSlugs = claimedSlugsOf(mine);
+        let iidx = -1;
+        let owned = false;
+        for (let i = 0; i < index.length; i++) {
+          const p = index[i];
+          if (!p || p.slug !== slug) continue;
+          if (await productOwnedBy(env, p, identity)) { iidx = i; owned = true; break; }
+          if (claimedSlugs.includes(slug)) { iidx = i; break; }
+        }
+        if (iidx === -1) return json(request, { error: "产品不存在或不是你的" }, 404);
+
+        if (request.method === "DELETE") {
+          /* 自己的目录作品：从官方目录索引移除；仅手动认领的：只解除认领，不动目录本体 */
+          if (owned) {
+            index.splice(iidx, 1);
+            await kvPutJSON(env, KV_INDEX, index);
+          }
+          if (owned || claimedSlugs.includes(slug)) {
+            const nextClaims = claimedSlugs.filter((s) => s !== slug);
+            if (mine) await kvPutJSON(env, `user:${identity.login}`, { ...mine, productSlugs: nextClaims });
+          }
+          dropCreatorsCache();
+          return json(request, { ok: true, synced: false, removedFromCatalog: owned });
+        }
+
+        if (request.method === "PUT") {
+          let body = {};
+          try { body = await request.json(); } catch { return json(request, { error: "invalid json" }, 400); }
+          const editsFields = ["name", "shortDescription", "description", "websiteUrl", "category", "tags", "iconUrl", "developerName"]
+            .some((k) => body[k] !== undefined);
+          if (editsFields) {
+            return json(request, { error: "该产品来自官方目录，暂不支持直接修改；可隐藏或删除后重新提交" }, 400);
+          }
+          if (typeof body.hidden === "boolean") {
+            if (!owned) return json(request, { error: "只能隐藏本人名下的产品" }, 403);
+            index[iidx] = { ...index[iidx], hidden: body.hidden };
+            await kvPutJSON(env, KV_INDEX, index);
+            dropCreatorsCache();
+            return json(request, { ok: true, synced: false });
+          }
+          return json(request, { error: "没有可保存的修改" }, 400);
+        }
+
+        return json(request, { error: "method not allowed" }, 405);
+      }
 
       if (request.method === "DELETE") {
         community.splice(idx, 1);

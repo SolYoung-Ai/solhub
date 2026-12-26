@@ -1381,3 +1381,59 @@ describe("管理后台充值订单", () => {
     expect(after.body.pending).toBe(1);
   });
 });
+
+describe("我的产品：官方目录条目可隐藏与移除", () => {
+  it("目录索引里的本人作品出现在我的产品，可隐藏和删除，且不误伤他人", async () => {
+    const { env, kv } = makeEnv();
+    await seedAccount(kv, { email: "catalog@example.com", handle: "catmaker", uid: UID_V });
+    await seedSession(kv, "catalog-session", { uid: UID_V, email: "catalog@example.com" });
+    await seedAccount(kv, { email: "other@example.com", handle: "othermaker", uid: UID_A });
+    await seedSession(kv, "other-session", { uid: UID_A, email: "other@example.com" });
+    await putJSON(kv, "catalog:community:v1", []);
+    await putJSON(kv, "catalog:index:v1", [
+      { slug: "ghost-mine", name: "Ghost Mine", developerLogin: "catmaker", category: "personal-site" },
+      { slug: "ghost-other", name: "Ghost Other", developerLogin: "othermaker", category: "personal-site" },
+    ]);
+
+    const mine = await request(env, "/my-products", { cookie: "catalog-session" });
+    expect(mine.status).toBe(200);
+    expect(mine.body.products.map((p: any) => p.slug)).toEqual(["ghost-mine"]);
+    expect(mine.body.products[0].claimed).toBe(true);
+
+    /* 不是本人名下的目录条目不能操作 */
+    const foreign = await request(env, "/my-products/ghost-mine", {
+      method: "DELETE",
+      cookie: "other-session",
+    });
+    expect(foreign.status).toBe(404);
+
+    /* 目录条目只支持隐藏 / 移除，不能直接改名 */
+    const edit = await request(env, "/my-products/ghost-mine", {
+      method: "PUT",
+      cookie: "catalog-session",
+      body: { name: "Renamed" },
+    });
+    expect(edit.status).toBe(400);
+
+    const hide = await request(env, "/my-products/ghost-mine", {
+      method: "PUT",
+      cookie: "catalog-session",
+      body: { hidden: true },
+    });
+    expect(hide.status).toBe(200);
+    let index = JSON.parse((await kv.get("catalog:index:v1"))!);
+    expect(index.find((p: any) => p.slug === "ghost-mine").hidden).toBe(true);
+
+    /* 删除后从目录索引移除，不影响他人的条目 */
+    const del = await request(env, "/my-products/ghost-mine", {
+      method: "DELETE",
+      cookie: "catalog-session",
+    });
+    expect(del.status).toBe(200);
+    expect(del.body.ok).toBe(true);
+    index = JSON.parse((await kv.get("catalog:index:v1"))!);
+    expect(index.map((p: any) => p.slug)).toEqual(["ghost-other"]);
+    const after = await request(env, "/my-products", { cookie: "catalog-session" });
+    expect(after.body.products).toEqual([]);
+  });
+});

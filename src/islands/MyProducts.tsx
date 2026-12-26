@@ -256,8 +256,19 @@ function MyProducts({ locale = "zh" }: { locale?: Locale }) {
     }
   };
 
-  const deleteProduct = async (slug: string) => {
-    if (!confirm(en ? "Delete this product? This cannot be undone." : "确定删除这个产品？删除后不可恢复。")) return;
+  const deleteProduct = async (slug: string, claimed = false) => {
+    if (
+      !confirm(
+        claimed
+          ? en
+            ? "Remove this product from your list?"
+            : "确定移除这个产品？移除后不再出现在你的产品列表中。"
+          : en
+            ? "Delete this product? This cannot be undone."
+            : "确定删除这个产品？删除后不可恢复。",
+      )
+    )
+      return;
     setBusySlug(slug);
     setActionError(null);
     setNotice(null);
@@ -466,6 +477,11 @@ function MyProducts({ locale = "zh" }: { locale?: Locale }) {
                             {en ? "Hidden" : "已隐藏"}
                           </span>
                         )}
+                        {prod.claimed && (
+                          <span className="badge shrink-0 border-border bg-secondary text-muted-foreground">
+                            {en ? "Catalog" : "目录收录"}
+                          </span>
+                        )}
                       </div>
                       {prod.shortDescription && (
                         <p className="mt-1 line-clamp-2 text-[13px] leading-5 text-muted-foreground">{prod.shortDescription}</p>
@@ -476,21 +492,25 @@ function MyProducts({ locale = "zh" }: { locale?: Locale }) {
                             {en ? "Visit" : "访问"} <ExternalLink className="h-3 w-3" />
                           </a>
                         )}
-                        <button onClick={() => startEdit(prod)} className="btn btn-outline btn-xs">
-                          <Pencil className="h-3 w-3" /> {en ? "Edit" : "修改"}
-                        </button>
-                        <button
-                          onClick={() => {
-                            setUpdateSlug(updateSlug === prod.slug ? null : prod.slug);
-                            setUpdateText("");
-                            setActionError(null);
-                            setNotice(null);
-                          }}
-                          className="btn btn-outline btn-xs"
-                          title={en ? "Post an update to the product page and your developer profile" : "发布一条更新，展示在产品详情页与开发者主页"}
-                        >
-                          <Rss className="h-3 w-3" /> {en ? "Post update" : "发更新"}
-                        </button>
+                        {!prod.claimed && (
+                          <button onClick={() => startEdit(prod)} className="btn btn-outline btn-xs">
+                            <Pencil className="h-3 w-3" /> {en ? "Edit" : "修改"}
+                          </button>
+                        )}
+                        {!prod.claimed && (
+                          <button
+                            onClick={() => {
+                              setUpdateSlug(updateSlug === prod.slug ? null : prod.slug);
+                              setUpdateText("");
+                              setActionError(null);
+                              setNotice(null);
+                            }}
+                            className="btn btn-outline btn-xs"
+                            title={en ? "Post an update to the product page and your developer profile" : "发布一条更新，展示在产品详情页与开发者主页"}
+                          >
+                            <Rss className="h-3 w-3" /> {en ? "Post update" : "发更新"}
+                          </button>
+                        )}
                         <button
                           onClick={() => toggleHidden(prod)}
                           disabled={busy}
@@ -500,19 +520,21 @@ function MyProducts({ locale = "zh" }: { locale?: Locale }) {
                           {prod.hidden ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}
                           {prod.hidden ? (en ? "Unhide" : "取消隐藏") : (en ? "Hide" : "隐藏")}
                         </button>
-                        <a
-                          href={p(`/sponsor/?slug=${encodeURIComponent(prod.slug)}`, locale)}
-                          className="btn btn-outline btn-xs"
-                          title={en ? "Feature this product in the site-wide rail" : "投成全站赞助卡（一周）"}
-                        >
-                          <Megaphone className="h-3 w-3" /> {en ? "Promote" : "投成赞助卡"}
-                        </a>
+                        {!prod.claimed && (
+                          <a
+                            href={p(`/sponsor/?slug=${encodeURIComponent(prod.slug)}`, locale)}
+                            className="btn btn-outline btn-xs"
+                            title={en ? "Feature this product in the site-wide rail" : "投成全站赞助卡（一周）"}
+                          >
+                            <Megaphone className="h-3 w-3" /> {en ? "Promote" : "投成赞助卡"}
+                          </a>
+                        )}
                         <button
-                          onClick={() => void deleteProduct(prod.slug)}
+                          onClick={() => void deleteProduct(prod.slug, !!prod.claimed)}
                           disabled={busy}
                           className="btn btn-outline btn-xs text-destructive hover:bg-destructive/10"
                         >
-                          <Trash2 className="h-3 w-3" /> {en ? "Delete" : "删除"}
+                          <Trash2 className="h-3 w-3" /> {prod.claimed ? (en ? "Remove" : "移除") : en ? "Delete" : "删除"}
                         </button>
                       </div>
                     </div>

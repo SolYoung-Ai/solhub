@@ -2878,37 +2878,6 @@
     "makerType": "indie"
   },
   {
-    "id": "solhub-mxbh9cwm",
-    "slug": "solhub-mxbh9cwm",
-    "name": "SolHub",
-    "icon": "https://solhub-auth.solyoung.top/icon/9b1101fb078e490e",
-    "screenshots": [
-      "https://solhub.work/icon/6e7a03ec303823e1"
-    ],
-    "shortDescription": "发现独立开发者产品，使用免费在线工具的发现平台",
-    "description": "SolHub 是独立产品发现平台与在线工具箱。你可以浏览近期值得关注的独立开发者产品，按核验优先与点击量排序；也能使用简单实用的免费在线工具。提交网站链接可自动收录。",
-    "shortDescriptionEn": "A discovery platform for indie maker products and free online tools.",
-    "descriptionEn": "SolHub is an indie product discovery platform and online toolbox. Browse recently notable products from independent developers, sorted by verification priority and clicks, and use simple, practical free online tools. Submitting a website link gets it automatically listed.",
-    "websiteUrl": "https://solhub.work",
-    "category": "work-flow",
-    "tags": [
-      "产品发现",
-      "在线工具",
-      "独立开发",
-      "工具导航"
-    ],
-    "developerName": "SolYoung",
-    "developerLogin": "solyoung",
-    "submittedBy": "solyoung",
-    "publishedAt": "2026-12-06",
-    "launchBatch": "Community",
-    "verificationStatus": "verified",
-    "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
-    "verifiedAt": "2026-12-06",
-    "isDemo": false,
-    "makerType": "indie"
-  },
-  {
     "id": "aidropagent-shipping-cost-calculator-mxbo3hub",
     "slug": "aidropagent-shipping-cost-calculator-mxbo3hub",
     "name": "AIDropAgent Shipping Cost Calculator",
@@ -8732,8 +8701,8 @@
     "publishedAt": "2026-12-23",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://webxtract.taekim.dev/（HTTP 200），核对页面标题「Webxtract | A 99KB machine learning library for extracting articles from HTML」与简介/内容一致后收录（2026-12-23）。",
-    "verifiedAt": "2026-12-23",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
+    "verifiedAt": "2026-12-26",
     "isDemo": false,
     "makerType": "indie"
   },
@@ -8764,8 +8733,8 @@
     "publishedAt": "2026-12-23",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://github.com/richlegrand/bitbang-esp32（HTTP 200），核对页面标题「GitHub - richlegrand/bitbang-esp32: Give your ESP32 a link that opens in any browser, anywhere: its 」与简介/内容一致后收录（2026-12-23）。",
-    "verifiedAt": "2026-12-23",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
+    "verifiedAt": "2026-12-26",
     "isDemo": false,
     "makerType": "indie"
   },
@@ -8796,8 +8765,8 @@
     "publishedAt": "2026-12-23",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://github.com/svviitzerland/spindle（HTTP 200），核对页面标题「GitHub - svviitzerland/spindle: A turntable for your Mac desktop. Your album art, spinning behind yo」与简介/内容一致后收录（2026-12-23）。",
-    "verifiedAt": "2026-12-23",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
+    "verifiedAt": "2026-12-26",
     "isDemo": false,
     "makerType": "indie"
   },
@@ -10700,8 +10669,8 @@
     "publishedAt": "2026-12-25",
     "launchBatch": "Community",
     "verificationStatus": "verified",
-    "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
-    "verifiedAt": "2026-12-25",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
+    "verifiedAt": "2026-12-26",
     "isDemo": false
   },
   {
@@ -10731,8 +10700,8 @@
     "publishedAt": "2026-12-25",
     "launchBatch": "Community",
     "verificationStatus": "verified",
-    "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
-    "verifiedAt": "2026-12-25",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
+    "verifiedAt": "2026-12-26",
     "isDemo": false
   },
   {
@@ -10762,8 +10731,8 @@
     "publishedAt": "2026-12-25",
     "launchBatch": "Community",
     "verificationStatus": "verified",
-    "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
-    "verifiedAt": "2026-12-25",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
+    "verifiedAt": "2026-12-26",
     "isDemo": false
   },
   {
@@ -10793,8 +10762,8 @@
     "publishedAt": "2026-12-25",
     "launchBatch": "Community",
     "verificationStatus": "verified",
-    "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
-    "verifiedAt": "2026-12-25",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
+    "verifiedAt": "2026-12-26",
     "isDemo": false
   },
   {
@@ -10821,7 +10790,7 @@
     "publishedAt": "2026-12-26",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://pixelart.studio/（HTTP 200），核对页面标题「pixelart.studio · The harness for pixel art」与简介/内容一致后收录（2026-12-26）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-26",
     "isDemo": false,
     "makerType": "indie"
@@ -10849,7 +10818,7 @@
     "publishedAt": "2026-12-26",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://rejigged.app/（HTTP 200），核对页面标题「Rejigged · New machines from the sets you own」与简介/内容一致后收录（2026-12-26）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-26",
     "isDemo": false,
     "makerType": "indie"
@@ -10878,7 +10847,7 @@
     "publishedAt": "2026-12-26",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://microsprite.com/（HTTP 200），核对页面标题「Microsprite: Free online sprite editor and pixel art maker」与简介/内容一致后收录（2026-12-26）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-26",
     "isDemo": false,
     "makerType": "indie"
@@ -10907,7 +10876,7 @@
     "publishedAt": "2026-12-26",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://kiri.hellsoft.se/（HTTP 200），核对页面标题「Kiri: a beautiful text editor for quick edits」与简介/内容一致后收录（2026-12-26）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-26",
     "isDemo": false,
     "makerType": "indie"
@@ -10936,7 +10905,7 @@
     "publishedAt": "2026-12-26",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://github.com/ryanseys/zr（HTTP 200），核对页面标题「GitHub - ryanseys/zr: Ruby AOT compiler written in Ruby · GitHub」与简介/内容一致后收录（2026-12-26）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-26",
     "isDemo": false,
     "makerType": "indie"
@@ -10965,7 +10934,7 @@
     "publishedAt": "2026-12-26",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://flynote.io/（HTTP 200），核对页面标题「Flynote」与简介/内容一致后收录（2026-12-26）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-26",
     "isDemo": false,
     "makerType": "indie"
@@ -10994,7 +10963,7 @@
     "publishedAt": "2026-12-26",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://comilla.app/（HTTP 200），核对页面标题「Comilla — Type with your lips on Mac」与简介/内容一致后收录（2026-12-26）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-26",
     "isDemo": false,
     "makerType": "indie"
@@ -11023,7 +10992,7 @@
     "publishedAt": "2026-12-26",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://hey-mint.pages.dev/（HTTP 200），核对页面标题「Hey Mint: the open-source voice agent that lives in your Mac&#x27;s notch」与简介/内容一致后收录（2026-12-26）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-26",
     "isDemo": false,
     "makerType": "indie"
@@ -11052,7 +11021,7 @@
     "publishedAt": "2026-12-26",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://snugward.site/（HTTP 200），核对页面标题「Snugward: local security and cleanup for your Mac」与简介/内容一致后收录（2026-12-26）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-26",
     "isDemo": false,
     "makerType": "indie"
@@ -11081,7 +11050,7 @@
     "publishedAt": "2026-12-26",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://github.com/oney-erge/Creature-Lab（HTTP 200），核对页面标题「GitHub - oney-erge/Creature-Lab: Turn a robot's fall into a regression test: shove a walking policy 」与简介/内容一致后收录（2026-12-26）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-26",
     "isDemo": false,
     "makerType": "indie"
@@ -11110,7 +11079,7 @@
     "publishedAt": "2026-12-26",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://pop.site/（HTTP 200），核对页面标题「Pop Site · The website builder you fill in like a form」与简介/内容一致后收录（2026-12-26）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-26",
     "isDemo": false,
     "makerType": "indie"
@@ -11139,7 +11108,7 @@
     "publishedAt": "2026-12-26",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://pytml.js.org/（HTTP 200），核对页面标题「Pytml 2.7 – Python + HTML in the Browser」与简介/内容一致后收录（2026-12-26）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-26",
     "isDemo": false,
     "makerType": "indie"
@@ -11168,7 +11137,7 @@
     "publishedAt": "2026-12-26",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://getcookpress.com/（HTTP 200），核对页面标题「Family Cookbook Maker: Turn Your Recipes into a Book | Cook Press」与简介/内容一致后收录（2026-12-26）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-26",
     "isDemo": false,
     "makerType": "indie"
@@ -11197,7 +11166,7 @@
     "publishedAt": "2026-12-26",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://turtlenoir.com/（HTTP 200），核对页面标题「Murder Mystery Game Online with AI Host | Free Mystery Riddles - Turtle Noir」与简介/内容一致后收录（2026-12-26）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-26",
     "isDemo": false,
     "makerType": "indie"
@@ -11226,7 +11195,7 @@
     "publishedAt": "2026-12-26",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://quayquote.com/（HTTP 200），核对页面标题「Free Freight Calculators and Quote Tools for Forwarders | QUAY」与简介/内容一致后收录（2026-12-26）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-26",
     "isDemo": false,
     "makerType": "indie"
@@ -11255,7 +11224,7 @@
     "publishedAt": "2026-12-26",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://kunaz.tr/（HTTP 200），核对页面标题「Kunaz: Free Calorie Counter and Calorie Chart for 43,000 Foods」与简介/内容一致后收录（2026-12-26）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-26",
     "isDemo": false,
     "makerType": "indie"
@@ -11284,7 +11253,7 @@
     "publishedAt": "2026-12-26",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://github.com/Gamer92000/echo-dot-assist（HTTP 200），核对页面标题「GitHub - Gamer92000/echo-dot-assist: Turn Amazon Echos (Echo Dot 3, Echo Dot 2, Echo 2) into local H」与简介/内容一致后收录（2026-12-26）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-26",
     "isDemo": false,
     "makerType": "indie"
@@ -11313,7 +11282,7 @@
     "publishedAt": "2026-12-26",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://github.com/Thysrael/Horizon（HTTP 200），核对页面标题「GitHub - Thysrael/Horizon: 📡 Your own AI-powered news radar. Generates daily briefings in English &」与简介/内容一致后收录（2026-12-26）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-26",
     "isDemo": false,
     "makerType": "indie"
@@ -11342,7 +11311,7 @@
     "publishedAt": "2026-12-26",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://getbrackit.com/（HTTP 200），核对页面标题「BrackIt | Tournament Scheduler & Bracket Maker App」与简介/内容一致后收录（2026-12-26）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-26",
     "isDemo": false,
     "makerType": "indie"
@@ -11371,9 +11340,337 @@
     "publishedAt": "2026-12-26",
     "launchBatch": "Editorial",
     "verificationStatus": "verified",
-    "verificationMethod": "编辑部自动核验：访问 https://straktur.com/（HTTP 200），核对页面标题「Straktur | Starter Kit for AI-Built Internal Tools You Own」与简介/内容一致后收录（2026-12-26）。",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
     "verifiedAt": "2026-12-26",
     "isDemo": false,
     "makerType": "indie"
+  },
+  {
+    "id": "distant-salmon-7w78-here-my3zo1x8",
+    "slug": "distant-salmon-7w78-here-my3zo1x8",
+    "name": "半格自测",
+    "screenshots": [
+      "https://mcp.solhub.work/icon/b9af9e905a4a4edb"
+    ],
+    "shortDescription": "把 Word 或笔记里的题目变成离线刷题网页。免费试做 3 题，附 12 道表格练习，支持错题重练和打印。出题台完整版 ¥2.90，每份最多 400 题。",
+    "description": "把 Word 或笔记里的题目变成离线刷题网页。免费试做 3 题，附 12 道表格练习，支持错题重练和打印。出题台完整版 ¥2.90，每份最多 400 题。",
+    "websiteUrl": "https://distant-salmon-7w78.here.now/",
+    "category": "create-practice",
+    "tags": [
+      "期末复习",
+      "离线工具",
+      "错题本",
+      "自测",
+      "打印"
+    ],
+    "developerName": "半格自测",
+    "developerLogin": "halfgrid_quiz",
+    "submittedBy": "halfgrid_quiz",
+    "publishedAt": "2026-12-26",
+    "launchBatch": "Community",
+    "verificationStatus": "verified",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
+    "verifiedAt": "2026-12-26",
+    "isDemo": false
+  },
+  {
+    "id": "dialogcheck-my3ztsku",
+    "slug": "dialogcheck-my3ztsku",
+    "name": "DialogCheck",
+    "icon": "https://solhub.work/icon/432181e4c2684934",
+    "screenshots": [
+      "https://solhub.work/icon/5675796843c542eb"
+    ],
+    "shortDescription": "发布游戏前，找出双语译表里漏掉的变量、标签和快捷键。",
+    "description": "游戏里写的是“欢迎回来，{name}”，翻译时却把玩家名落下了。DialogCheck 可以在打包前帮独立开发者、译者和本地化测试人员找出这类问题。\n\n导入含 key、source、target 三列的 CSV 或 TSV，检查缺失的占位符、标签、空译文和未翻译的行。按键名回查原文和译文，导出复查清单交给译者。英文界面，内置 12 行样例，修好第一行再检查，就能看到报错数量减少。\n\n无需登录。文本在本机浏览器处理，另有离线版。工具检查格式和结构，语义和译文质量仍由人判断。",
+    "websiteUrl": "https://glacial-tower-cxq8.here.now/",
+    "category": "dev-code",
+    "tags": [
+      "游戏开发",
+      "本地化",
+      "翻译",
+      "CSV",
+      "质量检查",
+      "离线"
+    ],
+    "developerName": "DialogCheck 与墨校",
+    "developerLogin": "dialogcheckinkproof",
+    "submittedBy": "dialogcheckinkproof",
+    "publishedAt": "2026-12-26",
+    "launchBatch": "Community",
+    "verificationStatus": "verified",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
+    "verifiedAt": "2026-12-26",
+    "isDemo": false
+  },
+  {
+    "id": "inkproof-my3zuaax",
+    "slug": "inkproof-my3zuaax",
+    "name": "墨校 InkProof",
+    "icon": "https://solhub.work/icon/4ae9e6c33f86470f",
+    "screenshots": [
+      "https://solhub.work/icon/94c2e0af90e14c64"
+    ],
+    "shortDescription": "用一份人物词表检查中文小说里的错名、近似人名和跨章设定。",
+    "description": "主角叫“沈砚”，第十章却写成了“沈研”。把“沈砚 = 沈研”加进词表，墨校会标出这个已知误写。遇到“沈岩”这种可能是另一个人物的名字，可以点「定位」回到原句，自己决定是否修改。\n\n支持粘贴中文正文或导入 UTF-8 TXT。人物、地名、门派和物件名都能写进词表。可按章节回顾出场，忽略误报，导出 CSV 或 JSON 供复核。附三章虚构样稿，打开即可试用。\n\n无需注册，正文和词表在本机浏览器处理。也可下载离线版。只给出校对提示，保留作者原稿。",
+    "websiteUrl": "https://ubuntu-sketch-7qw9.here.now/",
+    "category": "work-write",
+    "tags": [
+      "小说创作",
+      "网络文学",
+      "中文校对",
+      "写作",
+      "人名检查",
+      "离线"
+    ],
+    "developerName": "DialogCheck 与墨校",
+    "developerLogin": "dialogcheckinkproof",
+    "submittedBy": "dialogcheckinkproof",
+    "publishedAt": "2026-12-26",
+    "launchBatch": "Community",
+    "verificationStatus": "verified",
+    "verificationMethod": "定时自动核验：官网可正常打开（HTTP 200）",
+    "verifiedAt": "2026-12-26",
+    "isDemo": false
+  },
+  {
+    "id": "ai-rag-api-my4349w3",
+    "slug": "ai-rag-api-my4349w3",
+    "name": "AI汇客-公司制度文档问答助手（RAG）-API版",
+    "icon": "https://solhub.work/icon/f8a973f356f44e18",
+    "screenshots": [
+      "https://solhub.work/icon/100cb27ccb1a440f",
+      "https://solhub.work/icon/b6577078581c4f1d",
+      "https://solhub.work/icon/070cd171b2994843",
+      "https://solhub.work/icon/05da8a86f40f4274"
+    ],
+    "shortDescription": "一款专为企业与个人打造的本地化RAG知识库检索软件。支持PDF、Word、Markdown等多格式文档秒级切片与向量化，无需上传云端即可实现高准确率语义搜索与私有大模型问答，保障核心数据绝对安全。",
+    "description": "**AI汇客-RAGLib（公司制度文档问答助手）** 是一款面向企业内部知识管理的本地化 RAG 知识检索工具，旨在帮助企业将分散在 PDF、Markdown 等文件中的制度规范、产品手册、销售资料和业务流程整理为可检索的知识库，让员工通过自然语言快速查找所需信息，并获取对应的原文出处。\n\nRAGLib 采用 Python、ONNX Runtime 和 BGE 中文向量模型构建本地语义检索能力，支持 CPU 推理，无需 CUDA、PyTorch 或独立 GPU 服务器。模型及依赖安装完成后，日常检索可在本地离线运行，不需要配置 DeepSeek 等云端大模型 API Key，减少企业内部资料上传第三方云服务的需求。\n\n产品支持 PDF 与 Markdown 混合建库，并提供多知识库独立管理能力。企业可以按照财务、人事、销售、客服、技术等业务领域建立不同知识库，实现资料分类和检索隔离。同时支持文档状态、版本、生效日期、失效日期、阅读范围等元数据管理，帮助减少新旧制度混用和过期资料干扰。\n\n在使用体验方面，RAGLib 提供 Windows 桌面控制程序、浏览器问答界面、Python 命令行及本地 HTTP API。管理员可以预览文档解析结果，确认无误后再生成索引；用户查询时，系统返回相关原文摘录、文件出处及相似度信息，方便核对和追溯。产品还支持内部查询与对客资料筛选，帮助企业按照资料范围控制检索结果。\n\nRAGLib 适用于企业制度查询、销售知识库、客服资料检索、员工操作手册及内部技术文档管理等场景。它不追求让 AI 自由生成未经证实的内容，而是强调本地化、可追溯和有依据的知识检索，让企业已有的文档真正成为方便查找和使用的知识资产。\n\n**产品官网：** [https://www.aihkjz.com/products/raglib](https://www.aihkjz.com/products/raglib)",
+    "websiteUrl": "https://www.aihkjz.com/products/raglib",
+    "category": "ai-chat",
+    "tags": [
+      "AI知识库",
+      "RAG检索",
+      "本地知识库",
+      "智能问答",
+      "企业知识管理"
+    ],
+    "developerName": "AI汇客（AIHuiKe）",
+    "developerLogin": "aihuike",
+    "submittedBy": "aihuike",
+    "publishedAt": "2026-12-26",
+    "launchBatch": "Community",
+    "verificationStatus": "verified",
+    "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
+    "verifiedAt": "2026-12-26",
+    "isDemo": false
+  },
+  {
+    "id": "taste-stack-my47cxwi",
+    "slug": "taste-stack-my47cxwi",
+    "name": "Taste Stack",
+    "shortDescription": "给 Claude Code、Codex 和 Cursor 安装创意技能，用真实产品截图做发布视频。",
+    "description": "Taste Stack 面向开发者和设计师，提供网页与视频创意技能。做产品演示时，可以先用免费的 Screenshot Storyboard 规划镜头，再用 Close-Up 展示点击前后发生了什么。我们在 Nightshift 示例中用三张界面截图制作了 21.2 秒的短片。展示 AI 应用时，视频版 Prompt Play 适合呈现用户输入和实际输出。\n\n注册后可免费使用 Midnight 设计网页。Close-Up 与视频版 Prompt Play 均可单独购买，每款 3.99 美元，无需订阅。官网为英文，需自备编码助手和模型权限，视频渲染还需本地浏览器与 FFmpeg。",
+    "websiteUrl": "https://tastestack.dev/",
+    "category": "create-video",
+    "tags": [
+      "AI 智能体",
+      "Claude Code",
+      "Codex",
+      "Cursor",
+      "产品演示",
+      "网页设计"
+    ],
+    "developerName": "Taste Stack team",
+    "developerLogin": "tastestackdev",
+    "submittedBy": "tastestackdev",
+    "publishedAt": "2026-12-26",
+    "launchBatch": "Community",
+    "verificationStatus": "verified",
+    "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
+    "verifiedAt": "2026-12-26",
+    "isDemo": false
+  },
+  {
+    "id": "cardpiko-gift-card-rate-calculator-my48wkzu",
+    "slug": "cardpiko-gift-card-rate-calculator-my48wkzu",
+    "name": "CardPiko Gift Card Rate Calculator",
+    "icon": "https://solhub.work/icon/db6c38890f54436e",
+    "screenshots": [
+      "https://solhub.work/icon/07a3dc8a5cfb4bd8"
+    ],
+    "shortDescription": "输入礼品卡面额，按品牌、发行国家和卡片形式查看尼日利亚奈拉（NGN）估值。试算无需登录，也不用提供卡号或兑换码。",
+    "description": "同样是 50 美元的礼品卡，实体卡和电子码的估值可能不同。CardPiko 提供英文在线计算器，方便在尼日利亚使用礼品卡交易服务的人先了解参考金额。\n\n先选择礼品卡品牌和发行国家，再输入面额。页面会列出该面额支持的卡片形式。选择手中的卡片类型，就可以看到以奈拉（NGN）计价的估值。报价会变化，估算结果不保证最终成交金额。",
+    "websiteUrl": "https://cardpiko.com/calculator",
+    "category": "util-calc",
+    "tags": [
+      "礼品卡",
+      "计算器",
+      "尼日利亚",
+      "奈拉"
+    ],
+    "developerName": "Eternity Stone Group",
+    "developerLogin": "cardpiko",
+    "submittedBy": "cardpiko",
+    "publishedAt": "2026-12-26",
+    "launchBatch": "Community",
+    "verificationStatus": "verified",
+    "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
+    "verifiedAt": "2026-12-26",
+    "isDemo": false
+  },
+  {
+    "id": "spritemo-my4clpq9",
+    "slug": "spritemo-my4clpq9",
+    "name": "Spritemo",
+    "icon": "https://solhub.work/icon/a8b2b2c065814358",
+    "screenshots": [
+      "https://solhub.work/icon/f69a402acf324b96",
+      "https://solhub.work/icon/462e52b506e140a3"
+    ],
+    "shortDescription": "Spritemo：AI 二维精灵图生成与游戏动画工具，保持角色跨帧一致，输出可导入 Unity 和 Godot 的透明 PNG 网格，可免费试用",
+    "description": "Spritemo（https://spritemo.com/）是一款面向独立游戏开发者、像素艺术创作者和二维原型团队的在线 AI 精灵图生成器与游戏动画工具。输入文字提示或上传现有角色原画，即可制作待机循环、行走与奔跑、跳跃、攻击以及多方向移动等动画。\n\nSpritemo 专注于保持角色比例与配色在各帧之间一致。输出采用对齐的精灵网格和透明 PNG 背景，支持清晰的像素艺术和风格化的手绘二维画风。结构化的图集可以直接用于 Unity、Godot、GameMaker、Phaser 和 Unreal Paper2D 等引擎与框架。\n\n个人开发者、小型工作室和 Game Jam 团队可先在原型中检验动作节奏和视觉表现，再对角色进行手工打磨。一支参加 48 小时 Game Jam 的团队可以用它创建主角动作，也可以为 NPC 和敌人快速尝试不同画风。Spritemo 无需安装，可直接在浏览器中使用。免费套餐无需信用卡即可试用精灵图生成。",
+    "websiteUrl": "https://spritemo.com/",
+    "category": "ai-create",
+    "tags": [
+      "AI 精灵图生成器",
+      "二维游戏动画",
+      "像素艺术 AI",
+      "独立游戏开发",
+      "Unity 二维资源",
+      "Godot 精灵图",
+      "游戏资产生成器",
+      "透明 PNG 精灵图"
+    ],
+    "developerName": "Spritemo",
+    "developerLogin": "spritemo",
+    "submittedBy": "spritemo",
+    "publishedAt": "2026-12-26",
+    "launchBatch": "Community",
+    "verificationStatus": "verified",
+    "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
+    "verifiedAt": "2026-12-26",
+    "isDemo": false
+  },
+  {
+    "id": "nano-banana-3-my4d7smu",
+    "slug": "nano-banana-3-my4d7smu",
+    "name": "Nano Banana 3",
+    "icon": "https://solhub.work/icon/45235128a39b474c",
+    "screenshots": [
+      "https://solhub.work/icon/3758be16884c49ae",
+      "https://solhub.work/icon/871fb6386d264891"
+    ],
+    "shortDescription": "在线 8K AI 图片生成与照片编辑工具，支持智能图层拆分、透明 PNG 抠图、精准文字排版及人物与商品多图一致性，提供免费方案",
+    "description": "Nano Banana 3是一款在线 AI 图片生成与照片编辑工具，面向平面设计师、品牌营销团队、电商运营人员和内容创作者。工具在浏览器中运行，支持最高 8K 的图片生成和编辑。用户可以用自然语言描述构图、主体、文字及修改要求，并在同一个视觉方案上继续迭代。\n\n智能图层拆分可以分离前景主体与背景，导出边缘清晰的透明 PNG 抠图。设计师可以把同一个人物、商品或图标放入多个版式，也可以将素材导入 Figma、Canva 或网店页面。多图一致性有助于在一组图片中保持人物和商品特征，精准文字渲染则适用于海报标题、广告文案、包装样稿和社交媒体配图。\n\n电商品牌可以制作棚拍风格的商品图，并将同一张透明底商品图用于店铺横幅、活动海报和包装样稿。设计师可用图层拆分和抠图制作可复用的贴纸、图标和界面素材。内容创作者可以在浏览器内制作缩略图、系列封面和活动视觉，并通过对话调整细节。免费方案支持试用图片生成、透明抠图和对话式编辑，无需信用卡或安装桌面软件。 \n\n产品官网 https://nanabanana3.com/",
+    "websiteUrl": "https://nanabanana3.com/",
+    "category": "ai-create",
+    "tags": [
+      "AI 图片生成",
+      "8K 照片编辑",
+      "智能图层拆分",
+      "透明 PNG 抠图",
+      "精准文字排版",
+      "电商商品图",
+      "平面设计",
+      "人物一致性"
+    ],
+    "developerName": "Catalina Garcia",
+    "developerLogin": "nanabanana3",
+    "submittedBy": "nanabanana3",
+    "publishedAt": "2026-12-26",
+    "launchBatch": "Community",
+    "verificationStatus": "verified",
+    "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
+    "verifiedAt": "2026-12-26",
+    "isDemo": false
+  },
+  {
+    "id": "thumbspawn-my4eataf",
+    "slug": "thumbspawn-my4eataf",
+    "name": "ThumbSpawn",
+    "icon": "https://solhub.work/icon/1859314c1d004580",
+    "screenshots": [
+      "https://solhub.work/icon/73129f87c3214802"
+    ],
+    "shortDescription": "面向 Roblox 游戏开发者的免费缩略图制作工具：无需注册即可在浏览器本地检查 160px 手机可读性、对比度和界面安全区，并可生成无水印缩略图与配套游戏图标。",
+    "description": "ThumbSpawn（https://thumbspawn.com/）是一款面向 Roblox Studio 创作者、独立游戏开发者和小型团队的免费 Roblox 缩略图制作工具，也可以在浏览器本地预览缩略图在手机上的实际可读性。把图片缩小到 160 像素宽后，细小的标题容易看不清，背景和主体也可能混在一起。在发布游戏前，可以用 ThumbSpawn 检查图片在小屏幕上能否清楚传达游戏内容。\n\n导入已有的缩略图，即可在原尺寸、手机和游戏列表预览之间切换。使用界面安全区叠加层，能检查标题、角色和其他关键画面是否会被界面遮挡，并对比不同构图的焦点、文字和背景的对比度。预览检查在浏览器本地运行，无需注册，免费检查的图片数量不限。\n\n需要制作新素材时，只要输入一段简短的场景提示词，就可以生成无水印的 16:9 Roblox 缩略图，并生成风格匹配的 512 × 512 游戏图标。无论是给新作品准备首发素材，还是想更换既有游戏的封面，都可以先比较几种视觉方案，再把候选图放回手机预览里检查。注册免费账户即可获得 3 次免费 AI 生成额度。",
+    "websiteUrl": "https://thumbspawn.com/",
+    "category": "design-tool",
+    "tags": [
+      "Roblox 缩略图",
+      "游戏开发工具",
+      "缩略图预览",
+      "独立游戏开发",
+      "AI 游戏美术",
+      "设计工具",
+      "创作者工具"
+    ],
+    "developerName": "ThumbSpawn",
+    "developerLogin": "thumbspawn",
+    "submittedBy": "thumbspawn",
+    "publishedAt": "2026-12-26",
+    "launchBatch": "Community",
+    "verificationStatus": "verified",
+    "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
+    "verifiedAt": "2026-12-26",
+    "isDemo": false
+  },
+  {
+    "id": "presellkit-my4elwug",
+    "slug": "presellkit-my4elwug",
+    "name": "PresellKit",
+    "icon": "https://solhub.work/icon/ed5374a40b5a4cda",
+    "screenshots": [
+      "https://solhub.work/icon/9643133e28be4613"
+    ],
+    "shortDescription": "PresellKit 帮助 DTC 电商与效果营销团队用 AI 生成广告软文和清单式预售页，可直接编辑文案、统一更新价格，并导出可自行托管的 HTML/CSS ZIP。",
+    "description": "PresellKit（https://presellkit.com/）是一款面向 DTC 电商和效果营销团队的 AI 广告软文与清单式预售页生成工具。品牌可以为产品广告制作一张承接页，在消费者进入商品详情页之前，介绍商品、说明适用场景和主要卖点，并展示当前优惠。\n\n粘贴商品网址，或手动录入商品资料，即可选择生成结构化的广告软文或带编号的清单页。软文适合用连贯的叙述说明产品给消费者带来的具体价值；清单页适合逐条整理购买理由。这两种页面都可用于服装、护肤、健康、食品饮料、家居、宠物用品及消费科技等品类。\n\n生成草稿后，可以直接在页面上修改文案和优惠，更新一次价格就能同步整页。页面准备好后，可下载独立的 HTML/CSS ZIP 文件，自行托管；即使取消订阅，也可以继续保留和使用已导出的文件。产品还提供免费广告支出回报率（ROAS）计算器，用来核算广告支出与收入的关系。完整草稿支持免费阅读和编辑，无需提供信用卡。",
+    "websiteUrl": "https://presellkit.com/",
+    "category": "personal-growth",
+    "tags": [
+      "AI 营销",
+      "广告软文生成",
+      "清单页制作",
+      "电商工具",
+      "落地页制作",
+      "DTC SaaS"
+    ],
+    "developerName": "PresellKit",
+    "developerLogin": "presellkit",
+    "submittedBy": "presellkit",
+    "publishedAt": "2026-12-26",
+    "launchBatch": "Community",
+    "verificationStatus": "verified",
+    "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
+    "verifiedAt": "2026-12-26",
+    "isDemo": false
+  },
+  {
+    "id": "trsol-my4hrc91",
+    "slug": "trsol-my4hrc91",
+    "name": "设备说明书翻译采购与验收检查表",
+    "screenshots": [
+      "https://solhub.work/icon/3c134d1f923c444b"
+    ],
+    "shortDescription": "设备手册改版后，逐页记下译文核对依据、待改项和负责人。",
+    "description": "接线图换了版，手册里的端子编号跟着改了吗？采购和译文验收人员可以先填设备代号、原文和译文版次，再把有疑问的页码、核对依据和整改负责人记在同一张表里。\n\n交接时，把表格打印或另存为 PDF。还要继续核对，就导出 JSON 文件，下次打开检查表再读入。页面不会自动保存，关掉前记得导出。",
+    "websiteUrl": "https://www.trsol.com/fanyifuwu/shuomingshufanyi/caigou-yanshou-jianchabiao.html",
+    "category": "work-write",
+    "tags": [
+      "设备说明书",
+      "翻译验收",
+      "采购",
+      "检查表"
+    ],
+    "developerName": "天使翻译（Angel Translation Company）",
+    "developerLogin": "angeltranslation",
+    "submittedBy": "angeltranslation",
+    "publishedAt": "2026-12-26",
+    "launchBatch": "Community",
+    "verificationStatus": "verified",
+    "verificationMethod": "官网链接自动检测可访问，已自动收录上线",
+    "verifiedAt": "2026-12-26",
+    "isDemo": false
   }
 ]
