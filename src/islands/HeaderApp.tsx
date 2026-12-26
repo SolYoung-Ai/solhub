@@ -483,10 +483,10 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
             ) : (
               <a
                 href={p("/login/", locale)}
-                className="flex h-9 items-center justify-center gap-2 rounded-[10px] text-[13px] font-medium text-foreground/75 transition-colors hover:bg-secondary hover:text-foreground"
+                className="side-row flex h-9 w-full items-center justify-center gap-2.5 rounded-[10px] p-1.5 text-[13px] font-medium text-foreground/75 transition-colors hover:bg-secondary hover:text-foreground xl:justify-start"
               >
                 <UserRound className="h-4 w-4 shrink-0" />
-                <span className="side-label hidden xl:block">{translate(dict, "nav.login")}</span>
+                <span className="side-label hidden min-w-0 truncate xl:block">{translate(dict, "nav.login")}</span>
               </a>
             )}
           </div>
