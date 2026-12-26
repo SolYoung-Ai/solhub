@@ -1,23 +1,18 @@
 import { useEffect, useRef, useState } from "react";
+import type { ComponentType, SVGProps } from "react";
 import {
-  CalendarDays,
   Check,
   ChevronDown,
   ChevronsLeft,
   ChevronsRight,
-  Compass,
   CircleHelp,
   Globe,
   LogOut,
   Moon,
   Package,
-  PlugZap,
-  Plus,
   Search,
   ShieldCheck,
   Sun,
-  Bot,
-  Bell,
   Megaphone,
   UserCog,
   UserRound,
@@ -26,6 +21,18 @@ import {
 } from "lucide-react";
 import type { SearchIndexEntry } from "@/data/types";
 import InstallApp from "@/components/InstallApp";
+import {
+  NavAi,
+  NavBell,
+  NavCommunity,
+  NavDiscover,
+  NavEvents,
+  NavMcp,
+  NavPlus,
+  NavProducts,
+  NavSearch,
+  NavUser,
+} from "@/components/NavIcons";
 import Avatar from "@/components/Avatar";
 import { searchIndex } from "@/lib/search";
 import { loadSearchIndex, prefetchSearchIndex } from "@/lib/search-data";
@@ -213,23 +220,23 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
   const NAV: {
     label: string;
     path: string;
-    icon: typeof Compass;
+    icon: ComponentType<SVGProps<SVGSVGElement>>;
     match: (r: string) => boolean;
   }[] = [
-    { label: translate(dict, "nav.discover"), path: "/", icon: Compass, match: (r) => r === "/" },
-    { label: translate(dict, "nav.launches"), path: "/launches/", icon: Package, match: (r) => r.startsWith("/launches/") },
+    { label: translate(dict, "nav.discover"), path: "/", icon: NavDiscover, match: (r) => r === "/" },
+    { label: translate(dict, "nav.launches"), path: "/launches/", icon: NavProducts, match: (r) => r.startsWith("/launches/") },
     /* 热点占的是原来的赞助位。赞助墙 2026-11 已整体下线（页面、首页板块、
        页脚与账号菜单入口一并移除），恢复时把 src/pages/sponsors/ 一起还原。 */
     /* 社区：发射台 / 擂台 / 悬赏 / 任务在 /world/ 里用 tab 切。
        热点栏 2026-12-10 已整体下线，这里不再有热点入口。 */
-    { label: translate(dict, "nav.world"), path: "/world/", icon: Globe, match: (r) => r.startsWith("/world/") },
-    { label: translate(dict, "nav.events"), path: "/events/", icon: CalendarDays, match: (r) => r.startsWith("/events/") },
+    { label: translate(dict, "nav.world"), path: "/world/", icon: NavCommunity, match: (r) => r.startsWith("/world/") },
+    { label: translate(dict, "nav.events"), path: "/events/", icon: NavEvents, match: (r) => r.startsWith("/events/") },
     /* 开发者（2026-12-24）：名录从社区里单拎出来成一级入口，放在「活动」下面；任务中心并进社区「任务」tab，
        主导航不再放「权益」（/rewards/ 保留为「我的权益」页面，从头像菜单进入） */
-    { label: translate(dict, "nav.developers"), path: "/developers/", icon: UserRound, match: (r) => r.startsWith("/developers/") },
+    { label: translate(dict, "nav.developers"), path: "/developers/", icon: NavUser, match: (r) => r.startsWith("/developers/") },
     /* AI：分析和对话共用一格（2026-12-09 起加对话）。两栏在页内切换。 */
-    { label: translate(dict, "nav.analyze"), path: "/chat/", icon: Bot, match: (r) => r.startsWith("/chat/") || r.startsWith("/analyze/") },
-    { label: translate(dict, "nav.mcp"), path: "/mcp/", icon: PlugZap, match: (r) => r.startsWith("/mcp/") },
+    { label: translate(dict, "nav.analyze"), path: "/chat/", icon: NavAi, match: (r) => r.startsWith("/chat/") || r.startsWith("/analyze/") },
+    { label: translate(dict, "nav.mcp"), path: "/mcp/", icon: NavMcp, match: (r) => r.startsWith("/mcp/") },
     /* 「我」已从主导航移除（2026-11-26）：和侧栏底部的头像/账号菜单重复，
        个人中心改为只从账号菜单进入，主导航专注内容栏目。 */
   ];
@@ -378,7 +385,7 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
                     )}
                     aria-hidden="true"
                   >
-                    <Icon className="h-[16px] w-[16px]" strokeWidth={on ? 2.1 : 1.8} />
+                    <Icon className="h-[18px] w-[18px]" />
                   </span>
                   <span className={cx("side-label hidden min-w-0 truncate xl:block", on && "font-semibold")}>{item.label}</span>
                 </a>
@@ -398,7 +405,7 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
               className="flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-[10px] text-foreground/45 transition-colors group-hover:text-foreground/70"
               aria-hidden="true"
             >
-              <Search className="h-[16px] w-[16px]" strokeWidth={1.8} />
+              <NavSearch className="h-[18px] w-[18px]" />
             </span>
             <span className="side-label hidden min-w-0 truncate xl:block">{en ? "Search" : "搜索"}</span>
           </button>
@@ -412,7 +419,7 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
                 className="relative flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-[10px] text-foreground/45 transition-colors group-hover:text-foreground/70"
                 aria-hidden="true"
               >
-                <Bell className="h-[16px] w-[16px]" strokeWidth={1.8} />
+                <NavBell className="h-[18px] w-[18px]" />
                 {unread > 0 && (
                   <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[9px] font-bold leading-none text-white">
                     {unread > 99 ? "99+" : unread}
@@ -435,7 +442,7 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
               title={translate(dict, "nav.submit")}
               className="side-cta flex h-10 items-center justify-center gap-2 rounded-[10px] bg-accent text-[13px] font-semibold text-accent-foreground transition-colors hover:brightness-95"
             >
-              <Plus className="h-4 w-4 shrink-0" />
+              <NavPlus className="h-[17px] w-[17px] shrink-0" />
               <span className="side-label hidden xl:block">{translate(dict, "nav.submit")}</span>
             </a>
           </div>
@@ -485,7 +492,7 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
                 href={p("/login/", locale)}
                 className="side-row flex h-9 w-full items-center justify-center gap-2.5 rounded-[10px] p-1.5 text-[13px] font-medium text-foreground/75 transition-colors hover:bg-secondary hover:text-foreground xl:justify-start"
               >
-                <UserRound className="h-4 w-4 shrink-0" />
+                <NavUser className="h-[17px] w-[17px] shrink-0" />
                 <span className="side-label hidden min-w-0 truncate xl:block">{translate(dict, "nav.login")}</span>
               </a>
             )}
@@ -511,7 +518,7 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
             aria-label={en ? "Search" : "搜索"}
             className="icon-btn text-muted-foreground"
           >
-            <Search className="h-3.5 w-3.5" />
+            <NavSearch className="h-4 w-4" />
           </button>
 
           {/* 手机顶栏只放三个常驻控件：搜索 / 主题 / 语言（+ 头像或登录）。
@@ -527,7 +534,7 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
               aria-label={en ? "Notifications" : "通知"}
               className="icon-btn relative text-muted-foreground"
             >
-              <Bell className="h-4 w-4" />
+              <NavBell className="h-4 w-4" />
               {unread > 0 && (
                 <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-accent ring-2 ring-background" />
               )}
@@ -598,7 +605,7 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
                 on ? "font-semibold text-accent" : "text-muted-foreground",
               )}
             >
-              <Icon className="h-[19px] w-[19px] shrink-0" strokeWidth={on ? 2.1 : 1.7} />
+              <Icon className="h-[21px] w-[21px] shrink-0" />
               <span className="max-w-full truncate">{item.label}</span>
             </a>
           );
