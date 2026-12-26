@@ -473,22 +473,22 @@ html:not([data-auth="in"]) .auth-only {
 html[data-nav="rail"] {
   --solhub-sidebar-width: 88px;
 }
-/* 绝对定位挂到内容 flex 行左侧留白里：与右栏等宽 240px。
-   够宽时显示；显示的同时下面的 .container-page 统一右移 124px
-   （正好是视觉块宽度 1336 与左右留白对称所需的偏移），
-   让「左栏 + 主内容 + 右栏」整体在剩余空间里居中，右侧不再留大片空白。 */
+/* 绝对定位挂到内容 flex 行左侧留白里：与右栏等宽 240px，间距与右栏的 gap-6(24px) 一致。
+   够宽时显示；显示的同时下面的 .container-page 统一右移 132px
+   （左栏 240 + 间距 24 = 264，视觉块居中所需的偏移），
+   让「左栏 + 主内容 + 右栏」整体在剩余空间里居中，左右留白对称。 */
 .rail-left {
   display: none;
   position: absolute;
   top: 0;
   bottom: 0;
-  right: calc(100% + 8px);
+  right: calc(100% + 24px);
   width: 240px;
 }
 @media (min-width: 1536px) {
   html[data-nav="rail"] .app-content.has-left-rail .container-page {
     position: relative;
-    left: 124px;
+    left: 132px;
   }
   html[data-nav="rail"] .rail-left {
     display: block;
@@ -497,32 +497,20 @@ html[data-nav="rail"] {
 @media (min-width: 1700px) {
   .app-content.has-left-rail .container-page {
     position: relative;
-    left: 124px;
+    left: 132px;
   }
   .rail-left {
     display: block;
   }
 }
 
-/* ---------- 窄屏 / 手机端横向赞助条（AdStrip）----------
-   固定左右栏看不见的设备上兜底展示赞助卡：
-   - <1024：左右两栏合并展示（手机上不再分左右）；
-   - 1024–1535、以及 ≥1536 但侧栏展开导致左栏隐藏时：右栏已显示，这里只留左栏的卡；
-   - 左右固定栏都显示后自动隐藏（≥1536 且侧栏收起 / ≥1700），避免重复曝光。 */
+/* ---------- 手机 / 窄屏横向赞助条（AdStrip）----------
+   宽度不足 lg（1024px）时左右固定栏都看不见，在内容区顶部用横向条兜底展示：
+   左右两栏的在投赞助卡合并展示（手机不再区分左右）；≥1024 桌面交回左右固定栏，横条隐藏。 */
 .sponsor-strip {
   display: block;
 }
 @media (min-width: 1024px) {
-  .sponsor-strip [data-side="right"] {
-    display: none;
-  }
-}
-@media (min-width: 1536px) {
-  html[data-nav="rail"] .sponsor-strip {
-    display: none;
-  }
-}
-@media (min-width: 1700px) {
   .sponsor-strip {
     display: none;
   }
@@ -530,9 +518,6 @@ html[data-nav="rail"] {
 /* 「手机 / 电脑」预览模式：窗口本身是宽的，但仍按手机单列展示横向赞助条 */
 html.viewport-mobile .sponsor-strip {
   display: block !important;
-}
-html.viewport-mobile .sponsor-strip [data-side="right"] {
-  display: flex !important;
 }
 
 /* ---------- 侧栏：iOS / Liquid Glass 半透明玻璃 ---------- */

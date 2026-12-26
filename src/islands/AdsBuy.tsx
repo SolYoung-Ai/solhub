@@ -213,13 +213,13 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
         <ol className="space-y-2.5 px-5 py-4 text-[13px] leading-6 text-foreground/80">
           <li>{en ? "1. Sign in and pick a product listed under your account." : "1. 登录后，从自己名下的已收录产品里选一个要展示的产品。"}</li>
           <li>{en ? "2. Choose left or right rail and a duration: 7 days 1,800 · 15 days 3,200 · 30 days 5,600 points (or use a 7-day sponsor card)." : "2. 选择左栏或右栏与投放时长：7 天 1800 · 15 天 3200 · 30 天 5600 积分，或使用「赞助 7 天投放卡」免费抵扣。"}</li>
-          <li>{en ? "3. The card appears in your chosen rail across the site for the full duration, and also in the horizontal Sponsored picks strip on phones and narrow windows — always marked “Sponsored”." : "3. 卡片会在全站对应侧的赞助栏展示所购时长，手机与窄窗口也会在内容区「赞助推荐」横向条展示，并明确标注「赞助」。"}</li>
+          <li>{en ? "3. The card appears in your chosen rail across the site for the full duration; on phones and narrow windows (under 1024px) it shows in the horizontal Sponsored picks strip — always marked “Sponsored”." : "3. 卡片会在全站对应侧的赞助栏展示所购时长，手机与窄窗口（宽度不足 1024px）也会在内容区「赞助推荐」横向条展示，并明确标注「赞助」。"}</li>
           <li>{en ? "4. Paid slots never change organic product ranking or buy a verified badge." : "4. 付费赞助不改变自然产品排名，也买不到「已核验」徽章。"}</li>
         </ol>
         <div className="border-t border-border bg-secondary/30 px-5 py-4 text-[12px] leading-6 text-muted-foreground">
           <p className="font-semibold text-foreground">{en ? "What you get" : "展示说明与预期"}</p>
           <ul className="mt-1.5 space-y-1">
-            <li>{en ? "Placement: the left or right sponsor rail on Home, Products, Community, Events, Developers and My points pages (up to 6 cards per rail per page), plus a horizontal Sponsored picks strip on phones and narrow windows. On phones both rails' cards appear in the strip; on desktop where the right rail is already visible, the strip carries the left-rail cards." : "展示位置：首页、产品、社区、活动、开发者、我的积分等页面的左侧栏或右侧栏（每栏最多 6 格）；手机与窄窗口在内容区顶部以「赞助推荐」横向条展示：手机上左右两栏的卡都会出现，桌面右栏已显示时该横条补位展示左栏的卡，确保任何窗口宽度下都有曝光。"}</li>
+            <li>{en ? "Placement: the left or right sponsor rail on Home, Products, Community, Events, Developers and My points pages (up to 6 cards per rail per page); on phones and narrow windows under 1024px, a horizontal Sponsored picks strip at the top of the content shows cards from both rails." : "展示位置：首页、产品、社区、活动、开发者、我的积分等页面的左侧栏或右侧栏（每栏最多 6 格）；手机与窄窗口（宽度不足 1024px）在内容区顶部以「赞助推荐」横向条展示，左右两栏在投的卡都会出现。"}</li>
             <li>{en ? "Duration: 7, 15 or 30 days from booking, then automatically removed; renew anytime." : "展示时长：可选 7 / 15 / 30 天，投放后连续展示，到期自动下架，可随时续投。"}</li>
             <li>{en ? "Card: your product icon, name, one-line pitch and a direct link, always labeled “Sponsored”." : "卡片样式：产品图标、名称、一句话介绍与直达链接，始终标注「赞助」。"}</li>
             <li>{en ? "Exposure: we don't have historical impression/click statistics to promise a number yet. Actual views depend on page traffic; no guaranteed impressions are sold." : "预计曝光：站内暂无历史曝光 / 点击统计，因此不承诺具体曝光量；实际曝光取决于页面访问量，按展示位置和时长售卖，不保证曝光数字。"}</li>
@@ -509,8 +509,8 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
       <p className="mt-3 flex items-start gap-1.5 text-[12px] leading-5 text-muted-foreground lg:hidden">
         <Megaphone className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
         {en
-          ? `Shows in the ${side} rail across the site (home, products, events, developers, rewards) for ${bookDays} days — always labeled “Sponsored”.`
-          : `展示位置：首页、产品、活动、开发者、权益等页面的${sideLabel}，持续 ${bookDays} 天，始终标注「赞助」。`}
+          ? `Shows in the Sponsored picks strip across the site (home, products, events, developers, rewards) for ${bookDays} days — always labeled “Sponsored”.`
+          : `展示位置：首页、产品、活动、开发者、权益等页面的「赞助推荐」横向条，持续 ${bookDays} 天，始终标注「赞助」。`}
       </p>
 
       {!enough && (

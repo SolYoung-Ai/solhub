@@ -6,14 +6,12 @@ import type { Locale } from "@/i18n";
 import { usesEnglishCopy } from "@/i18n";
 
 /**
- * 窄屏 / 手机端兜底赞助条（横向滑动）。
+ * 手机 / 窄屏（<1024px）横向赞助条。
  *
- * 为什么需要：左右固定赞助栏只在够宽时才显示，以前窄窗口和手机完全看不到赞助位，
- * 付费投放等于在这些设备上零曝光。这里在内容顶部补一条横向赞助栏：
- *   - <1024：左右两栏的赞助卡全部合并展示（手机上不再分左右）；
- *   - 1024–1535 及「左栏收起」区间：右栏已固定显示，这里只展示左栏赞助卡；
- *   - 左右固定栏都显示后（≥1536 收起侧栏 / ≥1700）自动隐藏，避免重复。
- * 具体显隐与按 side 过滤由 global.css 的 .sponsor-strip 媒体查询控制。
+ * 桌面端左右固定赞助栏在 lg 以下都会隐藏，付费广告会完全没曝光。
+ * 这里在内容区顶部把左右两栏的在投卡合并成一条横向滑动卡片流（始终标注「赞助」），
+ * 末尾留一张招租卡；lg 以上自动隐藏，交回桌面固定栏（避免桌面顶部冒出空位）。
+ * 具体显隐由 global.css 的 .sponsor-strip 媒体查询控制。
  */
 
 export default function AdStrip({ locale = "zh" }: { locale?: Locale }) {
@@ -45,7 +43,7 @@ export default function AdStrip({ locale = "zh" }: { locale?: Locale }) {
   const showCta = shownAds.length < slotCount * 2;
 
   return (
-    <section className="sponsor-strip mb-4 lg:mb-5" aria-label={en ? "Sponsored picks" : "赞助推荐"}>
+    <section className="sponsor-strip mb-4" aria-label={en ? "Sponsored picks" : "赞助推荐"}>
       <div className="mb-2 flex items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-foreground">
           <Megaphone className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
