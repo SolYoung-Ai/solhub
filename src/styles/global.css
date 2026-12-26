@@ -504,6 +504,37 @@ html[data-nav="rail"] {
   }
 }
 
+/* ---------- 窄屏 / 手机端横向赞助条（AdStrip）----------
+   固定左右栏看不见的设备上兜底展示赞助卡：
+   - <1024：左右两栏合并展示（手机上不再分左右）；
+   - 1024–1535、以及 ≥1536 但侧栏展开导致左栏隐藏时：右栏已显示，这里只留左栏的卡；
+   - 左右固定栏都显示后自动隐藏（≥1536 且侧栏收起 / ≥1700），避免重复曝光。 */
+.sponsor-strip {
+  display: block;
+}
+@media (min-width: 1024px) {
+  .sponsor-strip [data-side="right"] {
+    display: none;
+  }
+}
+@media (min-width: 1536px) {
+  html[data-nav="rail"] .sponsor-strip {
+    display: none;
+  }
+}
+@media (min-width: 1700px) {
+  .sponsor-strip {
+    display: none;
+  }
+}
+/* 「手机 / 电脑」预览模式：窗口本身是宽的，但仍按手机单列展示横向赞助条 */
+html.viewport-mobile .sponsor-strip {
+  display: block !important;
+}
+html.viewport-mobile .sponsor-strip [data-side="right"] {
+  display: flex !important;
+}
+
 /* ---------- 侧栏：iOS / Liquid Glass 半透明玻璃 ---------- */
 /* 半透明中性白 + 真实毛玻璃 + 顶部高光 + 内发光边 + 发丝线 + 大范围柔和投影。
    **玻璃层挂在 ::before 伪元素上，不要给 .app-sidebar 本体加 backdrop-filter**：

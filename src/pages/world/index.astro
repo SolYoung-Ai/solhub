@@ -13,7 +13,7 @@ import { tr } from "@/i18n";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import WorldHub from "@/islands/WorldHub.tsx";
 import AdRail from "@/islands/AdRail.tsx";
-import MobileAdRail from "@/islands/MobileAdRail.tsx";
+import AdStrip from "@/islands/AdStrip.tsx";
 
 const locale: Locale = Astro.props.locale ?? "zh";
 const makerLine = tr(
@@ -53,7 +53,7 @@ const makerLine = tr(
 
   <section class="pt-6 pb-8 sm:pt-8 sm:pb-12">
     <div class="container-page">
-      <MobileAdRail client:idle locale={locale} />
+      <AdStrip client:idle locale={locale} />
       <div class="relative lg:flex lg:items-stretch lg:gap-6">
         <div class="rail-left">
           <AdRail side="left" client:idle locale={locale} />

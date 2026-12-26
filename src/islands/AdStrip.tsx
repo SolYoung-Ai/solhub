@@ -6,15 +6,17 @@ import type { Locale } from "@/i18n";
 import { usesEnglishCopy } from "@/i18n";
 
 /**
- * 移动端 / 窄窗口（< lg）赞助位横向条。
+ * 窄屏 / 手机端兜底赞助条（横向滑动）。
  *
- * 桌面端广告分左栏、右栏两列；1039px 以下两列都收起，付费广告会完全没曝光。
- * 这里把左右两栏的在投广告合并成内容区顶部一条横向滑动卡片流（始终标注「赞助」），
- * 末尾留一张待售位卡，没卖完时也能持续招揽投放。
- * lg 以上自动隐藏，交回桌面左右栏。
+ * 为什么需要：左右固定赞助栏只在够宽时才显示，以前窄窗口和手机完全看不到赞助位，
+ * 付费投放等于在这些设备上零曝光。这里在内容顶部补一条横向赞助栏：
+ *   - <1024：左右两栏的赞助卡全部合并展示（手机上不再分左右）；
+ *   - 1024–1535 及「左栏收起」区间：右栏已固定显示，这里只展示左栏赞助卡；
+ *   - 左右固定栏都显示后（≥1536 收起侧栏 / ≥1700）自动隐藏，避免重复。
+ * 具体显隐与按 side 过滤由 global.css 的 .sponsor-strip 媒体查询控制。
  */
 
-export default function MobileAdRail({ locale = "zh" }: { locale?: Locale }) {
+export default function AdStrip({ locale = "zh" }: { locale?: Locale }) {
   const en = usesEnglishCopy(locale);
   const [ads, setAds] = useState<SponsorAd[]>([]);
   const [slots, setSlots] = useState(MAX_SLOTS);
@@ -38,16 +40,17 @@ export default function MobileAdRail({ locale = "zh" }: { locale?: Locale }) {
   }, []);
 
   const slotCount = Math.min(MAX_SLOTS, Math.max(1, slots));
-  /* 手机端不分左右栏：左右两侧在投的卡全部合并展示（最多 12 张），付费者都能获得移动端曝光 */
   const shownAds = ads.slice(0, slotCount * 2);
+  /* 两栏都满时不占位；否则在末尾保留一张「你的产品在这里」招租卡 */
+  const showCta = shownAds.length < slotCount * 2;
 
   return (
-    <section className="mb-4 lg:hidden" aria-label={en ? "Sponsored picks" : "赞助推荐"}>
+    <section className="sponsor-strip mb-4 lg:mb-5" aria-label={en ? "Sponsored picks" : "赞助推荐"}>
       <div className="mb-2 flex items-center justify-between gap-2">
-        <p className="flex items-center gap-1.5 text-[12px] font-semibold text-foreground">
+        <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-foreground">
           <Megaphone className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
           {en ? "Sponsored picks" : "赞助推荐"}
-        </p>
+        </span>
         <a
           href={p("/sponsor/", locale)}
           className="inline-flex items-center gap-0.5 text-[11px] text-muted-foreground transition-colors hover:text-accent"
@@ -56,34 +59,15 @@ export default function MobileAdRail({ locale = "zh" }: { locale?: Locale }) {
           <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
         </a>
       </div>
-
-      {shownAds.length === 0 ? (
-        <a
-          href={p("/sponsor/", locale)}
-          className="card group flex items-center gap-3 border-dashed bg-card/60 p-3 transition-colors hover:border-accent/50"
-        >
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-dashed border-border text-muted-foreground">
-            <Plus className="h-4 w-4" aria-hidden="true" />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-[12.5px] font-bold leading-[1.3] text-foreground">
-              {en ? "Your product here" : "你的产品在这里"}
-            </span>
-            <span className="mt-0.5 block text-[11px] leading-[1.4] text-muted-foreground">
-              {en ? "Left / right rail on desktop, this strip on phones" : "桌面左右栏 + 手机端赞助推荐，全站展示"}
-            </span>
-          </span>
-          <span className="inline-flex shrink-0 items-center gap-0.5 text-[11px] font-medium text-muted-foreground transition-colors group-hover:text-accent">
-            {en ? "Book a slot" : "购买这个位置"}
-            <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-          </span>
-        </a>
-      ) : (
-        <div className="flex snap-x gap-2.5 overflow-x-auto pb-1 pr-0.5 [scrollbar-width:thin]">
-          {shownAds.map((ad) => (
+      <div className="-mx-1 flex snap-x gap-2.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {shownAds.map((ad) => {
+          const descText = en ? ad.descEn || ad.desc : ad.desc;
+          const side = ad.side === "left" ? "left" : "right";
+          return (
             <div
-              key={`m-ad-${ad.id}`}
-              className="card relative flex w-[224px] shrink-0 snap-start flex-col overflow-hidden"
+              key={ad.id}
+              data-side={side}
+              className="card relative flex h-[152px] w-[232px] shrink-0 snap-start flex-col overflow-hidden"
             >
               <span className="absolute right-2 top-2 z-10 rounded-full border border-border bg-background/85 px-1.5 py-px text-[9px] font-medium leading-4 text-muted-foreground backdrop-blur">
                 {en ? "Sponsored" : "赞助"}
@@ -105,9 +89,7 @@ export default function MobileAdRail({ locale = "zh" }: { locale?: Locale }) {
                   )}
                   <div className="min-w-0 flex-1 pr-10">
                     <p className="truncate text-[12.5px] font-bold leading-[1.3] text-foreground">{ad.name}</p>
-                    <p className="mt-0.5 line-clamp-2 text-[11px] leading-[1.4] text-muted-foreground">
-                      {en ? ad.descEn || ad.desc : ad.desc}
-                    </p>
+                    <p className="mt-0.5 line-clamp-2 text-[11.5px] leading-[1.4] text-muted-foreground">{descText}</p>
                   </div>
                 </div>
                 <a
@@ -123,22 +105,30 @@ export default function MobileAdRail({ locale = "zh" }: { locale?: Locale }) {
                 {ad.ownerHandle && <span className="truncate">@{ad.ownerHandle}</span>}
               </div>
             </div>
-          ))}
+          );
+        })}
 
-          {/* 末尾待售位：在投广告后面保留投放入口 */}
+        {showCta && (
           <a
             href={p("/sponsor/", locale)}
-            className="card group flex w-[180px] shrink-0 snap-start flex-col overflow-hidden border-dashed bg-card/60 transition-colors hover:border-accent/50"
+            className="card group flex h-[152px] w-[232px] shrink-0 snap-start flex-col overflow-hidden border-dashed bg-card/60 transition-all duration-200 hover:border-accent/50"
           >
-            <div className="flex flex-1 flex-col justify-center px-3 py-3">
-              <span className="flex h-8 w-8 items-center justify-center rounded-[10px] border border-dashed border-border text-muted-foreground">
-                <Plus className="h-4 w-4" aria-hidden="true" />
-              </span>
-              <p className="mt-2 text-[12px] font-bold leading-[1.3] text-foreground">
-                {en ? "Your product here" : "你的产品在这里"}
-              </p>
-              <span className="mt-1 inline-flex items-center gap-0.5 text-[11px] font-medium text-muted-foreground transition-colors group-hover:text-accent">
-                {en ? "Book a slot" : "购买这个位置"}
+            <div className="flex flex-1 flex-col px-3 pb-2 pt-2.5">
+              <div className="mb-1.5 flex items-start gap-2">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] border border-dashed border-border text-muted-foreground">
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[12.5px] font-bold leading-[1.3] text-foreground">
+                    {en ? "Your product here" : "你的产品在这里"}
+                  </p>
+                  <p className="mt-0.5 line-clamp-2 text-[11.5px] leading-[1.4] text-muted-foreground">
+                    {en ? "Site-wide placement" : "全站展示"}
+                  </p>
+                </div>
+              </div>
+              <span className="mt-auto inline-flex items-center gap-0.5 self-start text-[11px] font-medium text-muted-foreground transition-colors group-hover:text-accent">
+                {en ? "Book this slot" : "购买这个位置"}
                 <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
               </span>
             </div>
@@ -147,8 +137,8 @@ export default function MobileAdRail({ locale = "zh" }: { locale?: Locale }) {
               <span className="truncate">{en ? "Available" : "待售"}</span>
             </div>
           </a>
-        </div>
-      )}
+        )}
+      </div>
     </section>
   );
 }

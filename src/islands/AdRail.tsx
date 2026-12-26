@@ -13,8 +13,9 @@ import { usesEnglishCopy } from "@/i18n";
  * 6 张卡片按视口高度均分撑满整列（单张最小 104px，窗口过矮时整列滚动）；
  * 待售卡只用文字链，不做醒目的橙色实心按钮。
  *
- * side="right"：右栏固定 240px，lg 以上出现，手机端由 MobileAdRail 接替；
+ * side="right"：右栏固定 240px，lg 以上出现；
  * side="left" ：宽屏左侧留白的镜像一列，由外层 .rail-left 控制显隐与宽度（180–240px）。
+ * 看不到固定栏的宽度（手机 / 窄窗口 / 左栏收起）由 AdStrip 横向赞助条兜底展示。
  */
 
 export default function AdRail({ locale = "zh", side = "right" }: { locale?: Locale; side?: "left" | "right" }) {
