@@ -10,6 +10,7 @@
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import Creators from "@/islands/Creators.tsx";
 import AdRail from "@/islands/AdRail.tsx";
+import MobileAdRail from "@/islands/MobileAdRail.tsx";
 
 ---
 
@@ -29,6 +30,7 @@ import AdRail from "@/islands/AdRail.tsx";
           Who is shipping what — the indie developer directory, ranked by product count.
         </p>
       </div>
+      <MobileAdRail client:idle locale="en" />
       <div class="relative lg:flex lg:items-stretch lg:gap-6">
         <div class="rail-left">
           <AdRail side="left" client:idle locale="en" />

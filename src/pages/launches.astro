@@ -4,6 +4,7 @@ import { products } from "@/data/products";
 import LaunchesExplorer from "@/islands/LaunchesExplorer.tsx";
 import type { LaunchProduct } from "@/islands/LaunchesExplorer.tsx";
 import AdRail from "@/islands/AdRail.tsx";
+import MobileAdRail from "@/islands/MobileAdRail.tsx";
 import AdSlot from "@/components/AdSlot.astro";
 import type { Locale } from "@/i18n";
 import { usesEnglishCopy } from "@/i18n";
@@ -92,6 +93,7 @@ const launchProducts: LaunchProduct[] = rankProducts(launchProductsRaw);
   {/* 分界线下方留白：只收顶部，底部仍保留 py-8/py-12 与下方广告位隔开。 */}
   <section class="pt-6 pb-8 sm:pt-8 sm:pb-12">
     <div class="container-page">
+      <MobileAdRail client:idle locale={locale} />
       <div class="relative lg:flex lg:items-stretch lg:gap-6">
         <div class="rail-left">
           <AdRail side="left" client:idle locale={locale} />

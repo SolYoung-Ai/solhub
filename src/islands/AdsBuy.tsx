@@ -213,13 +213,13 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
         <ol className="space-y-2.5 px-5 py-4 text-[13px] leading-6 text-foreground/80">
           <li>{en ? "1. Sign in and pick a product listed under your account." : "1. 登录后，从自己名下的已收录产品里选一个要展示的产品。"}</li>
           <li>{en ? "2. Choose left or right rail and a duration: 7 days 1,800 · 15 days 3,200 · 30 days 5,600 points (or use a 7-day sponsor card)." : "2. 选择左栏或右栏与投放时长：7 天 1800 · 15 天 3200 · 30 天 5600 积分，或使用「赞助 7 天投放卡」免费抵扣。"}</li>
-          <li>{en ? "3. The card appears in your chosen rail across the site for the full duration, marked “Sponsored”." : "3. 卡片会在全站对应侧的赞助栏展示所购时长，并明确标注「赞助」。"}</li>
+          <li>{en ? "3. The card appears in your chosen rail across the site for the full duration, and also in the mobile Sponsored picks strip on phones — always marked “Sponsored”." : "3. 卡片会在全站对应侧的赞助栏展示所购时长，手机端也会在内容区「赞助推荐」横向栏展示，并明确标注「赞助」。"}</li>
           <li>{en ? "4. Paid slots never change organic product ranking or buy a verified badge." : "4. 付费赞助不改变自然产品排名，也买不到「已核验」徽章。"}</li>
         </ol>
         <div className="border-t border-border bg-secondary/30 px-5 py-4 text-[12px] leading-6 text-muted-foreground">
           <p className="font-semibold text-foreground">{en ? "What you get" : "展示说明与预期"}</p>
           <ul className="mt-1.5 space-y-1">
-            <li>{en ? "Placement: the left or right sponsor rail on Home, Products, Community, Events, Developers and My points pages (up to 6 cards per rail per page)." : "展示位置：首页、产品、社区、活动、开发者、我的积分等页面的左侧栏或右侧栏，每栏最多 6 格。"}</li>
+            <li>{en ? "Placement: the left or right sponsor rail on Home, Products, Community, Events, Developers and My points pages (up to 6 cards per rail per page), plus a horizontal Sponsored picks strip on mobile so phone visitors see it too." : "展示位置：首页、产品、社区、活动、开发者、我的积分等页面的左侧栏或右侧栏（每栏最多 6 格）；手机端在内容区顶部以「赞助推荐」横向条展示，确保移动端访客也能看到。"}</li>
             <li>{en ? "Duration: 7, 15 or 30 days from booking, then automatically removed; renew anytime." : "展示时长：可选 7 / 15 / 30 天，投放后连续展示，到期自动下架，可随时续投。"}</li>
             <li>{en ? "Card: your product icon, name, one-line pitch and a direct link, always labeled “Sponsored”." : "卡片样式：产品图标、名称、一句话介绍与直达链接，始终标注「赞助」。"}</li>
             <li>{en ? "Exposure: we don't have historical impression/click statistics to promise a number yet. Actual views depend on page traffic; no guaranteed impressions are sold." : "预计曝光：站内暂无历史曝光 / 点击统计，因此不承诺具体曝光量；实际曝光取决于页面访问量，按展示位置和时长售卖，不保证曝光数字。"}</li>
@@ -239,150 +239,186 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
   const railSaleFill = Math.max(0, railTotal - 1 - otherRailAds.length);
   const bookDays = usingCard ? 7 : pkg.days;
 
-  const railPreview = (
-    <aside className="hidden w-[240px] shrink-0 lg:block" aria-label={en ? "Slot preview" : "赞助位预览"}>
-      <div className="sticky top-4 flex h-[calc(100dvh-2rem)] flex-col">
-        <div className="mb-2 flex items-center justify-between gap-2">
-          <p className="font-display text-[13px] font-bold text-foreground">{en ? "Slot preview" : "赞助位预览"}</p>
-          {/* 左栏 / 右栏选择按钮（原「全站右栏」标签位置） */}
-          <div className="flex items-center gap-0.5 rounded-full border border-border bg-card p-0.5">
-            {(["left", "right"] as const).map((s) => (
-              <button
-                key={s}
-                type="button"
-                onClick={() => setSide(s)}
-                aria-pressed={side === s}
-                className={`rounded-full px-2 py-0.5 text-[10px] font-medium leading-4 transition-colors ${
-                  side === s ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {en ? (s === "left" ? "Left rail" : "Right rail") : s === "left" ? "全站左栏" : "全站右栏"}
-              </button>
-            ))}
+  /* 预览卡片：桌面侧栏竖排 / 手机横排共用同一份渲染 */
+  const renderPreviewCards = (mobile: boolean) => {
+    const box = (extra = "") =>
+      `card relative flex flex-col overflow-hidden ${extra} ${
+        mobile ? "h-[172px] w-[216px] shrink-0 snap-start" : "h-full min-h-0"
+      }`;
+    const saleCount = mobile ? Math.min(railSaleFill, 2) : railSaleFill;
+    return (
+      <>
+        {/* 你的卡片：选中产品后按真实样式预览 */}
+        <div className={box("border-accent/60 ring-2 ring-accent/15")}>
+          <span className="absolute right-1.5 top-1.5 z-10 rounded-full bg-accent px-1.5 py-px text-[9px] font-semibold leading-4 text-accent-foreground">
+            {en ? "Your card" : "你的卡片"}
+          </span>
+          <div className="flex flex-1 flex-col px-2.5 pb-1.5 pt-2">
+            <div className="mb-1 flex items-start gap-2">
+              {pickedOption?.icon ? (
+                <img
+                  src={pickedOption.icon}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  className="h-7 w-7 shrink-0 rounded-[8px] border border-border bg-card object-cover"
+                />
+              ) : (
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] border border-accent/25 bg-accent/10 text-accent">
+                  <Megaphone className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
+              )}
+              <div className="min-w-0 flex-1 pr-10">
+                <p className="truncate text-[12px] font-bold leading-[1.25] text-foreground">
+                  {pickedOption ? pickedOption.name : en ? "Your product" : "你的产品"}
+                </p>
+                <p className="mt-0.5 line-clamp-2 text-[10.5px] leading-[1.35] text-muted-foreground">
+                  {pickedOption
+                    ? pickedOption.desc
+                    : en
+                      ? "Pick a product on the left to preview the live card here."
+                      : "在左侧选择产品后，这里会显示实际卡片。"}
+                </p>
+              </div>
+            </div>
+            <span className="mt-auto flex h-5 w-full items-center justify-center gap-1 rounded-full bg-accent text-[10.5px] font-medium text-accent-foreground">
+              {en ? "Visit" : "访问"}
+              <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+            </span>
+          </div>
+          <div className="mt-auto flex items-center justify-between border-t border-border px-2.5 py-0.5 text-[9.5px] text-muted-foreground">
+            <span className="rounded-full border border-accent/40 px-1.5 py-px text-accent">{en ? "Sponsored" : "赞助"}</span>
+            <span className="truncate">{en ? `${bookDays} days` : `展示 ${bookDays} 天`}</span>
           </div>
         </div>
-        <div
-          className="grid min-h-0 flex-1 grid-cols-1 gap-2 overflow-y-auto pr-0.5 [scrollbar-width:thin]"
-          style={{ gridTemplateRows: `repeat(${railTotal}, minmax(104px, 1fr))` }}
-        >
-          {/* 你的卡片：选中产品后按真实样式预览 */}
-          <div className="card relative flex h-full min-h-0 flex-col overflow-hidden border-accent/60 ring-2 ring-accent/15">
-            <span className="absolute right-1.5 top-1.5 z-10 rounded-full bg-accent px-1.5 py-px text-[9px] font-semibold leading-4 text-accent-foreground">
-              {en ? "Your card" : "你的卡片"}
+
+        {/* 当前在投的其他赞助卡 */}
+        {otherRailAds.map((ad) => (
+          <div key={`rail-${ad.id}`} className={box()}>
+            <span className="absolute right-1.5 top-1.5 z-10 rounded-full border border-border bg-background/85 px-1.5 py-px text-[9px] font-medium leading-4 text-muted-foreground backdrop-blur">
+              {en ? "Sponsored" : "赞助"}
             </span>
             <div className="flex flex-1 flex-col px-2.5 pb-1.5 pt-2">
               <div className="mb-1 flex items-start gap-2">
-                {pickedOption?.icon ? (
+                {ad.icon ? (
                   <img
-                    src={pickedOption.icon}
+                    src={ad.icon}
                     alt=""
                     loading="lazy"
                     decoding="async"
                     className="h-7 w-7 shrink-0 rounded-[8px] border border-border bg-card object-cover"
                   />
                 ) : (
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] border border-accent/25 bg-accent/10 text-accent">
-                    <Megaphone className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] border border-border bg-secondary text-[11px] font-bold text-foreground/70">
+                    {ad.name.slice(0, 1)}
                   </span>
                 )}
                 <div className="min-w-0 flex-1 pr-10">
-                  <p className="truncate text-[12px] font-bold leading-[1.25] text-foreground">
-                    {pickedOption ? pickedOption.name : en ? "Your product" : "你的产品"}
-                  </p>
+                  <p className="truncate text-[12px] font-bold leading-[1.25] text-foreground">{ad.name}</p>
                   <p className="mt-0.5 line-clamp-2 text-[10.5px] leading-[1.35] text-muted-foreground">
-                    {pickedOption
-                      ? pickedOption.desc
-                      : en
-                        ? "Pick a product on the left to preview the live card here."
-                        : "在左侧选择产品后，这里会显示实际卡片。"}
+                    {en ? ad.descEn || ad.desc : ad.desc}
                   </p>
                 </div>
               </div>
-              <span className="mt-auto flex h-5 w-full items-center justify-center gap-1 rounded-full bg-accent text-[10.5px] font-medium text-accent-foreground">
+              <span className="mt-auto flex h-5 w-full items-center justify-center gap-1 rounded-full border border-border text-[10.5px] font-medium text-foreground">
                 {en ? "Visit" : "访问"}
                 <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
               </span>
             </div>
             <div className="mt-auto flex items-center justify-between border-t border-border px-2.5 py-0.5 text-[9.5px] text-muted-foreground">
-              <span className="rounded-full border border-accent/40 px-1.5 py-px text-accent">{en ? "Sponsored" : "赞助"}</span>
-              <span className="truncate">{en ? `${bookDays} days` : `展示 ${bookDays} 天`}</span>
+              <span className="rounded-full border border-border px-1.5 py-px">{en ? "Sponsored" : "赞助"}</span>
+              {ad.ownerHandle && <span className="truncate">@{ad.ownerHandle}</span>}
             </div>
           </div>
+        ))}
 
-          {/* 当前在投的其他赞助卡 */}
-          {otherRailAds.map((ad) => (
-            <div key={`rail-${ad.id}`} className="card relative flex h-full min-h-0 flex-col overflow-hidden">
-              <span className="absolute right-1.5 top-1.5 z-10 rounded-full border border-border bg-background/85 px-1.5 py-px text-[9px] font-medium leading-4 text-muted-foreground backdrop-blur">
-                {en ? "Sponsored" : "赞助"}
+        {/* 其余空位：待售赞助位（与全站右栏一致，不再夹官方内容卡） */}
+        {Array.from({ length: saleCount }, (_, i) => (
+          <div key={`slot-${i}`} className={box("border-dashed bg-card/60")}>
+            <div className="flex flex-1 flex-col px-2.5 pb-1.5 pt-2">
+              <div className="mb-1 flex items-start gap-2">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] border border-dashed border-border text-muted-foreground">
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="flex items-center gap-1 truncate text-[12px] font-bold leading-[1.25] text-foreground">
+                    {en ? "Your product here" : "你的产品在这里"}
+                    <Sparkles className="h-3 w-3 shrink-0 text-accent" aria-hidden="true" />
+                  </p>
+                  <p className="mt-0.5 line-clamp-2 text-[10.5px] leading-[1.35] text-muted-foreground">
+                    {en ? "Site-wide placement" : "全站展示"}
+                  </p>
+                </div>
+              </div>
+              <span className="mt-auto inline-flex items-center gap-0.5 self-start text-[10.5px] font-medium text-muted-foreground">
+                {en ? "Book this slot" : "购买这个位置"}
+                <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
               </span>
-              <div className="flex flex-1 flex-col px-2.5 pb-1.5 pt-2">
-                <div className="mb-1 flex items-start gap-2">
-                  {ad.icon ? (
-                    <img
-                      src={ad.icon}
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                      className="h-7 w-7 shrink-0 rounded-[8px] border border-border bg-card object-cover"
-                    />
-                  ) : (
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] border border-border bg-secondary text-[11px] font-bold text-foreground/70">
-                      {ad.name.slice(0, 1)}
-                    </span>
-                  )}
-                  <div className="min-w-0 flex-1 pr-10">
-                    <p className="truncate text-[12px] font-bold leading-[1.25] text-foreground">{ad.name}</p>
-                    <p className="mt-0.5 line-clamp-2 text-[10.5px] leading-[1.35] text-muted-foreground">
-                      {en ? ad.descEn || ad.desc : ad.desc}
-                    </p>
-                  </div>
-                </div>
-                <span className="mt-auto flex h-5 w-full items-center justify-center gap-1 rounded-full border border-border text-[10.5px] font-medium text-foreground">
-                  {en ? "Visit" : "访问"}
-                  <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-                </span>
-              </div>
-              <div className="mt-auto flex items-center justify-between border-t border-border px-2.5 py-0.5 text-[9.5px] text-muted-foreground">
-                <span className="rounded-full border border-border px-1.5 py-px">{en ? "Sponsored" : "赞助"}</span>
-                {ad.ownerHandle && <span className="truncate">@{ad.ownerHandle}</span>}
-              </div>
             </div>
-          ))}
+            <div className="mt-auto flex items-center justify-between border-t border-dashed border-border px-2.5 py-0.5 text-[9.5px] text-muted-foreground">
+              <span className="rounded-full border border-border px-1.5 py-px">{en ? "Slot" : "赞助位"}</span>
+              <span className="truncate">{en ? "Available" : "待售"}</span>
+            </div>
+          </div>
+        ))}
+      </>
+    );
+  };
 
-          {/* 其余空位：待售赞助位（与全站右栏一致，不再夹官方内容卡） */}
-          {Array.from({ length: railSaleFill }, (_, i) => (
-            <div key={`slot-${i}`} className="card flex h-full min-h-0 flex-col overflow-hidden border-dashed bg-card/60">
-              <div className="flex flex-1 flex-col px-2.5 pb-1.5 pt-2">
-                <div className="mb-1 flex items-start gap-2">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] border border-dashed border-border text-muted-foreground">
-                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="flex items-center gap-1 truncate text-[12px] font-bold leading-[1.25] text-foreground">
-                      {en ? "Your product here" : "你的产品在这里"}
-                      <Sparkles className="h-3 w-3 shrink-0 text-accent" aria-hidden="true" />
-                    </p>
-                    <p className="mt-0.5 line-clamp-2 text-[10.5px] leading-[1.35] text-muted-foreground">
-                      {en ? "Site-wide placement" : "全站展示"}
-                    </p>
-                  </div>
-                </div>
-                <span className="mt-auto inline-flex items-center gap-0.5 self-start text-[10.5px] font-medium text-muted-foreground">
-                  {en ? "Book this slot" : "购买这个位置"}
-                  <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-                </span>
-              </div>
-              <div className="mt-auto flex items-center justify-between border-t border-dashed border-border px-2.5 py-0.5 text-[9.5px] text-muted-foreground">
-                <span className="rounded-full border border-border px-1.5 py-px">{en ? "Slot" : "赞助位"}</span>
-                <span className="truncate">{en ? "Available" : "待售"}</span>
-              </div>
-            </div>
-          ))}
+  const sideToggle = (
+    <div className="flex items-center gap-0.5 rounded-full border border-border bg-card p-0.5">
+      {(["left", "right"] as const).map((s) => (
+        <button
+          key={s}
+          type="button"
+          onClick={() => setSide(s)}
+          aria-pressed={side === s}
+          className={`rounded-full px-2 py-0.5 text-[10px] font-medium leading-4 transition-colors ${
+            side === s ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:text-foreground"
+          }`}
+        >
+          {en ? (s === "left" ? "Left rail" : "Right rail") : s === "left" ? "全站左栏" : "全站右栏"}
+        </button>
+      ))}
+    </div>
+  );
+
+  /* 窄屏 / 手机：预览不隐藏，放在主内容顶部（横排卡片 + 左右切换） */
+  const mobilePreview = (
+    <div className="mb-4 lg:hidden">
+      <div className="overflow-hidden card">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-secondary/30 px-3.5 py-2.5">
+          <p className="font-display text-[13px] font-bold text-foreground">{en ? "Placement preview" : "展示位置与预览"}</p>
+          {sideToggle}
+        </div>
+        <div className="flex snap-x gap-2 overflow-x-auto p-3 [scrollbar-width:thin]">{renderPreviewCards(true)}</div>
+        <p className="border-t border-border px-3.5 py-2.5 text-[11px] leading-5 text-muted-foreground">
+          {en
+            ? `On desktop your card shows in the ${side} rail; on phones it also shows in the horizontal Sponsored picks strip in the content area — always labeled “Sponsored”.`
+            : `桌面端展示在${sideLabel}；手机端也会在内容区的「赞助推荐」横向栏展示，始终标注「赞助」。`}
+        </p>
+      </div>
+    </div>
+  );
+
+  const railPreview = (
+    <aside className="hidden w-[240px] shrink-0 lg:block" aria-label={en ? "Slot preview" : "赞助位预览"}>
+      <div className="sticky top-4 flex h-[calc(100dvh-2rem)] flex-col">
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <p className="font-display text-[13px] font-bold text-foreground">{en ? "Slot preview" : "赞助位预览"}</p>
+          {/* 左栏 / 右栏选择按钮（原「全站右栏」标签位置） */}
+          {sideToggle}
+        </div>
+        <div
+          className="grid min-h-0 flex-1 grid-cols-1 gap-2 overflow-y-auto pr-0.5 [scrollbar-width:thin]"
+          style={{ gridTemplateRows: `repeat(${railTotal}, minmax(104px, 1fr))` }}
+        >
+          {renderPreviewCards(false)}
         </div>
         <p className="mt-2 rounded-[10px] border border-border bg-secondary/30 px-2.5 py-2 text-[11px] leading-[1.5] text-muted-foreground">
           {en
-            ? `Your card appears at the top of the ${side} rail on the home, products, community, events, developers and my-benefits pages for the full period, always labeled “Sponsored”.`
-            : `投放后在首页、产品、社区、活动、开发者、我的权益等页面的${sideLabel}展示，始终标注「赞助」，不改变自然排名。`}
+            ? `Your card appears at the top of the ${side} rail on desktop and in the mobile Sponsored picks strip on phones (home, products, community, events, developers and my-benefits pages), always labeled “Sponsored”.`
+            : `投放后在首页、产品、社区、活动、开发者、我的权益等页面的${sideLabel}展示，手机端也会在内容区「赞助推荐」横向栏展示，始终标注「赞助」，不改变自然排名。`}
         </p>
       </div>
     </aside>
@@ -392,6 +428,7 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
     return (
       <div className="lg:flex lg:items-start lg:gap-6">
         <div className="mx-auto min-w-0 max-w-3xl lg:mx-0 lg:flex-1">
+          {mobilePreview}
           {publicInfo}
           <p className="mt-4 flex items-center justify-center gap-2 text-[12px] text-muted-foreground">
             <Loader2 className="h-3.5 w-3.5 animate-spin" /> {en ? "Checking sign-in status…" : "正在确认登录状态…"}
@@ -406,6 +443,7 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
     return (
       <div className="lg:flex lg:items-start lg:gap-6">
         <div className="mx-auto min-w-0 max-w-3xl lg:mx-0 lg:flex-1">
+          {mobilePreview}
           {publicInfo}
           <div className="card mt-4 p-5 text-center">
             <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-[16px] border border-border bg-card text-accent">
@@ -447,6 +485,7 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
   return (
     <div className="lg:flex lg:items-start lg:gap-6">
       <div className="mx-auto min-w-0 max-w-3xl lg:mx-0 lg:flex-1">
+      {mobilePreview}
       {/* 价格 / 余额 */}
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="card p-4">

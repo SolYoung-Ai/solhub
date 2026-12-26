@@ -4,6 +4,7 @@ import type { Locale } from "@/i18n";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import Events from "@/islands/Events.tsx";
 import AdRail from "@/islands/AdRail.tsx";
+import MobileAdRail from "@/islands/MobileAdRail.tsx";
 import { p } from "@/lib/paths";
 
 const locale: Locale = Astro.props.locale ?? "zh";
@@ -47,6 +48,7 @@ const locale: Locale = Astro.props.locale ?? "zh";
 
   <section class="pt-6 pb-8 sm:pt-8 sm:pb-12">
     <div class="container-page">
+      <MobileAdRail client:idle locale={locale} />
       <div class="relative lg:flex lg:items-stretch lg:gap-6">
         <div class="rail-left">
           <AdRail side="left" client:idle locale={locale} />

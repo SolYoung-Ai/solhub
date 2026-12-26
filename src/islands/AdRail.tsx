@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { ArrowUpRight, Plus } from "lucide-react";
-import { base } from "@/lib/api-base";
 import { p } from "@/lib/paths";
+import { loadActive, MAX_SLOTS, type ActiveSponsorData, type SponsorAd } from "@/lib/sponsor-active";
 import type { Locale } from "@/i18n";
 import { usesEnglishCopy } from "@/i18n";
 
@@ -13,64 +13,18 @@ import { usesEnglishCopy } from "@/i18n";
  * 6 张卡片按视口高度均分撑满整列（单张最小 104px，窗口过矮时整列滚动）；
  * 待售卡只用文字链，不做醒目的橙色实心按钮。
  *
- * side="right"：右栏固定 240px，lg 以上出现，手机端隐藏；
+ * side="right"：右栏固定 240px，lg 以上出现，手机端由 MobileAdRail 接替；
  * side="left" ：宽屏左侧留白的镜像一列，由外层 .rail-left 控制显隐与宽度（180–240px）。
  */
 
-const MAX_SLOTS = 6;
-
-interface Ad {
-  id: string;
-  name: string;
-  desc: string;
-  /** 英文介绍：英文 / 日 / 韩站用这份，没填回落 desc */
-  descEn?: string;
-  icon: string;
-  url: string;
-  ownerHandle: string;
-  side?: "left" | "right";
-}
-
-interface ActiveData {
-  ads: Ad[];
-  slots: number;
-}
-
-/* 同页左右两列共用一次 /sponsor/active 请求（5 秒内复用），不额外增加接口与 KV 读取 */
-let activeCache: (ActiveData & { at: number }) | null = null;
-let activeInflight: Promise<ActiveData | null> | null = null;
-
-function loadActive(force = false): Promise<ActiveData | null> {
-  if (!force && activeCache && Date.now() - activeCache.at < 5000) {
-    return Promise.resolve({ ads: activeCache.ads, slots: activeCache.slots });
-  }
-  if (activeInflight) return activeInflight;
-  activeInflight = fetch(`${base()}/sponsor/active`, { cache: "no-store" })
-    .then((r) => (r.ok ? r.json() : null))
-    .then((data) => {
-      if (!data) return null;
-      const next: ActiveData = {
-        ads: Array.isArray(data.ads) ? data.ads.filter((a: Ad) => a && a.name) : [],
-        slots: Number(data.slots) > 0 ? Number(data.slots) : MAX_SLOTS,
-      };
-      activeCache = { ...next, at: Date.now() };
-      return next;
-    })
-    .catch(() => null)
-    .finally(() => {
-      activeInflight = null;
-    });
-  return activeInflight;
-}
-
 export default function AdRail({ locale = "zh", side = "right" }: { locale?: Locale; side?: "left" | "right" }) {
   const en = usesEnglishCopy(locale);
-  const [ads, setAds] = useState<Ad[]>([]);
+  const [ads, setAds] = useState<SponsorAd[]>([]);
   const [slots, setSlots] = useState(6);
 
   useEffect(() => {
     let alive = true;
-    const apply = (data: ActiveData | null) => {
+    const apply = (data: ActiveSponsorData | null) => {
       if (!alive || !data) return;
       setAds(data.ads);
       setSlots(data.slots);

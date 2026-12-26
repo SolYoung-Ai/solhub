@@ -12,6 +12,7 @@ import type { Locale } from "@/i18n";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import Creators from "@/islands/Creators.tsx";
 import AdRail from "@/islands/AdRail.tsx";
+import MobileAdRail from "@/islands/MobileAdRail.tsx";
 
 const locale: Locale = Astro.props.locale ?? "zh";
 
@@ -33,6 +34,7 @@ const locale: Locale = Astro.props.locale ?? "zh";
           谁在做产品、做出了什么：按收录数量排序的独立开发者名录。
         </p>
       </div>
+      <MobileAdRail client:idle locale={locale} />
       <div class="relative lg:flex lg:items-stretch lg:gap-6">
         <div class="rail-left">
           <AdRail side="left" client:idle locale={locale} />

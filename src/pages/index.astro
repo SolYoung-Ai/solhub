@@ -5,6 +5,7 @@ import { products } from "@/data/products";
 import { p } from "@/lib/paths";
 import ProductWall from "@/components/ProductWall.astro";
 import AdRail from "@/islands/AdRail.tsx";
+import MobileAdRail from "@/islands/MobileAdRail.tsx";
 import { productCategories } from "@/data/product-categories";
 import { productCategoryNameLocalized } from "@/i18n/data";
 import SectionHeading from "@/components/SectionHeading.astro";
@@ -146,6 +147,7 @@ const heroSubtitleLines = tr(
   <!-- ===== 全部产品（三列，按收录时间） ===== -->
   <section class="border-t border-border bg-secondary/30 pb-10 pt-6 sm:pb-16 sm:pt-8">
     <div class="container-page">
+      <MobileAdRail client:idle locale={locale} />
       <div class="relative lg:flex lg:items-start lg:gap-6">
       {/* 左侧赞助位：宽屏左侧留白里的镜像一列（不够宽时自动隐藏） */}
       <div class="rail-left">
