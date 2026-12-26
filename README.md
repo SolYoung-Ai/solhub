@@ -4,6 +4,7 @@
 [![Featured on Twelve Tools](https://twelve.tools/badge0-white.svg)](https://twelve.tools)
 [![Featured on SaaSLineup](https://saaslineup.com/badge/solhub.svg)](https://saaslineup.com/product/solhub?ref=badge)
 [![Featured on TheSaaSDir](https://thesaasdir.com/badge/solhub.svg)](https://thesaasdir.com/product/solhub?ref=badge)
+[![Featured on DeepLaunch.io](https://deeplaunch.io/badge/badge_transparent.svg)](https://deeplaunch.io)
 
 **SolHub** 是一个独立产品发现平台与在线工具箱：探索独立开发者正在创造的产品，使用简单、实用、免费的在线工具。
 
