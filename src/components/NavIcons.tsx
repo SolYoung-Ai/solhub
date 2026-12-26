@@ -78,17 +78,23 @@ export function NavUser(props: NavIconProps) {
   );
 }
 
-/** 助理 · 橙子 + Grok Bot 同款竖长胶囊眼睛 */
+/** 助理 · Grok Bot 同款实心圆脸（斜向胶囊挖空眼）+ 自家 Logo 橙子的小叶子 */
 export function NavAssistant(props: NavIconProps) {
   return (
     <Sketch {...props}>
-      {/* 橙子果身：略扁的圆，顶部留出果蒂和叶子 */}
-      <path d="M12 7.5c4-.1 7.2 2.9 7.2 7.1 0 4.2-3.2 7.2-7.2 7.2s-7.2-3-7.2-7.2c0-4.2 3.2-7.2 7.2-7.1z" />
-      {/* 果蒂 + 叶子 */}
-      <path d="M12.1 7.4c0-.9.2-1.8.4-2.6" />
-      <path d="M12.7 5.9c1.1-1.8 2.9-2.9 5.2-3-.1 2-1 3.5-2.7 4.5-1 .5-2.1.4-2.7-.2z" />
-      {/* 眼睛：两条竖长胶囊形，圆头收尾（Grok Bot 同款） */}
-      <path d="M9.5 12.4v4.2M14.5 12.4v4.2" strokeWidth={2.8} />
+      {/* 实心圆脸 + 两只斜向胶囊眼（evenodd 挖空，眼睛透出底色，和 Grok Bot 同款） */}
+      <path
+        fill="currentColor"
+        stroke="none"
+        fillRule="evenodd"
+        d="M4.5 14.1a7.5 7.5 0 1 0 15 0 7.5 7.5 0 1 0-15 0Z M11.15 11.22L12.53 13.19A1.05 1.05 0 0 0 14.25 11.98L12.87 10.01A1.05 1.05 0 0 0 11.15 11.22Z M14.73 9.82L15.82 11.37A0.95 0.95 0 0 0 17.37 10.28L16.28 8.73A0.95 0.95 0 0 0 14.73 9.82Z"
+      />
+      {/* 顶部小叶子：形状参照 SolHub Logo 橙子上的叶子，指向右上 */}
+      <path
+        fill="currentColor"
+        stroke="none"
+        d="M12.1 6.5Q15 2.2 18.5 2.8Q15.7 6.5 12.1 6.5Z"
+      />
     </Sketch>
   );
 }
