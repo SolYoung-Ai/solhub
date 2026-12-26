@@ -224,6 +224,12 @@ const orgJsonLd = {
             document.documentElement.setAttribute("data-nav", savedNav);
           }
 
+          // 1.6) 登录态预判：只用于首屏直接显示「通知」等仅登录可见的导航入口，
+          //      避免每次刷新 / 换页都要等 JS 水合和 /me 返回，入口先消失一下。
+          //      真正的登录校验仍在接口层，水合后 HeaderApp 会用 /me 结果校正该属性。
+          var savedMe = localStorage.getItem("solhub:me") || sessionStorage.getItem("solhub:me");
+          document.documentElement.setAttribute("data-auth", savedMe ? "in" : "out");
+
           // 2) 视口模拟
           if (localStorage.getItem("solhub:viewport") === "mobile") {
             document.documentElement.classList.add("viewport-mobile");

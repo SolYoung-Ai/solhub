@@ -452,6 +452,12 @@ html.dark body {
   background-image: none;
 }
 
+/* 仅登录后可见的导航入口（通知）：首屏由 BaseLayout 的 inline 脚本按本地缓存
+   写 html[data-auth]，已登录时无需等 JS 水合 / 网络确认即可显示，未登录隐藏。 */
+html:not([data-auth="in"]) .auth-only {
+  display: none !important;
+}
+
 /* ---------- 侧栏：iOS / Liquid Glass 半透明玻璃 ---------- */
 /* 半透明中性白 + 真实毛玻璃 + 顶部高光 + 内发光边 + 发丝线 + 大范围柔和投影。
    **玻璃层挂在 ::before 伪元素上，不要给 .app-sidebar 本体加 backdrop-filter**：

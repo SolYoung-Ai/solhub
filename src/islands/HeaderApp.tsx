@@ -162,11 +162,20 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
 
   useEffect(() => {
     let alive = true;
-    setUser(readCachedMe());
+    const apply = (u: AuthUser | null) => {
+      setUser(u);
+      /* 同步首屏预判属性：通知等 auth-only 入口由它控制显隐，避免每次换页都闪一下 */
+      try {
+        document.documentElement.setAttribute("data-auth", u ? "in" : "out");
+      } catch {
+        /* 忽略 */
+      }
+    };
+    apply(readCachedMe());
     const load = () => {
       void fetchMe().then((u) => {
         if (!alive) return;
-        setUser(u);
+        apply(u);
         setAuthReady(true);
       });
     };
@@ -409,29 +418,30 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
             </span>
             <span className="side-label hidden min-w-0 truncate xl:block">{en ? "Search" : "搜索"}</span>
           </button>
-          {authReady && user && (
-            <a
-              href={p("/notifications/", locale)}
-              title={en ? "Notifications" : "通知"}
-              className="side-row group flex items-center justify-center gap-2.5 rounded-[10px] border border-transparent px-2 py-[7px] text-[15px] text-foreground/60 transition-colors hover:bg-secondary/70 hover:text-foreground xl:justify-start"
+          {/* 通知入口始终渲染、用 auth-only 按 html[data-auth] 控制显隐：
+              已登录（本地有缓存）首屏直接显示，不等 JS 水合与 /me 返回；
+              未登录时隐藏，水合后 /me 确认登录失效会同步把 data-auth 标成 out。 */}
+          <a
+            href={p("/notifications/", locale)}
+            title={en ? "Notifications" : "通知"}
+            className="auth-only side-row group flex items-center justify-center gap-2.5 rounded-[10px] border border-transparent px-2 py-[7px] text-[15px] text-foreground/60 transition-colors hover:bg-secondary/70 hover:text-foreground xl:justify-start"
+          >
+            <span
+              className="relative flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-[10px] text-foreground/45 transition-colors group-hover:text-foreground/70"
+              aria-hidden="true"
             >
-              <span
-                className="relative flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-[10px] text-foreground/45 transition-colors group-hover:text-foreground/70"
-                aria-hidden="true"
-              >
-                <NavBell className="h-[18px] w-[18px]" />
-                {unread > 0 && (
-                  <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[9px] font-bold leading-none text-white">
-                    {unread > 99 ? "99+" : unread}
-                  </span>
-                )}
-              </span>
-              <span className="side-label hidden min-w-0 truncate xl:block">
-                {en ? "Notifications" : "通知"}
-                {unread > 0 && <span className="ml-1.5 text-[11px] font-semibold text-accent">{unread}</span>}
-              </span>
-            </a>
-          )}
+              <NavBell className="h-[18px] w-[18px]" />
+              {unread > 0 && (
+                <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[9px] font-bold leading-none text-white">
+                  {unread > 99 ? "99+" : unread}
+                </span>
+              )}
+            </span>
+            <span className="side-label hidden min-w-0 truncate xl:block">
+              {en ? "Notifications" : "通知"}
+              {unread > 0 && <span className="ml-1.5 text-[11px] font-semibold text-accent">{unread}</span>}
+            </span>
+          </a>
 
           {/* 主行动：紧跟导航区（对应 X 的「发帖」大按钮位置），
               不压在最底部 —— 底部只留辅助控件和账号，视觉重量更轻 */}
@@ -528,18 +538,16 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
           <ThemeButton en={en} />
           {!noEn && <LangMenu locale={locale} currentRoute={currentRoute} placement="down" />}
 
-          {authReady && user && (
-            <a
-              href={p("/notifications/", locale)}
-              aria-label={en ? "Notifications" : "通知"}
-              className="icon-btn relative text-muted-foreground"
-            >
-              <NavBell className="h-4 w-4" />
-              {unread > 0 && (
-                <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-accent ring-2 ring-background" />
-              )}
-            </a>
-          )}
+          <a
+            href={p("/notifications/", locale)}
+            aria-label={en ? "Notifications" : "通知"}
+            className="auth-only icon-btn relative text-muted-foreground"
+          >
+            <NavBell className="h-4 w-4" />
+            {unread > 0 && (
+              <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-accent ring-2 ring-background" />
+            )}
+          </a>
 
           {!authReady && !user ? (
             <span className="h-8 w-8 shrink-0" aria-hidden="true" />
