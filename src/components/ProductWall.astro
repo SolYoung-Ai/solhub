@@ -3,13 +3,11 @@
  * 发现页的产品墙（首页）
  * =====================
  *
- * 首屏只渲染前 48 张卡；其余卡片放在 `<template>` 里，点「加载更多」再按批
- * 移动进 DOM（模板内容不参与布局、不触发图片请求），避免 295 张卡一次铺开。
- * 排序由调用方给定（index.astro 按收录时间从新到旧），组件不重排。
+ * 一次渲染全部产品，不分页、不设「加载更多」，排序由调用方给定
+ * （index.astro 按收录时间从新到旧），组件不重排。
  */
 import type { Product } from "@/data/types";
 import type { Locale } from "@/i18n";
-import { usesEnglishCopy } from "@/i18n";
 import ProductWallCard from "./ProductWallCard.astro";
 
 interface Props {
@@ -18,66 +16,17 @@ interface Props {
 }
 
 const { products: list, locale = "zh" } = Astro.props;
-const en = usesEnglishCopy(locale);
-const PAGE = 48;
-const initial = list.slice(0, PAGE);
-const rest = list.slice(PAGE);
 ---
 
 <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-product-wall>
-  {initial.map((product, i) => <ProductWallCard product={product} locale={locale} eager={i < 6} />)}
+  {list.map((product, i) => <ProductWallCard product={product} locale={locale} eager={i < 6} />)}
 </div>
-
-{rest.length > 0 && (
-  <>
-    <template id="product-wall-more">
-      {rest.map((product) => <ProductWallCard product={product} locale={locale} />)}
-    </template>
-    <div class="mt-6 flex justify-center">
-      <button
-        type="button"
-        data-wall-more
-        class="btn btn-outline"
-        data-label-more={en ? `Load more · ${rest.length} left` : `加载更多 · 还剩 ${rest.length} 个`}
-        data-label-done={en ? "All loaded" : "已显示全部"}
-      >
-        {en ? `Load more · ${rest.length} left` : `加载更多 · 还剩 ${rest.length} 个`}
-      </button>
-    </div>
-  </>
-)}
 
 <script>
   import { recordClick } from "@/lib/clicks";
   import { base } from "@/lib/api-base";
 
   const grid = document.querySelector("[data-product-wall]") as HTMLElement | null;
-  const moreTpl = document.getElementById("product-wall-more") as HTMLTemplateElement | null;
-  const moreBtn = document.querySelector("[data-wall-more]") as HTMLButtonElement | null;
-  const STEP = 48;
-
-  if (grid && moreTpl && moreBtn) {
-    const total = moreTpl.content.children.length;
-    const updateLabel = () => {
-      const left = moreTpl.content.children.length;
-      if (left <= 0) {
-        moreBtn.textContent = moreBtn.getAttribute("data-label-done") || "已显示全部";
-        moreBtn.disabled = true;
-        moreBtn.classList.add("opacity-60");
-      } else {
-        const label = moreBtn.getAttribute("data-label-more") || "";
-        moreBtn.textContent = label.replace(/\d+/, String(left)).replace("还剩", "还剩");
-      }
-    };
-    moreBtn.addEventListener("click", () => {
-      const batch = Array.from(moreTpl.content.children).slice(0, STEP);
-      const frag = document.createDocumentFragment();
-      for (const node of batch) frag.appendChild(node);
-      grid.appendChild(frag);
-      updateLabel();
-    });
-    if (total > 0) updateLabel();
-  }
 
   /* 助推置顶：/stats/clicks 同时返回有效助推 { slug: { endAt, hours } }。
      有效助推的产品挪到产品墙最前面（剩余时间越长越靠前），并点亮名字后的火苗；
