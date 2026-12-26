@@ -6,6 +6,12 @@
 - 统一用 UTM 区分渠道：`?utm_source=<渠道>&utm_medium=social&utm_campaign=daily-YYYYMMDD`
   - 渠道值：`jike` / `xiaohongshu` / `v2ex` / `zhihu` / `juejin` / `sspai` / `twitter` / `reddit` / `hackernews` / `devto` / `indiehackers`
 
+## 聚合站 / 目录提交 Logo（必须用新橙子 Logo）
+- 方形图标（logo / icon / avatar 字段）：`https://solhub.work/solhub-mark.png`（192×192，透明底新橙子标志）
+- 更大尺寸备选：`https://solhub.work/favicon.png`（256×256）、`https://solhub.work/apple-touch-icon.png`（180×180）
+- 横版字标（banner / hero）：深色底 `https://solhub.work/solhub-logo.png`（白字横版 1384×512）；浅色底 `https://solhub.work/solhub-logo-horizontal-dark.png`
+- 本地文件：`public/solhub-mark.png`；不要使用旧 Logo 或旧截图
+
 ## 可以反复讲的产品事实（不夸大）
 - SolHub 收录 200+ 独立产品与在线工具，收录前人工打开核验，核验状态透明
 - 免费在线工具直接在页面里运行
