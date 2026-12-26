@@ -28,6 +28,7 @@ interface Ad {
   icon: string;
   url: string;
   ownerHandle: string;
+  side?: "left" | "right";
 }
 
 interface ActiveData {
@@ -87,7 +88,9 @@ export default function AdRail({ locale = "zh", side = "right" }: { locale?: Loc
   }, []);
 
   const slotCount = Math.min(MAX_SLOTS, Math.max(1, slots));
-  const shownAds = ads.slice(0, slotCount);
+  /* 接口同时返回左右两栏在投的卡：左栏只显示 side=left，右栏显示 side=right（老数据没有 side 按右栏算） */
+  const sideAds = ads.filter((a) => (a.side === "left" ? "left" : "right") === side);
+  const shownAds = sideAds.slice(0, slotCount);
   const saleSlots = Math.max(0, slotCount - shownAds.length);
   const total = Math.max(1, shownAds.length + saleSlots);
 

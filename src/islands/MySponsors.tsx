@@ -106,7 +106,7 @@ export default function MySponsors({ locale = "zh" }: Props) {
       note("warn", res.error || (en ? "Could not take it down" : "下架失败"));
       return;
     }
-    note("ok", en ? "Taken down — it no longer shows in the rail." : "已下架，右栏不再显示");
+    note("ok", en ? "Taken down — it no longer shows in the rail." : "已下架，赞助栏不再显示");
     await load();
   };
 
@@ -139,7 +139,7 @@ export default function MySponsors({ locale = "zh" }: Props) {
       return;
     }
     setEditing(null);
-    note("ok", en ? "Description updated." : "介绍已更新，右栏会显示新文案");
+    note("ok", en ? "Description updated." : "介绍已更新，赞助栏会显示新文案");
     await load();
   };
 
@@ -234,8 +234,8 @@ export default function MySponsors({ locale = "zh" }: Props) {
           <p className="mt-3 text-[15px] font-semibold text-foreground">{en ? "No slots yet" : "还没有赞助位"}</p>
           <p className="mx-auto mt-1 max-w-sm text-[12px] leading-6 text-muted-foreground">
             {en
-              ? `Buy a slot for ${data.price} points and your product shows in the rail across the whole site.`
-              : `${data.price} 积分可以买一周，产品会出现在全站各页面的右栏。`}
+              ? `Slots start at ${data.price} points for 7 days — pick the left or right rail and your product shows across the site.`
+              : `7 天 ${data.price} 积分起，可选左栏或右栏，产品会出现在全站对应赞助栏。`}
           </p>
           <a href={p("/sponsor/", locale)} className="btn btn-accent mt-5 btn-lg gap-1.5 px-5 text-sm">
             {en ? "Buy a slot" : "去购买赞助位"}
@@ -261,6 +261,9 @@ export default function MySponsors({ locale = "zh" }: Props) {
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="truncate text-[15px] font-semibold text-foreground">{slot.name}</p>
+                      <span className="shrink-0 rounded-full bg-secondary px-1.5 py-0.5 text-[11px] font-semibold leading-none text-muted-foreground">
+                        {slot.side === "left" ? (en ? "Left rail" : "左栏") : en ? "Right rail" : "右栏"}
+                      </span>
                       <span
                         className={`shrink-0 rounded-full px-1.5 py-0.5 text-[11px] font-semibold leading-none ${
                           liveNow ? "bg-success/10 text-success" : slot.status === "offline" ? "bg-secondary text-muted-foreground" : "bg-warning/10 text-warning"

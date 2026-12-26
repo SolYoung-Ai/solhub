@@ -5065,11 +5065,25 @@ const FAVS_SEEN_MAX = 8000;
    为什么码是「算出来的」而不是随机发：同一个账号无论从哪儿重算都是同一个码，
    不需要额外发码流程，也不会因为清缓存换浏览器就变成另一个码。 */
 const INVITE_POINTS = 200;
-/* 广告位：一周一个档，用户用积分买 */
+/* 广告位：7 / 15 / 30 天三档，用户用积分买；左右两栏各最多同时展示 6 个 */
 const AD_PRICE = 1800;
 const AD_DAYS = 7;
+const AD_PACKAGES = [
+  { days: 7, price: 1800 },
+  { days: 15, price: 3200 },
+  { days: 30, price: 5600 },
+];
 const ADS_KEY = "ads:slots:v1";
 const ADS_MAX_ACTIVE = 6;
+
+/* 老记录没有 side 字段：统一按右栏处理，保证已投的还在右栏正常展示 */
+function adSide(a) {
+  return a && a.side === "left" ? "left" : "right";
+}
+function adPackage(days) {
+  const n = Number(days);
+  return AD_PACKAGES.find((p) => p.days === n) || null;
+}
 
 /* ---------------- 上架配额（前 N 个免费，超出每个收积分） ----------------
    口径：每个账号名下「当前在架」的产品数（社区提交 + 托管工具），
@@ -11740,8 +11754,11 @@ async function handleApiInner(request, env, ctx) {
       if (!env.PROFILES) return json(request, { ads: [] });
       const all = (await kvGetJSON(env, ADS_KEY, [])) || [];
       const now = Date.now();
-      const ads = (Array.isArray(all) ? all : [])
-        .filter((a) => a && a.endAt && new Date(a.endAt).getTime() > now)
+      const liveAds = (Array.isArray(all) ? all : [])
+        .filter((a) => a && a.endAt && new Date(a.endAt).getTime() > now);
+      /* 左右两栏各自独立计算容量与排序，各最多返回 ADS_MAX_ACTIVE 条 */
+      const pickSide = (side) => liveAds
+        .filter((a) => adSide(a) === side)
         .sort((a, b) => new Date(b.endAt).getTime() - new Date(a.endAt).getTime())
         .slice(0, ADS_MAX_ACTIVE)
         .map((a) => ({
@@ -11754,8 +11771,17 @@ async function handleApiInner(request, env, ctx) {
           url: a.url || "",
           ownerHandle: a.ownerHandle || "",
           endAt: a.endAt,
+          side: adSide(a),
         }));
-      return json(request, { ok: true, price: AD_PRICE, days: AD_DAYS, slots: ADS_MAX_ACTIVE, ads });
+      const ads = [...pickSide("left"), ...pickSide("right")];
+      return json(request, {
+        ok: true,
+        price: AD_PRICE,
+        days: AD_DAYS,
+        packages: AD_PACKAGES,
+        slots: ADS_MAX_ACTIVE,
+        ads,
+      });
     }
 
     /* 我的投放 + 可投放的产品（登录） */
@@ -11806,6 +11832,7 @@ async function handleApiInner(request, env, ctx) {
         ok: true,
         price: AD_PRICE,
         days: AD_DAYS,
+        packages: AD_PACKAGES,
         balance: snap.balance,
         available: snap.available,
         ads: mine,
@@ -11841,21 +11868,23 @@ async function handleApiInner(request, env, ctx) {
         return json(request, { error: "已下架的赞助位不能续费，请重新投放" }, 400);
       }
 
+      const pkg = adPackage(body.days ?? AD_DAYS);
+      if (!pkg) return json(request, { error: "投放时长只支持 7 / 15 / 30 天" }, 400);
       const snap = await walletSnapshot(env, sid);
-      if (snap.balance < AD_PRICE) {
-        return json(request, { error: `积分不够：续费需要 ${AD_PRICE} 积分，当前 ${snap.balance}`, balance: snap.balance }, 402);
+      if (snap.balance < pkg.price) {
+        return json(request, { error: `积分不够：续费 ${pkg.days} 天需要 ${pkg.price} 积分，当前 ${snap.balance}`, balance: snap.balance }, 402);
       }
 
       const nowMs = Date.now();
       const base = Math.max(nowMs, new Date(slot.endAt).getTime() || 0);
-      const next = { ...slot, endAt: new Date(base + AD_DAYS * 24 * 3600 * 1000).toISOString(), offlineAt: "" };
+      const next = { ...slot, endAt: new Date(base + pkg.days * 24 * 3600 * 1000).toISOString(), offlineAt: "" };
       await kvPutJSON(env, ADS_KEY, all.map((a) => (a && a.id === id ? next : a)));
-      const wallet = await addPoints(env, sid, -AD_PRICE, {
+      const wallet = await addPoints(env, sid, -pkg.price, {
         type: "ad",
-        note: `续费赞助位 · ${slot.name}（${AD_DAYS} 天）`,
+        note: `续费赞助位 · ${slot.name}（${pkg.days} 天）`,
         ref: id,
       }, { opId: `ad-renew:${id}:${slot.endAt}` });
-      return json(request, { ok: true, slot: next, balance: wallet.balance, message: `已续费 ${AD_DAYS} 天` });
+      return json(request, { ok: true, slot: next, balance: wallet.balance, message: `已续费 ${pkg.days} 天` });
     }
 
     /* ---------- 赞助位管理：改介绍 ---------- */
@@ -11945,6 +11974,10 @@ async function handleApiInner(request, env, ctx) {
       try { body = await request.json(); } catch { return json(request, { error: "invalid json" }, 400); }
       const slug = String(body.slug || "").trim().slice(0, 60);
       if (!slug) return json(request, { error: "请选择要投放的产品" }, 400);
+      /* 投放位置：left / right（缺省右栏，兼容老客户端）；时长：7 / 15 / 30 天 */
+      const side = body.side === "left" ? "left" : "right";
+      const pkg = adPackage(body.days ?? AD_DAYS);
+      if (!pkg) return json(request, { error: "投放时长只支持 7 / 15 / 30 天" }, 400);
 
       const sid = identity.login;
       const u = await kvGetJSON(env, `user:${sid}`, null, true);
@@ -11972,27 +12005,32 @@ async function handleApiInner(request, env, ctx) {
       if (!product) return json(request, { error: "只能投放你自己名下的产品" }, 403);
 
       const now = Date.now();
-      /* 位置容量校验：最多同时展示 ADS_MAX_ACTIVE 个，满员时不能收钱 */
+      const sideLabel = side === "left" ? "左栏" : "右栏";
+      /* 位置容量校验：左右两栏各最多同时展示 ADS_MAX_ACTIVE 个，满员时不能收钱 */
       const liveCount = (Array.isArray(all) ? all : []).filter(
-        (a) => a && a.endAt && !a.offlineAt && new Date(a.endAt).getTime() > now,
+        (a) => a && a.endAt && !a.offlineAt && new Date(a.endAt).getTime() > now && adSide(a) === side,
       ).length;
       if (liveCount >= ADS_MAX_ACTIVE) {
         return json(request, {
-          error: `赞助位已满（最多同时展示 ${ADS_MAX_ACTIVE} 个），请等有位置空出来再投或续费已有位置`,
+          error: `${sideLabel}赞助位已满（每栏最多同时展示 ${ADS_MAX_ACTIVE} 个），请等有位置空出来再投或续费已有位置`,
           code: "ads_full",
+          side,
         }, 409);
       }
 
-      /* 赞助 7 天投放卡：直接抵扣一周 AD_PRICE，不扣积分 */
+      /* 赞助 7 天投放卡：只能抵扣 7 天档，不扣积分 */
       let usedAdCard = false;
       if (body.cardId) {
+        if (pkg.days !== 7) {
+          return json(request, { error: "赞助 7 天投放卡只能用于投放 7 天" }, 400);
+        }
         const inv = await rewardInventoryRead(env, sid);
         const card = inv.cards.find((c) => c && c.id === body.cardId && c.item === "ad7" && !c.used);
         if (!card) return json(request, { error: "这张赞助投放卡不可用（已使用或不存在）" }, 400);
         usedAdCard = true;
       }
-      if (!usedAdCard && snap.balance < AD_PRICE) {
-        return json(request, { error: `积分不够：一周需要 ${AD_PRICE} 积分，当前 ${snap.balance}`, balance: snap.balance }, 402);
+      if (!usedAdCard && snap.balance < pkg.price) {
+        return json(request, { error: `积分不够：投放 ${pkg.days} 天需要 ${pkg.price} 积分，当前 ${snap.balance}`, balance: snap.balance }, 402);
       }
       const slot = {
         id: newId(),
@@ -12005,8 +12043,11 @@ async function handleApiInner(request, env, ctx) {
         owner: sid,
         ownerUid: identityUid(identity),
         ownerHandle: handle,
+        side,
+        days: pkg.days,
+        price: usedAdCard ? 0 : pkg.price,
         startAt: new Date(now).toISOString(),
-        endAt: new Date(now + AD_DAYS * 24 * 3600 * 1000).toISOString(),
+        endAt: new Date(now + pkg.days * 24 * 3600 * 1000).toISOString(),
         createdAt: new Date(now).toISOString(),
       };
       if (usedAdCard) {
@@ -12026,9 +12067,9 @@ async function handleApiInner(request, env, ctx) {
       await kvPutJSON(env, ADS_KEY, next);
       const wallet = usedAdCard
         ? await walletSnapshot(env, sid)
-        : await addPoints(env, sid, -AD_PRICE, {
+        : await addPoints(env, sid, -pkg.price, {
             type: "ad",
-            note: `投放广告位 · ${product.name}（${AD_DAYS} 天）`,
+            note: `投放广告位 · ${product.name}（${sideLabel} · ${pkg.days} 天）`,
             ref: slot.id,
           });
       return json(request, { ok: true, slot, balance: wallet.balance, usedCard: usedAdCard || undefined });
