@@ -141,17 +141,8 @@ export default function WorldHub({ locale = "zh" }: { locale?: Locale }) {
       )}
       {mounted.includes("events") && (
         <div className={tab === "events" ? "" : "hidden"}>
-          {/* 原 /events/ 页头里的两个常驻入口：并进社区后放在活动栏顶部 */}
-          <div className="mb-4 flex flex-wrap items-center justify-end gap-2">
-            <a href={p("/events/mine/", locale)} className="btn btn-outline btn-sm">
-              {en ? "My events" : "我的活动"}
-            </a>
-            <a href={p("/events/create/", locale)} className="btn btn-accent btn-sm">
-              <span className="text-[15px] leading-none">+</span>
-              {en ? "Host an event" : "发起活动"}
-            </a>
-          </div>
-          <Events key={`events-${rev.events}`} locale={locale} />
+          {/* 「我的活动 / 发起活动」入口并进 Events 的筛选面板，减少单独一行造成的空白 */}
+          <Events key={`events-${rev.events}`} locale={locale} showActions />
         </div>
       )}
       {mounted.includes("arena") && (

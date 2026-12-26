@@ -21,7 +21,7 @@ import {
  * 这里的筛选（状态/类型/分类）直接打到接口，前端不再二次过滤，
  * 否则分页数字会和列表对不上。
  */
-export default function Events({ locale = "zh" }: { locale?: Locale }) {
+export default function Events({ locale = "zh", showActions = false }: { locale?: Locale; showActions?: boolean }) {
   const en = usesEnglishCopy(locale);
   const [items, setItems] = useState<EventCard[]>([]);
   const [total, setTotal] = useState(0);
@@ -81,26 +81,40 @@ export default function Events({ locale = "zh" }: { locale?: Locale }) {
 
   return (
     <div>
-      <div className="mb-5 flex flex-col gap-3">
+      {/* 筛选面板：状态 + 搜索 + 常驻入口同排，类型单独一行 */}
+      <div className="mb-5 rounded-[18px] border border-border bg-card/60 p-3 sm:p-4">
         <div className="flex flex-wrap items-center gap-2">
-          <CategoryBar
-            ariaLabel={en ? "Event state" : "活动状态"}
-            value={state}
-            onChange={setState}
-            items={states.map((s) => ({ key: s.key, label: s.label }))}
-          />
+          <div className="w-full min-w-0 overflow-x-auto pb-0.5 [scrollbar-width:none] sm:w-auto sm:shrink-0 sm:overflow-visible sm:pb-0">
+            <CategoryBar
+              ariaLabel={en ? "Event state" : "活动状态"}
+              value={state}
+              onChange={setState}
+              items={states.map((s) => ({ key: s.key, label: s.label }))}
+            />
+          </div>
           <SearchInput
             size="sm"
-            className="w-full sm:ml-auto sm:w-56"
+            className="w-full sm:min-w-[100px] sm:max-w-[180px] sm:flex-1"
             value={q}
             onValueChange={setQ}
             placeholder={en ? "Search events" : "搜索活动"}
             ariaLabel={en ? "Search events" : "搜索活动"}
             clearLabel={en ? "Clear search" : "清除搜索"}
           />
+          {showActions && (
+            <div className="flex items-center gap-2 sm:ml-auto">
+              <a href={p("/events/mine/", locale)} className="btn btn-outline gap-1.5 px-3.5 text-[13px]">
+                {en ? "My events" : "我的活动"}
+              </a>
+              <a href={p("/events/create/", locale)} className="btn btn-accent gap-1 px-3.5 text-[13px]">
+                <span className="text-[15px] leading-none">+</span>
+                {en ? "Host an event" : "发起活动"}
+              </a>
+            </div>
+          )}
         </div>
 
-        <div className="flex flex-wrap gap-1.5">
+        <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-border/70 pt-3">
           {[{ key: "all", zh: "全部分类", en: "All types" }, ...EVENT_CATEGORIES.map((c) => ({ key: c.key, zh: c.zh, en: c.en }))].map(
             (c) => (
               <button
