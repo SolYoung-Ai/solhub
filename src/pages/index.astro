@@ -145,7 +145,12 @@ const heroSubtitleLines = tr(
 
   <!-- ===== 全部产品（三列，按收录时间） ===== -->
   <section class="border-t border-border bg-secondary/30 pb-10 pt-6 sm:pb-16 sm:pt-8">
-    <div class="container-page lg:flex lg:items-start lg:gap-6">
+    <div class="container-page">
+      <div class="relative lg:flex lg:items-start lg:gap-6">
+      {/* 左侧赞助位：宽屏左侧留白里的镜像一列（不够宽时自动隐藏） */}
+      <div class="rail-left">
+        <AdRail side="left" client:visible locale={locale} />
+      </div>
       <div class="min-w-0 flex-1">
         <SectionHeading
           title={tr(locale, "全部产品 · 最新收录", "All products, newest first", "すべてのプロダクト · 新着順", "모든 프로덕트 · 최신 등록 순", "全部產品 · 最新收錄")}
@@ -159,6 +164,7 @@ const heroSubtitleLines = tr(
       </div>
       {/* 右侧赞助位：与产品页 / 活动页共用同一个组件，手机端自己隐藏 */}
       <AdRail client:visible locale={locale} />
+      </div>
     </div>
   </section>
 

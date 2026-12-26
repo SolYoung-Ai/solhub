@@ -92,7 +92,10 @@ const launchProducts: LaunchProduct[] = rankProducts(launchProductsRaw);
   {/* 分界线下方留白：只收顶部，底部仍保留 py-8/py-12 与下方广告位隔开。 */}
   <section class="pt-6 pb-8 sm:pt-8 sm:pb-12">
     <div class="container-page">
-      <div class="lg:flex lg:items-stretch lg:gap-6">
+      <div class="relative lg:flex lg:items-stretch lg:gap-6">
+        <div class="rail-left">
+          <AdRail side="left" client:idle locale={locale} />
+        </div>
         <div class="min-w-0 flex-1">
           <LaunchesExplorer client:load products={launchProducts} locale={locale} />
         </div>

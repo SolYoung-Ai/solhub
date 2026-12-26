@@ -6,14 +6,15 @@ import type { Locale } from "@/i18n";
 import { usesEnglishCopy } from "@/i18n";
 
 /**
- * 右栏固定位（全站带右栏的页面共用：首页 / 产品 / 活动 / 开发者 / 权益）
+ * 左右栏赞助位（全站带侧栏的页面共用：首页 / 产品 / 社区 / 活动 / 开发者）
  *
  * 整列只放赞助栏：读 /sponsor/active 渲染当前在投的赞助卡；
  * 没卖完的位置全部渲染成「你的产品在这里」可售赞助位卡，不再夹杂官方内容卡。
  * 6 张卡片按视口高度均分撑满整列（单张最小 104px，窗口过矮时整列滚动）；
  * 待售卡只用文字链，不做醒目的橙色实心按钮。
  *
- * 宽度固定 240px 且只在 lg 以上出现；手机端整块隐藏。
+ * side="right"：右栏固定 240px，lg 以上出现，手机端隐藏；
+ * side="left" ：宽屏左侧留白的镜像一列，由外层 .rail-left 控制显隐与宽度（180–240px）。
  */
 
 const MAX_SLOTS = 6;
@@ -29,27 +30,54 @@ interface Ad {
   ownerHandle: string;
 }
 
-export default function AdRail({ locale = "zh" }: { locale?: Locale }) {
+interface ActiveData {
+  ads: Ad[];
+  slots: number;
+}
+
+/* 同页左右两列共用一次 /sponsor/active 请求（5 秒内复用），不额外增加接口与 KV 读取 */
+let activeCache: (ActiveData & { at: number }) | null = null;
+let activeInflight: Promise<ActiveData | null> | null = null;
+
+function loadActive(force = false): Promise<ActiveData | null> {
+  if (!force && activeCache && Date.now() - activeCache.at < 5000) {
+    return Promise.resolve({ ads: activeCache.ads, slots: activeCache.slots });
+  }
+  if (activeInflight) return activeInflight;
+  activeInflight = fetch(`${base()}/sponsor/active`, { cache: "no-store" })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((data) => {
+      if (!data) return null;
+      const next: ActiveData = {
+        ads: Array.isArray(data.ads) ? data.ads.filter((a: Ad) => a && a.name) : [],
+        slots: Number(data.slots) > 0 ? Number(data.slots) : MAX_SLOTS,
+      };
+      activeCache = { ...next, at: Date.now() };
+      return next;
+    })
+    .catch(() => null)
+    .finally(() => {
+      activeInflight = null;
+    });
+  return activeInflight;
+}
+
+export default function AdRail({ locale = "zh", side = "right" }: { locale?: Locale; side?: "left" | "right" }) {
   const en = usesEnglishCopy(locale);
   const [ads, setAds] = useState<Ad[]>([]);
   const [slots, setSlots] = useState(6);
 
   useEffect(() => {
     let alive = true;
-    const load = () => {
-      fetch(`${base()}/sponsor/active`, { cache: "no-store" })
-        .then((r) => (r.ok ? r.json() : null))
-        .then((data) => {
-          if (!alive || !data) return;
-          if (Array.isArray(data.ads)) setAds(data.ads.filter((a: Ad) => a && a.name));
-          if (Number(data.slots) > 0) setSlots(Number(data.slots));
-        })
-        .catch(() => {});
+    const apply = (data: ActiveData | null) => {
+      if (!alive || !data) return;
+      setAds(data.ads);
+      setSlots(data.slots);
     };
-    load();
+    void loadActive().then(apply);
     /* 位置被别人买走 / 自己刚买完，切回这个标签页时自动补上新位置 */
     const onVisible = () => {
-      if (document.visibilityState === "visible") load();
+      if (document.visibilityState === "visible") void loadActive(true).then(apply);
     };
     document.addEventListener("visibilitychange", onVisible);
     return () => {
@@ -65,7 +93,11 @@ export default function AdRail({ locale = "zh" }: { locale?: Locale }) {
 
   return (
     <aside
-      className="hidden w-[240px] shrink-0 self-stretch lg:flex lg:min-h-[calc(100dvh-2rem)] lg:flex-col"
+      className={
+        side === "left"
+          ? "flex h-full w-full flex-col"
+          : "hidden w-[240px] shrink-0 self-stretch lg:flex lg:min-h-[calc(100dvh-2rem)] lg:flex-col"
+      }
       aria-label={en ? "Sponsored slots" : "赞助位"}
     >
       <div

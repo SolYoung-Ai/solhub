@@ -29,7 +29,10 @@ import AdRail from "@/islands/AdRail.tsx";
           Who is shipping what — the indie developer directory, ranked by product count.
         </p>
       </div>
-      <div class="lg:flex lg:items-stretch lg:gap-6">
+      <div class="relative lg:flex lg:items-stretch lg:gap-6">
+        <div class="rail-left">
+          <AdRail side="left" client:idle locale="en" />
+        </div>
         <div class="min-w-0 flex-1">
           <Creators client:load locale="en" />
         </div>

@@ -458,6 +458,52 @@ html:not([data-auth="in"]) .auth-only {
   display: none !important;
 }
 
+/* ---------- 左侧赞助栏：在宽屏的左侧留白里镜像一列（与右栏同款） ----------
+   侧栏占用宽度（含 ml-3 外边距）：<1024 无侧栏；1024–1279 固定 76+12=88px；
+   ≥1280 默认展开 244+12=256px，用户收起后 html[data-nav="rail"] 变 88px。 */
+:root {
+  --solhub-sidebar-width: 0px;
+}
+@media (min-width: 1024px) {
+  :root { --solhub-sidebar-width: 88px; }
+}
+@media (min-width: 1280px) {
+  :root { --solhub-sidebar-width: 256px; }
+}
+html[data-nav="rail"] {
+  --solhub-sidebar-width: 88px;
+}
+/* 绝对定位挂到内容 flex 行左侧留白里：与右栏等宽 240px。
+   够宽时显示；显示的同时下面的 .container-page 统一右移 124px
+   （正好是视觉块宽度 1336 与左右留白对称所需的偏移），
+   让「左栏 + 主内容 + 右栏」整体在剩余空间里居中，右侧不再留大片空白。 */
+.rail-left {
+  display: none;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: calc(100% + 8px);
+  width: 240px;
+}
+@media (min-width: 1536px) {
+  html[data-nav="rail"] .app-content.has-left-rail .container-page {
+    position: relative;
+    left: 124px;
+  }
+  html[data-nav="rail"] .rail-left {
+    display: block;
+  }
+}
+@media (min-width: 1700px) {
+  .app-content.has-left-rail .container-page {
+    position: relative;
+    left: 124px;
+  }
+  .rail-left {
+    display: block;
+  }
+}
+
 /* ---------- 侧栏：iOS / Liquid Glass 半透明玻璃 ---------- */
 /* 半透明中性白 + 真实毛玻璃 + 顶部高光 + 内发光边 + 发丝线 + 大范围柔和投影。
    **玻璃层挂在 ::before 伪元素上，不要给 .app-sidebar 本体加 backdrop-filter**：

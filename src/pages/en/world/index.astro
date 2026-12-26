@@ -37,7 +37,10 @@ import AdRail from "@/islands/AdRail.tsx";
 
   <section class="pt-6 pb-8 sm:pt-8 sm:pb-12">
     <div class="container-page">
-      <div class="lg:flex lg:items-stretch lg:gap-6">
+      <div class="relative lg:flex lg:items-stretch lg:gap-6">
+        <div class="rail-left">
+          <AdRail side="left" client:idle locale="en" />
+        </div>
         <div class="min-w-0 flex-1">
           <WorldHub client:load locale="en" />
         </div>
