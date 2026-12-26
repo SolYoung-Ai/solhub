@@ -35,7 +35,7 @@ export const zhTw: Record<string, string> = {
   "nav.rewards": "權益",
   "nav.world": "社區",
   "nav.developers": "開發者",
-  "nav.analyze": "AI助理",
+  "nav.analyze": "助理",
   "nav.mcp": "MCP",
   "nav.sponsors": "贊助商",
   "nav.tools": "工具",

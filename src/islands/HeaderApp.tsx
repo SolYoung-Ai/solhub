@@ -22,7 +22,7 @@ import {
 import type { SearchIndexEntry } from "@/data/types";
 import InstallApp from "@/components/InstallApp";
 import {
-  NavAi,
+  NavAssistant,
   NavBell,
   NavCommunity,
   NavDiscover,
@@ -235,7 +235,7 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
        主导航不再放「权益」（/rewards/ 保留为「我的权益」页面，从头像菜单进入） */
     { label: translate(dict, "nav.developers"), path: "/developers/", icon: NavUser, match: (r) => r.startsWith("/developers/") },
     /* AI：分析和对话共用一格（2026-12-09 起加对话）。两栏在页内切换。 */
-    { label: translate(dict, "nav.analyze"), path: "/chat/", icon: NavAi, match: (r) => r.startsWith("/chat/") || r.startsWith("/analyze/") },
+    { label: translate(dict, "nav.analyze"), path: "/chat/", icon: NavAssistant, match: (r) => r.startsWith("/chat/") || r.startsWith("/analyze/") },
     { label: translate(dict, "nav.mcp"), path: "/mcp/", icon: NavMcp, match: (r) => r.startsWith("/mcp/") },
     /* 「我」已从主导航移除（2026-11-26）：和侧栏底部的头像/账号菜单重复，
        个人中心改为只从账号菜单进入，主导航专注内容栏目。 */
@@ -575,7 +575,7 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
       </header>
 
       {/* ==================== 手机：底部标签栏 ==================== */}
-      {/* 与桌面侧栏同一份 NAV、同一个顺序（发现 → 产品 → 社区 → 活动 → 开发者 → AI助理 → MCP）。
+      {/* 与桌面侧栏同一份 NAV、同一个顺序（发现 → 产品 → 社区 → 活动 → 开发者 → 助理 → MCP）。
           7 格等分；当前栏目由上面的 effect 自动滚进可视区。 */}
       <nav
         ref={tabbarRef}
