@@ -54,11 +54,6 @@ export function playThemeBurst({ apply, nextDark }: ThemeBurstOptions): boolean 
   const sy = rect && rect.height > 0 ? rect.top + rect.height / 2 : 40;
 
   busy = true;
-  /* 提前加载墨团遮罩图，避免爆炸结束时才开始下载/解码造成一次卡顿 */
-  try {
-    const preload = new Image();
-    preload.src = "/fx-ink-mask.png";
-  } catch { /* 忽略 */ }
   const root = document.createElement("div");
   root.className = `theme-fx${nextDark ? " to-dark" : " to-light"}`;
   root.setAttribute("aria-hidden", "true");

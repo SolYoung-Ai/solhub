@@ -209,26 +209,18 @@ html.theme-bloom::view-transition-old(root) {
 }
 html.theme-bloom::view-transition-new(root) {
   z-index: 2;
-  /* 256px 预渲染墨团 PNG（不像 SVG 那样每帧按新尺寸重新栅格化），缩放时只是 GPU 贴图采样；
-     最终尺寸 200vmax 足够盖住任意宽高比屏幕的四角，又不会像之前 280vmax 那样铺张浪费。 */
-  -webkit-mask-image: url("/fx-ink-mask.png");
-  mask-image: url("/fx-ink-mask.png");
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-position: center;
-  mask-position: center;
-  -webkit-mask-size: 3vmax 3vmax;
-  mask-size: 3vmax 3vmax;
-  animation: sh-theme-bloom 950ms cubic-bezier(.25,.55,.3,1) both;
+  /* 用 clip-path 圆形扩散代替 mask-size 缩放：clip-path 动画由合成器直接处理，
+     不需要每帧重新光栅化整屏遮罩，扩散阶段能保持 60fps 顺滑。 */
+  clip-path: circle(0% at 50% 50%);
+  animation: sh-theme-bloom 950ms cubic-bezier(.3,.62,.32,1) both;
+  will-change: clip-path;
 }
 @keyframes sh-theme-bloom {
   from {
-    -webkit-mask-size: 3vmax 3vmax;
-    mask-size: 3vmax 3vmax;
+    clip-path: circle(0% at 50% 50%);
   }
   to {
-    -webkit-mask-size: 200vmax 200vmax;
-    mask-size: 200vmax 200vmax;
+    clip-path: circle(78% at 50% 50%);
   }
 }
 html.theme-bloom body {
@@ -237,8 +229,7 @@ html.theme-bloom body {
 @media (prefers-reduced-motion: reduce) {
   html.theme-bloom::view-transition-new(root) {
     animation: none;
-    -webkit-mask-image: none;
-    mask-image: none;
+    clip-path: none;
   }
 }
 .fx-ring {
