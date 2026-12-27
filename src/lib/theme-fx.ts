@@ -54,6 +54,11 @@ export function playThemeBurst({ apply, nextDark }: ThemeBurstOptions): boolean 
   const sy = rect && rect.height > 0 ? rect.top + rect.height / 2 : 40;
 
   busy = true;
+  /* 提前加载墨团遮罩图，避免爆炸结束时才开始下载/解码造成一次卡顿 */
+  try {
+    const preload = new Image();
+    preload.src = "/fx-ink-mask.png";
+  } catch { /* 忽略 */ }
   const root = document.createElement("div");
   root.className = `theme-fx${nextDark ? " to-dark" : " to-light"}`;
   root.setAttribute("aria-hidden", "true");
@@ -88,29 +93,30 @@ export function playThemeBurst({ apply, nextDark }: ThemeBurstOptions): boolean 
   jump.animate(
     [
       { transform: `translate(${x0}px, ${y0}px) scale(.82) rotate(-5deg)`, offset: 0, easing: "cubic-bezier(.22,.7,.35,1)" },
-      { transform: `translate(${xm}px, ${ym}px) scale(1.26) rotate(7deg)`, offset: 0.46, easing: "cubic-bezier(.45,0,.75,.92)" },
-      { transform: `translate(${xc}px, ${yc}px) scale(1.62) rotate(0deg)`, offset: 0.86, easing: "ease-out" },
+      { transform: `translate(${xm}px, ${ym}px) scale(1.26) rotate(7deg)`, offset: 0.48, easing: "cubic-bezier(.45,0,.75,.92)" },
+      { transform: `translate(${xc}px, ${yc}px) scale(1.62) rotate(0deg)`, offset: 0.88, easing: "ease-out" },
+      { transform: `translate(${xc}px, ${yc}px) scale(1.3) rotate(0deg)`, offset: 0.95, easing: "ease-out" },
       { transform: `translate(${xc}px, ${yc}px) scale(1.42) rotate(0deg)`, offset: 1 },
     ],
-    { duration: 300, fill: "forwards" },
+    { duration: 480, fill: "forwards" },
   );
 
-  /* 2) 在屏幕中心爆炸：橙子放大消失 + 冲击波环 + 果汁粒子四散 */
+  /* 2) 落在屏幕中心后稍作停顿，再爆炸：橙子放大消失 + 冲击波环 + 果汁粒子四散 */
   jump.animate(
     [
       { transform: `translate(${xc}px, ${yc}px) scale(1.42) rotate(0deg)`, opacity: 1 },
       { transform: `translate(${xc}px, ${yc}px) scale(2.15) rotate(10deg)`, opacity: 0 },
     ],
-    { duration: 190, delay: 300, easing: "cubic-bezier(.2,.8,.3,1)", fill: "forwards" },
+    { duration: 220, delay: 480, easing: "cubic-bezier(.2,.8,.3,1)", fill: "forwards" },
   );
   ring.style.left = `${cx}px`;
   ring.style.top = `${cy}px`;
   ring.animate(
     [
-      { transform: "translate(-50%, -50%) scale(.16)", opacity: 0.9, borderWidth: "6px" },
+      { transform: "translate(-50%, -50%) scale(.16)", opacity: 0.9, borderWidth: "5px" },
       { transform: "translate(-50%, -50%) scale(2.8)", opacity: 0, borderWidth: "1px" },
     ],
-    { duration: 430, delay: 296, easing: "cubic-bezier(.2,.7,.3,1)", fill: "forwards" },
+    { duration: 620, delay: 478, easing: "cubic-bezier(.2,.7,.3,1)", fill: "forwards" },
   );
 
   const palette = ["#F08A4B", "#FFB35C", "#E8752E", "#FFD29A", "#F7A24B", "#FF9E3D"];
@@ -145,8 +151,8 @@ export function playThemeBurst({ apply, nextDark }: ThemeBurstOptions): boolean 
         },
       ],
       {
-        duration: 460 + Math.random() * 190,
-        delay: 304 + Math.random() * 70,
+        duration: 620 + Math.random() * 240,
+        delay: 486 + Math.random() * 80,
         easing: "cubic-bezier(.15,.65,.35,1)",
         fill: "forwards",
       },
@@ -189,7 +195,7 @@ export function playThemeBurst({ apply, nextDark }: ThemeBurstOptions): boolean 
       cleanup();
       html.classList.remove("theme-transition");
     }, 360);
-  }, 400);
+  }, 540);
 
   return true;
 }

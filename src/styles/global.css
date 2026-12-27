@@ -209,25 +209,26 @@ html.theme-bloom::view-transition-old(root) {
 }
 html.theme-bloom::view-transition-new(root) {
   z-index: 2;
-  /* 预生成的静态不规则墨团轮廓（无 SVG 滤镜），放大时只需缩放这张小图，避免每帧重算噪声位移导致卡顿 */
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cpath fill='white' d='M102 10C136 12 162 30 176 58C192 88 190 122 172 148C154 174 128 190 96 190C62 190 34 174 20 144C6 114 10 80 28 52C46 26 70 8 102 10Z'/%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cpath fill='white' d='M102 10C136 12 162 30 176 58C192 88 190 122 172 148C154 174 128 190 96 190C62 190 34 174 20 144C6 114 10 80 28 52C46 26 70 8 102 10Z'/%3E%3C/svg%3E");
+  /* 256px 预渲染墨团 PNG（不像 SVG 那样每帧按新尺寸重新栅格化），缩放时只是 GPU 贴图采样；
+     最终尺寸 200vmax 足够盖住任意宽高比屏幕的四角，又不会像之前 280vmax 那样铺张浪费。 */
+  -webkit-mask-image: url("/fx-ink-mask.png");
+  mask-image: url("/fx-ink-mask.png");
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
   -webkit-mask-position: center;
   mask-position: center;
-  -webkit-mask-size: 4vmax 4vmax;
-  mask-size: 4vmax 4vmax;
-  animation: sh-theme-bloom 700ms cubic-bezier(.3,.68,.34,1) both;
+  -webkit-mask-size: 3vmax 3vmax;
+  mask-size: 3vmax 3vmax;
+  animation: sh-theme-bloom 950ms cubic-bezier(.25,.55,.3,1) both;
 }
 @keyframes sh-theme-bloom {
   from {
-    -webkit-mask-size: 4vmax 4vmax;
-    mask-size: 4vmax 4vmax;
+    -webkit-mask-size: 3vmax 3vmax;
+    mask-size: 3vmax 3vmax;
   }
   to {
-    -webkit-mask-size: 280vmax 280vmax;
-    mask-size: 280vmax 280vmax;
+    -webkit-mask-size: 200vmax 200vmax;
+    mask-size: 200vmax 200vmax;
   }
 }
 html.theme-bloom body {
