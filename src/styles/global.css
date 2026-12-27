@@ -486,7 +486,9 @@ html[data-nav="rail"] {
   width: 240px;
 }
 @media (min-width: 1536px) {
-  html[data-nav="rail"] .app-content.has-left-rail .container-page {
+  /* 只右移真正带左赞助栏的那一块内容容器：
+     页面顶部 Hero / 标题等其它 .container-page 保持自身居中，不随下方栏位一起偏移。 */
+  html[data-nav="rail"] .app-content.has-left-rail .container-page:has(.rail-left) {
     position: relative;
     left: 132px;
   }
@@ -495,7 +497,7 @@ html[data-nav="rail"] {
   }
 }
 @media (min-width: 1700px) {
-  .app-content.has-left-rail .container-page {
+  .app-content.has-left-rail .container-page:has(.rail-left) {
     position: relative;
     left: 132px;
   }
