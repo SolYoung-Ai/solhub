@@ -11,12 +11,12 @@ import { usesEnglishCopy } from "@/i18n";
  * 桌面端左右固定赞助栏在 lg 以下都会隐藏，付费广告会完全没曝光。
  * 这里在内容区顶部把左右两栏的在投卡合并成一条单行小卡片轮播：
  *   - 高度压缩到 64px，只保留图标、名称、一行简介和 CTA，避免占满首屏；
- *   - 每 4.5 秒自动轮播，支持左右滑动、圆点切换，悬停/按住时暂停；
+ *   - 每 3 秒自动轮播，支持左右滑动、圆点切换，悬停/按住时暂停；
  *   - 同时在投广告超过 1 条才显示圆点/轮播；没有在投广告时只显示一条紧凑招租。
  * lg 以上自动隐藏，交回桌面固定栏（避免桌面顶部冒出空位）。
  */
 
-const AUTOPLAY_MS = 4500;
+const AUTOPLAY_MS = 3000;
 
 export default function AdStrip({ locale = "zh" }: { locale?: Locale }) {
   const en = usesEnglishCopy(locale);
