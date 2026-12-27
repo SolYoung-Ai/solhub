@@ -3594,7 +3594,7 @@ async function requireAdmin(request, env) {
 }
 
 /** 枚举全部账号（邮箱用户 + GitHub 用户），附封禁/认证 */
-async function listAllUsers(env, cap, imgBase) {
+async function listAllUsers(env, cap, imgBase, opts) {
   const { idx, emailKeys, ghKeys, raws } = await readUserRecordsCached(env);
   const bannedSet = new Set((idx.bans || []).map((v) => String(v || "").trim().toLowerCase()));
 
@@ -3622,6 +3622,9 @@ async function listAllUsers(env, cap, imgBase) {
       /* 邮箱账号才有「邮箱验证」概念；历史 GitHub 账号返回 undefined，管理台不显示 */
       emailVerified: isEmail ? !!u.emailVerified : undefined,
     });
+    if (opts && opts.withUid) {
+      accounts[accounts.length - 1].uid = isEmail && isUid(u.uid) ? String(u.uid).toLowerCase() : "";
+    }
   }
 
   /* 封禁名单先看索引；只有确实在名单里的账号才回读 ban:* 拿原因，
@@ -8347,7 +8350,7 @@ async function handleApiInner(request, env, ctx) {
       if (gate.error) return gate.error;
 
       const q = String(url.searchParams.get("q") || "").trim().toLowerCase();
-      let users = await listAllUsers(env, 500, imgBase);
+      let users = await listAllUsers(env, 500, imgBase, { withUid: true });
       if (q) {
         users = users.filter((u) =>
           u.name.toLowerCase().includes(q) ||
@@ -8359,9 +8362,33 @@ async function handleApiInner(request, env, ctx) {
       }
       users.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
       const admins = adminEmails(env);
+      const pageUsers = users.slice(0, 100);
+      /* 批量查这些用户的钱包余额：邮箱账号用稳定 UID（缺失时按邮箱确定性派生），一次账务调用读回 */
+      const uidByUser = await Promise.all(pageUsers.map(async (u) => {
+        if (u.type !== "email") return "";
+        return u.uid || (await deriveLegacyUid(u.login));
+      }));
+      const uids = [...new Set(uidByUser.filter(Boolean))];
+      let wallets = {};
+      if (uids.length) {
+        try {
+          const res = await billingCall(env, "walletList", { uids });
+          wallets = res.wallets || {};
+        } catch (err) {
+          console.warn("[admin/users] walletList failed:", String((err && err.message) || err));
+        }
+      }
       return json(request, {
         total: users.length,
-        users: users.slice(0, 100).map((u) => ({ ...u, isAdmin: admins.includes(u.login.toLowerCase()) })),
+        users: pageUsers.map((u, i) => {
+          const { uid: _uid, ...rest } = u;
+          const uid = uidByUser[i];
+          return {
+            ...rest,
+            isAdmin: admins.includes(u.login.toLowerCase()),
+            balance: uid ? Number(wallets[uid]) || 0 : null,
+          };
+        }),
       });
     }
 

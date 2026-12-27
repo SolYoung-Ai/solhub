@@ -3,6 +3,7 @@ import type { Locale } from "@/i18n";
 import {
   BadgeCheck,
   Ban,
+  Coins,
   Copy,
   Download,
   KeyRound,
@@ -496,6 +497,15 @@ export default function AdminConsole({ locale = "zh" }: { locale?: Locale }) {
                   {u.banned && <Tag tone="danger">已封禁</Tag>}
                   {u.emailVerified === true && <Tag tone="muted">邮箱已验证</Tag>}
                   {u.emailVerified === false && <Tag tone="warn">邮箱未验证</Tag>}
+                  {typeof u.balance === "number" && (
+                    <span
+                      className="inline-flex items-center gap-1 rounded-full border border-border bg-secondary/60 px-2 py-px text-[11px] font-medium text-foreground/80"
+                      title="当前积分余额"
+                    >
+                      <Coins className="h-3 w-3 text-accent" aria-hidden="true" />
+                      {u.balance.toLocaleString("en-US")} 积分
+                    </span>
+                  )}
                 </div>
                 <div className="mt-0.5 truncate text-[13px] text-muted-foreground">
                   {u.handle && u.handle !== u.login ? <span className="text-foreground">@{u.handle}</span> : null}

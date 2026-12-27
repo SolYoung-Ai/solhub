@@ -274,6 +274,7 @@ export class SolHubBilling {
   async dispatch(action, body, storage) {
     switch (action) {
       case "snapshot": return this.snapshot(body, storage);
+      case "walletList": return this.walletList(body, storage);
       case "adjust": return this.adjust(body, storage);
       case "paypalState": return this.paypalState(body, storage);
       case "paypalGrant": return this.paypalGrant(body, storage);
@@ -302,6 +303,19 @@ export class SolHubBilling {
     const uid = requiredText(body.uid, "uid");
     const account = await ensureAccount(storage, uid, body.legacy);
     return { ok: true, wallet: account.wallet, ledger: account.ledger };
+  }
+
+  /** 管理后台批量查余额：只读已有 wallet 键，不新建账户、不写流水 */
+  async walletList(body, storage = this.ctx.storage) {
+    const list = Array.isArray(body.uids) ? body.uids : [];
+    const wallets = {};
+    for (const raw of list.slice(0, 200)) {
+      const uid = String(raw || "").trim().toLowerCase();
+      if (!uid || uid.length > 128) continue;
+      const wallet = await storage.get(`wallet:${uid}`);
+      wallets[uid] = wallet ? numberOrZero(wallet.balance) : 0;
+    }
+    return { ok: true, wallets };
   }
 
   async adjust(body, storage = this.ctx.storage) {

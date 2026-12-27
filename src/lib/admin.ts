@@ -113,6 +113,8 @@ export interface AdminUser {
   banReason: string;
   bannedAt: string;
   isAdmin: boolean;
+  /** 当前积分余额；历史 GitHub 账号没有钱包时为 null */
+  balance: number | null;
 }
 
 export interface AdminProduct {

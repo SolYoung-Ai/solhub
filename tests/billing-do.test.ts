@@ -128,6 +128,20 @@ describe("SolHubBilling adjust", () => {
 });
 
 describe("SolHubBilling PayPal", () => {
+  it("walletList 只读返回指定钱包余额，不创建缺失账户", async () => {
+    const { billing, storage } = await setup();
+    await ok(billing, {
+      action: "adjust",
+      uid: "u-list",
+      amount: 321,
+      opId: "list-seed",
+      entry: { type: "grant", ref: "seed" },
+    });
+    const res = await ok(billing, { action: "walletList", uids: ["u-list", "u-missing"] });
+    expect(res.wallets).toEqual({ "u-list": 321, "u-missing": 0 });
+    expect(await storage.get("wallet:u-missing")).toBeUndefined();
+  });
+
   it("入账、重复入账、交易冲突与重复退款均不会重复改余额", async () => {
     const { billing, storage } = await setup();
     const grant = {
