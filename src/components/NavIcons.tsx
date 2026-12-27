@@ -59,8 +59,9 @@ export function NavAssistant({ strokeWidth = NAV_STROKE, ...props }: NavIconProp
       {...props}
     >
       <circle cx="12" cy="12" r="9.6" />
-      <rect x="11.6" y="8.75" width="2" height="4.3" rx="1" fill="currentColor" stroke="none" transform="rotate(35 12.6 10.9)" />
-      <rect x="16" y="7.35" width="2" height="4.3" rx="1" fill="currentColor" stroke="none" transform="rotate(35 17 9.5)" />
+      {/* 眼睛按参考图角度：略向左倾（约 25°），位于右上方，像侧看 */}
+      <rect x="12.95" y="6" width="1.7" height="4.1" rx="0.85" fill="currentColor" stroke="none" transform="rotate(-25 13.8 8.05)" />
+      <rect x="16.9" y="5.4" width="1.7" height="4.1" rx="0.85" fill="currentColor" stroke="none" transform="rotate(-25 17.75 7.45)" />
     </svg>
   );
 }
