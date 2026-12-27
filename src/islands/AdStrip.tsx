@@ -3,7 +3,6 @@ import { ArrowUpRight, Megaphone, Plus } from "lucide-react";
 import { p } from "@/lib/paths";
 import { adCtaLabel, loadActive, MAX_SLOTS, type ActiveSponsorData, type SponsorAd } from "@/lib/sponsor-active";
 import { recordSponsorClick } from "@/lib/sponsor-stats";
-import { useSponsorImpression } from "@/lib/use-sponsor-impression";
 import type { Locale } from "@/i18n";
 import { usesEnglishCopy } from "@/i18n";
 
@@ -20,12 +19,10 @@ import { usesEnglishCopy } from "@/i18n";
 
 const AUTOPLAY_MS = 3000;
 
-function StripSponsorCard({ ad, en, active }: { ad: SponsorAd; en: boolean; active: boolean }) {
-  const ref = useSponsorImpression<HTMLAnchorElement>(ad.id, active);
+function StripSponsorCard({ ad, en }: { ad: SponsorAd; en: boolean }) {
   const descText = en ? ad.descEn || ad.desc : ad.desc;
   return (
     <a
-      ref={ref}
       href={ad.url}
       onClick={() => recordSponsorClick(ad.id)}
       className="card relative flex h-[64px] w-full shrink-0 snap-start items-center gap-2.5 overflow-hidden px-2.5 transition-colors hover:border-accent/50"
@@ -199,7 +196,7 @@ export default function AdStrip({ locale = "zh" }: { locale?: Locale }) {
           </a>
         ) : (
           shownAds.map((ad, i) => (
-            <StripSponsorCard key={ad.id} ad={ad} en={en} active={i === index} />
+            <StripSponsorCard key={ad.id} ad={ad} en={en} />
           ))
         )}
       </div>

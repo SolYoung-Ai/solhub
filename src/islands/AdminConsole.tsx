@@ -802,13 +802,7 @@ export default function AdminConsole({ locale = "zh" }: { locale?: Locale }) {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2 text-[12px]">
               <span className="rounded-full border border-border px-2.5 py-1 text-muted-foreground">
-                总曝光 <b className="text-foreground">{(sponsorStats?.stats.impressions ?? 0).toLocaleString("en-US")}</b>
-              </span>
-              <span className="rounded-full border border-border px-2.5 py-1 text-muted-foreground">
                 总点击 <b className="text-foreground">{(sponsorStats?.stats.clicks ?? 0).toLocaleString("en-US")}</b>
-              </span>
-              <span className="rounded-full border border-border px-2.5 py-1 text-muted-foreground">
-                点击率 <b className="text-foreground">{sponsorStats?.stats.ctr ? `${sponsorStats.stats.ctr.toFixed(1)}%` : "0%"}</b>
               </span>
             </div>
             <button
@@ -821,7 +815,7 @@ export default function AdminConsole({ locale = "zh" }: { locale?: Locale }) {
             </button>
           </div>
           <p className="mt-2 text-[12px] text-muted-foreground">
-            按 adId 累计：卡片至少露出一半计一次曝光；同一访客 10 分钟内重复曝光 / 点击只计一次。实际曝光取决于页面流量。
+            按 adId 累计真实点击；同一访客 10 分钟内重复点击只计一次（不做页面加载曝光埋点）。
           </p>
 
           {sponsorBusy && !sponsorStats && (
@@ -857,9 +851,7 @@ export default function AdminConsole({ locale = "zh" }: { locale?: Locale }) {
                       {a.endAt && <span>· 到期 {formatAdminTime(a.endAt)}</span>}
                     </div>
                     <div className="mt-1 flex flex-wrap items-center gap-3 text-[12px] text-foreground/80">
-                      <span>曝光 <b>{a.stats.impressions.toLocaleString("en-US")}</b></span>
                       <span>点击 <b>{a.stats.clicks.toLocaleString("en-US")}</b></span>
-                      <span>点击率 <b>{a.stats.ctr ? `${a.stats.ctr.toFixed(1)}%` : "0%"}</b></span>
                     </div>
                   </div>
                 </li>

@@ -4,7 +4,7 @@ import worker from "../worker/index.js";
 // @ts-ignore 使用真实账务 DO 存储赞助位统计，验证完整链路。
 import { SolHubBilling } from "../worker/billing.js";
 
-/** 赞助位曝光 / 点击埋点：去重、归属、汇总到我的赞助与管理员接口。 */
+/** 赞助位点击统计：曝光埋点已移除，只验证点击去重、汇总到我的赞助与管理员接口。 */
 
 class MemoryKV {
   data = new Map<string, string>();
@@ -177,62 +177,17 @@ async function call(
   return { status: res.status, body };
 }
 
-describe("赞助位曝光 / 点击统计", () => {
-  it("曝光批量上报，按访客+页面 10 分钟去重，未知 adId 忽略", async () => {
+describe("赞助位点击统计（无曝光埋点）", () => {
+  it("曝光接口已移除，点击按访客去重并汇总到我的赞助与管理后台", async () => {
     const { env, kv } = makeEnv();
     await seed(kv);
 
-    const first = await call(env, "/api/stats/sponsor/impression", {
-      method: "POST",
-      ip: "1.1.1.1",
-      body: { ids: ["adtest123", "adother123", "unknown999"], page: "/" },
-    });
-    expect(first.status).toBe(200);
-    expect(first.body.counted).toBe(2);
-
-    const dup = await call(env, "/api/stats/sponsor/impression", {
-      method: "POST",
-      ip: "1.1.1.1",
-      body: { ids: ["adtest123", "adother123"], page: "/" },
-    });
-    expect(dup.body.counted).toBe(0);
-
-    const otherPage = await call(env, "/api/stats/sponsor/impression", {
-      method: "POST",
-      ip: "1.1.1.1",
-      body: { ids: ["adtest123"], page: "/products/" },
-    });
-    expect(otherPage.body.counted).toBe(1);
-
-    const otherVisitor = await call(env, "/api/stats/sponsor/impression", {
-      method: "POST",
-      ip: "2.2.2.2",
-      body: { ids: ["adtest123"], page: "/" },
-    });
-    expect(otherVisitor.body.counted).toBe(1);
-
-    const mine = await call(env, "/api/sponsor/mine", { cookie: "test-session" });
-    expect(mine.status).toBe(200);
-    expect(mine.body.stats).toEqual({ impressions: 3, clicks: 0, ctr: 0 });
-    const slot = (mine.body.ads || []).find((a: any) => a.id === "adtest123");
-    expect(slot.stats).toEqual({ impressions: 3, clicks: 0, ctr: 0 });
-    expect((mine.body.ads || []).some((a: any) => a.id === "adother123")).toBe(false);
-  });
-
-  it("点击按访客去重，汇总到我的赞助与管理后台", async () => {
-    const { env, kv } = makeEnv();
-    await seed(kv);
-
-    await call(env, "/api/stats/sponsor/impression", {
+    const impression = await call(env, "/api/stats/sponsor/impression", {
       method: "POST",
       ip: "1.1.1.1",
       body: { ids: ["adtest123"], page: "/" },
     });
-    await call(env, "/api/stats/sponsor/impression", {
-      method: "POST",
-      ip: "2.2.2.2",
-      body: { ids: ["adtest123"], page: "/" },
-    });
+    expect(impression.status).toBe(404);
 
     const c1 = await call(env, "/api/stats/sponsor/click", {
       method: "POST",
@@ -255,26 +210,28 @@ describe("赞助位曝光 / 点击统计", () => {
     });
     expect(c2.body.counted).toBe(1);
 
-    const unknown = await call(env, "/api/stats/sponsor/click", {
+    const bad = await call(env, "/api/stats/sponsor/click", {
       method: "POST",
       ip: "3.3.3.3",
-      body: { id: "unknown999" },
+      body: { id: "x" },
     });
-    expect(unknown.body.counted).toBe(0);
+    expect(bad.body.counted).toBe(0);
 
     const mine = await call(env, "/api/sponsor/mine", { cookie: "test-session" });
-    expect(mine.body.stats).toEqual({ impressions: 2, clicks: 2, ctr: 100 });
+    expect(mine.status).toBe(200);
+    expect(mine.body.stats).toEqual({ clicks: 2 });
     const slot = (mine.body.ads || []).find((a: any) => a.id === "adtest123");
-    expect(slot.stats).toEqual({ impressions: 2, clicks: 2, ctr: 100 });
+    expect(slot.stats).toEqual({ clicks: 2 });
+    expect((mine.body.ads || []).some((a: any) => a.id === "adother123")).toBe(false);
 
     const admin = await call(env, "/api/admin/sponsors/stats", {
       cookie: "test-session",
       adminKey: "test-admin-key",
     });
     expect(admin.status).toBe(200);
-    expect(admin.body.stats).toEqual({ impressions: 2, clicks: 2, ctr: 100 });
+    expect(admin.body.stats).toEqual({ clicks: 2 });
     const row = (admin.body.ads || []).find((a: any) => a.id === "adtest123");
-    expect(row.stats).toEqual({ impressions: 2, clicks: 2, ctr: 100 });
+    expect(row.stats).toEqual({ clicks: 2 });
     expect(row.ownerHandle).toBe("me");
   });
 });

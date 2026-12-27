@@ -5110,30 +5110,19 @@ function bountyAdTarget(b) {
   };
 }
 
-/* 赞助位曝光 / 点击统计：数据落在账务 DO 的原子存储里（不占 KV 每日 1000 次写入额度）。
-   这里只负责按 adId 汇总成前端展示需要的 { impressions, clicks, ctr }。 */
-function sponsorAdStats(imp, clk, id) {
-  const impressions = Math.max(0, Math.floor(Number(imp && imp[id]) || 0));
-  const clicks = Math.max(0, Math.floor(Number(clk && clk[id]) || 0));
-  return {
-    impressions,
-    clicks,
-    ctr: impressions > 0 ? Math.round((clicks / impressions) * 1000) / 10 : 0,
-  };
+/* 赞助位点击统计：只记真实点击，不再做页面曝光埋点。
+   数据落在账务 DO 的原子存储里（不占 KV 每日 1000 次写入额度）。
+   这里只负责按 adId 读回点击计数。 */
+function sponsorAdClicks(clk, id) {
+  return Math.max(0, Math.floor(Number(clk && clk[id]) || 0));
 }
-function sponsorStatsCtr(impressions, clicks) {
-  return impressions > 0 ? Math.round((clicks / impressions) * 1000) / 10 : 0;
-}
-async function readSponsorStatsMaps(env) {
-  if (!env.BILLING) return { imp: {}, clk: {} };
+async function readSponsorClicks(env) {
+  if (!env.BILLING) return {};
   try {
     const r = await billingCall(env, "sponsorStats", {});
-    return {
-      imp: r && r.imp && typeof r.imp === "object" ? r.imp : {},
-      clk: r && r.clk && typeof r.clk === "object" ? r.clk : {},
-    };
+    return r && r.clk && typeof r.clk === "object" ? r.clk : {};
   } catch {
-    return { imp: {}, clk: {} };
+    return {};
   }
 }
 
@@ -8376,21 +8365,19 @@ async function handleApiInner(request, env, ctx) {
       if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
       const gate = await requireAdmin(request, env);
       if (gate.error) return gate.error;
-      const [all, statMaps] = await Promise.all([
+      const [all, clickMap] = await Promise.all([
         kvGetJSON(env, ADS_KEY, []) || [],
-        readSponsorStatsMaps(env),
+        readSponsorClicks(env),
       ]);
       const nowMs = Date.now();
-      let totalImpressions = 0;
       let totalClicks = 0;
       const ads = (Array.isArray(all) ? all : [])
         .filter((a) => a && a.id)
         .map((a) => {
           const endMs = new Date(a.endAt).getTime();
           const live = endMs > nowMs && !a.offlineAt;
-          const st = sponsorAdStats(statMaps.imp, statMaps.clk, a.id);
-          totalImpressions += st.impressions;
-          totalClicks += st.clicks;
+          const clicks = sponsorAdClicks(clickMap, a.id);
+          totalClicks += clicks;
           return {
             id: a.id,
             name: a.name || "",
@@ -8406,7 +8393,7 @@ async function handleApiInner(request, env, ctx) {
             offlineAt: a.offlineAt || "",
             status: live ? "live" : a.offlineAt ? "offline" : "ended",
             daysLeft: live ? Math.max(0, Math.ceil((endMs - nowMs) / 86400000)) : 0,
-            stats: st,
+            stats: { clicks },
           };
         })
         .sort((x, y) => {
@@ -8415,11 +8402,7 @@ async function handleApiInner(request, env, ctx) {
         });
       return json(request, {
         ok: true,
-        stats: {
-          impressions: totalImpressions,
-          clicks: totalClicks,
-          ctr: sponsorStatsCtr(totalImpressions, totalClicks),
-        },
+        stats: { clicks: totalClicks },
         ads,
       });
     }
@@ -9919,52 +9902,20 @@ async function handleApiInner(request, env, ctx) {
       });
     }
 
-    /* ---------- 赞助卡曝光 / 点击埋点（公开、first-party、不写 KV） ----------
-       曝光：卡片进入视口后由前端批量上报当前页可见的 adId；服务端按「adId + IP/UA/页面摘要」
-       10 分钟去重，避免刷新刷量。点击：广告主链接被点时上报，按「adId + IP/UA 摘要」10 分钟去重。
+    /* ---------- 赞助卡点击埋点（公开、first-party、不写 KV） ----------
+       只在用户真正点击赞助卡跳转时上报一次；按「adId + IP/UA 摘要」10 分钟去重。
+       不读 ADS_KEY、不做页面曝光埋点，避免每次页面浏览都消耗 Worker / KV / DO。
        数据写入账务 DO，读取时在 /sponsor/mine 与 /admin/sponsors/stats 汇总。 */
-    if (url.pathname === "/stats/sponsor/impression" && request.method === "POST") {
-      if (!env.PROFILES) return json(request, { ok: false, counted: 0 });
-      let body = null;
-      try { body = await request.json(); } catch { return json(request, { ok: true, counted: 0 }); }
-      const rawIds = body && (Array.isArray(body.ids) ? body.ids : body.id ? [body.id] : []);
-      const ids = [...new Set(
-        rawIds
-          .map((v) => String(v || "").trim().toLowerCase())
-          .filter((id) => /^[a-z0-9_-]{3,64}$/.test(id)),
-      )].slice(0, 12);
-      if (!ids.length || !env.BILLING) return json(request, { ok: true, counted: 0 });
-      const page = String((body && body.page) || "/").split("?")[0].slice(0, 120) || "/";
-      const ip = clientIp(request);
-      const ua = String(request.headers.get("User-Agent") || "").slice(0, 160);
-      const rlN = await rateLimitHit(`sponsor-imp:ip:${ip.replace(/[^a-zA-Z0-9.:_-]/g, "")}`, 3600);
-      if (rlN > 900) return json(request, { ok: true, counted: 0 });
-      const all = (await kvGetJSON(env, ADS_KEY, [])) || [];
-      const known = new Set((Array.isArray(all) ? all : []).map((a) => a && a.id).filter(Boolean));
-      const validIds = ids.filter((id) => known.has(id));
-      if (!validIds.length) return json(request, { ok: true, counted: 0 });
-      try {
-        const visitor = shortHash(`${ip}|${ua}|${page}`);
-        const r = await billingCall(env, "sponsorImpression", { ids: validIds, visitor });
-        return json(request, { ok: true, counted: Number(r.counted) || 0 });
-      } catch {
-        return json(request, { ok: true, counted: 0 });
-      }
-    }
-
     if (url.pathname === "/stats/sponsor/click" && request.method === "POST") {
-      if (!env.PROFILES) return json(request, { ok: false, counted: 0 });
+      if (!env.BILLING) return json(request, { ok: true, counted: 0 });
       let body = null;
       try { body = await request.json(); } catch { return json(request, { ok: true, counted: 0 }); }
       const id = String((body && body.id) || "").trim().toLowerCase();
-      if (!/^[a-z0-9_-]{3,64}$/.test(id) || !env.BILLING) return json(request, { ok: true, counted: 0 });
+      if (!/^[a-z0-9_-]{3,64}$/.test(id)) return json(request, { ok: true, counted: 0 });
       const ip = clientIp(request);
       const ua = String(request.headers.get("User-Agent") || "").slice(0, 160);
       const rlN = await rateLimitHit(`sponsor-clk:ip:${ip.replace(/[^a-zA-Z0-9.:_-]/g, "")}`, 3600);
       if (rlN > 300) return json(request, { ok: true, counted: 0 });
-      const all = (await kvGetJSON(env, ADS_KEY, [])) || [];
-      const known = new Set((Array.isArray(all) ? all : []).map((a) => a && a.id).filter(Boolean));
-      if (!known.has(id)) return json(request, { ok: true, counted: 0 });
       try {
         const visitor = shortHash(`${ip}|${ua}`);
         const r = await billingCall(env, "sponsorClick", { id, visitor });
@@ -11978,32 +11929,35 @@ async function handleApiInner(request, env, ctx) {
       const u = await kvGetJSON(env, `user:${sid}`, null, true);
       const handle = (u && u.handle) || handleFromEmail(sid);
       const imgBase = apiBaseOf(request, env);
-      const [community, index, all, snap, events, bounties, statMaps] = await Promise.all([
+      const [community, index, all, snap, events, bounties] = await Promise.all([
         readCommunity(env),
         readProductIndex(env),
         kvGetJSON(env, ADS_KEY, []) || [],
         walletSnapshot(env, sid),
         kvGetJSON(env, EVENTS_KEY, []) || [],
         readBounties(env),
-        readSponsorStatsMaps(env),
       ]);
       const nowMs = Date.now();
       const mine = [];
-      let totalImpressions = 0;
-      let totalClicks = 0;
       for (const a of (Array.isArray(all) ? all : [])) {
         if (!a) continue;
         if (!(await recordOwnedBy(env, a, identity, ["ownerUid"], ["owner", "ownerHandle"]))) continue;
-        const st = sponsorAdStats(statMaps.imp, statMaps.clk, a.id);
-        totalImpressions += st.impressions;
-        totalClicks += st.clicks;
         mine.push({
           ...a,
           targetType: adTargetType(a),
           status: new Date(a.endAt).getTime() > nowMs ? "live" : a.offlineAt ? "offline" : "ended",
           daysLeft: Math.max(0, Math.ceil((new Date(a.endAt).getTime() - nowMs) / 86400000)),
-          stats: st,
         });
+      }
+      /* 只有名下确实有投放时才查点击统计，避免购买页普通访客也触发 DO 读取 */
+      let totalClicks = 0;
+      if (mine.length) {
+        const clickMap = await readSponsorClicks(env);
+        for (const slot of mine) {
+          const clicks = sponsorAdClicks(clickMap, slot.id);
+          totalClicks += clicks;
+          slot.stats = { clicks };
+        }
       }
 
       /* 只允许买自己名下的内容：
@@ -12082,11 +12036,7 @@ async function handleApiInner(request, env, ctx) {
         packages: AD_PACKAGES,
         balance: snap.balance,
         available: snap.available,
-        stats: {
-          impressions: totalImpressions,
-          clicks: totalClicks,
-          ctr: sponsorStatsCtr(totalImpressions, totalClicks),
-        },
+        stats: { clicks: totalClicks },
         ads: mine,
         options: uniq,
       });

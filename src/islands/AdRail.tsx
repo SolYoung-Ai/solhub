@@ -3,7 +3,6 @@ import { ArrowUpRight, Plus } from "lucide-react";
 import { p } from "@/lib/paths";
 import { adCtaLabel, loadActive, MAX_SLOTS, type ActiveSponsorData, type SponsorAd } from "@/lib/sponsor-active";
 import { recordSponsorClick } from "@/lib/sponsor-stats";
-import { useSponsorImpression } from "@/lib/use-sponsor-impression";
 import type { Locale } from "@/i18n";
 import { usesEnglishCopy } from "@/i18n";
 
@@ -23,10 +22,9 @@ import { usesEnglishCopy } from "@/i18n";
  */
 
 function SponsorRailCard({ ad, en }: { ad: SponsorAd; en: boolean }) {
-  const ref = useSponsorImpression<HTMLDivElement>(ad.id);
   const descText = en ? ad.descEn || ad.desc : ad.desc;
   return (
-    <div ref={ref} className="card relative flex h-full min-h-[104px] min-w-0 flex-col overflow-hidden">
+    <div className="card relative flex h-full min-h-[104px] min-w-0 flex-col overflow-hidden">
       <span className="absolute right-2 top-2 z-10 rounded-full border border-border bg-background/85 px-1.5 py-px text-[9px] font-medium leading-4 text-muted-foreground backdrop-blur">
         {en ? "Sponsored" : "赞助"}
       </span>

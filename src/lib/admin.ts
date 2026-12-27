@@ -95,9 +95,7 @@ export interface AdminStats {
 }
 
 export interface AdminAdStats {
-  impressions: number;
   clicks: number;
-  ctr: number;
 }
 
 export interface AdminSponsorRow {

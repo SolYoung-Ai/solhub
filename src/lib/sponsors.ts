@@ -20,10 +20,8 @@ export interface AdOption {
 }
 
 export interface AdStats {
-  impressions: number;
+  /** 累计真实点击（同一访客 10 分钟内去重）；不做曝光埋点 */
   clicks: number;
-  /** 点击率百分比（0–100，保留 1 位小数） */
-  ctr: number;
 }
 
 export interface AdSlot {
@@ -50,7 +48,7 @@ export interface AdSlot {
   /** live = 正在展示，ended = 到期，offline = 主动下架 */
   status?: "live" | "ended" | "offline";
   daysLeft?: number;
-  /** 该赞助位累计曝光 / 点击统计（/sponsor/mine 返回） */
+  /** 该赞助位累计点击统计（/sponsor/mine 返回） */
   stats?: AdStats;
 }
 

@@ -68,36 +68,25 @@ function sponsorTimeMap(value) {
 
 function normalizeSponsorStats(raw) {
   const value = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+  /* 只保留点击统计；历史曝光字段（imp/di）不再读取，下次写入点击时自然清掉 */
   return {
-    imp: sponsorCountMap(value.imp),
     clk: sponsorCountMap(value.clk),
-    di: sponsorTimeMap(value.di),
     dc: sponsorTimeMap(value.dc),
   };
 }
 
 function pruneSponsorStats(state, now = Date.now()) {
-  for (const key of Object.keys(state.di)) {
-    if (now - Number(state.di[key]) >= SPONSOR_STATS_DEDUPE_MS) delete state.di[key];
-  }
   for (const key of Object.keys(state.dc)) {
     if (now - Number(state.dc[key]) >= SPONSOR_STATS_DEDUPE_MS) delete state.dc[key];
   }
-  const ids = [...new Set([...Object.keys(state.imp), ...Object.keys(state.clk)])];
+  const ids = Object.keys(state.clk);
   if (ids.length <= SPONSOR_STATS_MAX) return;
-  ids.sort((a, b) =>
-    ((Number(state.imp[b]) || 0) + (Number(state.clk[b]) || 0))
-    - ((Number(state.imp[a]) || 0) + (Number(state.clk[a]) || 0)),
-  );
+  ids.sort((a, b) => (Number(state.clk[b]) || 0) - (Number(state.clk[a]) || 0));
   const keep = new Set(ids.slice(0, SPONSOR_STATS_MAX));
-  for (const map of [state.imp, state.clk]) {
-    for (const id of Object.keys(map)) if (!keep.has(id)) delete map[id];
-  }
-  for (const map of [state.di, state.dc]) {
-    for (const key of Object.keys(map)) {
-      const id = key.split(":")[0];
-      if (!keep.has(id)) delete map[key];
-    }
+  for (const id of Object.keys(state.clk)) if (!keep.has(id)) delete state.clk[id];
+  for (const key of Object.keys(state.dc)) {
+    const id = key.split(":")[0];
+    if (!keep.has(id)) delete state.dc[key];
   }
 }
 
@@ -351,7 +340,6 @@ export class SolHubBilling {
       case "loginSuccess": return this.loginSuccess(body, storage);
       case "purgeAccount": return this.purgeAccount(body, storage);
       case "budget": return this.budget(body, storage);
-      case "sponsorImpression": return this.sponsorImpression(body, storage);
       case "sponsorClick": return this.sponsorClick(body, storage);
       case "sponsorStats": return this.sponsorStats(body, storage);
       case "vcodeClaim": return this.vcodeClaim(body, storage);
@@ -848,33 +836,6 @@ export class SolHubBilling {
   }
 
   /** 通用全局原子限流桶：注册 / 邮箱验证等按 IP、设备跨机房一致计数 */
-  /** 赞助卡曝光：按 adId + 访客摘要 10 分钟去重，可一次上报当前页多张卡 */
-  async sponsorImpression(body, storage = this.ctx.storage) {
-    const visitor = String(body.visitor || "").trim().slice(0, 80);
-    const rawIds = Array.isArray(body.ids) ? body.ids : body.id ? [body.id] : [];
-    const ids = [...new Set(
-      rawIds
-        .map((v) => String(v || "").trim().toLowerCase())
-        .filter((id) => /^[a-z0-9_-]{3,64}$/.test(id)),
-    )].slice(0, 12);
-    if (!visitor || ids.length === 0) return { ok: true, counted: 0 };
-    const now = Date.now();
-    const state = normalizeSponsorStats(await storage.get(SPONSOR_STATS_KEY));
-    let counted = 0;
-    for (const id of ids) {
-      const key = `${id}:${visitor}`;
-      const prev = Number(state.di[key]) || 0;
-      if (prev > 0 && now - prev < SPONSOR_STATS_DEDUPE_MS) continue;
-      state.di[key] = now;
-      state.imp[id] = (Number(state.imp[id]) || 0) + 1;
-      counted += 1;
-    }
-    if (counted > 0) {
-      pruneSponsorStats(state, now);
-      await storage.put(SPONSOR_STATS_KEY, state);
-    }
-    return { ok: true, counted };
-  }
 
   /** 赞助卡点击：按 adId + 访客摘要 10 分钟去重 */
   async sponsorClick(body, storage = this.ctx.storage) {
@@ -895,7 +856,7 @@ export class SolHubBilling {
 
   async sponsorStats(body, storage = this.ctx.storage) {
     const state = normalizeSponsorStats(await storage.get(SPONSOR_STATS_KEY));
-    return { ok: true, imp: state.imp, clk: state.clk };
+    return { ok: true, clk: state.clk };
   }
 
   async budget(body, storage = this.ctx.storage) {
