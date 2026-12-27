@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { ComponentType, SVGProps } from "react";
+import type { ComponentType, FocusEvent as ReactFocusEvent, MouseEvent as ReactMouseEvent, SVGProps } from "react";
 import {
   Check,
   ChevronDown,
@@ -335,6 +335,45 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
   };
   const navToggleLabel = en ? "Collapse / expand navigation" : "收起 / 展开导航栏";
 
+  /* 收起成图标栏时（含 1024–1279、手动 rail、带左栏页面自动收起），
+     鼠标悬停 / 键盘聚焦图标显示侧边小字提示；fixed 定位避免被侧栏 overflow 裁切。 */
+  const [navTip, setNavTip] = useState<{ label: string; top: number; left: number } | null>(null);
+  const showNavTip = (el: HTMLElement, label: string) => {
+    if (typeof window === "undefined" || !label) return;
+    const root = document.documentElement;
+    const w = window.innerWidth;
+    const dataNav = root.getAttribute("data-nav");
+    const autoRail =
+      root.hasAttribute("data-left-rail") &&
+      dataNav !== "full" &&
+      w >= 1280 &&
+      w <= 1699.98;
+    const collapsed = dataNav === "rail" || autoRail || (w >= 1024 && w < 1280);
+    if (!collapsed) {
+      setNavTip(null);
+      return;
+    }
+    const rect = el.getBoundingClientRect();
+    setNavTip({ label, top: Math.round(rect.top + rect.height / 2), left: rect.right + 10 });
+  };
+  const navTipProps = (label: string) => ({
+    onMouseEnter: (e: ReactMouseEvent<HTMLElement>) => showNavTip(e.currentTarget, label),
+    onMouseLeave: () => setNavTip(null),
+    onFocus: (e: ReactFocusEvent<HTMLElement>) => showNavTip(e.currentTarget, label),
+    onBlur: () => setNavTip(null),
+  });
+
+  useEffect(() => {
+    if (!navTip) return;
+    const clear = () => setNavTip(null);
+    window.addEventListener("scroll", clear, true);
+    window.addEventListener("resize", clear);
+    return () => {
+      window.removeEventListener("scroll", clear, true);
+      window.removeEventListener("resize", clear);
+    };
+  }, [navTip]);
+
   return (
     <>
       {/* ==================== 桌面：左侧固定栏 ==================== */}
@@ -384,7 +423,7 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
                   key={item.path}
                   href={p(item.path, locale)}
                   aria-current={on ? "page" : undefined}
-                  title={item.label}
+                  {...navTipProps(item.label)}
                   className={cx(
                     "side-row group flex items-center justify-center gap-2.5 rounded-[10px] border px-2 py-[7px] text-[15px] transition-colors xl:justify-start",
                     on
@@ -414,7 +453,8 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
-            title={en ? "Search" : "搜索"}
+            aria-label={en ? "Search" : "搜索"}
+            {...navTipProps(en ? "Search" : "搜索")}
             className="side-row group flex items-center justify-center gap-2.5 rounded-[10px] border border-transparent px-2 py-[7px] text-[15px] text-foreground/60 transition-colors hover:bg-secondary/70 hover:text-foreground xl:justify-start"
           >
             <span
@@ -430,7 +470,8 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
               未登录时隐藏，水合后 /me 确认登录失效会同步把 data-auth 标成 out。 */}
           <a
             href={p("/notifications/", locale)}
-            title={en ? "Notifications" : "通知"}
+            aria-label={en ? "Notifications" : "通知"}
+            {...navTipProps(en ? "Notifications" : "通知")}
             className="auth-only side-row group flex items-center justify-center gap-2.5 rounded-[10px] border border-transparent px-2 py-[7px] text-[15px] text-foreground/60 transition-colors hover:bg-secondary/70 hover:text-foreground xl:justify-start"
           >
             <span
@@ -456,7 +497,8 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
             {/* 提交产品：主行动，整个侧栏唯一的实心色块 */}
             <a
               href={p("/submit/", locale)}
-              title={translate(dict, "nav.submit")}
+              aria-label={translate(dict, "nav.submit")}
+              {...navTipProps(translate(dict, "nav.submit"))}
               className="side-cta flex h-10 items-center justify-center gap-2 rounded-[10px] bg-accent text-[13px] font-semibold text-accent-foreground transition-colors hover:brightness-95"
             >
               <NavPlus className="h-[17px] w-[17px] shrink-0" />
@@ -485,7 +527,7 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
                   onClick={(e) => { e.stopPropagation(); setUserMenuOpen((v) => !v); }}
                   aria-expanded={userMenuOpen}
                   aria-label={displayName}
-                  title={displayName}
+                  {...navTipProps(displayName)}
                   className="side-row flex w-full items-center justify-center gap-2.5 rounded-[10px] p-1.5 transition-colors hover:bg-secondary xl:justify-start"
                 >
                   <Avatar name={user.displayName || user.login} src={avatarOf(user)} className="h-[30px] w-[30px] text-[12px]" />
@@ -507,6 +549,8 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
             ) : (
               <a
                 href={p("/login/", locale)}
+                aria-label={translate(dict, "nav.login")}
+                {...navTipProps(translate(dict, "nav.login"))}
                 className="side-row flex h-9 w-full items-center justify-center gap-2.5 rounded-[10px] p-1.5 text-[13px] font-medium text-foreground/75 transition-colors hover:bg-secondary hover:text-foreground xl:justify-start"
               >
                 <NavUser className="h-[17px] w-[17px] shrink-0" />
@@ -627,6 +671,17 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
         })}
       </nav>
 
+
+      {/* 侧栏收起时的图标悬停小字 */}
+      {navTip && (
+        <div
+          className="nav-tip"
+          role="tooltip"
+          style={{ top: navTip.top, left: navTip.left }}
+        >
+          {navTip.label}
+        </div>
+      )}
 
       {/* 全站搜索浮层 */}
       {searchOpen && (
