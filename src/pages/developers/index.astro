@@ -30,9 +30,6 @@ const locale: Locale = Astro.props.locale ?? "zh";
         <h1 class="font-display text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
           开发者
         </h1>
-        <p class="mt-1 text-[13px] text-muted-foreground">
-          谁在做产品、做出了什么：按收录数量排序的独立开发者名录。
-        </p>
       </div>
       <AdStrip client:idle locale={locale} />
       <div class="relative lg:flex lg:items-stretch lg:gap-6">

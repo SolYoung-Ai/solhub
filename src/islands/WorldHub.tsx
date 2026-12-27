@@ -99,39 +99,15 @@ export default function WorldHub({ locale = "zh" }: { locale?: Locale }) {
     window.history.replaceState({}, "", url);
   };
 
-  const hint =
-    tab === "launchpad"
-      ? en
-        ? "New products land here automatically · boost with points"
-        : "新收录产品自动上墙，可用积分助推"
-      : tab === "events"
-        ? en
-          ? "Official meetups, workshops & contests — or host your own"
-          : "官方招募、聚会、工作坊与比赛，也可以自己发起"
-        : tab === "arena"
-          ? en
-            ? "200 pts entry · 1000 pts weekly prize"
-            : "报名 200 积分 · 每周冠军 1000 积分"
-          : tab === "bounty"
-            ? en
-              ? "Escrow points for real customer feedback"
-              : "用积分托管，换真实用户反馈"
-            : en
-              ? "Complete tasks to earn benefit cards and points for free"
-              : "完成任务免费领权益卡与积分";
-
   return (
     <div>
-      <div className="mb-5 flex flex-wrap items-center gap-3">
-        <div className="max-w-full overflow-x-auto pb-0.5 [scrollbar-width:none]">
-          <CategoryBar
-            ariaLabel={en ? "Community sections" : "社区栏目"}
-            value={tab}
-            onChange={(v) => pick(v as Tab)}
-            items={TABS.map((t) => ({ key: t.key, label: en ? t.en : t.zh }))}
-          />
-        </div>
-        <span className="text-[11px] text-muted-foreground">{hint}</span>
+      <div className="mb-5 max-w-full overflow-x-auto pb-0.5 [scrollbar-width:none]">
+        <CategoryBar
+          ariaLabel={en ? "Community sections" : "社区栏目"}
+          value={tab}
+          onChange={(v) => pick(v as Tab)}
+          items={TABS.map((t) => ({ key: t.key, label: en ? t.en : t.zh }))}
+        />
       </div>
 
       {mounted.includes("launchpad") && (
