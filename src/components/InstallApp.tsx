@@ -195,7 +195,7 @@ export default function InstallApp({
           className,
         )}
       >
-        <MonitorDown className="h-3.5 w-3.5" aria-hidden="true" />
+        <MonitorDown className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
       </button>
 
       {open &&

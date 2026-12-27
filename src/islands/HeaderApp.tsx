@@ -447,8 +447,8 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
               aria-label={navToggleLabel}
               className="nav-toggle hidden h-7 w-7 shrink-0 items-center justify-center rounded-[10px] text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground xl:inline-flex"
             >
-              <ChevronsLeft className="ico-collapse h-4 w-4" strokeWidth={2} />
-              <ChevronsRight className="ico-expand h-4 w-4" strokeWidth={2} />
+              <ChevronsLeft className="ico-collapse h-4 w-4" strokeWidth={1.75} />
+              <ChevronsRight className="ico-expand h-4 w-4" strokeWidth={1.75} />
             </button>
           </div>
 
@@ -944,7 +944,7 @@ function LangMenu({
         className="icon-btn !w-auto min-w-8 justify-center gap-1.5 px-2 data-[open=true]:border-border-strong data-[open=true]:text-foreground sm:px-2.5 lg:px-2 xl:px-2.5"
         data-open={open}
       >
-        <Globe className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        <Globe className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
         <span className="lang-label hidden text-[11.5px] font-medium leading-none tracking-wide sm:inline lg:hidden xl:inline">
           {current.short}
         </span>
@@ -953,6 +953,7 @@ function LangMenu({
             "lang-chevron hidden h-3 w-3 shrink-0 text-muted-foreground transition-transform duration-200 sm:block lg:hidden xl:block",
             open && "rotate-180",
           )}
+          strokeWidth={1.75}
           aria-hidden="true"
         />
       </button>
@@ -1052,8 +1053,8 @@ function ThemeButton({ en = false }: { en?: boolean }) {
      首帧（含 island SSR / hydrate 之前）就是正确图标，不会闪一下月亮。 */
   return (
     <IconButton label={en ? "Toggle dark / light theme" : "切换深浅主题"} onClick={toggle}>
-      <Sun className="theme-icon-sun h-3.5 w-3.5" aria-hidden="true" />
-      <Moon className="theme-icon-moon h-3.5 w-3.5" aria-hidden="true" />
+      <Sun className="theme-icon-sun h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+      <Moon className="theme-icon-moon h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
     </IconButton>
   );
 }
