@@ -12,7 +12,6 @@ import SectionHeading from "@/components/SectionHeading.astro";
 import HeroSearch from "@/islands/HeroSearch.tsx";
 import HomeBuilders from "@/islands/HomeBuilders.tsx";
 import SiteTraffic from "@/islands/SiteTraffic.tsx";
-import CampaignBanner from "@/islands/CampaignBanner.tsx";
 import publicStats from "@/data/public-stats.json";
 
 import MiniProgramPromo from "@/islands/MiniProgramPromo.tsx";
@@ -152,7 +151,6 @@ const heroSubtitleLines = tr(
   <!-- ===== 全部产品（三列，按收录时间） ===== -->
   <section class="border-t border-border bg-secondary/30 pb-10 pt-6 sm:pb-16 sm:pt-8">
     <div class="container-page">
-      <CampaignBanner client:load locale={locale} />
       <AdStrip client:idle locale={locale} />
       <div class="relative lg:flex lg:items-start lg:gap-6">
       {/* 左侧赞助位：宽屏左侧留白里的镜像一列（不够宽时自动隐藏） */}
