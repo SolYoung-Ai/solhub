@@ -35,6 +35,8 @@ ADMIN_EMAILS = "solyoungwork@gmail.com"
 # 支付宝充值（一人付 / OPCPay）。密钥走 secret：wrangler secret put OPCPAY_KEY
 OPCPAY_BASE = "https://ai6666.com/opcpay/api/pay/v1"
 SITE_ORIGIN = "https://solhub.work"
+# Cloudflare 官方流量统计（首页数据溯源）：zone id 明文，只读令牌走 secret：wrangler secret put CF_ANALYTICS_TOKEN
+CF_ZONE_ID = "aa117e6116f4440741b7f5ca9f1b72b3"
 # 档位 → 支付宝套餐编号（套餐配好后填 JSON，例如 {"1000":"sku_xxx"}）。
 # 留空时由顾客在支付宝页面自选套餐。
 # OPCPAY_SKUS = ""

@@ -92,6 +92,21 @@ const DEFAULT_PACKAGES: AdPackage[] = [
   { days: 30, price: 5600 },
 ];
 
+/* 每档预计真实点击区间（按近期站内流量与 0.5%–2% 点击率估算，仅作参考） */
+const EST_CLICKS: Record<number, [number, number]> = {
+  7: [50, 200],
+  15: [110, 430],
+  30: [220, 860],
+};
+
+function estClicksText(days: number, en: boolean): string {
+  const range = EST_CLICKS[days];
+  if (!range) return "";
+  return en
+    ? `Est. clicks ${range[0].toLocaleString("en-US")}–${range[1].toLocaleString("en-US")}`
+    : `预计点击 ${range[0]}–${range[1]} 次`;
+}
+
 function pickPackage(list: AdPackage[], d: number): AdPackage {
   return list.find((p) => p.days === d) || list[0] || { days: PUBLIC_DAYS, price: PUBLIC_PRICE };
 }
@@ -593,10 +608,20 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
                   {p.price.toLocaleString("en-US")}
                   <span className="ml-1 text-[11px] font-medium text-muted-foreground">{en ? "pts" : "积分"}</span>
                 </span>
+                {estClicksText(p.days, en) && (
+                  <span className="mt-0.5 block text-[11px] leading-4 text-muted-foreground">
+                    {estClicksText(p.days, en)}
+                  </span>
+                )}
               </button>
             );
           })}
         </div>
+        <p className="border-t border-border px-5 py-3 text-[11px] leading-5 text-muted-foreground">
+          {en
+            ? "Estimated clicks are based on recent site traffic and a 0.5%–2% click-through rate — for reference only, not a guarantee. Actual clicks are shown in My sponsors."
+            : "预计点击基于近 30 天站内流量与 0.5%–2% 点击率估算，仅供参考、不构成承诺；实际以「我的赞助」里的真实点击统计为准。"}
+        </p>
       </section>
 
       {/* 选投放内容：产品 / 开发者主页 / 活动 */}

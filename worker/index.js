@@ -5040,6 +5040,15 @@ function hostedToolId() {
 
 /* 托管工具公开目录索引 hosted:index:v1 —— 数组形式，只存元信息（无 html、无 owner）。
    上限 500 条，超出丢最旧的；产品页列表只读这一个键。 */
+/* ---------------- 全站流量快照（首页「数据溯源」展示） ----------------
+   数据来自 Cloudflare 官方 GraphQL Analytics API（近 30 天，含当天 UTC）：
+   - 独立访客：各时间段按 clientIp 去重后的并集数量（与 CF 后台「唯一访问者」同口径）
+   - 请求数：页面、脚本、图片与接口等总请求数
+   只把聚合结果写入 KV，不保存任何访客 IP；每 6 小时刷新一次，首页只读快照。 */
+const SITE_TRAFFIC_KEY = "site:traffic:v1";
+const SITE_TRAFFIC_TTL_MS = 6 * 60 * 60 * 1000;
+const SITE_TRAFFIC_DAYS = 30;
+
 const CLICKS_KEY = "stats:clicks:v1";
 /** 单目标去重窗口：同一访客 10 分钟内重复点击只计一次 */
 const CLICK_DEDUPE_MS = 10 * 60 * 1000;
@@ -9902,6 +9911,22 @@ async function handleApiInner(request, env, ctx) {
       });
     }
 
+    /* ---------- 全站流量（首页「数据溯源」展示，Cloudflare 官方统计） ----------
+       只读 KV 快照（6 小时刷新一次，由每小时定时任务或过期后的首次访问触发）；
+       不透传访客 IP，也不在每次页面访问时调用 Cloudflare 接口。 */
+    if (url.pathname === "/stats/site" && request.method === "GET") {
+      return publicCachedJson(request, env, ctx, "stats:site", 300, async () => {
+        const { snap, fresh } = await readSiteTrafficSnapshot(env);
+        if (snap && fresh) return json(request, { ok: true, stats: snap });
+        if (snap) {
+          if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(refreshSiteTraffic(env));
+          return json(request, { ok: true, stats: snap });
+        }
+        const refreshed = await refreshSiteTraffic(env);
+        return json(request, { ok: true, stats: refreshed || null });
+      });
+    }
+
     /* ---------- 赞助卡点击埋点（公开、first-party、不写 KV） ----------
        只在用户真正点击赞助卡跳转时上报一次；按「adId + IP/UA 摘要」10 分钟去重。
        不读 ADS_KEY、不做页面曝光埋点，避免每次页面浏览都消耗 Worker / KV / DO。
@@ -12844,6 +12869,98 @@ async function probeWebsiteReachable(rawUrl) {
   return { ok: false };
 }
 
+function cfDayStr(ms) {
+  return new Date(ms).toISOString().slice(0, 10);
+}
+
+/** 从 Cloudflare GraphQL Analytics API 拉取近 30 天全站流量并聚合。
+ *  CF_ANALYTICS_TOKEN / CF_ZONE_ID 缺失或接口异常时返回 null，由调用方保留旧快照。 */
+async function fetchSiteTrafficFromCloudflare(env) {
+  const token = String(env.CF_ANALYTICS_TOKEN || "").trim();
+  const zone = String(env.CF_ZONE_ID || "").trim();
+  if (!token || !zone || typeof fetch !== "function") return null;
+  const now = Date.now();
+  const d = new Date(now);
+  const todayUtc = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+  const startMs = todayUtc - (SITE_TRAFFIC_DAYS - 1) * 86400000;
+  const endMs = todayUtc + 86400000;
+  /* 按 4 天一块查询独立 IP：单日访客可达数千，整月一次查会触到 10000 行返回上限 */
+  const chunks = [];
+  for (let t = startMs; t < endMs; t += 4 * 86400000) {
+    chunks.push({ from: cfDayStr(t), to: cfDayStr(Math.min(t + 4 * 86400000, endMs)) });
+  }
+  const fields = chunks.map((c, i) =>
+    `c${i}: httpRequestsAdaptiveGroups(limit: 10000, filter: { datetime_geq: "${c.from}T00:00:00Z", datetime_lt: "${c.to}T00:00:00Z" }) { dimensions { clientIp } }`
+  );
+  fields.push(
+    `ov: httpRequestsOverviewAdaptiveGroups(limit: 40, filter: { datetime_geq: "${cfDayStr(startMs)}T00:00:00Z", datetime_lt: "${cfDayStr(endMs)}T00:00:00Z" }) { sum { requests cachedBytes bytes } }`
+  );
+  const safeZone = zone.replace(/[^a-zA-Z0-9_-]/g, "");
+  const query = `query { viewer { zones(filter: { zoneTag: "${safeZone}" }) { ${fields.join(" ")} } } }`;
+  const res = await fetch("https://api.cloudflare.com/client/v4/graphql", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ query }),
+  });
+  if (!res.ok) return null;
+  const data = await res.json().catch(() => null);
+  if (!data || data.errors || !data.data) return null;
+  const zoneData = data.data && data.data.viewer && data.data.viewer.zones && data.data.viewer.zones[0];
+  if (!zoneData) return null;
+  const ips = new Set();
+  for (let i = 0; i < chunks.length; i++) {
+    const rows = zoneData[`c${i}`];
+    if (!Array.isArray(rows)) continue;
+    for (const row of rows) {
+      const ip = row && row.dimensions && row.dimensions.clientIp;
+      if (ip) ips.add(ip);
+    }
+  }
+  const sum = (zoneData.ov && zoneData.ov[0] && zoneData.ov[0].sum) || {};
+  const bytes = Number(sum.bytes) || 0;
+  const cachedBytes = Number(sum.cachedBytes) || 0;
+  return {
+    visitors: ips.size,
+    requests: Math.max(0, Math.floor(Number(sum.requests) || 0)),
+    cachedPercent: bytes > 0 ? Math.round((cachedBytes / bytes) * 1000) / 10 : null,
+    windowDays: SITE_TRAFFIC_DAYS,
+    source: "Cloudflare",
+    updatedAt: new Date(now).toISOString(),
+  };
+}
+
+let siteTrafficInflight = null;
+async function refreshSiteTraffic(env) {
+  if (siteTrafficInflight) return siteTrafficInflight;
+  siteTrafficInflight = (async () => {
+    try {
+      const snap = await fetchSiteTrafficFromCloudflare(env);
+      if (snap && (snap.visitors > 0 || snap.requests > 0)) {
+        await kvPutJSON(env, SITE_TRAFFIC_KEY, snap);
+        return snap;
+      }
+    } catch { /* 网络/接口异常时保留旧快照 */ }
+    return null;
+  })();
+  try {
+    return await siteTrafficInflight;
+  } finally {
+    siteTrafficInflight = null;
+  }
+}
+
+async function readSiteTrafficSnapshot(env) {
+  try {
+    const snap = await kvGetJSON(env, SITE_TRAFFIC_KEY, null);
+    if (!snap || typeof snap !== "object") return { snap: null, fresh: false };
+    const updated = Date.parse(String(snap.updatedAt || ""));
+    const fresh = Number.isFinite(updated) && Date.now() - updated < SITE_TRAFFIC_TTL_MS;
+    return { snap, fresh };
+  } catch {
+    return { snap: null, fresh: false };
+  }
+}
+
 async function runScheduledVerification(env) {
   if (!env || !env.PROFILES) return { checked: 0, verified: 0 };
   const community = await readCommunity(env);
@@ -12932,9 +13049,17 @@ export default {
        快照刷新只做一次整包扫描并写单键，避免各机房请求各自逐键读用户记录。 */
     const snapshotCron = cron && cron !== "0 6 * * *";
     const run = (snapshotCron
-      ? refreshCreatorsSnapshot(env, String(env.SITE_ORIGIN || SITE_BASE)).then((snap) => {
-          console.log(`[creators] snapshot refreshed: users=${snap.list.length}`);
-        })
+      ? refreshCreatorsSnapshot(env, String(env.SITE_ORIGIN || SITE_BASE))
+          .then((snap) => {
+            console.log(`[creators] snapshot refreshed: users=${snap.list.length}`);
+          })
+          .then(async () => {
+            /* 全站流量快照同跑：不过期不重复请求 Cloudflare */
+            const { fresh } = await readSiteTrafficSnapshot(env);
+            if (fresh) return;
+            const snap = await refreshSiteTraffic(env);
+            if (snap) console.log(`[traffic] site snapshot refreshed: visitors=${snap.visitors}`);
+          })
       : runScheduledVerification(env)
     ).catch((err) => {
       console.error(

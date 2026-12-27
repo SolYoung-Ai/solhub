@@ -11,6 +11,7 @@ import { productCategoryNameLocalized } from "@/i18n/data";
 import SectionHeading from "@/components/SectionHeading.astro";
 import HeroSearch from "@/islands/HeroSearch.tsx";
 import HomeBuilders from "@/islands/HomeBuilders.tsx";
+import SiteTraffic from "@/islands/SiteTraffic.tsx";
 import publicStats from "@/data/public-stats.json";
 
 import MiniProgramPromo from "@/islands/MiniProgramPromo.tsx";
@@ -141,6 +142,9 @@ const heroSubtitleLines = tr(
           </a>
         ))}
       </div>
+
+      {/* 全站流量数据溯源：独立访客 / 请求数来自 Cloudflare 官方统计，标注更新时间和口径 */}
+      <SiteTraffic client:load locale={locale} />
     </div>
   </section>
 
