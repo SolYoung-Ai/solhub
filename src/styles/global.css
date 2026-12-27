@@ -186,9 +186,9 @@ html.theme-wipe body {
   }
 }
 
-/* ---------- 主题切换：橙子蹦出 → 爆炸 → 果汁晕染 ----------
-   由 src/lib/theme-fx.ts 在点击瞬间创建临时 overlay，WAAPI 驱动；
-   这里只负责层级、初始状态与形状。结束后整个 .theme-fx 会被移除。 */
+/* ---------- 主题切换：中心橙子 → 爆炸 → 果汁晕染 ----------
+   由 src/lib/theme-fx.ts 创建临时 overlay；全部只动 transform / opacity，
+   不做页面快照、不用遮罩盖住网页，避免卡顿掉帧。结束后整层移除。 */
 html.theme-fx-on body {
   pointer-events: none;
 }
@@ -200,37 +200,41 @@ html.theme-fx-on body {
   pointer-events: none;
   contain: strict;
 }
-/* 爆炸瞬间用 View Transition：旧快照＝正在爆炸的旧页面，新快照＝已切换主题的新页面。
-   新快照用不规则 SVG mask 从中心向外晕开，直接露出新主题网页内容，
-   而不是拿一块纯色把页面盖住。 */
-html.theme-bloom::view-transition-old(root) {
-  animation: none;
-  z-index: 1;
+/* 简单手绘感橙子：径向渐变球体 + 叶子 + 高光，不依赖任何图片 */
+.fx-orange {
+  position: fixed;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #ffd08a 0%, #ffab4d 27%, #f58220 58%, #d96312 100%);
+  box-shadow: inset -7px -9px 14px rgb(140 45 0 / 0.22);
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
 }
-html.theme-bloom::view-transition-new(root) {
-  z-index: 2;
-  /* 用 clip-path 圆形扩散代替 mask-size 缩放：clip-path 动画由合成器直接处理，
-     不需要每帧重新光栅化整屏遮罩，扩散阶段能保持 60fps 顺滑。 */
-  clip-path: circle(0% at 50% 50%);
-  animation: sh-theme-bloom 950ms cubic-bezier(.3,.62,.32,1) both;
-  will-change: clip-path;
+.fx-orange::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -7px;
+  width: 20px;
+  height: 13px;
+  background: linear-gradient(135deg, #6bbf59, #3e8e35);
+  border-radius: 0 100% 0 100%;
+  transform: translateX(-3px) rotate(-20deg);
+  transform-origin: left bottom;
 }
-@keyframes sh-theme-bloom {
-  from {
-    clip-path: circle(0% at 50% 50%);
-  }
-  to {
-    clip-path: circle(78% at 50% 50%);
-  }
-}
-html.theme-bloom body {
-  pointer-events: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  html.theme-bloom::view-transition-new(root) {
-    animation: none;
-    clip-path: none;
-  }
+.fx-orange::after {
+  content: "";
+  position: absolute;
+  left: 16%;
+  top: 20%;
+  width: 14px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.38);
+  transform: rotate(-25deg);
 }
 .fx-ring {
   position: fixed;
@@ -243,29 +247,34 @@ html.theme-bloom body {
   will-change: transform, opacity;
   backface-visibility: hidden;
 }
-.fx-jump {
-  position: fixed;
-  left: 0;
-  top: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transform-origin: center;
-  will-change: transform, opacity;
-  backface-visibility: hidden;
-}
-.fx-jump img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
 .fx-drop {
   position: fixed;
   border-radius: 50%;
   opacity: 0;
   will-change: transform, opacity;
   backface-visibility: hidden;
+}
+/* 晕染：几层预模糊的径向渐变果汁，transform/opacity 合成动画，不重绘整屏 */
+.fx-ink {
+  position: fixed;
+  width: 78vmax;
+  height: 78vmax;
+  border-radius: 50%;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.08);
+  background: radial-gradient(circle at 42% 42%, rgb(240 138 75 / 0.52) 0%, rgb(240 138 75 / 0.32) 32%, rgb(240 138 75 / 0.12) 55%, transparent 72%);
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+.fx-ink.i2 {
+  width: 96vmax;
+  height: 96vmax;
+  background: radial-gradient(circle at 58% 46%, rgb(255 179 92 / 0.42) 0%, rgb(255 179 92 / 0.24) 34%, transparent 68%);
+}
+.fx-ink.i3 {
+  width: 68vmax;
+  height: 68vmax;
+  background: radial-gradient(circle at 48% 60%, rgb(232 117 46 / 0.42) 0%, rgb(232 117 46 / 0.2) 36%, transparent 70%);
 }
 
 /* ---------- App shell：桌面左侧栏 + 手机底部标签栏 ---------- */
