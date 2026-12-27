@@ -54,7 +54,8 @@ interface Props {
  *
  * 桌面三档：
  *   ≥1280px  完整侧栏（图标 + 文字，244px），头顶右侧有「收起」按钮；
- *            收起后变 76px 图标栏，按钮翻成「展开」（状态记在 localStorage）
+ *            收起后变 76px 图标栏，按钮翻成「展开」（收起状态记在 localStorage；
+ *            用户从图标栏展开是临时展开，鼠标离开侧栏后自动收回）
  *   1024–1279 默认就是图标栏（76px，仅图标，靠 title 提示）
  *   <1024px  顶栏（Logo/搜索/头像）+ 底部标签栏
  *
@@ -313,7 +314,9 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
 
   /* 侧栏收起 / 展开：只把状态写到 <html data-nav>，宽度与文字显隐交给 CSS。
      这样不必为布局加 React 状态 —— 静态站每次跳页都是整页刷新，
-     若靠状态驱动，首帧会先按默认宽度渲染再跳到用户选的那档，明显闪一下。 */
+     若靠状态驱动，首帧会先按默认宽度渲染再跳到用户选的那档，明显闪一下。
+     手动展开是「临时展开」：不写完整态到 localStorage，等鼠标离开侧栏后自动收回图标栏。 */
+  const navTempExpandedRef = useRef(false);
   const toggleNav = () => {
     if (typeof document === "undefined") return;
     const root = document.documentElement;
@@ -325,19 +328,56 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
       typeof window !== "undefined" &&
       window.matchMedia("(min-width: 1280px) and (max-width: 1699.98px)").matches;
     const currentlyRail = root.getAttribute("data-nav") === "rail" || autoCollapsed;
-    const next = currentlyRail ? "full" : "rail";
-    root.setAttribute("data-nav", next);
+    if (currentlyRail) {
+      root.setAttribute("data-nav", "full");
+      navTempExpandedRef.current = true;
+      try {
+        /* 临时展开不持久化：刷新 / 跳页后回到收起态，避免整页一直撑着展开栏 */
+        localStorage.setItem("solhub:nav", "rail");
+      } catch {
+        /* 隐私模式 / 存储被禁：本次会话内仍然生效 */
+      }
+      return;
+    }
+    root.setAttribute("data-nav", "rail");
+    navTempExpandedRef.current = false;
     try {
-      localStorage.setItem("solhub:nav", next);
+      localStorage.setItem("solhub:nav", "rail");
     } catch {
       /* 隐私模式 / 存储被禁：本次会话内仍然生效 */
     }
   };
+
+  /* 兼容旧版本留下的 localStorage="full"：带左栏的 1280–1699 页面里完整态本就是临时展开，
+     鼠标离开侧栏时同样收回 rail。 */
+  useEffect(() => {
+    if (typeof document === "undefined" || typeof window === "undefined") return;
+    const root = document.documentElement;
+    if (root.getAttribute("data-nav") !== "full") return;
+    const autoRailWidth = window.matchMedia("(min-width: 1280px) and (max-width: 1699.98px)").matches;
+    if (root.hasAttribute("data-left-rail") && autoRailWidth) {
+      navTempExpandedRef.current = true;
+      try {
+        if (localStorage.getItem("solhub:nav") === "full") localStorage.setItem("solhub:nav", "rail");
+      } catch {
+        /* 忽略存储异常 */
+      }
+    }
+  }, []);
+
   const navToggleLabel = en ? "Collapse / expand navigation" : "收起 / 展开导航栏";
 
   /* 收起成图标栏时（含 1024–1279、手动 rail、带左栏页面自动收起），
      鼠标悬停 / 键盘聚焦图标显示侧边小字提示；fixed 定位避免被侧栏 overflow 裁切。 */
   const [navTip, setNavTip] = useState<{ label: string; top: number; left: number } | null>(null);
+
+  /* 鼠标离开侧栏时，把用户临时展开的完整栏收回图标栏 */
+  const collapseTempNav = () => {
+    if (!navTempExpandedRef.current || typeof document === "undefined") return;
+    navTempExpandedRef.current = false;
+    document.documentElement.setAttribute("data-nav", "rail");
+    setNavTip(null);
+  };
   const showNavTip = (el: HTMLElement, label: string) => {
     if (typeof window === "undefined" || !label) return;
     const root = document.documentElement;
@@ -380,6 +420,7 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
       <aside
         className="app-sidebar sticky top-3 z-40 ml-3 hidden h-[calc(100vh-1.5rem)] shrink-0 flex-col overflow-hidden rounded-[18px] border lg:flex lg:w-[76px] xl:w-[244px]"
         aria-label={en ? "Main navigation" : "主导航"}
+        onMouseLeave={collapseTempNav}
       >
         {/* 不要加 overscroll-contain：侧栏是 h-full 的滚动容器，内容不满时
             也会把滚轮事件吞下来且不传给页面 —— 鼠标落在左侧导航上，整页就滚不动。 */}
