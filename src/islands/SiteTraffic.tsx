@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { base } from "@/lib/api-base";
+import { p } from "@/lib/paths";
 import type { Locale } from "@/i18n";
 import { tr, usesEnglishCopy } from "@/i18n";
 
@@ -94,6 +95,7 @@ export default function SiteTraffic({ locale = "zh" }: { locale?: Locale }) {
     "資料來自 Cloudflare 官方流量統計",
   );
   const updatedLabel = updated ? tr(locale, `更新于 ${updated}`, `Updated ${updated}`, `更新 ${updated}`, `업데이트 ${updated}`, `更新於 ${updated}`) : "";
+  const detailsLabel = tr(locale, "数据说明", "Data notes", "データについて", "데이터 안내", "資料說明");
   const tip = tr(
     locale,
     "独立访客按访问 IP 去重（与 Cloudflare 后台「唯一访问者」同口径）；请求数包含页面、脚本、图片与接口请求。数据每 6 小时从 Cloudflare 官方接口同步一次，页面只展示聚合结果。",
@@ -122,6 +124,10 @@ export default function SiteTraffic({ locale = "zh" }: { locale?: Locale }) {
         <span className="text-[11px] text-muted-foreground/85">
           {sourceLabel}
           {updatedLabel ? ` · ${updatedLabel}` : ""}
+          {" · "}
+          <a href={p("/data/", locale)} className="font-medium text-accent hover:underline">
+            {detailsLabel} →
+          </a>
         </span>
       </div>
     </div>

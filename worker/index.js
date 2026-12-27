@@ -12936,6 +12936,26 @@ async function refreshSiteTraffic(env) {
     try {
       const snap = await fetchSiteTrafficFromCloudflare(env);
       if (snap && (snap.visitors > 0 || snap.requests > 0)) {
+        /* 每日快照：同一天多次刷新只保留当天最后一次，最多留最近 30 天 */
+        const day = cfDayStr(Date.now());
+        const entry = {
+          date: day,
+          visitors: snap.visitors,
+          requests: snap.requests,
+          cachedPercent: snap.cachedPercent,
+        };
+        try {
+          const prev = await kvGetJSON(env, SITE_TRAFFIC_KEY, null);
+          const history = Array.isArray(prev && prev.history)
+            ? prev.history.filter((h) => h && h.date)
+            : [];
+          const next = history.filter((h) => h.date !== day);
+          next.push(entry);
+          next.sort((a, b) => String(a.date).localeCompare(String(b.date)));
+          snap.history = next.slice(-30);
+        } catch {
+          snap.history = [entry];
+        }
         await kvPutJSON(env, SITE_TRAFFIC_KEY, snap);
         return snap;
       }

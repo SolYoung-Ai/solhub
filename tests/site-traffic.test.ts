@@ -99,10 +99,15 @@ describe("首页全站流量数据溯源（/stats/site）", () => {
     expect(res.body.stats.cachedPercent).toBe(25);
     expect(res.body.stats.windowDays).toBe(30);
     expect(res.body.stats.source).toBe("Cloudflare");
+    expect(res.body.stats.history).toHaveLength(1);
+    expect(res.body.stats.history[0].visitors).toBe(3);
+    expect(res.body.stats.history[0].requests).toBe(12345);
+    expect(res.body.stats.history[0].date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
 
     const stored = JSON.parse((await kv.get(TRACE_KEY)) || "{}");
     expect(stored.visitors).toBe(3);
     expect(stored.requests).toBe(12345);
+    expect(stored.history).toHaveLength(1);
   });
 
   it("缺少 Cloudflare 令牌或接口失败时返回空统计而不报错", async () => {

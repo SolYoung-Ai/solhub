@@ -1,0 +1,154 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import SiteTrafficDetail from "@/islands/SiteTrafficDetail.tsx";
+import { p } from "@/lib/paths";
+import type { Locale } from "@/i18n";
+import { tr } from "@/i18n";
+
+interface Props {
+  locale?: Locale;
+}
+
+const locale = Astro.props.locale ?? "zh";
+const t = (zh: string, en: string, ja: string, ko: string, tw: string) => tr(locale, zh, en, ja, ko, tw);
+
+const title = t("流量数据说明", "Traffic data notes", "トラフィックデータについて", "트래픽 데이터 안내", "流量資料說明");
+const metaDesc = t(
+  "SolHub 流量数据说明：首页展示的近 30 天独立访客、请求数与缓存命中率来自 Cloudflare 官方流量统计接口，附每日快照记录与口径说明。",
+  "How SolHub reports traffic: the 30-day unique visitors, requests and cache hit rate on the homepage come from Cloudflare's official analytics API, with daily snapshots and metric definitions.",
+  "SolHub のトラフィックデータについて：トップページの過去 30 日のユニークビジター・リクエスト数・キャッシュヒット率は Cloudflare 公式の統計 API から取得しており、日次スナップショットと指標の定義を掲載しています。",
+  "SolHub 트래픽 데이터 안내: 홈페이지의 최근 30일 순 방문자·요청 수·캐시 적중률은 Cloudflare 공식 통계 API에서 가져오며, 일일 스냅샷과 지표 정의를 함께 공개합니다.",
+  "SolHub 流量資料說明：首頁顯示的近 30 天獨立訪客、請求數與快取命中率來自 Cloudflare 官方流量統計介面，並附每日快照紀錄與口徑說明。",
+);
+---
+
+<BaseLayout title={`${title} · SolHub`} description={metaDesc} route="/data/" locale={locale}>
+  <section class="border-b border-border bg-secondary/30 py-8 sm:py-10">
+    <div class="container-page">
+      <h1 class="font-display text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
+        {title}
+      </h1>
+      <p class="mt-3 max-w-2xl text-[15px] leading-7 text-muted-foreground">
+        {t(
+          "首页展示的「近 30 天独立访客 / 请求数」来自 Cloudflare 官方流量统计接口，不是站内自行累计的数字，也没有人工修改或刷量。这里公开指标口径、同步方式和每日快照记录，方便你自行核对趋势。",
+          "The “30-day unique visitors / requests” on the homepage come from Cloudflare's official analytics API — not a site-side counter, and never edited or inflated by hand. Below we publish the metric definitions, sync schedule and daily snapshots so you can check the trend yourself.",
+          "トップページの「過去 30 日のユニークビジター / リクエスト数」は Cloudflare 公式の統計 API から取得したもので、サイト独自の集計ではなく、手動での改変や水増しも行っていません。指標の定義・同期方法・日次スナップショットを公開し、推移を確認できるようにしています。",
+          "홈페이지의 '최근 30일 순 방문자 / 요청 수'는 Cloudflare 공식 통계 API에서 가져온 수치이며, 사이트 자체 집계가 아니고 수동으로 수정하거나 부풀리지 않습니다. 지표 정의·동기화 방식·일일 스냅샷을 공개해 직접 추이를 확인할 수 있습니다.",
+          "首頁顯示的「近 30 天獨立訪客 / 請求數」來自 Cloudflare 官方流量統計介面，不是站內自行累計的數字，也沒有人工修改或刷量。這裡公開指標口徑、同步方式與每日快照紀錄，方便你自行核對趨勢。",
+        )}
+      </p>
+    </div>
+  </section>
+
+  <section class="py-10">
+    <div class="container-page max-w-3xl">
+      <SiteTrafficDetail client:load locale={locale} />
+
+      <div class="prose-solhub mt-8">
+        <h2>{t("数据从哪里来", "Where the data comes from", "データの取得元", "데이터 출처", "資料從哪裡來")}</h2>
+        <p>
+          {t(
+            "Cloudflare 是本站的 CDN 与安全服务商，所有页面请求都会先经过它。首页和本页的数字由站点的 Cloudflare Worker 定时调用 Cloudflare 官方 GraphQL Analytics API 获取「最近 30 天」的聚合统计，再写入站点 KV 快照；它不是前端自己累加的计数，也不经过任何人工录入。",
+            "Cloudflare is SolHub's CDN and security provider, so every page request passes through it. The numbers on the homepage and this page are fetched on a schedule by our Cloudflare Worker from Cloudflare's official GraphQL Analytics API (rolling 30 days), then stored as a KV snapshot — not a front-end counter and never entered by hand.",
+            "Cloudflare は当サイトの CDN・セキュリティ事業者で、すべてのリクエストは Cloudflare を経由します。トップページとこのページの数字は、Cloudflare Worker が Cloudflare 公式の GraphQL Analytics API から「直近 30 日」の集計を定期的に取得し、KV スナップショットとして保存したものです。フロント側で加算した数値ではなく、手入力もありません。",
+            "Cloudflare는 이 사이트의 CDN 및 보안 서비스 제공자로, 모든 페이지 요청이 Cloudflare를 거칩니다. 홈페이지와 이 페이지의 숫자는 Cloudflare Worker가 Cloudflare 공식 GraphQL Analytics API에서 '최근 30일' 집계를 주기적으로 가져와 KV 스냅샷에 저장한 것입니다. 프런트엔드 자체 카운터가 아니며 수동 입력도 없습니다.",
+            "Cloudflare 是本站的 CDN 與安全服務商，所有頁面請求都會先經過它。首頁和本頁的數字由站點的 Cloudflare Worker 定時呼叫 Cloudflare 官方 GraphQL Analytics API 取得「最近 30 天」的彙總統計，再寫入站點 KV 快照；它不是前端自己累加的計數，也不經過任何人工輸入。",
+          )}
+        </p>
+
+        <h2>{t("指标口径", "Metric definitions", "指標の定義", "지표 정의", "指標口徑")}</h2>
+        <ul>
+          <li>
+            <strong>{t("独立访客", "Unique visitors", "ユニークビジター", "순 방문자", "獨立訪客")}</strong>
+            {t(
+              "：Cloudflare 按访问 IP 去重后的访客数，与 Cloudflare 后台「唯一访问者」同口径；同一个 IP 多次访问只计一次。它不是页面浏览量（PV）。",
+              ": visitors deduplicated by IP address — the same basis as Cloudflare's “Unique visitors”; repeated visits from one IP count once. This is not page views (PV).",
+              "：アクセス IP で重複を除いた訪問者数で、Cloudflare 管理画面の「ユニークビジター」と同じ基準です。同じ IP からの複数回の訪問は 1 回として数えます。ページビュー（PV）ではありません。",
+              ": 접속 IP 기준으로 중복을 제거한 방문자 수이며, Cloudflare 관리 화면의 '순 방문자'와 같은 기준입니다. 같은 IP의 여러 방문은 한 번만 셉니다. 페이지뷰(PV)가 아닙니다.",
+              "：Cloudflare 按訪問 IP 去重後的訪客數，與 Cloudflare 後台「唯一訪問者」同口徑；同一個 IP 多次訪問只計一次。它不是頁面瀏覽量（PV）。",
+            )}
+          </li>
+          <li>
+            <strong>{t("请求数", "Requests", "リクエスト", "요청", "請求數")}</strong>
+            {t(
+              "：页面 HTML、脚本、样式、图片与接口等所有请求的总和，包含搜索引擎等自动访问；它不等于「同样数量的人类用户」。",
+              ": all requests — HTML, scripts, styles, images and API calls — including automated crawlers. It does not equal that many human users.",
+              "：HTML・スクリプト・スタイル・画像・API などすべてのリクエストの合計で、検索エンジンなどの自動アクセスも含みます。人間のユーザー数と同数ではありません。",
+              ": HTML·스크립트·스타일·이미지·API 등 모든 요청의 합계이며 검색 엔진 등 자동 접근도 포함합니다. 사람 사용자 수와 같은 의미가 아닙니다.",
+              "：頁面 HTML、腳本、樣式、圖片與介面等所有請求的總和，包含搜尋引擎等自動訪問；它不等於「同樣數量的人類使用者」。",
+            )}
+          </li>
+          <li>
+            <strong>{t("缓存命中率", "Cache hit rate", "キャッシュヒット率", "캐시 적중률", "快取命中率")}</strong>
+            {t(
+              "：由 Cloudflare 边缘节点直接返回、无需回源的字节占比。",
+              ": share of bytes served directly by Cloudflare's edge without going back to the origin.",
+              "：Cloudflare のエッジから直接返され、オリジンへ戻らなくて済んだバイト数の割合です。",
+              ": Cloudflare 엣지에서 원본 서버로 돌아가지 않고 바로 응답한 바이트 비율입니다.",
+              "：由 Cloudflare 邊緣節點直接回傳、無需回源的位元組占比。",
+            )}
+          </li>
+        </ul>
+
+        <h2>{t("多久同步一次", "Sync schedule", "同期の頻度", "동기화 주기", "多久同步一次")}</h2>
+        <p>
+          {t(
+            "Worker 每 6 小时向 Cloudflare 官方接口同步一次最近 30 天的聚合结果，写入一个轻量 KV 快照；首页与数据说明页读取的是这份快照（接口有 5 分钟边缘缓存），不会在每次页面访问时调用 Cloudflare，也不保存任何访客 IP。",
+            "Every 6 hours the Worker syncs rolling 30-day aggregates from Cloudflare's official API into one lightweight KV snapshot. The homepage and this page read that snapshot (with a 5-minute edge cache) — Cloudflare is never called per page view, and no visitor IP is stored.",
+            "Worker は 6 時間ごとに Cloudflare 公式 API から直近 30 日の集計を同期し、軽量な KV スナップショットに保存します。トップページとこのページはそのスナップショットを読みます（5 分のエッジキャッシュ付き）。ページ表示ごとに Cloudflare を呼ぶことはなく、訪問者の IP も保存しません。",
+            "Worker는 6시간마다 Cloudflare 공식 API에서 최근 30일 집계를 동기화해 가벼운 KV 스냅샷 하나에 저장합니다. 홈페이지와 이 페이지는 이 스냅샷을 읽으며(5분 엣지 캐시), 페이지 조회마다 Cloudflare를 호출하지 않고 방문자 IP도 저장하지 않습니다.",
+            "Worker 每 6 小時向 Cloudflare 官方介面同步一次最近 30 天的彙總結果，寫入一個輕量 KV 快照；首頁與資料說明頁讀取的是這份快照（介面有 5 分鐘邊緣快取），不會在每次頁面訪問時呼叫 Cloudflare，也不儲存任何訪客 IP。",
+          )}
+        </p>
+
+        <h2>{t("每日快照记录", "Daily snapshot log", "日次スナップショット", "일일 스냅샷 기록", "每日快照紀錄")}</h2>
+        <p>
+          {t(
+            "上方表格记录每天同步到的「近 30 天滚动数据」：同一天多次同步会覆盖为当天最后一次，最多保留最近 30 天。每日记录从 2026-12-27 开始积累；如果某次同步失败，会保留上一次成功的快照，恢复后再继续更新。",
+            "The table above records the rolling 30-day figures captured each day. Multiple syncs on the same day keep only the latest, and up to 30 days are retained. Daily records started on 2026-12-27; if a sync fails, the last successful snapshot is kept and updating resumes afterwards.",
+            "上の表には、毎日同期された「直近 30 日のローリングデータ」を記録しています。同日に複数回同期した場合は最後の値で上書きし、直近 30 日分を保持します。日次記録は 2026-12-27 から蓄積を開始しました。同期に失敗した場合は前回成功したスナップショットを保持し、復旧後に更新を続けます。",
+            "위 표는 매일 동기화된 '최근 30일 롤링 데이터'를 기록합니다. 같은 날 여러 번 동기화하면 마지막 값으로 덮어쓰며 최근 30일치를 보관합니다. 일일 기록은 2026-12-27부터 누적되었고, 동기화에 실패하면 마지막 성공 스냅샷을 유지한 뒤 복구 시 다시 업데이트합니다.",
+            "上方表格記錄每天同步到的「近 30 天滾動資料」：同一天多次同步會覆蓋為當天最後一次，最多保留最近 30 天。每日紀錄從 2026-12-27 開始累積；如果某次同步失敗，會保留上一次成功的快照，恢復後再繼續更新。",
+          )}
+        </p>
+
+        <h2>{t("为什么和 Cloudflare 后台可能略有差异", "Why it may differ slightly from the Cloudflare dashboard", "Cloudflare 管理画面と少し異なる場合がある理由", "Cloudflare 관리 화면과 약간 다를 수 있는 이유", "為什麼和 Cloudflare 後台可能略有差異")}</h2>
+        <ul>
+          <li>
+            {t(
+              "更新时间不同：本站每 6 小时生成一次快照，Cloudflare 后台接近实时；当天流量增加时，两边数字会短暂不一致。",
+              "Different update times: we snapshot every 6 hours while the Cloudflare dashboard is near real-time, so numbers differ briefly as today's traffic grows.",
+              "更新タイミングの違い：当サイトは 6 時間ごとにスナップショットを生成し、Cloudflare 管理画面はほぼリアルタイムです。当日のトラフィックが増えると一時的に数字がずれます。",
+              "업데이트 시점 차이: 이 사이트는 6시간마다 스냅샷을 생성하고 Cloudflare 관리 화면은 거의 실시간입니다. 당일 트래픽이 늘어나면 수치가 잠시 달라질 수 있습니다.",
+              "更新時間不同：本站每 6 小時產生一次快照，Cloudflare 後台接近即時；當天流量增加時，兩邊數字會短暫不一致。",
+            )}
+          </li>
+          <li>
+            {t(
+              "独立访客是 Cloudflare 基于采样去重后的估算值，不同时间窗口查询可能出现小幅波动；请求数包含自动爬虫与静态资源，因此会明显高于「人数」。",
+              "Unique visitors are Cloudflare's sampled, deduplicated estimate and may fluctuate slightly between query windows; requests include crawlers and static assets, so they are much higher than the visitor count.",
+              "ユニークビジターは Cloudflare がサンプリングで重複排除した推定値のため、取得タイミングにより少し変動します。リクエスト数は自動クローラーや静的アセットを含むため、訪問者数より大きく上回ります。",
+              "순 방문자는 Cloudflare가 샘플링 후 중복 제거한 추정치라 조회 시점에 따라 소폭 변동할 수 있습니다. 요청 수에는 자동 크롤러와 정적 자산이 포함되므로 방문자 수보다 훨씬 큽니다.",
+              "獨立訪客是 Cloudflare 基於取樣去重後的估算值，不同時間窗口查詢可能出現小幅波動；請求數包含自動爬蟲與靜態資源，因此會明顯高於「人數」。",
+            )}
+          </li>
+        </ul>
+
+        <h2>{t("隐私说明", "Privacy", "プライバシー", "개인정보", "隱私說明")}</h2>
+        <p>
+          {t(
+            "本站只为展示上述聚合数字保存快照，不保存访客 IP，也不为此额外植入统计脚本。赞助位只统计真实点击次数（同一访客 10 分钟内去重），不统计页面曝光。",
+            "We only store the aggregate snapshot above — no visitor IPs, no extra tracking scripts. Sponsored slots only count real clicks (same visitor deduplicated for 10 minutes) and do not log page impressions.",
+            "上記の集計値を表示するためのスナップショットのみ保存し、訪問者の IP は保存せず、追加の計測スクリプトも入れていません。スポンサー枠は実際のクリック数のみを集計し（同一訪問者は 10 分間重複排除）、ページの露出は集計しません。",
+            "위 집계 수치를 표시하기 위한 스냅샷만 저장하며 방문자 IP를 저장하지 않고 추가 추적 스크립트도 넣지 않습니다. 스폰서 슬롯은 실제 클릭 수만 집계하며(같은 방문자는 10분 중복 제거) 페이지 노출은 집계하지 않습니다.",
+            "本站只為顯示上述彙總數字保存快照，不儲存訪客 IP，也不為此額外植入統計腳本。贊助位只統計真實點擊次數（同一訪客 10 分鐘內去重），不統計頁面曝光。",
+          )}
+        </p>
+
+        <p class="mt-6">
+          <a href={p("/", locale)} class="text-accent hover:underline">← {t("返回首页", "Back to home", "トップへ戻る", "홈으로 돌아가기", "返回首頁")}</a>
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
