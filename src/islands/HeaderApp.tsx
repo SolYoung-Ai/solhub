@@ -317,7 +317,15 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
   const toggleNav = () => {
     if (typeof document === "undefined") return;
     const root = document.documentElement;
-    const next = root.getAttribute("data-nav") === "rail" ? "full" : "rail";
+    /* 带左赞助栏的页面在 1280–1699 会自动收起主导航（CSS 按 data-left-rail 判断），
+       此时点击应先展开成 full；已手动展开过则点一下收回 rail。 */
+    const autoCollapsed =
+      root.hasAttribute("data-left-rail") &&
+      root.getAttribute("data-nav") !== "full" &&
+      typeof window !== "undefined" &&
+      window.matchMedia("(min-width: 1280px) and (max-width: 1699.98px)").matches;
+    const currentlyRail = root.getAttribute("data-nav") === "rail" || autoCollapsed;
+    const next = currentlyRail ? "full" : "rail";
     root.setAttribute("data-nav", next);
     try {
       localStorage.setItem("solhub:nav", next);

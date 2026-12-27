@@ -474,9 +474,16 @@ html[data-nav="rail"] {
   --solhub-sidebar-width: 88px;
 }
 /* 绝对定位挂到内容 flex 行左侧留白里：与右栏等宽 240px，间距与右栏的 gap-6(24px) 一致。
-   够宽时显示；显示的同时下面的 .container-page 统一右移 132px
-   （左栏 240 + 间距 24 = 264，视觉块居中所需的偏移），
-   让「左栏 + 主内容 + 右栏」整体在剩余空间里居中，左右留白对称。 */
+   显示的同时只右移真正带左赞助栏的那块容器（Hero / 标题等其它 .container-page 保持自身居中），
+   让「左栏 + 主内容 + 右栏」整体在剩余空间里居中，左右留白对称。
+   分级策略：
+     ≥1700           完整三栏（主导航默认展开或用户手动收起）
+     1400–1699       带左栏的页面自动把主导航收成图标栏，左右栏保留完整卡片，
+                     容器收到 64rem，主内容仍约 696px
+     1200–1399       左栏收成 72px 图标竖条（悬停/点击展开浮层），右栏保持 240px，
+                     容器收到 60rem；主导航同样自动收起
+     1024–1199       左栏卡片并入右栏一列（左右广告交替排序填 6 格）
+     <1024           手机 / 窄屏横向「赞助推荐」条 */
 .rail-left {
   display: none;
   position: absolute;
@@ -485,16 +492,15 @@ html[data-nav="rail"] {
   right: calc(100% + 24px);
   width: 240px;
 }
-@media (min-width: 1536px) {
-  /* 只右移真正带左赞助栏的那一块内容容器：
-     页面顶部 Hero / 标题等其它 .container-page 保持自身居中，不随下方栏位一起偏移。 */
-  html[data-nav="rail"] .app-content.has-left-rail .container-page:has(.rail-left) {
-    position: relative;
-    left: 132px;
-  }
-  html[data-nav="rail"] .rail-left {
-    display: block;
-  }
+.rail-left .rail-mini {
+  display: none;
+}
+.rail-mini-pop {
+  display: none;
+}
+.rail-mini-inner:hover .rail-mini-pop,
+.rail-mini-inner:focus-within .rail-mini-pop {
+  display: block;
 }
 @media (min-width: 1700px) {
   .app-content.has-left-rail .container-page:has(.rail-left) {
@@ -503,6 +509,48 @@ html[data-nav="rail"] {
   }
   .rail-left {
     display: block;
+  }
+}
+@media (min-width: 1400px) and (max-width: 1699.98px) {
+  html[data-left-rail]:not([data-nav="full"]) .app-content.has-left-rail .container-page:has(.rail-left) {
+    max-width: 64rem;
+    position: relative;
+    left: 132px;
+  }
+  html[data-left-rail]:not([data-nav="full"]) .rail-left {
+    display: block;
+  }
+}
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+  html[data-left-rail]:not([data-nav="full"]) .app-content.has-left-rail .container-page:has(.rail-left) {
+    max-width: 60rem;
+    position: relative;
+    left: 44px;
+  }
+  html[data-left-rail]:not([data-nav="full"]) .rail-left {
+    display: block;
+    right: calc(100% + 16px);
+    width: 72px;
+  }
+  html[data-left-rail]:not([data-nav="full"]) .rail-left .rail-full {
+    display: none;
+  }
+  html[data-left-rail]:not([data-nav="full"]) .rail-left .rail-mini {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+/* 右栏：≥1200 只展示右栏广告；1024–1199 左栏已收起，把左右两栏在投广告交替合并进这一列 */
+.rail-right-merged {
+  display: none !important;
+}
+@media (min-width: 1024px) and (max-width: 1199.98px) {
+  .rail-right-normal {
+    display: none !important;
+  }
+  .rail-right-merged {
+    display: flex !important;
   }
 }
 
@@ -941,6 +989,68 @@ html.dark .app-tabbar-thumb {
   }
   /* 搜索浮层跟着侧栏收窄，否则会在内容区里偏右 168px */
   html[data-nav="rail"] .app-search-layer {
+    left: 88px;
+  }
+}
+
+/* 带左赞助栏的页面在 1280–1699 自动把主导航收成图标栏（用户点击展开成 full 则尊重用户）。
+   复用上面 rail 状态的同一套收起样式，避免布局挤不下三栏。 */
+@media (min-width: 1280px) and (max-width: 1699.98px) {
+  html[data-left-rail]:not([data-nav="full"]) {
+    --solhub-sidebar-width: 88px;
+  }
+  html[data-left-rail]:not([data-nav="full"]) .app-sidebar {
+    width: 76px;
+  }
+  html[data-left-rail]:not([data-nav="full"]) .app-sidebar .side-head {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.75rem;
+    padding-inline: 0;
+  }
+  html[data-left-rail]:not([data-nav="full"]) .app-sidebar .side-head a,
+  html[data-left-rail]:not([data-nav="full"]) .app-sidebar .side-row {
+    padding-inline: 0;
+    gap: 0;
+  }
+  html[data-left-rail]:not([data-nav="full"]) .app-sidebar .side-row {
+    justify-content: center;
+  }
+  html[data-left-rail]:not([data-nav="full"]) .app-sidebar .side-tools {
+    gap: 0.375rem;
+  }
+  html[data-left-rail]:not([data-nav="full"]) .app-sidebar .side-label {
+    max-width: 0;
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+  html[data-left-rail]:not([data-nav="full"]) .app-sidebar .side-cta {
+    max-width: 44px;
+    gap: 0;
+  }
+  html[data-left-rail]:not([data-nav="full"]) .app-sidebar .side-cta .side-label {
+    max-width: 0;
+    opacity: 0;
+  }
+  html[data-left-rail]:not([data-nav="full"]) .app-sidebar .side-tools {
+    flex-direction: column;
+  }
+  html[data-left-rail]:not([data-nav="full"]) .app-sidebar .lang-btn > button {
+    padding-inline: 0;
+  }
+  html[data-left-rail]:not([data-nav="full"]) .app-sidebar .lang-btn .lang-label,
+  html[data-left-rail]:not([data-nav="full"]) .app-sidebar .lang-btn .lang-chevron {
+    display: none;
+  }
+  html[data-left-rail]:not([data-nav="full"]) .app-sidebar .nav-toggle .ico-collapse {
+    opacity: 0;
+    transform: rotate(90deg) scale(0.7);
+  }
+  html[data-left-rail]:not([data-nav="full"]) .app-sidebar .nav-toggle .ico-expand {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+  html[data-left-rail]:not([data-nav="full"]) .app-search-layer {
     left: 88px;
   }
 }
