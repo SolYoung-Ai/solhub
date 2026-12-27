@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Megaphone, Plus } from "lucide-react";
 import { p } from "@/lib/paths";
 import { adCtaLabel, loadActive, MAX_SLOTS, type ActiveSponsorData, type SponsorAd } from "@/lib/sponsor-active";
@@ -6,18 +6,25 @@ import type { Locale } from "@/i18n";
 import { usesEnglishCopy } from "@/i18n";
 
 /**
- * 手机 / 窄屏（<1024px）横向赞助条。
+ * 手机 / 窄屏（<1024px）紧凑轮播赞助条。
  *
  * 桌面端左右固定赞助栏在 lg 以下都会隐藏，付费广告会完全没曝光。
- * 这里在内容区顶部把左右两栏的在投卡合并成一条横向滑动卡片流（始终标注「赞助」），
- * 末尾留一张招租卡；lg 以上自动隐藏，交回桌面固定栏（避免桌面顶部冒出空位）。
- * 具体显隐由 global.css 的 .sponsor-strip 媒体查询控制。
+ * 这里在内容区顶部把左右两栏的在投卡合并成一条单行小卡片轮播：
+ *   - 高度压缩到 64px，只保留图标、名称、一行简介和 CTA，避免占满首屏；
+ *   - 每 4.5 秒自动轮播，支持左右滑动、圆点切换，悬停/按住时暂停；
+ *   - 同时在投广告超过 1 条才显示圆点/轮播；没有在投广告时只显示一条紧凑招租。
+ * lg 以上自动隐藏，交回桌面固定栏（避免桌面顶部冒出空位）。
  */
+
+const AUTOPLAY_MS = 4500;
 
 export default function AdStrip({ locale = "zh" }: { locale?: Locale }) {
   const en = usesEnglishCopy(locale);
   const [ads, setAds] = useState<SponsorAd[]>([]);
   const [slots, setSlots] = useState(MAX_SLOTS);
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const trackRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -39,102 +46,153 @@ export default function AdStrip({ locale = "zh" }: { locale?: Locale }) {
 
   const slotCount = Math.min(MAX_SLOTS, Math.max(1, slots));
   const shownAds = ads.slice(0, slotCount * 2);
-  /* 两栏都满时不占位；否则在末尾保留一张「你的产品在这里」招租卡 */
-  const showCta = shownAds.length < slotCount * 2;
+  const slideCount = Math.max(1, shownAds.length);
+
+  /* 数据变化 / 切页后保证当前索引不越界，只有一条时滚回开头 */
+  useEffect(() => {
+    setIndex((i) => (i < slideCount ? i : 0));
+    if (slideCount <= 1) trackRef.current?.scrollTo({ left: 0 });
+  }, [slideCount]);
+
+  /* 自动轮播：只有一条、暂停或页面不可见时不推进 */
+  useEffect(() => {
+    if (shownAds.length <= 1 || paused) return;
+    const timer = window.setInterval(() => {
+      if (document.visibilityState !== "visible") return;
+      setIndex((prev) => {
+        const next = (prev + 1) % shownAds.length;
+        const el = trackRef.current;
+        if (el) {
+          el.scrollTo({
+            left: next * el.clientWidth,
+            behavior: next === 0 ? "auto" : "smooth",
+          });
+        }
+        return next;
+      });
+    }, AUTOPLAY_MS);
+    return () => window.clearInterval(timer);
+  }, [shownAds.length, paused]);
+
+  const goTo = (i: number) => {
+    const next = Math.max(0, Math.min(slideCount - 1, i));
+    setIndex(next);
+    const el = trackRef.current;
+    if (el) el.scrollTo({ left: next * el.clientWidth, behavior: "smooth" });
+  };
+
+  const onScroll = () => {
+    const el = trackRef.current;
+    if (!el || !el.clientWidth) return;
+    const next = Math.round(el.scrollLeft / el.clientWidth);
+    if (next >= 0 && next < shownAds.length && next !== index) setIndex(next);
+  };
 
   return (
-    <section className="sponsor-strip mb-4" aria-label={en ? "Sponsored picks" : "赞助推荐"}>
-      <div className="mb-2 flex items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-foreground">
-          <Megaphone className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-          {en ? "Sponsored picks" : "赞助推荐"}
+    <section className="sponsor-strip mb-3" aria-label={en ? "Sponsored picks" : "赞助推荐"}>
+      <div className="mb-1.5 flex items-center justify-between gap-2">
+        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-foreground">
+          <Megaphone className="h-3 w-3 text-accent" aria-hidden="true" />
+          {en ? "Sponsored" : "赞助推荐"}
         </span>
-        <a
-          href={p("/sponsor/", locale)}
-          className="inline-flex items-center gap-0.5 text-[11px] text-muted-foreground transition-colors hover:text-accent"
-        >
-          {en ? "Advertise here" : "投放赞助位"}
-          <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-        </a>
-      </div>
-      <div className="-mx-1 flex snap-x gap-2.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {shownAds.map((ad) => {
-          const descText = en ? ad.descEn || ad.desc : ad.desc;
-          const side = ad.side === "left" ? "left" : "right";
-          return (
-            <div
-              key={ad.id}
-              data-side={side}
-              className="card relative flex h-[152px] w-[232px] shrink-0 snap-start flex-col overflow-hidden"
-            >
-              <span className="absolute right-2 top-2 z-10 rounded-full border border-border bg-background/85 px-1.5 py-px text-[9px] font-medium leading-4 text-muted-foreground backdrop-blur">
-                {en ? "Sponsored" : "赞助"}
-              </span>
-              <div className="flex flex-1 flex-col px-3 pb-2 pt-2.5">
-                <div className="mb-1.5 flex items-start gap-2">
-                  {ad.icon ? (
-                    <img
-                      src={ad.icon}
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                      className="h-8 w-8 shrink-0 rounded-[10px] border border-border bg-card object-cover"
-                    />
-                  ) : (
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] border border-border bg-secondary text-[12px] font-bold text-foreground/70">
-                      {ad.name.slice(0, 1)}
-                    </span>
-                  )}
-                  <div className="min-w-0 flex-1 pr-10">
-                    <p className="truncate text-[12.5px] font-bold leading-[1.3] text-foreground">{ad.name}</p>
-                    <p className="mt-0.5 line-clamp-2 text-[11.5px] leading-[1.4] text-muted-foreground">{descText}</p>
-                  </div>
-                </div>
-                <a
-                  href={ad.url}
-                  className="mt-auto flex h-6 w-full items-center justify-center gap-1 rounded-full bg-accent text-[11px] font-medium text-accent-foreground transition-opacity hover:opacity-90"
-                >
-                  {adCtaLabel(ad.targetType, en)}
-                  <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-                </a>
-              </div>
-              <div className="mt-auto flex items-center justify-between border-t border-border px-3 py-1 text-[10px] text-muted-foreground">
-                <span className="rounded-full border border-border px-1.5 py-px">{en ? "Sponsored" : "赞助"}</span>
-                {ad.ownerHandle && <span className="truncate">@{ad.ownerHandle}</span>}
-              </div>
-            </div>
-          );
-        })}
-
-        {showCta && (
+        <div className="flex items-center gap-2">
+          {shownAds.length > 1 && (
+            <span className="flex items-center gap-1" aria-hidden="true">
+              {shownAds.map((ad, i) => (
+                <button
+                  key={`dot-${ad.id}`}
+                  type="button"
+                  tabIndex={-1}
+                  onClick={() => goTo(i)}
+                  className={`h-1 rounded-full transition-all ${
+                    i === index ? "w-3 bg-accent" : "w-1 bg-border hover:bg-muted-foreground/50"
+                  }`}
+                  aria-label={en ? `Sponsor ${i + 1}` : `第 ${i + 1} 条赞助`}
+                />
+              ))}
+            </span>
+          )}
           <a
             href={p("/sponsor/", locale)}
-            className="card group flex h-[152px] w-[232px] shrink-0 snap-start flex-col overflow-hidden border-dashed bg-card/60 transition-all duration-200 hover:border-accent/50"
+            className="inline-flex items-center gap-0.5 text-[10.5px] text-muted-foreground transition-colors hover:text-accent"
           >
-            <div className="flex flex-1 flex-col px-3 pb-2 pt-2.5">
-              <div className="mb-1.5 flex items-start gap-2">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] border border-dashed border-border text-muted-foreground">
-                  <Plus className="h-4 w-4" aria-hidden="true" />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-[12.5px] font-bold leading-[1.3] text-foreground">
-                    {en ? "Your product here" : "你的产品在这里"}
-                  </p>
-                  <p className="mt-0.5 line-clamp-2 text-[11.5px] leading-[1.4] text-muted-foreground">
-                    {en ? "Site-wide placement" : "全站展示"}
-                  </p>
-                </div>
-              </div>
-              <span className="mt-auto inline-flex items-center gap-0.5 self-start text-[11px] font-medium text-muted-foreground transition-colors group-hover:text-accent">
-                {en ? "Book this slot" : "购买这个位置"}
-                <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-              </span>
-            </div>
-            <div className="mt-auto flex items-center justify-between border-t border-dashed border-border px-3 py-1 text-[10px] text-muted-foreground">
-              <span className="rounded-full border border-border px-1.5 py-px">{en ? "Slot" : "赞助位"}</span>
-              <span className="truncate">{en ? "Available" : "待售"}</span>
-            </div>
+            {en ? "Advertise" : "投放赞助位"}
+            <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
           </a>
+        </div>
+      </div>
+
+      <div
+        ref={trackRef}
+        onScroll={onScroll}
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+        onMouseDown={() => setPaused(true)}
+        onMouseUp={() => setPaused(false)}
+        onTouchStart={() => setPaused(true)}
+        onTouchEnd={() => setPaused(false)}
+        onTouchCancel={() => setPaused(false)}
+        className="-mx-1 flex snap-x snap-mandatory overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {shownAds.length === 0 ? (
+          <a
+            href={p("/sponsor/", locale)}
+            className="card group flex h-[64px] w-full shrink-0 snap-start items-center gap-2.5 border-dashed bg-card/60 px-2.5 transition-colors hover:border-accent/50"
+          >
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-dashed border-border text-muted-foreground">
+              <Plus className="h-4 w-4" aria-hidden="true" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[12.5px] font-bold leading-tight text-foreground">
+                {en ? "Your product here" : "你的产品在这里"}
+              </span>
+              <span className="mt-0.5 block truncate text-[10.5px] leading-tight text-muted-foreground">
+                {en ? "Site-wide placement · book a slot" : "全站展示 · 购买这个位置"}
+              </span>
+            </span>
+            <span className="inline-flex h-6 shrink-0 items-center gap-0.5 rounded-full border border-accent/45 px-2.5 text-[10.5px] font-medium text-accent">
+              {en ? "Book" : "去投放"}
+              <ArrowUpRight className="h-2.5 w-2.5" aria-hidden="true" />
+            </span>
+          </a>
+        ) : (
+          shownAds.map((ad) => {
+            const descText = en ? ad.descEn || ad.desc : ad.desc;
+            return (
+              <a
+                key={ad.id}
+                href={ad.url}
+                className="card relative flex h-[64px] w-full shrink-0 snap-start items-center gap-2.5 overflow-hidden px-2.5 transition-colors hover:border-accent/50"
+              >
+                {ad.icon ? (
+                  <img
+                    src={ad.icon}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="h-9 w-9 shrink-0 rounded-[10px] border border-border bg-card object-cover"
+                  />
+                ) : (
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-border bg-secondary text-[13px] font-bold text-foreground/70">
+                    {ad.name.slice(0, 1)}
+                  </span>
+                )}
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center gap-1">
+                    <span className="truncate text-[12.5px] font-bold leading-tight text-foreground">{ad.name}</span>
+                    <span className="shrink-0 rounded-full border border-border px-1.5 py-px text-[8.5px] font-medium leading-none text-muted-foreground">
+                      {en ? "Ad" : "赞助"}
+                    </span>
+                  </span>
+                  <span className="mt-0.5 block truncate text-[10.5px] leading-tight text-muted-foreground">{descText}</span>
+                </span>
+                <span className="inline-flex h-6 shrink-0 items-center gap-0.5 rounded-full bg-accent px-2.5 text-[10.5px] font-medium text-accent-foreground">
+                  {adCtaLabel(ad.targetType, en)}
+                  <ArrowUpRight className="h-2.5 w-2.5" aria-hidden="true" />
+                </span>
+              </a>
+            );
+          })
         )}
       </div>
     </section>
