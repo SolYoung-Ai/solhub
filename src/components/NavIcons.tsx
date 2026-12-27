@@ -45,7 +45,7 @@ export function NavUser({ strokeWidth = NAV_STROKE, ...props }: NavIconProps) {
   return <UserRound strokeWidth={strokeWidth} aria-hidden="true" {...props} />;
 }
 
-/** 助理 · 圆形线条外框 + 两枚深色实心眼睛（不再使用深色圆形镂空眼） */
+/** 助理 · 圆形线条外框 + 两只斜向胶囊深色眼睛（偏右上，像 Grok 一样侧看） */
 export function NavAssistant({ strokeWidth = NAV_STROKE, ...props }: NavIconProps) {
   return (
     <svg
@@ -58,9 +58,9 @@ export function NavAssistant({ strokeWidth = NAV_STROKE, ...props }: NavIconProp
       aria-hidden="true"
       {...props}
     >
-      <circle cx="12" cy="12" r="8.6" />
-      <circle cx="9.35" cy="11.1" r="1.35" fill="currentColor" stroke="none" />
-      <circle cx="14.65" cy="11.1" r="1.35" fill="currentColor" stroke="none" />
+      <circle cx="12" cy="12" r="9.6" />
+      <rect x="11.6" y="8.75" width="2" height="4.3" rx="1" fill="currentColor" stroke="none" transform="rotate(35 12.6 10.9)" />
+      <rect x="16" y="7.35" width="2" height="4.3" rx="1" fill="currentColor" stroke="none" transform="rotate(35 17 9.5)" />
     </svg>
   );
 }
