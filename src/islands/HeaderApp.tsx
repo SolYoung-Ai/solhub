@@ -39,7 +39,6 @@ import { avatarOf, fetchMe, logout, readCachedMe, subscribeAuth, type AuthUser }
 import { cx } from "@/lib/utils";
 import { p } from "@/lib/paths";
 import { fetchNotifications } from "@/lib/notifications";
-import { playThemeBurst } from "@/lib/theme-fx";
 import { LOCALES, getDict, localeMeta, tr, translate, usesEnglishCopy } from "@/i18n";
 import type { Locale } from "@/i18n";
 
@@ -1030,26 +1029,12 @@ function ThemeButton({ en = false }: { en?: boolean }) {
       if (tc) tc.setAttribute("content", next ? "#0a0908" : "#ffffff");
     };
 
-    /* 优先播放「橙子蹦出 → 爆炸 → 果汁晕染」动效，在果汁盖满屏幕时才执行 apply()。
-       减少动态效果 / 不支持 WAAPI 时返回 false，继续走下面的旧过渡。 */
-    if (playThemeBurst({ apply, nextDark: next })) return;
-
-    /* 用 View Transition 给整页做「从左到右擦除」：CSS 里把新快照 clip-path 从
-       inset(0 100% 0 0) 展开到 0。整页快照意味着渐变、伪元素、玻璃背景一起切，
-       不会出现「内容变深了侧栏还是白的」这种不同步。
-       Firefox 尚无 startViewTransition，退回逐元素 transition。 */
+    /* 普通深浅色切换：只做一次轻量的颜色渐变过渡，不加其他动效 */
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const vt = (document as Document & {
-      startViewTransition?: (cb: () => void) => { finished: Promise<void> };
-    }).startViewTransition;
-    if (vt && !reduce) {
-      root.classList.add("theme-wipe", next ? "theme-wipe-to-dark" : "theme-wipe-to-light");
-      const t = vt.call(document, apply);
-      t.finished.finally(() => root.classList.remove("theme-wipe", "theme-wipe-to-dark", "theme-wipe-to-light"));
+    if (reduce) {
+      apply();
       return;
     }
-
-    /* 降级路径：逐元素过渡（渐变/伪元素无法插值，但至少颜色是渐变的） */
     root.classList.add("theme-transition");
     apply();
     window.setTimeout(() => root.classList.remove("theme-transition"), 350);
