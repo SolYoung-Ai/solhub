@@ -90,67 +90,72 @@ export default function AdRail({ locale = "zh", side = "right" }: { locale?: Loc
   }, []);
 
   const slotCount = Math.min(MAX_SLOTS, Math.max(1, slots));
-  /* 接口同时返回左右两栏在投的卡：左栏只显示 side=left，右栏显示 side=right（老数据没有 side 按右栏算） */
+  /* 接口同时返回左右两栏在投的卡：左栏只显示 side=left，右栏显示 side=right（老数据没有 side 按右栏算）。
+     位置固定为 1–6（1 在最上方），每格同一时间只放一张卡，空位保留「待售」占位、不会上移。 */
   const sideAds = ads.filter((a) => (a.side === "left" ? "left" : "right") === side);
-  const shownAds = sideAds.slice(0, slotCount);
-  const saleSlots = Math.max(0, slotCount - shownAds.length);
+  const byPos = new Map<number, SponsorAd>();
+  for (const a of sideAds) {
+    const pos = Math.floor(Number(a.pos));
+    if (pos >= 1 && pos <= slotCount && !byPos.has(pos)) byPos.set(pos, a);
+  }
+  let nextPos = 1;
+  for (const a of sideAds) {
+    if (byPos.get(Math.floor(Number(a.pos))) === a) continue;
+    while (byPos.has(nextPos)) nextPos++;
+    if (nextPos <= slotCount) {
+      byPos.set(nextPos, a);
+      nextPos++;
+    }
+  }
 
-  const renderCards = (gridAds: SponsorAd[], gridSaleSlots: number) => (
-    <>
-      {gridAds.map((ad) => (
-        <SponsorRailCard key={ad.id} ad={ad} en={en} />
-      ))}
-
-      {Array.from({ length: gridSaleSlots }, (_, i) => (
-        <a
-          key={`slot-${i}`}
-          href={p("/sponsor/", locale)}
-          className="card group flex h-full min-h-[104px] min-w-0 flex-col overflow-hidden border-dashed bg-card/60 transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/50"
-        >
-          <div className="flex flex-1 flex-col px-3 pb-2 pt-2.5">
-            <div className="mb-1.5 flex items-start gap-2">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] border border-dashed border-border text-muted-foreground">
-                <Plus className="h-4 w-4" aria-hidden="true" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[12.5px] font-bold leading-[1.3] text-foreground">
-                  {en ? "Your product here" : "你的产品在这里"}
-                </p>
-                <p className="mt-0.5 line-clamp-2 text-[11.5px] leading-[1.4] text-muted-foreground">
-                  {en ? "Site-wide placement" : "全站展示"}
-                </p>
+  const renderGrid = () => (
+    <div
+      className="sticky top-4 grid h-[calc(100dvh-2rem)] grid-cols-1 gap-2 overflow-y-auto pr-0.5 [scrollbar-width:thin]"
+      style={{ gridTemplateRows: `repeat(${slotCount}, minmax(104px, 1fr))` }}
+    >
+      {Array.from({ length: slotCount }, (_, i) => {
+        const pos = i + 1;
+        const ad = byPos.get(pos);
+        if (ad) return <SponsorRailCard key={ad.id} ad={ad} en={en} />;
+        return (
+          <a
+            key={`slot-${side}-${pos}`}
+            href={`${p("/sponsor/", locale)}?side=${side}&pos=${pos}`}
+            className="card group flex h-full min-h-[104px] min-w-0 flex-col overflow-hidden border-dashed bg-card/60 transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/50"
+          >
+            <div className="flex flex-1 flex-col px-3 pb-2 pt-2.5">
+              <div className="mb-1.5 flex items-start gap-2">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] border border-dashed border-border text-muted-foreground">
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[12.5px] font-bold leading-[1.3] text-foreground">
+                    {en ? "Your product here" : "你的产品在这里"}
+                  </p>
+                  <p className="mt-0.5 line-clamp-2 text-[11.5px] leading-[1.4] text-muted-foreground">
+                    {en ? "Site-wide placement" : "全站展示"}
+                  </p>
+                </div>
               </div>
+              <span className="mt-auto inline-flex items-center gap-0.5 self-start text-[11px] font-medium text-muted-foreground transition-colors group-hover:text-accent">
+                {en ? "Book this slot" : "购买这个位置"}
+                <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+              </span>
             </div>
-            <span className="mt-auto inline-flex items-center gap-0.5 self-start text-[11px] font-medium text-muted-foreground transition-colors group-hover:text-accent">
-              {en ? "Book this slot" : "购买这个位置"}
-              <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-            </span>
-          </div>
-          <div className="mt-auto flex items-center justify-between border-t border-dashed border-border px-3 py-1 text-[10px] text-muted-foreground">
-            <span className="rounded-full border border-border px-1.5 py-px">{en ? "Slot" : "赞助位"}</span>
-            <span className="truncate">{en ? "Available" : "待售"}</span>
-          </div>
-        </a>
-      ))}
-    </>
+            <div className="mt-auto flex items-center justify-between border-t border-dashed border-border px-3 py-1 text-[10px] text-muted-foreground">
+              <span className="rounded-full border border-border px-1.5 py-px">{en ? `Slot ${pos}` : `第 ${pos} 位`}</span>
+              <span className="truncate">{en ? "Available" : "待售"}</span>
+            </div>
+          </a>
+        );
+      })}
+    </div>
   );
-
-  const renderGrid = (gridAds: SponsorAd[], gridSaleSlots: number) => {
-    const gridTotal = Math.max(1, gridAds.length + gridSaleSlots);
-    return (
-      <div
-        className="sticky top-4 grid h-[calc(100dvh-2rem)] grid-cols-1 gap-2 overflow-y-auto pr-0.5 [scrollbar-width:thin]"
-        style={{ gridTemplateRows: `repeat(${gridTotal}, minmax(104px, 1fr))` }}
-      >
-        {renderCards(gridAds, gridSaleSlots)}
-      </div>
-    );
-  };
 
   if (side === "left") {
     return (
       <aside className="flex h-full w-full flex-col" aria-label={en ? "Sponsored slots" : "赞助位"}>
-        {renderGrid(shownAds, saleSlots)}
+        {renderGrid()}
       </aside>
     );
   }
@@ -160,7 +165,7 @@ export default function AdRail({ locale = "zh", side = "right" }: { locale?: Loc
       className="rail-right hidden shrink-0 self-stretch lg:flex lg:min-h-[calc(100dvh-2rem)] lg:flex-col"
       aria-label={en ? "Sponsored slots" : "赞助位"}
     >
-      {renderGrid(shownAds, saleSlots)}
+      {renderGrid()}
     </aside>
   );
 }

@@ -326,4 +326,73 @@ describe("赞助位投放内容类型", () => {
     expect(types).toContain("right:event:My Event");
     expect(types).toContain("right:bounty:Test bounty");
   });
+
+  it("位置固定且分档定价：顶部 1800 起、靠前 1500 起、标准 1200 起，同位置不可重复售卖", async () => {
+    const { env, kv } = makeEnv();
+    await seed(kv);
+
+   /* 三档报价由服务端下发：顶部 1800/3200/5600、靠前 1500/2700/4800、标准 1200/2200/3900 */
+    const mine = await call(env, "/api/sponsor/mine", { cookie: "test-session" });
+    expect(mine.status).toBe(200);
+    const tierByKey = Object.fromEntries((mine.body.tiers || []).map((t: any) => [t.key, t]));
+    expect(tierByKey.top.packages.map((p: any) => p.price)).toEqual([1800, 3200, 5600]);
+    expect(tierByKey.front.packages.map((p: any) => p.price)).toEqual([1500, 2700, 4800]);
+    expect(tierByKey.standard.packages.map((p: any) => p.price)).toEqual([1200, 2200, 3900]);
+
+    const top = await call(env, "/api/sponsor/buy", {
+      method: "POST",
+      cookie: "test-session",
+      body: { targetType: "developer", slug: "me", side: "right", pos: 1, days: 7 },
+    });
+    expect(top.status).toBe(200);
+    expect(top.body.slot.pos).toBe(1);
+    expect(top.body.slot.tier).toBe("top");
+    expect(top.body.slot.price).toBe(1800);
+
+    /* 同一栏同一个位置已经被占用，不能重复收钱 */
+    const dup = await call(env, "/api/sponsor/buy", {
+      method: "POST",
+      cookie: "test-session",
+      body: { targetType: "developer", slug: "me", side: "right", pos: 1, days: 7 },
+    });
+    expect(dup.status).toBe(409);
+    expect(dup.body.code).toBe("ads_pos_taken");
+
+    const front = await call(env, "/api/sponsor/buy", {
+      method: "POST",
+      cookie: "test-session",
+      body: { targetType: "developer", slug: "me", side: "left", pos: 2, days: 15 },
+    });
+    expect(front.status).toBe(200);
+    expect(front.body.slot.pos).toBe(2);
+    expect(front.body.slot.tier).toBe("front");
+    expect(front.body.slot.price).toBe(2700);
+
+    const standard = await call(env, "/api/sponsor/buy", {
+      method: "POST",
+      cookie: "test-session",
+      body: { targetType: "developer", slug: "me", side: "right", pos: 4, days: 30 },
+    });
+    expect(standard.status).toBe(200);
+    expect(standard.body.slot.pos).toBe(4);
+    expect(standard.body.slot.tier).toBe("standard");
+    expect(standard.body.slot.price).toBe(3900);
+
+    const badPos = await call(env, "/api/sponsor/buy", {
+      method: "POST",
+      cookie: "test-session",
+      body: { targetType: "developer", slug: "me", side: "right", pos: 7, days: 7 },
+    });
+    expect(badPos.status).toBe(400);
+
+    const active = await call(env, "/api/sponsor/active");
+    const rightPos = (active.body.ads || []).filter((a: any) => a.side === "right").map((a: any) => a.pos);
+    const leftPos = (active.body.ads || []).filter((a: any) => a.side === "left").map((a: any) => a.pos);
+    expect(rightPos).toEqual([1, 4]);
+    expect(leftPos).toEqual([2]); /* 空位不自动上移：左侧只有第 2 位被占 */
+
+    const mineAfter = await call(env, "/api/sponsor/mine", { cookie: "test-session" });
+    const myPos = (mineAfter.body.ads || []).map((a: any) => `${a.side}:${a.pos}`).sort();
+    expect(myPos).toEqual(["left:2", "right:1", "right:4"]);
+  });
 });

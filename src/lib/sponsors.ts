@@ -2,7 +2,8 @@
  * 赞助位客户端。
  *
  * 口径与 worker 的 /ads/* 一致：
- *   - 可选左栏 / 右栏，投放时长 7 / 15 / 30 天（1800 / 3200 / 5600 积分）；
+ *   - 左右两栏各 6 个固定位置（pos 1 = 最上方，越上越贵、左右同价）；
+ *   - 位置分三档（顶部首位 / 靠前推荐位 / 标准位），时长 7 / 15 / 30 天；
  *   - 只能管理自己名下的位置（后端按 owner 校验，前端只是不给入口）。
  *
  * 注意：文件名不用 ads.ts —— 那个已经是 Google AdSense 的配置模块。
@@ -41,6 +42,9 @@ export interface AdSlot {
   offlineAt?: string;
   /** 展示栏位：left = 左栏，right = 右栏（缺省按右栏） */
   side?: "left" | "right";
+  /** 每栏固定位置 1–6（1 = 最上方，价格最高） */
+  pos?: number;
+  tier?: string;
   /** 投放内容类型：产品 / 开发者主页 / 活动 / 悬赏（缺省按产品） */
   targetType?: "product" | "developer" | "event" | "bounty";
   days?: number;
@@ -57,9 +61,17 @@ export interface AdPackage {
   price: number;
 }
 
+export interface AdTier {
+  key: string;
+  minPos: number;
+  maxPos: number;
+  packages: AdPackage[];
+}
+
 export interface AdsMineData {
   price: number;
   days: number;
+  tiers?: AdTier[];
   packages?: AdPackage[];
   balance: number;
   available: number;

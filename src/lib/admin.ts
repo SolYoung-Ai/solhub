@@ -104,6 +104,8 @@ export interface AdminSponsorRow {
   slug: string;
   targetType: string;
   side: "left" | "right";
+  /** 该栏固定位置 1–6（1 = 最上方）；老数据可能为 0 */
+  pos?: number;
   owner: string;
   ownerHandle: string;
   days: number;

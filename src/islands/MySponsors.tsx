@@ -19,6 +19,7 @@ import {
   renewAd,
   updateAdDesc,
   type AdSlot,
+  type AdTier,
   type AdsMineData,
 } from "@/lib/sponsors";
 import { p } from "@/lib/paths";
@@ -43,6 +44,20 @@ function dayText(iso: string, en: boolean): string {
   return en
     ? d.toLocaleDateString("en-US", { month: "short", day: "numeric" })
     : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+/** 按位置档位取 7 天续费价（与后端 /ads/renew 的默认时长一致） */
+function renewPriceOf(slot: AdSlot, tiers: AdTier[] | undefined, fallback: number): number {
+  const pos = Math.floor(Number(slot.pos));
+  if (tiers && tiers.length && pos >= 1) {
+    const tier = tiers.find((x) => pos >= x.minPos && pos <= x.maxPos);
+    const pkg = tier?.packages.find((x) => x.days === 7);
+    if (pkg) return pkg.price;
+  }
+  if (pos === 1) return 1800;
+  if (pos === 2 || pos === 3) return 1500;
+  if (pos >= 4) return 1200;
+  return fallback;
 }
 
 
@@ -83,7 +98,7 @@ export default function MySponsors({ locale = "zh" }: Props) {
     window.setTimeout(() => setFlash(null), 3600);
   };
 
-  const doRenew = async (id: string) => {
+  const doRenew = async (id: string, price?: number) => {
     setConfirm(null);
     setBusyId(id);
     const res = await renewAd(id);
@@ -91,7 +106,7 @@ export default function MySponsors({ locale = "zh" }: Props) {
     if (!res.ok) {
       note("warn", res.error || (en ? "Renew failed" : "续费失败"));
       if (/积分|point|balance|余额/i.test(res.error || "")) {
-        openTopUp({ need: data?.price, have: data?.balance, reason: en ? "Renewing a sponsored slot" : "续费赞助位", locale });
+        openTopUp({ need: price ?? data?.price, have: data?.balance, reason: en ? "Renewing a sponsored slot" : "续费赞助位", locale });
       }
       return;
     }
@@ -215,11 +230,12 @@ export default function MySponsors({ locale = "zh" }: Props) {
           <p className="mt-1 font-display text-xl font-extrabold text-foreground">{data.balance.toLocaleString("en-US")}</p>
         </div>
         <div className="card p-4">
-          <p className="text-[11px] text-muted-foreground">{en ? "Renew price" : "续费价格"}</p>
+          <p className="text-[11px] text-muted-foreground">{en ? "Renew from" : "续费起价"}</p>
           <p className="mt-1 font-display text-xl font-extrabold text-foreground">
             {data.price}
-            <span className="ml-1 text-[11px] font-medium text-muted-foreground">{en ? `pts / ${data.days}d` : `积分 / ${data.days} 天`}</span>
+            <span className="ml-1 text-[11px] font-medium text-muted-foreground">{en ? `pts / ${data.days}d` : `积分 / ${data.days} 天起`}</span>
           </p>
+          <p className="mt-0.5 text-[11px] text-muted-foreground">{en ? "Based on your slot tier" : "按所在位置档位计算"}</p>
         </div>
         <div className="card p-4">
           <p className="text-[11px] text-muted-foreground">{en ? "Clicks" : "累计点击"}</p>
@@ -249,8 +265,8 @@ export default function MySponsors({ locale = "zh" }: Props) {
           <p className="mt-3 text-[15px] font-semibold text-foreground">{en ? "No slots yet" : "还没有赞助位"}</p>
           <p className="mx-auto mt-1 max-w-sm text-[12px] leading-6 text-muted-foreground">
             {en
-              ? `Slots start at ${data.price} points for 7 days — pick the left or right rail and your product shows across the site.`
-              : `7 天 ${data.price} 积分起，可选左栏或右栏，产品会出现在全站对应赞助栏。`}
+              ? `Slots start at ${data.price} points for 7 days — pick any empty slot in the left or right rail (higher slots cost more) and your product shows across the site.`
+              : `7 天 ${data.price} 积分起，可选左栏或右栏的固定位置（越靠上越贵），产品会出现在全站对应赞助栏。`}
           </p>
           <a href={p("/sponsor/", locale)} className="btn btn-accent mt-5 btn-lg gap-1.5 px-5 text-sm">
             {en ? "Buy a slot" : "去购买赞助位"}
@@ -273,6 +289,7 @@ export default function MySponsors({ locale = "zh" }: Props) {
                   : targetType === "bounty"
                     ? p("/world/?tab=bounty", locale)
                     : p(`/products/${slot.slug}/`, locale);
+            const renewPrice = renewPriceOf(slot, data.tiers, data.price);
             const targetLabel = en
               ? targetType === "event"
                 ? "view event"
@@ -302,7 +319,8 @@ export default function MySponsors({ locale = "zh" }: Props) {
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="truncate text-[15px] font-semibold text-foreground">{slot.name}</p>
                       <span className="shrink-0 rounded-full bg-secondary px-1.5 py-0.5 text-[11px] font-semibold leading-none text-muted-foreground">
-                        {slot.side === "left" ? (en ? "Left rail" : "左栏") : en ? "Right rail" : "右栏"}
+                        {slot.side === "left" ? (en ? "Left" : "左栏") : en ? "Right" : "右栏"}
+                        {slot.pos ? (en ? ` · Slot ${slot.pos}` : `第 ${slot.pos} 位`) : ""}
                       </span>
                       <span
                         className={`shrink-0 rounded-full px-1.5 py-0.5 text-[11px] font-semibold leading-none ${
@@ -377,8 +395,8 @@ export default function MySponsors({ locale = "zh" }: Props) {
                     <span className="text-[12px] text-foreground/80">
                       {confirm.kind === "renew"
                         ? en
-                          ? `Renew for ${data.days} days and spend ${data.price} points?`
-                          : `确认续费 ${data.days} 天、扣 ${data.price} 积分？`
+                          ? `Renew for ${data.days} days and spend ${renewPrice} points?`
+                          : `确认续费 ${data.days} 天、扣 ${renewPrice} 积分？`
                         : confirm.kind === "delete"
                           ? en
                             ? "Delete this record? It disappears from this list and cannot be restored."
@@ -392,7 +410,7 @@ export default function MySponsors({ locale = "zh" }: Props) {
                         type="button"
                         onClick={() =>
                           confirm.kind === "renew"
-                            ? void doRenew(slot.id)
+                            ? void doRenew(slot.id, renewPrice)
                             : confirm.kind === "delete"
                               ? void doDelete(slot.id)
                               : void doOffline(slot.id)

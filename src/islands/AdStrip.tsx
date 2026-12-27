@@ -84,7 +84,14 @@ export default function AdStrip({ locale = "zh" }: { locale?: Locale }) {
   }, []);
 
   const slotCount = Math.min(MAX_SLOTS, Math.max(1, slots));
-  const shownAds = ads.slice(0, slotCount * 2);
+  /* 位置越靠前（pos 越小）价值越高，手机横向轮播也按位置优先展示，顶部首位先出现 */
+  const orderedAds = [...ads].sort((a, b) => {
+    const pa = Number(a.pos) || 99;
+    const pb = Number(b.pos) || 99;
+    if (pa !== pb) return pa - pb;
+    return (a.side === "left" ? 0 : 1) - (b.side === "left" ? 0 : 1);
+  });
+  const shownAds = orderedAds.slice(0, slotCount * 2);
   const slideCount = Math.max(1, shownAds.length);
 
   /* 数据变化 / 切页后保证当前索引不越界，只有一条时滚回开头 */

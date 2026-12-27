@@ -5077,24 +5077,99 @@ const FAVS_SEEN_MAX = 8000;
    为什么码是「算出来的」而不是随机发：同一个账号无论从哪儿重算都是同一个码，
    不需要额外发码流程，也不会因为清缓存换浏览器就变成另一个码。 */
 const INVITE_POINTS = 200;
-/* 广告位：7 / 15 / 30 天三档，用户用积分买；左右两栏各最多同时展示 6 个 */
-const AD_PRICE = 1800;
+/* 广告位：左右两栏各 6 个固定位置（1 = 最上方），越靠上价格越高，左右同价。
+   位置分三档：顶部首位 / 靠前推荐位（2–3 格）/ 标准位（4–6 格）；
+   时长 7 / 15 / 30 天，用户用积分购买。 */
+const AD_PRICE = 1200; // 起售价（标准位 7 天）
 const AD_DAYS = 7;
-const AD_PACKAGES = [
-  { days: 7, price: 1800 },
-  { days: 15, price: 3200 },
-  { days: 30, price: 5600 },
-];
 const ADS_KEY = "ads:slots:v1";
 const ADS_MAX_ACTIVE = 6;
+const AD_TIERS = [
+  {
+    key: "top",
+    minPos: 1,
+    maxPos: 1,
+    packages: [
+      { days: 7, price: 1800 },
+      { days: 15, price: 3200 },
+      { days: 30, price: 5600 },
+    ],
+  },
+  {
+    key: "front",
+    minPos: 2,
+    maxPos: 3,
+    packages: [
+      { days: 7, price: 1500 },
+      { days: 15, price: 2700 },
+      { days: 30, price: 4800 },
+    ],
+  },
+  {
+    key: "standard",
+    minPos: 4,
+    maxPos: 6,
+    packages: [
+      { days: 7, price: 1200 },
+      { days: 15, price: 2200 },
+      { days: 30, price: 3900 },
+    ],
+  },
+];
 
 /* 老记录没有 side 字段：统一按右栏处理，保证已投的还在右栏正常展示 */
 function adSide(a) {
   return a && a.side === "left" ? "left" : "right";
 }
-function adPackage(days) {
+function adTierForPos(pos) {
+  const n = Math.floor(Number(pos));
+  if (!Number.isFinite(n) || n < 1 || n > ADS_MAX_ACTIVE) return null;
+  return AD_TIERS.find((t) => n >= t.minPos && n <= t.maxPos) || null;
+}
+function adPackageForPos(pos, days) {
+  const tier = adTierForPos(pos);
+  if (!tier) return null;
   const n = Number(days);
-  return AD_PACKAGES.find((p) => p.days === n) || null;
+  return tier.packages.find((p) => p.days === n) || null;
+}
+function adStoredPos(a) {
+  const n = Math.floor(Number(a && a.pos));
+  return Number.isFinite(n) && n >= 1 && n <= ADS_MAX_ACTIVE ? n : 0;
+}
+function adTierPayload() {
+  return AD_TIERS.map((t) => ({ key: t.key, minPos: t.minPos, maxPos: t.maxPos, packages: t.packages }));
+}
+/* 计算一栏在投广告的实际展示位置：自带 pos 的按 pos 占位；老数据没 pos 的按到期时间倒序补进空位。
+   返回按 pos 升序（1 在最上）。 */
+function adLivePositions(ads, side) {
+  const now = Date.now();
+  const live = (Array.isArray(ads) ? ads : []).filter(
+    (a) => a && a.endAt && !a.offlineAt && new Date(a.endAt).getTime() > now && adSide(a) === side,
+  );
+  const byEnd = [...live].sort((a, b) => new Date(b.endAt).getTime() - new Date(a.endAt).getTime());
+  const assigned = new Map();
+  const used = new Set();
+  for (const a of byEnd) {
+    const p = adStoredPos(a);
+    if (p && !used.has(p)) {
+      used.add(p);
+      assigned.set(a.id, p);
+    }
+  }
+  for (const a of byEnd) {
+    if (assigned.has(a.id)) continue;
+    for (let p = 1; p <= ADS_MAX_ACTIVE; p++) {
+      if (!used.has(p)) {
+        used.add(p);
+        assigned.set(a.id, p);
+        break;
+      }
+    }
+  }
+  return live
+    .map((ad) => ({ ad, pos: assigned.get(ad.id) || 0 }))
+    .filter((x) => x.pos > 0)
+    .sort((a, b) => a.pos - b.pos);
 }
 /* 赞助卡可以投放产品 / 开发者主页 / 活动 / 悬赏：老记录没有 targetType 时按产品处理 */
 function adTargetType(v) {
@@ -8379,6 +8454,8 @@ async function handleApiInner(request, env, ctx) {
         readSponsorClicks(env),
       ]);
       const nowMs = Date.now();
+      const livePosLeft = new Map(adLivePositions(all, "left").map((x) => [x.ad.id, x.pos]));
+      const livePosRight = new Map(adLivePositions(all, "right").map((x) => [x.ad.id, x.pos]));
       let totalClicks = 0;
       const ads = (Array.isArray(all) ? all : [])
         .filter((a) => a && a.id)
@@ -8387,12 +8464,15 @@ async function handleApiInner(request, env, ctx) {
           const live = endMs > nowMs && !a.offlineAt;
           const clicks = sponsorAdClicks(clickMap, a.id);
           totalClicks += clicks;
+          const side = adSide(a);
+          const pos = adStoredPos(a) || (side === "left" ? livePosLeft.get(a.id) : livePosRight.get(a.id)) || 0;
           return {
             id: a.id,
             name: a.name || "",
             slug: a.slug || "",
             targetType: adTargetType(a),
-            side: adSide(a),
+            side,
+            pos,
             owner: a.owner || "",
             ownerHandle: a.ownerHandle || "",
             days: Number(a.days) || 0,
@@ -11908,20 +11988,15 @@ async function handleApiInner(request, env, ctx) {
     }
 
     /* ---------- 广告位（积分购买） ----------
-       右栏赞助位读这里：/ads/active 公开、带缓存，页面不用登录也能看到；
-       购买走 /ads/buy，一周固定 1800 积分，从钱包里扣，明细记一条 ad。 */
+       赞助栏读这里：/ads/active 公开、带缓存，页面不用登录也能看到；
+       位置为左右两栏各 6 格（pos 1 = 最上方），价格按位置分三档。 */
     if (url.pathname === "/ads/active" && request.method === "GET") {
       if (!env.PROFILES) return json(request, { ads: [] });
       const all = (await kvGetJSON(env, ADS_KEY, [])) || [];
-      const now = Date.now();
-      const liveAds = (Array.isArray(all) ? all : [])
-        .filter((a) => a && a.endAt && new Date(a.endAt).getTime() > now);
-      /* 左右两栏各自独立计算容量与排序，各最多返回 ADS_MAX_ACTIVE 条 */
-      const pickSide = (side) => liveAds
-        .filter((a) => adSide(a) === side)
-        .sort((a, b) => new Date(b.endAt).getTime() - new Date(a.endAt).getTime())
+      /* 左右两栏各自独立计算占位，各返回 ADS_MAX_ACTIVE 个位置内的在投卡 */
+      const pickSide = (side) => adLivePositions(all, side)
         .slice(0, ADS_MAX_ACTIVE)
-        .map((a) => ({
+        .map(({ ad: a, pos }) => ({
           id: a.id,
           name: a.name,
           desc: a.desc || "",
@@ -11932,6 +12007,8 @@ async function handleApiInner(request, env, ctx) {
           ownerHandle: a.ownerHandle || "",
           endAt: a.endAt,
           side: adSide(a),
+          pos,
+          tier: (adTierForPos(pos) || {}).key || "standard",
           targetType: adTargetType(a),
         }));
       const ads = [...pickSide("left"), ...pickSide("right")];
@@ -11939,7 +12016,7 @@ async function handleApiInner(request, env, ctx) {
         ok: true,
         price: AD_PRICE,
         days: AD_DAYS,
-        packages: AD_PACKAGES,
+        tiers: adTierPayload(),
         slots: ADS_MAX_ACTIVE,
         ads,
       });
@@ -11963,12 +12040,20 @@ async function handleApiInner(request, env, ctx) {
         readBounties(env),
       ]);
       const nowMs = Date.now();
+      const livePosLeft = new Map(adLivePositions(all, "left").map((x) => [x.ad.id, x.pos]));
+      const livePosRight = new Map(adLivePositions(all, "right").map((x) => [x.ad.id, x.pos]));
       const mine = [];
       for (const a of (Array.isArray(all) ? all : [])) {
         if (!a) continue;
         if (!(await recordOwnedBy(env, a, identity, ["ownerUid"], ["owner", "ownerHandle"]))) continue;
+        const side = adSide(a);
+        const livePos = side === "left" ? livePosLeft.get(a.id) : livePosRight.get(a.id);
+        const pos = adStoredPos(a) || livePos || 0;
         mine.push({
           ...a,
+          side,
+          pos,
+          tier: pos ? (adTierForPos(pos) || {}).key || "standard" : undefined,
           targetType: adTargetType(a),
           status: new Date(a.endAt).getTime() > nowMs ? "live" : a.offlineAt ? "offline" : "ended",
           daysLeft: Math.max(0, Math.ceil((new Date(a.endAt).getTime() - nowMs) / 86400000)),
@@ -12058,7 +12143,7 @@ async function handleApiInner(request, env, ctx) {
         ok: true,
         price: AD_PRICE,
         days: AD_DAYS,
-        packages: AD_PACKAGES,
+        tiers: adTierPayload(),
         balance: snap.balance,
         available: snap.available,
         stats: { clicks: totalClicks },
@@ -12095,7 +12180,11 @@ async function handleApiInner(request, env, ctx) {
         return json(request, { error: "已下架的赞助位不能续费，请重新投放" }, 400);
       }
 
-      const pkg = adPackage(body.days ?? AD_DAYS);
+      /* 续费按该位置所属档位的价格：老数据没有 pos 时按当前实际占位补齐并写回 */
+      const renewSide = adSide(slot);
+      const renewLive = adLivePositions(all, renewSide).find((x) => x.ad.id === id);
+      const renewPos = adStoredPos(slot) || (renewLive ? renewLive.pos : 1);
+      const pkg = adPackageForPos(renewPos, body.days ?? AD_DAYS);
       if (!pkg) return json(request, { error: "投放时长只支持 7 / 15 / 30 天" }, 400);
       const snap = await walletSnapshot(env, sid);
       if (snap.balance < pkg.price) {
@@ -12104,7 +12193,7 @@ async function handleApiInner(request, env, ctx) {
 
       const nowMs = Date.now();
       const base = Math.max(nowMs, new Date(slot.endAt).getTime() || 0);
-      const next = { ...slot, endAt: new Date(base + pkg.days * 24 * 3600 * 1000).toISOString(), offlineAt: "" };
+      const next = { ...slot, side: renewSide, pos: renewPos, endAt: new Date(base + pkg.days * 24 * 3600 * 1000).toISOString(), offlineAt: "" };
       await kvPutJSON(env, ADS_KEY, all.map((a) => (a && a.id === id ? next : a)));
       const wallet = await addPoints(env, sid, -pkg.price, {
         type: "ad",
@@ -12202,10 +12291,20 @@ async function handleApiInner(request, env, ctx) {
       const targetType = adTargetType(body.targetType);
       const slug = String(body.slug || "").trim().slice(0, 80);
       if (!slug) return json(request, { error: "请选择要投放的内容" }, 400);
-      /* 投放位置：left / right（缺省右栏，兼容老客户端）；时长：7 / 15 / 30 天 */
+      /* 投放位置：left / right（缺省右栏，兼容老客户端）；pos 为每栏第 1–6 格（越上越贵）；
+         时长：7 / 15 / 30 天。老客户端不传 pos 时自动分配一个空位。 */
       const side = body.side === "left" ? "left" : "right";
-      const pkg = adPackage(body.days ?? AD_DAYS);
-      if (!pkg) return json(request, { error: "投放时长只支持 7 / 15 / 30 天" }, 400);
+      const daysNum = Number(body.days ?? AD_DAYS);
+      if (![7, 15, 30].includes(daysNum)) {
+        return json(request, { error: "投放时长只支持 7 / 15 / 30 天" }, 400);
+      }
+      let requestedPos = 0;
+      if (body.pos !== undefined && body.pos !== null && String(body.pos).trim() !== "") {
+        requestedPos = Math.floor(Number(body.pos));
+        if (!Number.isFinite(requestedPos) || requestedPos < 1 || requestedPos > ADS_MAX_ACTIVE) {
+          return json(request, { error: `投放位置只支持每栏第 1–${ADS_MAX_ACTIVE} 格` }, 400);
+        }
+      }
 
       const sid = identity.login;
       const u = await kvGetJSON(env, `user:${sid}`, null, true);
@@ -12288,17 +12387,36 @@ async function handleApiInner(request, env, ctx) {
 
       const now = Date.now();
       const sideLabel = side === "left" ? "左栏" : "右栏";
-      /* 位置容量校验：左右两栏各最多同时展示 ADS_MAX_ACTIVE 个，满员时不能收钱 */
-      const liveCount = (Array.isArray(all) ? all : []).filter(
-        (a) => a && a.endAt && !a.offlineAt && new Date(a.endAt).getTime() > now && adSide(a) === side,
-      ).length;
-      if (liveCount >= ADS_MAX_ACTIVE) {
+      /* 固定位置校验：每个「侧 + 第几格」同一时间只能有一条在投广告；
+         位置固定不上移，空着的位置可被下一位购买者直接选中。 */
+      const livePos = adLivePositions(all, side);
+      const occupied = new Set(livePos.map((x) => x.pos));
+      let pos = requestedPos;
+      if (!pos) {
+        for (let i = 1; i <= ADS_MAX_ACTIVE; i++) {
+          if (!occupied.has(i)) {
+            pos = i;
+            break;
+          }
+        }
+      }
+      if (!pos) {
         return json(request, {
-          error: `${sideLabel}赞助位已满（每栏最多同时展示 ${ADS_MAX_ACTIVE} 个），请等有位置空出来再投或续费已有位置`,
+          error: `${sideLabel}赞助位已满（每栏共 ${ADS_MAX_ACTIVE} 个位置），请等有位置空出来再投或续费已有位置`,
           code: "ads_full",
           side,
         }, 409);
       }
+      if (occupied.has(pos)) {
+        return json(request, {
+          error: `${sideLabel}第 ${pos} 位已经被占用，请选择其他空位`,
+          code: "ads_pos_taken",
+          side,
+          pos,
+        }, 409);
+      }
+      const pkg = adPackageForPos(pos, daysNum);
+      if (!pkg) return json(request, { error: "投放时长只支持 7 / 15 / 30 天" }, 400);
 
       /* 赞助 7 天投放卡：只能抵扣 7 天档，不扣积分 */
       let usedAdCard = false;
@@ -12327,6 +12445,8 @@ async function handleApiInner(request, env, ctx) {
         ownerUid: identityUid(identity),
         ownerHandle: handle,
         side,
+        pos,
+        tier: (adTierForPos(pos) || {}).key || "standard",
         days: pkg.days,
         price: usedAdCard ? 0 : pkg.price,
         startAt: new Date(now).toISOString(),
@@ -12352,7 +12472,7 @@ async function handleApiInner(request, env, ctx) {
         ? await walletSnapshot(env, sid)
         : await addPoints(env, sid, -pkg.price, {
             type: "ad",
-            note: `投放广告位 · ${target.name}（${sideLabel} · ${pkg.days} 天）`,
+            note: `投放广告位 · ${target.name}（${sideLabel}第 ${pos} 位 · ${pkg.days} 天）`,
             ref: slot.id,
           });
       return json(request, { ok: true, slot, balance: wallet.balance, usedCard: usedAdCard || undefined });

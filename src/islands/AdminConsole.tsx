@@ -833,7 +833,10 @@ export default function AdminConsole({ locale = "zh" }: { locale?: Locale }) {
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span className="truncate text-[13px] font-bold text-foreground">{a.name || a.slug || a.id}</span>
-                      <Tag tone={a.side === "left" ? "accent" : "muted"}>{a.side === "left" ? "左栏" : "右栏"}</Tag>
+                      <Tag tone={a.side === "left" ? "accent" : "muted"}>
+                        {a.side === "left" ? "左栏" : "右栏"}
+                        {a.pos ? `第 ${a.pos} 位` : ""}
+                      </Tag>
                       {a.status === "live" ? (
                         <Tag tone="gold">投放中 · 剩 {a.daysLeft} 天</Tag>
                       ) : a.status === "offline" ? (

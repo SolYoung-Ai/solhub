@@ -19,6 +19,9 @@ export interface SponsorAd {
   url: string;
   ownerHandle: string;
   side?: "left" | "right";
+  /** 每栏固定位置 1–6（1 = 最上方） */
+  pos?: number;
+  tier?: string;
   targetType?: AdTargetType;
 }
 
