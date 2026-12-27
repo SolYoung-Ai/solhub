@@ -71,19 +71,10 @@ const launchProducts: LaunchProduct[] = rankProducts(launchProductsRaw);
   route="/launches/"
   locale={locale}
 >
-  <section class="border-b border-border bg-secondary/30 py-6 sm:py-8">
-    <div class="container-page">
-      <div class="flex flex-wrap items-center gap-2">
-        <h1 class="font-display text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
-          {en ? "Products" : "产品"}
-        </h1>
-      </div>
-    </div>
-  </section>
-
-  {/* 分界线下方留白：只收顶部，底部仍保留 py-8/py-12 与下方广告位隔开。 */}
   <section class="pt-6 pb-8 sm:pt-8 sm:pb-12">
     <div class="container-page">
+      {/* 侧边导航已标明当前栏目，页面不再放可见大标题；保留 h1 给读屏与搜索引擎 */}
+      <h1 class="sr-only">{en ? "Products" : "产品"}</h1>
       <AdStrip client:idle locale={locale} />
       <div class="relative lg:flex lg:items-stretch lg:gap-6">
         <div class="rail-left">
