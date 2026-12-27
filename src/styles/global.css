@@ -196,62 +196,45 @@ html.theme-fx-on body {
   pointer-events: none;
   contain: strict;
 }
-/* 晕染使用的是「切换后的主题底色」：切深色时深墨铺开，切浅色时纸白铺开 */
-.theme-fx.to-dark {
-  --fx-target: #0b0a09;
-  --fx-ink-1: #0b0a09;
-  --fx-ink-2: #181411;
-  --fx-ink-3: #251f1a;
-  --fx-ink-4: #110f0d;
+/* 爆炸瞬间用 View Transition：旧快照＝正在爆炸的旧页面，新快照＝已切换主题的新页面。
+   新快照用不规则 SVG mask 从中心向外晕开，直接露出新主题网页内容，
+   而不是拿一块纯色把页面盖住。 */
+html.theme-bloom::view-transition-old(root) {
+  animation: none;
+  z-index: 1;
 }
-.theme-fx.to-light {
-  --fx-target: #ffffff;
-  --fx-ink-1: #ffffff;
-  --fx-ink-2: #fbfaf7;
-  --fx-ink-3: #f1ede6;
-  --fx-ink-4: #ffffff;
+html.theme-bloom::view-transition-new(root) {
+  z-index: 2;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cdefs%3E%3Cfilter id='f' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012' numOctaves='2' seed='7' result='n'/%3E%3CfeDisplacementMap in='SourceGraphic' in2='n' scale='15' xChannelSelector='R' yChannelSelector='G'/%3E%3CfeGaussianBlur stdDeviation='2.5'/%3E%3C/filter%3E%3C/defs%3E%3Ccircle cx='100' cy='100' r='78' fill='white' filter='url(%23f)'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cdefs%3E%3Cfilter id='f' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012' numOctaves='2' seed='7' result='n'/%3E%3CfeDisplacementMap in='SourceGraphic' in2='n' scale='15' xChannelSelector='R' yChannelSelector='G'/%3E%3CfeGaussianBlur stdDeviation='2.5'/%3E%3C/filter%3E%3C/defs%3E%3Ccircle cx='100' cy='100' r='78' fill='white' filter='url(%23f)'/%3E%3C/svg%3E");
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: 0vmax 0vmax;
+  mask-size: 0vmax 0vmax;
+  animation: sh-theme-bloom 760ms cubic-bezier(.3,.68,.34,1) both;
 }
-.fx-defs {
-  position: absolute;
-  width: 0;
-  height: 0;
-  overflow: hidden;
+@keyframes sh-theme-bloom {
+  from {
+    -webkit-mask-size: 0vmax 0vmax;
+    mask-size: 0vmax 0vmax;
+  }
+  to {
+    -webkit-mask-size: 280vmax 280vmax;
+    mask-size: 280vmax 280vmax;
+  }
 }
-.fx-ink {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  will-change: opacity;
+html.theme-bloom body {
+  pointer-events: none;
 }
-.fx-cover {
-  position: absolute;
-  inset: 0;
-  background: var(--fx-target, #0b0a09);
-  opacity: 0;
+@media (prefers-reduced-motion: reduce) {
+  html.theme-bloom::view-transition-new(root) {
+    animation: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
 }
-.fx-bloom {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  filter: url(#fx-ink-filter);
-  will-change: transform;
-}
-.fx-blob {
-  position: absolute;
-  width: 80px;
-  height: 80px;
-  border-radius: 46% 54% 52% 48% / 50% 45% 55% 50%;
-  background: var(--fx-ink-1, #0b0a09);
-  opacity: 0;
-  transform-origin: center;
-  will-change: transform;
-}
-.fx-blob.b1 { border-radius: 44% 56% 62% 38% / 56% 42% 58% 44%; background: var(--fx-ink-1, #0b0a09); }
-.fx-blob.b2 { border-radius: 58% 42% 48% 52% / 44% 58% 42% 56%; background: var(--fx-ink-2, #181411); }
-.fx-blob.b3 { border-radius: 50% 50% 42% 58% / 62% 48% 52% 38%; background: var(--fx-ink-3, #251f1a); }
-.fx-blob.b4 { border-radius: 40% 60% 55% 45% / 48% 54% 46% 52%; background: var(--fx-ink-4, #110f0d); }
 .fx-ring {
   position: fixed;
   width: 90px;
