@@ -1,0 +1,18 @@
+---
+import type { Locale } from "@/i18n";
+import { usesEnglishCopy } from "@/i18n";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import BountyCreate from "@/islands/BountyCreate.tsx";
+
+const locale: Locale = Astro.props.locale ?? "zh";
+const en = usesEnglishCopy(locale);
+---
+
+<BaseLayout
+  title={en ? "Post a bounty · SolHub" : "发起悬赏 · SolHub"}
+  description={en ? "Escrow points and collect real feedback from users for your product." : "托管积分发布悬赏，收集真实用户反馈。"}
+  route="/bounties/create/"
+  locale={locale}
+>
+  <BountyCreate client:load locale={locale} />
+</BaseLayout>

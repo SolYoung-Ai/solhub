@@ -1,0 +1,18 @@
+---
+import type { Locale } from "@/i18n";
+import { usesEnglishCopy } from "@/i18n";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import MyBounties from "@/islands/MyBounties.tsx";
+
+const locale: Locale = Astro.props.locale ?? "zh";
+const en = usesEnglishCopy(locale);
+---
+
+<BaseLayout
+  title={en ? "My bounties · SolHub" : "我的悬赏 · SolHub"}
+  description={en ? "Manage your bounties: read feedback, accept replies and close with unused escrow refunded." : "管理你发布的悬赏：查看反馈、采纳回复、关闭并退回剩余托管。"}
+  route="/bounties/mine/"
+  locale={locale}
+>
+  <MyBounties client:load locale={locale} />
+</BaseLayout>

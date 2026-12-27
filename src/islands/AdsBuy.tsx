@@ -678,8 +678,8 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
                 {en ? "Create an event" : "去发起活动"}
               </a>
             ) : kind === "bounty" ? (
-              <a href={p("/world/?tab=bounty", locale)} className="btn btn-accent mt-4">
-                {en ? "Post a bounty" : "去发布悬赏"}
+              <a href={p("/bounties/create/", locale)} className="btn btn-accent mt-4">
+                {en ? "Post a bounty" : "去发起悬赏"}
               </a>
             ) : null}
           </div>
