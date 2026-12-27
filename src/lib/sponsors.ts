@@ -36,8 +36,8 @@ export interface AdSlot {
   offlineAt?: string;
   /** 展示栏位：left = 左栏，right = 右栏（缺省按右栏） */
   side?: "left" | "right";
-  /** 投放内容类型：产品 / 开发者主页 / 活动（缺省按产品） */
-  targetType?: "product" | "developer" | "event";
+  /** 投放内容类型：产品 / 开发者主页 / 活动 / 悬赏（缺省按产品） */
+  targetType?: "product" | "developer" | "event" | "bounty";
   days?: number;
   price?: number;
   /** live = 正在展示，ended = 到期，offline = 主动下架 */

@@ -5084,10 +5084,27 @@ function adPackage(days) {
   const n = Number(days);
   return AD_PACKAGES.find((p) => p.days === n) || null;
 }
-/* 赞助卡可以投放产品 / 开发者主页 / 活动：老记录没有 targetType 时按产品处理 */
+/* 赞助卡可以投放产品 / 开发者主页 / 活动 / 悬赏：老记录没有 targetType 时按产品处理 */
 function adTargetType(v) {
   const t = typeof v === "string" ? v : v && v.targetType;
-  return t === "developer" || t === "event" ? t : "product";
+  return t === "developer" || t === "event" || t === "bounty" ? t : "product";
+}
+function bountyAdOpen(b, now = Date.now()) {
+  return !!b && b.status === "open" && Number(b.remaining) > 0 && Date.parse(b.expiresAt || "") > now;
+}
+/* 悬赏卡：标题 + 奖励/名额摘要 + 关联产品图标（没有就用首字占位） */
+function bountyAdTarget(b) {
+  const unit = Number(b.unit) || 0;
+  const remaining = Number(b.remaining) || 0;
+  const desc = String(b.desc || "").trim().slice(0, 120);
+  return {
+    slug: b.id,
+    name: b.title || "悬赏",
+    desc: `悬赏 ${unit} 积分/条 · 还剩 ${remaining} 个名额${desc ? ` · ${desc}` : ""}`.slice(0, 140),
+    descEn: `${unit} pts per reply · ${remaining} slots left${desc ? ` · ${desc}` : ""}`.slice(0, 160),
+    icon: absIcon(b.productIcon),
+    url: `${SITE_BASE}/world/?tab=bounty`,
+  };
 }
 
 /* ---------------- 上架配额（前 N 个免费，超出每个收积分） ----------------
@@ -11799,12 +11816,13 @@ async function handleApiInner(request, env, ctx) {
       const u = await kvGetJSON(env, `user:${sid}`, null, true);
       const handle = (u && u.handle) || handleFromEmail(sid);
       const imgBase = apiBaseOf(request, env);
-      const [community, index, all, snap, events] = await Promise.all([
+      const [community, index, all, snap, events, bounties] = await Promise.all([
         readCommunity(env),
         readProductIndex(env),
         kvGetJSON(env, ADS_KEY, []) || [],
         walletSnapshot(env, sid),
         kvGetJSON(env, EVENTS_KEY, []) || [],
+        readBounties(env),
       ]);
       const nowMs = Date.now();
       const mine = [];
@@ -11882,6 +11900,11 @@ async function handleApiInner(request, env, ctx) {
           icon: absIcon(e.cover),
           url: `${SITE_BASE}/events/detail/?slug=${encodeURIComponent(e.slug)}`,
         });
+      }
+      for (const b of Array.isArray(bounties) ? bounties : []) {
+        if (!bountyAdOpen(b, nowMs)) continue;
+        if (!(await recordOwnedBy(env, b, identity, ["ownerUid"], ["owner", "ownerHandle"]))) continue;
+        uniq.push({ type: "bounty", ...bountyAdTarget(b) });
       }
       return json(request, {
         ok: true,
@@ -12077,6 +12100,17 @@ async function handleApiInner(request, env, ctx) {
           icon: absIcon(ev.cover),
           url: `${SITE_BASE}/events/detail/?slug=${encodeURIComponent(ev.slug)}`,
         };
+      } else if (targetType === "bounty") {
+        const bounties = await readBounties(env);
+        const b = bounties.find((x) => x && x.id === slug);
+        if (!b) return json(request, { error: "悬赏不存在或已删除" }, 404);
+        if (!(await recordOwnedBy(env, b, identity, ["ownerUid"], ["owner", "ownerHandle"]))) {
+          return json(request, { error: "只能投放你自己发布的悬赏" }, 403);
+        }
+        if (!bountyAdOpen(b)) {
+          return json(request, { error: "只能投放招募中且还有剩余名额的悬赏" }, 400);
+        }
+        target = bountyAdTarget(b);
       } else {
         const delisted = new Set(
           (Array.isArray(community) ? community : [])

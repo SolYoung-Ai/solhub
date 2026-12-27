@@ -255,18 +255,24 @@ export default function MySponsors({ locale = "zh" }: Props) {
                 ? p(`/events/detail/?slug=${encodeURIComponent(slot.slug)}`, locale)
                 : targetType === "developer"
                   ? p(`/developers/?u=${encodeURIComponent(slot.slug)}`, locale)
-                  : p(`/products/${slot.slug}/`, locale);
+                  : targetType === "bounty"
+                    ? p("/world/?tab=bounty", locale)
+                    : p(`/products/${slot.slug}/`, locale);
             const targetLabel = en
               ? targetType === "event"
                 ? "view event"
                 : targetType === "developer"
                   ? "view profile"
-                  : "view product"
+                  : targetType === "bounty"
+                    ? "view bounty"
+                    : "view product"
               : targetType === "event"
                 ? "查看活动"
                 : targetType === "developer"
                   ? "查看主页"
-                  : "查看产品";
+                  : targetType === "bounty"
+                    ? "查看悬赏"
+                    : "查看产品";
             return (
               <li key={slot.id} className="overflow-hidden card">
                 <div className="flex items-start gap-3 p-4">

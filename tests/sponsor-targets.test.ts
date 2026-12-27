@@ -122,6 +122,80 @@ async function seed(kv: MemoryKV) {
       signupDeadline: upcoming,
     },
   ]);
+  await putJSON(kv, "bounties:v1", [
+    {
+      id: "b-open",
+      ownerUid: UID_ME,
+      owner: "me@example.com",
+      ownerHandle: "me",
+      title: "Test bounty",
+      desc: "Need real feedback",
+      productIcon: "/icons/test.png",
+      unit: 100,
+      slots: 2,
+      remaining: 2,
+      status: "open",
+      expiresAt: upcoming,
+      createdAt: new Date(now - 3600000).toISOString(),
+      replies: [],
+    },
+    {
+      id: "b-other",
+      ownerUid: UID_OTHER,
+      ownerHandle: "other",
+      title: "Other bounty",
+      desc: "Not mine",
+      unit: 100,
+      slots: 1,
+      remaining: 1,
+      status: "open",
+      expiresAt: upcoming,
+      createdAt: new Date(now - 3600000).toISOString(),
+      replies: [],
+    },
+    {
+      id: "b-expired",
+      ownerUid: UID_ME,
+      ownerHandle: "me",
+      title: "Expired bounty",
+      desc: "Too late",
+      unit: 100,
+      slots: 1,
+      remaining: 1,
+      status: "open",
+      expiresAt: ended,
+      createdAt: new Date(now - 86400000).toISOString(),
+      replies: [],
+    },
+    {
+      id: "b-full",
+      ownerUid: UID_ME,
+      ownerHandle: "me",
+      title: "Full bounty",
+      desc: "No slots left",
+      unit: 100,
+      slots: 1,
+      remaining: 0,
+      status: "open",
+      expiresAt: upcoming,
+      createdAt: new Date(now - 3600000).toISOString(),
+      replies: [],
+    },
+    {
+      id: "b-closed",
+      ownerUid: UID_ME,
+      ownerHandle: "me",
+      title: "Closed bounty",
+      desc: "Closed already",
+      unit: 100,
+      slots: 1,
+      remaining: 1,
+      status: "closed",
+      expiresAt: upcoming,
+      createdAt: new Date(now - 3600000).toISOString(),
+      replies: [],
+    },
+  ]);
 }
 
 async function call(env: any, path: string, init: { method?: string; body?: any; cookie?: string } = {}) {
@@ -157,9 +231,14 @@ describe("赞助位投放内容类型", () => {
     const types = options.map((o: any) => `${o.type}:${o.slug}`);
     expect(types).toContain("developer:me");
     expect(types).toContain("event:my-event-1");
+    expect(types).toContain("bounty:b-open");
     expect(types).not.toContain("event:other-event");
     expect(types).not.toContain("event:ended-event");
     expect(types).not.toContain("event:pending-event");
+    expect(types).not.toContain("bounty:b-other");
+    expect(types).not.toContain("bounty:b-expired");
+    expect(types).not.toContain("bounty:b-full");
+    expect(types).not.toContain("bounty:b-closed");
     const dev = options.find((o: any) => o.type === "developer");
     expect(dev.url).toContain("/developers/?u=me");
   });
@@ -214,10 +293,37 @@ describe("赞助位投放内容类型", () => {
     });
     expect(ended.status).toBe(400);
 
+    const bounty = await call(env, "/api/sponsor/buy", {
+      method: "POST",
+      cookie: "test-session",
+      body: { targetType: "bounty", slug: "b-open", side: "right", days: 7 },
+    });
+    expect(bounty.status).toBe(200);
+    expect(bounty.body.slot.targetType).toBe("bounty");
+    expect(bounty.body.slot.url).toContain("/world/?tab=bounty");
+    expect(bounty.body.slot.desc).toContain("100 积分/条");
+
+    const otherBounty = await call(env, "/api/sponsor/buy", {
+      method: "POST",
+      cookie: "test-session",
+      body: { targetType: "bounty", slug: "b-other", side: "right", days: 7 },
+    });
+    expect(otherBounty.status).toBe(403);
+
+    for (const bad of ["b-expired", "b-full", "b-closed"]) {
+      const res = await call(env, "/api/sponsor/buy", {
+        method: "POST",
+        cookie: "test-session",
+        body: { targetType: "bounty", slug: bad, side: "right", days: 7 },
+      });
+      expect(res.status).toBe(400);
+    }
+
     const active = await call(env, "/api/sponsor/active");
     expect(active.status).toBe(200);
     const types = (active.body.ads || []).map((a: any) => `${a.side}:${a.targetType}:${a.name}`);
     expect(types).toContain("left:developer:Me");
     expect(types).toContain("right:event:My Event");
+    expect(types).toContain("right:bounty:Test bounty");
   });
 });
