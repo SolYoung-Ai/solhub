@@ -473,84 +473,90 @@ html:not([data-auth="in"]) .auth-only {
 html[data-nav="rail"] {
   --solhub-sidebar-width: 88px;
 }
-/* 绝对定位挂到内容 flex 行左侧留白里：与右栏等宽 240px，间距与右栏的 gap-6(24px) 一致。
-   显示的同时只右移真正带左赞助栏的那块容器（Hero / 标题等其它 .container-page 保持自身居中），
-   让「左栏 + 主内容 + 右栏」整体在剩余空间里居中，左右留白对称。
-   分级策略：
-     ≥1700           完整三栏（主导航默认展开或用户手动收起）
-     1400–1699       带左栏的页面自动把主导航收成图标栏，左右栏保留完整卡片，
-                     容器收到 64rem，主内容仍约 696px
-     1200–1399       左栏收成 72px 图标竖条（悬停/点击展开浮层），右栏保持 240px，
-                     容器收到 60rem；主导航同样自动收起
-     1024–1199       左栏卡片并入右栏一列（左右广告交替排序填 6 格）
-     <1024           手机 / 窄屏横向「赞助推荐」条 */
+/* 方案 A：桌面端（≥1024）始终保留左栏 + 主内容 + 右栏三栏。
+   窗口不够宽时通过三件事腾空间：
+     1) 1280–1699 的带左栏页面自动把主导航收成图标栏（88px）；
+     2) 按宽度阶梯收窄左右赞助栏与列间距；
+     3) 同步收窄该页内容容器，并右移半个左栏占位让三栏视觉居中。
+   左栏/主内容的间距始终等于列间距（--rail-gap），左右对称。
+     ≥1700   240px 栏 + 24px 间距，容器 68rem，主内容约 760px
+     1400–1699 240px 栏 + 24px 间距，容器 64rem，主内容约 696px
+     1200–1399 208px 栏 + 20px 间距，容器 56rem，主内容约 604px
+     1024–1199 180px 栏 + 16px 间距，容器 48rem，主内容约 524px（首页产品墙切 2 列）
+     <1024   手机 / 窄屏横向「赞助推荐」条 */
+.app-content.has-left-rail {
+  --rail-w: 240px;
+  --rail-gap: 24px;
+  --rail-shift: calc((var(--rail-w) + var(--rail-gap)) / 2);
+  --rail-max: 68rem;
+}
+@media (min-width: 1024px) and (max-width: 1199.98px) {
+  .app-content.has-left-rail {
+    --rail-w: 180px;
+    --rail-gap: 16px;
+    --rail-max: 48rem;
+  }
+}
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+  .app-content.has-left-rail {
+    --rail-w: 208px;
+    --rail-gap: 20px;
+    --rail-max: 56rem;
+  }
+}
+@media (min-width: 1400px) and (max-width: 1699.98px) {
+  .app-content.has-left-rail {
+    --rail-max: 64rem;
+  }
+}
 .rail-left {
   display: none;
   position: absolute;
   top: 0;
   bottom: 0;
-  right: calc(100% + 24px);
-  width: 240px;
+  right: calc(100% + var(--rail-gap));
+  width: var(--rail-w);
 }
-.rail-left .rail-mini {
-  display: none;
+.rail-right {
+  width: var(--rail-w, 240px);
 }
-.rail-mini-pop {
-  display: none;
+@media (min-width: 1024px) and (max-width: 1699.98px) {
+  .app-content.has-left-rail .container-page:has(.rail-left) {
+    max-width: var(--rail-max);
+  }
+  .app-content.has-left-rail .container-page:has(.rail-left) > [class~="lg:flex"] {
+    gap: var(--rail-gap);
+  }
+  /* 1280–1699：主导航自动收起时才显示左栏（用户手动展开 full 时让位） */
+  html[data-left-rail]:not([data-nav="full"]) .rail-left {
+    display: block;
+  }
+  html[data-left-rail]:not([data-nav="full"]) .app-content.has-left-rail .container-page:has(.rail-left) {
+    position: relative;
+    left: var(--rail-shift);
+  }
 }
-.rail-mini-inner:hover .rail-mini-pop,
-.rail-mini-inner:focus-within .rail-mini-pop {
-  display: block;
+/* 1024–1279 主导航本来就是 76px 图标栏，没有 full 展开态，左栏始终显示 */
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  html[data-left-rail] .rail-left {
+    display: block;
+  }
+  html[data-left-rail] .app-content.has-left-rail .container-page:has(.rail-left) {
+    position: relative;
+    left: var(--rail-shift);
+  }
+  /* 三栏下主内容约 520px，产品墙从 3 列切到 2 列避免卡片过窄 */
+  .app-content.has-left-rail [data-product-wall] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 @media (min-width: 1700px) {
   .app-content.has-left-rail .container-page:has(.rail-left) {
     position: relative;
-    left: 132px;
+    left: var(--rail-shift);
   }
   .rail-left {
     display: block;
-  }
-}
-@media (min-width: 1400px) and (max-width: 1699.98px) {
-  html[data-left-rail]:not([data-nav="full"]) .app-content.has-left-rail .container-page:has(.rail-left) {
-    max-width: 64rem;
-    position: relative;
-    left: 132px;
-  }
-  html[data-left-rail]:not([data-nav="full"]) .rail-left {
-    display: block;
-  }
-}
-@media (min-width: 1200px) and (max-width: 1399.98px) {
-  html[data-left-rail]:not([data-nav="full"]) .app-content.has-left-rail .container-page:has(.rail-left) {
-    max-width: 60rem;
-    position: relative;
-    left: 44px;
-  }
-  html[data-left-rail]:not([data-nav="full"]) .rail-left {
-    display: block;
-    right: calc(100% + 16px);
-    width: 72px;
-  }
-  html[data-left-rail]:not([data-nav="full"]) .rail-left .rail-full {
-    display: none;
-  }
-  html[data-left-rail]:not([data-nav="full"]) .rail-left .rail-mini {
-    display: flex;
-    flex-direction: column;
-  }
-}
-
-/* 右栏：≥1200 只展示右栏广告；1024–1199 左栏已收起，把左右两栏在投广告交替合并进这一列 */
-.rail-right-merged {
-  display: none !important;
-}
-@media (min-width: 1024px) and (max-width: 1199.98px) {
-  .rail-right-normal {
-    display: none !important;
-  }
-  .rail-right-merged {
-    display: flex !important;
   }
 }
 

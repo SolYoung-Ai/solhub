@@ -585,16 +585,16 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <SearchInput
             size="sm"
-            className="w-full sm:max-w-xs"
+            className="w-full sm:min-w-0 sm:flex-1 sm:max-w-xs"
             value={query}
             onValueChange={setQuery}
             placeholder={usesEnglishCopy(locale) ? "Search by name, description or tag…" : "搜索名称、介绍或标签…"}
             ariaLabel={usesEnglishCopy(locale) ? "Search products" : "搜索产品"}
             clearLabel={usesEnglishCopy(locale) ? "Clear search" : "清除搜索"}
           />
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <div className="flex items-center gap-2">
-              <span className="text-xs text-muted-foreground">{usesEnglishCopy(locale) ? "Sort" : "排序"}</span>
+          <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2">
+            <div className="flex shrink-0 items-center gap-2">
+              <span className="shrink-0 whitespace-nowrap text-xs text-muted-foreground">{usesEnglishCopy(locale) ? "Sort" : "排序"}</span>
               <CategoryBar
                 ariaLabel={usesEnglishCopy(locale) ? "Sort order" : "排序方式"}
                 value={sort}
