@@ -114,11 +114,13 @@ export function playThemeBurst({ apply, nextDark }: ThemeBurstOptions): boolean 
   );
 
   const palette = ["#F08A4B", "#FFB35C", "#E8752E", "#FFD29A", "#F7A24B", "#FF9E3D"];
-  const drops = 18;
+  /* 低配设备少放几颗粒子，保证动画顺滑 */
+  const cores = typeof navigator !== "undefined" ? Number(navigator.hardwareConcurrency) || 4 : 4;
+  const drops = cores <= 4 ? 10 : 14;
   for (let i = 0; i < drops; i++) {
     const drop = document.createElement("i");
     drop.className = "fx-drop";
-    const size = 5 + Math.random() * 11;
+    const size = 5 + Math.random() * 10;
     drop.style.width = drop.style.height = `${size}px`;
     drop.style.left = `${cx}px`;
     drop.style.top = `${cy}px`;

@@ -150,6 +150,10 @@ html.dark {
   mix-blend-mode: normal;
   /* 去掉浏览器默认的 cross-fade：我们要的是硬边擦除，不是两张图叠着淡入淡出 */
 }
+/* 根快照尺寸不变，关掉 UA 默认的 group 过渡，少一层无意义的合成开销 */
+::view-transition-group(root) {
+  animation: none;
+}
 ::view-transition-old(root) {
   z-index: 1;
 }
@@ -205,20 +209,21 @@ html.theme-bloom::view-transition-old(root) {
 }
 html.theme-bloom::view-transition-new(root) {
   z-index: 2;
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cdefs%3E%3Cfilter id='f' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012' numOctaves='2' seed='7' result='n'/%3E%3CfeDisplacementMap in='SourceGraphic' in2='n' scale='15' xChannelSelector='R' yChannelSelector='G'/%3E%3CfeGaussianBlur stdDeviation='2.5'/%3E%3C/filter%3E%3C/defs%3E%3Ccircle cx='100' cy='100' r='78' fill='white' filter='url(%23f)'/%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cdefs%3E%3Cfilter id='f' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012' numOctaves='2' seed='7' result='n'/%3E%3CfeDisplacementMap in='SourceGraphic' in2='n' scale='15' xChannelSelector='R' yChannelSelector='G'/%3E%3CfeGaussianBlur stdDeviation='2.5'/%3E%3C/filter%3E%3C/defs%3E%3Ccircle cx='100' cy='100' r='78' fill='white' filter='url(%23f)'/%3E%3C/svg%3E");
+  /* 预生成的静态不规则墨团轮廓（无 SVG 滤镜），放大时只需缩放这张小图，避免每帧重算噪声位移导致卡顿 */
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cpath fill='white' d='M102 10C136 12 162 30 176 58C192 88 190 122 172 148C154 174 128 190 96 190C62 190 34 174 20 144C6 114 10 80 28 52C46 26 70 8 102 10Z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cpath fill='white' d='M102 10C136 12 162 30 176 58C192 88 190 122 172 148C154 174 128 190 96 190C62 190 34 174 20 144C6 114 10 80 28 52C46 26 70 8 102 10Z'/%3E%3C/svg%3E");
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
   -webkit-mask-position: center;
   mask-position: center;
-  -webkit-mask-size: 0vmax 0vmax;
-  mask-size: 0vmax 0vmax;
-  animation: sh-theme-bloom 760ms cubic-bezier(.3,.68,.34,1) both;
+  -webkit-mask-size: 4vmax 4vmax;
+  mask-size: 4vmax 4vmax;
+  animation: sh-theme-bloom 700ms cubic-bezier(.3,.68,.34,1) both;
 }
 @keyframes sh-theme-bloom {
   from {
-    -webkit-mask-size: 0vmax 0vmax;
-    mask-size: 0vmax 0vmax;
+    -webkit-mask-size: 4vmax 4vmax;
+    mask-size: 4vmax 4vmax;
   }
   to {
     -webkit-mask-size: 280vmax 280vmax;
@@ -239,12 +244,12 @@ html.theme-bloom body {
   position: fixed;
   width: 90px;
   height: 90px;
-  border: 6px solid #f08a4b;
+  border: 5px solid #f08a4b;
   border-radius: 50%;
-  box-shadow: 0 0 24px rgb(240 138 75 / 0.55);
   opacity: 0;
   transform: translate(-50%, -50%) scale(0.16);
   will-change: transform, opacity;
+  backface-visibility: hidden;
 }
 .fx-jump {
   position: fixed;
@@ -253,9 +258,9 @@ html.theme-bloom body {
   display: flex;
   align-items: center;
   justify-content: center;
-  filter: drop-shadow(0 10px 18px rgb(0 0 0 / 0.22));
   transform-origin: center;
   will-change: transform, opacity;
+  backface-visibility: hidden;
 }
 .fx-jump img {
   display: block;
@@ -267,8 +272,8 @@ html.theme-bloom body {
   position: fixed;
   border-radius: 50%;
   opacity: 0;
-  box-shadow: 0 0 6px rgb(240 138 75 / 0.35);
   will-change: transform, opacity;
+  backface-visibility: hidden;
 }
 
 /* ---------- App shell：桌面左侧栏 + 手机底部标签栏 ---------- */
