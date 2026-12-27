@@ -7,6 +7,8 @@
 
 import { base } from "@/lib/api-base";
 
+export type AdTargetType = "product" | "developer" | "event";
+
 export interface SponsorAd {
   id: string;
   name: string;
@@ -17,6 +19,18 @@ export interface SponsorAd {
   url: string;
   ownerHandle: string;
   side?: "left" | "right";
+  targetType?: AdTargetType;
+}
+
+export function normalizeAdTargetType(v: unknown): AdTargetType {
+  return v === "developer" || v === "event" ? v : "product";
+}
+
+/** 卡片按钮文案按投放类型区分：产品「访问」/ 开发者「查看主页」/ 活动「查看活动」 */
+export function adCtaLabel(type: AdTargetType | string | undefined, en: boolean): string {
+  const t = normalizeAdTargetType(type);
+  if (en) return t === "event" ? "View event" : t === "developer" ? "View profile" : "Visit";
+  return t === "event" ? "查看活动" : t === "developer" ? "查看主页" : "访问";
 }
 
 export interface ActiveSponsorData {

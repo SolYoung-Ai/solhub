@@ -248,6 +248,25 @@ export default function MySponsors({ locale = "zh" }: Props) {
             const liveNow = slot.status === "live";
             const isBusy = busyId === slot.id;
             const isEditing = editing?.id === slot.id;
+            const targetType = slot.targetType || "product";
+            const targetHref = !slot.slug
+              ? ""
+              : targetType === "event"
+                ? p(`/events/detail/?slug=${encodeURIComponent(slot.slug)}`, locale)
+                : targetType === "developer"
+                  ? p(`/developers/?u=${encodeURIComponent(slot.slug)}`, locale)
+                  : p(`/products/${slot.slug}/`, locale);
+            const targetLabel = en
+              ? targetType === "event"
+                ? "view event"
+                : targetType === "developer"
+                  ? "view profile"
+                  : "view product"
+              : targetType === "event"
+                ? "查看活动"
+                : targetType === "developer"
+                  ? "查看主页"
+                  : "查看产品";
             return (
               <li key={slot.id} className="overflow-hidden card">
                 <div className="flex items-start gap-3 p-4">
@@ -314,11 +333,11 @@ export default function MySponsors({ locale = "zh" }: Props) {
                     <p className="mt-1.5 text-[11px] text-muted-foreground">
                       {en ? "Until " : "到期 "}
                       {dayText(slot.endAt, en)}
-                      {slot.slug && (
+                      {targetHref && (
                         <>
                           {" · "}
-                          <a href={p(`/products/${slot.slug}/`, locale)} className="text-accent hover:underline">
-                            {en ? "view product" : "查看产品"}
+                          <a href={targetHref} className="text-accent hover:underline">
+                            {targetLabel}
                           </a>
                         </>
                       )}

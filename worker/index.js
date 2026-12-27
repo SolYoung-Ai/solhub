@@ -5084,6 +5084,11 @@ function adPackage(days) {
   const n = Number(days);
   return AD_PACKAGES.find((p) => p.days === n) || null;
 }
+/* 赞助卡可以投放产品 / 开发者主页 / 活动：老记录没有 targetType 时按产品处理 */
+function adTargetType(v) {
+  const t = typeof v === "string" ? v : v && v.targetType;
+  return t === "developer" || t === "event" ? t : "product";
+}
 
 /* ---------------- 上架配额（前 N 个免费，超出每个收积分） ----------------
    口径：每个账号名下「当前在架」的产品数（社区提交 + 托管工具），
@@ -11772,6 +11777,7 @@ async function handleApiInner(request, env, ctx) {
           ownerHandle: a.ownerHandle || "",
           endAt: a.endAt,
           side: adSide(a),
+          targetType: adTargetType(a),
         }));
       const ads = [...pickSide("left"), ...pickSide("right")];
       return json(request, {
@@ -11792,11 +11798,13 @@ async function handleApiInner(request, env, ctx) {
       const sid = identity.login;
       const u = await kvGetJSON(env, `user:${sid}`, null, true);
       const handle = (u && u.handle) || handleFromEmail(sid);
-      const [community, index, all, snap] = await Promise.all([
+      const imgBase = apiBaseOf(request, env);
+      const [community, index, all, snap, events] = await Promise.all([
         readCommunity(env),
         readProductIndex(env),
         kvGetJSON(env, ADS_KEY, []) || [],
         walletSnapshot(env, sid),
+        kvGetJSON(env, EVENTS_KEY, []) || [],
       ]);
       const nowMs = Date.now();
       const mine = [];
@@ -11805,13 +11813,16 @@ async function handleApiInner(request, env, ctx) {
         if (!(await recordOwnedBy(env, a, identity, ["ownerUid"], ["owner", "ownerHandle"]))) continue;
         mine.push({
           ...a,
+          targetType: adTargetType(a),
           status: new Date(a.endAt).getTime() > nowMs ? "live" : a.offlineAt ? "offline" : "ended",
           daysLeft: Math.max(0, Math.ceil((new Date(a.endAt).getTime() - nowMs) / 86400000)),
         });
       }
 
-      /* 只允许买自己名下的产品位：社区提交的（submittedBy）或官方目录里登记的开发者；
-         已下架的大厂产品没有公开详情页，不放进广告位可选项 */
+      /* 只允许买自己名下的内容：
+         - 产品：社区提交的（submittedBy）或官方目录里登记的开发者；已下架的大厂产品不放进可选项；
+         - 开发者：自己的开发者主页（头像 + 简介）；
+         - 活动：自己发起、审核通过且尚未结束的活动。 */
       const options = [];
       const delisted = new Set(
         (Array.isArray(community) ? community : [])
@@ -11820,14 +11831,58 @@ async function handleApiInner(request, env, ctx) {
       );
       for (const p of community) {
         if (!isListedProduct(p) || !(await communityProductOwnedBy(env, p, identity))) continue;
-        options.push({ slug: p.slug, name: p.name, desc: p.shortDescription || "", icon: absIcon(p.icon), url: `${SITE_BASE}/products/${p.slug}/` });
+        options.push({
+          type: "product",
+          slug: p.slug,
+          name: p.name,
+          desc: p.shortDescription || "",
+          descEn: p.shortDescriptionEn || "",
+          icon: absIcon(p.icon),
+          url: `${SITE_BASE}/products/${p.slug}/`,
+        });
       }
       for (const p of index) {
         if (!p || !p.slug || catalogKind(p) === "company" || delisted.has(p.slug) || !(await productOwnedBy(env, p, identity))) continue;
-        options.push({ slug: p.slug, name: p.name, desc: p.shortDescription || "", icon: absIcon(p.icon), url: `${SITE_BASE}/products/${p.slug}/` });
+        options.push({
+          type: "product",
+          slug: p.slug,
+          name: p.name,
+          desc: p.shortDescription || "",
+          descEn: p.shortDescriptionEn || "",
+          icon: absIcon(p.icon),
+          url: `${SITE_BASE}/products/${p.slug}/`,
+        });
       }
       const seenSlug = new Set();
       const uniq = options.filter((o) => (seenSlug.has(o.slug) ? false : (seenSlug.add(o.slug), true)));
+
+      if (handle) {
+        const bio = String((u && u.bio) || "").trim().slice(0, 140);
+        const devName = (u && u.displayName) || handle;
+        uniq.push({
+          type: "developer",
+          slug: handle,
+          name: devName,
+          desc: bio || "独立开发者主页",
+          descEn: bio || "Developer on SolHub",
+          icon: avatarUrl(imgBase, handle, u && u.avatar, u && u.hasAvatar),
+          url: `${SITE_BASE}/developers/?u=${encodeURIComponent(handle)}`,
+        });
+      }
+      for (const e of Array.isArray(events) ? events : []) {
+        if (!e || !e.slug || e.status !== "published") continue;
+        if (eventState(e, nowMs) === "ended") continue;
+        if (!(await recordOwnedBy(env, e, identity, ["ownerUid"], ["owner", "ownerHandle"]))) continue;
+        uniq.push({
+          type: "event",
+          slug: e.slug,
+          name: e.title || e.slug,
+          desc: String(e.summary || "").trim().slice(0, 140) || "活动招募中",
+          descEn: String(e.summary || "").trim().slice(0, 140) || "Event on SolHub",
+          icon: absIcon(e.cover),
+          url: `${SITE_BASE}/events/detail/?slug=${encodeURIComponent(e.slug)}`,
+        });
+      }
       return json(request, {
         ok: true,
         price: AD_PRICE,
@@ -11972,8 +12027,9 @@ async function handleApiInner(request, env, ctx) {
       if (!identity) return json(request, { error: "请先登录" }, 401);
       let body = {};
       try { body = await request.json(); } catch { return json(request, { error: "invalid json" }, 400); }
-      const slug = String(body.slug || "").trim().slice(0, 60);
-      if (!slug) return json(request, { error: "请选择要投放的产品" }, 400);
+      const targetType = adTargetType(body.targetType);
+      const slug = String(body.slug || "").trim().slice(0, 80);
+      if (!slug) return json(request, { error: "请选择要投放的内容" }, 400);
       /* 投放位置：left / right（缺省右栏，兼容老客户端）；时长：7 / 15 / 30 天 */
       const side = body.side === "left" ? "left" : "right";
       const pkg = adPackage(body.days ?? AD_DAYS);
@@ -11982,27 +12038,70 @@ async function handleApiInner(request, env, ctx) {
       const sid = identity.login;
       const u = await kvGetJSON(env, `user:${sid}`, null, true);
       const handle = (u && u.handle) || handleFromEmail(sid);
+      const imgBase = apiBaseOf(request, env);
       const [community, index, all, snap] = await Promise.all([
         readCommunity(env),
         readProductIndex(env),
         kvGetJSON(env, ADS_KEY, []) || [],
         walletSnapshot(env, sid),
       ]);
-      const delisted = new Set(
-        (Array.isArray(community) ? community : [])
-          .filter((p) => p && p.slug && catalogKind(p) === "company")
-          .map((p) => p.slug),
-      );
-      let product = null;
-      for (const p of community) {
-        if (isListedProduct(p) && p.slug === slug && await communityProductOwnedBy(env, p, identity)) { product = p; break; }
-      }
-      if (!product) {
-        for (const p of index) {
-          if (p && p.slug === slug && catalogKind(p) !== "company" && !delisted.has(p.slug) && await productOwnedBy(env, p, identity)) { product = p; break; }
+
+      let target = null;
+      if (targetType === "developer") {
+        if (slug !== handle) return json(request, { error: "只能投放你自己的开发者主页" }, 403);
+        const bio = String((u && u.bio) || "").trim().slice(0, 140);
+        target = {
+          slug: handle,
+          name: (u && u.displayName) || handle,
+          desc: bio || "独立开发者主页",
+          descEn: bio || "Developer on SolHub",
+          icon: avatarUrl(imgBase, handle, u && u.avatar, u && u.hasAvatar),
+          url: `${SITE_BASE}/developers/?u=${encodeURIComponent(handle)}`,
+        };
+      } else if (targetType === "event") {
+        const events = (await kvGetJSON(env, EVENTS_KEY, [])) || [];
+        const ev = (Array.isArray(events) ? events : []).find((e) => e && (e.id === slug || e.slug === slug));
+        if (!ev) return json(request, { error: "活动不存在或已下架" }, 404);
+        if (!(await recordOwnedBy(env, ev, identity, ["ownerUid"], ["owner", "ownerHandle"]))) {
+          return json(request, { error: "只能投放你自己发起且已通过的活动" }, 403);
         }
+        if (ev.status !== "published" || eventState(ev) === "ended") {
+          return json(request, { error: "只能投放已通过且未结束的活动" }, 400);
+        }
+        const evDesc = String(ev.summary || "").trim().slice(0, 140);
+        target = {
+          slug: ev.slug,
+          name: ev.title || ev.slug,
+          desc: evDesc || "活动招募中",
+          descEn: evDesc || "Event on SolHub",
+          icon: absIcon(ev.cover),
+          url: `${SITE_BASE}/events/detail/?slug=${encodeURIComponent(ev.slug)}`,
+        };
+      } else {
+        const delisted = new Set(
+          (Array.isArray(community) ? community : [])
+            .filter((p) => p && p.slug && catalogKind(p) === "company")
+            .map((p) => p.slug),
+        );
+        let product = null;
+        for (const p of community) {
+          if (isListedProduct(p) && p.slug === slug && await communityProductOwnedBy(env, p, identity)) { product = p; break; }
+        }
+        if (!product) {
+          for (const p of index) {
+            if (p && p.slug === slug && catalogKind(p) !== "company" && !delisted.has(p.slug) && await productOwnedBy(env, p, identity)) { product = p; break; }
+          }
+        }
+        if (!product) return json(request, { error: "只能投放你自己名下的产品" }, 403);
+        target = {
+          slug: product.slug,
+          name: product.name,
+          desc: product.shortDescription || "",
+          descEn: product.shortDescriptionEn || "",
+          icon: absIcon(product.icon),
+          url: `${SITE_BASE}/products/${product.slug}/`,
+        };
       }
-      if (!product) return json(request, { error: "只能投放你自己名下的产品" }, 403);
 
       const now = Date.now();
       const sideLabel = side === "left" ? "左栏" : "右栏";
@@ -12034,12 +12133,13 @@ async function handleApiInner(request, env, ctx) {
       }
       const slot = {
         id: newId(),
-        slug,
-        name: product.name,
-        desc: product.shortDescription || "",
-        descEn: product.shortDescriptionEn || "",
-        icon: absIcon(product.icon),
-        url: `${SITE_BASE}/products/${slug}/`,
+        targetType,
+        slug: target.slug,
+        name: target.name,
+        desc: target.desc,
+        descEn: target.descEn,
+        icon: target.icon,
+        url: target.url,
         owner: sid,
         ownerUid: identityUid(identity),
         ownerHandle: handle,
@@ -12059,7 +12159,7 @@ async function handleApiInner(request, env, ctx) {
         }
         card.used = true;
         card.usedAt = new Date().toISOString();
-        card.note = `赞助位 7 天投放 · ${product.name}`;
+        card.note = `赞助位 7 天投放 · ${target.name}`;
         inv.history = [{ id: card.id, item: card.item, at: card.usedAt, note: card.note, kind: "use" }, ...(Array.isArray(inv.history) ? inv.history : [])].slice(0, REWARD_INVENTORY_HISTORY);
         await rewardInventoryWrite(env, sid, inv);
       }
@@ -12069,7 +12169,7 @@ async function handleApiInner(request, env, ctx) {
         ? await walletSnapshot(env, sid)
         : await addPoints(env, sid, -pkg.price, {
             type: "ad",
-            note: `投放广告位 · ${product.name}（${sideLabel} · ${pkg.days} 天）`,
+            note: `投放广告位 · ${target.name}（${sideLabel} · ${pkg.days} 天）`,
             ref: slot.id,
           });
       return json(request, { ok: true, slot, balance: wallet.balance, usedCard: usedAdCard || undefined });

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { ArrowUpRight, Plus } from "lucide-react";
 import { p } from "@/lib/paths";
-import { loadActive, MAX_SLOTS, type ActiveSponsorData, type SponsorAd } from "@/lib/sponsor-active";
+import { adCtaLabel, loadActive, MAX_SLOTS, type ActiveSponsorData, type SponsorAd } from "@/lib/sponsor-active";
 import type { Locale } from "@/i18n";
 import { usesEnglishCopy } from "@/i18n";
 
@@ -93,7 +93,7 @@ export default function AdRail({ locale = "zh", side = "right" }: { locale?: Loc
                   href={ad.url}
                   className="mt-auto flex h-6 w-full items-center justify-center gap-1 rounded-full bg-accent text-[11px] font-medium text-accent-foreground transition-opacity hover:opacity-90"
                 >
-                  {en ? "Visit" : "访问"}
+                  {adCtaLabel(ad.targetType, en)}
                   <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
                 </a>
               </div>

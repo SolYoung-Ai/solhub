@@ -5,21 +5,26 @@ import { base } from "@/lib/api-base";
 import { p } from "@/lib/paths";
 import { openTopUp } from "@/lib/topup";
 import { fetchRewards, type RewardCard } from "@/lib/rewards";
+import { adCtaLabel, type AdTargetType } from "@/lib/sponsor-active";
 import type { Locale } from "@/i18n";
 import { usesEnglishCopy } from "@/i18n";
 
 /**
  * 广告位购买（积分）
  *
- * 规则跟后端一致：可选全站左栏 / 右栏，时长 7 / 15 / 30 天三档；
- * 扣积分、写一条 ad 明细、生成对应时长有效的广告位。
+ * 规则跟后端一致：可投放内容分产品 / 开发者主页 / 活动三类，可选全站左栏 / 右栏，
+ * 时长 7 / 15 / 30 天三档；扣积分、写一条 ad 明细、生成对应时长有效的广告位。
  * 这里**不做本地乐观扣分** —— 买完重新拉一次 /sponsor/mine，余额与列表都以服务端为准。
  */
 
+type TargetType = AdTargetType;
+
 interface Option {
+  type?: TargetType;
   slug: string;
   name: string;
   desc: string;
+  descEn?: string;
   icon: string;
   url: string;
 }
@@ -31,6 +36,15 @@ interface Slot {
   startAt: string;
   endAt: string;
   side?: "left" | "right";
+  targetType?: TargetType;
+}
+
+function optionKey(o: Pick<Option, "type" | "slug">): string {
+  return `${o.type || "product"}:${o.slug}`;
+}
+
+function optionDesc(o: Option, en: boolean): string {
+  return en ? o.descEn || o.desc : o.desc;
 }
 
 interface AdPackage {
@@ -58,6 +72,7 @@ interface RailAd {
   url: string;
   ownerHandle: string;
   side?: "left" | "right";
+  targetType?: TargetType;
 }
 
 function dayText(iso: string, en: boolean): string {
@@ -86,6 +101,7 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
   const [data, setData] = useState<AdsData | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "guest" | "error">("loading");
   const [picked, setPicked] = useState("");
+  const [kind, setKind] = useState<TargetType>("product");
   const [side, setSide] = useState<"left" | "right">("right");
   const [days, setDays] = useState(PUBLIC_DAYS);
   const [busy, setBusy] = useState(false);
@@ -101,6 +117,14 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
   const usingCard = useAdCard && hasAdCard;
   const activePrice = usingCard ? 0 : pkg.price;
   const sideLabel = side === "left" ? (en ? "left rail" : "左侧栏") : en ? "right rail" : "右侧栏";
+  const options = data?.options || [];
+  const pickedOption = options.find((o) => optionKey(o) === picked) || null;
+  const kindCounts: Record<TargetType, number> = {
+    product: options.filter((o) => (o.type || "product") === "product").length,
+    developer: options.filter((o) => o.type === "developer").length,
+    event: options.filter((o) => o.type === "event").length,
+  };
+  const kindOptions = options.filter((o) => (o.type || "product") === kind);
 
   const load = useCallback(async () => {
     try {
@@ -116,11 +140,22 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
       const json = (await res.json()) as AdsData & { ok?: boolean };
       setData(json);
       setState("ready");
+      const opts = json.options || [];
+      const products = opts.filter((o) => (o.type || "product") === "product");
       /* 从「我的产品 → 投成赞助卡」跳来时带 ?slug=，自动预选，少一步操作 */
       try {
         const wanted = new URLSearchParams(window.location.search).get("slug") || "";
-        if (wanted && (json.options || []).some((o) => o.slug === wanted)) setPicked(wanted);
+        const hit = wanted ? products.find((o) => o.slug === wanted) : null;
+        if (hit) {
+          setKind("product");
+          setPicked(optionKey(hit));
+        }
       } catch { /* 地址栏解析失败就保持未选 */ }
+      /* 没有可投产品时默认落到其它有内容的类型，少点一次 */
+      if (!products.length) {
+        if (opts.some((o) => o.type === "developer")) setKind("developer");
+        else if (opts.some((o) => o.type === "event")) setKind("event");
+      }
     } catch {
       setState("error");
     }
@@ -142,7 +177,7 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
   }, [load]);
 
   const buy = async () => {
-    if (!picked || busy) return;
+    if (!pickedOption || busy) return;
     setBusy(true);
     setMsg(null);
     try {
@@ -150,7 +185,8 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          slug: picked,
+          targetType: pickedOption.type || "product",
+          slug: pickedOption.slug,
           side,
           days: usingCard ? 7 : pkg.days,
           ...(usingCard && adCards[0] ? { cardId: adCards[0].id } : {}),
@@ -211,7 +247,7 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
           <h2 className="font-display text-[15px] font-bold text-foreground">{en ? "How it works" : "购买流程与规则"}</h2>
         </div>
         <ol className="space-y-2.5 px-5 py-4 text-[13px] leading-6 text-foreground/80">
-          <li>{en ? "1. Sign in and pick a product listed under your account." : "1. 登录后，从自己名下的已收录产品里选一个要展示的产品。"}</li>
+          <li>{en ? "1. Sign in and pick what to feature: a product listed under your account, your developer profile, or an approved event that has not ended." : "1. 登录后选择要投放的内容：自己名下的已收录产品、自己的开发者主页，或已通过且未结束的活动。"}</li>
           <li>{en ? "2. Choose left or right rail and a duration: 7 days 1,800 · 15 days 3,200 · 30 days 5,600 points (or use a 7-day sponsor card)." : "2. 选择左栏或右栏与投放时长：7 天 1800 · 15 天 3200 · 30 天 5600 积分，或使用「赞助 7 天投放卡」免费抵扣。"}</li>
           <li>{en ? "3. The card appears in your chosen rail across the site for the full duration; on phones and narrow windows (under 1024px) it shows in the horizontal Sponsored picks strip — always marked “Sponsored”." : "3. 卡片会在全站对应侧的赞助栏展示所购时长，手机与窄窗口（宽度不足 1024px）也会在内容区「赞助推荐」横向条展示，并明确标注「赞助」。"}</li>
           <li>{en ? "4. Paid slots never change organic product ranking or buy a verified badge." : "4. 付费赞助不改变自然产品排名，也买不到「已核验」徽章。"}</li>
@@ -221,16 +257,13 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
           <ul className="mt-1.5 space-y-1">
             <li>{en ? "Placement: the left or right sponsor rail on Home, Products, Community, Events, Developers and My points pages (up to 6 cards per rail per page); on phones and narrow windows under 1024px, a horizontal Sponsored picks strip at the top of the content shows cards from both rails." : "展示位置：首页、产品、社区、活动、开发者、我的积分等页面的左侧栏或右侧栏（每栏最多 6 格）；手机与窄窗口（宽度不足 1024px）在内容区顶部以「赞助推荐」横向条展示，左右两栏在投的卡都会出现。"}</li>
             <li>{en ? "Duration: 7, 15 or 30 days from booking, then automatically removed; renew anytime." : "展示时长：可选 7 / 15 / 30 天，投放后连续展示，到期自动下架，可随时续投。"}</li>
-            <li>{en ? "Card: your product icon, name, one-line pitch and a direct link, always labeled “Sponsored”." : "卡片样式：产品图标、名称、一句话介绍与直达链接，始终标注「赞助」。"}</li>
+            <li>{en ? "Card: icon / avatar / event cover, name, one-line pitch and a direct link, always labeled “Sponsored”; the button reads Visit, View profile or View event to match what you feature." : "卡片样式：产品图标 / 头像 / 活动封面、名称、一句话介绍与直达链接，始终标注「赞助」；按钮会按类型显示「访问 / 查看主页 / 查看活动」。"}</li>
             <li>{en ? "Exposure: we don't have historical impression/click statistics to promise a number yet. Actual views depend on page traffic; no guaranteed impressions are sold." : "预计曝光：站内暂无历史曝光 / 点击统计，因此不承诺具体曝光量；实际曝光取决于页面访问量，按展示位置和时长售卖，不保证曝光数字。"}</li>
           </ul>
         </div>
       </section>
     </div>
   );
-
-  /* 左栏选中的产品（未登录 / 加载中时为空，预览卡显示占位） */
-  const pickedOption = data?.options.find((o) => o.slug === picked) || null;
 
   /* 侧栏实时预览：整列只拼赞助栏——「你的卡片」+ 当前在投赞助卡 + 其余待售空位；按所选左/右栏过滤 */
   const railTotal = Math.max(1, Math.min(6, railSlots));
@@ -270,19 +303,19 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
               )}
               <div className="min-w-0 flex-1 pr-10">
                 <p className="truncate text-[12px] font-bold leading-[1.25] text-foreground">
-                  {pickedOption ? pickedOption.name : en ? "Your product" : "你的产品"}
+                  {pickedOption ? pickedOption.name : en ? "Your card" : "你的内容"}
                 </p>
                 <p className="mt-0.5 line-clamp-2 text-[10.5px] leading-[1.35] text-muted-foreground">
                   {pickedOption
-                    ? pickedOption.desc
+                    ? optionDesc(pickedOption, en)
                     : en
-                      ? "Pick a product on the left to preview the live card here."
-                      : "在左侧选择产品后，这里会显示实际卡片。"}
+                      ? "Pick an item on the left to preview the live card here."
+                      : "在左侧选择要投放的内容后，这里会显示实际卡片。"}
                 </p>
               </div>
             </div>
             <span className="mt-auto flex h-5 w-full items-center justify-center gap-1 rounded-full bg-accent text-[10.5px] font-medium text-accent-foreground">
-              {en ? "Visit" : "访问"}
+              {adCtaLabel(pickedOption?.type, en)}
               <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
             </span>
           </div>
@@ -321,7 +354,7 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
                 </div>
               </div>
               <span className="mt-auto flex h-5 w-full items-center justify-center gap-1 rounded-full border border-border text-[10.5px] font-medium text-foreground">
-                {en ? "Visit" : "访问"}
+                {adCtaLabel(ad.targetType, en)}
                 <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
               </span>
             </div>
@@ -451,7 +484,7 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
             </span>
             <h2 className="mt-3 font-display text-base font-extrabold text-foreground">{en ? "Sign in to book a slot" : "登录后即可购买赞助位"}</h2>
             <p className="mx-auto mt-1.5 max-w-md text-[13px] leading-6 text-muted-foreground">
-              {en ? "Choose one of your listed products and pay with points. New here? Create an account first." : "登录后选择名下已收录的产品并用积分投放；还没有账号可以先免费注册。"}
+              {en ? "Sign in to feature your product, your developer profile or an approved event with points. New here? Create an account first." : "登录后可以投放自己名下的产品、开发者主页或已通过的活动，用积分购买；还没有账号可以先免费注册。"}
             </p>
             <div className="mt-4 flex flex-wrap justify-center gap-2">
               <a href={p("/login/?next=/sponsor/", locale)} className="btn btn-accent btn-lg">
@@ -564,33 +597,87 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
         </div>
       </section>
 
-      {/* 选产品 */}
+      {/* 选投放内容：产品 / 开发者主页 / 活动 */}
       <section className="mt-4 overflow-hidden card">
         <div className="border-b border-border bg-secondary/30 px-5 py-3.5">
-          <h2 className="font-display text-[15px] font-bold text-foreground">{en ? "Pick a product" : "选择要投放的产品"}</h2>
+          <h2 className="font-display text-[15px] font-bold text-foreground">{en ? "Pick what to feature" : "选择要投放的内容"}</h2>
           <p className="mt-0.5 text-[12px] text-muted-foreground">
             {en
-              ? "Only products listed under your account can be featured."
-              : "只能投放你自己名下的产品（已收录到目录的）。"}
+              ? "Feature your own listed product, your developer profile, or an approved event that has not ended."
+              : "可以投放自己名下的已收录产品、自己的开发者主页，或已通过且未结束的活动。"}
           </p>
         </div>
-        {data.options.length === 0 ? (
+        <div className="flex flex-wrap gap-1.5 border-b border-border px-5 py-3">
+          {(
+            [
+              { key: "product", zh: "产品", en: "Products" },
+              { key: "developer", zh: "开发者", en: "Developer" },
+              { key: "event", zh: "活动", en: "Events" },
+            ] as const
+          ).map((t) => (
+            <button
+              key={t.key}
+              type="button"
+              aria-pressed={kind === t.key}
+              onClick={() => {
+                setKind(t.key);
+                setPicked("");
+              }}
+              className="chip"
+            >
+              {en ? t.en : t.zh}
+              <span className="chip-count">{kindCounts[t.key]}</span>
+            </button>
+          ))}
+        </div>
+        {kindOptions.length === 0 ? (
           <div className="px-5 py-10 text-center">
-            <p className="text-[13px] font-medium text-foreground/70">{en ? "No product to feature yet" : "还没有可投放的产品"}</p>
-            <p className="mt-1 text-[12px] text-muted-foreground">{en ? "Submit a product first — it goes live once the link opens." : "先提交一个产品，链接能打开就会自动收录。"}</p>
-            <a href={p("/submit/", locale)} className="btn btn-accent mt-4">
-              {en ? "Submit a product" : "去提交产品"}
-            </a>
+            <p className="text-[13px] font-medium text-foreground/70">
+              {kind === "product"
+                ? en
+                  ? "No product to feature yet"
+                  : "还没有可投放的产品"
+                : kind === "developer"
+                  ? en
+                    ? "No developer profile to feature yet"
+                    : "还没有可投放的开发者主页"
+                  : en
+                    ? "No event to feature yet"
+                    : "还没有可投放的活动"}
+            </p>
+            <p className="mt-1 text-[12px] text-muted-foreground">
+              {kind === "product"
+                ? en
+                  ? "Submit a product first — it goes live once the link opens."
+                  : "先提交一个产品，链接能打开就会自动收录。"
+                : kind === "developer"
+                  ? en
+                    ? "Your developer profile becomes available automatically after sign-in."
+                    : "登录后会自动读取你自己的开发者主页。"
+                  : en
+                    ? "Only approved events that have not ended can be featured."
+                    : "发起活动并审核通过、尚未结束后就可以投放。"}
+            </p>
+            {kind === "product" ? (
+              <a href={p("/submit/", locale)} className="btn btn-accent mt-4">
+                {en ? "Submit a product" : "去提交产品"}
+              </a>
+            ) : kind === "event" ? (
+              <a href={p("/events/create/", locale)} className="btn btn-accent mt-4">
+                {en ? "Create an event" : "去发起活动"}
+              </a>
+            ) : null}
           </div>
         ) : (
           <ul className="divide-y divide-border">
-            {data.options.map((o) => {
-              const on = picked === o.slug;
+            {kindOptions.map((o) => {
+              const key = optionKey(o);
+              const on = picked === key;
               return (
-                <li key={o.slug}>
+                <li key={key}>
                   <button
                     type="button"
-                    onClick={() => setPicked(on ? "" : o.slug)}
+                    onClick={() => setPicked(on ? "" : key)}
                     className={`flex w-full items-center gap-3 px-5 py-3 text-left transition-colors ${on ? "bg-accent/5" : "hover:bg-secondary/40"}`}
                   >
                     {o.icon ? (
@@ -602,7 +689,7 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
                     )}
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[13px] font-semibold text-foreground">{o.name}</span>
-                      <span className="mt-0.5 line-clamp-1 block text-[12px] text-muted-foreground">{o.desc}</span>
+                      <span className="mt-0.5 line-clamp-1 block text-[12px] text-muted-foreground">{optionDesc(o, en)}</span>
                     </span>
                     <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${on ? "border-accent bg-accent text-white" : "border-border"}`}>
                       {on && <Check className="h-3 w-3" aria-hidden="true" />}
