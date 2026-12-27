@@ -2658,7 +2658,7 @@ function verificationMailHtml(code, purposeText, siteName) {
     <span style="font-size:32px;font-weight:700;letter-spacing:6px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace">${code}</span>
   </div>
   <p style="margin:0 0 8px;line-height:1.7;color:#666;font-size:13px">验证码 <strong>10 分钟</strong>内有效，仅可使用一次。若非本人操作，请忽略本邮件。</p>
-  <p style="margin:0 0 8px;line-height:1.7;color:#999;font-size:12px">${siteName} 只会用这个邮箱给你发送验证码与账户安全通知。</p>
+  <p style="margin:0 0 8px;line-height:1.7;color:#999;font-size:12px">${siteName} 会用这个邮箱给你发送验证码、账户安全通知，以及可随时回复退订的活动通知。</p>
   <p style="margin:0;padding-top:12px;border-top:1px solid #eee;line-height:1.7;color:#999;font-size:12px">想法，在这里长成果实。 · 独立产品的果园</p>
 </div>`;
 }
@@ -13236,6 +13236,217 @@ async function readSiteTrafficSnapshot(env) {
   }
 }
 
+/* ---------------- 一次性活动群发邮件（北京时间 2026-12-28 08:00 开始） ----------------
+   通过现有阿里云 DirectMail 发送给所有有有效邮箱的注册账号（排除 *.local 内部占位地址）。
+   08:00–08:20 窗口内由多个 cron 分批发送（每批最多 30 封，控制在免费版子请求上限内），
+   进度写入 KV，已成功的不重复发；失败最多重试 3 次。 */
+const MAIL_BROADCAST_KEY = "mail:broadcast:new-year-2027:v1";
+const MAIL_BROADCAST_DUE_MS = Date.parse("2026-12-28T00:00:00.000Z"); // 2026-12-28 08:00 北京时间
+const MAIL_BROADCAST_WINDOW_MS = 20 * 60 * 1000;
+const MAIL_BROADCAST_BATCH = 30;
+const MAIL_BROADCAST_CONCURRENCY = 5;
+const MAIL_BROADCAST_SUBJECT = "SolHub 新年首投季：赞助位首投 5 折｜50% off your first sponsor slot";
+
+function mailBroadcastText() {
+  return `你好，
+
+SolHub 正在做「新年首投季」活动：首次投放赞助位 5 折，活动到 1 月 7 日结束。
+
+【活动时间】
+2026-12-28 00:00 至 2027-01-07 24:00（北京时间）
+
+【活动优惠】
+· 首投 5 折：仅 7 天档，限前 12 名，每个账号一次
+  顶部首位 1800 → 900 积分
+  靠前推荐位 1500 → 750 积分
+  标准位 1200 → 600 积分
+· 买长送长：15 天送 5 天（共 20 天）；30 天送 12 天（共 42 天）
+· 投放卡加赠：用 7 天投放卡投放，不扣积分，再送 3 天（共 10 天）
+
+【怎么参加】
+1. 打开 https://solhub.work/sponsor/
+2. 在左栏或右栏点击一个空位
+3. 选择时长和要展示的内容，支付后立即上线
+
+赞助卡会出现在首页、产品、社区、活动、开发者等页面的左右栏固定位置，始终标注「赞助」，不影响自然排名。
+
+活动规则与剩余名额：https://solhub.work/campaign/
+
+不想再收到这类活动邮件？直接回复本邮件，或发邮件至 solhub@agent.qq.com 退订。
+
+— SolHub
+solhub.work
+
+----------------------------------------
+
+Hi,
+
+SolHub is running a New Year First-Sponsor Campaign: 50% off your first sponsored slot, now through Jan 7.
+
+Dates
+Dec 28, 2026 00:00 – Jan 7, 2027 24:00 (UTC+8)
+
+Offers
+· 50% off your first 7-day slot — first 12 orders only, once per account
+  Top slot: 1,800 → 900 pts
+  Front slot: 1,500 → 750 pts
+  Standard slot: 1,200 → 600 pts
+· Longer plans: 15 days +5 free (20 total); 30 days +12 free (42 total)
+· Sponsor card: use a 7-day card during the campaign for +3 extra days (10 total), no points deducted
+
+How to join
+1. Open https://solhub.work/sponsor/
+2. Click any empty slot in the left or right rail
+3. Pick a duration and what to feature, then pay — your card goes live right away
+
+Sponsored cards appear in fixed rail slots across Home, Products, Community, Events and Developers pages, always labeled “Sponsored”, and never change organic ranking.
+
+Rules & remaining quota: https://solhub.work/campaign/
+
+Don't want campaign emails? Reply to this email or email solhub@agent.qq.com to opt out.
+
+— SolHub
+solhub.work`;
+}
+
+function mailBroadcastHtml() {
+  const accent = "#E8752E";
+  return `<div style="margin:0;padding:0;background:#f7f6f3">
+<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;max-width:560px;margin:0 auto;padding:28px 24px;color:#1a1a1a;background:#ffffff">
+  <img src="https://solhub.work/solhub-mark.png?v=3" width="40" height="40" alt="SolHub" style="display:block;width:40px;height:40px;border-radius:10px;margin:0 0 16px;border:0">
+  <h1 style="margin:0 0 6px;font-size:21px;line-height:1.4">新年首投季：首次投放赞助位 5 折</h1>
+  <p style="margin:0 0 18px;font-size:13px;line-height:1.6;color:#666">2026-12-28 00:00 至 2027-01-07 24:00（北京时间）</p>
+  <p style="margin:0 0 16px;font-size:14px;line-height:1.7;color:#333">你好，SolHub 正在做「新年首投季」活动：首次投放赞助位 5 折，活动到 1 月 7 日结束。</p>
+  <div style="margin:0 0 16px;padding:14px 16px;background:#faf7f4;border:1px solid #f0dfd1;border-radius:10px;font-size:14px;line-height:1.8;color:#333">
+    <strong>首投 5 折</strong>（仅 7 天档 · 限前 12 名 · 每个账号一次）<br>
+    顶部首位 1800 → <strong>900 积分</strong><br>
+    靠前推荐位 1500 → <strong>750 积分</strong><br>
+    标准位 1200 → <strong>600 积分</strong>
+  </div>
+  <ul style="margin:0 0 16px;padding-left:20px;font-size:14px;line-height:1.8;color:#333">
+    <li><strong>买长送长</strong>：15 天送 5 天（共 20 天）；30 天送 12 天（共 42 天）</li>
+    <li><strong>投放卡加赠</strong>：用 7 天投放卡投放，不扣积分，再送 3 天（共 10 天）</li>
+  </ul>
+  <p style="margin:0 0 8px;font-size:14px;line-height:1.7;color:#333"><strong>怎么参加</strong></p>
+  <ol style="margin:0 0 18px;padding-left:20px;font-size:14px;line-height:1.8;color:#333">
+    <li>打开 <a href="https://solhub.work/sponsor/" style="color:${accent};text-decoration:none">solhub.work/sponsor</a></li>
+    <li>在左栏或右栏点击一个空位</li>
+    <li>选择时长和要展示的内容，支付后立即上线</li>
+  </ol>
+  <p style="margin:0 0 20px;font-size:13px;line-height:1.7;color:#666">赞助卡会出现在首页、产品、社区、活动、开发者等页面的左右栏固定位置，始终标注「赞助」，不影响自然排名。</p>
+  <a href="https://solhub.work/sponsor/" style="display:inline-block;padding:10px 22px;background:${accent};color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;border-radius:999px">去选位投放</a>
+  <p style="margin:14px 0 0;font-size:12px;line-height:1.6;color:#888">活动规则与剩余名额：<a href="https://solhub.work/campaign/" style="color:${accent};text-decoration:none">solhub.work/campaign</a></p>
+  <div style="margin:22px 0;border-top:1px solid #eee"></div>
+  <h2 style="margin:0 0 6px;font-size:18px;line-height:1.4">New Year First-Sponsor Campaign: 50% off your first sponsored slot</h2>
+  <p style="margin:0 0 18px;font-size:13px;line-height:1.6;color:#666">Dec 28, 2026 00:00 – Jan 7, 2027 24:00 (UTC+8)</p>
+  <p style="margin:0 0 16px;font-size:14px;line-height:1.7;color:#333">Hi, SolHub is running a New Year First-Sponsor Campaign: 50% off your first sponsored slot, now through Jan 7.</p>
+  <div style="margin:0 0 16px;padding:14px 16px;background:#faf7f4;border:1px solid #f0dfd1;border-radius:10px;font-size:14px;line-height:1.8;color:#333">
+    <strong>50% off your first 7-day slot</strong> (first 12 orders only · once per account)<br>
+    Top slot: 1,800 → <strong>900 pts</strong><br>
+    Front slot: 1,500 → <strong>750 pts</strong><br>
+    Standard slot: 1,200 → <strong>600 pts</strong>
+  </div>
+  <ul style="margin:0 0 16px;padding-left:20px;font-size:14px;line-height:1.8;color:#333">
+    <li><strong>Longer plans</strong>: 15 days +5 free (20 total); 30 days +12 free (42 total)</li>
+    <li><strong>Sponsor card</strong>: use a 7-day card during the campaign for +3 extra days (10 total), no points deducted</li>
+  </ul>
+  <p style="margin:0 0 8px;font-size:14px;line-height:1.7;color:#333"><strong>How to join</strong></p>
+  <ol style="margin:0 0 18px;padding-left:20px;font-size:14px;line-height:1.8;color:#333">
+    <li>Open <a href="https://solhub.work/sponsor/" style="color:${accent};text-decoration:none">solhub.work/sponsor</a></li>
+    <li>Click any empty slot in the left or right rail</li>
+    <li>Pick a duration and what to feature, then pay — your card goes live right away</li>
+  </ol>
+  <p style="margin:0 0 20px;font-size:13px;line-height:1.7;color:#666">Sponsored cards appear in fixed rail slots across Home, Products, Community, Events and Developers pages, always labeled “Sponsored”, and never change organic ranking.</p>
+  <a href="https://solhub.work/sponsor/" style="display:inline-block;padding:10px 22px;background:${accent};color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;border-radius:999px">Pick a slot</a>
+  <p style="margin:14px 0 0;font-size:12px;line-height:1.6;color:#888">Rules &amp; remaining quota: <a href="https://solhub.work/campaign/" style="color:${accent};text-decoration:none">solhub.work/campaign</a></p>
+  <div style="margin:22px 0 8px;border-top:1px solid #eee"></div>
+  <p style="margin:0;font-size:12px;line-height:1.7;color:#999">不想再收到这类活动邮件？直接回复本邮件，或发邮件至 solhub@agent.qq.com 退订。<br>Don't want campaign emails? Reply to this email or email solhub@agent.qq.com to opt out.</p>
+  <p style="margin:8px 0 0;font-size:12px;line-height:1.6;color:#999">— SolHub · <a href="https://solhub.work/" style="color:#999;text-decoration:underline">solhub.work</a></p>
+</div>
+</div>`;
+}
+
+async function runMailBroadcast(env) {
+  const now = Date.now();
+  if (!env || !env.PROFILES) return null;
+  if (now < MAIL_BROADCAST_DUE_MS || now >= MAIL_BROADCAST_DUE_MS + MAIL_BROADCAST_WINDOW_MS) return null;
+  let state = null;
+  try {
+    state = await kvGetJSON(env, MAIL_BROADCAST_KEY, null);
+  } catch { state = null; }
+  state = state && typeof state === "object" ? state : {};
+  if (state.doneAt) return state;
+  const sent = state.sent && typeof state.sent === "object" ? { ...state.sent } : {};
+  const failed = state.failed && typeof state.failed === "object" ? { ...state.failed } : {};
+
+  const idx = await readProfileIndex(env);
+  const recipients = [];
+  const seen = new Set();
+  for (const raw of (Array.isArray(idx && idx.emails) ? idx.emails : [])) {
+    const email = String(raw || "").trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) continue;
+    /* 内部占位邮箱（*.local）无法投递，跳过避免硬退信 */
+    if (/\.local$/i.test(email.split("@")[1] || "")) continue;
+    if (seen.has(email)) continue;
+    seen.add(email);
+    recipients.push(email);
+  }
+  const pending = recipients.filter((email) => {
+    if (sent[email]) return false;
+    const f = failed[email];
+    return !(f && Number(f.attempts) >= 3);
+  });
+  if (!pending.length) {
+    const done = recipients.every((email) => sent[email]);
+    const next = {
+      ...state,
+      recipients: recipients.length,
+      sent,
+      failed,
+      updatedAt: new Date().toISOString(),
+      ...(done ? { doneAt: state.doneAt || new Date().toISOString() } : {}),
+    };
+    await kvPutJSON(env, MAIL_BROADCAST_KEY, next);
+    return next;
+  }
+
+  const batch = pending.slice(0, MAIL_BROADCAST_BATCH);
+  const html = mailBroadcastHtml();
+  const text = mailBroadcastText();
+  let cursor = 0;
+  const worker = async () => {
+    while (cursor < batch.length) {
+      const email = batch[cursor++];
+      const res = await sendMail(env, { to: email, subject: MAIL_BROADCAST_SUBJECT, html, text });
+      if (res && res.ok) {
+        sent[email] = new Date().toISOString();
+        delete failed[email];
+      } else {
+        const prev = failed[email] && typeof failed[email] === "object" ? failed[email] : {};
+        failed[email] = {
+          at: new Date().toISOString(),
+          error: (res && res.error) || "send failed",
+          attempts: (Number(prev.attempts) || 0) + 1,
+        };
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(MAIL_BROADCAST_CONCURRENCY, batch.length) }, () => worker()));
+  const allDone = recipients.every((email) => sent[email]);
+  const next = {
+    ...state,
+    startedAt: state.startedAt || new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    recipients: recipients.length,
+    sent,
+    failed,
+    ...(allDone ? { doneAt: new Date().toISOString() } : {}),
+  };
+  await kvPutJSON(env, MAIL_BROADCAST_KEY, next);
+  console.log(`[broadcast] sent=${Object.keys(sent).length}/${recipients.length} failed=${Object.keys(failed).length}`);
+  return next;
+}
+
 async function runScheduledVerification(env) {
   if (!env || !env.PROFILES) return { checked: 0, verified: 0 };
   const community = await readCommunity(env);
@@ -13320,28 +13531,44 @@ async function runScheduledVerification(env) {
 export default {
   async scheduled(event, env, ctx) {
     const cron = String((event && event.cron) || "");
-    /* 两个定时任务共用入口：每日核验（0 6 * * *）与名录快照刷新（每小时）。
-       快照刷新只做一次整包扫描并写单键，避免各机房请求各自逐键读用户记录。 */
-    const snapshotCron = cron && cron !== "0 6 * * *";
-    const run = (snapshotCron
-      ? refreshCreatorsSnapshot(env, String(env.SITE_ORIGIN || SITE_BASE))
+    const tasks = [];
+    /* 每日核验（0 6 * * * / 北京时间 14:00） */
+    if (cron === "0 6 * * *") {
+      tasks.push(
+        runScheduledVerification(env).catch((err) => {
+          console.error("[auto-verify] 定时核验失败:", err && err.message ? err.message : err);
+        }),
+      );
+    } else if (cron === "0 * * * *") {
+      /* 每小时整点：名录快照 + 全站流量快照（只做一次整包扫描并写单键） */
+      tasks.push(
+        refreshCreatorsSnapshot(env, String(env.SITE_ORIGIN || SITE_BASE))
           .then((snap) => {
             console.log(`[creators] snapshot refreshed: users=${snap.list.length}`);
           })
-          .then(async () => {
-            /* 全站流量快照同跑：不过期不重复请求 Cloudflare */
-            const { fresh } = await readSiteTrafficSnapshot(env);
-            if (fresh) return;
-            const snap = await refreshSiteTraffic(env);
-            if (snap) console.log(`[traffic] site snapshot refreshed: visitors=${snap.visitors}`);
-          })
-      : runScheduledVerification(env)
-    ).catch((err) => {
-      console.error(
-        snapshotCron ? "[creators] 快照刷新失败:" : "[auto-verify] 定时核验失败:",
-        err && err.message ? err.message : err,
+          .catch((err) => {
+            console.error("[creators] 快照刷新失败:", err && err.message ? err.message : err);
+          }),
+        (async () => {
+          const { fresh } = await readSiteTrafficSnapshot(env);
+          if (fresh) return;
+          const snap = await refreshSiteTraffic(env);
+          if (snap) console.log(`[traffic] site snapshot refreshed: visitors=${snap.visitors}`);
+        })().catch((err) => {
+          console.error("[traffic] 流量快照刷新失败:", err && err.message ? err.message : err);
+        }),
       );
-    });
+    }
+    /* 活动群发：08:00 整点随每小时任务开始，额外 08:02/08:04/08:06/08:08（UTC 00:02/04/06/08）
+       的 trigger 继续分批发送；不在活动窗口内时直接跳过。 */
+    if (cron !== "0 6 * * *") {
+      tasks.push(
+        runMailBroadcast(env).catch((err) => {
+          console.error("[broadcast] 群发任务失败:", err && err.message ? err.message : err);
+        }),
+      );
+    }
+    const run = Promise.all(tasks);
     if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(run);
     else await run;
   },
