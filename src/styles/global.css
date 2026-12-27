@@ -124,21 +124,6 @@ html.dark {
   --shadow-card: 0 1px 0 rgb(255 255 255 / 0.035), 0 12px 28px -20px rgb(0 0 0 / 0.75);
 }
 
-/* 主题切换过渡（仅非 reduced-motion 时） */
-@media (prefers-reduced-motion: no-preference) {
-  html.theme-transition,
-  html.theme-transition *,
-  html.theme-transition *::before,
-  html.theme-transition *::after {
-    transition:
-      background-color 0.25s ease,
-      border-color 0.25s ease,
-      color 0.2s ease,
-      fill 0.2s ease,
-      stroke 0.2s ease;
-  }
-}
-
 /* ---------- App shell：桌面左侧栏 + 手机底部标签栏 ---------- */
 /* 内容列自己撑满一屏并把 Footer 压到底；手机端要同时扣掉顶栏 52px、
    并预留底部标签栏的高度，否则页面会多出一段可滚动的空白，

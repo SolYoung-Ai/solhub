@@ -1029,15 +1029,8 @@ function ThemeButton({ en = false }: { en?: boolean }) {
       if (tc) tc.setAttribute("content", next ? "#0a0908" : "#ffffff");
     };
 
-    /* 普通深浅色切换：只做一次轻量的颜色渐变过渡，不加其他动效 */
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) {
-      apply();
-      return;
-    }
-    root.classList.add("theme-transition");
+    /* 普通深浅色切换：直接切换，不做过渡动画，避免中途出现低对比度的混色帧 */
     apply();
-    window.setTimeout(() => root.classList.remove("theme-transition"), 350);
   };
   /* 两个图标同时渲染，由 html.dark 的 CSS 决定显隐：
      首帧（含 island SSR / hydrate 之前）就是正确图标，不会闪一下月亮。 */
