@@ -182,6 +182,97 @@ html.theme-wipe body {
   }
 }
 
+/* ---------- 主题切换：橙子蹦出 → 爆炸 → 果汁晕染 ----------
+   由 src/lib/theme-fx.ts 在点击瞬间创建临时 overlay，WAAPI 驱动；
+   这里只负责层级、初始状态与形状。结束后整个 .theme-fx 会被移除。 */
+html.theme-fx-on body {
+  pointer-events: none;
+}
+.theme-fx {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+.fx-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+.fx-ink {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  will-change: opacity;
+}
+.fx-cover {
+  position: absolute;
+  inset: 0;
+  background: #f08a4b;
+  opacity: 0;
+}
+.fx-bloom {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: url(#fx-ink-filter);
+  will-change: transform;
+}
+.fx-blob {
+  position: absolute;
+  width: 80px;
+  height: 80px;
+  border-radius: 46% 54% 52% 48% / 50% 45% 55% 50%;
+  background: #f08a4b;
+  opacity: 0;
+  transform-origin: center;
+  will-change: transform;
+}
+.fx-blob.b1 { border-radius: 44% 56% 62% 38% / 56% 42% 58% 44%; background: #f08a4b; }
+.fx-blob.b2 { border-radius: 58% 42% 48% 52% / 44% 58% 42% 56%; background: #e8752e; }
+.fx-blob.b3 { border-radius: 50% 50% 42% 58% / 62% 48% 52% 38%; background: #ffb35c; }
+.fx-blob.b4 { border-radius: 40% 60% 55% 45% / 48% 54% 46% 52%; background: #f7a24b; }
+.fx-ring {
+  position: fixed;
+  width: 90px;
+  height: 90px;
+  border: 6px solid #f08a4b;
+  border-radius: 50%;
+  box-shadow: 0 0 24px rgb(240 138 75 / 0.55);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.16);
+  will-change: transform, opacity;
+}
+.fx-jump {
+  position: fixed;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 10px 18px rgb(0 0 0 / 0.22));
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+.fx-jump img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.fx-drop {
+  position: fixed;
+  border-radius: 50%;
+  opacity: 0;
+  box-shadow: 0 0 6px rgb(240 138 75 / 0.35);
+  will-change: transform, opacity;
+}
+
 /* ---------- App shell：桌面左侧栏 + 手机底部标签栏 ---------- */
 /* 内容列自己撑满一屏并把 Footer 压到底；手机端要同时扣掉顶栏 52px、
    并预留底部标签栏的高度，否则页面会多出一段可滚动的空白，
