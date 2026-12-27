@@ -1,0 +1,107 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import CampaignPromo from "@/islands/CampaignPromo.tsx";
+import { p } from "@/lib/paths";
+import type { Locale } from "@/i18n";
+import { tr } from "@/i18n";
+
+interface Props {
+  locale?: Locale;
+}
+
+const locale = Astro.props.locale ?? "zh";
+const t = (zh: string, en: string, ja: string, ko: string, tw: string) => tr(locale, zh, en, ja, ko, tw);
+
+const metaDesc = t(
+  "SolHub 新年首投季（12/28–1/7）：首次投放 7 天档 5 折（限前 12 名），买 15 天送 5 天、买 30 天送 12 天，用 7 天投放卡再送 3 天。",
+  "SolHub New Year First-Sponsor Campaign (Dec 28 – Jan 7): 50% off your first 7-day slot (first 12 only), +5 days on 15-day plans, +12 days on 30-day plans, +3 days with a sponsor card.",
+  "SolHub 新年初回スポンサーキャンペーン（12/28〜1/7）：初回の 7 日枠 50% OFF（先着 12 名）、15 日プラン +5 日、30 日プラン +12 日、スポンサーカード利用で更に +3 日。",
+  "SolHub 새해 첫 스폰서 캠페인(12/28~1/7): 첫 7일 슬롯 50% 할인(선착순 12명), 15일 플랜 +5일, 30일 플랜 +12일, 스폰서 카드 사용 시 +3일.",
+  "SolHub 新年首投季（12/28–1/7）：首次投放 7 天檔 5 折（限前 12 名），買 15 天送 5 天、買 30 天送 12 天，用 7 天投放卡再送 3 天。",
+);
+---
+
+<BaseLayout title={`${t("新年首投季", "New Year First-Sponsor Campaign", "新年初回スポンサーキャンペーン", "새해 첫 스폰서 캠페인", "新年首投季")} · SolHub`} description={metaDesc} route="/campaign/" locale={locale}>
+  <section class="border-b border-border bg-secondary/30 py-8 sm:py-10">
+    <div class="container-page">
+      <p class="inline-flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent/[0.07] px-2.5 py-0.5 text-[11.5px] font-semibold text-accent">
+        {t("限时活动 · 12/28 – 1/7", "Limited-time · Dec 28 – Jan 7", "期間限定 · 12/28 – 1/7", "기간 한정 · 12/28 – 1/7", "限時活動 · 12/28 – 1/7")}
+      </p>
+      <h1 class="mt-3 font-display text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
+        {t("新年首投季", "New Year First-Sponsor Campaign", "新年初回スポンサーキャンペーン", "새해 첫 스폰서 캠페인", "新年首投季")}
+      </h1>
+      <p class="mt-3 max-w-2xl text-[15px] leading-7 text-muted-foreground">
+        {t(
+          "让好产品在新的一年被更多人看见。活动期间首次投放赞助位可享 7 天档 5 折，所有投放买长送长，手里有 7 天投放卡的用户再送 3 天。",
+          "Start the new year with more eyes on your product. Your first sponsored slot gets 50% off the 7-day plan, longer plans come with bonus days, and 7-day sponsor cards get 3 extra days.",
+          "新年、あなたのプロダクトをもっと多くの人に見てもらいましょう。初回の 7 日枠は 50% OFF、長期プランは日数プレゼント、7 日スポンサーカード利用で更に 3 日プレゼント。",
+          "새해에 더 많은 사람이 내 프로덕트를 보게 하세요. 첫 7일 슬롯 50% 할인, 장기 플랜 보너스 일수, 7일 스폰서 카드 사용 시 3일 추가 증정.",
+          "讓好產品在新的一年被更多人看見。活動期間首次投放贊助位可享 7 天檔 5 折，所有投放買長送長，手上有 7 天投放卡的使用者再送 3 天。",
+        )}
+      </p>
+    </div>
+  </section>
+
+  <section class="py-8 sm:py-10">
+    <div class="container-page max-w-3xl">
+      <CampaignPromo client:load locale={locale} />
+
+      <div class="mt-4 grid gap-3 sm:grid-cols-3">
+        <div class="card p-4">
+          <p class="text-[11px] font-semibold text-accent">{t("首投 5 折", "50% off first slot", "初回 50% OFF", "첫 슬롯 50% 할인", "首投 5 折")}</p>
+          <p class="mt-1 font-display text-[15px] font-bold text-foreground">{t("7 天档半价 · 限前 12 名", "7-day plan · first 12 only", "7 日枠半額・先着 12 名", "7일 플랜 반값 · 선착순 12명", "7 天檔半價 · 限前 12 名")}</p>
+          <ul class="mt-2 space-y-1 text-[12px] leading-5 text-muted-foreground">
+            <li>{t("顶部首位：1800 → 900 积分", "Top slot: 1,800 → 900 pts", "トップ枠：1,800 → 900 ポイント", "최상단 슬롯: 1,800 → 900 포인트", "頂部首位：1800 → 900 積分")}</li>
+            <li>{t("靠前推荐位：1500 → 750 积分", "Front slot: 1,500 → 750 pts", "前方枠：1,500 → 750 ポイント", "앞쪽 추천 슬롯: 1,500 → 750 포인트", "靠前推薦位：1500 → 750 積分")}</li>
+            <li>{t("标准位：1200 → 600 积分", "Standard slot: 1,200 → 600 pts", "標準枠：1,200 → 600 ポイント", "표준 슬롯: 1,200 → 600 포인트", "標準位：1200 → 600 積分")}</li>
+          </ul>
+        </div>
+        <div class="card p-4">
+          <p class="text-[11px] font-semibold text-accent">{t("买长送长", "Longer plan bonus", "長期プラン特典", "장기 플랜 보너스", "買長送長")}</p>
+          <p class="mt-1 font-display text-[15px] font-bold text-foreground">{t("买 15 天送 5 天", "Buy 15 days, get +5", "15 日購入で +5 日", "15일 구매 시 +5일", "買 15 天送 5 天")}</p>
+          <p class="mt-1 text-[12px] leading-5 text-muted-foreground">
+            {t("实得 20 天，按原价付费，不加价。", "20 days in total, at the regular price.", "合計 20 日分、通常価格のまま。", "총 20일, 정가 그대로.", "實得 20 天，按原價付費，不加價。")}
+          </p>
+          <p class="mt-2 font-display text-[15px] font-bold text-foreground">{t("买 30 天送 12 天", "Buy 30 days, get +12", "30 日購入で +12 日", "30일 구매 시 +12일", "買 30 天送 12 天")}</p>
+          <p class="mt-1 text-[12px] leading-5 text-muted-foreground">
+            {t("实得 42 天，适合长期展示。", "42 days in total — best for a long run.", "合計 42 日分、長期掲載に最適。", "총 42일, 장기 노출에 적합.", "實得 42 天，適合長期展示。")}
+          </p>
+        </div>
+        <div class="card p-4">
+          <p class="text-[11px] font-semibold text-accent">{t("投放卡加赠", "Sponsor card bonus", "カード特典", "카드 보너스", "投放卡加贈")}</p>
+          <p class="mt-1 font-display text-[15px] font-bold text-foreground">{t("7 天投放卡 → 实得 10 天", "7-day card → 10 days", "7 日カード → 合計 10 日", "7일 카드 → 총 10일", "7 天投放卡 → 實得 10 天")}</p>
+          <p class="mt-1 text-[12px] leading-5 text-muted-foreground">
+            {t("活动期间使用赞助 7 天投放卡，不扣积分，再额外加送 3 天。", "Use a 7-day sponsor card during the campaign: no points deducted, plus 3 extra days.", "期間中に 7 日スポンサーカードを使うと、ポイント消費なしで更に 3 日追加。", "캠페인 기간에 7일 스폰서 카드를 사용하면 포인트 차감 없이 3일 추가.", "活動期間使用贊助 7 天投放卡，不扣積分，再額外加送 3 天。")}
+          </p>
+        </div>
+      </div>
+
+      <div class="prose-solhub mt-8">
+        <h2>{t("怎么参加", "How to join", "参加方法", "참여 방법", "怎麼參加")}</h2>
+        <ol>
+          <li>{t("登录 SolHub 账号，打开赞助位投放页。", "Sign in and open the sponsor page.", "ログインしてスポンサー掲載ページを開きます。", "로그인 후 스폰서 게재 페이지를 엽니다.", "登入 SolHub 帳號，開啟贊助位投放頁。")}</li>
+          <li>{t("在左栏或右栏预览中点击任意空位选择位置 — 越靠上曝光越好。", "Click any empty slot in the left or right rail preview — higher slots get more attention.", "左右いずれかの空き枠をクリックして位置を選択します（上ほど目立ちます）。", "왼쪽/오른쪽 레일에서 빈 슬롯을 클릭해 위치를 선택하세요. 위쪽일수록 눈에 잘 띕니다.", "在左欄或右欄預覽中點擊任意空位選擇位置 — 越靠上曝光越好。")}</li>
+          <li>{t("选择 7 / 15 / 30 天：首投 7 天自动半价，15/30 天自动加赠天数，提交内容并支付即可生效。", "Pick 7 / 15 / 30 days: the first 7-day booking is automatically half price, 15/30-day plans get bonus days automatically, then choose your content and pay.", "7 / 15 / 30 日を選択すると、初回 7 日は自動で半額、15/30 日は自動で日数追加。内容を選んで支払えば掲載開始です。", "7 / 15 / 30일을 선택하면 첫 7일은 자동 반값, 15/30일은 보너스 일수가 자동 적용됩니다. 콘텐츠를 선택하고 결제하면 게재됩니다.", "選擇 7 / 15 / 30 天：首投 7 天自動半價，15/30 天自動加贈天數，提交內容並付款即可生效。")}</li>
+        </ol>
+
+        <h2>{t("活动细则", "Fine print", "詳細ルール", "세부 규칙", "活動細則")}</h2>
+        <ul>
+          <li>{t("活动时间：2026-12-28 00:00 至 2027-01-07 24:00（北京时间）。以成功付款时间为准。", "Campaign window: Dec 28, 2026 00:00 – Jan 7, 2027 24:00 (UTC+8), based on successful payment time.", "期間：2026-12-28 00:00〜2027-01-07 24:00（北京時間）。決済完了時刻が基準です。", "기간: 2026-12-28 00:00 ~ 2027-01-07 24:00(베이징 시간). 결제 완료 시점 기준입니다.", "活動時間：2026-12-28 00:00 至 2027-01-07 24:00（北京時間），以成功付款時間為準。")}</li>
+          <li>{t("首投 5 折仅限从未投放过赞助位的账号（账号下任何历史投放记录，含已结束/已下架，均不再算首投），每个账号仅一次，仅限 7 天档。", "The first-booking 50% discount is only for accounts with no sponsorship history (including ended or taken-down slots) — once per account, 7-day plan only.", "初回 50% OFF はスポンサー掲載歴のないアカウント限定（終了・取り下げ済みを含む）、1 アカウント 1 回、7 日プランのみ。", "첫 50% 할인은 스폰서 게재 이력이 없는 계정만(종료/내림 포함), 계정당 1회, 7일 플랜 전용입니다.", "首投 5 折僅限從未投放過贊助位的帳號（帳號下任何歷史投放紀錄，含已結束/已下架，均不再算首投），每個帳號僅一次，僅限 7 天檔。")}</li>
+          <li>{t("首投 5 折限前 12 个名额，按付款成功顺序先到先得，名额用完后 7 天档恢复原价。", "The 50% discount is limited to the first 12 orders by successful payment; after that the 7-day plan returns to its regular price.", "初回 50% OFF は先着 12 件まで（決済完了順）。上限に達すると 7 日プランは通常価格に戻ります。", "첫 50% 할인은 결제 성공 순서대로 선착순 12건까지이며, 소진 후 7일 플랜은 정가로 돌아갑니다.", "首投 5 折限前 12 個名額，按付款成功順序先到先得，名額用完後 7 天檔恢復原價。")}</li>
+          <li>{t("加赠天数在付款成功后自动加到到期时间；续费同样享受 15 天送 5 天、30 天送 12 天；活动结束后未到期投放继续正常展示。", "Bonus days are added to the end time automatically after payment; renewals during the campaign also get +5/+12 days; slots stay live until their end time after the campaign ends.", "追加日数は決済後に自動で掲載期限へ加算されます。期間中の更新も +5/+12 日の対象です。終了後も未期限の枠はそのまま掲載されます。", "보너스 일수는 결제 후 만료 시각에 자동 합산됩니다. 기간 중 연장도 +5/+12일 적용되며, 종료 후에도 남은 기간 동안 정상 게재됩니다.", "加贈天數在付款成功後自動加到到期時間；續費同樣享有 15 天送 5 天、30 天送 12 天；活動結束後未到期投放繼續正常展示。")}</li>
+        </ul>
+
+        <p class="mt-6 flex flex-wrap gap-2">
+          <a href={p("/sponsor/", locale)} class="btn btn-accent btn-lg gap-1.5">
+            {t("去选位投放", "Pick a slot", "枠を選ぶ", "자리 선택하기", "去選位投放")}
+            <span aria-hidden="true">→</span>
+          </a>
+          <a href={p("/", locale)} class="btn btn-outline btn-lg">
+            {t("返回首页", "Back to home", "トップへ戻る", "홈으로", "返回首頁")}
+          </a>
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
