@@ -110,6 +110,7 @@ export function playThemeBurst({ apply, nextDark }: ThemeBurstOptions): boolean 
 
   const palette = ["#F08A4B", "#FFB35C", "#E8752E", "#FFD29A", "#F7A24B", "#FF9E3D"];
   const drops = 18;
+
   for (let i = 0; i < drops; i++) {
     const drop = document.createElement("i");
     drop.className = "fx-drop";
@@ -154,7 +155,7 @@ export function playThemeBurst({ apply, nextDark }: ThemeBurstOptions): boolean 
     const end = reach * (0.94 + i * 0.018);
     const dx = (i - 1.5) * 14;
     const dy = (i % 2 === 0 ? -1 : 1) * 12;
-    blob.style.background = palette[i % 3];
+    /* 晕染颜色由 .theme-fx.to-dark / .to-light 的 CSS 变量决定：铺开的是切换后的主题底色 */
     blob.animate(
       [
         { transform: `translate(${dx * 0.4}px, ${dy * 0.4}px) scale(${start}) rotate(${i * 35}deg)`, opacity: 0.96 },

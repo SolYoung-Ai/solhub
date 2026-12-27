@@ -196,6 +196,21 @@ html.theme-fx-on body {
   pointer-events: none;
   contain: strict;
 }
+/* 晕染使用的是「切换后的主题底色」：切深色时深墨铺开，切浅色时纸白铺开 */
+.theme-fx.to-dark {
+  --fx-target: #0b0a09;
+  --fx-ink-1: #0b0a09;
+  --fx-ink-2: #181411;
+  --fx-ink-3: #251f1a;
+  --fx-ink-4: #110f0d;
+}
+.theme-fx.to-light {
+  --fx-target: #ffffff;
+  --fx-ink-1: #ffffff;
+  --fx-ink-2: #fbfaf7;
+  --fx-ink-3: #f1ede6;
+  --fx-ink-4: #ffffff;
+}
 .fx-defs {
   position: absolute;
   width: 0;
@@ -211,7 +226,7 @@ html.theme-fx-on body {
 .fx-cover {
   position: absolute;
   inset: 0;
-  background: #f08a4b;
+  background: var(--fx-target, #0b0a09);
   opacity: 0;
 }
 .fx-bloom {
@@ -228,15 +243,15 @@ html.theme-fx-on body {
   width: 80px;
   height: 80px;
   border-radius: 46% 54% 52% 48% / 50% 45% 55% 50%;
-  background: #f08a4b;
+  background: var(--fx-ink-1, #0b0a09);
   opacity: 0;
   transform-origin: center;
   will-change: transform;
 }
-.fx-blob.b1 { border-radius: 44% 56% 62% 38% / 56% 42% 58% 44%; background: #f08a4b; }
-.fx-blob.b2 { border-radius: 58% 42% 48% 52% / 44% 58% 42% 56%; background: #e8752e; }
-.fx-blob.b3 { border-radius: 50% 50% 42% 58% / 62% 48% 52% 38%; background: #ffb35c; }
-.fx-blob.b4 { border-radius: 40% 60% 55% 45% / 48% 54% 46% 52%; background: #f7a24b; }
+.fx-blob.b1 { border-radius: 44% 56% 62% 38% / 56% 42% 58% 44%; background: var(--fx-ink-1, #0b0a09); }
+.fx-blob.b2 { border-radius: 58% 42% 48% 52% / 44% 58% 42% 56%; background: var(--fx-ink-2, #181411); }
+.fx-blob.b3 { border-radius: 50% 50% 42% 58% / 62% 48% 52% 38%; background: var(--fx-ink-3, #251f1a); }
+.fx-blob.b4 { border-radius: 40% 60% 55% 45% / 48% 54% 46% 52%; background: var(--fx-ink-4, #110f0d); }
 .fx-ring {
   position: fixed;
   width: 90px;
