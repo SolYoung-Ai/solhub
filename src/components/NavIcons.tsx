@@ -45,7 +45,7 @@ export function NavUser({ strokeWidth = NAV_STROKE, ...props }: NavIconProps) {
   return <UserRound strokeWidth={strokeWidth} aria-hidden="true" {...props} />;
 }
 
-/** 助理 · 圆形线条外框 + 两只斜向胶囊深色眼睛（偏右上，像 Grok 一样侧看） */
+/** 助理 · 圆形线条外框 + 两只正视前方的深色胶囊眼睛（正常尺寸也清晰可见） */
 export function NavAssistant({ strokeWidth = NAV_STROKE, ...props }: NavIconProps) {
   return (
     <svg
@@ -59,9 +59,9 @@ export function NavAssistant({ strokeWidth = NAV_STROKE, ...props }: NavIconProp
       {...props}
     >
       <circle cx="12" cy="12" r="9.6" />
-      {/* 眼睛按参考图角度：略向左倾（约 25°），位于右上方，像侧看 */}
-      <rect x="12.95" y="6" width="1.7" height="4.1" rx="0.85" fill="currentColor" stroke="none" transform="rotate(-25 13.8 8.05)" />
-      <rect x="16.9" y="5.4" width="1.7" height="4.1" rx="0.85" fill="currentColor" stroke="none" transform="rotate(-25 17.75 7.45)" />
+      {/* 两眼左右对称、竖直朝前，大小加粗到 18px 下也能一眼看清 */}
+      <rect x="7.9" y="9.4" width="2.2" height="4.4" rx="1.1" fill="currentColor" stroke="none" />
+      <rect x="13.9" y="9.4" width="2.2" height="4.4" rx="1.1" fill="currentColor" stroke="none" />
     </svg>
   );
 }
