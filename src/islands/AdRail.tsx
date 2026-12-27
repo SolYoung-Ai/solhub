@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { ArrowUpRight, Plus } from "lucide-react";
 import { p } from "@/lib/paths";
 import { adCtaLabel, loadActive, MAX_SLOTS, type ActiveSponsorData, type SponsorAd } from "@/lib/sponsor-active";
+import { recordSponsorClick } from "@/lib/sponsor-stats";
+import { useSponsorImpression } from "@/lib/use-sponsor-impression";
 import type { Locale } from "@/i18n";
 import { usesEnglishCopy } from "@/i18n";
 
@@ -19,6 +21,51 @@ import { usesEnglishCopy } from "@/i18n";
  *          列间距和内容容器；左栏与主内容间距始终等于列间距
  *   <1024  顶部横向「赞助推荐」条 AdStrip
  */
+
+function SponsorRailCard({ ad, en }: { ad: SponsorAd; en: boolean }) {
+  const ref = useSponsorImpression<HTMLDivElement>(ad.id);
+  const descText = en ? ad.descEn || ad.desc : ad.desc;
+  return (
+    <div ref={ref} className="card relative flex h-full min-h-[104px] min-w-0 flex-col overflow-hidden">
+      <span className="absolute right-2 top-2 z-10 rounded-full border border-border bg-background/85 px-1.5 py-px text-[9px] font-medium leading-4 text-muted-foreground backdrop-blur">
+        {en ? "Sponsored" : "赞助"}
+      </span>
+      <div className="flex flex-1 flex-col px-3 pb-2 pt-2.5">
+        <div className="mb-1.5 flex items-start gap-2">
+          {ad.icon ? (
+            <img
+              src={ad.icon}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="h-8 w-8 shrink-0 rounded-[10px] border border-border bg-card object-cover"
+            />
+          ) : (
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] border border-border bg-secondary text-[12px] font-bold text-foreground/70">
+              {ad.name.slice(0, 1)}
+            </span>
+          )}
+          <div className="min-w-0 flex-1 pr-10">
+            <p className="truncate text-[12.5px] font-bold leading-[1.3] text-foreground">{ad.name}</p>
+            <p className="mt-0.5 line-clamp-2 text-[11.5px] leading-[1.4] text-muted-foreground">{descText}</p>
+          </div>
+        </div>
+        <a
+          href={ad.url}
+          onClick={() => recordSponsorClick(ad.id)}
+          className="mt-auto flex h-6 w-full items-center justify-center gap-1 rounded-full bg-accent text-[11px] font-medium text-accent-foreground transition-opacity hover:opacity-90"
+        >
+          {adCtaLabel(ad.targetType, en)}
+          <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+        </a>
+      </div>
+      <div className="mt-auto flex items-center justify-between border-t border-border px-3 py-1 text-[10px] text-muted-foreground">
+        <span className="rounded-full border border-border px-1.5 py-px">{en ? "Sponsored" : "赞助"}</span>
+        {ad.ownerHandle && <span className="truncate">@{ad.ownerHandle}</span>}
+      </div>
+    </div>
+  );
+}
 
 export default function AdRail({ locale = "zh", side = "right" }: { locale?: Locale; side?: "left" | "right" }) {
   const en = usesEnglishCopy(locale);
@@ -52,48 +99,9 @@ export default function AdRail({ locale = "zh", side = "right" }: { locale?: Loc
 
   const renderCards = (gridAds: SponsorAd[], gridSaleSlots: number) => (
     <>
-      {gridAds.map((ad) => {
-        const descText = en ? ad.descEn || ad.desc : ad.desc;
-        return (
-          <div key={ad.id} className="card relative flex h-full min-h-[104px] min-w-0 flex-col overflow-hidden">
-            <span className="absolute right-2 top-2 z-10 rounded-full border border-border bg-background/85 px-1.5 py-px text-[9px] font-medium leading-4 text-muted-foreground backdrop-blur">
-              {en ? "Sponsored" : "赞助"}
-            </span>
-            <div className="flex flex-1 flex-col px-3 pb-2 pt-2.5">
-              <div className="mb-1.5 flex items-start gap-2">
-                {ad.icon ? (
-                  <img
-                    src={ad.icon}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    className="h-8 w-8 shrink-0 rounded-[10px] border border-border bg-card object-cover"
-                  />
-                ) : (
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] border border-border bg-secondary text-[12px] font-bold text-foreground/70">
-                    {ad.name.slice(0, 1)}
-                  </span>
-                )}
-                <div className="min-w-0 flex-1 pr-10">
-                  <p className="truncate text-[12.5px] font-bold leading-[1.3] text-foreground">{ad.name}</p>
-                  <p className="mt-0.5 line-clamp-2 text-[11.5px] leading-[1.4] text-muted-foreground">{descText}</p>
-                </div>
-              </div>
-              <a
-                href={ad.url}
-                className="mt-auto flex h-6 w-full items-center justify-center gap-1 rounded-full bg-accent text-[11px] font-medium text-accent-foreground transition-opacity hover:opacity-90"
-              >
-                {adCtaLabel(ad.targetType, en)}
-                <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-              </a>
-            </div>
-            <div className="mt-auto flex items-center justify-between border-t border-border px-3 py-1 text-[10px] text-muted-foreground">
-              <span className="rounded-full border border-border px-1.5 py-px">{en ? "Sponsored" : "赞助"}</span>
-              {ad.ownerHandle && <span className="truncate">@{ad.ownerHandle}</span>}
-            </div>
-          </div>
-        );
-      })}
+      {gridAds.map((ad) => (
+        <SponsorRailCard key={ad.id} ad={ad} en={en} />
+      ))}
 
       {Array.from({ length: gridSaleSlots }, (_, i) => (
         <a

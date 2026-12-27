@@ -19,6 +19,13 @@ export interface AdOption {
   url: string;
 }
 
+export interface AdStats {
+  impressions: number;
+  clicks: number;
+  /** 点击率百分比（0–100，保留 1 位小数） */
+  ctr: number;
+}
+
 export interface AdSlot {
   id: string;
   slug: string;
@@ -43,6 +50,8 @@ export interface AdSlot {
   /** live = 正在展示，ended = 到期，offline = 主动下架 */
   status?: "live" | "ended" | "offline";
   daysLeft?: number;
+  /** 该赞助位累计曝光 / 点击统计（/sponsor/mine 返回） */
+  stats?: AdStats;
 }
 
 export interface AdPackage {
@@ -56,6 +65,7 @@ export interface AdsMineData {
   packages?: AdPackage[];
   balance: number;
   available: number;
+  stats?: AdStats;
   ads: AdSlot[];
   options: AdOption[];
 }

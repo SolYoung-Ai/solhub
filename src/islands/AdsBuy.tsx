@@ -260,7 +260,7 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
             <li>{en ? "Placement: the left or right sponsor rail on Home, Products, Community, Events, Developers and My points pages (up to 6 cards per rail per page); on phones and narrow windows under 1024px, a horizontal Sponsored picks strip at the top of the content shows cards from both rails." : "展示位置：首页、产品、社区、活动、开发者、我的积分等页面的左侧栏或右侧栏（每栏最多 6 格）；手机与窄窗口（宽度不足 1024px）在内容区顶部以「赞助推荐」横向条展示，左右两栏在投的卡都会出现。"}</li>
             <li>{en ? "Duration: 7, 15 or 30 days from booking, then automatically removed; renew anytime." : "展示时长：可选 7 / 15 / 30 天，投放后连续展示，到期自动下架，可随时续投。"}</li>
             <li>{en ? "Card: icon / avatar / event cover / bounty title, name, one-line pitch and a direct link, always labeled “Sponsored”; the button reads Visit, View profile, View event or View bounty to match what you feature." : "卡片样式：产品图标 / 头像 / 活动封面 / 悬赏标题、名称、一句话介绍与直达链接，始终标注「赞助」；按钮会按类型显示「访问 / 查看主页 / 查看活动 / 查看悬赏」。"}</li>
-            <li>{en ? "Exposure: we don't have historical impression/click statistics to promise a number yet. Actual views depend on page traffic; no guaranteed impressions are sold." : "预计曝光：站内暂无历史曝光 / 点击统计，因此不承诺具体曝光量；实际曝光取决于页面访问量，按展示位置和时长售卖，不保证曝光数字。"}</li>
+            <li>{en ? "Exposure: each card records first-party impressions and clicks, visible in “My sponsors” (same visitor deduplicated for 10 minutes). Actual views depend on page traffic; no guaranteed impressions are sold." : "曝光与点击：每张赞助卡都有站内第一方曝光 / 点击统计，可在「我的赞助」查看（同一访客 10 分钟内去重）。实际曝光取决于页面访问量，不承诺固定曝光量。"}</li>
           </ul>
         </div>
       </section>

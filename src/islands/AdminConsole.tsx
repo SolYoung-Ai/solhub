@@ -10,6 +10,7 @@ import {
   Loader2,
   Lock,
   LockOpen,
+  Megaphone,
   RefreshCw,
   Search,
   ShieldCheck,
@@ -31,6 +32,7 @@ import {
   adminRedeemCreate,
   adminRedeemList,
   adminResetPassword,
+  adminSponsorStats,
   adminStats,
   adminUsers,
   adminVerifyUser,
@@ -40,6 +42,7 @@ import {
   unlockAdmin,
   type AdminOrder,
   type AdminRedeemCode,
+  type AdminSponsorStatsData,
   type AdminStats,
   type AdminUser,
 } from "@/lib/admin";
@@ -75,7 +78,9 @@ export default function AdminConsole({ locale = "zh" }: { locale?: Locale }) {
   const [passBusy, setPassBusy] = useState(false);
   const [passErr, setPassErr] = useState<string | null>(null);
   const [stats, setStats] = useState<AdminStats | null>(null);
-  const [tab, setTab] = useState<"users" | "orders" | "redeem">("users");
+  const [tab, setTab] = useState<"users" | "orders" | "redeem" | "sponsors">("users");
+  const [sponsorStats, setSponsorStats] = useState<AdminSponsorStatsData | null>(null);
+  const [sponsorBusy, setSponsorBusy] = useState(false);
   const [q, setQ] = useState("");
   const [users, setUsers] = useState<AdminUser[]>([]);
   /* 充值订单（支付宝 pay:order:* + PayPal pay:pp:order:*） */
@@ -249,6 +254,15 @@ export default function AdminConsole({ locale = "zh" }: { locale?: Locale }) {
     else setError(res.error || "加载失败");
   }, []);
 
+  const loadSponsorStats = useCallback(async () => {
+    setSponsorBusy(true);
+    const res = await adminSponsorStats();
+    setSponsorBusy(false);
+    if (res.status === "ok" && res.data) setSponsorStats(res.data);
+    else if (res.status === "locked") setGate("locked");
+    else setError(res.error || "加载失败");
+  }, []);
+
   /** 支付宝订单：向渠道查询并核销，已付款才到账（与用户侧 /pay/sync 同一套幂等逻辑） */
   const settleOrder = async (o: AdminOrder) => {
     if (orderActionKey) return;
@@ -304,7 +318,8 @@ export default function AdminConsole({ locale = "zh" }: { locale?: Locale }) {
     if (tab === "users") void loadUsers(q);
     if (tab === "orders") void loadOrders();
     if (tab === "redeem") void loadRedeem();
-  }, [gate, tab, q, loadUsers, loadOrders, loadRedeem]);
+    if (tab === "sponsors") void loadSponsorStats();
+  }, [gate, tab, q, loadUsers, loadOrders, loadRedeem, loadSponsorStats]);
 
   const run = async (fn: () => Promise<{ status: string; error?: string }>, okMsg: string, after?: () => void) => {
     setBusy(true);
@@ -399,6 +414,7 @@ export default function AdminConsole({ locale = "zh" }: { locale?: Locale }) {
     { key: "users" as const, label: "注册用户", icon: UserRound },
     { key: "orders" as const, label: "充值订单", icon: Wallet },
     { key: "redeem" as const, label: "兑换码", icon: Ticket },
+    { key: "sponsors" as const, label: "赞助统计", icon: Megaphone },
   ];
 
   return (
@@ -777,6 +793,79 @@ export default function AdminConsole({ locale = "zh" }: { locale?: Locale }) {
               {ppNotice && <span className="text-[12px] text-muted-foreground">{ppNotice}</span>}
             </div>
           </div>
+        </div>
+      )}
+
+      {/* 赞助统计 */}
+      {tab === "sponsors" && (
+        <div className="border-t border-border pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2 text-[12px]">
+              <span className="rounded-full border border-border px-2.5 py-1 text-muted-foreground">
+                总曝光 <b className="text-foreground">{(sponsorStats?.stats.impressions ?? 0).toLocaleString("en-US")}</b>
+              </span>
+              <span className="rounded-full border border-border px-2.5 py-1 text-muted-foreground">
+                总点击 <b className="text-foreground">{(sponsorStats?.stats.clicks ?? 0).toLocaleString("en-US")}</b>
+              </span>
+              <span className="rounded-full border border-border px-2.5 py-1 text-muted-foreground">
+                点击率 <b className="text-foreground">{sponsorStats?.stats.ctr ? `${sponsorStats.stats.ctr.toFixed(1)}%` : "0%"}</b>
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => void loadSponsorStats()}
+              disabled={sponsorBusy}
+              className="inline-flex items-center gap-1 text-[12px] text-accent hover:underline disabled:opacity-50"
+            >
+              <RefreshCw className={`h-3 w-3 ${sponsorBusy ? "animate-spin" : ""}`} /> 刷新
+            </button>
+          </div>
+          <p className="mt-2 text-[12px] text-muted-foreground">
+            按 adId 累计：卡片至少露出一半计一次曝光；同一访客 10 分钟内重复曝光 / 点击只计一次。实际曝光取决于页面流量。
+          </p>
+
+          {sponsorBusy && !sponsorStats && (
+            <div className="flex items-center justify-center gap-2 py-14 text-sm text-muted-foreground">
+              <Loader2 className="h-4 w-4 animate-spin" /> 加载中…
+            </div>
+          )}
+          {!sponsorBusy && sponsorStats && sponsorStats.ads.length === 0 && (
+            <p className="py-14 text-center text-sm text-muted-foreground">暂无赞助位记录</p>
+          )}
+          {sponsorStats && sponsorStats.ads.length > 0 && (
+            <ul className="mt-3 divide-y divide-border border-y border-border">
+              {sponsorStats.ads.map((a) => (
+                <li key={a.id} className="flex items-start gap-3 py-3">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="truncate text-[13px] font-bold text-foreground">{a.name || a.slug || a.id}</span>
+                      <Tag tone={a.side === "left" ? "accent" : "muted"}>{a.side === "left" ? "左栏" : "右栏"}</Tag>
+                      {a.status === "live" ? (
+                        <Tag tone="gold">投放中 · 剩 {a.daysLeft} 天</Tag>
+                      ) : a.status === "offline" ? (
+                        <Tag tone="muted">已下架</Tag>
+                      ) : (
+                        <Tag tone="warn">已到期</Tag>
+                      )}
+                    </div>
+                    <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] text-muted-foreground">
+                      <span>{a.ownerHandle ? `@${a.ownerHandle}` : a.owner || "未知投放人"}</span>
+                      <span>·</span>
+                      <span>{a.targetType === "developer" ? "开发者" : a.targetType === "event" ? "活动" : a.targetType === "bounty" ? "悬赏" : "产品"}</span>
+                      <span>·</span>
+                      <span>{a.days} 天 · {a.price.toLocaleString("en-US")} 积分</span>
+                      {a.endAt && <span>· 到期 {formatAdminTime(a.endAt)}</span>}
+                    </div>
+                    <div className="mt-1 flex flex-wrap items-center gap-3 text-[12px] text-foreground/80">
+                      <span>曝光 <b>{a.stats.impressions.toLocaleString("en-US")}</b></span>
+                      <span>点击 <b>{a.stats.clicks.toLocaleString("en-US")}</b></span>
+                      <span>点击率 <b>{a.stats.ctr ? `${a.stats.ctr.toFixed(1)}%` : "0%"}</b></span>
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       )}
 

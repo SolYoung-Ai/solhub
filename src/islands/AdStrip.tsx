@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Megaphone, Plus } from "lucide-react";
 import { p } from "@/lib/paths";
 import { adCtaLabel, loadActive, MAX_SLOTS, type ActiveSponsorData, type SponsorAd } from "@/lib/sponsor-active";
+import { recordSponsorClick } from "@/lib/sponsor-stats";
+import { useSponsorImpression } from "@/lib/use-sponsor-impression";
 import type { Locale } from "@/i18n";
 import { usesEnglishCopy } from "@/i18n";
 
@@ -17,6 +19,46 @@ import { usesEnglishCopy } from "@/i18n";
  */
 
 const AUTOPLAY_MS = 3000;
+
+function StripSponsorCard({ ad, en, active }: { ad: SponsorAd; en: boolean; active: boolean }) {
+  const ref = useSponsorImpression<HTMLAnchorElement>(ad.id, active);
+  const descText = en ? ad.descEn || ad.desc : ad.desc;
+  return (
+    <a
+      ref={ref}
+      href={ad.url}
+      onClick={() => recordSponsorClick(ad.id)}
+      className="card relative flex h-[64px] w-full shrink-0 snap-start items-center gap-2.5 overflow-hidden px-2.5 transition-colors hover:border-accent/50"
+    >
+      {ad.icon ? (
+        <img
+          src={ad.icon}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="h-9 w-9 shrink-0 rounded-[10px] border border-border bg-card object-cover"
+        />
+      ) : (
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-border bg-secondary text-[13px] font-bold text-foreground/70">
+          {ad.name.slice(0, 1)}
+        </span>
+      )}
+      <span className="min-w-0 flex-1">
+        <span className="flex items-center gap-1">
+          <span className="truncate text-[12.5px] font-bold leading-tight text-foreground">{ad.name}</span>
+          <span className="shrink-0 rounded-full border border-border px-1.5 py-px text-[8.5px] font-medium leading-none text-muted-foreground">
+            {en ? "Ad" : "赞助"}
+          </span>
+        </span>
+        <span className="mt-0.5 block truncate text-[10.5px] leading-tight text-muted-foreground">{descText}</span>
+      </span>
+      <span className="inline-flex h-6 shrink-0 items-center gap-0.5 rounded-full bg-accent px-2.5 text-[10.5px] font-medium text-accent-foreground">
+        {adCtaLabel(ad.targetType, en)}
+        <ArrowUpRight className="h-2.5 w-2.5" aria-hidden="true" />
+      </span>
+    </a>
+  );
+}
 
 export default function AdStrip({ locale = "zh" }: { locale?: Locale }) {
   const en = usesEnglishCopy(locale);
@@ -156,43 +198,9 @@ export default function AdStrip({ locale = "zh" }: { locale?: Locale }) {
             </span>
           </a>
         ) : (
-          shownAds.map((ad) => {
-            const descText = en ? ad.descEn || ad.desc : ad.desc;
-            return (
-              <a
-                key={ad.id}
-                href={ad.url}
-                className="card relative flex h-[64px] w-full shrink-0 snap-start items-center gap-2.5 overflow-hidden px-2.5 transition-colors hover:border-accent/50"
-              >
-                {ad.icon ? (
-                  <img
-                    src={ad.icon}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    className="h-9 w-9 shrink-0 rounded-[10px] border border-border bg-card object-cover"
-                  />
-                ) : (
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-border bg-secondary text-[13px] font-bold text-foreground/70">
-                    {ad.name.slice(0, 1)}
-                  </span>
-                )}
-                <span className="min-w-0 flex-1">
-                  <span className="flex items-center gap-1">
-                    <span className="truncate text-[12.5px] font-bold leading-tight text-foreground">{ad.name}</span>
-                    <span className="shrink-0 rounded-full border border-border px-1.5 py-px text-[8.5px] font-medium leading-none text-muted-foreground">
-                      {en ? "Ad" : "赞助"}
-                    </span>
-                  </span>
-                  <span className="mt-0.5 block truncate text-[10.5px] leading-tight text-muted-foreground">{descText}</span>
-                </span>
-                <span className="inline-flex h-6 shrink-0 items-center gap-0.5 rounded-full bg-accent px-2.5 text-[10.5px] font-medium text-accent-foreground">
-                  {adCtaLabel(ad.targetType, en)}
-                  <ArrowUpRight className="h-2.5 w-2.5" aria-hidden="true" />
-                </span>
-              </a>
-            );
-          })
+          shownAds.map((ad, i) => (
+            <StripSponsorCard key={ad.id} ad={ad} en={en} active={i === index} />
+          ))
         )}
       </div>
     </section>

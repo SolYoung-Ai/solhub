@@ -94,6 +94,35 @@ export interface AdminStats {
   me: string;
 }
 
+export interface AdminAdStats {
+  impressions: number;
+  clicks: number;
+  ctr: number;
+}
+
+export interface AdminSponsorRow {
+  id: string;
+  name: string;
+  slug: string;
+  targetType: string;
+  side: "left" | "right";
+  owner: string;
+  ownerHandle: string;
+  days: number;
+  price: number;
+  startAt: string;
+  endAt: string;
+  offlineAt: string;
+  status: "live" | "ended" | "offline";
+  daysLeft: number;
+  stats: AdminAdStats;
+}
+
+export interface AdminSponsorStatsData {
+  stats: AdminAdStats;
+  ads: AdminSponsorRow[];
+}
+
 export interface AdminUser {
   login: string;
   /** 公开用户名（handle）；GitHub 账号与 login 相同 */
@@ -133,6 +162,8 @@ export interface AdminProduct {
 }
 
 export const adminStats = () => call<AdminStats>("/admin/stats");
+
+export const adminSponsorStats = () => call<AdminSponsorStatsData>("/admin/sponsors/stats");
 
 export const adminUsers = (q = "") =>
   call<{ total: number; users: AdminUser[] }>(`/admin/users${q ? `?q=${encodeURIComponent(q)}` : ""}`);

@@ -45,6 +45,11 @@ function dayText(iso: string, en: boolean): string {
     : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
+function ctrText(value: number | undefined): string {
+  const n = Number(value) || 0;
+  return n > 0 ? `${n.toFixed(1)}%` : "0%";
+}
+
 export default function MySponsors({ locale = "zh" }: Props) {
   const en = usesEnglishCopy(locale);
   const [data, setData] = useState<AdsMineData | null>(null);
@@ -195,6 +200,17 @@ export default function MySponsors({ locale = "zh" }: Props) {
   }
 
   const live = data.ads.filter((a) => a.status === "live");
+  const totals = data.stats || data.ads.reduce(
+    (acc, slot) => {
+      acc.impressions += Number(slot.stats?.impressions) || 0;
+      acc.clicks += Number(slot.stats?.clicks) || 0;
+      return acc;
+    },
+    { impressions: 0, clicks: 0, ctr: 0 },
+  );
+  if (!data.stats) {
+    totals.ctr = totals.impressions > 0 ? Math.round((totals.clicks / totals.impressions) * 1000) / 10 : 0;
+  }
 
   return (
     <div className="w-full">
@@ -216,6 +232,27 @@ export default function MySponsors({ locale = "zh" }: Props) {
           </p>
         </div>
       </div>
+
+      {/* 曝光与点击 */}
+      <div className="mt-3 grid gap-3 sm:grid-cols-3">
+        <div className="card p-4">
+          <p className="text-[11px] text-muted-foreground">{en ? "Impressions" : "累计曝光"}</p>
+          <p className="mt-1 font-display text-xl font-extrabold text-foreground">{totals.impressions.toLocaleString("en-US")}</p>
+        </div>
+        <div className="card p-4">
+          <p className="text-[11px] text-muted-foreground">{en ? "Clicks" : "累计点击"}</p>
+          <p className="mt-1 font-display text-xl font-extrabold text-foreground">{totals.clicks.toLocaleString("en-US")}</p>
+        </div>
+        <div className="card p-4">
+          <p className="text-[11px] text-muted-foreground">{en ? "Click-through rate" : "点击率"}</p>
+          <p className="mt-1 font-display text-xl font-extrabold text-foreground">{ctrText(totals.ctr)}</p>
+        </div>
+      </div>
+      <p className="mt-2 text-[11px] leading-5 text-muted-foreground">
+        {en
+          ? "First-party stats: a card counts an impression when at least half of it is visible; repeat views/clicks from the same visitor are deduplicated for 10 minutes. Actual exposure depends on site traffic and is not guaranteed."
+          : "站内第一方统计：卡片至少露出一半计一次曝光；同一访客 10 分钟内重复曝光 / 点击只计一次。实际曝光取决于页面流量，不承诺固定曝光量。"}
+      </p>
 
       {flash && (
         <p
@@ -347,6 +384,11 @@ export default function MySponsors({ locale = "zh" }: Props) {
                           </a>
                         </>
                       )}
+                    </p>
+                    <p className="mt-1 text-[11px] text-muted-foreground">
+                      {en
+                        ? `Impressions ${(slot.stats?.impressions ?? 0).toLocaleString("en-US")} · Clicks ${(slot.stats?.clicks ?? 0).toLocaleString("en-US")} · CTR ${ctrText(slot.stats?.ctr)}`
+                        : `曝光 ${(slot.stats?.impressions ?? 0).toLocaleString("en-US")} · 点击 ${(slot.stats?.clicks ?? 0).toLocaleString("en-US")} · 点击率 ${ctrText(slot.stats?.ctr)}`}
                     </p>
                   </div>
                 </div>
