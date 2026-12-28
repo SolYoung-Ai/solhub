@@ -1553,6 +1553,27 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
           </div>
         )}
 
+        {/* 功能 chips：放到输入框上方一行，颜色更淡 —— 它是「不知道问什么」时的兜底，
+            不该抢输入框的主次；放到上方后输入框更贴近页面底部 */}
+        <div className="chips-scroll mb-2 flex items-center gap-1 overflow-x-auto px-1 [&>*]:shrink-0">
+          {SKILLS.map((q) => (
+            <button
+              key={q.id}
+              type="button"
+              onClick={() => {
+                setSkillId(q.id);
+                setSkillVals({});
+                setErr(null);
+                setErrCode(undefined);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] text-muted-foreground/80 transition-colors hover:bg-secondary hover:text-foreground"
+            >
+              <q.icon className="h-3.5 w-3.5" aria-hidden="true" />
+              {q.label}
+            </button>
+          ))}
+        </div>
+
         {/* 输入卡片：20px 圆角 + 发丝边 + 中性柔和落影（原来是偏蓝的硬阴影 + ring-black，
             暗色主题下几乎不可见，也与站内「白纸 + 发丝边」的表面语言不一致） */}
         <div className="rounded-[20px] border border-border bg-card p-2.5 shadow-card transition-colors focus-within:border-border-strong">
@@ -1601,27 +1622,6 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
               )}
             </div>
           </div>
-        </div>
-
-        {/* 功能 chips：收进输入框正下方一行，颜色更淡 —— 它是「不知道问什么」时的兜底，
-            不该和输入框抢主次（原来 11.5px + 满色，看起来像第二排主按钮） */}
-        <div className="chips-scroll mt-2 flex items-center gap-1 overflow-x-auto px-1 pb-0.5 [&>*]:shrink-0">
-          {SKILLS.map((q) => (
-            <button
-              key={q.id}
-              type="button"
-              onClick={() => {
-                setSkillId(q.id);
-                setSkillVals({});
-                setErr(null);
-                setErrCode(undefined);
-              }}
-              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] text-muted-foreground/80 transition-colors hover:bg-secondary hover:text-foreground"
-            >
-              <q.icon className="h-3.5 w-3.5" aria-hidden="true" />
-              {q.label}
-            </button>
-          ))}
         </div>
 
         {/* 额度说明：放到最底部、极小极淡，存在感最低 */}
