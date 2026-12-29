@@ -122,10 +122,12 @@ export default function SiteTraffic({ locale = "zh" }: { locale?: Locale }) {
         </span>
         <span className="hidden text-border sm:inline" aria-hidden="true">|</span>
         <span className="text-[11px] text-muted-foreground/85">
-          {sourceLabel}
-          {updatedLabel ? ` · ${updatedLabel}` : ""}
-          {" · "}
-          <a href={p("/data/", locale)} className="font-medium text-accent hover:underline">
+          <span className="hidden sm:inline">
+            {sourceLabel}
+            {updatedLabel ? ` · ${updatedLabel}` : ""}
+            {" · "}
+          </span>
+          <a href={p("/data/", locale)} className="whitespace-nowrap font-medium text-accent hover:underline">
             {detailsLabel} →
           </a>
         </span>
