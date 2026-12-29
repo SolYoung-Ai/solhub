@@ -90,16 +90,9 @@ const slogan = tr(
   siteConfig.sloganKo,
   siteConfig.sloganZhTw,
 );
-const heroSubtitleLines = tr(
-  locale,
-  "发现独立开发者创造的产品，使用简单、实用、免费的在线工具::让每一个好想法更快落地。",
-  "Explore products indie developers are building, use simple, practical, free online tools, ::and ship every good idea faster.",
-  "インディー開発者がつくるプロダクトを探し、シンプルで実用的な無料ツールを使い、::すべての良いアイデアをより速く形に。",
-  "인디 개발자가 만드는 프로덕트를 둘러보고, 단순하고 실용적인 무료 도구를 사용해,::모든 좋은 아이디어를 더 빠르게 현실로.",
-  "發現獨立開發者打造的產品，使用簡單、實用、免費的線上工具，::讓每一個好想法更快實現。",
-).split("::");
-
 ---
+
+
 
 <BaseLayout
   title={metaTitle}
@@ -118,13 +111,6 @@ const heroSubtitleLines = tr(
       <h1 class="sr-only">{slogan}</h1>
       {/* 开发者墙：五颗星 + 按开发者名录排名排序的头像 + 人数，整行跳 /developers/ */}
       <HomeBuilders client:visible locale={locale} fallbackCount={publicStats.verifiedDevelopers ?? publicStats.registeredUsers} />
-      {/* 副标题：直接完整显示，不再逐字打字，避免首屏长时间停在半句话 */}
-      <p class="mx-auto mt-2 max-w-2xl text-[15px] leading-7 text-muted-foreground sm:text-base">
-        {heroSubtitleLines.map((line) => (
-          <span class="sm:block">{line}</span>
-        ))}
-      </p>
-
       <div class="mx-auto mt-5 max-w-xl sm:mt-7">
         <HeroSearch client:load locale={locale} />
       </div>
