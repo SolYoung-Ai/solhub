@@ -11567,8 +11567,8 @@ async function handleApiInner(request, env, ctx) {
       });
     }
 
-    /* ---------- 活动：编辑 / 提交审核 / 下架 / 恢复 ---------- */
-    const evAction = url.pathname.match(/^\/events\/([^/]+)\/(edit|submit|offline|restore)$/);
+    /* ---------- 活动：编辑 / 提交审核 / 下架 / 恢复 / 删除 ---------- */
+    const evAction = url.pathname.match(/^\/events\/([^/]+)\/(edit|submit|offline|restore|delete)$/);
     if (evAction && request.method === "POST") {
       const ev = await findEvent(env, evAction[1]);
       if (!ev) return json(request, { error: "活动不存在或已删除" }, 404);
@@ -11702,6 +11702,16 @@ async function handleApiInner(request, env, ctx) {
         await kvPutJSON(env, eventKey(ev.id), next);
         await eventIndexUpdate(env, ev.id, eventIndexEntry(next));
         return json(request, { ok: true, message: "已下架，列表不再展示" });
+      }
+
+      if (action === "delete") {
+        /* 只允许删除已下架的活动：进行中 / 审核中的活动必须先下架，避免误删。 */
+        if (ev.status !== "offline") return json(request, { error: "只有已下架的活动可以删除" }, 400);
+        const all = (await kvGetJSON(env, EVENTS_KEY, [])) || [];
+        await kvPutJSON(env, EVENTS_KEY, all.filter((e) => e && e.id !== ev.id));
+        await env.PROFILES.delete(eventKey(ev.id));
+        await env.PROFILES.delete(eventRegsKey(ev.id));
+        return json(request, { ok: true, message: "活动已删除" });
       }
 
       /* restore */

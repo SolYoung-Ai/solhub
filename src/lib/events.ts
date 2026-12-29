@@ -366,7 +366,7 @@ export async function uploadEventCover(dataUrl: string): Promise<{ ok: boolean; 
   }
 }
 
-export function eventAction(id: string, action: "submit" | "offline" | "restore") {
+export function eventAction(id: string, action: "submit" | "offline" | "restore" | "delete") {
   return call<{ message: string }>(`/events/${encodeURIComponent(id)}/${action}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },

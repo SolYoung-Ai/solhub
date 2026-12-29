@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { usesEnglishCopy } from "@/i18n";
-import { CalendarDays, Loader2, Pencil, Plus, Settings2 } from "lucide-react";
+import { CalendarDays, Loader2, Pencil, Plus, Settings2, Trash2 } from "lucide-react";
 import { p } from "@/lib/paths";
 import type { Locale } from "@/i18n";
 import {
@@ -42,7 +42,15 @@ export default function MyEvents({ locale = "zh" }: { locale?: Locale }) {
     void load();
   }, [load]);
 
-  async function act(id: string, action: "submit" | "offline" | "restore") {
+  async function act(id: string, action: "submit" | "offline" | "restore" | "delete") {
+    if (action === "delete") {
+      const ok = window.confirm(
+        en
+          ? "Delete this event permanently? This cannot be undone."
+          : "确定永久删除这个活动吗？删除后无法恢复。",
+      );
+      if (!ok) return;
+    }
     setBusyId(id);
     setNotice("");
     const res = await eventAction(id, action);
@@ -185,14 +193,25 @@ export default function MyEvents({ locale = "zh" }: { locale?: Locale }) {
                         </button>
                       )}
                       {e.status === "offline" && (
-                        <button
-                          type="button"
-                          onClick={() => act(e.id, "restore")}
-                          disabled={busyId === e.id}
-                          className="inline-flex h-8 flex-1 items-center justify-center rounded-[10px] bg-secondary px-2.5 text-[12px] text-muted-foreground disabled:opacity-50"
-                        >
-                          {en ? "Restore" : "恢复"}
-                        </button>
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => act(e.id, "restore")}
+                            disabled={busyId === e.id}
+                            className="inline-flex h-8 flex-1 items-center justify-center rounded-[10px] bg-secondary px-2.5 text-[12px] text-muted-foreground disabled:opacity-50"
+                          >
+                            {en ? "Restore" : "恢复"}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => act(e.id, "delete")}
+                            disabled={busyId === e.id}
+                            className="inline-flex h-8 flex-1 items-center justify-center gap-1 rounded-[10px] border border-destructive/30 px-2.5 text-[12px] font-medium text-destructive hover:bg-destructive/10 disabled:opacity-50"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            {en ? "Delete" : "删除"}
+                          </button>
+                        </>
                       )}
                     </div>
                   </div>
