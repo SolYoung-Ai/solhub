@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Obsidian vinyl disc -->
+  <circle cx="32" cy="32" r="30" fill="#0A0A0C" stroke="#D4AF37" stroke-width="2.5" />
+  <!-- Concentric brushed-gold groove rings -->
+  <circle cx="32" cy="32" r="24" stroke="#D4AF37" stroke-opacity="0.35" stroke-width="1.5" />
+  <circle cx="32" cy="32" r="19" stroke="#F43F5E" stroke-opacity="0.65" stroke-width="1.75" stroke-dasharray="28 10" />
+  <circle cx="32" cy="32" r="14.5" stroke="#D4AF37" stroke-opacity="0.7" stroke-width="1.5" stroke-dasharray="22 8" />
+  <!-- Warm ivory center label -->
+  <circle cx="32" cy="32" r="10" fill="#F5EFE6" stroke="#D4AF37" stroke-width="1.5" />
+  <!-- Center spindle -->
+  <circle cx="32" cy="32" r="3" fill="#0A0A0C" />
+  <!-- Gold tonearm accent & crimson cartridge dot -->
+  <path d="M51 15 L44 37 L39 42" stroke="#E5C158" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="51" cy="15" r="3" fill="#D4AF37" />
+  <circle cx="38.5" cy="42.5" r="2.6" fill="#E11D48" />
+</svg>

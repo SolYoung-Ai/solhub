@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Conjuro">
+  <rect width="512" height="512" rx="112" fill="#131218"/>
+  <path d="M367 153c-29-30-68-45-111-45-83 0-148 63-148 148s65 148 148 148c43 0 82-15 111-45l-51-50c-16 17-36 25-60 25-42 0-75-33-75-78s33-78 75-78c24 0 44 8 60 25l51-50Z" fill="#F0B23C"/>
+</svg>
