@@ -9,22 +9,18 @@ import type { Locale } from "@/i18n";
 import { usesEnglishCopy } from "@/i18n";
 
 /**
- * 产品助推入口 + 弹窗
- *
- * 默认渲染「助推我的产品」按钮（产品详情页使用）；showButton=false 时只做自动弹窗
- * （权益卡「使用」跳到 /launches/?boost=1 时用）。
+ * 产品助推入口 + 弹窗（产品库 /launches/ 工具条使用）。
+ * 权益卡「使用」跳到 /launches/?boost=1 时自动打开弹窗（autoOpen）。
  * 规则：24 小时 600 积分 / 48 小时 1000 积分 / 72 小时 1400 积分，
  * 助推期间产品在产品库排序靠前并带小火苗；助推中可续费顺延时长。
  */
 export default function ProductBoost({
   locale = "zh",
   slug = "",
-  showButton = true,
   autoOpen = false,
 }: {
   locale?: Locale;
   slug?: string;
-  showButton?: boolean;
   autoOpen?: boolean;
 }) {
   const en = usesEnglishCopy(locale);
@@ -148,16 +144,14 @@ export default function ProductBoost({
 
   return (
     <>
-      {showButton && (
-        <button
-          type="button"
-          onClick={() => void openBoost(slug)}
-          className="btn btn-outline btn-lg w-full gap-1.5"
-        >
-          <Flame className="h-4 w-4 text-accent" aria-hidden="true" />
-          {en ? "Boost my product" : "助推我的产品"}
-        </button>
-      )}
+      <button
+        type="button"
+        onClick={() => void openBoost(slug)}
+        className="btn btn-outline gap-1.5 whitespace-nowrap"
+      >
+        <Flame className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+        {en ? "Boost my product" : "助推我的产品"}
+      </button>
 
       {open && (
         <div

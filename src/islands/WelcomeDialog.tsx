@@ -76,14 +76,14 @@ const STEPS: Step[] = [
     icon: Globe,
     zh: {
       title: "社区：活动、擂台、悬赏",
-      body: "「活动」汇集官方招募、线下聚会、工作坊与比赛，也可以自己发起；「擂台」每周换一期榜单，按真实反馈排名；「悬赏」是站内任务，按条结算积分。想立刻被看见，也可以在商品详情页点「助推我的产品」。",
-      points: ["活动与招募", "擂台每周换榜", "悬赏答题赚积分", "产品详情页助推"],
+      body: "「活动」汇集官方招募、线下聚会、工作坊与比赛，也可以自己发起；「擂台」每周换一期榜单，按真实反馈排名；「悬赏」是站内任务，按条结算积分。想立刻被看见，也可以在产品库工具条点「助推我的产品」。",
+      points: ["活动与招募", "擂台每周换榜", "悬赏答题赚积分", "产品库助推"],
       cta: "逛逛社区",
     },
     en: {
       title: "Community: events, arena, bounties",
-      body: "Events gathers official recruiting, meetups, workshops and contests, and you can host one too. The arena resets every week and ranks by real feedback, while bounties pay points for answers. Want attention right now? Tap “Boost my product” on your product page.",
-      points: ["Events and recruiting", "Arena resets weekly", "Earn points from bounties", "Boost from the product page"],
+      body: "Events gathers official recruiting, meetups, workshops and contests, and you can host one too. The arena resets every week and ranks by real feedback, while bounties pay points for answers. Want attention right now? Tap “Boost my product” in the product directory toolbar.",
+      points: ["Events and recruiting", "Arena resets weekly", "Earn points from bounties", "Boost from the directory"],
       cta: "Open Community",
     },
     path: "/world/",

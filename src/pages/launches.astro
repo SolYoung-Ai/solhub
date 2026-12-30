@@ -2,7 +2,6 @@
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { products } from "@/data/products";
 import LaunchesExplorer from "@/islands/LaunchesExplorer.tsx";
-import ProductBoost from "@/islands/ProductBoost.tsx";
 import type { LaunchProduct } from "@/islands/LaunchesExplorer.tsx";
 import AdRail from "@/islands/AdRail.tsx";
 import AdStrip from "@/islands/AdStrip.tsx";
@@ -83,8 +82,6 @@ const launchProducts: LaunchProduct[] = rankProducts(launchProductsRaw);
         </div>
         <div class="min-w-0 flex-1">
           <LaunchesExplorer client:load products={launchProducts} locale={locale} />
-          {/* 权益卡「使用」跳到 /launches/?boost=1 时自动打开助推弹窗 */}
-          <ProductBoost client:idle locale={locale} showButton={false} autoOpen />
         </div>
         <AdRail client:idle locale={locale} />
       </div>

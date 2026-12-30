@@ -25,6 +25,7 @@ import { verificationLevel, type VerificationLevel } from "@/lib/verification";
 import { catalogKind } from "@/lib/catalog";
 import SearchInput from "@/components/SearchInput";
 import CategoryBar from "@/components/CategoryBar";
+import ProductBoost from "@/islands/ProductBoost";
 import { usesEnglishCopy } from "@/i18n";
 
 interface Props {
@@ -610,6 +611,7 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
                 ]}
               />
             </div>
+            <ProductBoost locale={locale} autoOpen />
           </div>
         </div>
       </div>

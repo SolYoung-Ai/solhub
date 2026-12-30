@@ -14,7 +14,6 @@ import { verificationLevel, verificationMethodText } from "@/lib/verification";
 import ProductCard from "@/components/ProductCard.astro";
 import AdSlot from "@/components/AdSlot.astro";
 import ProductUpdates from "@/islands/ProductUpdates.tsx";
-import ProductBoost from "@/islands/ProductBoost.tsx";
 import { ExternalLink, ShieldCheck, AlertCircle, ArrowUpRight, Bookmark, ChevronLeft, ChevronRight } from "lucide-react";
 import type { Locale } from "@/i18n";
 import {
@@ -258,7 +257,7 @@ const schemaJsonLd = {
         {/* 作者发布的最近更新：有内容时才渲染，没有更新不占位 */}
         <ProductUpdates client:visible slug={product.slug} locale={locale} />
 
-        <div class="mt-8 grid gap-4 sm:grid-cols-3">
+        <div class="mt-8 grid gap-4 sm:grid-cols-2">
           <a
             id="visit-site"
             data-slug={product.slug}
@@ -291,7 +290,6 @@ const schemaJsonLd = {
             {/* 收藏人数：0 时隐藏，与列表页共用同一份服务端计数 */}
             <span id="fav-count" class="hidden text-[12px] tabular-nums opacity-60" aria-hidden="true"></span>
           </button>
-          <ProductBoost client:visible locale={locale} slug={product.slug} />
         </div>
 
         <!-- 广告位：不打断「关于 → 官网」这段主路径，放在 CTA 之后 -->
