@@ -122,6 +122,8 @@ export default function TopUp({ locale = "zh" }: Props) {
     return [...map.values()].sort((a, b) => a.points - b.points);
   }, [plans, ppPlans]);
 
+  const paypalAvailable = ppPlans.length > 0;
+
   const bestTierPoints = useMemo(() => {
     const withAlipay = tiers.filter((t) => t.alipayPrice !== undefined);
     if (withAlipay.length > 1) return bestPoints(withAlipay.map((t) => ({ points: t.points, price: t.alipayPrice as number })));
@@ -129,7 +131,7 @@ export default function TopUp({ locale = "zh" }: Props) {
   }, [tiers]);
 
   const pickTier = pick !== null ? tiers.find((t) => t.points === pick) : undefined;
-  const methodLabel = pickMethod === "paypal" ? "PayPal" : en ? "Alipay" : "支付宝";
+  const methodLabel = paypalAvailable && pickMethod === "paypal" ? "PayPal" : en ? "Alipay" : "支付宝";
   const selectedPrice =
     pickTier === undefined
       ? undefined
@@ -538,8 +540,8 @@ export default function TopUp({ locale = "zh" }: Props) {
           <p className="mt-2 text-[13px] leading-6 text-muted-foreground">
             {plansState === "loading"
               ? en
-                ? "Fetching the latest plans for Alipay and PayPal."
-                : "正在获取支付宝 / PayPal 的最新充值套餐。"
+                ? "Fetching the latest top-up plans."
+                : "正在获取最新的充值套餐。"
               : en
                 ? "The payment channel is available, but plans failed to load. Try again — redeem codes in your wallet still work."
                 : "支付通道正常，只是套餐没有加载出来。请重试；钱包页的兑换码仍然可用。"}
@@ -583,9 +585,13 @@ export default function TopUp({ locale = "zh" }: Props) {
               {en ? "Top up points" : "充值积分"}
             </h1>
             <p className="mt-1.5 text-[14px] leading-6 text-muted-foreground">
-              {en
-                ? "Choose a plan and pay with Alipay or PayPal — points land in your wallet instantly."
-                : "选择套餐并用支付宝或 PayPal 完成支付，积分实时到账。"}
+              {paypalAvailable
+                ? en
+                  ? "Choose a plan and pay with Alipay or PayPal — points land in your wallet instantly."
+                  : "选择套餐并用支付宝或 PayPal 完成支付，积分实时到账。"
+                : en
+                  ? "Choose a plan and pay with Alipay — points land in your wallet instantly."
+                  : "选择套餐并用支付宝完成支付，积分实时到账。"}
             </p>
           </div>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-[11px] text-muted-foreground">
@@ -704,8 +710,8 @@ export default function TopUp({ locale = "zh" }: Props) {
                 </div>
               </section>
 
-              {/* 2. 选择支付方式 */}
-              {pickTier && (
+              {/* 2. 选择支付方式（仅 PayPal 可用时展示；只保留支付宝时无需选择） */}
+              {pickTier && paypalAvailable && (
                 <section className="overflow-hidden rounded-[16px] border border-border bg-card shadow-card">
                   <div className="flex items-center justify-between gap-2 border-b border-border px-5 py-3.5">
                     <h2 className="font-display text-[15px] font-bold text-foreground">
@@ -841,9 +847,13 @@ export default function TopUp({ locale = "zh" }: Props) {
                   <div className="px-5 py-3.5">
                     <dt className="font-medium text-foreground">{en ? "When do points arrive?" : "什么时候到账？"}</dt>
                     <dd className="mt-1 text-muted-foreground">
-                      {en
-                        ? "Alipay payments are detected within seconds. PayPal payments are confirmed by webhook right after checkout — no manual step needed."
-                        : "支付宝扫码付款后通常几秒内自动入账；PayPal 付款后由后台确认，同样自动入账，无需手动操作。"}
+                      {paypalAvailable
+                        ? en
+                          ? "Alipay payments are detected within seconds. PayPal payments are confirmed by webhook right after checkout — no manual step needed."
+                          : "支付宝扫码付款后通常几秒内自动入账；PayPal 付款后由后台确认，同样自动入账，无需手动操作。"
+                        : en
+                          ? "Alipay payments are detected within seconds — no manual step needed."
+                          : "支付宝扫码付款后通常几秒内自动入账，无需手动操作。"}
                     </dd>
                   </div>
                   <div className="px-5 py-3.5">
@@ -1160,7 +1170,13 @@ export default function TopUp({ locale = "zh" }: Props) {
               <ul className="mt-4 space-y-2 border-t border-border pt-4">
                 <li className="flex items-start gap-2 text-[12px] leading-5 text-muted-foreground">
                   <ShieldCheck className="mt-[3px] h-3.5 w-3.5 shrink-0 text-success" aria-hidden="true" />
-                  {en ? "Official Alipay / PayPal payment channel" : "支付宝 / PayPal 官方收款通道"}
+                  {paypalAvailable
+                    ? en
+                      ? "Official Alipay / PayPal payment channel"
+                      : "支付宝 / PayPal 官方收款通道"
+                    : en
+                      ? "Official Alipay payment channel"
+                      : "支付宝官方收款通道"}
                 </li>
                 <li className="flex items-start gap-2 text-[12px] leading-5 text-muted-foreground">
                   <Zap className="mt-[3px] h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />

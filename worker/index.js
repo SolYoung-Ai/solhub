@@ -5551,6 +5551,10 @@ const PAY_TIER_POINTS = [1000, 3000, 5000];
    站长仍可在 /admin 按交易号手动确认（/admin/paypal/confirm）处理历史订单。 */
 const PAYPAL_USD = { 1000: 2, 3000: 4, 5000: 6 };
 function paypalConfigured(env) {
+  /* PAYPAL_ENABLED=0/false/off 可临时关闭 PayPal 新下单入口；
+     已付款订单的 capture / webhook 仍保留，用于补单入账。 */
+  const flag = String(env.PAYPAL_ENABLED ?? "1").trim().toLowerCase();
+  if (flag === "0" || flag === "false" || flag === "off") return false;
   return !!(String(env.PAYPAL_CLIENT_ID || "").trim() && String(env.PAYPAL_CLIENT_SECRET || "").trim());
 }
 

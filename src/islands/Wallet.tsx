@@ -105,6 +105,8 @@ export default function Wallet({ locale = "zh" }: Props) {
     return [...map.values()].sort((a, b) => a.points - b.points);
   }, [plans, ppPlans]);
 
+  const paypalAvailable = ppPlans.length > 0;
+
   const load = useCallback(async () => {
     const me = await fetchMe().catch(() => null);
     setUser(me);
@@ -320,7 +322,7 @@ export default function Wallet({ locale = "zh" }: Props) {
             <Sparkles className="h-4 w-4 text-accent" aria-hidden="true" />
             <h2 className="font-display text-[15px] font-bold text-foreground">{en ? "Top up points" : "充值积分"}</h2>
           </div>
-          <span className="shrink-0 text-[11px] text-muted-foreground">{en ? "Alipay / PayPal" : "支付宝 / PayPal"}</span>
+          <span className="shrink-0 text-[11px] text-muted-foreground">{paypalAvailable ? (en ? "Alipay / PayPal" : "支付宝 / PayPal") : en ? "Alipay" : "支付宝"}</span>
         </div>
         <div className="px-5 py-4">
           {notice && (
@@ -348,9 +350,13 @@ export default function Wallet({ locale = "zh" }: Props) {
           ) : (
             <>
               <p className="text-[13px] leading-6 text-muted-foreground">
-                {en
-                  ? "Open the secure checkout, pick a plan and pay with Alipay or PayPal — points land in your wallet automatically."
-                  : "进入充值页选择套餐，用支付宝或 PayPal 安全支付，积分自动到账。"}
+                {paypalAvailable
+                  ? en
+                    ? "Open the secure checkout, pick a plan and pay with Alipay or PayPal — points land in your wallet automatically."
+                    : "进入充值页选择套餐，用支付宝或 PayPal 安全支付，积分自动到账。"
+                  : en
+                    ? "Open the secure checkout, pick a plan and pay with Alipay — points land in your wallet automatically."
+                    : "进入充值页选择套餐，用支付宝安全支付，积分自动到账。"}
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {tiers.map((t) => {
