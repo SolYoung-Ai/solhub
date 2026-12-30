@@ -94,21 +94,21 @@ export default function MiniProgramPromo({ locale = "zh" }: { locale?: Locale })
               </span>
               {tr(
                 locale,
-                "你的产品不只在网页被看见，也在微信小程序里被寻找",
-                "Your product isn't only seen on the web — it's also found in our WeChat mini program",
-                "プロダクトはウェブだけでなく、WeChat ミニプログラムでも見つけてもらえます",
-                "프로덕트는 웹뿐 아니라 WeChat 미니프로그램에서도 발견됩니다",
-                "你的產品不只在網頁被看見，也在微信小程式裡被尋找",
+                "你的产品，也能在微信小程序被找到",
+                "Your product can also be found in WeChat",
+                "プロダクトは WeChat ミニプログラムでも見つかります",
+                "프로덕트는 WeChat 미니프로그램에서도 찾을 수 있습니다",
+                "你的產品，也能在微信小程式被找到",
               )}
             </p>
             <p className="mt-0.5 hidden text-[11.5px] leading-5 text-muted-foreground sm:block lg:truncate">
               {tr(
                 locale,
-                "SolHub 微信小程序已上线：逛独立产品、免费在线工具与开发者名录，多一个入口让好产品被发现。",
-                "The SolHub WeChat mini program is live: browse indie products, free online tools and the developer directory — one more place for great products to be discovered.",
-                "SolHub の WeChat ミニプログラムが公開されました。インディープロダクト、無料オンラインツール、開発者名鑑をミニプログラムからも閲覧でき、優れたプロダクトの入口がもう一つ増えます。",
-                "SolHub WeChat 미니프로그램이 출시되었습니다. 인디 프로덕트, 무료 온라인 도구, 개발자 명록을 미니프로그램에서도 둘러보며 좋은 프로덕트가 발견될 또 하나의 입구를 만나보세요.",
-                "SolHub 微信小程式已上線：逛獨立產品、免費線上工具與開發者名錄，多一個入口讓好產品被發現。",
+                "逛独立产品、在线工具与开发者，多一个入口。",
+                "Browse indie products, free tools and developers — one more entry point.",
+                "インディープロダクト、無料ツール、開発者名鑑をひとつの入口で。",
+                "인디 프로덕트, 무료 도구, 개발자를 한곳에서.",
+                "逛獨立產品、線上工具與開發者，多一個入口。",
               )}
             </p>
           </div>
