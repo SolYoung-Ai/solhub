@@ -4092,7 +4092,7 @@ const REWARD_ITEMS = {
   arena: { key: "arena", zh: "擂台报名卡", en: "Arena pass", cost: 200, descZh: "免费报名一次每周新品擂台", descEn: "Free entry to the weekly Arena" },
   launch: { key: "launch", zh: "发布卡", en: "Publish pass", cost: 200, descZh: "发布一个产品抵 200 积分上架费", descEn: "Offsets 200 pts of a product listing fee" },
   ai10: { key: "ai10", zh: "AI 对话 10 次卡", en: "10 AI chats", cost: 100, descZh: "抵扣助理 10 次对话（每次 10 积分）", descEn: "Offsets 10 assistant chats (10 pts each)" },
-  boost24: { key: "boost24", zh: "助推 24 小时卡", en: "24h boost", cost: 600, descZh: "任一独立产品助推 24 小时", descEn: "24h launchpad boost for one product" },
+  boost24: { key: "boost24", zh: "助推 24 小时卡", en: "24h boost", cost: 600, descZh: "任一独立产品助推 24 小时", descEn: "24h product-directory boost for one product" },
   bounty: { key: "bounty", zh: "悬赏次卡", en: "Bounty card", cost: 400, descZh: "发布一笔悬赏抵扣 400 积分托管", descEn: "Offsets 400 pts of a bounty escrow" },
   ad7: { key: "ad7", zh: "赞助 7 天投放卡", en: "7-day sponsor slot", cost: 1800, descZh: "任一产品投放首页赞助位 7 天", descEn: "7-day homepage sponsor slot" },
   event: { key: "event", zh: "活动发布卡", en: "Event pass", cost: 1000, descZh: "发布一次活动抵 1000 积分", descEn: "Offsets 1000 pts of an event fee" },
@@ -4439,7 +4439,7 @@ const DEFAULT_REWARD_TASKS = [
     title: "助推自己的产品 1 次",
     titleEn: "Boost your product once",
     desc: "在发射台用积分或助推卡给自己的产品开启一次助推，让更多开发者看到",
-    descEn: "Boost one of your products on the launchpad with points or a boost card",
+    descEn: "Boost one of your products in the product directory with points or a boost card",
     reward: { type: "points", card: "", points: 100 },
     value: 3,
     difficulty: 2,
@@ -9128,7 +9128,7 @@ async function handleApiInner(request, env, ctx) {
         }
         card.used = true;
         card.usedAt = new Date(now).toISOString();
-        card.note = `发射台助推 24 小时 · ${product.name}`;
+        card.note = `产品助推 24 小时 · ${product.name}`;
         inv.history = [{ id: card.id, item: card.item, at: card.usedAt, note: card.note, kind: "use" }, ...(Array.isArray(inv.history) ? inv.history : [])].slice(0, REWARD_INVENTORY_HISTORY);
         await rewardInventoryWrite(env, actor.sid, inv);
         usedCard = true;
@@ -9143,7 +9143,7 @@ async function handleApiInner(request, env, ctx) {
         ? await walletSnapshot(env, actor.sid)
         : await addPoints(env, actor.sid, -price, {
             type: "boost",
-            note: `发射台助推 · ${product.name}（${hours} 小时）`,
+            note: `产品助推 · ${product.name}（${hours} 小时）`,
             ref: entry.id,
           });
       return json(request, {

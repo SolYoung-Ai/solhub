@@ -236,7 +236,7 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
     { label: translate(dict, "nav.launches"), path: "/launches/", icon: NavProducts, match: (r) => r.startsWith("/launches/") },
     /* 热点占的是原来的赞助位。赞助墙 2026-11 已整体下线（页面、首页板块、
        页脚与账号菜单入口一并移除），恢复时把 src/pages/sponsors/ 一起还原。 */
-    /* 社区：发射台 / 擂台 / 悬赏 / 任务在 /world/ 里用 tab 切。
+    /* 社区：活动 / 擂台 / 悬赏 / 任务在 /world/ 里用 tab 切。
        热点栏 2026-12-10 已整体下线，这里不再有热点入口。 */
     /* 活动（2026-12-27）并入社区「活动」tab，不再占一级导航；/events/ 页面与旧链接保留 */
     { label: translate(dict, "nav.world"), path: "/world/", icon: NavCommunity, match: (r) => r.startsWith("/world/") || r.startsWith("/events/") },

@@ -315,17 +315,22 @@ export default function LaunchesExplorer({ products, locale = "zh" }: Props) {
   const [boosts, setBoosts] = useState<BoostMap>({});
   useEffect(() => {
     let alive = true;
+    const loadBoosts = () => {
+      fetchBoosts().then((map) => {
+        if (alive) setBoosts(map);
+      });
+    };
     const cancel = whenIdle(() => {
       fetchClicks().then((map) => {
         if (alive) setClicks(map);
       });
-      fetchBoosts().then((map) => {
-        if (alive) setBoosts(map);
-      });
+      loadBoosts();
     });
+    window.addEventListener("solhub:boost-updated", loadBoosts);
     return () => {
       alive = false;
       cancel();
+      window.removeEventListener("solhub:boost-updated", loadBoosts);
     };
   }, []);
 

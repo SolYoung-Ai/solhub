@@ -141,7 +141,7 @@ export default function RewardTasks({
       case "invite": return p("/wallet/", locale);
       case "arena": return p("/world/?tab=arena", locale);
       case "events": return p("/events/", locale);
-      case "boost": return p("/world/?boost=1", locale);
+      case "boost": return p("/launches/?boost=1", locale);
       default: return p("/world/?tab=tasks", locale);
     }
   };

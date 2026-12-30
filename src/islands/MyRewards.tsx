@@ -83,7 +83,7 @@ export default function MyRewards({
   const useHref = (item: string): string => {
     switch (item) {
       case "arena": return p("/world/?tab=arena", locale);
-      case "boost24": return p("/world/?boost=1", locale);
+      case "boost24": return p("/launches/?boost=1", locale);
       case "bounty": return p("/world/?tab=bounty", locale);
       case "ad7": return p("/sponsor/", locale);
       case "launch": return p("/submit/", locale);

@@ -1,5 +1,5 @@
 /**
- * 世界 · 发射台 / 每周擂台 / 悬赏 的数据层。
+ * 社区 · 产品助推 / 每周擂台 / 悬赏 的数据层。
  *
  * 所有扣积分动作都在 Worker 里完成，前端不做本地乐观扣分；
  * 失败时把后端的 error / balance / need 一起抛出来，调用方据此弹充值弹窗。
@@ -31,46 +31,6 @@ export interface LaunchBoostInfo {
   hours: number;
   startAt?: string;
   endAt: string;
-}
-
-export interface LaunchItem {
-  slug: string;
-  name: string;
-  icon: string;
-  desc: string;
-  descEn?: string;
-  category: string;
-  developerName: string;
-  developerHandle: string;
-  publishedAt: string;
-  favs: number;
-  boost: LaunchBoostInfo | null;
-  mine?: boolean;
-}
-
-export interface LaunchPage {
-  total: number;
-  hasMore: boolean;
-  items: LaunchItem[];
-  boostOptions: { hours: number; price: number }[];
-  cooldownHours: number;
-  loggedIn: boolean;
-}
-
-export async function fetchLaunchpad(opts: { limit?: number; offset?: number } = {}): Promise<LaunchPage> {
-  const qs = new URLSearchParams();
-  qs.set("limit", String(opts.limit ?? 24));
-  qs.set("offset", String(opts.offset ?? 0));
-  const res = await request(`${base()}/launchpad?${qs.toString()}`, { cache: "no-store" }, { retries: 1 });
-  const data = await readJson<Partial<LaunchPage>>(res, "读取发射台失败");
-  return {
-    total: Number(data.total) || 0,
-    hasMore: !!data.hasMore,
-    items: Array.isArray(data.items) ? data.items : [],
-    boostOptions: Array.isArray(data.boostOptions) ? data.boostOptions : [],
-    cooldownHours: Number(data.cooldownHours) || 72,
-    loggedIn: !!data.loggedIn,
-  };
 }
 
 export interface MyProductOption {
