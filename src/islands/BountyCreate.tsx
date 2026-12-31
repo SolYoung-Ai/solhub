@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, Coins, Gift, Loader2 } from "lucide-react";
 import { p } from "@/lib/paths";
 import { openTopUp } from "@/lib/topup";
-import { fetchRewards, type RewardCard } from "@/lib/rewards";
 import {
   MarketError,
   createBounty,
@@ -15,15 +14,13 @@ import { usesEnglishCopy } from "@/i18n";
 /**
  * 发起悬赏（独立页面，对应 /bounties/create/）
  *
- * 发布时把 unit × slots 托管进悬赏池，采纳反馈时才真正付给反馈者；
- * 悬赏次卡最多抵扣 400 积分托管（不找零）。成功后跳到「我的悬赏」。
+ * 发布时把 unit × slots 托管进悬赏池，采纳反馈时才真正付给反馈者。
+ * 成功后跳到「我的悬赏」。
  */
 export default function BountyCreate({ locale = "zh" }: { locale?: Locale }) {
   const en = usesEnglishCopy(locale);
   const [data, setData] = useState<BountyData | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
-  const [cards, setCards] = useState<RewardCard[]>([]);
-  const [useCard, setUseCard] = useState(false);
   const [title, setTitle] = useState("");
   const [desc, setDesc] = useState("");
   const [productSlug, setProductSlug] = useState("");
@@ -34,12 +31,11 @@ export default function BountyCreate({ locale = "zh" }: { locale?: Locale }) {
 
   useEffect(() => {
     let alive = true;
-    Promise.all([fetchBounties(), fetchRewards().catch(() => null)])
-      .then(([d, r]) => {
+    fetchBounties()
+      .then((d) => {
         if (!alive) return;
         setData(d);
         setUnit(d.rules.units[1] || d.rules.units[0] || 100);
-        if (r) setCards((r.inventory?.cards || []).filter((c) => c.item === "bounty" && !c.used));
         setState("ready");
       })
       .catch(() => {
@@ -94,12 +90,7 @@ export default function BountyCreate({ locale = "zh" }: { locale?: Locale }) {
   const rules = data.rules;
   const total = unit * slots;
   const balance = me.balance;
-  const hasCard = cards.length > 0;
-  const cardOn = useCard && hasCard;
-  /* 悬赏次卡面额 400 积分，最多抵掉实际托管总额（不找零，超过部分补差价） */
-  const cardOff = cardOn ? Math.min(total, 400) : 0;
-  const due = Math.max(0, total - cardOff);
-  const enough = balance >= due;
+  const enough = balance >= total;
 
   const submit = async () => {
     if (busy) return;
@@ -112,7 +103,6 @@ export default function BountyCreate({ locale = "zh" }: { locale?: Locale }) {
         productSlug,
         unit,
         slots,
-        cardId: cardOn && cards[0] ? cards[0].id : undefined,
       });
       window.location.href = p("/bounties/mine/", locale);
     } catch (err) {
@@ -120,7 +110,7 @@ export default function BountyCreate({ locale = "zh" }: { locale?: Locale }) {
       const text = e?.message || (en ? "Could not publish. Try again." : "发布失败，请稍后重试。");
       setMsg({ tone: "warn", text });
       if (e && (e.status === 402 || /积分不够|insufficient/i.test(text))) {
-        const need = typeof e.data.need === "number" ? e.data.need : due;
+        const need = typeof e.data.need === "number" ? e.data.need : total;
         const have = typeof e.data.balance === "number" ? e.data.balance : balance;
         openTopUp({ need, have, reason: en ? "Bounty escrow" : "发布悬赏", locale });
       }
@@ -251,38 +241,11 @@ export default function BountyCreate({ locale = "zh" }: { locale?: Locale }) {
           ))}
         </div>
 
-        {hasCard && (
-          <label className="mt-3 flex cursor-pointer items-start gap-2 rounded-[10px] border border-accent/40 bg-accent/[0.05] px-3 py-2 text-[12px]">
-            <input
-              type="checkbox"
-              checked={useCard}
-              onChange={(e) => setUseCard(e.target.checked)}
-              className="mt-0.5 h-3.5 w-3.5 accent-[var(--accent)]"
-            />
-            <span className="min-w-0">
-              <span className="block font-semibold text-foreground">
-                {en ? `Use a bounty card (you have ${cards.length})` : `使用悬赏次卡（你有 ${cards.length} 张）`}
-              </span>
-              <span className="block text-[11px] text-muted-foreground">
-                {en ? "Covers up to 400 pts of escrow (no change if smaller; pay the rest)." : "最多抵扣 400 积分托管（托管不足 400 按实际抵扣、不找零；超出部分补差价）。"} · <a className="text-accent hover:underline" href="/wallet/#benefits">{en ? "My benefits" : "我的权益"}</a>
-              </span>
-            </span>
-          </label>
-        )}
-
         <div className="mt-4 flex items-center justify-between rounded-[10px] border border-border bg-secondary/40 px-3 py-2 text-[12px]">
           <span className="text-muted-foreground">{en ? "Escrow now" : "现在托管"}</span>
           <span className="inline-flex items-center gap-1 font-display text-[15px] font-extrabold text-foreground">
             <Coins className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-            {cardOff > 0 ? (
-              <>
-                {total} − {cardOff} = {due} {en ? "pts" : "积分"}
-              </>
-            ) : (
-              <>
-                {unit} × {slots} = {total} {en ? "pts" : "积分"}
-              </>
-            )}
+            {unit} × {slots} = {total} {en ? "pts" : "积分"}
           </span>
         </div>
 
@@ -290,8 +253,8 @@ export default function BountyCreate({ locale = "zh" }: { locale?: Locale }) {
           <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-warning/30 bg-warning/10 px-3 py-2 text-[11.5px] text-warning">
             <span>
               {en
-                ? `Need ${due - balance} more points (balance ${balance.toLocaleString("en-US")}).`
-                : `还差 ${due - balance} 积分（当前 ${balance.toLocaleString("en-US")}）。`}
+                ? `Need ${total - balance} more points (balance ${balance.toLocaleString("en-US")}).`
+                : `还差 ${total - balance} 积分（当前 ${balance.toLocaleString("en-US")}）。`}
             </span>
             <button
               type="button"
@@ -316,13 +279,7 @@ export default function BountyCreate({ locale = "zh" }: { locale?: Locale }) {
           className="btn btn-accent mt-4 btn-lg w-full gap-1.5 text-[13px] disabled:opacity-50"
         >
           {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Gift className="h-4 w-4" aria-hidden="true" />}
-          {cardOff > 0
-            ? en
-              ? `Escrow & publish · ${due} points + card`
-              : `托管并发布 · 扣 ${due} 积分 + 悬赏次卡`
-            : en
-              ? `Escrow & publish · ${total} points`
-              : `托管并发布 · 扣 ${total} 积分`}
+          {en ? `Escrow & publish · ${total} points` : `托管并发布 · 扣 ${total} 积分`}
         </button>
         <p className="mt-2 text-center text-[10.5px] text-muted-foreground">
           {en

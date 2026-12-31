@@ -1,16 +1,14 @@
 import { useEffect, useState } from "react";
-import { Coins, Flame, Loader2, Sparkles, X } from "lucide-react";
+import { Coins, Flame, Loader2, X } from "lucide-react";
 import ListingIcon from "@/components/ListingIcon";
 import { p } from "@/lib/paths";
 import { openTopUp } from "@/lib/topup";
 import { MarketError, buyBoost, fetchBoostMine, type BoostMine } from "@/lib/launchpad";
-import { fetchRewards, type RewardCard } from "@/lib/rewards";
 import type { Locale } from "@/i18n";
 import { usesEnglishCopy } from "@/i18n";
 
 /**
  * 产品助推入口 + 弹窗（产品库 /launches/ 工具条使用）。
- * 权益卡「使用」跳到 /launches/?boost=1 时自动打开弹窗（autoOpen）。
  * 规则：24 小时 600 积分 / 48 小时 1000 积分 / 72 小时 1400 积分，
  * 助推期间产品在产品库排序靠前并带小火苗；助推中可续费顺延时长。
  */
@@ -31,13 +29,10 @@ export default function ProductBoost({
   const [hours, setHours] = useState(24);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ tone: "ok" | "warn"; text: string } | null>(null);
-  const [cards, setCards] = useState<RewardCard[]>([]);
-  const [useCard, setUseCard] = useState(false);
 
   const openBoost = async (presetSlug = "") => {
     setOpen(true);
     setMsg(null);
-    setUseCard(false);
     setState("loading");
     if (presetSlug) setPickSlug(presetSlug);
     try {
@@ -46,17 +41,13 @@ export default function ProductBoost({
       setState("ready");
       if (presetSlug && fresh.products.some((x) => x.slug === presetSlug)) setPickSlug(presetSlug);
       else if (!fresh.products.some((x) => x.slug === pickSlug)) setPickSlug(fresh.products[0]?.slug || "");
-      const rw = await fetchRewards().catch(() => null);
-      const list = (rw?.inventory?.cards || []).filter((c) => c.item === "boost24" && !c.used);
-      setCards(list);
-      if (!list.length) setUseCard(false);
     } catch (err) {
       if (err instanceof MarketError && err.status === 401) setState("guest");
       else setState("error");
     }
   };
 
-  /* 从「我的权益」/ 任务点助推卡的使用 → /launches/?boost=1 自动打开弹窗 */
+  /* 从产品库工具条或任务跳转 → /launches/?boost=1 自动打开弹窗 */
   useEffect(() => {
     if (!autoOpen || typeof window === "undefined") return;
     const q = new URLSearchParams(window.location.search);
@@ -86,8 +77,7 @@ export default function ProductBoost({
   const pickedOpt = options.find((o) => o.hours === hours) || options[0];
   const balance = data?.balance ?? 0;
   const pickedLive = !!data?.boosts.some((b) => b.slug === pickSlug && b.live);
-  const hasCard = cards.length > 0;
-  const enough = (!!pickedOpt && balance >= pickedOpt.price) || (useCard && hasCard);
+  const enough = !!pickedOpt && balance >= pickedOpt.price;
 
   const submit = async () => {
     if (!pickSlug || busy || !data) return;
@@ -97,26 +87,17 @@ export default function ProductBoost({
     setMsg(null);
     try {
       const wasLive = pickedLive;
-      await buyBoost(pickSlug, useCard ? 24 : opt.hours, useCard ? cards[0]?.id : undefined);
+      await buyBoost(pickSlug, opt.hours);
       setMsg({
         tone: "ok",
         text: wasLive
-          ? useCard
-            ? en
-              ? "Renewed for 24h with your boost card — end time extended."
-              : "已用助推 24 小时卡续费，到期时间顺延 24 小时。"
-            : en
-              ? `Renewed! End time extended by ${opt.hours}h.`
-              : `续费成功，到期时间已顺延 ${opt.hours} 小时。`
-          : useCard
-            ? en
-              ? "Boosted for 24h with your boost card — no points deducted."
-              : "已用助推 24 小时卡完成助推（未扣积分），产品会在产品库靠前展示 24 小时。"
-            : en
-              ? `Boosted! It now ranks higher in the product directory for ${opt.hours}h.`
-              : `助推成功，产品会在产品库靠前展示 ${opt.hours} 小时。`,
+          ? en
+            ? `Renewed! End time extended by ${opt.hours}h.`
+            : `续费成功，到期时间已顺延 ${opt.hours} 小时。`
+          : en
+            ? `Boosted! It now ranks higher in the product directory for ${opt.hours}h.`
+            : `助推成功，产品会在产品库靠前展示 ${opt.hours} 小时。`,
       });
-      setUseCard(false);
       const fresh = await fetchBoostMine().catch(() => null);
       if (fresh) {
         setData(fresh);
@@ -289,62 +270,27 @@ export default function ProductBoost({
                     <div className="mt-2 grid grid-cols-3 gap-2">
                       {options.map((opt) => {
                         const on = hours === opt.hours;
-                        const cardOn = useCard && hasCard && opt.hours === 24;
                         return (
                           <button
                             key={opt.hours}
                             type="button"
-                            onClick={() => {
-                              setHours(opt.hours);
-                              setUseCard(hasCard && opt.hours === 24);
-                            }}
+                            onClick={() => setHours(opt.hours)}
                             className={`rounded-[14px] border px-3 py-2.5 text-left transition-colors ${
                               on ? "border-accent/60 bg-accent/5" : "border-border hover:bg-secondary/40"
-                            } ${cardOn ? "ring-1 ring-accent/40" : ""}`}
+                            }`}
                           >
                             <span className="block font-display text-[15px] font-extrabold text-foreground">
                               {opt.hours}
                               <span className="ml-0.5 text-[11px] font-medium text-muted-foreground">{en ? "h" : " 小时"}</span>
                             </span>
                             <span className="mt-0.5 inline-flex items-center gap-1 text-[11.5px] text-muted-foreground">
-                              {opt.hours === 24 && hasCard ? (
-                                <>
-                                  <Sparkles className="h-3 w-3 text-accent" aria-hidden="true" />
-                                  {en ? "Boost card / 600 pts" : "助推卡 / 600 积分"}
-                                </>
-                              ) : (
-                                <>
-                                  <Coins className="h-3 w-3 text-accent" aria-hidden="true" />
-                                  {opt.price} {en ? "pts" : "积分"}
-                                </>
-                              )}
+                              <Coins className="h-3 w-3 text-accent" aria-hidden="true" />
+                              {opt.price} {en ? "pts" : "积分"}
                             </span>
                           </button>
                         );
                       })}
                     </div>
-
-                    {hasCard && hours === 24 && (
-                      <label className="mt-3 flex cursor-pointer items-start gap-2 rounded-[10px] border border-accent/40 bg-accent/[0.05] px-3 py-2 text-[12px]">
-                        <input
-                          type="checkbox"
-                          checked={useCard}
-                          onChange={(e) => setUseCard(e.target.checked)}
-                          className="mt-0.5 h-3.5 w-3.5 accent-[var(--accent)]"
-                        />
-                        <span className="min-w-0">
-                          <span className="block font-semibold text-foreground">
-                            {en ? `Use a 24h boost card (you have ${cards.length})` : `使用助推 24 小时卡（你有 ${cards.length} 张）`}
-                          </span>
-                          <span className="block text-[11px] text-muted-foreground">
-                            {en ? "24h boost with no points deducted." : "直接抵扣 24 小时助推，不扣积分。"} ·{" "}
-                            <a className="text-accent hover:underline" href={p("/wallet/#benefits", locale)}>
-                              {en ? "My benefits" : "我的权益"}
-                            </a>
-                          </span>
-                        </span>
-                      </label>
-                    )}
 
                     {pickedOpt && !enough && (
                       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-warning/30 bg-warning/10 px-3 py-2 text-[11.5px] text-warning">
@@ -387,21 +333,17 @@ export default function ProductBoost({
                       className="btn btn-accent mt-4 btn-lg w-full gap-1.5 text-[13px] disabled:opacity-50"
                     >
                       {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Flame className="h-4 w-4" aria-hidden="true" />}
-                      {useCard && hasCard
-                        ? en
-                          ? "Renew 24h with card · free"
-                          : "使用助推卡 · 续费 24 小时免积分"
-                        : pickedOpt
-                          ? pickedLive
-                            ? en
-                              ? `Renew ${pickedOpt.hours}h · ${pickedOpt.price} points`
-                              : `续费 ${pickedOpt.hours} 小时 · 扣 ${pickedOpt.price} 积分`
-                            : en
-                              ? `Boost ${pickedOpt.hours}h · ${pickedOpt.price} points`
-                              : `助推 ${pickedOpt.hours} 小时 · 扣 ${pickedOpt.price} 积分`
+                      {pickedOpt
+                        ? pickedLive
+                          ? en
+                            ? `Renew ${pickedOpt.hours}h · ${pickedOpt.price} points`
+                            : `续费 ${pickedOpt.hours} 小时 · 扣 ${pickedOpt.price} 积分`
                           : en
-                            ? "Boost"
-                            : "助推"}
+                            ? `Boost ${pickedOpt.hours}h · ${pickedOpt.price} points`
+                            : `助推 ${pickedOpt.hours} 小时 · 扣 ${pickedOpt.price} 积分`
+                        : en
+                          ? "Boost"
+                          : "助推"}
                     </button>
                     <p className="mt-2 text-center text-[10.5px] text-muted-foreground">
                       {en

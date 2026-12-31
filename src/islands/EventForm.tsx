@@ -5,7 +5,6 @@ import { p } from "@/lib/paths";
 import type { Locale } from "@/i18n";
 import { fetchMe, type AuthUser } from "@/lib/auth";
 import { openTopUp } from "@/lib/topup";
-import { fetchRewards, type RewardCard } from "@/lib/rewards";
 import { fetchWallet } from "@/lib/wallet";
 import {
   aiDraftEvent,
@@ -164,8 +163,6 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
   /* AI 起草：用户几句口语 → 填进空字段，已有内容不覆盖（除非他点「覆盖」） */
   const [brief, setBrief] = useState("");
   const [aiBusy, setAiBusy] = useState(false);
-  const [launchCards, setLaunchCards] = useState<RewardCard[]>([]);
-  const [useLaunchCard, setUseLaunchCard] = useState(false);
   const [aiErr, setAiErr] = useState("");
   const [aiDraft, setAiDraft] = useState<EventAiDraft | null>(null);
   const [aiMeta, setAiMeta] = useState("");
@@ -222,10 +219,7 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
     if (title.trim().length < 4) return setError(en ? "Title needs at least 4 characters" : "标题至少 4 个字");
     const plan = EVENT_PLANS.find((p) => p.days === days);
     if (!plan) return setError(en ? "Choose a duration" : "请选择活动时长");
-    const pickedCard = launchCards.find((c) => c.item === "event");
-    const cardOff = !eventId && !user?.isAdmin && plan.price > 0 && useLaunchCard && pickedCard ? 1000 : 0;
-    const due = Math.max(0, plan.price - cardOff);
-    if (!eventId && !user?.isAdmin && balance !== null && balance < due) {
+    if (!eventId && !user?.isAdmin && balance !== null && balance < plan.price) {
       setError(
         en
           ? `Not enough points: ${plan.price} needed, ${balance} available.`
@@ -266,7 +260,6 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
       location: location.trim(),
       contactEmail: contactEmail.trim(),
       submit: !asDraft,
-      ...(!eventId && cardOff > 0 && pickedCard ? { cardId: pickedCard.id } : {}),
     };
 
     const res = eventId ? await editEvent(eventId, payload) : await createEvent(payload);
@@ -311,13 +304,6 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
     }
     setAiSkipped(skipped);
   }
-
-  useEffect(() => {
-    if (eventId) return;
-    fetchRewards()
-      .then((d) => setLaunchCards((d.inventory?.cards || []).filter((c) => c.item === "event" && !c.used)))
-      .catch(() => {});
-  }, [eventId]);
 
   async function draftWithAi(overwrite = false) {
     setAiErr("");
@@ -799,27 +785,6 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
             placeholder={en ? "What happens, who should join, how it works…" : "活动内容、参与方式、你能得到什么…"}
           />
         </Field>
-
-        {!eventId && !user?.isAdmin && launchCards.length > 0 && (EVENT_PLANS.find((p) => p.days === days)?.price || 0) > 0 && (
-          <label className="flex cursor-pointer items-start gap-2 rounded-[10px] border border-accent/40 bg-accent/[0.05] px-3 py-2 text-[12px]">
-            <input
-              type="checkbox"
-              checked={useLaunchCard}
-              onChange={(e) => setUseLaunchCard(e.target.checked)}
-              className="mt-0.5 h-3.5 w-3.5 accent-[var(--accent)]"
-            />
-            <span className="min-w-0">
-              <span className="block font-semibold text-foreground">
-{en
-                  ? `Use an Event pass (you have ${launchCards.length})`
-                  : `使用活动发布卡（你有 ${launchCards.length} 张，抵 1000 积分）`}
-              </span>
-              <span className="block text-[11px] text-muted-foreground">
-                {en ? "Offsets up to 1000 pts of the event fee — a 15-day event is free." : "抵扣活动发布费 1000 积分，15 天档活动免费发布；更长档位补差价。"} · <a className="text-accent hover:underline" href="/wallet/#benefits">{en ? "My benefits" : "我的权益"}</a>
-              </span>
-            </span>
-          </label>
-        )}
 
         {error && <p className="rounded-[10px] bg-destructive/10 px-3 py-2 text-[12px] text-destructive">{error}</p>}
 

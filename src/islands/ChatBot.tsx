@@ -390,11 +390,7 @@ function ActionCard({
           ? en
             ? ` ${r.charged} pts were deducted.`
             : ` 已扣除 ${r.charged} 积分。`
-          : r.usedCard
-            ? en
-              ? " Publish pass used."
-              : " 已用发布卡抵扣。"
-            : "";
+          : "";
       note = en
         ? `✅ Published "${action.data.name}" to SolHub — it shows on the site within ~2 minutes.${paid} Manage it at /my-products/.`
         : `✅ 已提交产品「${action.data.name}」上架，约 2 分钟后在站内展示。${paid}可以在 /my-products/ 管理。`;
@@ -410,13 +406,9 @@ function ActionCard({
           : `✅ 活动草稿「${action.data.title}」已保存，可到 /events/create/?id=${r.id} 继续编辑。`;
       }
     } else {
-      note = r.usedCard
-        ? en
-          ? `✅ Bounty "${action.data.title}" is live — your bounty card covered the escrow.`
-          : `✅ 悬赏「${action.data.title}」已发布，已使用悬赏次卡抵扣。`
-        : en
-          ? `✅ Bounty "${action.data.title}" is live — ${fee} pts escrowed. Check replies at /world/?tab=bounty.`
-          : `✅ 悬赏「${action.data.title}」已发布，已托管 ${fee} 积分，可在 /world/?tab=bounty 查看反馈。`;
+      note = en
+        ? `✅ Bounty "${action.data.title}" is live — ${fee} pts escrowed. Check replies at /world/?tab=bounty.`
+        : `✅ 悬赏「${action.data.title}」已发布，已托管 ${fee} 积分，可在 /world/?tab=bounty 查看反馈。`;
     }
     onDone(note);
   };
@@ -525,7 +517,7 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
   const [copied, setCopied] = useState("");
   const [focus, setFocus] = useState("");
   const [products, setProducts] = useState<ChatProduct[]>([]);
-  const [quota, setQuota] = useState({ freeLeft: 0, freeLimit: 10, price: 10, balance: 0, ai10Left: 0 });
+  const [quota, setQuota] = useState({ freeLeft: 0, freeLimit: 10, price: 10, balance: 0 });
   /* 多条对话：convs 是全部（含当前），convId 是当前这条 */
   const [convs, setConvs] = useState<Conv[]>([]);
   const [convId, setConvId] = useState("");
@@ -602,7 +594,7 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
         if (!u) return;
         const q = await fetchChatQuota();
         if (!q || !q.signedIn) return;
-        setQuota({ freeLeft: q.freeLeft, freeLimit: q.freeLimit, price: q.price, balance: q.balance, ai10Left: Number(q.ai10Left) || 0 });
+        setQuota({ freeLeft: q.freeLeft, freeLimit: q.freeLimit, price: q.price, balance: q.balance });
         setProducts(q.products);
       })
       .catch(() => setMe(null))
@@ -714,9 +706,6 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
     setQuota((q) => ({
       ...q,
       freeLeft: typeof res.freeLeft === "number" ? res.freeLeft : q.freeLeft,
-      ai10Left: (res as { usedCard?: boolean }).usedCard
-        ? Math.max(0, (q.ai10Left || 0) - 1)
-        : q.ai10Left || 0,
       price: typeof res.price === "number" ? res.price : q.price,
       balance: typeof res.balance === "number" ? res.balance : q.balance,
     }));
@@ -756,7 +745,6 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
           freeLimit: q.freeLimit,
           price: q.price,
           balance: q.balance,
-          ai10Left: Number(q.ai10Left) || 0,
         });
         setProducts(q.products);
       })
@@ -1626,17 +1614,13 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
 
         {/* 额度说明：放到最底部、极小极淡，存在感最低 */}
         <p className="mt-3 text-center text-[10px] leading-4 text-muted-foreground/50">
-          {quota.ai10Left > 0
+          {outOfFree
             ? en
-              ? `AI chat card: ${quota.ai10Left} replies left${quota.freeLeft > 0 ? ` · ${quota.freeLeft} free left today` : ""}`
-              : `AI 对话卡还剩 ${quota.ai10Left} 次${quota.freeLeft > 0 ? ` · 今日免费 ${quota.freeLeft} 条` : ""}`
-            : outOfFree
-              ? en
-                ? `Free quota used up · ${quota.price} pts/message`
-                : `今日免费额度已用完 · ${quota.price} 积分/条`
-              : en
-                ? `${quota.freeLeft} free left today, then ${quota.price} pts/message`
-                : `今日还剩 ${quota.freeLeft} 条免费 · 之后 ${quota.price} 积分/条`}
+              ? `Free quota used up · ${quota.price} pts/message`
+              : `今日免费额度已用完 · ${quota.price} 积分/条`
+            : en
+              ? `${quota.freeLeft} free left today, then ${quota.price} pts/message`
+              : `今日还剩 ${quota.freeLeft} 条免费 · 之后 ${quota.price} 积分/条`}
         </p>
       </div>
       {skillDialog}

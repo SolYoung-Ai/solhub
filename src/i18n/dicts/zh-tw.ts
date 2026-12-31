@@ -32,7 +32,6 @@ export const zhTw: Record<string, string> = {
   "nav.discover": "探索",
   "nav.launches": "產品",
   "nav.events": "活動",
-  "nav.rewards": "權益",
   "nav.world": "社區",
   "nav.developers": "開發者",
   "nav.analyze": "助理",

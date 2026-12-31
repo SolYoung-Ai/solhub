@@ -4,7 +4,6 @@ import { request } from "@/lib/net";
 import { base } from "@/lib/api-base";
 import { p } from "@/lib/paths";
 import { openTopUp } from "@/lib/topup";
-import { fetchRewards, type RewardCard } from "@/lib/rewards";
 import { adCtaLabel, type AdTargetType } from "@/lib/sponsor-active";
 import type { Locale } from "@/i18n";
 import { usesEnglishCopy } from "@/i18n";
@@ -179,8 +178,6 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
   const [days, setDays] = useState(PUBLIC_DAYS);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ tone: "ok" | "warn"; text: string } | null>(null);
-  const [adCards, setAdCards] = useState<RewardCard[]>([]);
-  const [useAdCard, setUseAdCard] = useState(false);
   const [railAds, setRailAds] = useState<RailAd[]>([]);
   const [railSlots, setRailSlots] = useState(SLOTS_PER_SIDE);
 
@@ -190,10 +187,8 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
   const packages = selectedTier.packages;
   const pkg = pickPackage(packages, days);
   const hasSlot = !!slotPick;
-  const hasAdCard = adCards.length > 0;
-  const usingCard = useAdCard && hasAdCard;
-  const activePrice = usingCard ? 0 : pkg.price;
-  const bookDays = usingCard ? PUBLIC_DAYS : pkg.days;
+  const activePrice = pkg.price;
+  const bookDays = pkg.days;
   const totalShowDays = bookDays;
   const sideLabel = slotPick
     ? slotPick.side === "left"
@@ -272,9 +267,6 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
 
   useEffect(() => {
     void load();
-    fetchRewards()
-      .then((d) => setAdCards((d.inventory?.cards || []).filter((c) => c.item === "ad7" && !c.used)))
-      .catch(() => {});
     void loadRailAds();
   }, [load, loadRailAds]);
 
@@ -291,8 +283,7 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
           slug: pickedOption.slug,
           side: slotPick.side,
           pos: slotPick.pos,
-          days: usingCard ? PUBLIC_DAYS : pkg.days,
-          ...(usingCard && adCards[0] ? { cardId: adCards[0].id } : {}),
+          days: pkg.days,
         }),
       }, { retries: 0 });
       const json = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; balance?: number; code?: string };
@@ -310,13 +301,9 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
       }
       setMsg({
         tone: "ok",
-        text: usingCard
-          ? en
-            ? `Slot is live — your 7-day sponsor card was used (no points deducted), now showing at ${slotText} for 7 days.`
-            : `投放成功，已使用赞助 7 天投放卡（未扣积分），卡片已显示在${slotText}，展示 7 天。`
-          : en
-            ? `Slot is live — it now shows at ${slotText} for ${totalShowDays} days.`
-            : `投放成功，卡片会在${slotText}展示 ${totalShowDays} 天。`,
+        text: en
+          ? `Slot is live — it now shows at ${slotText} for ${totalShowDays} days.`
+          : `投放成功，卡片会在${slotText}展示 ${totalShowDays} 天。`,
       });
       setPicked("");
       setSlotPick(null);
@@ -328,9 +315,6 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
       }
       await load();
       void loadRailAds();
-      fetchRewards()
-        .then((d) => setAdCards((d.inventory?.cards || []).filter((c) => c.item === "ad7" && !c.used)))
-        .catch(() => {});
     } catch {
       setMsg({ tone: "warn", text: en ? "Network error." : "网络错误，请重试。" });
     } finally {
@@ -367,7 +351,7 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
         </div>
         <ol className="space-y-2.5 px-5 py-4 text-[13px] leading-6 text-foreground/80">
           <li>{en ? "1. Sign in and pick what to feature: a listed product, your developer profile, an approved event that has not ended, or your open bounty with slots left." : "1. 登录后选择要投放的内容：自己名下的已收录产品、自己的开发者主页、已通过且未结束的活动，或自己发布且仍在招募中的悬赏。"}</li>
-          <li>{en ? "2. Click any empty slot in the left or right rail preview to choose your position (1 = top, most valuable). Prices: Top 1,800 / 3,200 / 5,600 · Front 1,500 / 2,700 / 4,800 · Standard 1,200 / 2,200 / 3,900 points for 7 / 15 / 30 days, or use a 7-day sponsor card." : "2. 在左侧或右侧栏预览中点击空位选择位置（每栏 1–6 格，1 在最上方、价格最高）：顶部首位 1800 / 3200 / 5600、靠前推荐位 1500 / 2700 / 4800、标准位 1200 / 2200 / 3900 积分（7 / 15 / 30 天），或使用「赞助 7 天投放卡」免费抵扣。"}</li>
+          <li>{en ? "2. Click any empty slot in the left or right rail preview to choose your position (1 = top, most valuable). Prices: Top 1,800 / 3,200 / 5,600 · Front 1,500 / 2,700 / 4,800 · Standard 1,200 / 2,200 / 3,900 points for 7 / 15 / 30 days." : "2. 在左侧或右侧栏预览中点击空位选择位置（每栏 1–6 格，1 在最上方、价格最高）：顶部首位 1800 / 3200 / 5600、靠前推荐位 1500 / 2700 / 4800、标准位 1200 / 2200 / 3900 积分（7 / 15 / 30 天）。"}</li>
           <li>{en ? "3. Positions are fixed and do not move up: each slot fits one active card, and empty slots stay for sale. The card appears in your chosen slot across the site; on phones it shows in the horizontal Sponsored picks strip — always marked “Sponsored”." : "3. 位置固定不上移：每格同一时间只放一张在投卡，空位继续待售。卡片会在全站对应栏的所选格位展示；手机与窄窗口（宽度不足 1024px）也会在内容区「赞助推荐」横向条展示，并明确标注「赞助」。"}</li>
           <li>{en ? "4. Paid slots never change organic product ranking or buy a verified badge." : "4. 付费赞助不改变自然产品排名，也买不到「已核验」徽章。"}</li>
         </ol>
@@ -654,7 +638,7 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
     );
   }
 
-  const enough = usingCard || data.balance >= activePrice;
+  const enough = data.balance >= activePrice;
   const active = data.ads.filter((a) => new Date(a.endAt).getTime() > Date.now());
 
   const main = (
@@ -756,17 +740,15 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
         <div className="grid gap-2 p-4 sm:grid-cols-3">
           {packages.map((p) => {
             const on = bookDays === p.days;
-            const lockedByCard = usingCard && p.days !== 7;
             return (
               <button
                 key={p.days}
                 type="button"
-                disabled={lockedByCard}
                 onClick={() => setDays(p.days)}
                 aria-pressed={on}
                 className={`rounded-[12px] border px-3 py-2.5 text-left transition-colors ${
                   on ? "border-accent bg-accent/[0.06] ring-1 ring-accent/25" : "border-border hover:bg-secondary/40"
-                } disabled:cursor-not-allowed disabled:opacity-40`}
+                }`}
               >
                 <span className="flex flex-wrap items-center gap-1.5">
                   <span className="text-[13px] font-bold text-foreground">{en ? `${p.days} days` : `${p.days} 天`}</span>
@@ -917,30 +899,6 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
         </p>
       )}
 
-      {hasAdCard && (
-        <label className="mt-4 flex cursor-pointer items-start gap-2 rounded-[14px] border border-accent/40 bg-accent/[0.05] px-3.5 py-2.5 text-[12px]">
-          <input
-            type="checkbox"
-            checked={useAdCard}
-            onChange={(e) => {
-              setUseAdCard(e.target.checked);
-              if (e.target.checked) setDays(PUBLIC_DAYS);
-            }}
-            className="mt-0.5 h-3.5 w-3.5 accent-[var(--accent)]"
-          />
-          <span className="min-w-0">
-            <span className="block font-semibold text-foreground">
-              {en ? `Use a 7-day sponsor card (you have ${adCards.length})` : `使用赞助 7 天投放卡（你有 ${adCards.length} 张）`}
-            </span>
-            <span className="block text-[11px] text-muted-foreground">
-              {en ? "Free 7-day slot — no points deducted (7-day plan only)." : "仅支持 7 天档，不扣积分，卡会即时标记为已使用。"}
-              {" · "}
-              <a className="text-accent hover:underline" href="/wallet/#benefits">{en ? "My benefits" : "我的权益"}</a>
-            </span>
-          </span>
-        </label>
-      )}
-
       <button
         type="button"
         onClick={() => void buy()}
@@ -952,13 +910,9 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
           ? en
             ? "Pick a slot first"
             : "请先点击空位选择投放位置"
-          : usingCard
-            ? en
-              ? `Book 7 days · ${slotText} · free`
-              : `投放 7 天 · ${slotText} · 免费`
-            : en
-              ? `Book ${pkg.days} days · ${slotText} · ${activePrice} points`
-              : `投放 ${pkg.days} 天 · ${slotText} · 扣 ${activePrice} 积分`}
+          : en
+            ? `Book ${pkg.days} days · ${slotText} · ${activePrice} points`
+            : `投放 ${pkg.days} 天 · ${slotText} · 扣 ${activePrice} 积分`}
       </button>
 
       {/* 我的投放 */}

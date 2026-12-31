@@ -63,8 +63,6 @@ function ledgerLabel(type: string, en: boolean): string {
   if (type === "ad") return en ? "Ad slot" : "广告位";
   if (type === "redeem") return en ? "Redeem code" : "兑换码";
   if (type === "spend") return en ? "Spend" : "积分消费";
-  if (type === "reward_open") return en ? "Card draw" : "开卡消耗";
-  if (type === "reward_prize") return en ? "Card prize" : "开卡奖励";
   return en ? "Points" : "积分变动";
 }
 
@@ -73,7 +71,7 @@ export default function Wallet({ locale = "zh" }: Props) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [data, setData] = useState<WalletData | null>(() => cachedWallet());
   const [state, setState] = useState<"loading" | "ready" | "guest" | "error">("loading");
-  /* 积分明细默认一直展开，只展示最近 10 条；「查看更多」用弹层看全部，避免把权益卡顶走 */
+  /* 积分明细默认一直展开，只展示最近 10 条；「查看更多」用弹层看全部 */
   const [ledgerAllOpen, setLedgerAllOpen] = useState(false);
   /* 兑换码 */
   const [redeemInput, setRedeemInput] = useState("");

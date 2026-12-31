@@ -1,3 +1,15 @@
+# 已下线的旧权益页路径 → 我的积分
+/rewards /wallet/ 301
+/rewards/ /wallet/ 301
+/en/rewards /en/wallet/ 301
+/en/rewards/ /en/wallet/ 301
+/ja/rewards /ja/wallet/ 301
+/ja/rewards/ /ja/wallet/ 301
+/ko/rewards /ko/wallet/ 301
+/ko/rewards/ /ko/wallet/ 301
+/zh-tw/rewards /zh-tw/wallet/ 301
+/zh-tw/rewards/ /zh-tw/wallet/ 301
+
 # 已下线的赞助位活动页 → 赞助位页
 /campaign /sponsor/ 301
 /campaign/ /sponsor/ 301

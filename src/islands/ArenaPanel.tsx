@@ -4,7 +4,6 @@ import ListingIcon from "@/components/ListingIcon";
 import { p } from "@/lib/paths";
 import { openTopUp } from "@/lib/topup";
 import { MarketError, fetchArena, joinArena, type ArenaData } from "@/lib/launchpad";
-import { fetchRewards, type RewardCard } from "@/lib/rewards";
 import { countdownText, dateText } from "@/lib/world-format";
 import type { Locale } from "@/i18n";
 import { usesEnglishCopy } from "@/i18n";
@@ -25,8 +24,6 @@ export default function ArenaPanel({ locale = "zh" }: { locale?: Locale }) {
   const [picked, setPicked] = useState("");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ tone: "ok" | "warn"; text: string } | null>(null);
-  const [arenaCards, setArenaCards] = useState<RewardCard[]>([]);
-  const [useCard, setUseCard] = useState(false);
 
   const load = useCallback(async () => {
     setState("loading");
@@ -47,23 +44,6 @@ export default function ArenaPanel({ locale = "zh" }: { locale?: Locale }) {
   useEffect(() => {
     void load();
   }, [load]);
-
-  /* 权益卡：打开报名弹窗时读取我可用的「擂台报名卡」 */
-  useEffect(() => {
-    if (!joinOpen) return;
-    let alive = true;
-    fetchRewards()
-      .then((d) => {
-        if (!alive) return;
-        const cards = (d.inventory?.cards || []).filter((c) => c.item === "arena" && !c.used);
-        setArenaCards(cards);
-        if (!cards.length) setUseCard(false);
-      })
-      .catch(() => {});
-    return () => {
-      alive = false;
-    };
-  }, [joinOpen]);
 
   /* 倒计时每 30 秒刷新一次就够（显示到小时/分钟） */
   useEffect(() => {
@@ -90,19 +70,13 @@ export default function ArenaPanel({ locale = "zh" }: { locale?: Locale }) {
     setBusy(true);
     setMsg(null);
     try {
-      const cardId = useCard ? arenaCards[0]?.id : undefined;
-      await joinArena(picked, cardId);
+      await joinArena(picked);
       setMsg({
         tone: "ok",
-        text: cardId
-          ? en
-            ? "You're in! Arena pass used — no points deducted."
-            : "报名成功，已使用擂台报名卡（未扣积分）。"
-          : en
-            ? "You're in! This product now competes this week."
-            : "报名成功，这个产品已经进入本周擂台。",
+        text: en
+          ? "You're in! This product now competes this week."
+          : "报名成功，这个产品已经进入本周擂台。",
       });
-      setUseCard(false);
       setJoinOpen(false);
       await load();
     } catch (err) {
@@ -146,8 +120,7 @@ export default function ArenaPanel({ locale = "zh" }: { locale?: Locale }) {
   const me = data.me;
   const entered = new Set(me?.enteredSlugs || []);
   const pickedProduct = me?.products.find((x) => x.slug === picked);
-  const hasCard = arenaCards.length > 0;
-  const enough = (me?.balance ?? 0) >= data.entryFee || (useCard && hasCard);
+  const enough = (me?.balance ?? 0) >= data.entryFee;
   const lastWinner = data.history[0];
   const minDelta = data.minDelta ?? 5;
   const pastHighlights = data.history.slice(0, 3);
@@ -421,26 +394,6 @@ export default function ArenaPanel({ locale = "zh" }: { locale?: Locale }) {
               </span>
             </div>
 
-            {hasCard && (
-              <label className="mt-2.5 flex cursor-pointer items-start gap-2 rounded-[10px] border border-accent/40 bg-accent/[0.05] px-3 py-2 text-[12px]">
-                <input
-                  type="checkbox"
-                  checked={useCard}
-                  onChange={(e) => setUseCard(e.target.checked)}
-                  className="mt-0.5 h-3.5 w-3.5 accent-[var(--accent)]"
-                />
-                <span className="min-w-0">
-                  <span className="block font-semibold text-foreground">
-                    {en ? "Use an Arena pass (you have" : "使用擂台报名卡（你有"} {arenaCards.length}
-                    {en ? ")" : " 张）"}
-                  </span>
-                  <span className="block text-[11px] text-muted-foreground">
-                    {en ? "Free entry — no 200 points deducted." : "报名不扣 200 积分，卡会即时标记为已使用。"} · <a className="text-accent hover:underline" href="/wallet/#benefits">{en ? "My benefits" : "我的权益"}</a>
-                  </span>
-                </span>
-              </label>
-            )}
-
             {me.products.length === 0 ? (
               <div className="py-8 text-center">
                 <p className="text-[13px] text-muted-foreground">
@@ -510,13 +463,7 @@ export default function ArenaPanel({ locale = "zh" }: { locale?: Locale }) {
                   className="btn btn-accent mt-4 btn-lg w-full gap-1.5 text-[13px] disabled:opacity-50"
                 >
                   {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Trophy className="h-4 w-4" aria-hidden="true" />}
-                  {useCard && hasCard
-                    ? en
-                      ? "Enter with pass · free"
-                      : "使用报名卡报名 · 免积分"
-                    : en
-                      ? `Enter · ${data.entryFee} points`
-                      : `报名参赛 · 扣 ${data.entryFee} 积分`}
+                  {en ? `Enter · ${data.entryFee} points` : `报名参赛 · 扣 ${data.entryFee} 积分`}
                 </button>
                 <p className="mt-2 text-center text-[10.5px] text-muted-foreground">
                   {en

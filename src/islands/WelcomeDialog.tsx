@@ -23,7 +23,7 @@ import { brandName, usesEnglishCopy } from "@/i18n";
  * 频控键 localStorage["solhub:onboard:v1"] 仍保留（点开一次就记 done），
  * 但不再用于决定是否自动弹。
  *
- * 2026-12-19 改版：内容跟上「世界 / 擂台 / 悬赏 / 权益 / 助推」这一批更新；
+ * 2026-12-19 改版：内容跟上「世界 / 擂台 / 悬赏 / 任务 / 助推」这一批更新；
  * 结构从「单列卡片 + 顶部细进度条」换成「左栏步骤地图 + 右栏内容」——
  * 一屏能看到整条路线，而不是只知道现在是第几步。
  */
@@ -108,15 +108,15 @@ const STEPS: Step[] = [
     icon: Wallet,
     zh: {
       title: "积分怎么赚、怎么花",
-      body: "积分来自免费工具、悬赏回答和钱包充值；完成社区「任务」还能免费领权益卡（擂台报名、产品助推、AI 对话、悬赏托管等）。积分可直接花在赞助位（价格与规则见 /sponsor/）、产品助推与AI助理对话超免费额度后的部分。",
-      points: ["助推 24 小时", "赞助位（/sponsor/）", "任务免费领权益卡"],
-      cta: "看积分与权益",
+      body: "积分来自免费工具、悬赏回答和钱包充值；完成社区「任务」还能免费领积分。积分可直接花在赞助位（价格与规则见 /sponsor/）、产品助推与AI助理对话超免费额度后的部分。",
+      points: ["助推 24 小时", "赞助位（/sponsor/）", "做任务赚积分"],
+      cta: "去任务中心赚积分",
     },
     en: {
       title: "How points work",
-      body: "Points come from free tools, bounty answers and wallet top-ups — and completing tasks in Community → Tasks earns free benefit cards (arena entries, boosts, AI chats, bounty escrow). Spend points on sponsor slots (pricing and rules on /sponsor/), product boosts, or assistant replies past the free quota.",
-      points: ["24-hour product boost", "Sponsor slots (/sponsor/)", "Free cards from tasks"],
-      cta: "See points and benefits",
+      body: "Points come from free tools, bounty answers and wallet top-ups — and completing tasks in Community → Tasks earns extra points for free. Spend points on sponsor slots (pricing and rules on /sponsor/), product boosts, or assistant replies past the free quota.",
+      points: ["24-hour product boost", "Sponsor slots (/sponsor/)", "Earn points from tasks"],
+      cta: "Open Tasks to earn points",
     },
     path: "/world/?tab=tasks",
   },

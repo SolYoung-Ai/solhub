@@ -387,13 +387,16 @@ describe("SolHubBilling 迁移边界与冲突校验", () => {
   });
 });
 
-describe("SolHubBilling cardClaim", () => {
-  it("同一张权益卡只能被占成功一次", async () => {
+describe("SolHubBilling taskClaims", () => {
+  it("任务领取记录可以写入、读取与清除", async () => {
     const { billing } = await setup();
-    const first = await ok(billing, { action: "cardClaim", uid: "u1", cardId: "card-1" });
-    expect(first).toMatchObject({ claimed: true });
-    const again = await ok(billing, { action: "cardClaim", uid: "u1", cardId: "card-1" });
-    expect(again).toMatchObject({ claimed: false });
+    const claims = { avatar: { at: "2026-12-19T00:00:00.000Z", points: 50 } };
+    await ok(billing, { action: "taskClaimsSet", sid: "u1", claims });
+    const got = await ok(billing, { action: "taskClaimsGet", sid: "u1" });
+    expect(got).toMatchObject({ migrated: true, claims });
+    await ok(billing, { action: "taskClaimsClear", sid: "u1" });
+    const cleared = await ok(billing, { action: "taskClaimsGet", sid: "u1" });
+    expect(cleared).toMatchObject({ migrated: false, claims: {} });
   });
 });
 
@@ -444,20 +447,20 @@ describe("SolHubBilling bounty escrow", () => {
     expect(again).toMatchObject({ refund: 0, dup: true });
   });
 
-  it("权益卡抵扣的托管额不会被当成现金退款", async () => {
+  it("托管退款只退实际支付且尚未赔付的积分", async () => {
     const { billing } = await setup();
     await ok(billing, {
       action: "adjust",
-      uid: "owner-card",
+      uid: "owner-paid",
       amount: 600,
-      opId: "seed-card-owner",
+      opId: "seed-paid-owner",
       entry: { type: "grant", ref: "seed" },
     });
-    /* 5 × 200 = 1000，悬赏次卡抵 400，实际现金 600；关闭只应退 600 */
+    /* 5 × 200 = 1000，实际支付 600；关闭只应退 600 */
     const closed = await ok(billing, {
       action: "bountyClose",
-      uid: "owner-card",
-      bountyId: "b-card",
+      uid: "owner-paid",
+      bountyId: "b-paid",
       slots: 5,
       remaining: 5,
       acceptedReplies: [],
@@ -469,7 +472,7 @@ describe("SolHubBilling bounty escrow", () => {
     expect(closed).toMatchObject({ refund: 600, wallet: { balance: 1200 } });
   });
 
-  it("先采纳再关闭时不会把已赔付款与卡面值重复退给发布者", async () => {
+  it("先采纳再关闭时不会把已赔付积分重复退给发布者", async () => {
     const { billing } = await setup();
     await ok(billing, {
       action: "adjust",

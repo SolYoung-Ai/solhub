@@ -257,14 +257,14 @@ describe("KV 写入预算：高频用户动作不再写 KV", () => {
     expect(kv.writes).toBe(0);
   });
 
-  it("任务奖励领取不写 KV（背包与领取记录在 DO 状态里）", async () => {
+  it("任务奖励领取不写 KV（领取记录在 DO 状态里）", async () => {
     const { env, kv } = await makeEnv();
     const user = JSON.parse((await kv.get("user:me@example.com"))!);
     user.hasAvatar = true;
     await putJSON(kv, "user:me@example.com", user);
     kv.writes = 0;
 
-    const res = await request(env, "/rewards/tasks/claim", {
+    const res = await request(env, "/tasks/claim", {
       method: "POST",
       cookie: "me-session",
       body: { id: "avatar" },

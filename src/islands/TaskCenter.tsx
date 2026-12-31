@@ -1,8 +1,7 @@
 /**
- * 权益 · 任务中心
+ * 任务中心
  *
- * 任务分阶段（新手 / 成长 / 社区共建 / 高阶），奖励可以是权益卡、积分或两者组合，
- * 任务配置由 Worker 读取 KV（后台 /guanli/ 的「任务」页可编辑）。
+ * 任务分阶段（新手 / 成长 / 社区共建 / 高阶），奖励统一为积分；
  * 右上角「领取」由 Worker 校验行为是否真实完成，每项任务只能领一次；
  * 领取后的任务从默认列表移除，收进「已完成」视图。
  */
@@ -27,18 +26,13 @@ import {
 import { p } from "@/lib/paths";
 import { cx } from "@/lib/utils";
 import { MarketError } from "@/lib/launchpad";
-import {
-  claimRewardTask,
-  fetchRewardTasks,
-  type RewardTask,
-  type RewardTaskStage,
-} from "@/lib/rewards";
+import { claimTask, fetchTasks, type TaskItem, type TaskStage } from "@/lib/tasks";
 import type { Locale } from "@/i18n";
 import { usesEnglishCopy } from "@/i18n";
 
-const STAGE_ORDER: RewardTaskStage[] = ["starter", "growth", "community", "advanced"];
+const STAGE_ORDER: TaskStage[] = ["starter", "growth", "community", "advanced"];
 
-const STAGE_META: Record<RewardTaskStage, { zh: string; en: string; hintZh: string; hintEn: string }> = {
+const STAGE_META: Record<TaskStage, { zh: string; en: string; hintZh: string; hintEn: string }> = {
   starter: { zh: "新手任务", en: "Getting started", hintZh: "刚来 SolHub？先把这些基础动作做一遍", hintEn: "New to SolHub? Start with these basics" },
   growth: { zh: "成长任务", en: "Growth", hintZh: "持续完善你的主页与产品，积累站内影响力", hintEn: "Keep building your profile and products" },
   community: { zh: "社区共建", en: "Community", hintZh: "给别人的产品写反馈、参加擂台、发起悬赏", hintEn: "Give feedback, join the Arena, post bounties" },
@@ -81,19 +75,13 @@ function Dots({ level, tone }: { level: number; tone: "value" | "difficulty" }) 
   );
 }
 
-export default function RewardTasks({
-  locale = "zh",
-  onOpenMine,
-}: {
-  locale?: Locale;
-  onOpenMine?: () => void;
-}) {
+export default function TaskCenter({ locale = "zh" }: { locale?: Locale }) {
   const en = usesEnglishCopy(locale);
   const loginHref = p(`/login/?next=${encodeURIComponent("/world/?tab=tasks")}`, locale);
 
   const [loading, setLoading] = useState(true);
   const [loggedIn, setLoggedIn] = useState(false);
-  const [tasks, setTasks] = useState<RewardTask[]>([]);
+  const [tasks, setTasks] = useState<TaskItem[]>([]);
   const [view, setView] = useState<"active" | "done">("active");
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -101,7 +89,7 @@ export default function RewardTasks({
 
   const load = async () => {
     try {
-      const d = await fetchRewardTasks();
+      const d = await fetchTasks();
       setLoggedIn(d.loggedIn);
       setTasks(d.tasks);
     } catch {
@@ -116,7 +104,7 @@ export default function RewardTasks({
     setLoading(true);
     void (async () => {
       try {
-        const d = await fetchRewardTasks();
+        const d = await fetchTasks();
         if (!alive) return;
         setLoggedIn(d.loggedIn);
         setTasks(d.tasks);
@@ -150,30 +138,19 @@ export default function RewardTasks({
   const activeTasks = tasks.filter((t) => t.status !== "claimed");
   const claimedCount = doneTasks.length;
 
-  const claim = async (task: RewardTask) => {
+  const claim = async (task: TaskItem) => {
     setBusyId(task.id);
     setError(null);
     setNotice(null);
     try {
-      const r = await claimRewardTask(task.id);
+      const r = await claimTask(task.id);
       const reward = r.reward || task.reward;
-      const name = en ? reward.nameEn : reward.name;
-      const hasCard = reward.type === "card" || reward.type === "both";
-      const hasPoints = reward.type === "points" || reward.type === "both";
       let msg: string;
       if (r.already) {
-        msg = en ? `${name} was already claimed.` : `「${name}」已经领取过了。`;
-      } else if (hasCard && hasPoints) {
-        msg = en
-          ? `Claimed: ${name}. The card is in My benefits and points have been added to your balance.`
-          : `已领取：${name}。权益卡已放入「我的权益」，积分已到账。`;
-      } else if (hasPoints) {
+        msg = en ? `${reward.points} points were already claimed.` : `这 ${reward.points} 积分已经领取过了。`;
+      } else {
         const bal = typeof r.balance === "number" ? (en ? ` Balance: ${r.balance}.` : `当前余额 ${r.balance}。`) : "";
         msg = en ? `Claimed: +${reward.points} points.${bal}` : `已领取：+${reward.points} 积分已到账。${bal}`;
-      } else {
-        msg = en
-          ? `Claimed: ${name} is now in My benefits.`
-          : `已领取：${name} 已放入「我的权益」。`;
       }
       setNotice(msg);
       /* 本地先把状态置为已领取，让它立即从进行中列表消失，再拉一次最新进度 */
@@ -198,13 +175,13 @@ export default function RewardTasks({
 
   if (loading) {
     return (
-      <div className="reward-panel flex min-h-[240px] items-center justify-center">
+      <div className="card flex min-h-[240px] items-center justify-center">
         <RefreshCw className="h-5 w-5 animate-spin text-muted-foreground" aria-hidden="true" />
       </div>
     );
   }
 
-  const renderTask = (t: RewardTask) => {
+  const renderTask = (t: TaskItem) => {
     const Icon = actionIcon(t.action);
     const claimed = t.status === "claimed";
     const claimable = t.status === "claimable";
@@ -311,7 +288,7 @@ export default function RewardTasks({
 
   return (
     <div className="space-y-4">
-      <div className="reward-panel p-4 sm:p-5">
+      <div className="card p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
             <h2 className="text-[14px] font-bold text-foreground">
@@ -319,8 +296,8 @@ export default function RewardTasks({
             </h2>
             <p className="mt-1 max-w-[560px] text-[12px] leading-[1.7] text-muted-foreground">
               {en
-                ? "Complete real actions on SolHub to earn benefit cards and points for free. Cards cannot be traded or cashed out — use them directly where they apply."
-                : "完成站内真实行为，免费领取权益卡与积分；想领的任务越多、难度越高，奖励越丰厚。权益卡不可交易、不可折现，领取后在对应功能里直接抵扣。"}
+                ? "Complete real actions on SolHub to earn points for free. Higher-value and harder tasks pay more points; each task can be claimed once."
+                : "完成站内真实行为，免费领取积分；任务价值越高、难度越大，奖励积分越多，每项任务限领一次。"}
             </p>
             <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
               <span>{en ? "Legend" : "图例"}</span>
@@ -368,8 +345,8 @@ export default function RewardTasks({
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-border bg-secondary/30 px-4 py-3">
             <p className="text-[12.5px] text-muted-foreground">
               {en
-                ? "Preview below shows the tasks and rewards. Sign in to see your progress and claim free benefit cards and points."
-                : "下面可预览全部任务与奖励规则；登录后查看个人进度，完成即可免费领取权益卡与积分。"}
+                ? "Preview below shows the tasks and point rewards. Sign in to see your progress and claim points."
+                : "下面可预览全部任务与积分奖励规则；登录后查看个人进度，完成即可领取积分。"}
             </p>
             <a href={loginHref} className="btn btn-accent btn-sm">
               {en ? "Sign in" : "去登录"}
@@ -421,17 +398,13 @@ export default function RewardTasks({
         {notice && (
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-success/30 bg-success/[0.06] px-3 py-2 text-[12px] leading-5 text-success">
             <span>{notice}</span>
-            <button
-              type="button"
-              onClick={() => {
-                if (onOpenMine) onOpenMine();
-                else window.location.href = p("/wallet/", locale) + "#benefits";
-              }}
+            <a
+              href={p("/wallet/", locale)}
               className="inline-flex items-center gap-1 font-semibold underline underline-offset-2"
             >
-              {en ? "View My benefits" : "查看我的权益"}
+              {en ? "View points" : "查看积分明细"}
               <ArrowRight className="h-3 w-3" aria-hidden="true" />
-            </button>
+            </a>
           </div>
         )}
         {error && (

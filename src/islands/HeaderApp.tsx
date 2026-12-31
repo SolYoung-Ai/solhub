@@ -241,7 +241,7 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
     /* 活动（2026-12-27）并入社区「活动」tab，不再占一级导航；/events/ 页面与旧链接保留 */
     { label: translate(dict, "nav.world"), path: "/world/", icon: NavCommunity, match: (r) => r.startsWith("/world/") || r.startsWith("/events/") },
     /* 开发者（2026-12-24）：名录从社区里单拎出来成一级入口；任务中心并进社区「任务」tab，
-       主导航不再放「权益」（/rewards/ 保留为「我的权益」页面，从头像菜单进入） */
+       主导航不再放独立的权益页，积分与任务入口统一收在钱包与社区里 */
     { label: translate(dict, "nav.developers"), path: "/developers/", icon: NavUser, match: (r) => r.startsWith("/developers/") },
     /* AI：分析和对话共用一格（2026-12-09 起加对话）。两栏在页内切换。 */
     { label: translate(dict, "nav.analyze"), path: "/chat/", icon: NavAssistant, match: (r) => r.startsWith("/chat/") || r.startsWith("/analyze/") },

@@ -5,7 +5,7 @@ const SPONSOR_STATS_KEY = "sponsor:stats:v1";
 const SPONSOR_STATS_DEDUPE_MS = 10 * 60 * 1000;
 const SPONSOR_STATS_MAX = 200;
 
-/* 产品点击 / 收藏统计、站内通知、AI 每日额度与 AI 次卡剩余次数的存储。
+/* 产品点击 / 收藏统计、站内通知、AI 每日额度与任务领取记录的存储。
    这些数据共同特点是「每次用户动作都会变一次」——放 KV 会把免费 1000 写/天打满，
    改放全局账务 DO：强一致、不占 KV 写入额度，读取不落 KV。 */
 const PRODUCT_STATS_KEY = "stats:product:v1";
@@ -22,7 +22,6 @@ const NOTIF_TTL_MS = 60 * 60 * 24 * 90;
 const AI_QUOTA_KEY_PREFIX = "aiq:";
 const AI_QUOTA_KINDS = new Set(["chat", "ai"]);
 const AI_QUOTA_USERS_MAX = 5000;
-const AI10_STORE_PREFIX = "ai10:";
 const SESSION_INDEX_PREFIX = "sessidx:";
 const SESSION_INDEX_TTL_MS = 30 * 24 * 3600 * 1000;
 const REWARD_STATE_PREFIX = "rewardstate:";
@@ -489,7 +488,6 @@ export class SolHubBilling {
       case "redeem": return this.redeem(body, storage);
       case "bountyClaim": return this.bountyClaim(body, storage);
       case "bountyClose": return this.bountyClose(body, storage);
-      case "cardClaim": return this.cardClaim(body, storage);
       case "loginAttempt": return this.loginAttempt(body, storage);
       case "loginSuccess": return this.loginSuccess(body, storage);
       case "purgeAccount": return this.purgeAccount(body, storage);
@@ -509,16 +507,13 @@ export class SolHubBilling {
       case "aiQuotaRead": return this.aiQuotaRead(body, storage);
       case "aiQuotaTake": return this.aiQuotaTake(body, storage);
       case "aiQuotaRollback": return this.aiQuotaRollback(body, storage);
-      case "ai10Get": return this.ai10Get(body, storage);
-      case "ai10Set": return this.ai10Set(body, storage);
       case "sessionIndexAdd": return this.sessionIndexAdd(body, storage);
       case "sessionIndexList": return this.sessionIndexList(body, storage);
       case "sessionIndexRemove": return this.sessionIndexRemove(body, storage);
       case "sessionIndexClear": return this.sessionIndexClear(body, storage);
-      case "rewardStateGet": return this.rewardStateGet(body, storage);
-      case "rewardInvSet": return this.rewardInvSet(body, storage);
-      case "rewardClaimsSet": return this.rewardClaimsSet(body, storage);
-      case "rewardStateClear": return this.rewardStateClear(body, storage);
+      case "taskClaimsGet": return this.taskClaimsGet(body, storage);
+      case "taskClaimsSet": return this.taskClaimsSet(body, storage);
+      case "taskClaimsClear": return this.taskClaimsClear(body, storage);
       case "analyticsGet": return this.analyticsGet(body, storage);
       case "analyticsSignup": return this.analyticsSignup(body, storage);
       case "analyticsMergeTraffic": return this.analyticsMergeTraffic(body, storage);
@@ -859,7 +854,7 @@ export class SolHubBilling {
       state = { slots, remaining, claimed, closed: false, unit, walletPaid, paidOut };
       await storage.put(key, state);
     } else if (state.walletPaid == null || state.paidOut == null || state.unit == null) {
-      /* 兼容旧状态：缺字段时补齐，避免退款把权益卡面值当现金退给用户 */
+      /* 兼容旧状态：缺字段时补齐，保证退款只按实际支付积分计算 */
       const slots = Math.max(0, Math.floor(numberOrZero(state.slots)));
       const total = slots * unit;
       if (state.unit == null) state.unit = unit;
@@ -910,8 +905,7 @@ export class SolHubBilling {
     const remaining = Math.max(0, Math.floor(numberOrZero(state.remaining)));
     const closeUnit = numberOrZero(state.unit) || unit;
     const grossRemaining = Math.max(0, Math.floor(remaining * closeUnit));
-    /* 只能退「实际从钱包扣掉、且尚未赔付出去」的现金部分：
-       用权益卡抵掉的托管额不能折成积分退回，否则等于把卡套现。 */
+    /* 只能退「实际从钱包扣掉、且尚未赔付出去」的积分部分，避免重复退款 */
     const cashLeft = Math.max(0, numberOrZero(state.walletPaid) - numberOrZero(state.paidOut));
     const refund = Math.max(0, Math.min(grossRemaining, cashLeft));
     let wallet = null;
@@ -930,16 +924,6 @@ export class SolHubBilling {
     return { ok: true, closed: true, dup: false, refund, remaining: 0, wallet };
   }
 
-  /** 权益卡一次性消费占位：同一张卡并发使用时只有一个请求能占成功 */
-  async cardClaim(body, storage = this.ctx.storage) {
-    const uid = requiredText(body.uid, "uid");
-    const cardId = requiredText(body.cardId, "cardId");
-    const key = `card:use:${uid}:${cardId}`;
-    const prev = await storage.get(key);
-    if (prev) return { ok: true, claimed: false };
-    await storage.put(key, { at: new Date().toISOString() });
-    return { ok: true, claimed: true };
-  }
 
   /**
    * 登录失败限流（全局强一致）：
@@ -1008,7 +992,7 @@ export class SolHubBilling {
       await storage.delete(key);
     }
     if (typeof storage.list === "function") {
-      for (const prefix of [`op:${uid}:`, `card:use:${uid}:`]) {
+      for (const prefix of [`op:${uid}:`]) {
         try {
           const page = await storage.list({ prefix });
           const keys = page && typeof page.keys === "function" ? [...page.keys()] : [];
@@ -1461,21 +1445,6 @@ export class SolHubBilling {
     return { ok: true, usedFree: Math.max(0, Math.floor(numberOrZero(prev.users[sid]))), usedAll: prev.all };
   }
 
-  async ai10Get(body, storage = this.ctx.storage) {
-    const sid = requiredText(body.sid, "sid").toLowerCase();
-    const raw = await storage.get(`${AI10_STORE_PREFIX}${sid}`);
-    if (raw == null) return { ok: true, present: false, left: 0 };
-    const left = Math.max(0, Math.floor(numberOrZero(raw)));
-    return { ok: true, present: true, left };
-  }
-
-  async ai10Set(body, storage = this.ctx.storage) {
-    const sid = requiredText(body.sid, "sid").toLowerCase();
-    const left = Math.max(0, Math.floor(numberOrZero(body.left)));
-    await storage.put(`${AI10_STORE_PREFIX}${sid}`, left);
-    return { ok: true, left };
-  }
-
   /* ---------------- 登录设备索引（替代每次登录写 usess:* KV） ---------------- */
   async sessionIndexAdd(body, storage = this.ctx.storage) {
     const email = requiredText(body.email, "email").toLowerCase();
@@ -1522,8 +1491,8 @@ export class SolHubBilling {
     return { ok: true };
   }
 
-  /* ---------------- 权益卡背包 / 任务领取记录（合并到同一个 DO 状态，不写 KV） ---------------- */
-  async rewardStateGet(body, storage = this.ctx.storage) {
+  /* ---------------- 任务领取记录（合并到 DO 状态，不写 KV） ---------------- */
+  async taskClaimsGet(body, storage = this.ctx.storage) {
     const sid = requiredText(body.sid, "sid").toLowerCase();
     const key = `${REWARD_STATE_PREFIX}${sid}`;
     const raw = await storage.get(key);
@@ -1531,52 +1500,21 @@ export class SolHubBilling {
       return {
         ok: true,
         migrated: true,
-        cards: Array.isArray(raw.cards) ? raw.cards : [],
-        history: Array.isArray(raw.history) ? raw.history : [],
         claims: raw.claims && typeof raw.claims === "object" && !Array.isArray(raw.claims) ? raw.claims : {},
       };
     }
-    if (body.legacy == null) return { ok: true, migrated: false, cards: [], history: [], claims: {} };
-    const legacy = body.legacy && typeof body.legacy === "object" ? body.legacy : {};
-    const inv = legacy.inv && typeof legacy.inv === "object" ? legacy.inv : {};
-    const state = {
-      cards: Array.isArray(inv.cards) ? inv.cards : [],
-      history: Array.isArray(inv.history) ? inv.history : [],
-      claims: legacy.claims && typeof legacy.claims === "object" && !Array.isArray(legacy.claims) ? legacy.claims : {},
-    };
-    await storage.put(key, state);
-    return { ok: true, migrated: true, ...state };
+    return { ok: true, migrated: false, claims: {} };
   }
 
-  async rewardInvSet(body, storage = this.ctx.storage) {
+  async taskClaimsSet(body, storage = this.ctx.storage) {
     const sid = requiredText(body.sid, "sid").toLowerCase();
     const key = `${REWARD_STATE_PREFIX}${sid}`;
-    const raw = await storage.get(key);
-    const prev = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
-    const state = {
-      cards: Array.isArray(body.cards) ? body.cards : [],
-      history: Array.isArray(body.history) ? body.history : [],
-      claims: prev.claims && typeof prev.claims === "object" && !Array.isArray(prev.claims) ? prev.claims : {},
-    };
-    await storage.put(key, state);
-    return { ok: true, ...state };
+    const claims = body.claims && typeof body.claims === "object" && !Array.isArray(body.claims) ? body.claims : {};
+    await storage.put(key, { claims });
+    return { ok: true, claims };
   }
 
-  async rewardClaimsSet(body, storage = this.ctx.storage) {
-    const sid = requiredText(body.sid, "sid").toLowerCase();
-    const key = `${REWARD_STATE_PREFIX}${sid}`;
-    const raw = await storage.get(key);
-    const prev = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
-    const state = {
-      cards: Array.isArray(prev.cards) ? prev.cards : [],
-      history: Array.isArray(prev.history) ? prev.history : [],
-      claims: body.claims && typeof body.claims === "object" && !Array.isArray(body.claims) ? body.claims : {},
-    };
-    await storage.put(key, state);
-    return { ok: true, ...state };
-  }
-
-  async rewardStateClear(body, storage = this.ctx.storage) {
+  async taskClaimsClear(body, storage = this.ctx.storage) {
     const sid = requiredText(body.sid, "sid").toLowerCase();
     await storage.delete(`${REWARD_STATE_PREFIX}${sid}`);
     return { ok: true };

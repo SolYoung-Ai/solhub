@@ -36,8 +36,6 @@ export interface ChatQuota {
   /** 免费额度用完后每条多少积分（默认 10） */
   price: number;
   balance: number;
-  /** AI 对话 10 次卡剩余次数（付费前先用它） */
-  ai10Left?: number;
   products: ChatProduct[];
 }
 
@@ -66,7 +64,6 @@ export async function fetchChatQuota(): Promise<ChatQuota | null> {
       freeLeft: Number(data.freeLeft) || 0,
       price: Number(data.price) || 0,
       balance: Number(data.balance) || 0,
-      ai10Left: Number((data as { ai10Left?: number }).ai10Left) || 0,
       products: Array.isArray(data.products) ? data.products : [],
     };
   } catch {
@@ -347,7 +344,6 @@ export interface ActionRunResult {
   status?: string;
   price?: number;
   charged?: number;
-  usedCard?: boolean;
 }
 
 /** 用户点确认后真正执行；所有校验与积分扣费都在服务端做 */
@@ -417,7 +413,6 @@ export async function executeAssistantAction(
         slug: String(data.product?.slug || ""),
         charged: Number(data.charged) || 0,
         balance: typeof data.balanceAfter === "number" ? data.balanceAfter : undefined,
-        usedCard: !!data.usedCard,
       };
     }
     if (action.type === "create_event") {
@@ -435,7 +430,6 @@ export async function executeAssistantAction(
       ok: true,
       id: String(data.bounty?.id || ""),
       balance: typeof data.balance === "number" ? data.balance : undefined,
-      usedCard: !!data.usedCard,
     };
   } catch {
     return { ok: false, error: NET_ERROR };

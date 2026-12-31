@@ -1,7 +1,6 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import Wallet from "@/islands/Wallet.tsx";
-import MyRewards from "@/islands/MyRewards.tsx";
 import { p } from "@/lib/paths";
 import type { Locale } from "@/i18n";
 import { usesEnglishCopy } from "@/i18n";
@@ -17,8 +16,8 @@ const en = usesEnglishCopy(locale);
   title={en ? "My points · SolHub" : "我的积分 · SolHub"}
   description={
     en
-      ? "Your SolHub points in one place: balance, activity, top-up, redeem codes, ways to earn and benefit cards."
-      : "SolHub 我的积分：余额、流水、充值、兑换码、赚积分与权益卡一页看全。"
+      ? "Your SolHub points in one place: balance, activity, top-up, redeem codes and ways to earn."
+      : "SolHub 我的积分：余额、流水、充值、兑换码与赚积分一页看全。"
   }
   route="/wallet/"
   locale={locale}
@@ -31,8 +30,8 @@ const en = usesEnglishCopy(locale);
         </h1>
         <p class="mt-1 text-[13px] text-muted-foreground">
           {en
-            ? "Balance, activity, top-up, redeem codes, ways to earn and benefit cards — all on this page."
-            : "余额、流水、充值、兑换码、赚积分与权益卡，一页看全。"}
+            ? "Balance, activity, top-up, redeem codes and ways to earn — all on this page."
+            : "余额、流水、充值、兑换码与赚积分，一页看全。"}
         </p>
       </div>
       <a href={p("/world/?tab=tasks", locale)} class="btn btn-outline btn-sm">
@@ -40,19 +39,5 @@ const en = usesEnglishCopy(locale);
       </a>
     </div>
     <Wallet client:load locale={locale} />
-    <section id="benefits" class="mt-8 scroll-mt-24">
-      <div class="mb-3 flex flex-wrap items-center gap-2">
-        <h2 class="font-display text-lg font-extrabold tracking-tight text-foreground">
-          {en ? "Benefit cards" : "权益卡"}
-        </h2>
-        <span class="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] text-muted-foreground">
-          {en ? "Free, no trading" : "免费获得 · 不可交易"}
-        </span>
-        <span class="rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] text-muted-foreground">
-          {en ? "Use at checkout" : "场景直接抵扣"}
-        </span>
-      </div>
-      <MyRewards client:load locale={locale} />
-    </section>
   </div>
 </BaseLayout>

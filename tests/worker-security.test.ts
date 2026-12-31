@@ -311,50 +311,34 @@ describe("产品所有权绑定 UID", () => {
   });
 });
 
-describe("权益卡任务与旧抽卡/市场下线", () => {
-  it("抽卡与权益卡市场接口返回 410，GET /rewards 只返回权益卡基础数据", async () => {
+describe("任务中心（纯积分）与权益卡功能下线", () => {
+  it("旧权益卡接口全部返回 404", async () => {
     const { env, kv } = makeEnv();
     await seedAccount(kv, { email: "player@example.com", handle: "player", uid: UID_V });
     await seedSession(kv, "player-session", { uid: UID_V, email: "player@example.com" });
 
-    const open = await request(env, "/rewards/open", {
-      method: "POST",
-      cookie: "player-session",
-      body: { tier: "normal" },
-    });
-    expect(open.status).toBe(410);
-    expect(open.body.retired).toBe(true);
-
-    const market = await request(env, "/rewards/market");
-    expect(market.status).toBe(410);
-    expect(market.body.retired).toBe(true);
-
-    const list = await request(env, "/rewards/market/list", {
-      method: "POST",
-      cookie: "player-session",
-      body: { cardId: "x", price: 50 },
-    });
-    expect(list.status).toBe(410);
-
-    const base = await request(env, "/rewards");
-    expect(base.status).toBe(200);
-    expect(base.body.ok).toBe(true);
-    expect(base.body.items.length).toBeGreaterThanOrEqual(5);
-    expect(base.body.tiers).toBeUndefined();
-    expect(base.body.feed).toBeUndefined();
+    for (const [path, method, body] of [
+      ["/rewards", "GET", undefined],
+      ["/rewards/open", "POST", { tier: "normal" }],
+      ["/rewards/market", "GET", undefined],
+      ["/rewards/activate", "POST", { cardId: "x" }],
+    ] as const) {
+      const res = await request(env, path, { method, cookie: "player-session", body });
+      expect(res.status, path).toBe(404);
+    }
   });
 
-  it("完善资料任务可领取 AI 对话 10 次卡，且重复领取不会多发", async () => {
+  it("完善资料任务可领取 100 积分，且重复领取不会多发", async () => {
     const { env, kv } = makeEnv();
     await seedAccount(kv, { email: "task@example.com", handle: "taskuser", uid: UID_V });
     await seedSession(kv, "task-session", { uid: UID_V, email: "task@example.com" });
 
-    const before = await request(env, "/rewards/tasks", { cookie: "task-session" });
+    const before = await request(env, "/tasks", { cookie: "task-session" });
     expect(before.status).toBe(200);
     const profileTask = before.body.tasks.find((t: any) => t.id === "profile");
     expect(profileTask.status).toBe("todo");
 
-    const tooEarly = await request(env, "/rewards/tasks/claim", {
+    const tooEarly = await request(env, "/tasks/claim", {
       method: "POST",
       cookie: "task-session",
       body: { id: "profile" },
@@ -367,10 +351,10 @@ describe("权益卡任务与旧抽卡/市场下线", () => {
     user.website = "https://example.com";
     await putJSON(kv, "user:task@example.com", user);
 
-    const after = await request(env, "/rewards/tasks", { cookie: "task-session" });
+    const after = await request(env, "/tasks", { cookie: "task-session" });
     expect(after.body.tasks.find((t: any) => t.id === "profile").status).toBe("claimable");
 
-    const claim = await request(env, "/rewards/tasks/claim", {
+    const claim = await request(env, "/tasks/claim", {
       method: "POST",
       cookie: "task-session",
       body: { id: "profile" },
@@ -378,29 +362,23 @@ describe("权益卡任务与旧抽卡/市场下线", () => {
     expect(claim.status).toBe(200);
     expect(claim.body.ok).toBe(true);
     expect(claim.body.already).toBe(false);
-    expect(claim.body.reward.key).toBe("ai10");
-    expect(claim.body.inventory.cards.filter((c: any) => c.item === "ai10")).toHaveLength(1);
+    expect(claim.body.reward).toMatchObject({ type: "points", points: 100 });
+    expect(claim.body.card).toBeUndefined();
+    expect(claim.body.inventory).toBeUndefined();
+    const balance = claim.body.balance;
+    expect(balance).toBeGreaterThanOrEqual(100);
 
-    const again = await request(env, "/rewards/tasks/claim", {
+    const again = await request(env, "/tasks/claim", {
       method: "POST",
       cookie: "task-session",
       body: { id: "profile" },
     });
     expect(again.status).toBe(200);
     expect(again.body.already).toBe(true);
-    expect(again.body.inventory.cards.filter((c: any) => c.item === "ai10")).toHaveLength(1);
-
-    const cardId = claim.body.card.id;
-    const activated = await request(env, "/rewards/activate", {
-      method: "POST",
-      cookie: "task-session",
-      body: { cardId },
-    });
-    expect(activated.status).toBe(200);
-    expect(activated.body.left).toBe(10);
+    expect(again.body.balance).toBe(balance);
   });
 
-  it("擂台报名用权益卡抵扣时不再要求积分余额", async () => {
+  it("擂台报名固定扣 200 积分，旧 cardId 参数不再生效", async () => {
     const { env, kv, billing } = makeEnv();
     await seedAccount(kv, { email: "arena@example.com", handle: "arenaplayer", uid: UID_V });
     await seedSession(kv, "arena-session", { uid: UID_V, email: "arena@example.com" });
@@ -421,19 +399,12 @@ describe("权益卡任务与旧抽卡/市场下线", () => {
         ownerUid: UID_V,
       },
     ]);
-    await putJSON(kv, "rewards:inv:v1:arena@example.com", {
-      cards: [
-        {
-          id: "card-arena",
-          item: "arena",
-          at: "2026-12-19T00:00:00.000Z",
-          from: "task:follow",
-          used: false,
-          usedAt: "",
-          note: "",
-        },
-      ],
-      history: [],
+    await billing.call({
+      action: "adjust",
+      uid: UID_V,
+      amount: 200,
+      opId: "seed-arena",
+      entry: { type: "grant", ref: "seed" },
     });
 
     const join = await request(env, "/arena/join", {
@@ -443,26 +414,25 @@ describe("权益卡任务与旧抽卡/市场下线", () => {
     });
     expect(join.status).toBe(200);
     expect(join.body.ok).toBe(true);
-    expect(join.body.usedCard).toBe("card-arena");
-
-    /* 权益卡背包现在存账务 DO（不再每条任务/用卡写 KV） */
-    const inv = await billing.storage.get("rewardstate:arena@example.com");
-    expect(inv.cards.find((c: any) => c.id === "card-arena").used).toBe(true);
+    expect(join.body.usedCard).toBeUndefined();
+    expect((await billing.snapshot(UID_V)).wallet.balance).toBe(0);
   });
 
-  it("默认任务分四个阶段，并带价值与难度刻度", async () => {
+  it("默认任务分四个阶段，奖励统一为积分", async () => {
     const { env, kv } = makeEnv();
     await seedAccount(kv, { email: "stages@example.com", handle: "stages", uid: UID_V });
     await seedSession(kv, "stages-session", { uid: UID_V, email: "stages@example.com" });
 
-    const res = await request(env, "/rewards/tasks", { cookie: "stages-session" });
+    const res = await request(env, "/tasks", { cookie: "stages-session" });
     expect(res.status).toBe(200);
     const tasks: any[] = res.body.tasks;
     expect(tasks.length).toBeGreaterThanOrEqual(16);
     const stages = new Set(tasks.map((t) => t.stage));
     expect(stages).toEqual(new Set(["starter", "growth", "community", "advanced"]));
     for (const t of tasks) {
-      expect(["card", "points", "both"]).toContain(t.reward.type);
+      expect(t.reward.type).toBe("points");
+      expect(t.reward.points).toBeGreaterThan(0);
+      expect(t.item).toBeUndefined();
       expect(t.value).toBeGreaterThanOrEqual(1);
       expect(t.value).toBeLessThanOrEqual(5);
       expect(t.difficulty).toBeGreaterThanOrEqual(1);
@@ -481,13 +451,13 @@ describe("权益卡任务与旧抽卡/市场下线", () => {
     user.hasAvatar = true;
     await putJSON(kv, "user:points@example.com", user);
 
-    const list = await request(env, "/rewards/tasks", { cookie: "points-session" });
+    const list = await request(env, "/tasks", { cookie: "points-session" });
     const avatarTask = list.body.tasks.find((t: any) => t.id === "avatar");
     expect(avatarTask.status).toBe("claimable");
     expect(avatarTask.reward.type).toBe("points");
     expect(avatarTask.reward.points).toBe(50);
 
-    const claim = await request(env, "/rewards/tasks/claim", {
+    const claim = await request(env, "/tasks/claim", {
       method: "POST",
       cookie: "points-session",
       body: { id: "avatar" },
@@ -500,7 +470,7 @@ describe("权益卡任务与旧抽卡/市场下线", () => {
     expect(claim.body.card).toBeUndefined();
     const balanceAfter = claim.body.balance;
 
-    const again = await request(env, "/rewards/tasks/claim", {
+    const again = await request(env, "/tasks/claim", {
       method: "POST",
       cookie: "points-session",
       body: { id: "avatar" },
@@ -510,84 +480,21 @@ describe("权益卡任务与旧抽卡/市场下线", () => {
     expect(again.body.balance).toBe(balanceAfter);
 
     // 领取后任务状态变为 claimed，用户端据此移入「已完成」
-    const after = await request(env, "/rewards/tasks", { cookie: "points-session" });
+    const after = await request(env, "/tasks", { cookie: "points-session" });
     expect(after.body.tasks.find((t: any) => t.id === "avatar").status).toBe("claimed");
   });
 
-  it("管理员可编辑任务配置，组合奖励同时发放权益卡与积分", async () => {
+  it("旧任务配置管理接口已下线", async () => {
     const { env, kv } = makeEnv();
     env.ADMIN_KEY = "test-admin-key";
     await seedAccount(kv, { email: "admin@example.com", handle: "adminuser", uid: UID_A });
     await seedSession(kv, "admin-session", { uid: UID_A, email: "admin@example.com" });
-    await seedAccount(kv, { email: "combo@example.com", handle: "combouser", uid: UID_V });
-    await seedSession(kv, "combo-session", { uid: UID_V, email: "combo@example.com" });
-    const user = JSON.parse((await kv.get("user:combo@example.com"))!);
-    user.hasAvatar = true;
-    await putJSON(kv, "user:combo@example.com", user);
-
-    const noKey = await request(env, "/admin/rewards/tasks", { cookie: "admin-session" });
-    expect(noKey.status).toBe(401);
-    const nonAdmin = await request(env, "/admin/rewards/tasks", {
-      cookie: "combo-session",
-      headers: { "X-Admin-Key": "test-admin-key" },
-    });
-    expect(nonAdmin.status).toBe(403);
 
     const auth = { cookie: "admin-session", headers: { "X-Admin-Key": "test-admin-key" } };
-    const cfg = await request(env, "/admin/rewards/tasks", auth);
-    expect(cfg.status).toBe(200);
-    expect(cfg.body.tasks.length).toBeGreaterThanOrEqual(16);
-    expect(Array.isArray(cfg.body.conditions)).toBe(true);
-    expect(cfg.body.cards.length).toBeGreaterThanOrEqual(5);
-
-    const bad = await request(env, "/admin/rewards/tasks", {
-      ...auth,
-      method: "PUT",
-      body: { tasks: [{ id: "bad", stage: "starter", condition: "avatar", target: 1, reward: { type: "both", card: "ai10", points: 0 } }] },
-    });
-    expect(bad.status).toBe(400);
-
-    const custom = [
-      {
-        id: "avatar_combo",
-        stage: "growth",
-        condition: "avatar",
-        target: 1,
-        enabled: true,
-        title: "头像组合奖励",
-        titleEn: "Avatar combo",
-        desc: "设置头像领卡和积分",
-        descEn: "Set an avatar to earn a card and points",
-        reward: { type: "both", card: "boost24", points: 88 },
-        value: 4,
-        difficulty: 2,
-      },
-    ];
-    const saved = await request(env, "/admin/rewards/tasks", { ...auth, method: "PUT", body: { tasks: custom } });
-    expect(saved.status).toBe(200);
-    expect(saved.body.ok).toBe(true);
-    expect(saved.body.tasks).toHaveLength(1);
-
-    const list = await request(env, "/rewards/tasks", { cookie: "combo-session" });
-    expect(list.body.tasks).toHaveLength(1);
-    const task = list.body.tasks[0];
-    expect(task.id).toBe("avatar_combo");
-    expect(task.stage).toBe("growth");
-    expect(task.status).toBe("claimable");
-    expect(task.reward.type).toBe("both");
-    expect(task.reward.name).toContain("88");
-
-    const claim = await request(env, "/rewards/tasks/claim", {
-      method: "POST",
-      cookie: "combo-session",
-      body: { id: "avatar_combo" },
-    });
-    expect(claim.status).toBe(200);
-    expect(claim.body.already).toBe(false);
-    expect(claim.body.reward.type).toBe("both");
-    expect(claim.body.card.item).toBe("boost24");
-    expect(claim.body.balance).toBeGreaterThanOrEqual(88);
-    expect(claim.body.inventory.cards.filter((c: any) => c.from === "task:avatar_combo")).toHaveLength(1);
+    const getOld = await request(env, "/admin/rewards/tasks", auth);
+    expect(getOld.status).toBe(404);
+    const putOld = await request(env, "/admin/rewards/tasks", { ...auth, method: "PUT", body: { tasks: [] } });
+    expect(putOld.status).toBe(404);
   });
 });
 
@@ -656,7 +563,7 @@ describe("验证码配额不可被匿名重复请求空耗", () => {
 describe("安全响应头", () => {
   it("Worker 响应统一带基础安全头与默认 CSP，且不覆盖已有专用 CSP", async () => {
     const { env } = makeEnv();
-    const res = await worker.fetch(new Request("https://solhub.work/rewards"), env, { waitUntil() {} } as any);
+    const res = await worker.fetch(new Request("https://solhub.work/tasks"), env, { waitUntil() {} } as any);
     expect(res.headers.get("x-content-type-options")).toBe("nosniff");
     expect(res.headers.get("x-frame-options")).toBe("DENY");
     expect(res.headers.get("referrer-policy")).toBe("no-referrer");
@@ -906,41 +813,29 @@ describe("悬赏托管并发与幂等", () => {
   });
 });
 
-describe("权益卡托管退款与活动驳回退款不折现", () => {
-  it("悬赏用权益卡抵扣后关闭，只退实际从钱包扣掉的现金", async () => {
+describe("悬赏托管与活动驳回退款", () => {
+  it("悬赏托管不再接受旧 cardId 抵扣，余额不足直接 402", async () => {
     const { env, kv, billing } = makeEnv();
     await seedAccount(kv, { email: "bountycash@example.com", handle: "bountycash", uid: UID_V });
     await seedSession(kv, "bountycash-session", { uid: UID_V, email: "bountycash@example.com" });
     await billing.call({
       action: "adjust",
       uid: UID_V,
-      amount: 1000,
+      amount: 600,
       opId: "seed-bounty-cash",
       entry: { type: "grant", ref: "seed" },
-    });
-    await putJSON(kv, "rewards:inv:v1:bountycash@example.com", {
-      cards: [{ id: "card-bounty", item: "bounty", at: "2026-12-22T00:00:00.000Z", from: "test", used: false, usedAt: "", note: "" }],
-      history: [],
     });
     const created = await request(env, "/bounties/create", {
       method: "POST",
       cookie: "bountycash-session",
       body: { title: "Need feedback", desc: "Please review my landing page copy", unit: 200, slots: 5, cardId: "card-bounty" },
     });
-    expect(created.status).toBe(200);
-    expect((await billing.snapshot(UID_V)).wallet.balance).toBe(400);
-    const id = created.body.bounty.id;
-    const closed = await request(env, "/bounties/close", {
-      method: "POST",
-      cookie: "bountycash-session",
-      body: { id },
-    });
-    expect(closed.status).toBe(200);
-    expect(closed.body.refund).toBe(600);
-    expect((await billing.snapshot(UID_V)).wallet.balance).toBe(1000);
+    expect(created.status).toBe(402);
+    expect(created.body.need).toBe(1000);
+    expect((await billing.snapshot(UID_V)).wallet.balance).toBe(600);
   });
 
-  it("活动用发布卡抵扣后驳回，不把卡面值折成积分返还", async () => {
+  it("活动驳回只退实际支付的积分，不凭空多退", async () => {
     const { env, kv, billing } = makeEnv();
     env.ADMIN_KEY = "test-admin-key";
     await seedAccount(kv, { email: "admin@example.com", handle: "adminuser", uid: UID_A });
@@ -964,8 +859,8 @@ describe("权益卡托管退款与活动驳回退款不折现", () => {
       createdAt: "2026-12-22T00:00:00.000Z",
       updatedAt: "2026-12-22T00:00:00.000Z",
     });
-    await putJSON(kv, "events:v1", [makeEvent("ev-card", "pay-card", 0), makeEvent("ev-cash", "pay-cash", 500)]);
-    await putJSON(kv, "event:ev-card", makeEvent("ev-card", "pay-card", 0));
+    await putJSON(kv, "events:v1", [makeEvent("ev-zero", "pay-zero", 0), makeEvent("ev-cash", "pay-cash", 500)]);
+    await putJSON(kv, "event:ev-zero", makeEvent("ev-zero", "pay-zero", 0));
     await putJSON(kv, "event:ev-cash", makeEvent("ev-cash", "pay-cash", 500));
     const reject = (id: string) =>
       request(env, `/admin/events/${id}/review`, {
@@ -974,7 +869,7 @@ describe("权益卡托管退款与活动驳回退款不折现", () => {
         headers: { "X-Admin-Key": "test-admin-key" },
         body: { action: "reject", reason: "not suitable" },
       });
-    const r1 = await reject("ev-card");
+    const r1 = await reject("ev-zero");
     expect(r1.status).toBe(200);
     expect((await billing.snapshot(UID_V)).wallet.balance).toBe(0);
     const r2 = await reject("ev-cash");
@@ -1163,7 +1058,7 @@ describe("积分与排行防刷加固", () => {
   });
 
   it("任务奖励领取需要邮箱验证，且清除领取记录后重放也不会重复加分", async () => {
-    const { env, kv } = makeEnv();
+    const { env, kv, billing } = makeEnv();
     await seedAccount(kv, { email: "taskguard@example.com", handle: "taskguard", uid: UID_V });
     await seedSession(kv, "taskguard-session", { uid: UID_V, email: "taskguard@example.com" });
     const user = JSON.parse((await kv.get("user:taskguard@example.com"))!);
@@ -1171,7 +1066,7 @@ describe("积分与排行防刷加固", () => {
     user.hasAvatar = true;
     await putJSON(kv, "user:taskguard@example.com", user);
 
-    const unverified = await request(env, "/rewards/tasks/claim", {
+    const unverified = await request(env, "/tasks/claim", {
       method: "POST",
       cookie: "taskguard-session",
       body: { id: "avatar" },
@@ -1181,7 +1076,7 @@ describe("积分与排行防刷加固", () => {
 
     user.emailVerified = true;
     await putJSON(kv, "user:taskguard@example.com", user);
-    const first = await request(env, "/rewards/tasks/claim", {
+    const first = await request(env, "/tasks/claim", {
       method: "POST",
       cookie: "taskguard-session",
       body: { id: "avatar" },
@@ -1190,9 +1085,9 @@ describe("积分与排行防刷加固", () => {
     const balance = first.body.balance;
     expect(balance).toBeGreaterThanOrEqual(50);
 
-    /* 模拟 KV 缓存陈旧/领取记录丢失：opId 幂等保证不会重复加分 */
-    await kv.delete("rewards:claims:v1:taskguard@example.com");
-    const replay = await request(env, "/rewards/tasks/claim", {
+    /* 模拟领取记录丢失：opId 幂等保证不会重复加分 */
+    await billing.storage.delete("rewardstate:taskguard@example.com");
+    const replay = await request(env, "/tasks/claim", {
       method: "POST",
       cookie: "taskguard-session",
       body: { id: "avatar" },

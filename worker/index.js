@@ -1140,7 +1140,7 @@ async function getIdentity(request, env) {
   return null;
 }
 
-/* 只读接口的登录态实例内缓存（/me、/quota、/rewards 等）。
+/* 只读接口的登录态实例内缓存（/me、/quota、/tasks 等）。
    一次页面加载会让多个 island 同时拉 /me，每个请求都要读 session、uid、user、ban、
    pwnew 五六个 KV 键；2026-12-25 09:50-10:10 单个异常客户端循环请求 /me 9 千多次，
    一上午就打出 7 万多 reads。这里缓存：
@@ -1413,8 +1413,7 @@ async function apiRateLimitResponse(request, env, url) {
   const rules = {
     "/me": ["me", 30, 60],
     "/quota": ["quota", 20, 30],
-    "/rewards": ["rewards", 20, 30],
-    "/rewards/tasks": ["rewards-tasks", 20, 30],
+    "/tasks": ["tasks", 20, 30],
     "/search": ["search", 20, 20],
     "/notifications": ["notifications", 30, 30],
   };
@@ -3842,7 +3841,7 @@ function bountyPayout(unit) {
   return Math.floor((Number(unit) || 0) * (1 - BOUNTY_FEE_RATE));
 }
 
-/** 悬赏托管里「真实现金」与「已赔付」金额：退款只能退未赔付的现金，权益卡部分不能折现 */
+/** 悬赏托管里「实际支付」与「已赔付」积分：退款只能退尚未赔付的部分 */
 function bountyWalletInfo(b) {
   const unit = Number(b && b.unit) || 0;
   const slots = Number(b && b.slots) || 0;
@@ -4199,63 +4198,6 @@ function publicBounty(b, viewerSid, viewerUid) {
 
 
 
-/* ---------------- 权益卡（2026-12-19 改版） ----------------
-   以前的「幸运开卡 / 积分抽奖 / 权益卡市场」已整体下线：
-   - 不再允许用积分抽卡：避免付费抽奖的合规风险、负期望争议，以及「买积分→抽卡」的套利
-   - 权益卡不再允许交易：关闭二级市场；历史挂牌由一次性迁移退回卖家背包
-   - 权益卡改为「完成任务免费领取」，在对应功能场景直接抵扣：
-
-   权益成本（积分）：擂台报名卡 200、发布卡 200（发布产品抵 200 积分上架费）、
-   AI 对话 10 次卡 100、助推 24 小时卡 600、悬赏次卡 400、赞助 7 天投放卡 1800、
-   活动发布卡 1000。高价值卡（赞助位/活动卡）由运营活动或榜单奖励定向发放。
-
-   存储：
-     rewards:inv:v1:<sid>     { cards: [{ id, item, at, from, used, usedAt, note }], history }
-     rewards:claims:v1:<sid>  { <taskId>: { at, cardId, item } }
-     rewards:ai10:<sid>       { left } 已激活的 AI 对话剩余次数 */
-const REWARD_ITEMS = {
-  arena: { key: "arena", zh: "擂台报名卡", en: "Arena pass", cost: 200, descZh: "免费报名一次每周新品擂台", descEn: "Free entry to the weekly Arena" },
-  launch: { key: "launch", zh: "发布卡", en: "Publish pass", cost: 200, descZh: "发布一个产品抵 200 积分上架费", descEn: "Offsets 200 pts of a product listing fee" },
-  ai10: { key: "ai10", zh: "AI 对话 10 次卡", en: "10 AI chats", cost: 100, descZh: "抵扣助理 10 次对话（每次 10 积分）", descEn: "Offsets 10 assistant chats (10 pts each)" },
-  boost24: { key: "boost24", zh: "助推 24 小时卡", en: "24h boost", cost: 600, descZh: "任一独立产品助推 24 小时", descEn: "24h product-directory boost for one product" },
-  bounty: { key: "bounty", zh: "悬赏次卡", en: "Bounty card", cost: 400, descZh: "发布一笔悬赏抵扣 400 积分托管", descEn: "Offsets 400 pts of a bounty escrow" },
-  ad7: { key: "ad7", zh: "赞助 7 天投放卡", en: "7-day sponsor slot", cost: 1800, descZh: "任一产品投放首页赞助位 7 天", descEn: "7-day homepage sponsor slot" },
-  event: { key: "event", zh: "活动发布卡", en: "Event pass", cost: 1000, descZh: "发布一次活动抵 1000 积分", descEn: "Offsets 1000 pts of an event fee" },
-};
-const REWARD_AI10_CHATS = 10; /* 一张「AI 对话 10 次卡」= 10 次对话（每次 10 积分，共 100） */
-const REWARD_AI10_KEY = "rewards:ai10:";
-
-/** 读取用户已激活的「AI 对话 10 次卡」剩余次数（存在账务 DO，避免每条对话写 KV） */
-async function ai10RemainingRead(env, sid) {
-  if (env.BILLING) {
-    try {
-      const r = await billingCall(env, "ai10Get", { sid });
-      if (r && r.ok && r.present === true) return Number(r.left) || 0;
-      if (r && r.ok && r.present === false) {
-        const raw = await kvGetJSON(env, REWARD_AI10_KEY + sid, null, true);
-        const n = Number(raw && raw.left);
-        const left = Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
-        try { await billingCall(env, "ai10Set", { sid, left }); } catch { /* 下次再迁 */ }
-        return left;
-      }
-    } catch { /* DO 异常时回退旧 KV */ }
-  }
-  const raw = await kvGetJSON(env, REWARD_AI10_KEY + sid, null, true);
-  const n = Number(raw && raw.left);
-  return Number.isFinite(n) && n > 0 ? n : 0;
-}
-async function ai10RemainingWrite(env, sid, left) {
-  const value = Math.max(0, Math.floor(Number(left) || 0));
-  if (env.BILLING) {
-    try {
-      await billingCall(env, "ai10Set", { sid, left: value });
-      return;
-    } catch { /* 回退旧 KV */ }
-  }
-  if (value > 0) await kvPutJSON(env, REWARD_AI10_KEY + sid, { left: value, at: new Date().toISOString() });
-  else await env.PROFILES.delete(REWARD_AI10_KEY + sid).catch(() => {});
-}
-
 /* ---------------- AI 每日额度（存在账务 DO，不再每条消息写 KV） ---------------- */
 function aiQuotaLegacyKey(kind, sid, day) {
   return kind === "chat" ? `chat:quota:${sid}:${day}` : `ai:quota:${sid}:${day}`;
@@ -4345,126 +4287,37 @@ async function aiQuotaRollback(env, kind, sid, day, free) {
   else await env.PROFILES.delete(allKey).catch(() => {});
 }
 
-async function activationRemainingRead(env, sid) {
-  const raw = await kvGetJSON(env, REWARD_ACTIVATION_KEY + sid, null, true);
-  const n = Number(raw && raw.left);
-  return Number.isFinite(n) && n > 0 ? n : 0;
-}
-async function activationRemainingWrite(env, sid, left) {
-  if (left > 0) await kvPutJSON(env, REWARD_ACTIVATION_KEY + sid, { left: Math.floor(left), at: new Date().toISOString() });
-  else await env.PROFILES.delete(REWARD_ACTIVATION_KEY + sid).catch(() => {});
-}
-const REWARD_ACTIVATION_KEY = "rewards:activation:";
-const REWARD_INVENTORY_KEY = "rewards:inv:v1:";
-const REWARD_INVENTORY_MAX = 100;
-const REWARD_INVENTORY_HISTORY = 40;
-const REWARD_CLAIMS_KEY = "rewards:claims:v1:";
+/* ---------------- 任务领取记录（存账务 DO，不写 KV） ---------------- */
+const TASK_CLAIMS_LEGACY_KEY = "rewards:claims:v1:";
 
-function rewardItemOf(key) {
-  return Object.prototype.hasOwnProperty.call(REWARD_ITEMS, key) ? REWARD_ITEMS[key] : null;
-}
-function rewardItemView(itemKey) {
-  const it = rewardItemOf(itemKey);
-  return it
-    ? { key: it.key, name: it.zh, nameEn: it.en, desc: it.descZh, descEn: it.descEn, cost: it.cost }
-    : { key: String(itemKey || ""), name: String(itemKey || ""), nameEn: String(itemKey || ""), desc: "", descEn: "", cost: 0 };
-}
-
-function rewardInvView(raw) {
-  const inv = raw && typeof raw === "object" ? raw : {};
-  const cards = Array.isArray(inv.cards) ? inv.cards : [];
-  const history = Array.isArray(inv.history) ? inv.history : [];
-  return { cards, history };
-}
-
-async function rewardStateLegacy(env, sid) {
-  const [rawInv, rawClaims] = await Promise.all([
-    kvGetJSON(env, REWARD_INVENTORY_KEY + sid, null, true),
-    kvGetJSON(env, REWARD_CLAIMS_KEY + sid, {}, true),
-  ]);
-  return {
-    inv: rewardInvView(rawInv),
-    claims: rawClaims && typeof rawClaims === "object" && !Array.isArray(rawClaims) ? rawClaims : {},
-  };
-}
-async function rewardStateRead(env, sid) {
+async function taskClaimsRead(env, sid) {
   if (env.BILLING) {
     try {
-      let r = await billingCall(env, "rewardStateGet", { sid });
-      if (r && r.ok && r.migrated === false) {
-        const legacy = await rewardStateLegacy(env, sid);
-        r = await billingCall(env, "rewardStateGet", { sid, legacy });
-      }
+      const r = await billingCall(env, "taskClaimsGet", { sid });
       if (r && r.ok && r.migrated === true) {
-        return {
-          cards: Array.isArray(r.cards) ? r.cards : [],
-          history: Array.isArray(r.history) ? r.history : [],
-          claims: r.claims && typeof r.claims === "object" && !Array.isArray(r.claims) ? r.claims : {},
-        };
+        return r.claims && typeof r.claims === "object" && !Array.isArray(r.claims) ? r.claims : {};
       }
     } catch { /* 回退旧 KV */ }
   }
-  const legacy = await rewardStateLegacy(env, sid);
-  return { cards: legacy.inv.cards, history: legacy.inv.history, claims: legacy.claims };
-}
-async function rewardInventoryRead(env, sid) {
-  const state = await rewardStateRead(env, sid);
-  return { cards: state.cards, history: state.history };
-}
-async function rewardInventoryWrite(env, sid, inv) {
-  const view = rewardInvView(inv);
-  if (env.BILLING) {
-    try {
-      const r = await billingCall(env, "rewardInvSet", { sid, cards: view.cards, history: view.history });
-      if (r && r.ok && Array.isArray(r.cards)) return;
-    } catch { /* 回退旧 KV */ }
-  }
-  await kvPutJSON(env, REWARD_INVENTORY_KEY + sid, inv);
-}
-/** 加一张权益卡到用户的背包（返回新卡对象） */
-async function rewardInventoryGrant(env, sid, itemKey, meta) {
-  const inv = await rewardInventoryRead(env, sid);
-  const card = {
-    id: newId(),
-    item: itemKey,
-    at: new Date().toISOString(),
-    from: (meta && meta.from) || "reward",
-    used: false,
-    usedAt: "",
-    note: (meta && meta.note) || "",
-  };
-  inv.cards = [card, ...inv.cards].slice(0, REWARD_INVENTORY_MAX);
-  await rewardInventoryWrite(env, sid, inv);
-  return card;
+  const raw = await kvGetJSON(env, TASK_CLAIMS_LEGACY_KEY + sid, {}, true);
+  return raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
 }
 
-async function rewardClaimsRead(env, sid) {
-  return (await rewardStateRead(env, sid)).claims;
-}
-async function rewardClaimsWrite(env, sid, claims) {
+async function taskClaimsWrite(env, sid, claims) {
   if (env.BILLING) {
     try {
-      const r = await billingCall(env, "rewardClaimsSet", { sid, claims });
-      if (r && r.ok && r.claims && typeof r.claims === "object") return;
+      const r = await billingCall(env, "taskClaimsSet", { sid, claims });
+      if (r && r.ok) return;
     } catch { /* 回退旧 KV */ }
   }
-  await kvPutJSON(env, REWARD_CLAIMS_KEY + sid, claims);
+  await kvPutJSON(env, TASK_CLAIMS_LEGACY_KEY + sid, claims);
 }
 
-/* ---------------- 权益卡任务（分阶段、可后台编辑；完成行为后免费领取，每项一次） ----------------
-   奖励可以是权益卡、积分，或两者组合；后台 /guanli/ 的「任务」页可以增删改任务、
-   调整阶段 / 条件 / 目标次数 / 奖励。配置存 rewards:taskcfg:v1，未配置时用下面的默认任务：
+/* ---------------- 任务中心（分阶段；完成真实行为后领取积分，每项一次） ----------------
    - 新手任务（starter）：完善资料、设置头像、验证邮箱、填写个人网站、关注 3 位、发布首个产品、写悬赏反馈、邀请 1 位
    - 成长任务（growth）：关注 10/30 位、发布 3/5/10 个产品、助推自己的产品、邀请 3/10 位、解锁黄V认证
    - 社区共建（community）：悬赏反馈 3/10 条、反馈被采纳 1/3 次、参加擂台 1/3 次、发起悬赏 1/3 笔
    - 高阶任务（advanced）：每周擂台冠军、发布活动并通过审核 */
-const REWARD_TASK_CFG_KEY = "rewards:taskcfg:v1";
-const REWARD_TASK_STAGES = [
-  { key: "starter", zh: "新手任务", en: "Getting started" },
-  { key: "growth", zh: "成长任务", en: "Growth" },
-  { key: "community", zh: "社区共建", en: "Community" },
-  { key: "advanced", zh: "高阶任务", en: "Advanced" },
-];
 const REWARD_TASK_CONDITIONS = {
   profile: { zh: "完善个人资料（简介 + 头像或个人网站）", en: "Complete profile", unitZh: "", unitEn: "", action: "profile" },
   avatar: { zh: "设置个人头像", en: "Set an avatar", unitZh: "个", unitEn: "avatar", action: "profile" },
@@ -4493,7 +4346,7 @@ const DEFAULT_REWARD_TASKS = [
     titleEn: "Complete your profile",
     desc: "填写个人简介，并补充头像或个人网站任意一项",
     descEn: "Add a bio plus either an avatar or a personal website",
-    reward: { type: "card", card: "ai10", points: 0 },
+    reward: { points: 100 },
     value: 3,
     difficulty: 1,
   },
@@ -4507,7 +4360,7 @@ const DEFAULT_REWARD_TASKS = [
     titleEn: "Set an avatar",
     desc: "上传一张头像，让个人主页和产品页更容易被记住",
     descEn: "Upload an avatar so people remember you on your profile and products",
-    reward: { type: "points", card: "", points: 50 },
+    reward: { points: 50 },
     value: 2,
     difficulty: 1,
   },
@@ -4521,7 +4374,7 @@ const DEFAULT_REWARD_TASKS = [
     titleEn: "Verify your email",
     desc: "在账号设置里完成邮箱验证，账号更可信，也是黄V认证和活动报名的前提",
     descEn: "Verify your email in account settings to unlock the verified badge and event signups",
-    reward: { type: "points", card: "", points: 50 },
+    reward: { points: 50 },
     value: 2,
     difficulty: 1,
   },
@@ -4535,7 +4388,7 @@ const DEFAULT_REWARD_TASKS = [
     titleEn: "Add a personal website",
     desc: "在账号设置里补上个人网站或作品集链接，让别人更快认识你",
     descEn: "Add your personal site or portfolio link in account settings",
-    reward: { type: "points", card: "", points: 50 },
+    reward: { points: 50 },
     value: 2,
     difficulty: 1,
   },
@@ -4549,7 +4402,7 @@ const DEFAULT_REWARD_TASKS = [
     titleEn: "Follow 3 developers",
     desc: "去世界 → 开发者，关注 3 位你感兴趣的独立开发者",
     descEn: "Follow 3 indie developers in World → Developers",
-    reward: { type: "points", card: "", points: 50 },
+    reward: { points: 50 },
     value: 2,
     difficulty: 1,
   },
@@ -4563,7 +4416,7 @@ const DEFAULT_REWARD_TASKS = [
     titleEn: "Publish your first product",
     desc: "提交一个独立产品，核验上线后即可领取 100 积分",
     descEn: "Submit an indie product; once verified and listed, claim 100 points",
-    reward: { type: "points", card: "", points: 100 },
+    reward: { points: 100 },
     value: 4,
     difficulty: 2,
   },
@@ -4577,7 +4430,7 @@ const DEFAULT_REWARD_TASKS = [
     titleEn: "Answer one bounty",
     desc: "在世界 → 悬赏给任意悬赏提交一条真实反馈",
     descEn: "Submit one genuine reply to any bounty in World → Bounties",
-    reward: { type: "points", card: "", points: 100 },
+    reward: { points: 100 },
     value: 3,
     difficulty: 2,
   },
@@ -4591,7 +4444,7 @@ const DEFAULT_REWARD_TASKS = [
     titleEn: "Invite 1 friend",
     desc: "分享你的邀请链接，好友注册成功后即可领取",
     descEn: "Share your invite link; claim once a friend signs up",
-    reward: { type: "points", card: "", points: 100 },
+    reward: { points: 100 },
     value: 3,
     difficulty: 2,
   },
@@ -4605,7 +4458,7 @@ const DEFAULT_REWARD_TASKS = [
     titleEn: "Follow 10 developers",
     desc: "把开发者名录里你感兴趣的人关注一遍，方便持续看到他们的产品",
     descEn: "Follow 10 indie developers so their new products keep showing up",
-    reward: { type: "points", card: "", points: 100 },
+    reward: { points: 100 },
     value: 2,
     difficulty: 2,
   },
@@ -4619,7 +4472,7 @@ const DEFAULT_REWARD_TASKS = [
     titleEn: "Follow 30 developers",
     desc: "把开发者名录里大部分独立开发者都关注起来，持续跟踪他们的新作品",
     descEn: "Follow 30 indie developers to keep up with everything they ship",
-    reward: { type: "points", card: "", points: 200 },
+    reward: { points: 200 },
     value: 3,
     difficulty: 2,
   },
@@ -4633,7 +4486,7 @@ const DEFAULT_REWARD_TASKS = [
     titleEn: "Publish 3 verified products",
     desc: "持续在 SolHub 收录 3 个自己的产品，丰富站内产品库",
     descEn: "List 3 of your own products on SolHub and pass verification",
-    reward: { type: "both", card: "launch", points: 100 },
+    reward: { points: 300 },
     value: 4,
     difficulty: 3,
   },
@@ -4645,9 +4498,9 @@ const DEFAULT_REWARD_TASKS = [
     enabled: true,
     title: "发布 5 个产品并通过核验",
     titleEn: "Publish 5 verified products",
-    desc: "累计在 SolHub 收录 5 个自己的产品并通过核验，领取助推 24 小时卡",
-    descEn: "List 5 of your own products on SolHub and pass verification to claim a 24h boost",
-    reward: { type: "card", card: "boost24", points: 0 },
+    desc: "累计在 SolHub 收录 5 个自己的产品并通过核验，领取 600 积分",
+    descEn: "List 5 of your own products on SolHub and pass verification to claim 600 pts",
+    reward: { points: 600 },
     value: 5,
     difficulty: 4,
   },
@@ -4659,9 +4512,9 @@ const DEFAULT_REWARD_TASKS = [
     enabled: true,
     title: "发布 10 个产品并通过核验",
     titleEn: "Publish 10 verified products",
-    desc: "累计在 SolHub 收录 10 个自己的产品并通过核验，领取发布卡与 200 积分",
-    descEn: "List 10 of your own products on SolHub and pass verification for a publish pass plus 200 pts",
-    reward: { type: "both", card: "launch", points: 200 },
+    desc: "累计在 SolHub 收录 10 个自己的产品并通过核验，领取 400 积分",
+    descEn: "List 10 of your own products on SolHub and pass verification to claim 400 pts",
+    reward: { points: 400 },
     value: 5,
     difficulty: 4,
   },
@@ -4675,7 +4528,7 @@ const DEFAULT_REWARD_TASKS = [
     titleEn: "Invite 3 friends",
     desc: "邀请 3 位独立开发者朋友加入 SolHub",
     descEn: "Invite 3 indie developer friends to join SolHub",
-    reward: { type: "points", card: "", points: 200 },
+    reward: { points: 200 },
     value: 4,
     difficulty: 3,
   },
@@ -4687,9 +4540,9 @@ const DEFAULT_REWARD_TASKS = [
     enabled: true,
     title: "邀请 10 位好友注册",
     titleEn: "Invite 10 friends",
-    desc: "把 SolHub 推荐给 10 位独立开发者朋友并完成注册，领取助推 24 小时卡",
-    descEn: "Invite 10 indie developer friends who sign up and claim a 24h boost",
-    reward: { type: "card", card: "boost24", points: 0 },
+    desc: "把 SolHub 推荐给 10 位独立开发者朋友并完成注册，领取 600 积分",
+    descEn: "Invite 10 indie developer friends who sign up and claim 600 pts",
+    reward: { points: 600 },
     value: 5,
     difficulty: 4,
   },
@@ -4703,7 +4556,7 @@ const DEFAULT_REWARD_TASKS = [
     titleEn: "Unlock the verified developer badge",
     desc: "完成邮箱验证并发布至少 1 个产品，黄V认证自动点亮",
     descEn: "Verify your email and list at least one product to light up the badge",
-    reward: { type: "points", card: "", points: 100 },
+    reward: { points: 100 },
     value: 4,
     difficulty: 2,
   },
@@ -4715,9 +4568,9 @@ const DEFAULT_REWARD_TASKS = [
     enabled: true,
     title: "助推自己的产品 1 次",
     titleEn: "Boost your product once",
-    desc: "在发射台用积分或助推卡给自己的产品开启一次助推，让更多开发者看到",
-    descEn: "Boost one of your products in the product directory with points or a boost card",
-    reward: { type: "points", card: "", points: 100 },
+    desc: "在产品库用积分为自己的产品开启一次助推，让更多开发者看到",
+    descEn: "Boost one of your products in the product directory with points",
+    reward: { points: 100 },
     value: 3,
     difficulty: 2,
   },
@@ -4731,7 +4584,7 @@ const DEFAULT_REWARD_TASKS = [
     titleEn: "Reply to 3 bounties",
     desc: "认真给 3 条悬赏写出可执行的反馈，帮独立开发者改进产品",
     descEn: "Write 3 useful replies to bounties and help indie makers improve",
-    reward: { type: "points", card: "", points: 200 },
+    reward: { points: 200 },
     value: 4,
     difficulty: 2,
   },
@@ -4745,7 +4598,7 @@ const DEFAULT_REWARD_TASKS = [
     titleEn: "Reply to 10 bounties",
     desc: "持续给站内悬赏写出可执行的反馈，累计 10 条即可领取 300 积分",
     descEn: "Keep writing useful replies to bounties — 10 replies earn 300 pts",
-    reward: { type: "points", card: "", points: 300 },
+    reward: { points: 300 },
     value: 5,
     difficulty: 3,
   },
@@ -4759,7 +4612,7 @@ const DEFAULT_REWARD_TASKS = [
     titleEn: "Get one bounty reply accepted",
     desc: "你的反馈被悬赏发布者采纳，说明它真的解决了问题",
     descEn: "Have one of your bounty replies accepted by the product owner",
-    reward: { type: "card", card: "bounty", points: 0 },
+    reward: { points: 400 },
     value: 5,
     difficulty: 3,
   },
@@ -4771,9 +4624,9 @@ const DEFAULT_REWARD_TASKS = [
     enabled: true,
     title: "悬赏反馈被采纳 3 次",
     titleEn: "Get 3 bounty replies accepted",
-    desc: "累计 3 条反馈被悬赏发布者采纳，领取助推 24 小时卡",
-    descEn: "Have 3 of your bounty replies accepted to claim a 24h boost",
-    reward: { type: "card", card: "boost24", points: 0 },
+    desc: "累计 3 条反馈被悬赏发布者采纳，领取 600 积分",
+    descEn: "Have 3 of your bounty replies accepted to claim 600 pts",
+    reward: { points: 600 },
     value: 5,
     difficulty: 4,
   },
@@ -4787,7 +4640,7 @@ const DEFAULT_REWARD_TASKS = [
     titleEn: "Join the weekly Arena once",
     desc: "带一个自己的产品报名每周新品擂台，和其他产品比一比本周新增收藏",
     descEn: "Enter one of your products into the weekly Arena",
-    reward: { type: "points", card: "", points: 100 },
+    reward: { points: 100 },
     value: 4,
     difficulty: 2,
   },
@@ -4801,7 +4654,7 @@ const DEFAULT_REWARD_TASKS = [
     titleEn: "Join 3 weekly Arenas",
     desc: "连续带产品参加 3 期每周新品擂台，累计领取 300 积分",
     descEn: "Enter your products into 3 weekly Arenas to earn 300 pts",
-    reward: { type: "points", card: "", points: 300 },
+    reward: { points: 300 },
     value: 5,
     difficulty: 3,
   },
@@ -4815,7 +4668,7 @@ const DEFAULT_REWARD_TASKS = [
     titleEn: "Post one bounty",
     desc: "在悬赏里托管积分，用真实反馈来打磨你的产品",
     descEn: "Post a bounty with escrowed points to collect real feedback",
-    reward: { type: "points", card: "", points: 100 },
+    reward: { points: 100 },
     value: 4,
     difficulty: 2,
   },
@@ -4829,7 +4682,7 @@ const DEFAULT_REWARD_TASKS = [
     titleEn: "Post 3 bounties",
     desc: "为产品或社区累计发起 3 笔悬赏，用真实反馈打磨作品",
     descEn: "Post 3 bounties to collect real feedback for your products",
-    reward: { type: "points", card: "", points: 200 },
+    reward: { points: 200 },
     value: 5,
     difficulty: 3,
   },
@@ -4843,7 +4696,7 @@ const DEFAULT_REWARD_TASKS = [
     titleEn: "Win the weekly Arena once",
     desc: "在每周新品擂台里拿下本周新增收藏第一",
     descEn: "Finish first in a weekly Arena with the most new favorites",
-    reward: { type: "card", card: "boost24", points: 0 },
+    reward: { points: 600 },
     value: 5,
     difficulty: 5,
   },
@@ -4857,7 +4710,7 @@ const DEFAULT_REWARD_TASKS = [
     titleEn: "Host a published event",
     desc: "在活动页发起一场活动（招募 / 比赛 / 工作坊 / 聚会），审核通过后公开",
     descEn: "Host an event (recruiting, contest, workshop or meetup) and get it approved",
-    reward: { type: "points", card: "", points: 500 },
+    reward: { points: 500 },
     value: 5,
     difficulty: 5,
   },
@@ -4865,93 +4718,17 @@ const DEFAULT_REWARD_TASKS = [
 
 function rewardTaskRewardView(reward) {
   const r = reward && typeof reward === "object" ? reward : {};
-  const cardDef = r.card ? rewardItemOf(r.card) : null;
   const points = Math.max(0, Math.floor(Number(r.points) || 0));
-  const zhParts = [];
-  const enParts = [];
-  if (cardDef) {
-    zhParts.push(cardDef.zh);
-    enParts.push(cardDef.en);
-  }
-  if (points > 0) {
-    zhParts.push(`${points} 积分`);
-    enParts.push(`${points} pts`);
-  }
   return {
-    type: ["card", "points", "both"].includes(r.type) ? r.type : cardDef ? "card" : "points",
-    card: cardDef ? cardDef.key : "",
-    key: cardDef ? cardDef.key : "",
+    type: "points",
     points,
-    name: zhParts.join(" + "),
-    nameEn: enParts.join(" + "),
-    desc: cardDef ? cardDef.descZh : "",
-    descEn: cardDef ? cardDef.descEn : "",
-    cost: (cardDef ? cardDef.cost : 0) + points,
+    name: `${points} 积分`,
+    nameEn: `${points} pts`,
   };
 }
 
-function rewardTaskCleanReward(raw) {
-  const r = raw && typeof raw === "object" ? raw : {};
-  const type = ["card", "points", "both"].includes(r.type) ? r.type : "card";
-  const cardDef = r.card ? rewardItemOf(r.card) : null;
-  const points = Math.max(0, Math.min(100000, Math.floor(Number(r.points) || 0)));
-  if (type === "card" && !cardDef) return null;
-  if (type === "points" && points <= 0) return null;
-  if (type === "both" && (!cardDef || points <= 0)) return null;
-  return {
-    type,
-    card: type === "points" ? "" : cardDef.key,
-    points: type === "card" ? 0 : points,
-  };
-}
-
-function rewardTaskCleanDef(raw) {
-  if (!raw || typeof raw !== "object") return null;
-  const id = String(raw.id || "").trim().toLowerCase();
-  if (!/^[a-z0-9_]{2,32}$/.test(id)) return null;
-  const condition = Object.prototype.hasOwnProperty.call(REWARD_TASK_CONDITIONS, raw.condition) ? raw.condition : "";
-  if (!condition) return null;
-  const cond = REWARD_TASK_CONDITIONS[condition];
-  const target = Math.max(1, Math.min(1000, Math.floor(Number(raw.target) || 1)));
-  const stage = REWARD_TASK_STAGES.some((s) => s.key === raw.stage) ? raw.stage : "starter";
-  const title = String(raw.title || "").trim().slice(0, 80) || cond.zh;
-  const titleEn = String(raw.titleEn || "").trim().slice(0, 80) || cond.en;
-  const desc = String(raw.desc || "").trim().slice(0, 240);
-  const descEn = String(raw.descEn || "").trim().slice(0, 240);
-  const reward = rewardTaskCleanReward(raw.reward);
-  if (!reward) return null;
-  const clamp15 = (v) => Math.max(1, Math.min(5, Math.floor(Number(v) || 1)));
-  return {
-    id,
-    stage,
-    condition,
-    target,
-    enabled: raw.enabled !== false,
-    title,
-    titleEn,
-    desc,
-    descEn,
-    reward,
-    value: clamp15(raw.value || 1),
-    difficulty: clamp15(raw.difficulty || 1),
-  };
-}
-
-/** 读取任务配置：后台保存过就用保存的，否则用默认任务 */
-async function rewardTasksConfigRead(env) {
-  const saved = await kvGetJSON(env, REWARD_TASK_CFG_KEY, null, true).catch(() => null);
-  if (saved && Array.isArray(saved.tasks)) {
-    const seen = new Set();
-    const out = [];
-    for (const raw of saved.tasks) {
-      const t = rewardTaskCleanDef(raw);
-      if (!t || seen.has(t.id)) continue;
-      seen.add(t.id);
-      out.push(t);
-      if (out.length >= 50) break;
-    }
-    return out;
-  }
+/** 任务列表固定使用默认任务（不再读取历史配置，避免旧奖励配置残留） */
+function rewardTasksConfigRead() {
   return DEFAULT_REWARD_TASKS.map((t) => ({ ...t, reward: { ...t.reward } }));
 }
 
@@ -5069,9 +4846,9 @@ async function rewardTaskProgressMap(env, identity, actor) {
 
 /** 读取当前用户各项任务进度并生成任务列表（已领取 / 可领取 / 进行中） */
 async function rewardTaskSnapshot(env, identity, actor) {
-  const [defs, claims, progress] = await Promise.all([
-    rewardTasksConfigRead(env),
-    rewardClaimsRead(env, actor.sid),
+  const defs = rewardTasksConfigRead();
+  const [claims, progress] = await Promise.all([
+    taskClaimsRead(env, actor.sid),
     rewardTaskProgressMap(env, identity, actor),
   ]);
   const enabled = defs.filter((t) => t.enabled !== false);
@@ -5085,7 +4862,6 @@ async function rewardTaskSnapshot(env, identity, actor) {
       stage: t.stage,
       condition: t.condition,
       action: cond.action,
-      item: t.reward.card || "",
       reward: rewardTaskRewardView(t.reward),
       title: t.title,
       titleEn: t.titleEn,
@@ -5105,8 +4881,8 @@ async function rewardTaskSnapshot(env, identity, actor) {
 }
 
 /** 未登录访客的任务预览：只展示任务定义与奖励规则，不暴露个人进度 */
-async function rewardTaskPreview(env) {
-  const defs = await rewardTasksConfigRead(env);
+async function rewardTaskPreview() {
+  const defs = rewardTasksConfigRead();
   return defs
     .filter((t) => t.enabled !== false)
     .map((t) => {
@@ -5116,7 +4892,6 @@ async function rewardTaskPreview(env) {
         stage: t.stage,
         condition: t.condition,
         action: cond.action,
-        item: t.reward.card || "",
         reward: rewardTaskRewardView(t.reward),
         title: t.title,
         titleEn: t.titleEn,
@@ -5741,19 +5516,6 @@ async function addPoints(env, sid, amount, entry, options) {
     clamp: !!options?.clamp,
   });
   return publicWallet(result.wallet);
-}
-
-/** 权益卡一次性消费占位（账务 DO 原子幂等）：并发重复使用同一张卡只有首次通过 */
-async function claimRewardCardOnce(env, identity, cardId) {
-  const uid = identityUid(identity);
-  if (!uid || !cardId) return false;
-  try {
-    const result = await billingCall(env, "cardClaim", { uid, cardId });
-    return result.claimed !== false;
-  } catch {
-    /* 账务服务不可用时保守拒绝，避免绕过一次性限制 */
-    return false;
-  }
 }
 
 /* ---------------- 支付宝充值（一人付 / OPCPay） ----------------
@@ -6788,7 +6550,7 @@ async function handleApiInner(request, env, ctx) {
       /* 旧邮箱永久保留为 alias，不能再注册成新账号接管历史 SID 资产。 */
       await env.PROFILES.put(`alias:${oldEmail}`, newEmail);
       /* 仍按邮箱命名的用户侧清单一起搬迁，避免托管额度/订单/背包在换邮箱后“消失”。 */
-      for (const prefix of ["hosted:user", "pay:pp:order", "pay:order", "rewards:inv:v1", "rewards:ai10", "rewards:activation"]) {
+      for (const prefix of ["hosted:user", "pay:pp:order", "pay:order"]) {
         const moved = await env.PROFILES.get(`${prefix}:${oldEmail}`);
         if (!moved) continue;
         await env.PROFILES.put(`${prefix}:${newEmail}`, moved);
@@ -7015,7 +6777,7 @@ async function handleApiInner(request, env, ctx) {
         }
       } catch { /* 索引清理失败不影响账号已删除的事实 */ }
 
-      /* 7) 权益卡 / 任务记录 / 邀请映射 / UID / 钱包：注销即清，避免残留个人数据与权益 */
+      /* 7) 任务记录 / 邀请映射 / UID / 钱包：注销即清，避免残留个人数据 */
       try {
         const uid = identityUid(identity) || String(user.uid || "");
         let refCode = "";
@@ -7024,9 +6786,7 @@ async function handleApiInner(request, env, ctx) {
           if (cached) refCode = String(JSON.parse(cached).code || "").toUpperCase();
         } catch { /* 忽略 */ }
         const extraKeys = [
-          REWARD_INVENTORY_KEY + identity.login,
-          REWARD_CLAIMS_KEY + identity.login,
-          REWARD_AI10_KEY + identity.login,
+          TASK_CLAIMS_LEGACY_KEY + identity.login,
           codeOfSidKey(identity.login),
           claimKey(identity.login),
           invitedKey(identity.login),
@@ -7038,9 +6798,8 @@ async function handleApiInner(request, env, ctx) {
         if (uid) {
           try { await billingCall(env, "purgeAccount", { uid }); } catch { /* 账务清理失败不阻断注销 */ }
           try { await billingCall(env, "sessionIndexClear", { email: identity.login }); } catch { /* 忽略 */ }
-          try { await billingCall(env, "rewardStateClear", { sid: identity.login }); } catch { /* 忽略 */ }
+          try { await billingCall(env, "taskClaimsClear", { sid: identity.login }); } catch { /* 忽略 */ }
           try { await productStatsCall(env, "productFavRemoveUser", { uid }); } catch { /* 忽略 */ }
-          try { await ai10RemainingWrite(env, identity.login, 0); } catch { /* 忽略 */ }
           /* 清掉该账号的擂台计票收藏记录，并从已验证收藏计数里扣回去 */
           try {
             const favKeys = await listKeys(env, `fav:u:${uid}:`, 500);
@@ -8451,29 +8210,15 @@ async function handleApiInner(request, env, ctx) {
       const who = await displayOf(env, identity);
 
       /* 上架配额：校验和扣费都放在去重之后，失败/重复的提交不收费。
-         余额不足直接返回 402，前端据此引导去钱包兑换。
-         发布卡（launch）：发布产品时抵扣 200 积分上架费，只需在超出免费额度（需要扣 200 积分）时有用。 */
-      let publishCardId = "";
-      if (data.cardId) {
-        const inv0 = await rewardInventoryRead(env, identity.login);
-        const c0 = inv0.cards.find((c) => c && c.id === data.cardId && !c.used && c.item === "launch");
-        if (!c0) return json(request, { error: "这张发布卡不可用（已使用或不存在）" }, 400);
-        publishCardId = c0.id;
-      }
+         余额不足直接返回 402，前端据此引导去钱包兑换。 */
       const quota = await submitQuotaCheck(env, identity.login, who.login);
-      const publishDue = Math.max(0, quota.charge - (publishCardId ? REWARD_ITEMS.launch.cost : 0));
-      if (quota.insufficient && publishDue > 0) {
+      if (quota.insufficient) {
         return json(request, {
           error: quota.reason,
           code: "insufficient_points",
           balance: quota.balance,
-          need: publishDue,
+          need: quota.charge,
         }, 402);
-      }
-      if (quota.insufficient && publishDue === 0) {
-        /* 余额不足但发布卡可以全额抵扣：视为通过 */
-        quota.charge = 0;
-        quota.insufficient = false;
       }
 
       /* 图标：外链原样存；表单上传的 data URL 转存成 /icon/<id> 短链接
@@ -8519,31 +8264,13 @@ async function handleApiInner(request, env, ctx) {
          扣费在写 KV 之前完成，保证「收录上线」与「积分已扣」一致。 */
       let charged = 0;
       let balanceAfter = null;
-      let usedPublishCard = false;
-      if (publishCardId) {
-        /* 持卡即消耗（无论配额档位是否要扣分）；抵扣额度 = max(0, charge - 200) → 超出部分仍需补分 */
-        const inv1 = await rewardInventoryRead(env, identity.login);
-        const hit = inv1.cards.find((c) => c && c.id === publishCardId && c.item === "launch" && !c.used);
-        if (hit) {
-          if (!(await claimRewardCardOnce(env, identity, hit.id))) {
-            return json(request, { error: "这张发布卡已被使用，请刷新后重试" }, 400);
-          }
-          hit.used = true;
-          hit.usedAt = new Date().toISOString();
-          hit.note = `发布产品 · ${name}`;
-          inv1.history = [{ id: hit.id, item: hit.item, at: hit.usedAt, note: hit.note, kind: "use" }, ...(Array.isArray(inv1.history) ? inv1.history : [])].slice(0, REWARD_INVENTORY_HISTORY);
-          await rewardInventoryWrite(env, identity.login, inv1);
-          usedPublishCard = true;
-        }
-      }
-      const chargeNow = publishCardId && usedPublishCard ? Math.max(0, quota.charge - REWARD_ITEMS.launch.cost) : quota.charge;
-      if (chargeNow > 0) {
-        const w = await addPoints(env, identity.login, -chargeNow, {
+      if (quota.charge > 0) {
+        const w = await addPoints(env, identity.login, -quota.charge, {
           type: "spend",
-          note: `产品上架（超出前 ${FREE_PRODUCT_QUOTA} 个免费额度）${usedPublishCard ? ` · 发布卡抵 ${REWARD_ITEMS.launch.cost}` : ""} · ${name}`,
+          note: `产品上架（超出前 ${FREE_PRODUCT_QUOTA} 个免费额度） · ${name}`,
           ref: slug,
         });
-        charged = chargeNow;
+        charged = quota.charge;
         balanceAfter = w.balance;
       }
 
@@ -8567,7 +8294,6 @@ async function handleApiInner(request, env, ctx) {
         verifiedGranted,
         charged,
         balanceAfter,
-        usedCard: usedPublishCard || undefined,
         freeQuota: FREE_PRODUCT_QUOTA,
         message: verifiedGranted
           ? `链接检测通过，产品已收录上线；邮箱已验证且名下满 ${VERIFIED_BADGE_WORKS} 个作品，黄V已自动点亮`
@@ -8728,53 +8454,6 @@ async function handleApiInner(request, env, ctx) {
     }
 
     /* ================= 管理后台 ================= */
-
-    /* ---------- 管理后台 · 权益任务配置（GET / PUT） ---------- */
-    if (url.pathname === "/admin/rewards/tasks" && request.method === "GET") {
-      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
-      const gate = await requireAdmin(request, env);
-      if (gate.error) return gate.error;
-      const saved = await kvGetJSON(env, REWARD_TASK_CFG_KEY, null, true).catch(() => null);
-      const tasks = await rewardTasksConfigRead(env);
-      return json(request, {
-        ok: true,
-        tasks,
-        defaults: DEFAULT_REWARD_TASKS,
-        stages: REWARD_TASK_STAGES,
-        conditions: Object.entries(REWARD_TASK_CONDITIONS).map(([key, v]) => ({
-          key,
-          label: v.zh,
-          labelEn: v.en,
-          unit: v.unitZh,
-          unitEn: v.unitEn,
-        })),
-        cards: Object.values(REWARD_ITEMS).map((it) => rewardItemView(it.key)),
-        savedAt: (saved && saved.updatedAt) || "",
-      });
-    }
-
-    if (url.pathname === "/admin/rewards/tasks" && request.method === "PUT") {
-      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
-      const gate = await requireAdmin(request, env);
-      if (gate.error) return gate.error;
-      let body = {};
-      try { body = await request.json(); } catch { return json(request, { error: "invalid json" }, 400); }
-      if (!Array.isArray(body.tasks) || body.tasks.length > 50) {
-        return json(request, { error: "任务列表格式不正确（最多 50 个任务）" }, 400);
-      }
-      const cleaned = [];
-      const seen = new Set();
-      for (const raw of body.tasks) {
-        const t = rewardTaskCleanDef(raw);
-        if (!t) return json(request, { error: "任务配置格式不正确：请检查 id、条件、标题、目标和奖励" }, 400);
-        if (seen.has(t.id)) return json(request, { error: `任务 id 重复：${t.id}` }, 400);
-        seen.add(t.id);
-        cleaned.push(t);
-      }
-      const updatedAt = new Date().toISOString();
-      await kvPutJSON(env, REWARD_TASK_CFG_KEY, { tasks: cleaned, updatedAt, updatedBy: gate.identity.login });
-      return json(request, { ok: true, tasks: cleaned, savedAt: updatedAt });
-    }
 
     if (url.pathname === "/admin/stats" && request.method === "GET") {
       if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
@@ -9513,8 +9192,7 @@ async function handleApiInner(request, env, ctx) {
       try { body = await request.json(); } catch { return json(request, { error: "invalid json" }, 400); }
       const slug = String(body.slug || "").trim().slice(0, 80);
       const hours = Number(body.hours);
-      const cardBoost = Number(hours) === 24 && !!body.cardId;
-      const price = cardBoost ? REWARD_ITEMS.boost24.cost : LAUNCH_BOOST_PRICES[hours];
+      const price = LAUNCH_BOOST_PRICES[hours];
       if (!slug) return json(request, { error: "请选择要助推的产品" }, 400);
       if (!price) return json(request, { error: "助推时长不对" }, 400);
       const mine = await myProductsFor(env, identity);
@@ -9546,40 +9224,18 @@ async function handleApiInner(request, env, ctx) {
       };
       /* 同一产品只保留最新一条记录：续费替换原记录 */
       const next = [entry, ...boosts.filter((b) => b.slug !== slug)].slice(0, LAUNCH_BOOST_KEEP);
-      /* 助推 24 小时卡：仅当请求 hours=24 且带有效卡时直接抵扣，不扣积分。
-         非 24 小时保持原价（12h 200 / 48h 500）；24h 没有单卖，只能靠权益卡。 */
-      let usedCard = false;
-      if (body.cardId) {
-        if (Number(hours) !== 24) return json(request, { error: "助推卡只能用于 24 小时助推" }, 400);
-        const inv = await rewardInventoryRead(env, actor.sid);
-        const card = inv.cards.find((c) => c && c.id === body.cardId && c.item === "boost24" && !c.used);
-        if (!card) return json(request, { error: "这张助推卡不可用（已使用或不存在）" }, 400);
-        if (!(await claimRewardCardOnce(env, identity, card.id))) {
-          return json(request, { error: "这张助推卡已被使用，请刷新后重试" }, 400);
-        }
-        card.used = true;
-        card.usedAt = new Date(now).toISOString();
-        card.note = `产品助推 24 小时 · ${product.name}`;
-        inv.history = [{ id: card.id, item: card.item, at: card.usedAt, note: card.note, kind: "use" }, ...(Array.isArray(inv.history) ? inv.history : [])].slice(0, REWARD_INVENTORY_HISTORY);
-        await rewardInventoryWrite(env, actor.sid, inv);
-        usedCard = true;
-      } else {
-        const snap = await walletSnapshot(env, actor.sid);
-        if (snap.balance < price) {
-          return json(request, { error: `积分不够：助推需要 ${price} 积分，当前 ${snap.balance}`, balance: snap.balance, need: price }, 402);
-        }
+      const snap = await walletSnapshot(env, actor.sid);
+      if (snap.balance < price) {
+        return json(request, { error: `积分不够：助推需要 ${price} 积分，当前 ${snap.balance}`, balance: snap.balance, need: price }, 402);
       }
       await kvPutJSON(env, LAUNCH_BOOST_KEY, next);
-      const wallet = usedCard
-        ? await walletSnapshot(env, actor.sid)
-        : await addPoints(env, actor.sid, -price, {
-            type: "boost",
-            note: `产品助推 · ${product.name}（${hours} 小时）`,
-            ref: entry.id,
-          });
+      const wallet = await addPoints(env, actor.sid, -price, {
+        type: "boost",
+        note: `产品助推 · ${product.name}（${hours} 小时）`,
+        ref: entry.id,
+      });
       return json(request, {
         ok: true,
-        usedCard: usedCard || undefined,
         renewed: !!active,
         boost: { id: entry.id, slug, name: product.name, hours: entry.hours, startAt: entry.startAt, endAt: entry.endAt },
         balance: wallet.balance,
@@ -9587,36 +9243,12 @@ async function handleApiInner(request, env, ctx) {
     }
 
 
-    /* ---------- 权益 · 基础数据（items + 我的权益卡背包） ---------- */
-    if (url.pathname === "/rewards" && request.method === "GET") {
-      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
-      const base = {
-        ok: true,
-        loggedIn: false,
-        balance: 0,
-        items: Object.values(REWARD_ITEMS).map((it) => rewardItemView(it.key)),
-        inventory: { cards: [], history: [] },
-      };
-      try {
-        const identity = await getIdentityCached(request, env);
-        if (!identity) return json(request, base);
-        const actor = await actorOf(env, identity);
-        const [snap, inv] = await Promise.all([
-          walletSnapshot(env, actor.sid),
-          rewardInventoryRead(env, actor.sid),
-        ]);
-        return json(request, { ...base, loggedIn: true, balance: snap.balance, inventory: inv });
-      } catch {
-        return json(request, base);
-      }
-    }
-
-    /* ---------- 权益 · 任务列表（GET） ---------- */
-    if (url.pathname === "/rewards/tasks" && request.method === "GET") {
+    /* ---------- 任务列表（GET） ---------- */
+    if (url.pathname === "/tasks" && request.method === "GET") {
       if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
       try {
         const identity = await getIdentity(request, env);
-        if (!identity) return json(request, { ok: true, loggedIn: false, tasks: await rewardTaskPreview(env) });
+        if (!identity) return json(request, { ok: true, loggedIn: false, tasks: await rewardTaskPreview() });
         const actor = await actorOf(env, identity);
         const tasks = await rewardTaskSnapshot(env, identity, actor);
         return json(request, { ok: true, loggedIn: true, tasks });
@@ -9625,13 +9257,12 @@ async function handleApiInner(request, env, ctx) {
       }
     }
 
-    /* ---------- 权益 · 领取任务奖励（POST，可发权益卡 / 积分 / 两者） ---------- */
-    if (url.pathname === "/rewards/tasks/claim" && request.method === "POST") {
+    /* ---------- 领取任务奖励（POST，固定发放积分） ---------- */
+    if (url.pathname === "/tasks/claim" && request.method === "POST") {
       if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
       const identity = await getIdentity(request, env);
       if (!identity) return json(request, { error: "请先登录" }, 401);
-      /* 任务奖励有真实价值（可抵积分/权益卡）：必须先验证邮箱，
-         避免批量注册空邮箱账号刷任务奖励 */
+      /* 任务奖励有真实价值：必须先验证邮箱，避免批量注册空邮箱账号刷积分 */
       if (!identity.user?.emailVerified) {
         return json(request, {
           error: "领取任务奖励前需要先验证邮箱：打开「个人中心 → 账号安全」完成验证后再来领取",
@@ -9642,7 +9273,7 @@ async function handleApiInner(request, env, ctx) {
       let body = {};
       try { body = await request.json(); } catch { return json(request, { error: "invalid json" }, 400); }
       const id = String(body.id || "").trim();
-      const defs = await rewardTasksConfigRead(env);
+      const defs = rewardTasksConfigRead();
       const def = rewardTaskDefFrom(defs, id);
       if (!def || def.enabled === false) return json(request, { error: "没有这个任务" }, 404);
 
@@ -9656,7 +9287,6 @@ async function handleApiInner(request, env, ctx) {
           already: true,
           task: state,
           reward: state.reward,
-          inventory: await rewardInventoryRead(env, actor.sid),
           balance: await balanceNow(),
         });
       }
@@ -9664,82 +9294,26 @@ async function handleApiInner(request, env, ctx) {
         return json(request, { error: "还没有完成这个任务", task: state }, 409);
       }
       const fromTag = `task:${id}`;
-      const reward = def.reward;
-      let card = null;
-      if (reward.type === "card" || reward.type === "both") {
-        const invBefore = await rewardInventoryRead(env, actor.sid);
-        card = invBefore.cards.find((c) => c && c.from === fromTag) || null;
-        if (!card) {
-          card = await rewardInventoryGrant(env, actor.sid, reward.card, {
-            from: fromTag,
-            note: `任务奖励 · ${def.title}`,
-          });
-        }
+      const pointsAdded = Math.max(0, Math.floor(Number(def.reward.points) || 0));
+      if (pointsAdded > 0) {
+        /* opId 幂等：KV 最终一致/并发请求下重复领取不会重复加分 */
+        await addPoints(env, actor.sid, pointsAdded, {
+          type: "task_reward",
+          note: `任务奖励 · ${def.title}`,
+          ref: fromTag,
+        }, { opId: fromTag });
       }
-      let pointsAdded = 0;
-      if (reward.type === "points" || reward.type === "both") {
-        pointsAdded = Math.max(0, Math.floor(Number(reward.points) || 0));
-        if (pointsAdded > 0) {
-          /* opId 幂等：KV 最终一致/并发请求下重复领取不会重复加分 */
-          await addPoints(env, actor.sid, pointsAdded, {
-            type: "task_reward",
-            note: `任务奖励 · ${def.title}`,
-            ref: fromTag,
-          }, { opId: fromTag });
-        }
-      }
-      const claims = await rewardClaimsRead(env, actor.sid);
+      const claims = await taskClaimsRead(env, actor.sid);
       const at = new Date().toISOString();
-      claims[id] = { at, cardId: card ? card.id : "", item: reward.card || "", points: pointsAdded };
-      await rewardClaimsWrite(env, actor.sid, claims);
+      claims[id] = { at, points: pointsAdded };
+      await taskClaimsWrite(env, actor.sid, claims);
       return json(request, {
         ok: true,
         already: false,
         task: { ...state, status: "claimed", claimedAt: at },
-        card: card || undefined,
-        reward: rewardTaskRewardView(reward),
-        inventory: await rewardInventoryRead(env, actor.sid),
+        reward: rewardTaskRewardView(def.reward),
         balance: await balanceNow(),
       });
-    }
-
-    /* ---------- 权益 · 启用权益卡（当前用于 AI 对话 10 次卡，加入剩余次数） ---------- */
-    if (url.pathname === "/rewards/activate" && request.method === "POST") {
-      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
-      const identity = await getIdentity(request, env);
-      if (!identity) return json(request, { error: "请先登录" }, 401);
-      const actor = await actorOf(env, identity);
-      let body = {};
-      try { body = await request.json(); } catch { return json(request, { error: "invalid json" }, 400); }
-      const cardId = String(body.cardId || "").trim();
-      if (!cardId) return json(request, { error: "请选择要启用的权益卡" }, 400);
-      const inv = await rewardInventoryRead(env, actor.sid);
-      const card = inv.cards.find((c) => c && c.id === cardId && !c.used);
-      if (!card) return json(request, { error: "这张卡不在你的背包里或已使用" }, 400);
-      if (card.item === "ai10") {
-        if (!(await claimRewardCardOnce(env, identity, card.id))) {
-          return json(request, { error: "这张卡已经启用过了，请刷新查看剩余次数" }, 400);
-        }
-        card.used = true;
-        card.usedAt = new Date().toISOString();
-        card.note = "已启用 · AI 对话 10 次";
-        inv.history = [{ id: card.id, item: card.item, at: card.usedAt, note: card.note, kind: "activate" }, ...(Array.isArray(inv.history) ? inv.history : [])].slice(0, REWARD_INVENTORY_HISTORY);
-        await rewardInventoryWrite(env, actor.sid, inv);
-        const left = (await ai10RemainingRead(env, actor.sid)) + REWARD_AI10_CHATS;
-        await ai10RemainingWrite(env, actor.sid, left);
-        return json(request, { ok: true, item: "ai10", left });
-      }
-      return json(request, { error: "这张卡无需激活，请到对应功能页使用" }, 400);
-    }
-
-    /* ---------- 已下线：幸运开卡（抽奖） ---------- */
-    if (url.pathname === "/rewards/open") {
-      return json(request, { error: "幸运开卡已下线，权益卡改为完成任务免费领取", retired: true }, 410);
-    }
-
-    /* ---------- 已下线：权益卡市场（不可交易） ---------- */
-    if (url.pathname === "/rewards/market" || url.pathname.startsWith("/rewards/market/")) {
-      return json(request, { error: "权益卡市场已下线，权益卡改为任务奖励、不可交易", retired: true }, 410);
     }
 
     /* ---------- 每周擂台：当前期榜单 + 上一期冠军 ---------- */
@@ -9852,19 +9426,9 @@ async function handleApiInner(request, env, ctx) {
       if (cur.entries.some((e) => e.slug === slug)) {
         return json(request, { error: "这个产品本周已经参赛了" }, 409);
       }
-      /* 权益卡先校验，再查余额 / 写报名记录：余额不足也能用卡，卡无效时不会留下空报名 */
-      const cardId = String(body.cardId || "").trim();
-      let cardInv = null;
-      let cardObj = null;
-      if (cardId) {
-        cardInv = await rewardInventoryRead(env, actor.sid);
-        cardObj = cardInv.cards.find((c) => c && c.id === cardId && c.item === "arena" && !c.used);
-        if (!cardObj) return json(request, { error: "这张擂台报名卡不可用（已使用或不存在）" }, 400);
-      } else {
-        const snap = await walletSnapshot(env, actor.sid);
-        if (snap.balance < ARENA_ENTRY_FEE) {
-          return json(request, { error: `积分不够：报名需要 ${ARENA_ENTRY_FEE} 积分，当前 ${snap.balance}`, balance: snap.balance, need: ARENA_ENTRY_FEE }, 402);
-        }
+      const snap = await walletSnapshot(env, actor.sid);
+      if (snap.balance < ARENA_ENTRY_FEE) {
+        return json(request, { error: `积分不够：报名需要 ${ARENA_ENTRY_FEE} 积分，当前 ${snap.balance}`, balance: snap.balance, need: ARENA_ENTRY_FEE }, 402);
       }
       const favs = await readVerifiedFavCounts(env);
       const entry = {
@@ -9881,30 +9445,14 @@ async function handleApiInner(request, env, ctx) {
       cur.entries.push(entry);
       weeks[week.key] = cur;
       await kvPutJSON(env, ARENA_KEY, pruneArenaWeeks(weeks));
-      /* 用权益卡抵扣：直接消耗卡，不再扣积分 */
-      let cardUsedId = "";
-      if (cardObj) {
-        if (!(await claimRewardCardOnce(env, identity, cardObj.id))) {
-          return json(request, { error: "这张擂台报名卡已被使用，请刷新后重试" }, 400);
-        }
-        cardObj.used = true;
-        cardObj.usedAt = new Date(now).toISOString();
-        cardObj.note = `每周擂台报名 · ${product.name}`;
-        cardInv.history = [{ id: cardObj.id, item: cardObj.item, at: cardObj.usedAt, note: cardObj.note, kind: "use" }, ...(Array.isArray(cardInv.history) ? cardInv.history : [])].slice(0, REWARD_INVENTORY_HISTORY);
-        await rewardInventoryWrite(env, actor.sid, cardInv);
-        cardUsedId = cardObj.id;
-      }
-      const wallet = cardUsedId
-        ? await walletSnapshot(env, actor.sid)
-        : await addPoints(env, actor.sid, -ARENA_ENTRY_FEE, {
-            type: "arena_entry",
-            note: `报名每周擂台 · ${product.name}`,
-            ref: week.key,
-          });
+      const wallet = await addPoints(env, actor.sid, -ARENA_ENTRY_FEE, {
+        type: "arena_entry",
+        note: `报名每周擂台 · ${product.name}`,
+        ref: week.key,
+      });
       return json(request, {
         ok: true,
         balance: wallet.balance,
-        usedCard: cardUsedId || undefined,
         week: { key: week.key, startAt: week.startAt, endAt: week.endAt },
         entry: { slug, name: product.name, icon: product.icon, joinedAt: entry.joinedAt },
       });
@@ -10018,33 +9566,9 @@ async function handleApiInner(request, env, ctx) {
         if (!product) return json(request, { error: "只能关联你自己名下的独立产品" }, 403);
       }
       const total = unit * slots;
-      /* 悬赏次卡：抵扣 400 积分托管（不足部分补差价；超过部分不退） */
-      let cardUse = null;
-      let usedCard = false;
-      let due = total;
-      if (body.cardId) {
-        const inv = await rewardInventoryRead(env, actor.sid);
-        cardUse = inv.cards.find((c) => c && c.id === body.cardId && c.item === "bounty" && !c.used) || null;
-        if (!cardUse) return json(request, { error: "这张悬赏次卡不可用（已使用或不存在）" }, 400);
-        due = Math.max(0, total - REWARD_ITEMS.bounty.cost);
-        usedCard = true;
-      }
       const snap = await walletSnapshot(env, actor.sid);
-      if (snap.balance < due) {
-        return json(request, { error: `积分不够：发布需要托管 ${total} 积分${usedCard ? `（已用悬赏次卡抵 ${Math.min(total, REWARD_ITEMS.bounty.cost)}）` : ""}，当前 ${snap.balance}`, balance: snap.balance, need: due }, 402);
-      }
-      if (usedCard && cardUse) {
-        const inv = await rewardInventoryRead(env, actor.sid);
-        const hit = inv.cards.find((c) => c && c.id === cardUse.id && c.item === "bounty" && !c.used);
-        if (!hit) return json(request, { error: "这张悬赏次卡不可用（已使用或不存在）" }, 400);
-        if (!(await claimRewardCardOnce(env, identity, hit.id))) {
-          return json(request, { error: "这张悬赏次卡已被使用，请刷新后重试" }, 400);
-        }
-        hit.used = true;
-        hit.usedAt = new Date().toISOString();
-        hit.note = `发布悬赏 · ${title}`;
-        inv.history = [{ id: hit.id, item: hit.item, at: hit.usedAt, note: hit.note, kind: "use" }, ...(Array.isArray(inv.history) ? inv.history : [])].slice(0, REWARD_INVENTORY_HISTORY);
-        await rewardInventoryWrite(env, actor.sid, inv);
+      if (snap.balance < total) {
+        return json(request, { error: `积分不够：发布需要托管 ${total} 积分，当前 ${snap.balance}`, balance: snap.balance, need: total }, 402);
       }
       const now = Date.now();
       const rec = {
@@ -10062,24 +9586,22 @@ async function handleApiInner(request, env, ctx) {
         unitPayout: bountyPayout(unit),
         slots,
         remaining: slots,
-        /* 实际从钱包扣掉的托管现金（用悬赏次卡抵扣的部分不算现金，关闭/过期只能退这笔现金） */
-        walletPaid: due,
+        /* 实际从钱包扣掉的托管积分（关闭/过期只退未赔付部分） */
+        walletPaid: total,
         status: "open",
         createdAt: new Date(now).toISOString(),
         expiresAt: new Date(now + BOUNTY_TTL_MS).toISOString(),
         replies: [],
       };
       /* 先扣托管款、再写悬赏记录：避免余额被并发花掉时留下「没付钱却可关闭退款」的悬赏 */
-      const wallet = due > 0
-        ? await addPoints(env, actor.sid, -due, {
-            type: "bounty_escrow",
-            note: `发布悬赏托管 · ${title}（${unit} × ${slots}）${usedCard ? ` · 悬赏次卡抵 ${REWARD_ITEMS.bounty.cost}` : ""}`,
-            ref: rec.id,
-          }, { opId: `bounty-escrow:${rec.id}` })
-        : await walletSnapshot(env, actor.sid);
+      const wallet = await addPoints(env, actor.sid, -total, {
+        type: "bounty_escrow",
+        note: `发布悬赏托管 · ${title}（${unit} × ${slots}）`,
+        ref: rec.id,
+      }, { opId: `bounty-escrow:${rec.id}` });
       const list = await readBounties(env);
       await kvPutJSON(env, BOUNTY_KEY, [rec, ...list].slice(0, BOUNTY_KEEP));
-      return json(request, { ok: true, bounty: publicBounty(rec, actor.sid, actor.uid), balance: wallet.balance, usedCard: usedCard || undefined });
+      return json(request, { ok: true, bounty: publicBounty(rec, actor.sid, actor.uid), balance: wallet.balance });
     }
 
     /* ---------- 悬赏：提交反馈 ---------- */
@@ -10816,13 +10338,11 @@ async function handleApiInner(request, env, ctx) {
       ]);
       const pid = await pidOf(env, sid);
       const claimed = mergeProducts(productsOf(community, pid), allClaimedSlugs(index, pid, mine), index);
-      const ai10Left = await ai10RemainingRead(env, sid);
       return json(request, {
         ok: true,
         signedIn: true,
         freeLimit: free,
         freeLeft: quota.freeLeft,
-        ai10Left,
         price,
         balance: snap.balance,
         /* 产品选择器要用的清单：只给名字，足够判断「拿哪一条去聊」 */
@@ -10867,12 +10387,9 @@ async function handleApiInner(request, env, ctx) {
       }
 
       /* 免费次数用完之后先扣分再跑；余额不够的人不该先花掉模型的钱。
-         模型报错或一个字都没吐出来时退回。
-         付费前先看有没有「AI 对话 10 次卡」剩余次数（10 次卡 / 50 次卡共用同一个计数）。 */
+         模型报错或一个字都没吐出来时退回。 */
       let charged = 0;
       let balance = null;
-      let chatCardLeft = 0;
-      let usedChatCard = false;
       let quotaFree = false;
       let nextFreeLeft = freeLeft;
       if (freeLeft <= 0) {
@@ -10885,12 +10402,7 @@ async function handleApiInner(request, env, ctx) {
             price,
           }, 429);
         }
-        chatCardLeft = await ai10RemainingRead(env, sid);
-        if (chatCardLeft > 0) {
-          chatCardLeft -= 1;
-          await ai10RemainingWrite(env, sid, chatCardLeft);
-          usedChatCard = true;
-        } else if (price > 0) {
+        if (price > 0) {
           const snap = await walletSnapshot(env, sid);
           balance = snap.balance;
           if (balance < price) {
@@ -10928,10 +10440,6 @@ async function handleApiInner(request, env, ctx) {
 
       const rollback = async () => {
         await aiQuotaRollback(env, "chat", sid, day, quotaFree).catch(() => {});
-        if (usedChatCard) {
-          const back = (await ai10RemainingRead(env, sid)) + 1;
-          await ai10RemainingWrite(env, sid, back).catch(() => {});
-        }
         if (charged > 0) {
           await addPoints(env, sid, charged, {
             type: "refund",
@@ -11000,7 +10508,7 @@ async function handleApiInner(request, env, ctx) {
                 }
               }
             }
-            send({ done: true, freeLeft: nextFreeLeft, price, charged, balance, usedCard: usedChatCard || undefined });
+            send({ done: true, freeLeft: nextFreeLeft, price, charged, balance });
           } catch (err) {
             /* 中途断开：已经吐出来的字留着，别再假装成功 */
             if (!gotContent) {
@@ -11009,7 +10517,7 @@ async function handleApiInner(request, env, ctx) {
               send({ done: true, freeLeft, price, charged: 0, balance });
             } else {
               send({ error: "回答被打断了，可以再说一次" });
-              send({ done: true, freeLeft: nextFreeLeft, price, charged, balance, usedCard: usedChatCard || undefined });
+              send({ done: true, freeLeft: nextFreeLeft, price, charged, balance });
             }
           } finally {
             try { controller.close(); } catch {}
@@ -11810,30 +11318,15 @@ async function handleApiInner(request, env, ctx) {
       const endMs = startMs + days * 24 * 3600 * 1000;
 
       /* 直接提交审核就先确认余额：避免「活动建好了、扣分失败」留下半成品。
-         草稿不收费，提交审核时再扣（见 submit 分支）。
-         权益卡：活动发布卡抵 1000。更长档位补差额。 */
-      let cardItemKey = "";
-      let cardValue = 0;
-      if (body.cardId && fee > 0 && submit) {
-        const inv0 = await rewardInventoryRead(env, sid);
-        const c0 = inv0.cards.find((c) => c && c.id === body.cardId && !c.used && c.item === "event");
-        if (!c0) return json(request, { error: "这张活动发布卡不可用（已使用或不存在）" }, 400);
-        cardItemKey = c0.item;
-        cardValue = REWARD_ITEMS.event.cost;
-      }
-      const useLaunchCard = cardItemKey !== "";
+         草稿不收费，提交审核时再扣（见 submit 分支）。 */
       if (fee > 0 && submit) {
         const snap = await walletSnapshot(env, sid);
-        const due = useLaunchCard ? Math.max(0, fee - cardValue) : fee;
-        if (snap.balance < due) {
+        if (snap.balance < fee) {
           return json(request, {
-            error: `积分不够：${days} 天的活动需要 ${fee} 积分${useLaunchCard ? `（已用权益卡抵 ${cardValue}）` : ""}，当前 ${snap.balance}`,
+            error: `积分不够：${days} 天的活动需要 ${fee} 积分，当前 ${snap.balance}`,
             balance: snap.balance,
-            need: due,
+            need: fee,
           }, 402);
-        }
-        if (useLaunchCard && !(await claimRewardCardOnce(env, identity, body.cardId))) {
-          return json(request, { error: "这张活动发布卡已被使用，请刷新后重试" }, 400);
         }
       }
 
@@ -11886,32 +11379,16 @@ async function handleApiInner(request, env, ctx) {
       await kvPutJSON(env, EVENTS_KEY, [eventIndexEntry(ev), ...(Array.isArray(all) ? all : [])]);
 
       if (fee > 0 && submit) {
-        let paid = fee;
-        if (useLaunchCard) {
-          const inv = await rewardInventoryRead(env, sid);
-          const card = inv.cards.find((c) => c && c.id === body.cardId && c.item === cardItemKey && !c.used);
-          if (!card) return json(request, { error: "这张权益卡不可用（已使用或不存在）" }, 400);
-          card.used = true;
-          card.usedAt = new Date().toISOString();
-          card.note = `发起活动 · ${ev.title}`;
-          inv.history = [{ id: card.id, item: card.item, at: card.usedAt, note: card.note, kind: "use" }, ...(Array.isArray(inv.history) ? inv.history : [])].slice(0, REWARD_INVENTORY_HISTORY);
-          await rewardInventoryWrite(env, sid, inv);
-          paid = Math.max(0, fee - cardValue);
-        }
-        // 事件已写入后在此扣费；卡在扣费同时标记
-        const wallet = paid > 0
-          ? await addPoints(env, sid, -paid, {
-              type: "event",
-              note: `发起活动 · ${ev.title}（${days} 天）${useLaunchCard ? ` · 活动发布卡抵 ${REWARD_ITEMS.event.cost}` : ""}`,
-              ref: id,
-            }, { opId: `event-charge:${id}` })
-          : await walletSnapshot(env, sid);
+        const wallet = await addPoints(env, sid, -fee, {
+          type: "event",
+          note: `发起活动 · ${ev.title}（${days} 天）`,
+          ref: id,
+        }, { opId: `event-charge:${id}` });
         ev.paidPoints = fee;
-        /* 记录真实现金支出：权益卡抵掉的部分不能在被驳回时折成积分退还 */
-        ev.paidCash = paid;
+        ev.paidCash = fee;
         ev.payRef = newId();
         await kvPutJSON(env, eventKey(id), ev);
-        return json(request, { ok: true, id, slug: ev.slug, status: ev.status, price: fee, paid, usedCard: useLaunchCard || undefined, balance: wallet.balance });
+        return json(request, { ok: true, id, slug: ev.slug, status: ev.status, price: fee, paid: fee, balance: wallet.balance });
       }
       return json(request, { ok: true, id, slug: ev.slug, status: ev.status, price: fee });
     }
@@ -12028,47 +11505,16 @@ async function handleApiInner(request, env, ctx) {
         let chargedCash = null;
         if (fee > 0 && !(Number(ev.paidPoints) > 0)) {
           const chargeKey = `event-charge:${ev.id}:${ev.updatedAt || ev.createdAt || ""}`;
-          let cardUse = null;
-          let cardVal = REWARD_ITEMS.event.cost;
-          if (body.cardId) {
-            const inv = await rewardInventoryRead(env, ev.owner);
-            cardUse = inv.cards.find((c) => c && c.id === body.cardId && !c.used && c.item === "event") || null;
-            if (!cardUse) return json(request, { error: "这张活动发布卡不可用（已使用或不存在）" }, 400);
-            cardVal = REWARD_ITEMS.event.cost;
-            const snap0 = await walletSnapshot(env, ev.ownerUid || ev.owner);
-            const due = Math.max(0, fee - cardVal);
-            if (snap0.balance < due) {
-              return json(request, { error: `积分不够：${days} 天的活动需要 ${fee} 积分（已用权益卡抵 ${cardVal}），当前 ${snap0.balance}`, balance: snap0.balance, need: due }, 402);
-            }
-            if (!(await claimRewardCardOnce(env, identity, cardUse.id))) {
-              return json(request, { error: "这张活动发布卡已被使用，请刷新后重试" }, 400);
-            }
-            cardUse.used = true;
-            cardUse.usedAt = new Date().toISOString();
-            cardUse.note = `发起活动 · ${ev.title}`;
-            inv.history = [{ id: cardUse.id, item: cardUse.item, at: cardUse.usedAt, note: cardUse.note, kind: "use" }, ...(Array.isArray(inv.history) ? inv.history : [])].slice(0, REWARD_INVENTORY_HISTORY);
-            await rewardInventoryWrite(env, ev.owner, inv);
-            const remain = Math.max(0, fee - cardVal);
-            if (remain > 0) {
-              await addPoints(env, ev.ownerUid || ev.owner, -remain, {
-                type: "event",
-                note: `发起活动 · ${ev.title}（${days} 天 · 活动发布卡抵 ${REWARD_ITEMS.event.cost}）`,
-                ref: ev.id,
-              }, { opId: chargeKey });
-            }
-            chargedCash = remain;
-          } else {
-            const snap = await walletSnapshot(env, ev.ownerUid || ev.owner);
-            if (snap.balance < fee) {
-              return json(request, { error: `积分不够：${days} 天的活动需要 ${fee} 积分，当前 ${snap.balance}`, balance: snap.balance, need: fee }, 402);
-            }
-            await addPoints(env, ev.ownerUid || ev.owner, -fee, {
-              type: "event",
-              note: `发起活动 · ${ev.title}（${days} 天）`,
-              ref: ev.id,
-            }, { opId: chargeKey });
-            chargedCash = fee;
+          const snap = await walletSnapshot(env, ev.ownerUid || ev.owner);
+          if (snap.balance < fee) {
+            return json(request, { error: `积分不够：${days} 天的活动需要 ${fee} 积分，当前 ${snap.balance}`, balance: snap.balance, need: fee }, 402);
           }
+          await addPoints(env, ev.ownerUid || ev.owner, -fee, {
+            type: "event",
+            note: `发起活动 · ${ev.title}（${days} 天）`,
+            ref: ev.id,
+          }, { opId: chargeKey });
+          chargedCash = fee;
         }
         const next = {
           ...ev,
@@ -12405,7 +11851,7 @@ async function handleApiInner(request, env, ctx) {
       } else if (action === "reject") {
         const reason = String(body.reason || "").trim().slice(0, 300);
         if (!reason) return json(request, { error: "驳回需要填写理由" }, 400);
-        /* 驳回只退实际从钱包扣掉的钱；用活动发布卡抵扣的部分不能折成积分 */
+        /* 驳回只退实际从钱包扣掉的积分 */
         const hasCash = ev.paidCash != null && Number.isFinite(Number(ev.paidCash));
         const refundCash = hasCash ? Math.max(0, Number(ev.paidCash)) : Math.max(0, Number(ev.paidPoints) || 0);
         if (refundCash > 0) {
@@ -12862,21 +12308,9 @@ async function handleApiInner(request, env, ctx) {
       const pkg = adPackageForPos(pos, daysNum);
       if (!pkg) return json(request, { error: "投放时长只支持 7 / 15 / 30 天" }, 400);
 
-      /* 赞助 7 天投放卡：只能抵扣 7 天档，不扣积分 */
-      let usedAdCard = false;
-      if (body.cardId) {
-        if (pkg.days !== 7) {
-          return json(request, { error: "赞助 7 天投放卡只能用于投放 7 天" }, 400);
-        }
-        const inv = await rewardInventoryRead(env, sid);
-        const card = inv.cards.find((c) => c && c.id === body.cardId && c.item === "ad7" && !c.used);
-        if (!card) return json(request, { error: "这张赞助投放卡不可用（已使用或不存在）" }, 400);
-        usedAdCard = true;
-      }
-
       /* 统一按位置档位原价计费，不再叠加任何限时活动折扣/加赠 */
-      const price = usedAdCard ? 0 : pkg.price;
-      if (!usedAdCard && snap.balance < price) {
+      const price = pkg.price;
+      if (snap.balance < price) {
         return json(request, { error: `积分不够：投放 ${daysNum} 天需要 ${price} 积分，当前 ${snap.balance}`, balance: snap.balance }, 402);
       }
       const totalDays = daysNum;
@@ -12896,35 +12330,20 @@ async function handleApiInner(request, env, ctx) {
         pos,
         tier: (adTierForPos(pos) || {}).key || "standard",
         days: daysNum,
-        originalPrice: usedAdCard ? 0 : pkg.price,
+        originalPrice: pkg.price,
         price,
         startAt: new Date(now).toISOString(),
         endAt: new Date(now + totalDays * 24 * 3600 * 1000).toISOString(),
         createdAt: new Date(now).toISOString(),
       };
-      if (usedAdCard) {
-        const inv = await rewardInventoryRead(env, sid);
-        const card = inv.cards.find((c) => c && c.id === body.cardId && c.item === "ad7" && !c.used);
-        if (!card) return json(request, { error: "这张赞助投放卡不可用（已使用或不存在）" }, 400);
-        if (!(await claimRewardCardOnce(env, identity, card.id))) {
-          return json(request, { error: "这张赞助投放卡已被使用，请刷新后重试" }, 400);
-        }
-        card.used = true;
-        card.usedAt = new Date().toISOString();
-        card.note = `赞助位 7 天投放 · ${target.name}`;
-        inv.history = [{ id: card.id, item: card.item, at: card.usedAt, note: card.note, kind: "use" }, ...(Array.isArray(inv.history) ? inv.history : [])].slice(0, REWARD_INVENTORY_HISTORY);
-        await rewardInventoryWrite(env, sid, inv);
-      }
       const next = [slot, ...(Array.isArray(all) ? all : [])].slice(0, 40);
       await kvPutJSON(env, ADS_KEY, next);
-      const wallet = usedAdCard
-        ? await walletSnapshot(env, sid)
-        : await addPoints(env, sid, -price, {
-            type: "ad",
-            note: `投放广告位 · ${target.name}（${sideLabel}第 ${pos} 位 · ${daysNum} 天）`,
-            ref: slot.id,
-          });
-      return json(request, { ok: true, slot, balance: wallet.balance, usedCard: usedAdCard || undefined });
+      const wallet = await addPoints(env, sid, -price, {
+        type: "ad",
+        note: `投放广告位 · ${target.name}（${sideLabel}第 ${pos} 位 · ${daysNum} 天）`,
+        ref: slot.id,
+      });
+      return json(request, { ok: true, slot, balance: wallet.balance });
     }
 
     /* ---------- 邀请码解析（公开）：join 页显示「你是由 @x 邀请的」 ---------- */
@@ -13680,217 +13099,6 @@ async function refreshDailyAnalytics(env, opts = {}) {
   } finally {
     analyticsRefreshInflight = null;
   }
-}
-
-/* ---------------- 一次性活动群发邮件（北京时间 2026-12-28 08:00 开始） ----------------
-   通过现有阿里云 DirectMail 发送给所有有有效邮箱的注册账号（排除 *.local 内部占位地址）。
-   08:00–08:20 窗口内由多个 cron 分批发送（每批最多 30 封，控制在免费版子请求上限内），
-   进度写入 KV，已成功的不重复发；失败最多重试 3 次。 */
-const MAIL_BROADCAST_KEY = "mail:broadcast:new-year-2027:v1";
-const MAIL_BROADCAST_DUE_MS = Date.parse("2026-12-28T00:00:00.000Z"); // 2026-12-28 08:00 北京时间
-const MAIL_BROADCAST_WINDOW_MS = 20 * 60 * 1000;
-const MAIL_BROADCAST_BATCH = 30;
-const MAIL_BROADCAST_CONCURRENCY = 5;
-const MAIL_BROADCAST_SUBJECT = "SolHub 新年首投季：赞助位首投 5 折｜50% off your first sponsor slot";
-
-function mailBroadcastText() {
-  return `你好，
-
-SolHub 正在做「新年首投季」活动：首次投放赞助位 5 折，活动到 1 月 7 日结束。
-
-【活动时间】
-2026-12-28 00:00 至 2027-01-07 24:00（北京时间）
-
-【活动优惠】
-· 首投 5 折：仅 7 天档，限前 12 名，每个账号一次
-  顶部首位 1800 → 900 积分
-  靠前推荐位 1500 → 750 积分
-  标准位 1200 → 600 积分
-· 买长送长：15 天送 5 天（共 20 天）；30 天送 12 天（共 42 天）
-· 投放卡加赠：用 7 天投放卡投放，不扣积分，再送 3 天（共 10 天）
-
-【怎么参加】
-1. 打开 https://solhub.work/sponsor/
-2. 在左栏或右栏点击一个空位
-3. 选择时长和要展示的内容，支付后立即上线
-
-赞助卡会出现在首页、产品、社区、活动、开发者等页面的左右栏固定位置，始终标注「赞助」，不影响自然排名。
-
-活动规则与剩余名额：https://solhub.work/campaign/
-
-不想再收到这类活动邮件？直接回复本邮件，或发邮件至 solhub@agent.qq.com 退订。
-
-— SolHub
-solhub.work
-
-----------------------------------------
-
-Hi,
-
-SolHub is running a New Year First-Sponsor Campaign: 50% off your first sponsored slot, now through Jan 7.
-
-Dates
-Dec 28, 2026 00:00 – Jan 7, 2027 24:00 (UTC+8)
-
-Offers
-· 50% off your first 7-day slot — first 12 orders only, once per account
-  Top slot: 1,800 → 900 pts
-  Front slot: 1,500 → 750 pts
-  Standard slot: 1,200 → 600 pts
-· Longer plans: 15 days +5 free (20 total); 30 days +12 free (42 total)
-· Sponsor card: use a 7-day card during the campaign for +3 extra days (10 total), no points deducted
-
-How to join
-1. Open https://solhub.work/sponsor/
-2. Click any empty slot in the left or right rail
-3. Pick a duration and what to feature, then pay — your card goes live right away
-
-Sponsored cards appear in fixed rail slots across Home, Products, Community, Events and Developers pages, always labeled “Sponsored”, and never change organic ranking.
-
-Rules & remaining quota: https://solhub.work/campaign/
-
-Don't want campaign emails? Reply to this email or email solhub@agent.qq.com to opt out.
-
-— SolHub
-solhub.work`;
-}
-
-function mailBroadcastHtml() {
-  const accent = "#E8752E";
-  return `<div style="margin:0;padding:0;background:#f7f6f3">
-<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;max-width:560px;margin:0 auto;padding:28px 24px;color:#1a1a1a;background:#ffffff">
-  <img src="https://solhub.work/solhub-mark.png?v=3" width="40" height="40" alt="SolHub" style="display:block;width:40px;height:40px;border-radius:10px;margin:0 0 16px;border:0">
-  <h1 style="margin:0 0 6px;font-size:21px;line-height:1.4">新年首投季：首次投放赞助位 5 折</h1>
-  <p style="margin:0 0 18px;font-size:13px;line-height:1.6;color:#666">2026-12-28 00:00 至 2027-01-07 24:00（北京时间）</p>
-  <p style="margin:0 0 16px;font-size:14px;line-height:1.7;color:#333">你好，SolHub 正在做「新年首投季」活动：首次投放赞助位 5 折，活动到 1 月 7 日结束。</p>
-  <div style="margin:0 0 16px;padding:14px 16px;background:#faf7f4;border:1px solid #f0dfd1;border-radius:10px;font-size:14px;line-height:1.8;color:#333">
-    <strong>首投 5 折</strong>（仅 7 天档 · 限前 12 名 · 每个账号一次）<br>
-    顶部首位 1800 → <strong>900 积分</strong><br>
-    靠前推荐位 1500 → <strong>750 积分</strong><br>
-    标准位 1200 → <strong>600 积分</strong>
-  </div>
-  <ul style="margin:0 0 16px;padding-left:20px;font-size:14px;line-height:1.8;color:#333">
-    <li><strong>买长送长</strong>：15 天送 5 天（共 20 天）；30 天送 12 天（共 42 天）</li>
-    <li><strong>投放卡加赠</strong>：用 7 天投放卡投放，不扣积分，再送 3 天（共 10 天）</li>
-  </ul>
-  <p style="margin:0 0 8px;font-size:14px;line-height:1.7;color:#333"><strong>怎么参加</strong></p>
-  <ol style="margin:0 0 18px;padding-left:20px;font-size:14px;line-height:1.8;color:#333">
-    <li>打开 <a href="https://solhub.work/sponsor/" style="color:${accent};text-decoration:none">solhub.work/sponsor</a></li>
-    <li>在左栏或右栏点击一个空位</li>
-    <li>选择时长和要展示的内容，支付后立即上线</li>
-  </ol>
-  <p style="margin:0 0 20px;font-size:13px;line-height:1.7;color:#666">赞助卡会出现在首页、产品、社区、活动、开发者等页面的左右栏固定位置，始终标注「赞助」，不影响自然排名。</p>
-  <a href="https://solhub.work/sponsor/" style="display:inline-block;padding:10px 22px;background:${accent};color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;border-radius:999px">去选位投放</a>
-  <p style="margin:14px 0 0;font-size:12px;line-height:1.6;color:#888">活动规则与剩余名额：<a href="https://solhub.work/campaign/" style="color:${accent};text-decoration:none">solhub.work/campaign</a></p>
-  <div style="margin:22px 0;border-top:1px solid #eee"></div>
-  <h2 style="margin:0 0 6px;font-size:18px;line-height:1.4">New Year First-Sponsor Campaign: 50% off your first sponsored slot</h2>
-  <p style="margin:0 0 18px;font-size:13px;line-height:1.6;color:#666">Dec 28, 2026 00:00 – Jan 7, 2027 24:00 (UTC+8)</p>
-  <p style="margin:0 0 16px;font-size:14px;line-height:1.7;color:#333">Hi, SolHub is running a New Year First-Sponsor Campaign: 50% off your first sponsored slot, now through Jan 7.</p>
-  <div style="margin:0 0 16px;padding:14px 16px;background:#faf7f4;border:1px solid #f0dfd1;border-radius:10px;font-size:14px;line-height:1.8;color:#333">
-    <strong>50% off your first 7-day slot</strong> (first 12 orders only · once per account)<br>
-    Top slot: 1,800 → <strong>900 pts</strong><br>
-    Front slot: 1,500 → <strong>750 pts</strong><br>
-    Standard slot: 1,200 → <strong>600 pts</strong>
-  </div>
-  <ul style="margin:0 0 16px;padding-left:20px;font-size:14px;line-height:1.8;color:#333">
-    <li><strong>Longer plans</strong>: 15 days +5 free (20 total); 30 days +12 free (42 total)</li>
-    <li><strong>Sponsor card</strong>: use a 7-day card during the campaign for +3 extra days (10 total), no points deducted</li>
-  </ul>
-  <p style="margin:0 0 8px;font-size:14px;line-height:1.7;color:#333"><strong>How to join</strong></p>
-  <ol style="margin:0 0 18px;padding-left:20px;font-size:14px;line-height:1.8;color:#333">
-    <li>Open <a href="https://solhub.work/sponsor/" style="color:${accent};text-decoration:none">solhub.work/sponsor</a></li>
-    <li>Click any empty slot in the left or right rail</li>
-    <li>Pick a duration and what to feature, then pay — your card goes live right away</li>
-  </ol>
-  <p style="margin:0 0 20px;font-size:13px;line-height:1.7;color:#666">Sponsored cards appear in fixed rail slots across Home, Products, Community, Events and Developers pages, always labeled “Sponsored”, and never change organic ranking.</p>
-  <a href="https://solhub.work/sponsor/" style="display:inline-block;padding:10px 22px;background:${accent};color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;border-radius:999px">Pick a slot</a>
-  <p style="margin:14px 0 0;font-size:12px;line-height:1.6;color:#888">Rules &amp; remaining quota: <a href="https://solhub.work/campaign/" style="color:${accent};text-decoration:none">solhub.work/campaign</a></p>
-  <div style="margin:22px 0 8px;border-top:1px solid #eee"></div>
-  <p style="margin:0;font-size:12px;line-height:1.7;color:#999">不想再收到这类活动邮件？直接回复本邮件，或发邮件至 solhub@agent.qq.com 退订。<br>Don't want campaign emails? Reply to this email or email solhub@agent.qq.com to opt out.</p>
-  <p style="margin:8px 0 0;font-size:12px;line-height:1.6;color:#999">— SolHub · <a href="https://solhub.work/" style="color:#999;text-decoration:underline">solhub.work</a></p>
-</div>
-</div>`;
-}
-
-async function runMailBroadcast(env) {
-  const now = Date.now();
-  if (!env || !env.PROFILES) return null;
-  if (now < MAIL_BROADCAST_DUE_MS || now >= MAIL_BROADCAST_DUE_MS + MAIL_BROADCAST_WINDOW_MS) return null;
-  let state = null;
-  try {
-    state = await kvGetJSON(env, MAIL_BROADCAST_KEY, null);
-  } catch { state = null; }
-  state = state && typeof state === "object" ? state : {};
-  if (state.doneAt) return state;
-  const sent = state.sent && typeof state.sent === "object" ? { ...state.sent } : {};
-  const failed = state.failed && typeof state.failed === "object" ? { ...state.failed } : {};
-
-  const idx = await readProfileIndex(env);
-  const recipients = [];
-  const seen = new Set();
-  for (const raw of (Array.isArray(idx && idx.emails) ? idx.emails : [])) {
-    const email = String(raw || "").trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) continue;
-    /* 内部占位邮箱（*.local）无法投递，跳过避免硬退信 */
-    if (/\.local$/i.test(email.split("@")[1] || "")) continue;
-    if (seen.has(email)) continue;
-    seen.add(email);
-    recipients.push(email);
-  }
-  const pending = recipients.filter((email) => {
-    if (sent[email]) return false;
-    const f = failed[email];
-    return !(f && Number(f.attempts) >= 3);
-  });
-  if (!pending.length) {
-    const done = recipients.every((email) => sent[email]);
-    const next = {
-      ...state,
-      recipients: recipients.length,
-      sent,
-      failed,
-      updatedAt: new Date().toISOString(),
-      ...(done ? { doneAt: state.doneAt || new Date().toISOString() } : {}),
-    };
-    await kvPutJSON(env, MAIL_BROADCAST_KEY, next);
-    return next;
-  }
-
-  const batch = pending.slice(0, MAIL_BROADCAST_BATCH);
-  const html = mailBroadcastHtml();
-  const text = mailBroadcastText();
-  let cursor = 0;
-  const worker = async () => {
-    while (cursor < batch.length) {
-      const email = batch[cursor++];
-      const res = await sendMail(env, { to: email, subject: MAIL_BROADCAST_SUBJECT, html, text });
-      if (res && res.ok) {
-        sent[email] = new Date().toISOString();
-        delete failed[email];
-      } else {
-        const prev = failed[email] && typeof failed[email] === "object" ? failed[email] : {};
-        failed[email] = {
-          at: new Date().toISOString(),
-          error: (res && res.error) || "send failed",
-          attempts: (Number(prev.attempts) || 0) + 1,
-        };
-      }
-    }
-  };
-  await Promise.all(Array.from({ length: Math.min(MAIL_BROADCAST_CONCURRENCY, batch.length) }, () => worker()));
-  const allDone = recipients.every((email) => sent[email]);
-  const next = {
-    ...state,
-    startedAt: state.startedAt || new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-    recipients: recipients.length,
-    sent,
-    failed,
-    ...(allDone ? { doneAt: new Date().toISOString() } : {}),
-  };
-  await kvPutJSON(env, MAIL_BROADCAST_KEY, next);
-  console.log(`[broadcast] sent=${Object.keys(sent).length}/${recipients.length} failed=${Object.keys(failed).length}`);
-  return next;
 }
 
 /* ---------------- 新年礼物邮件提醒（未领取用户） ----------------

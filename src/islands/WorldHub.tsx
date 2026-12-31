@@ -6,7 +6,7 @@
  *  - 活动：官方招募、线下聚会、工作坊与比赛，也可自己发起（/events/ 独立页保留；默认）
  *  - 擂台：每周新品擂台（报名 200 积分，本周新增收藏最高者拿 1000 积分）
  *  - 悬赏：用积分托管换真实反馈
- *  - 任务：站内任务中心（完成任务免费领权益卡与积分）
+ *  - 任务：站内任务中心（完成真实行为领取积分）
  *
  * 2026-12-30：原「发射台」新品时间流已下线（产品仍在产品库 /launches/ 展示），
  * 助推入口移到产品库 /launches/ 工具条的「助推我的产品」按钮。
@@ -25,7 +25,7 @@ import CategoryBar from "@/components/CategoryBar";
 import Events from "./Events";
 import ArenaPanel from "./ArenaPanel";
 import BountyBoard from "./BountyBoard";
-import RewardTasks from "./RewardTasks";
+import TaskCenter from "./TaskCenter";
 import { p } from "@/lib/paths";
 import type { Locale } from "@/i18n";
 import { usesEnglishCopy } from "@/i18n";
@@ -132,7 +132,7 @@ export default function WorldHub({ locale = "zh" }: { locale?: Locale }) {
       )}
       {mounted.includes("tasks") && (
         <div className={tab === "tasks" ? "" : "hidden"}>
-          <RewardTasks key={`tasks-${rev.tasks}`} locale={locale} />
+          <TaskCenter key={`tasks-${rev.tasks}`} locale={locale} />
         </div>
       )}
     </div>
