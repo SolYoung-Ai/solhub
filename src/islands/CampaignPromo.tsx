@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { base } from "@/lib/api-base";
+import { request } from "@/lib/net";
 import { p } from "@/lib/paths";
 import type { Locale } from "@/i18n";
 import { tr, usesEnglishCopy } from "@/i18n";
@@ -48,7 +49,7 @@ export default function CampaignPromo({ locale = "zh" }: { locale?: Locale }) {
 
   useEffect(() => {
     let alive = true;
-    fetch(`${base()}/sponsor/campaign`, { cache: "no-store" })
+    request(`${base()}/sponsor/campaign`, { cache: "no-store" }, { retries: 1 })
       .then((res) => (res.ok ? res.json() : null))
       .then((data: { ok?: boolean; campaign?: CampaignInfo } | null) => {
         if (!alive) return;

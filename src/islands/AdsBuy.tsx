@@ -253,7 +253,8 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
 
   const loadCampaign = useCallback(async () => {
     try {
-      const r = await fetch(`${base()}/sponsor/campaign`, { cache: "no-store" });
+      /* 用统一网络层：会带上 X-Solhub-Session 令牌，后端才能识别当前账号的首投资格 */
+      const r = await request(`${base()}/sponsor/campaign`, { cache: "no-store" }, { retries: 1 });
       const d = r.ok ? await r.json() : null;
       if (d && d.campaign) setCampaign(d.campaign);
     } catch {
