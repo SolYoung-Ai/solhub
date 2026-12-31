@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowRight, Bell, Check, CheckCheck, Gift, Heart, Loader2, Trophy, MessageSquare } from "lucide-react";
+import { ArrowRight, Bell, Check, CheckCheck, Gift, Heart, Loader2 } from "lucide-react";
 import { p } from "@/lib/paths";
 import { claimGift, fetchNotifications, markNotificationsRead, type NotificationItem } from "@/lib/notifications";
 import type { Locale } from "@/i18n";
@@ -34,8 +34,6 @@ function formatGiftDeadline(iso: string, en: boolean): string {
 function iconFor(type: string) {
   if (type === "gift") return Gift;
   if (type === "favorite") return Heart;
-  if (type === "arena") return Trophy;
-  if (type === "bounty_reply" || type === "bounty_accept") return MessageSquare;
   return Bell;
 }
 
@@ -109,7 +107,7 @@ export default function NotificationsPage({ locale = "zh" }: { locale?: Locale }
         <h1 className="mt-4 font-display text-xl font-extrabold text-foreground">{en ? "Sign in to see notifications" : "登录后查看通知"}</h1>
         <p className="mt-2 text-[13px] leading-6 text-muted-foreground">
           {en
-            ? "Comment, favorite, bounty and Arena updates will show up here."
+            ? "Comment, favorite and event updates will show up here."
             : "评论、收藏与活动通知会出现在这里。"}
         </p>
         <a href={p("/login/?next=/notifications/", locale)} className="btn btn-accent btn-lg mt-5">

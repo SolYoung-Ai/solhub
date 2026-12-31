@@ -79,9 +79,9 @@ const related = rankProducts(products)
 const batchLabel = (() => {
   const b = String(product.launchBatch || "");
   if (b === "Editorial") return en ? "Editorial listing" : "编辑部收录";
-  if (b === "Community") return en ? "Community submission" : "社区提交";
+  if (b === "Community") return en ? "User submission" : "用户提交";
   if (b.startsWith("Curated")) return b.replace(/^Curated/, en ? "Curated" : "精选");
-  return b || (en ? "Community submission" : "社区提交");
+  return b || (en ? "User submission" : "用户提交");
 })();
 
 const shortDesc = productShortDescription(

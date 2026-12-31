@@ -65,10 +65,10 @@ const perks = [
   },
   {
     icon: Activity,
-    title: en ? "Post updates to the Community feed" : "在「社区」发产品更新",
+    title: en ? "Post product updates" : "发产品更新",
     desc: en
-      ? "Ship a new version and post it (200 characters). Everyone browsing the feed sees it."
-      : "产品上了新版本，在「社区」的更新流发一条（200 字），逛站的人都能看到。",
+      ? "Ship a new version and post a short update (200 characters) from My account — it shows on your product page and developer profile."
+      : "产品上了新版本，在个人中心的「我的产品」里发一条更新（200 字），会展示在产品详情页与开发者主页。",
   },
   {
     icon: Sparkles,
@@ -158,7 +158,7 @@ const perks = [
           <JoinSignup client:load locale={locale} />
         </div>
 
-        <!-- 左：流程 + 权益 -->
+        <!-- 左：流程 + 站点功能 -->
         <div class="order-3 lg:col-start-1 lg:row-start-2">
           <div class="card p-4 sm:p-5">
             <div class="flex items-baseline justify-between gap-3">
@@ -209,8 +209,8 @@ const perks = [
             </div>
             <p class="mt-1.5 text-[12px] leading-[1.75] text-muted-foreground">
               {en
-                ? "Points cover listings after your first three, AI writing, and sponsor-rail slots. Top up anytime from the wallet. Points never expire."
-                : "可兑换第 4 个起的产品上架、AI 分析次数与赞助位。积分不够时可在钱包直接充值，积分不会过期。"}
+                ? "Points cover listings after your first three, product boosts, AI writing and sponsor-rail slots. Top up anytime from the wallet. Points never expire."
+                : "可兑换第 4 个起的产品上架、产品助推、AI 分析次数与赞助位。积分不够时可在钱包直接充值，积分不会过期。"}
             </p>
           </div>
 

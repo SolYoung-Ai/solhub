@@ -345,7 +345,7 @@ export default function TopUp({ locale = "zh" }: Props) {
           tone: "info",
           text: en
             ? "Alipay has charged you — the entitlement is still syncing. Try again in ~10 seconds."
-            : "支付宝已扣款，权益还在同步。等 10 秒左右再点一次就会到账。",
+            : "支付宝已扣款，积分还在同步。等 10 秒左右再点一次就会到账。",
         });
         return;
       }

@@ -67,8 +67,8 @@ const t = en
           "Read tools — search_products, list_creators, list_events — work with no credentials. Write tools need the session token of a signed-in SolHub account, sent as a Bearer token.",
         steps: [
           "Sign in at solhub.work and open the MCP page.",
-          "Copy the session token shown there.",
-          "Send it as Authorization: Bearer <token>, or as an X-Solhub-Session header (equivalent).",
+          "Pick your AI client — the config generated there already includes your session token.",
+          "For manual setup, send Authorization: Bearer <token> or the equivalent X-Solhub-Session header.",
         ],
         note:
           "The token is your login session — it is not a separate API key and cannot be scoped. Signing out or changing your password invalidates it immediately. Write tools then run with your account's own permissions, limits and points balance.",
@@ -166,8 +166,8 @@ const t = en
           "只读工具——search_products、list_creators、list_events——不需要任何凭证。写工具需要已登录 SolHub 账号的会话令牌，放在 Bearer 里发送。",
         steps: [
           "在 solhub.work 登录，打开 MCP 页面。",
-          "复制页面上显示的会话令牌。",
-          "以 Authorization: Bearer <令牌> 发送，或改用 X-Solhub-Session 请求头（等价）。",
+          "选择你的 AI 客户端，页面生成的配置已经自动带上会话令牌。",
+          "手动配置时，以 Authorization: Bearer <令牌> 发送，或改用等价的 X-Solhub-Session 请求头。",
         ],
         note:
           "这个令牌就是你的登录会话，不是单独的 API Key，也无法单独授权范围。退出登录或改密码会立刻让它失效。写工具以你账号自身的权限、限流与积分余额执行。",
@@ -238,8 +238,8 @@ const tools: Tool[] = [
     name: "search_products",
     auth: "public",
     what: en
-      ? "Search the catalog (official picks, community entries and online tools)."
-      : "搜索产品库（官方目录 + 社区收录 + 在线工具）。",
+      ? "Search the catalog (official picks, user submissions and online tools)."
+      : "搜索产品库（官方目录 + 用户提交 + 在线工具）。",
     params: [
       { k: "q", type: "string", d: en ? "Keyword across name, summary, tags, category" : "关键词，匹配名称/简介/标签/分类" },
       { k: "category", type: "string", d: en ? "Category slug, e.g. ai-chat, design-ui" : "分类 slug，如 ai-chat、design-ui" },
@@ -266,7 +266,7 @@ const tools: Tool[] = [
   {
     name: "list_events",
     auth: "public",
-    what: en ? "List events (recruiting, contests, meetups) with signup counts." : "列出活动（招募、比赛、Meetup），含报名人数。",
+    what: en ? "List official events (recruiting, contests, meetups) with signup counts." : "列出官方活动（招募、比赛、Meetup），含报名人数。",
     params: [
       { k: "status", type: "string", d: en ? "Filter by status; omitted = no filter" : "按状态筛选，不传则不过滤" },
       { k: "limit", type: "number", d: en ? "Max rows, default 20 (1–200)" : "最多返回条数，默认 20（1–200）" },
@@ -279,8 +279,8 @@ const tools: Tool[] = [
     name: "submit_product",
     auth: "login",
     what: en
-      ? "Submit a product to the community catalog. Accessibility check, duplicate check and Verified badge handled server-side. Returns badgeSnippet (HTML for the product website footer) and badgeInstructions."
-      : "把产品提交到社区目录。可访问性检测、防重复、黄V判定都在服务端完成；返回 badgeSnippet（产品官网页脚用的 SolHub 徽章 HTML）与 badgeInstructions。",
+      ? "Submit a product to the SolHub directory. Accessibility check, duplicate check and Verified badge handled server-side. Returns badgeSnippet (HTML for the product website footer) and badgeInstructions."
+      : "把产品提交到 SolHub 产品目录。可访问性检测、防重复、黄V判定都在服务端完成；返回 badgeSnippet（产品官网页脚用的 SolHub 徽章 HTML）与 badgeInstructions。",
     params: [
       { k: "name", type: "string", req: true, d: en ? "Product name, max 80 chars" : "产品名称，最多 80 字" },
       { k: "websiteUrl", type: "string", req: true, d: en ? "Public http(s) URL" : "公网 http(s) 网址" },

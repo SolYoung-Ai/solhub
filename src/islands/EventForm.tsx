@@ -351,7 +351,7 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
   if (!user) {
     return (
       <div className="container-page py-20 text-center">
-        <p className="text-[15px] font-medium text-foreground">{en ? "Log in to manage events" : "登录后才能管理活动"}</p>
+        <p className="text-[15px] font-medium text-foreground">{en ? "Log in to manage official events" : "登录后才能管理官方活动"}</p>
         <a href={p("/login/", locale)} className="btn btn-accent mt-4 px-4 text-xs">
           {en ? "Log in" : "去登录"}
         </a>
@@ -397,20 +397,20 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
       </a>
 
       <h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground">
-        {eventId ? (en ? "Edit event" : "编辑活动") : en ? "Create an event" : "发起活动"}
+        {eventId ? (en ? "Edit event" : "编辑活动") : en ? "Publish an official event" : "发布官方活动"}
       </h1>
       <p className="mt-1.5 text-[13px] leading-6 text-muted-foreground">
         {user.isAdmin
           ? en
-            ? "As an admin this is published immediately as an official event."
-            : "你是管理员：创建后会直接作为官方活动发布。"
-          : eventId
-            ? en
+            ? eventId
               ? "Changes to a published event go live right away."
-              : "已发布的活动保存后立即生效。"
-            : en
-              ? "Submitted events are reviewed before they appear in the list."
-              : "提交后需要审核，通过后会出现在活动列表。"}
+              : "Official events are published immediately."
+            : eventId
+              ? "已发布的活动保存后立即生效。"
+              : "创建后直接作为官方活动发布。"
+          : en
+            ? "Events are published officially only."
+            : "活动目前仅支持官方发布。"}
       </p>
 
       {locked && (
@@ -497,7 +497,7 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
 
       <div className="mt-6 space-y-5 card p-5 sm:p-6">
         <Field label={en ? "Title" : "活动标题"} required>
-          <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={80} className={input} placeholder={en ? "e.g. Community meetup" : "例如：开发者线下聚会"} />
+          <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={80} className={input} placeholder={en ? "e.g. Developer meetup" : "例如：开发者线下聚会"} />
         </Field>
 
         <Field label={en ? "One-line summary" : "一句话简介"} hint={en ? "Shown on cards" : "列表卡片上显示"}>

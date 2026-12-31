@@ -2029,7 +2029,7 @@ function normalizePlans(raw, wanted) {
 }
 
 /* ---------------- 活动 AI 起草（/ai/event-brief） ----------------
-   用户在「发起活动」页用几句口语说清要办什么，模型整理成表单字段：
+   管理员在活动编辑页用几句口语说清要办什么，模型整理成表单字段：
    标题 / 一句话简介 / 活动介绍 / 分类 / 标签 / 适合人群。
 
    与 /ai/site-brief 的两点不同：
@@ -2251,11 +2251,11 @@ function cleanChatMessages(raw) {
 }
 
 const CHAT_PAGES = [
-  ["首页", "/"], ["产品库", "/products/"], ["世界（更新 / 热点 / 开发者）", "/world/"],
-  ["活动", "/events/"], ["榜单", "/launches/"], ["提交产品", "/submit/"],
-  ["我的产品", "/my-products/"], ["我的活动", "/my-events/"], ["钱包", "/wallet/"],
-  ["AI 分析", "/analyze/"], ["对话", "/chat/"], ["赞助位", "/sponsor/"], ["我的赞助", "/sponsor/mine/"],
-  ["工具", "/tools/"], ["MCP", "/mcp/"], ["帮助", "/help/"], ["账号", "/account/"],
+  ["首页", "/"], ["产品库", "/launches/"], ["全部产品", "/products/"],
+  ["官方活动", "/events/"], ["提交产品", "/submit/"], ["个人中心", "/my-submissions/"],
+  ["钱包", "/wallet/"], ["AI 分析", "/analyze/"], ["对话", "/chat/"],
+  ["赞助位", "/sponsor/"], ["我的赞助", "/sponsor/mine/"], ["工具", "/tools/"],
+  ["MCP", "/mcp/"], ["帮助", "/help/"], ["账号", "/account/"],
 ];
 
 /**
@@ -2404,7 +2404,7 @@ async function chatUserContext(env, sid, focusSlug) {
 
   const now = Date.now();
   const live = (Array.isArray(events) ? events : [])
-    .filter((e) => e && e.status === "published" && eventState(e, now) !== "ended")
+    .filter((e) => e && e.status === "published" && e.ownerType === "official" && eventState(e, now) !== "ended")
     .slice(0, 5);
   if (live.length) {
     lines.push("");
@@ -2425,7 +2425,7 @@ function chatSystemPrompt(locale, ctxText, siteText) {
     : [];
   if (en) {
     return [
-      "You are the SolHub Assistant, a product-marketing advisor built into SolHub (https://solhub.work) — a curated directory where indie developers list products, post updates and run events.",
+      "You are the SolHub Assistant, a product-marketing advisor built into SolHub (https://solhub.work) — a curated directory where indie developers list products and post updates; official events are run by SolHub.",
       "",
       "You do four things, always concretely:",
       "1. Site questions: listing rules, points and quotas, badges, sponsored slots, events, MCP — follow the site manual below.",
@@ -2437,7 +2437,7 @@ function chatSystemPrompt(locale, ctxText, siteText) {
       "1. Stay on the topic: how this site works, the user's own products, and how to position and promote them. Off-topic questions get one short line, then steer back.",
       "2. Any statement about site rules (prices, points, quotas, cooldowns, limits) must match the site manual below. If it isn't covered, say so and point to /help/ or email.",
       "3. Answer first, explain after. Keep it short: 2-5 sentences, or a numbered list of at most 3 steps. No pleasantries, no restating the question.",
-      "4. When the user should open a page, give the site path (e.g. /submit/, /my-products/, /wallet/, /chat/, /events/).",
+      "4. When the user should open a page, give the site path (e.g. /submit/, /my-submissions/, /wallet/, /chat/, /events/).",
       "5. Only use the numbers in the user context. Never invent stats, views or rankings for their products.",
       "6. Never make up page content. If Site content is missing or says it failed, say you could not read the page and ask for a one-line description instead.",
       "7. You can prepare one action for the user to confirm: submitting a product. Nothing runs until the user clicks confirm in the confirmation card — never say it is already submitted or paid.",
@@ -2460,7 +2460,7 @@ function chatSystemPrompt(locale, ctxText, siteText) {
     ].join("\n");
   }
   return [
-    "你是 SolHub（solhub.work）的「助理」，一个懂产品运营的站内顾问。SolHub 是独立开发者产品目录：收录产品、发更新、办活动。",
+    "你是 SolHub（solhub.work）的「助理」，一个懂产品运营的站内顾问。SolHub 是独立开发者产品目录：收录产品、发更新；官方活动由 SolHub 发布。",
     "",
     "你能做四类事，都要做得具体、能落地：",
     "1. 站内答疑：上架规则、积分与额度、徽章、赞助位、活动、MCP —— 以《站内手册》为准。",
@@ -2472,7 +2472,7 @@ function chatSystemPrompt(locale, ctxText, siteText) {
     "1. 只聊本站相关：站内怎么用、用户自己的产品、以及产品该怎么定位和推广。跑题的问题一句话带过，然后把话头拉回来。",
     "2. 凡是涉及站内规则的（收费、积分、额度、冷却时间、时限），必须以下面的《站内手册》为准。手册里没写的，直说没写、建议去 /help/ 或发邮件问，绝对不要编数字。",
     "3. 结论先行，解释在后。默认 2-5 句；要给步骤就控制在 3 步以内。不要客套话，不要把用户的问题复述一遍。",
-    "4. 需要用户去某个页面时，直接给站内路径（如 /submit/、/my-products/、/wallet/、/chat/、/events/）。",
+    "4. 需要用户去某个页面时，直接给站内路径（如 /submit/、/my-submissions/、/wallet/、/chat/、/events/）。",
     "5. 只用「用户数据」里给出的数字。绝不臆造他的产品数据、浏览量、排名。",
     "6. 绝不编造页面内容。如果「网站内容」缺失或写着读取失败，就说读不到这个页面，请他补一句话介绍。",
     "7. 你可以准备待确认的动作：提交产品上架。用户点确认卡片前不会执行，绝不能声称已经提交或已经扣费。",
@@ -4347,12 +4347,6 @@ const REWARD_TASK_CONDITIONS = {
   publish: { zh: "发布产品并通过核验", en: "Publish verified products", unitZh: "个", unitEn: "products", action: "submit" },
   boost: { zh: "助推自己的产品", en: "Boost your own product", unitZh: "次", unitEn: "boosts", action: "boost" },
   invite: { zh: "邀请好友注册", en: "Invite friends", unitZh: "人", unitEn: "friends", action: "invite" },
-  feedback: { zh: "给悬赏写反馈", en: "Reply to bounties", unitZh: "条", unitEn: "replies", action: "bounty" },
-  feedback_accepted: { zh: "悬赏反馈被采纳", en: "Accepted bounty replies", unitZh: "条", unitEn: "accepted", action: "bounty" },
-  arena_join: { zh: "报名参加每周擂台", en: "Join the weekly Arena", unitZh: "次", unitEn: "entries", action: "arena" },
-  arena_win: { zh: "获得每周擂台冠军", en: "Win the weekly Arena", unitZh: "次", unitEn: "wins", action: "arena" },
-  bounty_post: { zh: "发布悬赏", en: "Post a bounty", unitZh: "笔", unitEn: "bounties", action: "bounty" },
-  event_host: { zh: "发布活动并通过审核", en: "Host a published event", unitZh: "场", unitEn: "events", action: "events" },
 };
 const DEFAULT_REWARD_TASKS = [
   {
@@ -4419,8 +4413,8 @@ const DEFAULT_REWARD_TASKS = [
     enabled: true,
     title: "关注 3 位开发者",
     titleEn: "Follow 3 developers",
-    desc: "去世界 → 开发者，关注 3 位你感兴趣的独立开发者",
-    descEn: "Follow 3 indie developers in World → Developers",
+    desc: "去导航栏「开发者」，关注 3 位你感兴趣的独立开发者",
+    descEn: "Open Developers in the navigation and follow 3 indie developers",
     reward: { points: 50 },
     value: 2,
     difficulty: 1,
@@ -4602,14 +4596,11 @@ async function rewardTaskProgressMap(env, identity, actor) {
   const sid = actor.sid;
   const uid = identityUid(identity);
   const handle = normalizeHandle(actor.handle);
-  const [userRaw, followingRaw, community, bounties, invitedRaw, arenaWeeks, eventsRaw, boostsRaw] = await Promise.all([
+  const [userRaw, followingRaw, community, invitedRaw, boostsRaw] = await Promise.all([
     kvGetJSON(env, `user:${sid}`, null, true),
     kvGetJSON(env, `following:${sid}`, [], true),
     readCommunity(env),
-    readBounties(env),
     kvGetJSON(env, invitedKey(sid), [], true).catch(() => []),
-    readArenaWeeks(env).catch(() => ({})),
-    kvGetJSON(env, EVENTS_KEY, [], true).catch(() => []),
     readBoosts(env).catch(() => []),
   ]);
   const u = (identity && identity.user) || userRaw || {};
@@ -4632,28 +4623,6 @@ async function rewardTaskProgressMap(env, identity, actor) {
     if (String(p.verificationStatus || "verified") === "verified") publishedSlugs.add(p.slug);
   }
 
-  let feedbackCount = 0;
-  let acceptedCount = 0;
-  let bountyPostCount = 0;
-  for (const b of Array.isArray(bounties) ? bounties : []) {
-    if (!b) continue;
-    const ownsBounty =
-      !!(uid && b.ownerUid && String(b.ownerUid).toLowerCase() === uid) ||
-      !!(sid && b.owner && String(b.owner).toLowerCase() === String(sid).toLowerCase()) ||
-      !!(handle && b.ownerHandle && normalizeHandle(b.ownerHandle) === handle);
-    if (ownsBounty) bountyPostCount += 1;
-    if (!Array.isArray(b.replies)) continue;
-    for (const r of b.replies) {
-      if (!r) continue;
-      const byUid = !!(uid && r.userUid && String(r.userUid).toLowerCase() === uid);
-      const byHandle = !!(handle && r.userHandle && normalizeHandle(r.userHandle) === handle);
-      const byLogin = !!(r.user && sid && String(r.user).toLowerCase() === String(sid).toLowerCase());
-      if (!byUid && !byHandle && !byLogin) continue;
-      feedbackCount += 1;
-      if (r.accepted === true) acceptedCount += 1;
-    }
-  }
-
   const invited = Array.isArray(invitedRaw) ? invitedRaw.filter(Boolean).length : 0;
 
   let boostCount = 0;
@@ -4664,29 +4633,6 @@ async function rewardTaskProgressMap(env, identity, actor) {
       !!(sid && b.owner && String(b.owner).toLowerCase() === String(sid).toLowerCase()) ||
       !!(handle && b.ownerHandle && normalizeHandle(b.ownerHandle) === handle);
     if (mine) boostCount += 1;
-  }
-
-  let arenaJoinCount = 0;
-  let arenaWinCount = 0;
-  for (const wk of Object.values(arenaWeeks && typeof arenaWeeks === "object" ? arenaWeeks : {})) {
-    if (!wk) continue;
-    const entries = Array.isArray(wk.entries) ? wk.entries : [];
-    for (const e of entries) {
-      if (!e) continue;
-      const mine =
-        !!(uid && e.ownerUid && String(e.ownerUid).toLowerCase() === uid) ||
-        !!(sid && e.owner && String(e.owner).toLowerCase() === String(sid).toLowerCase()) ||
-        !!(handle && e.ownerHandle && normalizeHandle(e.ownerHandle) === handle);
-      if (mine) arenaJoinCount += 1;
-    }
-    if (wk.winner && handle && normalizeHandle(wk.winner.ownerHandle) === handle) arenaWinCount += 1;
-  }
-
-  let eventHostCount = 0;
-  for (const e of Array.isArray(eventsRaw) ? eventsRaw : []) {
-    if (!e) continue;
-    if (!(e.status === "published" || e.reviewStatus === "approved")) continue;
-    if (handle && e.ownerHandle && normalizeHandle(e.ownerHandle) === handle) eventHostCount += 1;
   }
 
   const verifiedBadge = !!(u.verified === true || (u.emailVerified && publishedSlugs.size >= 1));
@@ -4700,12 +4646,6 @@ async function rewardTaskProgressMap(env, identity, actor) {
     publish: publishedSlugs.size,
     boost: boostCount,
     invite: invited,
-    feedback: feedbackCount,
-    feedback_accepted: acceptedCount,
-    arena_join: arenaJoinCount,
-    arena_win: arenaWinCount,
-    bounty_post: bountyPostCount,
-    event_host: eventHostCount,
   };
 }
 
@@ -6269,7 +6209,7 @@ async function handleApiInner(request, env, ctx) {
     /* 社区页已整体下线：擂台与悬赏功能不再提供 */
     if (url.pathname === "/arena" || url.pathname.startsWith("/arena/") ||
         url.pathname === "/bounties" || url.pathname.startsWith("/bounties/")) {
-      return json(request, { error: "社区功能已下线", retired: true }, 410);
+      return json(request, { error: "该功能已下线", retired: true }, 410);
     }
 
     /* 高频/高成本接口限流：必须放在鉴权和任何 KV 读之前，429 本身不产生 KV read */
@@ -7044,12 +6984,12 @@ async function handleApiInner(request, env, ctx) {
         notes: {
           favorites: "收藏只保存在你自己的浏览器本地，服务端没有副本，因此不在导出范围内。",
           sessions: "登录会话是临时凭据，不导出。可在账号页查看登录设备并退出所有设备。",
-          events: "活动报名记录可在「我的活动」页查看；如需完整副本请邮件联系。",
+          events: "活动报名记录如需完整副本请邮件联系。",
         },
       });
     }
 
-    /* ---------- 站内通知（收藏 / 悬赏 / 擂台结果） ---------- */
+    /* ---------- 站内通知 ---------- */
     if (url.pathname === "/notifications" && request.method === "GET") {
       const identity = await getIdentity(request, env);
       if (!identity) return json(request, { error: "请先登录" }, 401);
@@ -11002,7 +10942,7 @@ async function handleApiInner(request, env, ctx) {
        比 /pay/sync 多说一句实话：先看支付宝侧到底有没有这笔钱。
          - 有余额 → 直接核销入账；
          - 没余额 → 拿上一笔下单编号去 /transactions/query 看是 PENDING 还是 PAID，
-           让前端能区分「你还没付成功」和「付了、权益还在同步」，
+           让前端能区分「你还没付成功」和「付了、积分还在同步」，
            而不是永远只回一句「未到账」。 */
     if (url.pathname === "/pay/check" && request.method === "POST") {
       if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
@@ -12110,7 +12050,7 @@ async function handleApiInner(request, env, ctx) {
           url: `${SITE_BASE}/events/detail/?slug=${encodeURIComponent(ev.slug)}`,
         };
       } else if (targetType === "bounty") {
-        return json(request, { error: "悬赏功能已下线" }, 410);
+        return json(request, { error: "该功能已下线" }, 410);
       } else {
         const delisted = new Set(
           (Array.isArray(community) ? community : [])

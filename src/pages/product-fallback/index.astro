@@ -276,8 +276,8 @@ const catNames = Object.fromEntries(productCategories.map((c) => [c.slug, c.name
           p.launchBatch === "Editorial"
             ? "编辑部收录"
             : p.launchBatch === "Community"
-              ? "社区提交"
-              : String(p.launchBatch || "社区提交"),
+              ? "用户提交"
+              : String(p.launchBatch || "用户提交"),
         ]);
 
         var dl = document.getElementById("fb-meta");

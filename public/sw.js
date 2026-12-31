@@ -10,8 +10,8 @@
    - ASSETS：带内容哈希的 _astro 资源、图标、数据快照、字体，缓存优先
    ============================================================ */
 
-/* v52（2026-12-23）：全站换新橙子 Logo，图标与 solhub-mark 加 ?v=3，清掉旧 Logo 缓存。 */
-const VERSION = "v52";
+/* v53（2027-01-01）：平台功能精简后清掉旧页面与资源缓存，避免旧文案继续出现。 */
+const VERSION = "v53";
 const STATIC = `solhub-static-${VERSION}`;
 const PAGES = `solhub-pages-${VERSION}`;
 const ASSETS = `solhub-assets-${VERSION}`;

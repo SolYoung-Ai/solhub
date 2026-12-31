@@ -9,7 +9,7 @@ interface Props {
 
 const locale = Astro.props.locale ?? "zh";
 const en = usesEnglishCopy(locale);
-const updated = "2026-12-23";
+const updated = "2027-01-01";
 ---
 
 <BaseLayout
@@ -57,8 +57,8 @@ const updated = "2026-12-23";
       <h2>{en ? "3. Verification, ranking and boosts" : "三、核验、排名与助推"}</h2>
       <p>
         {en
-          ? "“Human verified” means an editor has manually checked the product; automatic link reachability checks are labeled separately. Organic listings are not for sale. Paid boosts are always labeled and only affect the designated boosted placement for a limited time. We do not fabricate traffic, users or votes."
-          : "「人工核验」指编辑已实际访问并核对产品；自动可达性检查会单独标注。自然排名不售卖。付费助推会明确标注，且只在限定时段影响助推展示位。我们不虚构访问量、用户数或投票数。"}
+          ? "“Human verified” means an editor has manually checked the product; automatic link reachability checks are labeled separately. Organic listings are not for sale. Paid boosts are always labeled and only affect the designated boosted placement for a limited time. We do not fabricate traffic, users or favorites."
+          : "「人工核验」指编辑已实际访问并核对产品；自动可达性检查会单独标注。自然排名不售卖。付费助推会明确标注，且只在限定时段影响助推展示位。我们不虚构访问量、用户数或收藏数。"}
       </p>
 
       <h2>{en ? "4. Acceptable use" : "四、使用规范"}</h2>

@@ -76,7 +76,7 @@ const longform = [
   `选题 A（中文）：《独立开发者推广自己产品，零预算能做哪些事？》`,
   `选题 B（中文）：《我们给独立产品做了个免费目录，今天收录了这些》`,
   `选题 C（English）："How to list your indie product on free directories (without paying for launch fees)"`,
-  `素材重点：站内 200+ 独立产品与在线工具、人工核验、MCP 支持 21 款 AI 客户端、世界页发射台/擂台/悬赏。`,
+  `素材重点：站内 200+ 独立产品与在线工具、人工核验、MCP 支持 21 款 AI 客户端、官方活动与个人中心产品管理。`,
 ].join("\n");
 
 const out = `# SolHub 每日宣传素材 · ${today}

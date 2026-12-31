@@ -167,14 +167,14 @@ export default function AuthPage({ locale = "zh", next = "" }: { locale?: Locale
       icon: <Zap className="h-4 w-4" aria-hidden="true" />,
       title: en ? "One-click publishing" : "提交即上线",
       desc: en
-        ? "Submit while logged in — if your link opens, the product goes live on the community list instantly."
+        ? "Submit while logged in — if your link opens, the product goes live in the product directory instantly."
         : "登录后提交，官网链接可正常打开即自动收录上线，无需等待审核。",
     },
     {
       icon: <Pencil className="h-4 w-4" aria-hidden="true" />,
       title: en ? "Manage anytime" : "随时管理",
       desc: en
-        ? "Edit or delete your published products whenever you want from Account → Security."
+        ? "Edit, post updates, hide, sponsor, boost or delete your products anytime from My account."
         : "在「个人中心」随时编辑或删除已收录的产品与工具。",
     },
     {

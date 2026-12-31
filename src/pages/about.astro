@@ -54,17 +54,17 @@ const intro = en
       <h2>{en ? "Core principles" : "核心原则"}</h2>
       <ul>
         <li><strong>{en ? "Build real, usable features first" : "先把真实可用的功能做好"}</strong>{en ? " — no hollow feature counts." : "，不追求空洞的功能数量。"}</li>
-        <li><strong>{en ? "Every ranking, verification status and data source must be clear" : "所有排名、核验状态和数据来源必须清晰"}</strong>{en ? " — no fake traffic, user numbers or votes." : "，不使用虚构的访问量、用户数或投票数装饰页面。"}</li>
+        <li><strong>{en ? "Every ranking, verification status and data source must be clear" : "所有排名、核验状态和数据来源必须清晰"}</strong>{en ? " — no fake traffic, user numbers or favorites." : "，不使用虚构的访问量、用户数或收藏数装饰页面。"}</li>
         <li><strong>{en ? "Tools run locally whenever possible" : "工具尽量在浏览器本地运行"}</strong>{en ? " — your input, images and sensitive data are never uploaded." : "，不上传你的输入、图片或敏感数据。"}</li>
-        <li><strong>{en ? "Community submissions are public, but verification is never faked" : "社区提交自动公开，但核验从不造假"}</strong>{en ? ": submissions publish to the community list after an automated reachability check (HTTP status only). “Verified” is granted only after an editor visits and checks the product, or after the scheduled daily check confirms the site opens — never from user-entered info or a button click." : "：提交经自动可达性检查（仅 HTTP 状态）后公开到社区列表；只有编辑实际访问核对，或每日定时核验确认官网可正常打开后才会标记「已核验」，绝不凭用户自填信息或点击按钮显示。"}</li>
+        <li><strong>{en ? "User submissions are public, but verification is never faked" : "用户提交自动公开，但核验从不造假"}</strong>{en ? ": submissions publish to the product directory after an automated reachability check (HTTP status only). “Verified” is granted only after an editor visits and checks the product, or after the scheduled daily check confirms the site opens — never from user-entered info or a button click." : "：提交经自动可达性检查（仅 HTTP 状态）后公开到产品目录；只有编辑实际访问核对，或每日定时核验确认官网可正常打开后才会标记「已核验」，绝不凭用户自填信息或点击按钮显示。"}</li>
       </ul>
 
-      <h2>{en ? "Community submissions" : "社区提交"}</h2>
+      <h2>{en ? "User submissions" : "用户提交"}</h2>
       <p>
         {en ? (
-          <>SolHub uses an <strong>email account system</strong> as the identity basis for community submissions: sign up with your email — no GitHub account needed. When you submit a product you provide a link; the system runs an automated reachability check (HTTP status only). If it is reachable, the product is published to the community list <strong>instantly</strong> and marked <strong>Listed</strong>; an editor visits and checks it, or the daily scheduled check confirms the site opens, before it can be marked <strong>Verified</strong>. After signing in, you can manage your own products (add, edit, delete) from your personal center.</>
+          <>SolHub uses an <strong>email account system</strong> as the identity basis for user submissions: sign up with your email — no GitHub account needed. When you submit a product you provide a link; the system runs an automated reachability check (HTTP status only). If it is reachable, the product is published to the product directory <strong>instantly</strong> and marked <strong>Listed</strong>; an editor visits and checks it, or the daily scheduled check confirms the site opens, before it can be marked <strong>Verified</strong>. After signing in, manage your own products from My account — edit, post updates, hide, sponsor, boost or delete.</>
         ) : (
-          <>SolHub 以<strong>邮箱账号体系</strong>作为社区提交的身份基础：用邮箱注册即可提交，无需 GitHub 账号。提交时填写产品链接，系统自动做可达性检查（仅 HTTP 状态）——<strong>可访问即公开</strong>到社区列表并标记为 <strong>已收录</strong>；编辑实际访问核对，或每日定时核验确认官网可打开后才标记 <strong>已核验</strong>。登录后，你可以在「个人中心」管理自己的产品（新增、编辑、删除）。</>
+          <>SolHub 以<strong>邮箱账号体系</strong>作为用户提交的身份基础：用邮箱注册即可提交，无需 GitHub 账号。提交时填写产品链接，系统自动做可达性检查（仅 HTTP 状态）——<strong>可访问即公开</strong>到产品目录并标记为 <strong>已收录</strong>；编辑实际访问核对，或每日定时核验确认官网可打开后才标记 <strong>已核验</strong>。登录后，可以在「个人中心 → 我的产品」编辑、发更新、隐藏、赞助投放、助推或删除自己的产品。</>
         )}
       </p>
 

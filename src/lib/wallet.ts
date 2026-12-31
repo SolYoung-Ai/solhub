@@ -255,7 +255,7 @@ export async function syncRecharge(): Promise<PaySyncResult> {
 /**
  * 用户点「我已付款」时的主动核对。
  * 和 /pay/sync 的区别：没查到余额时会回一笔支付状态（PENDING / PAID / …），
- * 让界面能说清是「还没付成功」还是「付了、权益还在同步」，而不是干等。
+ * 让界面能说清是「还没付成功」还是「付了、积分还在同步」，而不是干等。
  */
 export interface RechargeCheckResult {
   ok: boolean;
