@@ -14,6 +14,7 @@ export interface NotificationItem {
   giftPoints?: number;
   claimed?: boolean;
   claimedAt?: string;
+  giftExpiresAt?: string;
 }
 
 export interface NotificationList {

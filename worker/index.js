@@ -3954,8 +3954,10 @@ const NEW_YEAR_GIFT = {
   id: "new-year-2027-500",
   points: 500,
   title: "新年礼物：500 积分，点此领取",
-  body: "新年好！SolHub 给每位认证用户准备了一份新年礼物：500 积分，点击下方「领取 500 积分」即可直接到账。也欢迎参加「新年第一颗果实」：活动期间提交并通过的产品会进入专题，在首页露出。",
+  body: "新年好！SolHub 给每位认证用户准备了一份新年礼物：500 积分，点击下方「领取 500 积分」即可到账，有效期至 1 月 11 日，过期作废。也欢迎参加「新年第一颗果实」：活动期间提交并通过的产品会进入专题，在首页露出。",
   href: "https://solhub.work/events/detail/?slug=2027-maqsld",
+  /* 北京时间 2027-01-11 23:59:59 截止，过期后不能再领取 */
+  expiresAt: "2027-01-11T15:59:59.999Z",
 };
 function newYearGiftNotification() {
   return {
@@ -3965,7 +3967,16 @@ function newYearGiftNotification() {
     href: NEW_YEAR_GIFT.href,
     giftId: NEW_YEAR_GIFT.id,
     giftPoints: NEW_YEAR_GIFT.points,
+    giftExpiresAt: NEW_YEAR_GIFT.expiresAt,
   };
+}
+function adminPreviewTokenOk(request, env) {
+  const expected = String(env.GIFT_PREVIEW_TOKEN || "");
+  const got = String(request.headers.get("x-gift-preview-token") || "");
+  if (!expected || !got || got.length !== expected.length) return false;
+  let diff = 0;
+  for (let i = 0; i < expected.length; i++) diff |= expected.charCodeAt(i) ^ got.charCodeAt(i);
+  return diff === 0;
 }
 function notifKey(uid) {
   return `notif:${String(uid || "").toLowerCase()}`;
@@ -7477,6 +7488,9 @@ async function handleApiInner(request, env, ctx) {
       try { body = await request.json(); } catch { body = {}; }
       const giftId = String((body && body.giftId) || "").trim().slice(0, 80);
       if (giftId !== NEW_YEAR_GIFT.id) return json(request, { error: "这份礼物不存在或已结束" }, 404);
+      if (Date.now() >= Date.parse(NEW_YEAR_GIFT.expiresAt)) {
+        return json(request, { error: "这份新年礼物已过期（有效期至 1 月 11 日）", expired: true }, 410);
+      }
       try {
         const result = await billingFor(env, identity.login, "adjust", {
           amount: NEW_YEAR_GIFT.points,
@@ -8819,14 +8833,7 @@ async function handleApiInner(request, env, ctx) {
     /* 管理后台 · 给自己发一条新年礼物通知预览（管理员本人或一次性预览令牌可调用） */
     if (url.pathname === "/admin/notifications/gift-preview" && request.method === "POST") {
       if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
-      const expected = String(env.GIFT_PREVIEW_TOKEN || "");
-      const got = String(request.headers.get("x-gift-preview-token") || "");
-      let tokenOk = false;
-      if (expected && got && got.length === expected.length) {
-        let diff = 0;
-        for (let i = 0; i < expected.length; i++) diff |= expected.charCodeAt(i) ^ got.charCodeAt(i);
-        tokenOk = diff === 0;
-      }
+      const tokenOk = adminPreviewTokenOk(request, env);
       let uid = "";
       let sentTo = "";
       if (tokenOk) {
@@ -8845,6 +8852,56 @@ async function handleApiInner(request, env, ctx) {
       if (!uid) return json(request, { error: "账号缺少 UID" }, 400);
       await pushNotification(env, uid, newYearGiftNotification());
       return json(request, { ok: true, sentTo, giftId: NEW_YEAR_GIFT.id });
+    }
+
+    /* 管理后台 · 给全部真实注册账号群发新年礼物通知（写账务 DO，不写 KV） */
+    if (url.pathname === "/admin/notifications/gift-send" && request.method === "POST") {
+      if (!env.PROFILES || !env.BILLING) return json(request, { error: "storage not configured" }, 500);
+      if (!adminPreviewTokenOk(request, env)) return json(request, { error: "无权访问" }, 403);
+      const idx = await readProfileIndex(env);
+      const emails = (idx.emails || [])
+        .map((e) => String(e || "").trim().toLowerCase())
+        .filter((e) => EMAIL_RE.test(e) && !/\.local$/i.test(e.split("@")[1] || ""));
+      const userKeys = emails.map((e) => `user:${e}`);
+      const raws = userKeys.length ? await kvGetMany(env, userKeys) : [];
+      const recipients = [];
+      for (let i = 0; i < emails.length; i += 1) {
+        let user = null;
+        try { user = raws[i] ? JSON.parse(raws[i]) : null; } catch { user = null; }
+        if (!user) continue;
+        let uid = String(user.uid || "").trim().toLowerCase();
+        if (!isUid(uid)) {
+          try { uid = await ensureUserUid(env, emails[i], user); } catch { uid = ""; }
+        }
+        if (!isUid(uid)) continue;
+        recipients.push({ email: emails[i], uid });
+      }
+      const legacyRaws = recipients.length ? await kvGetMany(env, recipients.map((r) => notifKey(r.uid))) : [];
+      const payloadList = recipients.map((r, i) => {
+        let legacy = [];
+        try {
+          const parsed = legacyRaws[i] ? JSON.parse(legacyRaws[i]) : [];
+          if (Array.isArray(parsed)) legacy = parsed;
+        } catch { legacy = []; }
+        return { uid: r.uid, legacy };
+      });
+      const item = newYearGiftNotification();
+      let added = 0;
+      let updated = 0;
+      for (let i = 0; i < payloadList.length; i += 50) {
+        const chunk = payloadList.slice(i, i + 50);
+        const res = await billingCall(env, "notifBroadcastGift", { recipients: chunk, item });
+        added += Number(res.added) || 0;
+        updated += Number(res.updated) || 0;
+      }
+      return json(request, {
+        ok: true,
+        giftId: NEW_YEAR_GIFT.id,
+        expiresAt: NEW_YEAR_GIFT.expiresAt,
+        recipients: recipients.length,
+        added,
+        updated,
+      });
     }
 
     /* 管理后台 · 每日访客 / 注册仪表盘（读账务 DO 快照，不扫描 KV 用户表） */

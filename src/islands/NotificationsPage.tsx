@@ -20,6 +20,17 @@ function ago(iso: string, en: boolean): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
+function formatGiftDeadline(iso: string, en: boolean): string {
+  const t = Date.parse(iso);
+  if (!Number.isFinite(t)) return "";
+  const d = new Date(t + 8 * 3600 * 1000);
+  const month = d.getUTCMonth() + 1;
+  const day = d.getUTCDate();
+  return en
+    ? `${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][month - 1]} ${day}`
+    : `${month} 月 ${day} 日`;
+}
+
 function iconFor(type: string) {
   if (type === "gift") return Gift;
   if (type === "favorite") return Heart;
@@ -163,6 +174,8 @@ export default function NotificationsPage({ locale = "zh" }: { locale?: Locale }
             const Icon = iconFor(n.type);
             if (n.giftId) {
               const busy = claiming === n.giftId;
+              const expired = !!n.giftExpiresAt && Date.now() >= Date.parse(n.giftExpiresAt);
+              const deadline = n.giftExpiresAt ? formatGiftDeadline(n.giftExpiresAt, en) : "";
               return (
                 <li key={n.id} className={n.read ? "" : "bg-accent/[0.04]"}>
                   <div className="flex flex-wrap items-start gap-3 px-4 py-3.5">
@@ -175,13 +188,22 @@ export default function NotificationsPage({ locale = "zh" }: { locale?: Locale }
                         {!n.read && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-label={en ? "Unread" : "未读"} />}
                       </span>
                       {n.body && <span className="mt-0.5 block text-[12px] leading-5 text-muted-foreground">{n.body}</span>}
-                      <span className="mt-1 block text-[11px] text-muted-foreground/80">{ago(n.at, en)}</span>
+                      <span className="mt-1 block text-[11px] text-muted-foreground/80">
+                        {ago(n.at, en)}
+                        {!n.claimed && deadline && (
+                          <> · {expired ? (en ? "Expired" : "已过期") : (en ? `Valid until ${deadline}` : `有效期至 ${deadline}`)}</>
+                        )}
+                      </span>
                     </span>
                     <span className="flex shrink-0 flex-wrap items-center gap-2 sm:flex-col sm:items-end">
                       {n.claimed ? (
                         <span className="inline-flex items-center gap-1 rounded-full border border-success/30 bg-success/10 px-2.5 py-1 text-[11.5px] font-semibold text-success">
                           <Check className="h-3.5 w-3.5" aria-hidden="true" />
                           {en ? "Claimed" : "已领取"}
+                        </span>
+                      ) : expired ? (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-border bg-secondary px-2.5 py-1 text-[11.5px] font-semibold text-muted-foreground">
+                          {en ? "Expired" : "已过期"}
                         </span>
                       ) : (
                         <button

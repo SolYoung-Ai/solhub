@@ -82,6 +82,7 @@ function normalizeNotifItems(raw, now = Date.now()) {
             giftPoints: Math.max(0, Math.floor(numberOrZero(n.giftPoints))),
             claimed: !!n.claimed,
             ...(n.claimedAt ? { claimedAt: String(n.claimedAt).slice(0, 40) } : {}),
+            ...(n.giftExpiresAt ? { giftExpiresAt: String(n.giftExpiresAt).slice(0, 40) } : {}),
           }
         : {}),
     });
@@ -503,6 +504,7 @@ export class SolHubBilling {
       case "notifPush": return this.notifPush(body, storage);
       case "notifRead": return this.notifRead(body, storage);
       case "notifGiftClaimed": return this.notifGiftClaimed(body, storage);
+      case "notifBroadcastGift": return this.notifBroadcastGift(body, storage);
       case "aiQuotaRead": return this.aiQuotaRead(body, storage);
       case "aiQuotaTake": return this.aiQuotaTake(body, storage);
       case "aiQuotaRollback": return this.aiQuotaRollback(body, storage);
@@ -1266,7 +1268,12 @@ export class SolHubBilling {
       at: new Date().toISOString(),
       read: false,
       ...(giftId
-        ? { giftId, giftPoints: Math.max(0, Math.floor(numberOrZero(item.giftPoints))), claimed: false }
+        ? {
+            giftId,
+            giftPoints: Math.max(0, Math.floor(numberOrZero(item.giftPoints))),
+            claimed: false,
+            ...(item.giftExpiresAt ? { giftExpiresAt: String(item.giftExpiresAt).slice(0, 40) } : {}),
+          }
         : {}),
     };
     items = [entry, ...items].slice(0, NOTIF_MAX);
@@ -1318,6 +1325,65 @@ export class SolHubBilling {
     });
     if (updated) await storage.put(key, { items: next });
     return { ok: true, updated };
+  }
+
+  async notifBroadcastGift(body, storage = this.ctx.storage) {
+    const item = body.item && typeof body.item === "object" ? body.item : {};
+    const title = String(item.title || "").slice(0, 80);
+    if (!title) throw new BillingError(400, "INVALID_ARGUMENT", "title required");
+    const giftId = String(item.giftId || "").trim().slice(0, 80);
+    const giftPoints = Math.max(0, Math.floor(numberOrZero(item.giftPoints)));
+    const giftExpiresAt = String(item.giftExpiresAt || "").slice(0, 40);
+    const recipients = Array.isArray(body.recipients) ? body.recipients : [];
+    let added = 0;
+    let updated = 0;
+    for (const rec of recipients) {
+      if (!rec || typeof rec !== "object") continue;
+      const uid = String(rec.uid || "").trim().toLowerCase();
+      if (!uid || uid.length > 80) continue;
+      const key = `${NOTIF_STORE_PREFIX}${uid}`;
+      const raw = await storage.get(key);
+      let items;
+      if (raw && typeof raw === "object") items = normalizeNotifItems(raw.items);
+      else if (rec.legacy != null) items = normalizeNotifItems(rec.legacy);
+      else items = [];
+      const idx = items.findIndex((n) => n && n.giftId && n.giftId === giftId);
+      if (idx >= 0) {
+        items[idx] = {
+          ...items[idx],
+          type: String(item.type || "gift").slice(0, 24),
+          title,
+          body: String(item.body || "").slice(0, 160),
+          href: String(item.href || "").slice(0, 240),
+          giftId,
+          giftPoints,
+          ...(giftExpiresAt ? { giftExpiresAt } : {}),
+        };
+        updated += 1;
+      } else {
+        const entry = {
+          id: `n${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
+          type: String(item.type || "gift").slice(0, 24),
+          title,
+          body: String(item.body || "").slice(0, 160),
+          href: String(item.href || "").slice(0, 240),
+          at: new Date().toISOString(),
+          read: false,
+          ...(giftId
+            ? {
+                giftId,
+                giftPoints,
+                claimed: false,
+                ...(giftExpiresAt ? { giftExpiresAt } : {}),
+              }
+            : {}),
+        };
+        items = [entry, ...items].slice(0, NOTIF_MAX);
+        added += 1;
+      }
+      await storage.put(key, { items });
+    }
+    return { ok: true, added, updated, total: added + updated };
   }
 
   /* ---------------- AI 每日额度 / AI 对话次卡 ---------------- */

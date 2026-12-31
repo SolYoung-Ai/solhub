@@ -170,11 +170,12 @@ async function makeEnv() {
 async function request(
   env: any,
   path: string,
-  opts: { method?: string; cookie?: string; body?: any; adminKey?: string } = {},
+  opts: { method?: string; cookie?: string; body?: any; adminKey?: string; previewToken?: string } = {},
 ) {
   const headers: Record<string, string> = { Origin: "https://solhub.work" };
   if (opts.cookie) headers.Cookie = `solhub_session=${opts.cookie}`;
   if (opts.adminKey) headers["X-Admin-Key"] = opts.adminKey;
+  if (opts.previewToken) headers["X-Gift-Preview-Token"] = opts.previewToken;
   if (opts.body !== undefined) headers["Content-Type"] = "application/json";
   const res = await worker.fetch(
     new Request(`https://solhub.work${path}`, {
@@ -193,6 +194,7 @@ async function request(
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 describe("KV 写入预算：高频用户动作不再写 KV", () => {
@@ -398,6 +400,46 @@ describe("KV 写入预算：高频用户动作不再写 KV", () => {
     const inbox2 = await request(env, "/notifications", { cookie: "me-session" });
     const claimed = inbox2.body.items.find((n: any) => n.giftId === "new-year-2027-500");
     expect(claimed.claimed).toBe(true);
+    expect(kv.writes).toBe(0);
+  });
+
+  it("新年礼物群发：带令牌给全部真实账号写通知（含有效期），不写 KV 且重复群发只更新不重复", async () => {
+    const { env, kv } = await makeEnv();
+    env.GIFT_PREVIEW_TOKEN = "preview-token";
+    const send = await request(env, "/admin/notifications/gift-send", {
+      method: "POST",
+      previewToken: "preview-token",
+    });
+    expect(send.status).toBe(200);
+    expect(send.body.recipients).toBe(2);
+    expect(send.body.added).toBe(2);
+
+    const inbox = await request(env, "/notifications", { cookie: "owner-session" });
+    const gift = inbox.body.items.find((n: any) => n.giftId === "new-year-2027-500");
+    expect(gift).toBeTruthy();
+    expect(gift.giftExpiresAt).toBe("2027-01-11T15:59:59.999Z");
+
+    const send2 = await request(env, "/admin/notifications/gift-send", {
+      method: "POST",
+      previewToken: "preview-token",
+    });
+    expect(send2.body.added).toBe(0);
+    expect(send2.body.updated).toBe(2);
+    const inbox2 = await request(env, "/notifications", { cookie: "owner-session" });
+    expect(inbox2.body.items.filter((n: any) => n.giftId === "new-year-2027-500").length).toBe(1);
+    expect(kv.writes).toBe(0);
+  });
+
+  it("新年礼物过期后不能领取", async () => {
+    const { env, kv } = await makeEnv();
+    vi.spyOn(Date, "now").mockReturnValue(Date.parse("2027-01-12T00:00:00Z"));
+    const res = await request(env, "/gift/claim", {
+      method: "POST",
+      cookie: "me-session",
+      body: { giftId: "new-year-2027-500" },
+    });
+    expect(res.status).toBe(410);
+    expect(res.body.expired).toBe(true);
     expect(kv.writes).toBe(0);
   });
 
