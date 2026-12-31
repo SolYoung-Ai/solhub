@@ -87,18 +87,13 @@ const copy = en
             pub: false,
           },
           {
-            k: "AI event draft",
-            v: "The plain-language description you type on the event form, and the generated title, one-line summary, details, category, tags and audience. The result is cached for 24 hours against that description so re-clicking costs nothing, and it is only filled into your form — nothing is published until you submit the event.",
-            pub: false,
-          },
-          {
             k: "Chat",
             v: "The messages you send, the product you selected, and the model's replies. Messages are not stored on our servers — they stay in your browser's localStorage (up to 20 conversations, 20 turns each) and disappear when you switch devices or clear storage; we only keep the daily message count and any points spent on chat. While answering, it reads your own account data (points balance, list of your listings) to be specific; nothing is written back.",
             pub: false,
           },
           {
-            k: "Events you host",
-            v: "Title, description, cover URL, contact email, the registration form fields you define, the duration tier you bought (7 / 15 / 30 / 60 days) and the points paid. Everything except the points is public once the event is approved.",
+            k: "Official events",
+            v: "Official events are published by SolHub admins: title, description, cover URL, contact email and the registration form fields. Everything except the contact email is public.",
             pub: true,
           },
           {
@@ -108,7 +103,7 @@ const copy = en
           },
           {
             k: "Points & wallet",
-            v: "Your point balance and ledger (invite rewards, redeemed codes, Alipay top-ups, spending on events, sponsored slots, boosts, arena entries and bounties/refunds), top-up order records (tier, amount, Alipay order id, points credited), the invite code derived from your account, and who invited you.",
+            v: "Your point balance and ledger (invite rewards, redeemed codes, Alipay top-ups, spending on events, sponsored slots and boosts), top-up order records (tier, amount, Alipay order id, points credited), the invite code derived from your account, and who invited you.",
             pub: false,
           },
           {
@@ -117,8 +112,8 @@ const copy = en
             pub: false,
           },
           {
-            k: "Product boosts, arena & bounties",
-            v: "Boost orders (product, duration, start/end time, points paid), weekly arena entries (product, join time, favorites baseline, rank), and bounties you post or answer (title, description, reward per accepted reply, feedback text, accept/close/refund records). Bounty escrow deducts points when posted and pays the reviewer when you accept; unused escrow is refunded on close or expiry. Public pages show only product info, your @handle and the feedback text — never your email or internal account id.",
+            k: "Product boosts",
+            v: "Boost orders (product, duration, start/end time, points paid). While a boost runs, the product appears higher in the product directory with a boost label.",
             pub: false,
           },
           {
@@ -253,12 +248,12 @@ const copy = en
           "Your follow relationships (who you follow, who follows you).",
           "Products you submitted or claimed, with their public fields, icon and Verified mark (uploaded icons live in KV, served as /icon/<id>).",
           "Product updates you post from “My products” are public: the text (up to 200 characters), the product it belongs to, your public name and the publish time. They are stored in our KV store and you can delete your own updates at any time.",
-          "Boosted products are marked as Boosted in the product directory with their boost duration. Weekly arena entries show the product, your @handle, new/total favorites and rank. Open bounties show the title, description, reward, remaining slots and all submitted feedback (with your public name/handle); accepted replies show the payout. Closed/expired bounties stay visible as history.",
+          "Boosted products are marked as Boosted in the product directory with their boost duration.",
           "Task progress and claim records are tied to your own account and are never shown publicly.",
           "Account identifier: your public ID is a username (handle) like @solyoung, shown in your profile URL and submission records. Your email is never used as a public identifier.",
           "Your sign-in email is never public: it is used for sign-in, verification, account notices and occasional campaign updates (reply to any campaign email to opt out), and never appears on public profiles, posts or search results.",
           "Product submissions are committed to a public repository, which includes the submitter's public username.",
-          "Events you host are public once approved: title, description, host @handle and your contact email.",
+          "Official events are public: title, description, host @handle and contact email.",
           "Event registrations are private — only the host and site admins can see what you submitted.",
           "Sponsored slot cards are public while they run: product name, icon, tagline and the buyer's @handle.",
           "AI analysis results are never published — they are shown to you only, until you decide to submit them as a product.",
@@ -273,7 +268,7 @@ const copy = en
             : "No advertising, no user profiling, no selling or sharing data with marketing third parties.",
           "No third-party analytics or tracking scripts — no Google Analytics, no third-party pixel, no attribution SDK. The only first-party counter is anonymous sponsored-slot clicks (hashed visitor key, 10-minute dedupe, never used for profiling).",
           "Event registrations are never reused for recommendations, ads or any secondary distribution — they belong to that one host.",
-          "AI analysis is the one feature that sends anything to a server — only the public text of the URL you give us and the platforms you pick, never your account data. The same applies to \"Draft it with AI\" on the event form: only the description you type there is sent to the model.",
+          "AI analysis is the one feature that sends anything to a server — only the public text of the URL you give us and the platforms you pick, never your account data.",
           "This site never handles payments: point top-ups are collected by Alipay directly (via the OPCPay integration), so the money goes straight to the site owner's Alipay account. We don't receive or store card numbers, payment accounts or billing addresses — only the order id, amount and how many points to credit. If an order is refunded on Alipay's side, the matching points are deducted.",
         ],
       },
@@ -366,18 +361,13 @@ const copy = en
             pub: false,
           },
           {
-            k: "AI 活动起草",
-            v: "你在活动表单里写的那段口语说明，以及模型生成的标题、一句话简介、活动介绍、分类、标签、适合人群。结果按这段说明缓存 24 小时，重复点击不再调用模型；它只填进你的表单，活动在你提交并通过审核后才公开。",
-            pub: false,
-          },
-          {
             k: "对话（站内AI助理）",
             v: "你发的消息、当前选中的那个产品，以及模型生成的回答；技能弹窗里你填的参数（如网址、产品名、平台）在组装成一条消息后同样只存在你浏览器里。消息本身不存服务端——只留在浏览器 localStorage（最多 20 条对话、每条 20 轮），换设备或清缓存就没了；服务端只记「今天用了几条」这个计数与积分扣费明细。回答时会读取你自己的资料（积分余额、在架产品清单）让答案更具体，这些不会被写回。",
             pub: false,
           },
           {
-            k: "你发起的活动",
-            v: "标题、正文、封面地址、联系邮箱、你配置的报名表单字段、购买的时长档位（7 / 15 / 30 / 60 天）以及支付的积分。除积分外，活动审核通过后这些内容都公开。",
+            k: "官方活动",
+            v: "由 SolHub 官方发布的活动：标题、正文、封面地址、联系邮箱与报名表单字段。除联系邮箱外，这些内容都会公开。",
             pub: true,
           },
           {
@@ -387,7 +377,7 @@ const copy = en
           },
           {
             k: "积分与钱包",
-            v: "积分余额与收支明细（邀请奖励、兑换码、支付宝充值、PayPal 充值、活动、赞助位、助推、擂台报名、悬赏托管与发放/退款）、充值订单记录（档位、金额、支付宝订单号或 PayPal 交易号、入账积分）、按账号生成的邀请码，以及邀请你的人。",
+            v: "积分余额与收支明细（邀请奖励、兑换码、支付宝充值、PayPal 充值、活动、赞助位、助推）、充值订单记录（档位、金额、支付宝订单号或 PayPal 交易号、入账积分）、按账号生成的邀请码，以及邀请你的人。",
             pub: false,
           },
           {
@@ -396,8 +386,8 @@ const copy = en
             pub: false,
           },
           {
-            k: "产品助推、擂台与悬赏",
-            v: "助推订单（产品、时长、起止时间、支付积分）、擂台报名记录（产品、报名时间、收藏基线、排名），以及你发布或回答的悬赏（标题、说明、单条悬赏与名额、反馈正文、采纳/关闭/退款记录）。发布悬赏时先扣除托管积分，采纳反馈时发给反馈者，关闭或到期时退回剩余托管；公开页面只展示产品信息、你的 @用户名与反馈正文，不会展示邮箱或内部账号标识。",
+            k: "产品助推",
+            v: "助推订单（产品、时长、起止时间、支付积分）。助推期间产品会在产品库排序靠前并带助推标识。",
             pub: false,
           },
           {
@@ -537,12 +527,12 @@ const copy = en
           "你的关注关系（关注了谁、谁关注你）。",
           "你提交或认领的产品，以及它们的公开字段、图标与 Verified 标记（上传的图标存在 KV，公开地址形如 /icon/<id>）。",
           "你在「我的产品」里发布的产品更新是公开的：正文（最多 200 字）、所属产品、你的公开名称与发布时间。它们存在我们的 KV 存储里，你可以随时删除自己发的更新。",
-          "助推中的产品会在产品库靠前展示并标注助推时长；擂台报名会公开产品名、你的 @用户名、本周新增/总收藏与排名；悬赏会公开标题、说明、悬赏金额、剩余名额与全部反馈正文（含反馈者的公开昵称与 @用户名），被采纳的反馈会标注已发放的积分；已关闭或过期的悬赏作为历史保留展示。",
+          "助推中的产品会在产品库靠前展示并标注助推时长。",
           "任务进度与领取记录只与你自己的账号关联，不会公开展示。",
           "账号标识：你的公开标识是一个用户名（handle），例如 @solyoung，会出现在个人主页地址与产品提交记录里。邮箱绝不会作为公开标识。",
           "登录邮箱永不公开：它只用于登录与验证，不会出现在公开主页、帖子或搜索结果里。",
           "产品提交会提交进公开仓库，其中包含提交者的公开用户名。",
-          "你发起的活动审核通过后公开：标题、正文、主办方 @用户名与联系邮箱。",
+          "官方活动发布后公开：标题、正文、主办方 @用户名与联系邮箱。",
           "活动报名信息不公开：只有该活动的主办方和管理员能看到你提交的内容。",
           "赞助位投放期间卡片公开：产品名、图标、介绍与投放者的 @用户名。",
           "AI 分析结果不公开：只有你自己能看到，除非你把它提交成产品。",
@@ -557,7 +547,7 @@ const copy = en
             : "不投放广告、不做用户画像、不出售或共享数据给第三方营销。",
           "不加载第三方统计与跟踪脚本——没有 Google Analytics、没有第三方埋点、没有归因 SDK；站内唯一的自统计是赞助位的匿名点击计数（访客摘要 + 10 分钟去重，不用于用户画像）。",
           "活动报名信息不会被用于推荐、广告或任何二次分发——它只属于那一场活动的主办方。",
-          "会把内容发到服务端的只有「AI 分析」和发起活动时的「AI 帮你写」——前者只发送你所填网址的公开网页文字和你选的平台，后者只发送你在输入框里写的活动说明，都不附带账号资料。",
+          "会把内容发到服务端的只有「AI 分析」——它只发送你所填网址的公开网页文字和你选的平台，不附带账号资料。",
           "AI 生成的内容不会自动上架：它只填你留空的字段，发布与否由你确认。",
           "站点本身不经手支付：积分充值由支付宝（通过一人付接入）或 PayPal 直接收款，钱进入站长的收款账户。我们不接收也不存储银行卡号、支付账号或账单地址，只记录订单号（支付宝、PayPal 交易号）、金额与应入账的积分；支付宝或 PayPal 侧发生退款时，会扣回对应积分。PayPal 会向我们推送付款完成与退款事件（Webhook），仅包含交易号、金额与你在付款链接里填写的邮箱，不包含卡号等支付凭证。",
         ],

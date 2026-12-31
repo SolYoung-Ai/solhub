@@ -50,7 +50,7 @@ const {
 /* 带左右赞助栏的页面（首页 / 产品库 / 社区 / 活动 / 开发者）：
    宽屏显示左侧赞助栏时，整页内容容器一起右移，让「左栏 + 主内容 + 右栏」
    在剩余空间里整体居中，右侧不再留下一大条空白。 */
-const hasLeftRail = !bare && ["/", "/launches/", "/world/", "/events/", "/developers/"].includes(route);
+const hasLeftRail = !bare && ["/", "/launches/", "/events/", "/developers/"].includes(route);
 
 /* 语言的三种外部表现（html lang / og:locale / hreflang）统一从 LOCALES 取，
    不再在这里写 `usesEnglishCopy(locale) ? ... : ...` —— 加语言时只改 i18n 那张表 */

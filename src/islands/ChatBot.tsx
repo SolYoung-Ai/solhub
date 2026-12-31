@@ -3,7 +3,6 @@ import {
   AlertCircle,
   ArrowUp,
   BadgeDollarSign,
-  CalendarDays,
   Check,
   ChevronDown,
   Coins,
@@ -13,7 +12,6 @@ import {
   Loader2,
   LogIn,
   Megaphone,
-  MessageSquare,
   Package,
   PenLine,
   Plus,
@@ -39,7 +37,6 @@ import {
   type ChatProduct,
   type ChatTurn,
 } from "@/lib/chat";
-import { EVENT_CATEGORIES, EVENT_PLANS } from "@/lib/events";
 import { productCategories } from "@/data/product-categories";
 import type { Locale } from "@/i18n";
 import { usesEnglishCopy } from "@/i18n";
@@ -49,7 +46,7 @@ import { usesEnglishCopy } from "@/i18n";
  *
  * 定位是「SolHub 站内助理」，不是通用聊天：
  *   - 系统提示里塞了《站内手册》（由 help 页生成）+ 用户自己的数据（积分、在架产品）；
- *   - 只能回答站内相关的问题；可以起草待确认动作（上架产品 / 创建活动 / 发悬赏），
+ *   - 只能回答站内相关的问题；可以起草待确认动作（上架产品），
  *     但必须用户点确认卡片后才会真正调用站内接口并扣积分；
  *   - 消息留在浏览器本地（localStorage），服务端只记每天用了几条用于计费。
  *
@@ -294,82 +291,20 @@ function ActionCard({
   const [error, setError] = useState<string | null>(null);
   const [need, setNeed] = useState<number | null>(null);
 
-  const fee =
-    action.type === "create_event"
-      ? action.data.submit
-        ? (EVENT_PLANS.find((p) => p.days === action.data.durationDays)?.price ?? 0)
-        : 0
-      : action.type === "create_bounty"
-        ? action.data.unit * action.data.slots
-        : 0;
-
   const rows: { k: string; v: string; long?: boolean }[] = [];
-  let title = "";
-  let actionLabel = "";
-  let confirmText = "";
-  let costNote = "";
-  let Icon = Package;
-
-  if (action.type === "submit_product") {
-    const cat = productCategories.find((c) => c.slug === action.data.category);
-    Icon = Package;
-    title = action.data.name;
-    actionLabel = en ? "Publish product" : "提交产品上架";
-    confirmText = en ? "Confirm & publish" : "确认提交上架";
-    rows.push({ k: en ? "Website" : "官网", v: action.data.websiteUrl });
-    if (action.data.shortDescription) rows.push({ k: en ? "One-liner" : "一句话介绍", v: action.data.shortDescription });
-    if (action.data.description) rows.push({ k: en ? "Details" : "详细介绍", v: action.data.description, long: true });
-    rows.push({ k: en ? "Category" : "分类", v: cat ? (en ? cat.nameEn : cat.name) : action.data.category });
-    if (action.data.tags.length) rows.push({ k: en ? "Tags" : "标签", v: action.data.tags.join(" / ") });
-    costNote = en
-      ? "Listing fee: the first 3 products are free, 200 pts each after that (settled by the server on confirm)."
-      : "上架费用：前 3 个产品免费，第 4 个起每个 200 积分（确认后由服务端结算）。";
-  } else if (action.type === "create_event") {
-    const cat = EVENT_CATEGORIES.find((c) => c.key === action.data.category);
-    Icon = CalendarDays;
-    title = action.data.title;
-    actionLabel = action.data.submit
-      ? en
-        ? "Create event & submit for review"
-        : "创建活动并提交审核"
-      : en
-        ? "Save event draft"
-        : "保存活动草稿";
-    confirmText = action.data.submit
-      ? en
-        ? `Confirm & pay ${fee} pts`
-        : `确认提交并扣 ${fee} 积分`
-      : en
-        ? "Confirm & save draft"
-        : "确认保存草稿";
-    rows.push({ k: en ? "Duration" : "时长", v: `${action.data.durationDays} ${en ? "days" : "天"}` });
-    rows.push({ k: en ? "Category" : "分类", v: cat ? (en ? cat.en : cat.zh) : action.data.category });
-    if (action.data.summary) rows.push({ k: en ? "Summary" : "一句话简介", v: action.data.summary });
-    if (action.data.description) rows.push({ k: en ? "Details" : "活动介绍", v: action.data.description, long: true });
-    if (action.data.audience) rows.push({ k: en ? "Audience" : "适合人群", v: action.data.audience });
-    if (action.data.tags.length) rows.push({ k: en ? "Tags" : "标签", v: action.data.tags.join(" / ") });
-    costNote = action.data.submit
-      ? en
-        ? `${action.data.durationDays}-day event costs ${fee} pts; it is submitted for review and the fee is charged on confirm.`
-        : `${action.data.durationDays} 天活动需 ${fee} 积分，确认后提交审核并扣费。`
-      : en
-        ? "Saved as a draft — no points charged."
-        : "仅保存为草稿，不扣积分。";
-  } else {
-    Icon = MessageSquare;
-    title = action.data.title;
-    actionLabel = en ? "Post bounty" : "发布悬赏";
-    confirmText = en ? `Confirm & escrow ${fee} pts` : `确认发布并托管 ${fee} 积分`;
-    rows.push({
-      k: en ? "Reward" : "悬赏",
-      v: `${action.data.unit} ${en ? "pts" : "积分"} × ${action.data.slots} ${en ? "slot(s)" : "个名额"} = ${fee} ${en ? "pts" : "积分"}`,
-    });
-    rows.push({ k: en ? "What you want" : "需求说明", v: action.data.desc, long: true });
-    if (action.data.productSlug) rows.push({ k: en ? "Linked product" : "关联产品", v: action.data.productSlug });
-    costNote = en
-      ? `Escrow total ${fee} pts is deducted on confirm; unaccepted slots are refunded automatically after 14 days.`
-      : `托管总额 ${fee} 积分，确认后从余额扣除；14 天后未被采纳的名额自动退回。`;
-  }
+  const Icon = Package;
+  const cat = productCategories.find((c) => c.slug === action.data.category);
+  const title = action.data.name;
+  const actionLabel = en ? "Publish product" : "提交产品上架";
+  const confirmText = en ? "Confirm & publish" : "确认提交上架";
+  rows.push({ k: en ? "Website" : "官网", v: action.data.websiteUrl });
+  if (action.data.shortDescription) rows.push({ k: en ? "One-liner" : "一句话介绍", v: action.data.shortDescription });
+  if (action.data.description) rows.push({ k: en ? "Details" : "详细介绍", v: action.data.description, long: true });
+  rows.push({ k: en ? "Category" : "分类", v: cat ? (en ? cat.nameEn : cat.name) : action.data.category });
+  if (action.data.tags.length) rows.push({ k: en ? "Tags" : "标签", v: action.data.tags.join(" / ") });
+  const costNote = en
+    ? "Listing fee: the first 3 products are free, 200 pts each after that (settled by the server on confirm)."
+    : "上架费用：前 3 个产品免费，第 4 个起每个 200 积分（确认后由服务端结算）。";
 
   const run = async () => {
     if (busy) return;
@@ -383,33 +318,15 @@ function ActionCard({
       setNeed(typeof r.need === "number" ? r.need : null);
       return;
     }
-    let note = "";
-    if (action.type === "submit_product") {
-      const paid =
-        r.charged && r.charged > 0
-          ? en
-            ? ` ${r.charged} pts were deducted.`
-            : ` 已扣除 ${r.charged} 积分。`
-          : "";
-      note = en
-        ? `✅ Published "${action.data.name}" to SolHub — it shows on the site within ~2 minutes.${paid} Manage it at /my-products/.`
-        : `✅ 已提交产品「${action.data.name}」上架，约 2 分钟后在站内展示。${paid}可以在 /my-products/ 管理。`;
-    } else if (action.type === "create_event") {
-      if (action.data.submit) {
-        const paid = r.charged && r.charged > 0 ? (en ? ` ${r.charged} pts deducted.` : ` 已扣除 ${r.charged} 积分。`) : "";
-        note = en
-          ? `✅ Event "${action.data.title}" was submitted for review.${paid} Track it at /events/mine/.`
-          : `✅ 活动「${action.data.title}」已提交审核。${paid}可以在 /events/mine/ 查看进度。`;
-      } else {
-        note = en
-          ? `✅ Event draft "${action.data.title}" saved. Edit it at /events/create/?id=${r.id}.`
-          : `✅ 活动草稿「${action.data.title}」已保存，可到 /events/create/?id=${r.id} 继续编辑。`;
-      }
-    } else {
-      note = en
-        ? `✅ Bounty "${action.data.title}" is live — ${fee} pts escrowed. Check replies at /world/?tab=bounty.`
-        : `✅ 悬赏「${action.data.title}」已发布，已托管 ${fee} 积分，可在 /world/?tab=bounty 查看反馈。`;
-    }
+    const paid =
+      r.charged && r.charged > 0
+        ? en
+          ? ` ${r.charged} pts were deducted.`
+          : ` 已扣除 ${r.charged} 积分。`
+        : "";
+    const note = en
+      ? `✅ Published "${action.data.name}" to SolHub — it shows on the site within ~2 minutes.${paid} Manage it at /my-products/.`
+      : `✅ 已提交产品「${action.data.name}」上架，约 2 分钟后在站内展示。${paid}可以在 /my-products/ 管理。`;
     onDone(note);
   };
 
@@ -447,14 +364,6 @@ function ActionCard({
             ))}
           </dl>
           <p className="mt-2 text-[11px] leading-5 text-muted-foreground">{costNote}</p>
-          {fee > 0 && balance < fee && !error && (
-            <p className="mt-1.5 flex items-start gap-1 text-[11px] leading-5 text-destructive">
-              <AlertCircle className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
-              {en
-                ? `Your balance is ${balance} pts — not enough. Top up first if needed.`
-                : `当前余额 ${balance} 积分，可能不够，可以先充值再确认。`}
-            </p>
-          )}
           {error && (
             <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-[10px] border border-destructive/30 bg-destructive/[0.06] px-2.5 py-1.5 text-[11.5px] leading-5 text-destructive">
               <span className="inline-flex items-start gap-1">
@@ -466,7 +375,7 @@ function ActionCard({
                   type="button"
                   onClick={() =>
                     openTopUp({
-                      need: need ?? fee,
+                      need: need ?? 0,
                       have: balance,
                       reason: en ? "AI Assistant action" : "AI助理代发布",
                       locale,
@@ -898,32 +807,7 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
           build: (v) =>
             `Publish this product on SolHub: ${v.url}${v.name ? ` (name: ${v.name})` : ""}. Read the site, prepare name, one-liner, description, category and tags, then output the submit_product action for me to confirm.`,
         },
-        {
-          id: "event",
-          label: "Host an event",
-          icon: CalendarDays,
-          desc: "Plan a meetup, contest or recruitment and prepare it for review.",
-          fields: [
-            { key: "topic", label: "Event topic", placeholder: "e.g. AI 独立开发线上分享", required: true, type: "text" },
-            { key: "format", label: "Format", placeholder: "online / offline / hybrid", required: false, type: "chips", options: ["Online", "Offline", "Hybrid"] },
-          ],
-          build: (v) =>
-            `Create a SolHub event: "${v.topic}"${v.format ? ` (${v.format})` : ""}. Prepare a complete 7-day event for review (title, summary, full description, category, audience) and output the create_event action for me to confirm.`,
-        },
-        {
-          id: "publish-bounty",
-          label: "Post bounty",
-          icon: MessageSquare,
-          desc: "Tell me what feedback you want — I draft the bounty, you confirm the escrowed points.",
-          fields: [
-            { key: "goal", label: "What feedback do you want?", placeholder: "e.g. review my landing page copy", required: true, type: "text" },
-            { key: "product", label: "Product (optional)", placeholder: "pick one of your products", required: false, type: "product" },
-            { key: "budget", label: "Reward per reply", placeholder: "100 / 200 / 400", required: false, type: "chips", options: ["100", "200", "400"] },
-          ],
-          build: (v) =>
-            `Post a bounty on SolHub: ${v.goal}${v.product ? ` (product slug: ${v.product})` : ""}. Reward ${v.budget || "100"} pts per accepted reply, 1 slot. Draft title and desc, then output the create_bounty action for me to confirm.`,
-        },
-        {
+                        {
           id: "points",
           label: "Points & rules",
           icon: Coins,
@@ -1041,32 +925,7 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
           build: (v) =>
             `帮我在 SolHub 上架这个产品：${v.url}${v.name ? `，名称是「${v.name}」` : ""}。请读取网站内容，整理名称、一句话介绍、详细介绍、分类和标签，然后输出 submit_product 动作让我确认。`,
         },
-        {
-          id: "event",
-          label: "发活动",
-          icon: CalendarDays,
-          desc: "策划一场招募、比赛或分享会，确认后直接提交审核。",
-          fields: [
-            { key: "topic", label: "活动主题", placeholder: "例如：AI 独立开发线上分享", required: true, type: "text" },
-            { key: "format", label: "活动形式（可选）", placeholder: "选一个", required: false, type: "chips", options: ["线上", "线下", "线上+线下"] },
-          ],
-          build: (v) =>
-            `帮我在 SolHub 创建一场活动：「${v.topic}」${v.format ? `（${v.format}）` : ""}。按 7 天、提交审核准备完整内容（标题、简介、正文、分类、适合人群），并输出 create_event 动作让我确认。`,
-        },
-        {
-          id: "publish-bounty",
-          label: "自动发悬赏",
-          icon: MessageSquare,
-          desc: "说清想收集什么反馈，我写好悬赏，你确认后托管积分发布。",
-          fields: [
-            { key: "goal", label: "想收集什么反馈？", placeholder: "例如：帮我看看落地页文案", required: true, type: "text" },
-            { key: "product", label: "关联产品（可选）", placeholder: "从我的产品里选", required: false, type: "product" },
-            { key: "budget", label: "每条反馈悬赏", placeholder: "选一个档位", required: false, type: "chips", options: ["100", "200", "400"] },
-          ],
-          build: (v) =>
-            `帮我在 SolHub 发布一条悬赏：${v.goal}${v.product ? `（关联产品 slug：${v.product}）` : ""}。每条反馈 ${v.budget || "100"} 积分，名额 1 个。请整理标题和说明，并输出 create_bounty 动作让我确认。`,
-        },
-        {
+                        {
           id: "points",
           label: "积分规则",
           icon: Coins,
@@ -1423,8 +1282,8 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
               </p>
               <p className="mt-2 max-w-md text-[12px] leading-6 text-muted-foreground">
                 {en
-                  ? "Review your site, write your copy, explain the rules and check your points — or have me prepare a product, event or bounty for you to confirm."
-                  : "看站点、写文案、查规则、算积分，还能帮你起草产品、活动与悬赏——确认后自动提交。"}
+                  ? "Review your site, write your copy, explain the rules and check your points — or have me prepare a product listing for you to confirm."
+                  : "看站点、写文案、查规则、算积分，还能帮你起草并确认提交产品。"}
               </p>
             </div>
           ) : (

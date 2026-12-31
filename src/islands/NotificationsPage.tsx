@@ -110,7 +110,7 @@ export default function NotificationsPage({ locale = "zh" }: { locale?: Locale }
         <p className="mt-2 text-[13px] leading-6 text-muted-foreground">
           {en
             ? "Comment, favorite, bounty and Arena updates will show up here."
-            : "评论、收藏、悬赏与擂台结果会在这里通知你。"}
+            : "评论、收藏与活动通知会出现在这里。"}
         </p>
         <a href={p("/login/?next=/notifications/", locale)} className="btn btn-accent btn-lg mt-5">
           {en ? "Sign in" : "去登录"}
@@ -166,7 +166,7 @@ export default function NotificationsPage({ locale = "zh" }: { locale?: Locale }
       )}
       {items.length === 0 ? (
         <div className="card px-5 py-14 text-center text-[13px] text-muted-foreground">
-          {en ? "Nothing yet — favorites, bounty replies and Arena results will appear here." : "暂时没有通知：产品被收藏、悬赏收到反馈或被采纳、擂台结果都会出现在这里。"}
+          {en ? "Nothing yet — favorites and event updates will appear here." : "暂时没有通知：产品被收藏、活动通知等都会出现在这里。"}
         </div>
       ) : (
         <ul className="overflow-hidden card divide-y divide-border">

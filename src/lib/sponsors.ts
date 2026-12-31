@@ -45,7 +45,7 @@ export interface AdSlot {
   /** 每栏固定位置 1–6（1 = 最上方，价格最高） */
   pos?: number;
   tier?: string;
-  /** 投放内容类型：产品 / 开发者主页 / 活动 / 悬赏（缺省按产品） */
+  /** 投放内容类型：产品 / 开发者主页 / 活动（缺省按产品） */
   targetType?: "product" | "developer" | "event" | "bounty";
   days?: number;
   price?: number;

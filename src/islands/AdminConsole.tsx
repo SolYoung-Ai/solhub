@@ -1046,7 +1046,7 @@ export default function AdminConsole({ locale = "zh" }: { locale?: Locale }) {
                     <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] text-muted-foreground">
                       <span>{a.ownerHandle ? `@${a.ownerHandle}` : a.owner || "未知投放人"}</span>
                       <span>·</span>
-                      <span>{a.targetType === "developer" ? "开发者" : a.targetType === "event" ? "活动" : a.targetType === "bounty" ? "悬赏" : "产品"}</span>
+                      <span>{a.targetType === "developer" ? "开发者" : a.targetType === "event" ? "活动" : a.targetType === "bounty" ? "已下线" : "产品"}</span>
                       <span>·</span>
                       <span>{a.days} 天 · {a.price.toLocaleString("en-US")} 积分</span>
                       {a.endAt && <span>· 到期 {formatAdminTime(a.endAt)}</span>}

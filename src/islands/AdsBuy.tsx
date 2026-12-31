@@ -11,7 +11,7 @@ import { usesEnglishCopy } from "@/i18n";
 /**
  * 广告位购买（积分）
  *
- * 规则跟后端一致：可投放内容分产品 / 开发者主页 / 活动 / 悬赏四类；
+ * 规则跟后端一致：可投放内容分产品 / 开发者主页 / 官方活动三类；
  * 左右两栏各 6 个固定位置（1 = 最上方），越靠上价格越高、左右同价；
  * 用户在左右栏预览里点击空位自由选位，选好后 7 / 15 / 30 天套餐按该位置报价。
  * 这里**不做本地乐观扣分** —— 买完重新拉一次 /sponsor/mine 与 /sponsor/active，余额、列表与空位都以服务端为准。
@@ -206,7 +206,7 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
     product: options.filter((o) => (o.type || "product") === "product").length,
     developer: options.filter((o) => o.type === "developer").length,
     event: options.filter((o) => o.type === "event").length,
-    bounty: options.filter((o) => o.type === "bounty").length,
+    bounty: 0,
   };
   const kindOptions = options.filter((o) => (o.type || "product") === kind);
 
@@ -258,7 +258,6 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
       if (!products.length) {
         if (opts.some((o) => o.type === "developer")) setKind("developer");
         else if (opts.some((o) => o.type === "event")) setKind("event");
-        else if (opts.some((o) => o.type === "bounty")) setKind("bounty");
       }
     } catch {
       setState("error");
@@ -350,7 +349,7 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
           <h2 className="font-display text-[15px] font-bold text-foreground">{en ? "How it works" : "购买流程与规则"}</h2>
         </div>
         <ol className="space-y-2.5 px-5 py-4 text-[13px] leading-6 text-foreground/80">
-          <li>{en ? "1. Sign in and pick what to feature: a listed product, your developer profile, an approved event that has not ended, or your open bounty with slots left." : "1. 登录后选择要投放的内容：自己名下的已收录产品、自己的开发者主页、已通过且未结束的活动，或自己发布且仍在招募中的悬赏。"}</li>
+          <li>{en ? "1. Sign in and pick what to feature: a listed product, your developer profile, or an approved official event that has not ended." : "1. 登录后选择要投放的内容：自己名下的已收录产品、自己的开发者主页，或已通过且未结束的官方活动。"}</li>
           <li>{en ? "2. Click any empty slot in the left or right rail preview to choose your position (1 = top, most valuable). Prices: Top 1,800 / 3,200 / 5,600 · Front 1,500 / 2,700 / 4,800 · Standard 1,200 / 2,200 / 3,900 points for 7 / 15 / 30 days." : "2. 在左侧或右侧栏预览中点击空位选择位置（每栏 1–6 格，1 在最上方、价格最高）：顶部首位 1800 / 3200 / 5600、靠前推荐位 1500 / 2700 / 4800、标准位 1200 / 2200 / 3900 积分（7 / 15 / 30 天）。"}</li>
           <li>{en ? "3. Positions are fixed and do not move up: each slot fits one active card, and empty slots stay for sale. The card appears in your chosen slot across the site; on phones it shows in the horizontal Sponsored picks strip — always marked “Sponsored”." : "3. 位置固定不上移：每格同一时间只放一张在投卡，空位继续待售。卡片会在全站对应栏的所选格位展示；手机与窄窗口（宽度不足 1024px）也会在内容区「赞助推荐」横向条展示，并明确标注「赞助」。"}</li>
           <li>{en ? "4. Paid slots never change organic product ranking or buy a verified badge." : "4. 付费赞助不改变自然产品排名，也买不到「已核验」徽章。"}</li>
@@ -358,9 +357,9 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
         <div className="border-t border-border bg-secondary/30 px-5 py-4 text-[12px] leading-6 text-muted-foreground">
           <p className="font-semibold text-foreground">{en ? "What you get" : "展示说明与预期"}</p>
           <ul className="mt-1.5 space-y-1">
-            <li>{en ? "Placement: the left or right sponsor rail on Home, Products, Community, Events, Developers and My points pages (6 fixed slots per rail per page; prices vary by slot height, left and right cost the same); on phones and narrow windows under 1024px, a horizontal Sponsored picks strip shows cards from both rails, ordered from higher slots first." : "展示位置：首页、产品、社区、活动、开发者、我的积分等页面的左侧栏或右侧栏（每栏 6 个固定位置；按上下位置分档定价，左右同价）；手机与窄窗口（宽度不足 1024px）在内容区顶部以「赞助推荐」横向条展示，位置靠前的卡片优先出现。"}</li>
+            <li>{en ? "Placement: the left or right sponsor rail on Home, Products, Events, Developers and My points pages (6 fixed slots per rail per page; prices vary by slot height, left and right cost the same); on phones and narrow windows under 1024px, a horizontal Sponsored picks strip shows cards from both rails, ordered from higher slots first." : "展示位置：首页、产品、活动、开发者、我的积分等页面的左侧栏或右侧栏（每栏 6 个固定位置；按上下位置分档定价，左右同价）；手机与窄窗口（宽度不足 1024px）在内容区顶部以「赞助推荐」横向条展示，位置靠前的卡片优先出现。"}</li>
             <li>{en ? "Duration: 7, 15 or 30 days from booking, then automatically removed; renew anytime at the same slot price." : "展示时长：可选 7 / 15 / 30 天，投放后连续展示，到期自动下架，可按同一位置价格随时续投。"}</li>
-            <li>{en ? "Card: icon / avatar / event cover / bounty title, name, one-line pitch and a direct link, always labeled “Sponsored”; the button reads Visit, View profile, View event or View bounty to match what you feature." : "卡片样式：产品图标 / 头像 / 活动封面 / 悬赏标题、名称、一句话介绍与直达链接，始终标注「赞助」；按钮会按类型显示「访问 / 查看主页 / 查看活动 / 查看悬赏」。"}</li>
+            <li>{en ? "Card: icon / avatar / event cover, name, one-line pitch and a direct link, always labeled “Sponsored”; the button reads Visit, View profile or View event to match what you feature." : "卡片样式：产品图标 / 头像 / 活动封面、名称、一句话介绍与直达链接，始终标注「赞助」；按钮会按类型显示「访问 / 查看主页 / 查看活动」。"}</li>
             <li>{en ? "Clicks: each card records first-party clicks, visible in “My sponsors” (same visitor deduplicated for 10 minutes). Actual views depend on page traffic; no guaranteed impressions are sold." : "点击统计：每张赞助卡会记录站内真实点击，可在「我的赞助」查看（同一访客 10 分钟内去重）。实际曝光取决于页面访问量，不承诺固定曝光量。"}</li>
           </ul>
         </div>
@@ -612,7 +611,7 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
           </span>
           <h2 className="mt-3 font-display text-base font-extrabold text-foreground">{en ? "Sign in to book a slot" : "登录后即可购买赞助位"}</h2>
           <p className="mx-auto mt-1.5 max-w-md text-[13px] leading-6 text-muted-foreground">
-            {en ? "Sign in to feature your product, your developer profile, an approved event or an open bounty with points. New here? Create an account first." : "登录后可以投放自己名下的产品、开发者主页、已通过的活动或招募中的悬赏，用积分购买；还没有账号可以先免费注册。"}
+            {en ? "Sign in to feature your product, your developer profile or an approved official event with points. New here? Create an account first." : "登录后可以投放自己名下的产品、开发者主页或已通过的官方活动，用积分购买；还没有账号可以先免费注册。"}
           </p>
           <div className="mt-4 flex flex-wrap justify-center gap-2">
             <a href={p("/login/?next=/sponsor/", locale)} className="btn btn-accent btn-lg">
@@ -775,14 +774,14 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
         </p>
       </section>
 
-      {/* 选投放内容：产品 / 开发者主页 / 活动 / 悬赏 */}
+      {/* 选投放内容：产品 / 开发者主页 / 官方活动 */}
       <section className="mt-4 overflow-hidden card">
         <div className="border-b border-border bg-secondary/30 px-5 py-3.5">
           <h2 className="font-display text-[15px] font-bold text-foreground">{en ? "Pick what to feature" : "选择要投放的内容"}</h2>
           <p className="mt-0.5 text-[12px] text-muted-foreground">
             {en
-              ? "Feature your own listed product, your developer profile, an approved event that has not ended, or your open bounty."
-              : "可以投放自己名下的已收录产品、自己的开发者主页、已通过且未结束的活动，或自己发布且仍在招募中的悬赏。"}
+              ? "Feature your own listed product, your developer profile, or an approved official event that has not ended."
+              : "可以投放自己名下的已收录产品、自己的开发者主页，或已通过且未结束的官方活动。"}
           </p>
         </div>
         <div className="flex flex-wrap gap-1.5 border-b border-border px-5 py-3">
@@ -791,7 +790,6 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
               { key: "product", zh: "产品", en: "Products" },
               { key: "developer", zh: "开发者", en: "Developer" },
               { key: "event", zh: "活动", en: "Events" },
-              { key: "bounty", zh: "悬赏", en: "Bounties" },
             ] as const
           ).map((t) => (
             <button
@@ -825,8 +823,8 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
                       ? "No event to feature yet"
                       : "还没有可投放的活动"
                     : en
-                      ? "No bounty to feature yet"
-                      : "还没有可投放的悬赏"}
+                      ? "No item to feature yet"
+                      : "暂无可投放的内容"}
             </p>
             <p className="mt-1 text-[12px] text-muted-foreground">
               {kind === "product"
@@ -840,22 +838,18 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
                   : kind === "event"
                     ? en
                       ? "Only approved events that have not ended can be featured."
-                      : "发起活动并审核通过、尚未结束后就可以投放。"
+                      : "官方活动审核通过且尚未结束后就可以投放。"
                     : en
-                      ? "Only your open bounties with slots left can be featured."
-                      : "自己发布、仍在招募且还有剩余名额的悬赏可以投放。"}
+                      ? "Only approved official events that have not ended can be featured."
+                      : "已通过且尚未结束的官方活动可以投放。"}
             </p>
             {kind === "product" ? (
               <a href={p("/submit/", locale)} className="btn btn-accent mt-4">
                 {en ? "Submit a product" : "去提交产品"}
               </a>
             ) : kind === "event" ? (
-              <a href={p("/events/create/", locale)} className="btn btn-accent mt-4">
-                {en ? "Create an event" : "去发起活动"}
-              </a>
-            ) : kind === "bounty" ? (
-              <a href={p("/bounties/create/", locale)} className="btn btn-accent mt-4">
-                {en ? "Post a bounty" : "去发起悬赏"}
+              <a href={p("/events/", locale)} className="btn btn-accent mt-4">
+                {en ? "View official events" : "查看官方活动"}
               </a>
             ) : null}
           </div>

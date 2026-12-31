@@ -4,8 +4,8 @@
  *
  * Split out of World in 2026-12-08: World now holds updates + hot only,
  * the directory has its own nav entry right below World.
- * Old links /world/?tab=creators and /world/?u=<handle> are redirected
- * client-side by WorldHub.
+ * Developer profile links use /developers/?u=<handle>; old /world/* links
+ * are redirected to the events page by _redirects.
  */
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import Creators from "@/islands/Creators.tsx";

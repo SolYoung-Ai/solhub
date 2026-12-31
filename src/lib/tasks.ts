@@ -1,7 +1,7 @@
 /**
  * 任务中心数据层。
  *
- * 任务分阶段（新手 / 成长 / 社区共建 / 高阶），奖励统一为积分，
+ * 任务分阶段（新手 / 成长），奖励统一为积分，
  * 由服务端校验真实行为后一次性发放。
  */
 
@@ -16,7 +16,7 @@ export interface TaskReward {
   nameEn: string;
 }
 
-export type TaskStage = "starter" | "growth" | "community" | "advanced";
+export type TaskStage = "starter" | "growth";
 
 export type TaskStatus = "todo" | "claimable" | "claimed" | "login_required";
 

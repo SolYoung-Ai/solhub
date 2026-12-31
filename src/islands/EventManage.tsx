@@ -136,8 +136,8 @@ export default function EventManage({ locale = "zh" }: { locale?: Locale }) {
     return (
       <div className="container-page py-20 text-center">
         <p className="text-[15px] font-medium text-foreground">{error || (en ? "Not found" : "活动不存在")}</p>
-        <a href={p("/events/mine/", locale)} className="btn btn-outline btn-sm mt-4">
-          {en ? "My events" : "我的活动"}
+        <a href={p("/events/", locale)} className="btn btn-outline btn-sm mt-4">
+          {en ? "All events" : "全部活动"}
         </a>
       </div>
     );
@@ -148,11 +148,11 @@ export default function EventManage({ locale = "zh" }: { locale?: Locale }) {
   return (
     <div className="container-page max-w-4xl py-8">
       <a
-        href={p("/events/mine/", locale)}
+        href={p("/events/", locale)}
         className="mb-4 inline-flex items-center gap-1.5 text-[12px] text-muted-foreground transition-colors hover:text-foreground"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
-        {en ? "My events" : "我的活动"}
+        {en ? "All events" : "全部活动"}
       </a>
 
       <div className="flex flex-wrap items-start justify-between gap-3">

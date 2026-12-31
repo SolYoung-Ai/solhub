@@ -351,9 +351,22 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
   if (!user) {
     return (
       <div className="container-page py-20 text-center">
-        <p className="text-[15px] font-medium text-foreground">{en ? "Log in to create an event" : "登录后才能发起活动"}</p>
+        <p className="text-[15px] font-medium text-foreground">{en ? "Log in to manage events" : "登录后才能管理活动"}</p>
         <a href={p("/login/", locale)} className="btn btn-accent mt-4 px-4 text-xs">
           {en ? "Log in" : "去登录"}
+        </a>
+      </div>
+    );
+  }
+
+  if (!eventId && !user.isAdmin) {
+    return (
+      <div className="container-page py-20 text-center">
+        <p className="text-[15px] font-medium text-foreground">
+          {en ? "Events are published by SolHub officially only." : "活动目前仅支持官方发布，不支持用户自建。"}
+        </p>
+        <a href={p("/events/", locale)} className="btn btn-outline btn-sm mt-4">
+          {en ? "View official events" : "查看官方活动"}
         </a>
       </div>
     );
@@ -363,8 +376,8 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
     return (
       <div className="container-page py-20 text-center">
         <p className="text-[15px] font-medium text-foreground">{error}</p>
-        <a href={p("/events/mine/", locale)} className="btn btn-outline btn-sm mt-4">
-          {en ? "My events" : "我的活动"}
+        <a href={p("/events/", locale)} className="btn btn-outline btn-sm mt-4">
+          {en ? "All events" : "全部活动"}
         </a>
       </div>
     );
@@ -376,11 +389,11 @@ export default function EventForm({ locale = "zh" }: { locale?: Locale }) {
   return (
     <div className="container-page max-w-3xl py-8">
       <a
-        href={p(eventId ? "/events/mine/" : "/events/", locale)}
+        href={p("/events/", locale)}
         className="mb-4 inline-flex items-center gap-1.5 text-[12px] text-muted-foreground transition-colors hover:text-foreground"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
-        {eventId ? (en ? "My events" : "我的活动") : en ? "All events" : "全部活动"}
+        {en ? "All events" : "全部活动"}
       </a>
 
       <h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground">

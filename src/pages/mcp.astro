@@ -2,8 +2,8 @@
 /**
  * SolHub 官方 MCP（/mcp/）
  *
- * 让 AI 客户端直接查产品库、开发者、活动，也能在用户登录后代提交产品、
- * 发起活动。协议实现在 worker/mcp.js，页面只做说明与连接信息展示。
+ * 让 AI 客户端直接查产品库、开发者、官方活动，也能在用户登录后代提交产品。
+ * 协议实现在 worker/mcp.js，页面只做说明与连接信息展示。
  *
  * 内容必须与 worker/mcp.js 的 TOOLS 保持一致：改工具 / 改描述时同步改这里。
  */
@@ -26,8 +26,8 @@ const endpoint = "https://mcp.solhub.work/mcp";
 const catalogStats = catalogCounts(products);
 
 const metaDesc = en
-  ? `SolHub's official MCP server: connect Claude Code, Codex, Gemini CLI, Cursor, Copilot, Windsurf and 20+ AI clients to search ${catalogStats.total} listings (${catalogStats.indie} indie products and ${catalogStats.official} official SolHub listing), browse developers and events, and — after signing in — submit products or draft events.`
-  : `SolHub 官方 MCP：把 Claude Code、Codex、Gemini CLI、Cursor、Copilot、Windsurf 等 20+ 款 AI 客户端接到 SolHub，直接搜索 ${catalogStats.total} 个收录（${catalogStats.indie} 个独立产品、${catalogStats.official} 个 SolHub 官方产品）、浏览开发者与活动，登录后还能提交产品、发起活动。`;
+  ? `SolHub's official MCP server: connect Claude Code, Codex, Gemini CLI, Cursor, Copilot, Windsurf and 20+ AI clients to search ${catalogStats.total} listings (${catalogStats.indie} indie products and ${catalogStats.official} official SolHub listing), browse developers and official events, and — after signing in — submit products.`
+  : `SolHub 官方 MCP：把 Claude Code、Codex、Gemini CLI、Cursor、Copilot、Windsurf 等 20+ 款 AI 客户端接到 SolHub，直接搜索 ${catalogStats.total} 个收录（${catalogStats.indie} 个独立产品、${catalogStats.official} 个 SolHub 官方产品）、浏览开发者与官方活动，登录后还能提交产品。`;
 
 const worksWith = MCP_CLIENTS;
 
@@ -96,19 +96,13 @@ const tools = en
       {
         name: "list_events",
         kind: "public",
-        desc: "List events — recruiting, contests, meetups — with status and signup counts.",
+        desc: "List official events — recruiting, contests, meetups — with status and signup counts.",
         auth: "Public",
       },
       {
         name: "submit_product",
         kind: "login",
         desc: "Submit a product to the community catalog: reachability check, dedupe and Verified badge handled server-side. Up to 6 per account per hour.",
-        auth: "Sign-in",
-      },
-      {
-        name: "create_event",
-        kind: "login",
-        desc: "Create an event draft, or submit for review — publishing events is free during our cold-start period (7 / 15 / 30 / 60 days).",
         auth: "Sign-in",
       },
     ]
@@ -128,7 +122,7 @@ const tools = en
       {
         name: "list_events",
         kind: "public",
-        desc: "查看站内活动（招募、比赛、Meetup），含活动状态与报名人数。",
+        desc: "查看站内官方活动（招募、比赛、Meetup），含活动状态与报名人数。",
         auth: "公开",
       },
       {
@@ -137,19 +131,13 @@ const tools = en
         desc: "提交产品到社区目录：自动检测官网可访问性、防重复收录并判定黄V；同一账号每小时最多 6 个。",
         auth: "需登录",
       },
-      {
-        name: "create_event",
-        kind: "login",
-        desc: "创建活动草稿或提交审核：冷启动期发布活动免费（可选 7 / 15 / 30 / 60 天）。",
-        auth: "需登录",
-      },
     ];
 
 const faqs = en
   ? [
       {
         q: "What is the SolHub MCP server?",
-        a: `It connects AI tools such as Claude Code, Codex, Cursor and VS Code to SolHub over the Model Context Protocol. Your assistant can search ${catalogStats.total} listings (${catalogStats.indie} indie products and ${catalogStats.official} official SolHub listing), browse the developer directory and check events — and once you sign in, submit products or draft events.`,
+        a: `It connects AI tools such as Claude Code, Codex, Cursor and VS Code to SolHub over the Model Context Protocol. Your assistant can search ${catalogStats.total} listings (${catalogStats.indie} indie products and ${catalogStats.official} official SolHub listing), browse the developer directory and check official events — and once you sign in, submit products.`,
       },
       {
         q: "Can my assistant submit or change things for me?",
@@ -175,7 +163,7 @@ const faqs = en
   : [
       {
         q: "SolHub MCP 服务器是什么？",
-        a: `它通过模型上下文协议（MCP）把 Claude Code、Codex、Cursor、VS Code 等 AI 工具接到 SolHub。助理可以搜 ${catalogStats.total} 个收录（${catalogStats.indie} 个独立产品 + ${catalogStats.official} 个 SolHub 官方产品）、看开发者名录和活动；登录后还能代你提交产品、发起活动。`,
+        a: `它通过模型上下文协议（MCP）把 Claude Code、Codex、Cursor、VS Code 等 AI 工具接到 SolHub。助理可以搜 ${catalogStats.total} 个收录（${catalogStats.indie} 个独立产品 + ${catalogStats.official} 个 SolHub 官方产品）、看开发者名录和官方活动；登录后还能代你提交产品。`,
       },
       {
         q: "我的AI助理能替我发布或修改内容吗？",

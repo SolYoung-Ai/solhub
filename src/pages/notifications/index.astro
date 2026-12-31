@@ -13,7 +13,7 @@ const en = usesEnglishCopy(locale);
 
 <BaseLayout
   title={en ? "Notifications · SolHub" : "通知 · SolHub"}
-  description={en ? "Favorites, comments, bounty and Arena updates for your SolHub account." : "SolHub 账号通知：收藏、评论、悬赏与擂台结果。"}
+  description={en ? "Favorites, comments and event updates for your SolHub account." : "SolHub 账号通知：收藏、评论与活动通知。"}
   route="/notifications/"
   locale={locale}
 >
@@ -23,7 +23,7 @@ const en = usesEnglishCopy(locale);
         {en ? "Notifications" : "通知"}
       </h1>
       <p class="mt-1 text-[13px] text-muted-foreground">
-        {en ? "Favorites, bounty updates and Arena results." : "产品被收藏、悬赏收到反馈或被采纳、擂台结果都会通知你。"}
+        {en ? "Favorites and event updates." : "产品被收藏、活动通知等都会通知你。"}
       </p>
     </div>
     <NotificationsPage client:load locale={locale} />

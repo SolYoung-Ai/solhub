@@ -43,3 +43,42 @@
 /ko/ads/ /ko/sponsor/ 301
 /ko/ads/mine /ko/sponsor/mine/ 301
 /ko/ads/mine/ /ko/sponsor/mine/ 301
+
+# 社区 / 擂台 / 悬赏已下线 → 官方活动
+/world /events/ 301
+/world/ /events/ 301
+/en/world /en/events/ 301
+/en/world/ /en/events/ 301
+/ja/world /ja/events/ 301
+/ja/world/ /ja/events/ 301
+/ko/world /ko/events/ 301
+/ko/world/ /ko/events/ 301
+/zh-tw/world /zh-tw/events/ 301
+/zh-tw/world/ /zh-tw/events/ 301
+/bounties/* /events/ 301
+/en/bounties/* /en/events/ 301
+/ja/bounties/* /ja/events/ 301
+/ko/bounties/* /ko/events/ 301
+/zh-tw/bounties/* /zh-tw/events/ 301
+
+# 自建活动入口已下线 → 官方活动
+/events/create /events/ 301
+/events/create/ /events/ 301
+/en/events/create /en/events/ 301
+/en/events/create/ /en/events/ 301
+/ja/events/create /ja/events/ 301
+/ja/events/create/ /ja/events/ 301
+/ko/events/create /ko/events/ 301
+/ko/events/create/ /ko/events/ 301
+/zh-tw/events/create /zh-tw/events/ 301
+/zh-tw/events/create/ /zh-tw/events/ 301
+/events/mine /events/ 301
+/events/mine/ /events/ 301
+/en/events/mine /en/events/ 301
+/en/events/mine/ /en/events/ 301
+/ja/events/mine /ja/events/ 301
+/ja/events/mine/ /ja/events/ 301
+/ko/events/mine /ko/events/ 301
+/ko/events/mine/ /ko/events/ 301
+/zh-tw/events/mine /zh-tw/events/ 301
+/zh-tw/events/mine/ /zh-tw/events/ 301

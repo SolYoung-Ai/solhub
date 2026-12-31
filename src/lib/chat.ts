@@ -8,14 +8,13 @@
  *   - 分析是「一次任务」，结果要存库、可回看；
  *   - 对话是「多轮聊天」，消息本身不上服务端存储（留在浏览器本地），
  *     服务端只记每天用了几条（`chat:quota:<sid>:<day>`）；
- *   - 助理可以输出待确认动作，用户点确认后才调用 /publish、/events、/bounties/create。
+ *   - 助理可以输出待确认动作，用户点确认后才调用 /publish 提交产品。
  */
 
 import { request, NET_ERROR } from "@/lib/net";
 import type { Locale } from "@/i18n";
 import { usesEnglishCopy } from "@/i18n";
 import { base } from "@/lib/api-base";
-import { EVENT_CATEGORIES, EVENT_PLANS } from "@/lib/events";
 import { productCategories } from "@/data/product-categories";
 
 export interface ChatTurn {
@@ -184,50 +183,23 @@ export async function streamChat(opts: {
 /* ---------------- 助理可执行动作（模型输出 → 用户确认 → 调现有接口） ----------------
    模型只在回答末尾输出一个 <solhub_action>{...}</solhub_action> 块；
    这里负责把它从正文里拆出来、校验字段，并渲染成确认卡片。
-   真正的提交必须等用户点确认，复用 /publish、/events、/bounties/create，
+   真正的提交必须等用户点确认，复用 /publish，
    校验、限流、积分扣费与网页端完全同一条路径。 */
 
-export type AssistantAction =
-  | {
-      type: "submit_product";
-      data: {
-        name: string;
-        websiteUrl: string;
-        shortDescription: string;
-        description: string;
-        category: string;
-        tags: string[];
-      };
-    }
-  | {
-      type: "create_event";
-      data: {
-        title: string;
-        summary: string;
-        description: string;
-        category: string;
-        durationDays: 7 | 15 | 30 | 60;
-        tags: string[];
-        audience: string;
-        submit: boolean;
-        location: string;
-        contactEmail: string;
-      };
-    }
-  | {
-      type: "create_bounty";
-      data: {
-        title: string;
-        desc: string;
-        unit: number;
-        slots: number;
-        productSlug: string;
-      };
-    };
+export type AssistantAction = {
+  type: "submit_product";
+  data: {
+    name: string;
+    websiteUrl: string;
+    shortDescription: string;
+    description: string;
+    category: string;
+    tags: string[];
+  };
+};
 
 const ACTION_OPEN = "<solhub_action>";
 const ACTION_RE = /<solhub_action>([\s\S]*?)<\/solhub_action>/i;
-const BOUNTY_UNITS = [100, 200, 400];
 
 function asText(v: unknown, max: number): string {
   return typeof v === "string" ? v.trim().slice(0, max) : "";
@@ -268,44 +240,6 @@ function normalizeAssistantAction(jsonText: string): AssistantAction | null {
         category,
         tags: asTags(d.tags, 8),
       },
-    };
-  }
-
-  if (obj.type === "create_event") {
-    const title = asText(d.title, 80);
-    if (title.length < 4) return null;
-    const daysRaw = Number(d.durationDays);
-    const durationDays = (EVENT_PLANS.some((p) => p.days === daysRaw) ? daysRaw : 7) as 7 | 15 | 30 | 60;
-    const cat = asText(d.category, 20);
-    const category = EVENT_CATEGORIES.some((c) => c.key === cat) ? cat : "other";
-    return {
-      type: "create_event",
-      data: {
-        title,
-        summary: asText(d.summary, 120),
-        description: asText(d.description, 8000),
-        category,
-        durationDays,
-        tags: asTags(d.tags, 6),
-        audience: asText(d.audience, 120),
-        submit: d.submit !== false,
-        location: asText(d.location, 120),
-        contactEmail: asText(d.contactEmail, 160),
-      },
-    };
-  }
-
-  if (obj.type === "create_bounty") {
-    const title = asText(d.title, 60);
-    const desc = asText(d.desc, 500);
-    if (title.length < 4 || desc.length < 10) return null;
-    const unitRaw = Number(d.unit);
-    const unit = BOUNTY_UNITS.includes(unitRaw) ? unitRaw : 100;
-    const slotsRaw = Math.floor(Number(d.slots));
-    const slots = slotsRaw >= 1 && slotsRaw <= 5 ? slotsRaw : 1;
-    return {
-      type: "create_bounty",
-      data: { title, desc, unit, slots, productSlug: asText(d.productSlug, 80) },
     };
   }
 
@@ -352,40 +286,8 @@ export async function executeAssistantAction(
   locale: Locale = "zh",
 ): Promise<ActionRunResult> {
   const en = usesEnglishCopy(locale);
-  let path = "";
-  let payload: Record<string, unknown> = {};
-  if (action.type === "submit_product") {
-    path = "/publish";
-    payload = { ...action.data };
-  } else if (action.type === "create_event") {
-    path = "/events";
-    payload = {
-      title: action.data.title,
-      summary: action.data.summary,
-      description: action.data.description,
-      cover: "",
-      category: action.data.category,
-      tags: action.data.tags,
-      durationDays: action.data.durationDays,
-      audience: action.data.audience,
-      eligibility: { requireEmailVerified: true, requireProduct: false, customText: "" },
-      capacity: 0,
-      registrationMode: "open",
-      formFields: [],
-      location: action.data.location,
-      contactEmail: action.data.contactEmail,
-      submit: action.data.submit,
-    };
-  } else {
-    path = "/bounties/create";
-    payload = {
-      title: action.data.title,
-      desc: action.data.desc,
-      unit: action.data.unit,
-      slots: action.data.slots,
-      ...(action.data.productSlug ? { productSlug: action.data.productSlug } : {}),
-    };
-  }
+  const path = "/publish";
+  const payload: Record<string, unknown> = { ...action.data };
 
   try {
     const res = await request(
@@ -407,29 +309,11 @@ export async function executeAssistantAction(
         balance: typeof data.balance === "number" ? data.balance : undefined,
       };
     }
-    if (action.type === "submit_product") {
-      return {
-        ok: true,
-        slug: String(data.product?.slug || ""),
-        charged: Number(data.charged) || 0,
-        balance: typeof data.balanceAfter === "number" ? data.balanceAfter : undefined,
-      };
-    }
-    if (action.type === "create_event") {
-      return {
-        ok: true,
-        slug: String(data.slug || ""),
-        id: String(data.id || ""),
-        status: String(data.status || ""),
-        price: Number(data.price) || 0,
-        charged: typeof data.paid === "number" ? data.paid : undefined,
-        balance: typeof data.balance === "number" ? data.balance : undefined,
-      };
-    }
     return {
       ok: true,
-      id: String(data.bounty?.id || ""),
-      balance: typeof data.balance === "number" ? data.balance : undefined,
+      slug: String(data.product?.slug || ""),
+      charged: Number(data.charged) || 0,
+      balance: typeof data.balanceAfter === "number" ? data.balanceAfter : undefined,
     };
   } catch {
     return { ok: false, error: NET_ERROR };

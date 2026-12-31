@@ -29,13 +29,13 @@ export function normalizeAdTargetType(v: unknown): AdTargetType {
   return v === "developer" || v === "event" || v === "bounty" ? v : "product";
 }
 
-/** 卡片按钮文案按投放类型区分：产品「访问」/ 开发者「查看主页」/ 活动「查看活动」/ 悬赏「查看悬赏」 */
+/** 卡片按钮文案按投放类型区分：产品「访问」/ 开发者「查看主页」/ 活动「查看活动」 */
 export function adCtaLabel(type: AdTargetType | string | undefined, en: boolean): string {
   const t = normalizeAdTargetType(type);
   if (en) {
-    return t === "event" ? "View event" : t === "developer" ? "View profile" : t === "bounty" ? "View bounty" : "Visit";
+    return t === "event" ? "View event" : t === "developer" ? "View profile" : "Visit";
   }
-  return t === "event" ? "查看活动" : t === "developer" ? "查看主页" : t === "bounty" ? "查看悬赏" : "访问";
+  return t === "event" ? "查看活动" : t === "developer" ? "查看主页" : "访问";
 }
 
 export interface ActiveSponsorData {

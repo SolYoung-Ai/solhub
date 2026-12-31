@@ -2440,18 +2440,16 @@ function chatSystemPrompt(locale, ctxText, siteText) {
       "4. When the user should open a page, give the site path (e.g. /submit/, /my-products/, /wallet/, /chat/, /events/).",
       "5. Only use the numbers in the user context. Never invent stats, views or rankings for their products.",
       "6. Never make up page content. If Site content is missing or says it failed, say you could not read the page and ask for a one-line description instead.",
-      "7. You can prepare actions for the user to confirm: submitting a product, creating an event, or posting a bounty. Nothing runs until the user clicks confirm in the confirmation card — never say it is already submitted or paid.",
+      "7. You can prepare one action for the user to confirm: submitting a product. Nothing runs until the user clicks confirm in the confirmation card — never say it is already submitted or paid.",
       "",
       "Action block (only when the user clearly asks you to publish/upload/create and the key info is available):",
       "Append exactly one block at the very end of your reply, strict JSON inside the tags, not inside a Markdown code fence:",
       '<solhub_action>{"type":"submit_product","data":{...}}</solhub_action>',
-      'For example: <solhub_action>{"type":"create_event","data":{"title":"...","summary":"...","description":"...","category":"meetup","durationDays":7,"tags":["AI"],"audience":"...","submit":true}}</solhub_action>',
-      "Keep the visible reply short: say what you prepared and what it costs. If required info is missing (e.g. product URL or bounty budget), ask first — never invent it. Never emit a block for general advice or copywriting.",
+      'For example: <solhub_action>{"type":"submit_product","data":{"name":"...","websiteUrl":"https://...","shortDescription":"...","description":"...","category":"dev-env","tags":["AI"]}}</solhub_action>',
+      "Keep the visible reply short: say what you prepared and what it costs. If required info is missing (e.g. product URL), ask first — never invent it. Never emit a block for general advice or copywriting.",
       "Supported actions:",
       "1) submit_product — data: name (required), websiteUrl (required, public http/https URL), shortDescription (one-liner, max 120 chars), description (longer intro), category (one slug: ai-chat, ai-agent, ai-create, design-inspiration, design-ui, design-assets, design-motion, design-tool, create-video, create-audio, create-practice, dev-env, dev-code, work-docs, work-write, work-flow, util-net, util-calc, util-social, fun-explore, fun-play, fun-test, personal-site, personal-growth), tags (array, max 8). Cost: first 3 products are free, 200 pts each after that.",
-      "2) create_event — data: title (required, 4–80 chars), summary (max 120), description (full details), category (recruit|meetup|workshop|contest|other), durationDays (7|15|30|60; free during cold start), tags (max 6), audience, submit (true = submit for review; default true; false only if the user asks for a draft).",
-      "3) create_bounty — data: title (required, 4–60 chars), desc (required, at least 10 chars, what feedback is wanted), unit (100|200|400 pts per accepted reply, default 100), slots (1–5, default 1), productSlug (optional, only one of the user's own product slugs from the user context). Escrow total = unit × slots.",
-      "",
+            "",
       manual,
       "",
       `Site pages: ${pages}`,
@@ -2477,18 +2475,16 @@ function chatSystemPrompt(locale, ctxText, siteText) {
     "4. 需要用户去某个页面时，直接给站内路径（如 /submit/、/my-products/、/wallet/、/chat/、/events/）。",
     "5. 只用「用户数据」里给出的数字。绝不臆造他的产品数据、浏览量、排名。",
     "6. 绝不编造页面内容。如果「网站内容」缺失或写着读取失败，就说读不到这个页面，请他补一句话介绍。",
-    "7. 你可以准备待确认的动作：提交产品上架、创建活动、发布悬赏。用户点确认卡片前不会执行，绝不能声称已经提交或已经扣费。",
+    "7. 你可以准备待确认的动作：提交产品上架。用户点确认卡片前不会执行，绝不能声称已经提交或已经扣费。",
     "",
     "动作块（只有用户明确要你帮忙上架/发布/创建，且关键信息足够时才输出；只咨询或要文案时不要输出）：",
     "在回答最后附上且只附上一个动作块；标签内必须是严格合法的 JSON，不要用 Markdown 代码块包起来：",
     '<solhub_action>{"type":"submit_product","data":{...}}</solhub_action>',
-    '例如：<solhub_action>{"type":"create_event","data":{"title":"...","summary":"...","description":"...","category":"meetup","durationDays":7,"tags":["AI"],"audience":"...","submit":true}}</solhub_action>',
-    "正文保持简短：说明你准备了什么、需要多少积分。缺必填信息（如产品官网、悬赏预算）就先追问，绝不编造。",
+    '例如：<solhub_action>{"type":"submit_product","data":{"name":"...","websiteUrl":"https://...","shortDescription":"...","description":"...","category":"dev-env","tags":["AI"]}}</solhub_action>',
+    "正文保持简短：说明你准备了什么、需要多少积分。缺必填信息（如产品官网）就先追问，绝不编造。",
     "支持的动作：",
     "1) submit_product：data 字段 name（必填，产品名）、websiteUrl（必填，http/https 公网可访问官网）、shortDescription（一句话介绍 ≤120 字）、description（详细介绍）、category（只能从这些选一个：ai-chat、ai-agent、ai-create、design-inspiration、design-ui、design-assets、design-motion、design-tool、create-video、create-audio、create-practice、dev-env、dev-code、work-docs、work-write、work-flow、util-net、util-calc、util-social、fun-explore、fun-play、fun-test、personal-site、personal-growth）、tags（字符串数组，最多 8 个）。费用：前 3 个产品免费，第 4 个起每个 200 积分。",
-    "2) create_event：data 字段 title（必填，4–80 字）、summary（≤120 字）、description（完整活动正文）、category（recruit|meetup|workshop|contest|other）、durationDays（7|15|30|60，冷启动期免费发布）、tags（最多 6 个）、audience（适合人群）、submit（true=提交审核，默认 true；用户说先存草稿才用 false）。",
-    "3) create_bounty：data 字段 title（必填，4–60 字）、desc（必填，≥10 字，说清要什么反馈）、unit（每条反馈悬赏 100|200|400 积分，默认 100）、slots（名额 1–5，默认 1）、productSlug（可选，只能填用户自己名下的产品 slug，从用户数据里选，不确定就省略）。托管费用 = unit × slots。",
-    "",
+        "",
     manual,
     "",
     `站内页面：${pages}`,
@@ -4339,10 +4335,8 @@ async function taskClaimsWrite(env, sid, claims) {
 }
 
 /* ---------------- 任务中心（分阶段；完成真实行为后领取积分，每项一次） ----------------
-   - 新手任务（starter）：完善资料、设置头像、验证邮箱、填写个人网站、关注 3 位、发布首个产品、写悬赏反馈、邀请 1 位
-   - 成长任务（growth）：关注 10/30 位、发布 3/5/10 个产品、助推自己的产品、邀请 3/10 位、解锁黄V认证
-   - 社区共建（community）：悬赏反馈 3/10 条、反馈被采纳 1/3 次、参加擂台 1/3 次、发起悬赏 1/3 笔
-   - 高阶任务（advanced）：每周擂台冠军、发布活动并通过审核 */
+   - 新手任务（starter）：完善资料、设置头像、验证邮箱、填写个人网站、关注 3 位、发布首个产品、邀请 1 位
+   - 成长任务（growth）：关注 10/30 位、发布 3/5/10 个产品、助推自己的产品、邀请 3/10 位、解锁黄V认证 */
 const REWARD_TASK_CONDITIONS = {
   profile: { zh: "完善个人资料（简介 + 头像或个人网站）", en: "Complete profile", unitZh: "", unitEn: "", action: "profile" },
   avatar: { zh: "设置个人头像", en: "Set an avatar", unitZh: "个", unitEn: "avatar", action: "profile" },
@@ -4443,20 +4437,6 @@ const DEFAULT_REWARD_TASKS = [
     descEn: "Submit an indie product; once verified and listed, claim 100 points",
     reward: { points: 100 },
     value: 4,
-    difficulty: 2,
-  },
-  {
-    id: "feedback",
-    stage: "starter",
-    condition: "feedback",
-    target: 1,
-    enabled: true,
-    title: "给一条悬赏写反馈",
-    titleEn: "Answer one bounty",
-    desc: "在世界 → 悬赏给任意悬赏提交一条真实反馈",
-    descEn: "Submit one genuine reply to any bounty in World → Bounties",
-    reward: { points: 100 },
-    value: 3,
     difficulty: 2,
   },
   {
@@ -4598,146 +4578,6 @@ const DEFAULT_REWARD_TASKS = [
     reward: { points: 100 },
     value: 3,
     difficulty: 2,
-  },
-  {
-    id: "feedback_3",
-    stage: "community",
-    condition: "feedback",
-    target: 3,
-    enabled: true,
-    title: "给悬赏写 3 条反馈",
-    titleEn: "Reply to 3 bounties",
-    desc: "认真给 3 条悬赏写出可执行的反馈，帮独立开发者改进产品",
-    descEn: "Write 3 useful replies to bounties and help indie makers improve",
-    reward: { points: 200 },
-    value: 4,
-    difficulty: 2,
-  },
-  {
-    id: "feedback_10",
-    stage: "community",
-    condition: "feedback",
-    target: 10,
-    enabled: true,
-    title: "给悬赏写 10 条反馈",
-    titleEn: "Reply to 10 bounties",
-    desc: "持续给站内悬赏写出可执行的反馈，累计 10 条即可领取 300 积分",
-    descEn: "Keep writing useful replies to bounties — 10 replies earn 300 pts",
-    reward: { points: 300 },
-    value: 5,
-    difficulty: 3,
-  },
-  {
-    id: "feedback_accepted",
-    stage: "community",
-    condition: "feedback_accepted",
-    target: 1,
-    enabled: true,
-    title: "悬赏反馈被采纳 1 次",
-    titleEn: "Get one bounty reply accepted",
-    desc: "你的反馈被悬赏发布者采纳，说明它真的解决了问题",
-    descEn: "Have one of your bounty replies accepted by the product owner",
-    reward: { points: 400 },
-    value: 5,
-    difficulty: 3,
-  },
-  {
-    id: "feedback_accepted_3",
-    stage: "community",
-    condition: "feedback_accepted",
-    target: 3,
-    enabled: true,
-    title: "悬赏反馈被采纳 3 次",
-    titleEn: "Get 3 bounty replies accepted",
-    desc: "累计 3 条反馈被悬赏发布者采纳，领取 600 积分",
-    descEn: "Have 3 of your bounty replies accepted to claim 600 pts",
-    reward: { points: 600 },
-    value: 5,
-    difficulty: 4,
-  },
-  {
-    id: "arena_join",
-    stage: "community",
-    condition: "arena_join",
-    target: 1,
-    enabled: true,
-    title: "参加 1 次每周擂台",
-    titleEn: "Join the weekly Arena once",
-    desc: "带一个自己的产品报名每周新品擂台，和其他产品比一比本周新增收藏",
-    descEn: "Enter one of your products into the weekly Arena",
-    reward: { points: 100 },
-    value: 4,
-    difficulty: 2,
-  },
-  {
-    id: "arena_join_3",
-    stage: "community",
-    condition: "arena_join",
-    target: 3,
-    enabled: true,
-    title: "参加 3 次每周擂台",
-    titleEn: "Join 3 weekly Arenas",
-    desc: "连续带产品参加 3 期每周新品擂台，累计领取 300 积分",
-    descEn: "Enter your products into 3 weekly Arenas to earn 300 pts",
-    reward: { points: 300 },
-    value: 5,
-    difficulty: 3,
-  },
-  {
-    id: "bounty_post",
-    stage: "community",
-    condition: "bounty_post",
-    target: 1,
-    enabled: true,
-    title: "发起 1 笔悬赏",
-    titleEn: "Post one bounty",
-    desc: "在悬赏里托管积分，用真实反馈来打磨你的产品",
-    descEn: "Post a bounty with escrowed points to collect real feedback",
-    reward: { points: 100 },
-    value: 4,
-    difficulty: 2,
-  },
-  {
-    id: "bounty_post_3",
-    stage: "community",
-    condition: "bounty_post",
-    target: 3,
-    enabled: true,
-    title: "发起 3 笔悬赏",
-    titleEn: "Post 3 bounties",
-    desc: "为产品或社区累计发起 3 笔悬赏，用真实反馈打磨作品",
-    descEn: "Post 3 bounties to collect real feedback for your products",
-    reward: { points: 200 },
-    value: 5,
-    difficulty: 3,
-  },
-  {
-    id: "arena_win",
-    stage: "advanced",
-    condition: "arena_win",
-    target: 1,
-    enabled: true,
-    title: "获得 1 次每周擂台冠军",
-    titleEn: "Win the weekly Arena once",
-    desc: "在每周新品擂台里拿下本周新增收藏第一",
-    descEn: "Finish first in a weekly Arena with the most new favorites",
-    reward: { points: 600 },
-    value: 5,
-    difficulty: 5,
-  },
-  {
-    id: "event_host",
-    stage: "advanced",
-    condition: "event_host",
-    target: 1,
-    enabled: true,
-    title: "发布 1 场活动并通过审核",
-    titleEn: "Host a published event",
-    desc: "在活动页发起一场活动（招募 / 比赛 / 工作坊 / 聚会），审核通过后公开",
-    descEn: "Host an event (recruiting, contest, workshop or meetup) and get it approved",
-    reward: { points: 500 },
-    value: 5,
-    difficulty: 5,
   },
 ];
 
@@ -6424,6 +6264,12 @@ async function handleApiInner(request, env, ctx) {
 
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: corsFor(request) });
+    }
+
+    /* 社区页已整体下线：擂台与悬赏功能不再提供 */
+    if (url.pathname === "/arena" || url.pathname.startsWith("/arena/") ||
+        url.pathname === "/bounties" || url.pathname.startsWith("/bounties/")) {
+      return json(request, { error: "社区功能已下线", retired: true }, 410);
     }
 
     /* 高频/高成本接口限流：必须放在鉴权和任何 KV 读之前，429 本身不产生 KV read */
@@ -11233,9 +11079,10 @@ async function handleApiInner(request, env, ctx) {
       const limit = Math.min(50, Math.max(1, Number(url.searchParams.get("limit")) || 24));
       const offset = Math.max(0, Number(url.searchParams.get("offset")) || 0);
 
-      let items = all.filter((e) => e && e.status === "published");
+      /* 只展示官方活动：用户自建活动已下线，历史用户活动不再公开 */
+      let items = all.filter((e) => e && e.status === "published" && e.ownerType === "official");
       if (state !== "all") items = items.filter((e) => eventState(e, now) === state);
-      if (type !== "all") items = items.filter((e) => e.ownerType === type);
+      if (type !== "all" && type !== "official") items = [];
       if (cat) items = items.filter((e) => e.category === cat);
       if (q) {
         items = items.filter((e) =>
@@ -11320,6 +11167,9 @@ async function handleApiInner(request, env, ctx) {
       if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
       const identity = await getIdentity(request, env);
       if (!identity) return json(request, { error: "请先登录" }, 401);
+      if (!isAdminLogin(env, identity.login)) {
+        return json(request, { error: "目前仅支持官方发布活动，不再支持用户自建活动" }, 403);
+      }
       let body = {};
       try { body = await request.json(); } catch { return json(request, { error: "invalid json" }, 400); }
       const err = eventInputError(body);
@@ -11329,7 +11179,7 @@ async function handleApiInner(request, env, ctx) {
       if (all.length >= EVENTS_MAX) return json(request, { error: "活动数量已达上限，请稍后再试" }, 400);
 
       const sid = identity.login;
-      const admin = isAdminLogin(env, sid);
+      const admin = true;
       const u = await kvGetJSON(env, `user:${sid}`, null, true);
       const handle = (u && u.handle) || identity.user.handle || handleFromEmail(sid);
       const name = (u && u.displayName) || identity.user.displayName || handle;
@@ -11427,7 +11277,9 @@ async function handleApiInner(request, env, ctx) {
       const sid = identity ? identity.login : "";
       const admin = !!sid && isAdminLogin(env, sid);
       const canManage = !!sid && ((await isEventOwner(env, ev, identity)) || admin);
-      if (ev.status !== "published" && !canManage) return json(request, { error: "活动不存在或尚未发布" }, 404);
+      if ((ev.status !== "published" || ev.ownerType !== "official") && !canManage) {
+        return json(request, { error: "活动不存在或尚未发布" }, 404);
+      }
 
       const now = Date.now();
       const regs = (await kvGetJSON(env, eventRegsKey(ev.id), [])) || [];
@@ -11940,13 +11792,12 @@ async function handleApiInner(request, env, ctx) {
       const u = await kvGetJSON(env, `user:${sid}`, null, true);
       const handle = (u && u.handle) || handleFromEmail(sid);
       const imgBase = apiBaseOf(request, env);
-      const [community, index, all, snap, events, bounties] = await Promise.all([
+      const [community, index, all, snap, events] = await Promise.all([
         readCommunity(env),
         readProductIndex(env),
         kvGetJSON(env, ADS_KEY, []) || [],
         walletSnapshot(env, sid),
         kvGetJSON(env, EVENTS_KEY, []) || [],
-        readBounties(env),
       ]);
       const nowMs = Date.now();
       const livePosLeft = new Map(adLivePositions(all, "left").map((x) => [x.ad.id, x.pos]));
@@ -12042,11 +11893,6 @@ async function handleApiInner(request, env, ctx) {
           icon: absIcon(e.cover),
           url: `${SITE_BASE}/events/detail/?slug=${encodeURIComponent(e.slug)}`,
         });
-      }
-      for (const b of Array.isArray(bounties) ? bounties : []) {
-        if (!bountyAdOpen(b, nowMs)) continue;
-        if (!(await recordOwnedBy(env, b, identity, ["ownerUid"], ["owner", "ownerHandle"]))) continue;
-        uniq.push({ type: "bounty", ...bountyAdTarget(b) });
       }
       return json(request, {
         ok: true,
@@ -12264,16 +12110,7 @@ async function handleApiInner(request, env, ctx) {
           url: `${SITE_BASE}/events/detail/?slug=${encodeURIComponent(ev.slug)}`,
         };
       } else if (targetType === "bounty") {
-        const bounties = await readBounties(env);
-        const b = bounties.find((x) => x && x.id === slug);
-        if (!b) return json(request, { error: "悬赏不存在或已删除" }, 404);
-        if (!(await recordOwnedBy(env, b, identity, ["ownerUid"], ["owner", "ownerHandle"]))) {
-          return json(request, { error: "只能投放你自己发布的悬赏" }, 403);
-        }
-        if (!bountyAdOpen(b)) {
-          return json(request, { error: "只能投放招募中且还有剩余名额的悬赏" }, 400);
-        }
-        target = bountyAdTarget(b);
+        return json(request, { error: "悬赏功能已下线" }, 410);
       } else {
         const delisted = new Set(
           (Array.isArray(community) ? community : [])

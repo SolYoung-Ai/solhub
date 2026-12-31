@@ -390,13 +390,6 @@ export function cancelRegistration(id: string) {
   });
 }
 
-export function myEvents() {
-  return call<{
-    created: EventCard[];
-    joined: { event: EventCard; reg: { id: string; status: RegistrationStatus; at: string } }[];
-  }>("/events/mine");
-}
-
 export function eventRegistrations(id: string) {
   return call<{
     event: { id: string; title: string; slug: string; capacity: number; registrationMode: string };

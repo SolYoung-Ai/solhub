@@ -89,7 +89,7 @@ export function bumpLocal(slug: string, delta: number): FavCountMap {
 export function reportFav(slug: string, on: boolean): void {
   if (!slug || typeof slug !== "string") return;
   try {
-    /* 带上登录会话：登录且已验证邮箱的收藏会被计入擂台票数 */
+    /* 带上登录会话：便于服务端按登录态记录收藏 */
     const headers: Record<string, string> = { "content-type": "application/json" };
     let credentials: RequestCredentials = "include";
     try {

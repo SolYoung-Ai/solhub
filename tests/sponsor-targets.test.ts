@@ -240,14 +240,10 @@ describe("赞助位投放内容类型", () => {
     const types = options.map((o: any) => `${o.type}:${o.slug}`);
     expect(types).toContain("developer:me");
     expect(types).toContain("event:my-event-1");
-    expect(types).toContain("bounty:b-open");
     expect(types).not.toContain("event:other-event");
     expect(types).not.toContain("event:ended-event");
     expect(types).not.toContain("event:pending-event");
-    expect(types).not.toContain("bounty:b-other");
-    expect(types).not.toContain("bounty:b-expired");
-    expect(types).not.toContain("bounty:b-full");
-    expect(types).not.toContain("bounty:b-closed");
+    expect(types.some((t: string) => t.startsWith("bounty:"))).toBe(false);
     const dev = options.find((o: any) => o.type === "developer");
     expect(dev.url).toContain("/developers/?u=me");
   });
@@ -307,33 +303,14 @@ describe("赞助位投放内容类型", () => {
       cookie: "test-session",
       body: { targetType: "bounty", slug: "b-open", side: "right", days: 7 },
     });
-    expect(bounty.status).toBe(200);
-    expect(bounty.body.slot.targetType).toBe("bounty");
-    expect(bounty.body.slot.url).toContain("/world/?tab=bounty");
-    expect(bounty.body.slot.desc).toContain("100 积分/条");
-
-    const otherBounty = await call(env, "/api/sponsor/buy", {
-      method: "POST",
-      cookie: "test-session",
-      body: { targetType: "bounty", slug: "b-other", side: "right", days: 7 },
-    });
-    expect(otherBounty.status).toBe(403);
-
-    for (const bad of ["b-expired", "b-full", "b-closed"]) {
-      const res = await call(env, "/api/sponsor/buy", {
-        method: "POST",
-        cookie: "test-session",
-        body: { targetType: "bounty", slug: bad, side: "right", days: 7 },
-      });
-      expect(res.status).toBe(400);
-    }
+    expect(bounty.status).toBe(410);
 
     const active = await call(env, "/api/sponsor/active");
     expect(active.status).toBe(200);
     const types = (active.body.ads || []).map((a: any) => `${a.side}:${a.targetType}:${a.name}`);
     expect(types).toContain("left:developer:Me");
     expect(types).toContain("right:event:My Event");
-    expect(types).toContain("right:bounty:Test bounty");
+    expect(types.some((t: string) => t.includes(":bounty:"))).toBe(false);
   });
 
   it("位置固定且分档定价：顶部 1800 起、靠前 1500 起、标准 1200 起，同位置不可重复售卖", async () => {

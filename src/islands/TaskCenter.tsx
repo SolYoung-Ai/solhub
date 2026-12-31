@@ -1,7 +1,7 @@
 /**
  * 任务中心
  *
- * 任务分阶段（新手 / 成长 / 社区共建 / 高阶），奖励统一为积分；
+ * 任务分阶段（新手 / 成长），奖励统一为积分；
  * 右上角「领取」由 Worker 校验行为是否真实完成，每项任务只能领一次；
  * 领取后的任务从默认列表移除，收进「已完成」视图。
  */
@@ -13,11 +13,9 @@ import {
   CheckCircle2,
   Gift,
   Loader2,
-  MessageSquare,
   Package,
   RefreshCw,
   Sparkles,
-  Swords,
   Trophy,
   User,
   UserPlus,
@@ -30,13 +28,11 @@ import { claimTask, fetchTasks, type TaskItem, type TaskStage } from "@/lib/task
 import type { Locale } from "@/i18n";
 import { usesEnglishCopy } from "@/i18n";
 
-const STAGE_ORDER: TaskStage[] = ["starter", "growth", "community", "advanced"];
+const STAGE_ORDER: TaskStage[] = ["starter", "growth"];
 
 const STAGE_META: Record<TaskStage, { zh: string; en: string; hintZh: string; hintEn: string }> = {
   starter: { zh: "新手任务", en: "Getting started", hintZh: "刚来 SolHub？先把这些基础动作做一遍", hintEn: "New to SolHub? Start with these basics" },
   growth: { zh: "成长任务", en: "Growth", hintZh: "持续完善你的主页与产品，积累站内影响力", hintEn: "Keep building your profile and products" },
-  community: { zh: "社区共建", en: "Community", hintZh: "给别人的产品写反馈、参加擂台、发起悬赏", hintEn: "Give feedback, join the Arena, post bounties" },
-  advanced: { zh: "高阶任务", en: "Advanced", hintZh: "对站点贡献最大的挑战，奖励也更丰厚", hintEn: "High-impact challenges with bigger rewards" },
 };
 
 function timeText(iso: string): string {
@@ -49,9 +45,7 @@ function actionIcon(action: string) {
   switch (action) {
     case "creators": return Users;
     case "submit": return Package;
-    case "bounty": return MessageSquare;
     case "invite": return UserPlus;
-    case "arena": return Swords;
     case "events": return CalendarDays;
     case "boost": return Sparkles;
     default: return User;
@@ -125,9 +119,7 @@ export default function TaskCenter({ locale = "zh" }: { locale?: Locale }) {
       case "profile": return p("/account/", locale);
       case "creators": return p("/developers/", locale);
       case "submit": return p("/submit/", locale);
-      case "bounty": return p("/world/?tab=bounty", locale);
       case "invite": return p("/wallet/", locale);
-      case "arena": return p("/world/?tab=arena", locale);
       case "events": return p("/events/", locale);
       case "boost": return p("/launches/?boost=1", locale);
       default: return p("/tasks/", locale);

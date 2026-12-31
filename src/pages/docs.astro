@@ -2,7 +2,7 @@
 /**
  * 开发者文档（/docs/）
  *
- * 只写真实存在的东西：MCP 端点、鉴权、5 个工具的参数、错误码、限流。
+ * 只写真实存在的东西：MCP 端点、鉴权、4 个工具的参数、错误码、限流。
  * 参数与 worker/mcp.js 的 inputSchema 保持一致 —— 改工具必须回来改这里。
  */
 import BaseLayout from "@/layouts/BaseLayout.astro";
@@ -20,8 +20,8 @@ const en = usesEnglishCopy(locale);
 const endpoint = "https://mcp.solhub.work/mcp";
 
 const metaDesc = en
-  ? "SolHub developer docs: MCP endpoint, authentication with a session token, all five tools with their parameters, JSON-RPC errors and rate limits."
-  : "SolHub 开发者文档：MCP 端点、会话令牌鉴权、5 个工具的参数、JSON-RPC 错误码与限流规则。";
+  ? "SolHub developer docs: MCP endpoint, authentication with a session token, all four tools with their parameters, JSON-RPC errors and rate limits."
+  : "SolHub 开发者文档：MCP 端点、会话令牌鉴权、4 个工具的参数、JSON-RPC 错误码与限流规则。";
 
 type Param = { k: string; type: string; req?: boolean; d: string };
 type Tool = {
@@ -87,7 +87,7 @@ const t = en
       },
       tools: {
         title: "Tool reference",
-        body: "Five tools: three read-only, two that write on your behalf.",
+        body: "Four tools: three read-only, one that writes on your behalf.",
         authPublic: "Public",
         authLogin: "Sign-in required",
         paramHead: "Parameter",
@@ -115,7 +115,6 @@ const t = en
         body: "The same limits apply whether you call through MCP or the website — MCP has no bypass.",
         rows: [
           ["submit_product", "6 submissions per account per hour"],
-          ["create_event", "Draft is free; submit=true publishes for review — events are free during the cold-start period (7 / 15 / 30 / 60 days)"],
           ["limit parameter", "Clamped to 1–200 server-side regardless of what you send"],
           ["Product submissions", "URL must be public http(s); private and loopback hosts are rejected. The account email must be verified first"],
         ],
@@ -125,10 +124,10 @@ const t = en
         body:
           "MCP returns only what the public site already shows: product name, summary, category, tags, URL; creator handle, name, bio, verification and product count; public events. Email addresses and other private profile fields are never returned, and there is no endpoint to list users.",
         note:
-          "Tool inputs are handled in memory, not stored — except write operations, which become normal site records (a product entry or an event) under your account.",
+          "Tool inputs are handled in memory, not stored — except write operations, which become normal site records (a product entry) under your account.",
       },
       updatedLabel: "Last updated",
-      updated: "2026-12-18",
+      updated: "2027-01-01",
       seeAlso: "Need the connection steps instead of the spec?",
       seeAlsoLink: "MCP setup guide",
       mcpPage: p("/mcp/", locale),
@@ -187,7 +186,7 @@ const t = en
       },
       tools: {
         title: "工具参考",
-        body: "共 5 个工具：3 个只读，2 个会以你的身份写入。",
+        body: "共 4 个工具：3 个只读，1 个会以你的身份写入。",
         authPublic: "公开",
         authLogin: "需登录",
         paramHead: "参数",
@@ -215,7 +214,6 @@ const t = en
         body: "通过 MCP 调用和网页操作走同一套限制，MCP 没有后门。",
         rows: [
           ["submit_product", "每账号每小时最多 6 次提交"],
-          ["create_event", "存草稿免费；submit=true 提交审核，冷启动期发布活动免费（可选 7 / 15 / 30 / 60 天）"],
           ["limit 参数", "服务端统一收敛到 1–200，传多大都按 200 算"],
           ["产品提交", "网址必须是公网 http(s)，内网与回环地址会被拒绝；账号需先完成邮箱验证"],
         ],
@@ -225,10 +223,10 @@ const t = en
         body:
           "MCP 只返回公开站点已经展示的内容：产品名、简介、分类、标签、网址；开发者的用户名、名称、简介、认证状态与产品数；公开活动。邮箱与其它隐私字段不会返回，也没有任何「列出用户」的接口。",
         note:
-          "工具输入只在内存里处理、不落库——写操作除外，它会在你账号下生成正常的站点记录（一条产品或一个活动）。",
+          "工具输入只在内存里处理、不落库——写操作除外，它会在你账号下生成正常的站点记录（一条产品）。",
       },
       updatedLabel: "最后更新",
-      updated: "2026-12-18",
+      updated: "2027-01-01",
       seeAlso: "想先看连接步骤而不是接口细节？",
       seeAlsoLink: "MCP 接入指南",
       mcpPage: p("/mcp/", locale),
@@ -293,23 +291,6 @@ const tools: Tool[] = [
     returns: en
       ? "ok, message, product, verifiedGranted, milestoneGranted, badgeSnippet, badgeInstructions"
       : "ok、message、product、verifiedGranted、milestoneGranted、badgeSnippet、badgeInstructions",
-  },
-  {
-    name: "create_event",
-    auth: "login",
-    what: en
-      ? "Create an event. Draft by default and free; submit=true sends it for review and spends points."
-      : "发起活动。默认存草稿、不扣积分；submit=true 才提交审核并扣积分。",
-    params: [
-      { k: "title", type: "string", req: true, d: en ? "4–80 characters" : "活动标题，4–80 字" },
-      { k: "summary", type: "string", d: en ? "One line, max 120 chars" : "一句话简介，不超过 120 字" },
-      { k: "description", type: "string", d: en ? "Markdown body, max 8000 chars" : "Markdown 正文，不超过 8000 字" },
-      { k: "category", type: "recruit | meetup | workshop | contest | other", d: en ? "Default other" : "默认 other" },
-      { k: "durationDays", type: "7 | 15 | 30 | 60", d: en ? "Default 7" : "默认 7 天" },
-      { k: "submit", type: "boolean", d: en ? "true = submit and spend points" : "true=提交审核并扣积分" },
-      { k: "tags", type: "string[]", d: en ? "Up to 6 tags" : "标签，最多 6 个" },
-    ],
-    returns: en ? "ok, event, message (draft or submitted)" : "ok、event、message（草稿或已提交）",
   },
 ];
 

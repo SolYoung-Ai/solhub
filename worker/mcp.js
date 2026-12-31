@@ -64,7 +64,7 @@ const TOOLS = [
   {
     name: "list_events",
     description:
-      "查看 SolHub 上的活动（招募、比赛、Meetup 等），含报名状态与积分奖励信息。",
+      "查看 SolHub 官方活动（招募、比赛、Meetup 等），含报名状态与活动信息。",
     inputSchema: {
       type: "object",
       properties: {
@@ -87,28 +87,6 @@ const TOOLS = [
         tags: { type: "array", items: { type: "string" }, description: "标签，最多 8 个" },
       },
       required: ["name", "websiteUrl"],
-    },
-  },
-  {
-    name: "create_event",
-    description:
-      "在 SolHub 发起一个活动（需先登录）。默认保存为草稿，不扣积分；传 submit=true 才提交审核并扣积分（7/15/30/60 天分别 500/1000/1800/3000 积分）。标题 4–80 字。",
-    inputSchema: {
-      type: "object",
-      properties: {
-        title: { type: "string", description: "活动标题，4–80 字（必填）" },
-        summary: { type: "string", description: "一句话简介，不超过 120 字" },
-        description: { type: "string", description: "活动正文，Markdown，不超过 8000 字" },
-        category: {
-          type: "string",
-          enum: ["recruit", "meetup", "workshop", "contest", "other"],
-          description: "分类，默认 other",
-        },
-        durationDays: { type: "number", enum: [7, 15, 30, 60], description: "活动时长，默认 7 天" },
-        submit: { type: "boolean", description: "true=提交审核并扣积分；false/省略=存草稿" },
-        tags: { type: "array", items: { type: "string" }, description: "标签，最多 6 个" },
-      },
-      required: ["title"],
     },
   },
 ];
@@ -297,26 +275,6 @@ async function runTool(handleApi, env, ctx, request, name, args) {
       badgeSnippet: SOLHUB_BADGE_SNIPPET,
       badgeInstructions:
         "请把 SolHub 徽章加到该产品官网的页脚（若你能编辑官网代码），并保留指向 SolHub 的链接：新提交的产品当前是「已收录」状态，使用 listed 版本；等产品通过核验（每天定时核验或编辑人工核验）后，可换成 verified 版本。中文站用 zh 版、英文站用 en 版。",
-    });
-  }
-
-  if (name === "create_event") {
-    if (!token) return toolText({ error: "此操作需要先登录 SolHub。请在 AI 客户端的 MCP 配置里设置 Authorization: Bearer <会话令牌>。" }, true);
-    if (!a.title) return toolText({ error: "缺少必填参数：title" }, true);
-    const r = await internalCall(handleApi, env, ctx, request, "/events", "POST", {
-      title: a.title,
-      summary: a.summary || "",
-      description: a.description || "",
-      category: a.category || "other",
-      durationDays: a.durationDays || 7,
-      submit: !!a.submit,
-      tags: a.tags || [],
-    }, token);
-    if (!r.ok) return toolText(r, true);
-    return toolText({
-      ok: true,
-      event: r.data.event || r.data,
-      message: a.submit ? "活动已提交审核" : "活动草稿已保存，不扣积分；可到网站活动页继续编辑并提交",
     });
   }
 

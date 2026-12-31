@@ -244,7 +244,7 @@ describe("个人主页 / 我的产品的子请求预算", () => {
     expect(kv.gets).toBeLessThan(120);
   });
 
-  it("世界页 /arena 与 /bounties 登录态不会重复解析全站归属（KV 读取保持低量级）", async () => {
+  it("已下线的 /arena 与 /bounties 直接返回 410，不再读取全站产品", async () => {
     for (const path of ["/api/arena", "/api/bounties"]) {
       const { env, kv } = makeEnv();
       await seedCatalogScale(kv);
@@ -258,12 +258,9 @@ describe("个人主页 / 我的产品的子请求预算", () => {
       kv.gets = 0;
 
       const res = await request(env, path, "test-session");
-      expect(res.status).toBe(200);
-      expect(res.body.me).toBeTruthy();
-      expect(res.body.me.balance).toBe(100);
-      expect((res.body.me.products || []).map((p: any) => p.slug)).toContain("prod-0");
-      /* 会话/资料/密码 + 目录 + 账务快照，总共十几次读取；修复前是每条产品都重新解析 */
-      expect(kv.gets).toBeLessThan(40);
+      expect(res.status).toBe(410);
+      expect(res.body.retired).toBe(true);
+      expect(kv.gets).toBeLessThan(10);
     }
   });
 

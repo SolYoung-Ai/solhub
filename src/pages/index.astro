@@ -6,6 +6,7 @@ import { p } from "@/lib/paths";
 import ProductWall from "@/components/ProductWall.astro";
 import WeeklyPicks from "@/components/WeeklyPicks.astro";
 import RecentAdditions from "@/components/RecentAdditions.astro";
+import Events from "@/islands/Events.tsx";
 import AdRail from "@/islands/AdRail.tsx";
 import AdStrip from "@/islands/AdStrip.tsx";
 import { productCategories } from "@/data/product-categories";
@@ -119,6 +120,26 @@ const slogan = tr(
 
       {/* 全站流量数据溯源：独立访客 / 请求数来自 Cloudflare 官方统计，标注更新时间和口径 */}
       <SiteTraffic client:load locale={locale} />
+    </div>
+  </section>
+
+  <!-- ===== 官方活动（搜索下方） ===== -->
+  <section id="events" class="border-t border-border py-8 sm:py-10">
+    <div class="container-page">
+      <SectionHeading
+        title={tr(locale, "官方活动", "Official events", "公式イベント", "공식 이벤트", "官方活動")}
+        description={tr(
+          locale,
+          "SolHub 官方发起的招募、比赛与互动活动，点开即可查看详情并报名参与。",
+          "Official SolHub open calls, contests and events — open any card for details and sign-up.",
+          "SolHub 公式の募集・コンテスト・イベント。カードを開くと詳細と申込に進めます。",
+          "SolHub 공식 모집·콘테스트·이벤트입니다. 카드를 열면 상세와 신청을 볼 수 있습니다.",
+          "SolHub 官方發起的招募、比賽與互動活動，點開即可查看詳情並報名參加。",
+        )}
+        actionHref={p("/events/", locale)}
+        actionLabel={tr(locale, "全部活动", "All events", "すべてのイベント", "모든 이벤트", "全部活動")}
+      />
+      <Events client:load locale={locale} />
     </div>
   </section>
 

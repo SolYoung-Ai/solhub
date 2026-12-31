@@ -23,7 +23,7 @@ import { brandName, usesEnglishCopy } from "@/i18n";
  * 频控键 localStorage["solhub:onboard:v1"] 仍保留（点开一次就记 done），
  * 但不再用于决定是否自动弹。
  *
- * 2026-12-19 改版：内容跟上「世界 / 擂台 / 悬赏 / 任务 / 助推」这一批更新；
+ * 2026-12-19 改版：内容跟上「任务 / 助推 / 官方活动」这一批更新；
  * 结构从「单列卡片 + 顶部细进度条」换成「左栏步骤地图 + 右栏内容」——
  * 一屏能看到整条路线，而不是只知道现在是第几步。
  */
@@ -75,18 +75,18 @@ const STEPS: Step[] = [
   {
     icon: Globe,
     zh: {
-      title: "社区：活动、擂台、悬赏",
-      body: "「活动」汇集官方招募、线下聚会、工作坊与比赛，也可以自己发起；「擂台」每周换一期榜单，按真实反馈排名；「悬赏」是站内任务，按条结算积分。想立刻被看见，也可以在产品库工具条点「助推我的产品」。",
-      points: ["活动与招募", "擂台每周换榜", "悬赏答题赚积分", "产品库助推"],
-      cta: "逛逛社区",
+      title: "官方活动",
+      body: "SolHub 官方发起的招募、比赛、工作坊与线下聚会都在这里；首页搜索下方就能直接看到并报名参与。想立刻被看见，也可以在产品库工具条点「助推我的产品」。",
+      points: ["官方招募与比赛", "首页搜索下方直达", "活动详情内报名", "产品库助推"],
+      cta: "查看官方活动",
     },
     en: {
-      title: "Community: events, arena, bounties",
-      body: "Events gathers official recruiting, meetups, workshops and contests, and you can host one too. The arena resets every week and ranks by real feedback, while bounties pay points for answers. Want attention right now? Tap “Boost my product” in the product directory toolbar.",
-      points: ["Events and recruiting", "Arena resets weekly", "Earn points from bounties", "Boost from the directory"],
-      cta: "Open Community",
+      title: "Official events",
+      body: "Official SolHub open calls, contests, workshops and meetups live here — right below the homepage search, with sign-up on each event page. Want attention right now? Tap “Boost my product” in the product directory toolbar.",
+      points: ["Official open calls and contests", "Right below homepage search", "Sign up inside each event", "Boost from the directory"],
+      cta: "See official events",
     },
-    path: "/world/",
+    path: "/#events",
   },
   {
     icon: Sparkles,
@@ -108,13 +108,13 @@ const STEPS: Step[] = [
     icon: Wallet,
     zh: {
       title: "积分怎么赚、怎么花",
-      body: "积分来自免费工具、悬赏回答和钱包充值；点右上角任务图标进任务中心，完成真实行为还能免费领积分。积分可直接花在赞助位（价格与规则见 /sponsor/）、产品助推与AI助理对话超免费额度后的部分。",
+      body: "积分来自免费工具、活动奖励和钱包充值；点右上角任务图标进任务中心，完成真实行为还能免费领积分。积分可直接花在赞助位（价格与规则见 /sponsor/）、产品助推与AI助理对话超免费额度后的部分。",
       points: ["助推 24 小时", "赞助位（/sponsor/）", "做任务赚积分"],
       cta: "去任务中心赚积分",
     },
     en: {
       title: "How points work",
-      body: "Points come from free tools, bounty answers and wallet top-ups — and completing tasks from the Tasks icon in the top-right corner earns extra points for free. Spend points on sponsor slots (pricing and rules on /sponsor/), product boosts, or assistant replies past the free quota.",
+      body: "Points come from free tools, events and wallet top-ups — and completing tasks from the Tasks icon in the top-right corner earns extra points for free. Spend points on sponsor slots (pricing and rules on /sponsor/), product boosts, or assistant replies past the free quota.",
       points: ["24-hour product boost", "Sponsor slots (/sponsor/)", "Earn points from tasks"],
       cta: "Open Tasks to earn points",
     },
@@ -123,15 +123,15 @@ const STEPS: Step[] = [
   {
     icon: Users,
     zh: {
-      title: "社区与 AI 客户端",
-      body: "活动页有官方招募、比赛和线下聚会，你也可以自己发起一场，审核通过后公开报名。装了我们的 MCP 之后，Claude、Cursor 这类客户端能直接搜产品库，登录后还能代你提交。",
-      points: ["官方招募与比赛", "自己发起活动", "MCP 让 AI 客户端直连"],
+      title: "官方活动与 AI 客户端",
+      body: "官方招募、比赛和线下聚会都在首页搜索下方与活动页，直接报名参与。装了我们的 MCP 之后，Claude、Cursor 这类客户端能直接搜产品库，登录后还能代你提交。",
+      points: ["官方招募与比赛", "首页搜索下方直达", "MCP 让 AI 客户端直连"],
       cta: "看看活动",
     },
     en: {
-      title: "Community and AI clients",
-      body: "Official recruiting, contests and meetups — or host your own event and open sign-ups once approved. With our MCP, Claude, Cursor and other clients can search the catalog directly, and even submit on your behalf once signed in.",
-      points: ["Recruiting and contests", "Host your own event", "MCP for AI clients"],
+      title: "Official events and AI clients",
+      body: "Official open calls, contests and meetups are on the homepage below search and on the Events page — sign up directly. With our MCP, Claude, Cursor and other clients can search the catalog directly, and even submit on your behalf once signed in.",
+      points: ["Official open calls and contests", "Right below homepage search", "MCP for AI clients"],
       cta: "See events",
     },
     path: "/events/",

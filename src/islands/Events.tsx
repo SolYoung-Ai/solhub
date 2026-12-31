@@ -21,7 +21,7 @@ import {
  * 这里的筛选（状态/类型/分类）直接打到接口，前端不再二次过滤，
  * 否则分页数字会和列表对不上。
  */
-export default function Events({ locale = "zh", showActions = false }: { locale?: Locale; showActions?: boolean }) {
+export default function Events({ locale = "zh" }: { locale?: Locale }) {
   const en = usesEnglishCopy(locale);
   const [items, setItems] = useState<EventCard[]>([]);
   const [total, setTotal] = useState(0);
@@ -101,17 +101,6 @@ export default function Events({ locale = "zh", showActions = false }: { locale?
             ariaLabel={en ? "Search events" : "搜索活动"}
             clearLabel={en ? "Clear search" : "清除搜索"}
           />
-          {showActions && (
-            <div className="flex items-center gap-2 sm:ml-auto">
-              <a href={p("/events/mine/", locale)} className="btn btn-outline gap-1.5 px-3.5 text-[13px]">
-                {en ? "My events" : "我的活动"}
-              </a>
-              <a href={p("/events/create/", locale)} className="btn btn-accent gap-1 px-3.5 text-[13px]">
-                <span className="text-[15px] leading-none">+</span>
-                {en ? "Host an event" : "发起活动"}
-              </a>
-            </div>
-          )}
         </div>
 
         <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-border/70 pt-3">
@@ -155,11 +144,8 @@ export default function Events({ locale = "zh", showActions = false }: { locale?
             {en ? "No events here yet" : "这里还没有活动"}
           </p>
           <p className="mt-1 text-[12px] text-muted-foreground">
-            {en ? "Be the first to start one." : "不如你来发起第一场。"}
+            {en ? "Official events will appear here once announced." : "官方活动公布后会第一时间出现在这里。"}
           </p>
-          <a href={p("/events/create/", locale)} className="btn btn-outline btn-sm mt-4">
-            {en ? "Create event" : "发起活动"}
-          </a>
         </div>
       ) : (
         <>
@@ -199,13 +185,10 @@ export default function Events({ locale = "zh", showActions = false }: { locale?
               <p className="font-display text-[15px] font-bold text-foreground">{en ? "Next event — coming soon" : "下一场预告"}</p>
               <p className="mt-1 text-[12px] leading-5 text-muted-foreground">
                 {en
-                  ? "The next event is being prepared and will appear here once announced. You can also host one yourself."
-                  : "下一场活动正在筹备中，公布后会第一时间出现在这里；你也可以现在发起一场。"}
+                  ? "The next official event is being prepared and will appear here once announced."
+                  : "下一场官方活动正在筹备中，公布后会第一时间出现在这里。"}
               </p>
             </div>
-            <a href={p("/events/create/", locale)} className="btn btn-outline btn-sm shrink-0">
-              {en ? "Host an event" : "发起活动"}
-            </a>
           </section>
         )
       )}
@@ -252,14 +235,10 @@ function EventCardView({ event: e, locale }: { event: EventCard; locale: Locale 
 
       <div className="flex flex-1 flex-col p-4">
         <div className="mb-1.5 flex items-center gap-1.5 text-[11px] text-muted-foreground">
-          {e.ownerType === "official" ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#2F80ED]/10 px-1.5 py-0.5 font-medium text-[#2F80ED]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#2F80ED]" />
-              {en ? "Official" : "官方"}
-            </span>
-          ) : (
-            <span className="truncate">@{e.ownerHandle}</span>
-          )}
+          <span className="inline-flex items-center gap-1 rounded-full bg-[#2F80ED]/10 px-1.5 py-0.5 font-medium text-[#2F80ED]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#2F80ED]" />
+            {en ? "Official" : "官方"}
+          </span>
           {e.capacity > 0 && (
             <span className="ml-auto inline-flex items-center gap-1 tabular-nums">
               <Users className="h-3 w-3" />

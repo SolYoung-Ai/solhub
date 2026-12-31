@@ -378,47 +378,23 @@ describe("任务中心（纯积分）与权益卡功能下线", () => {
     expect(again.body.balance).toBe(balance);
   });
 
-  it("擂台报名固定扣 200 积分，旧 cardId 参数不再生效", async () => {
-    const { env, kv, billing } = makeEnv();
+  it("擂台与悬赏接口已下线，统一返回 410", async () => {
+    const { env, kv } = makeEnv();
     await seedAccount(kv, { email: "arena@example.com", handle: "arenaplayer", uid: UID_V });
     await seedSession(kv, "arena-session", { uid: UID_V, email: "arena@example.com" });
-    await putJSON(kv, "catalog:community:v1", [
-      {
-        id: "my-app",
-        slug: "my-app",
-        name: "My App",
-        shortDescription: "A small app",
-        description: "A small app for testing",
-        websiteUrl: "https://example.com",
-        icon: "",
-        category: "工具",
-        tags: [],
-        publishedAt: "2026-12-01",
-        verificationStatus: "verified",
-        submittedBy: "arenaplayer",
-        ownerUid: UID_V,
-      },
-    ]);
-    await billing.call({
-      action: "adjust",
-      uid: UID_V,
-      amount: 200,
-      opId: "seed-arena",
-      entry: { type: "grant", ref: "seed" },
-    });
 
-    const join = await request(env, "/arena/join", {
-      method: "POST",
-      cookie: "arena-session",
-      body: { slug: "my-app", cardId: "card-arena" },
-    });
-    expect(join.status).toBe(200);
-    expect(join.body.ok).toBe(true);
-    expect(join.body.usedCard).toBeUndefined();
-    expect((await billing.snapshot(UID_V)).wallet.balance).toBe(0);
+    for (const path of ["/arena", "/arena/join", "/bounties", "/bounties/create", "/bounties/accept"]) {
+      const res = await request(env, path, {
+        method: path === "/arena" || path === "/bounties" ? "GET" : "POST",
+        cookie: "arena-session",
+        body: path === "/arena" || path === "/bounties" ? undefined : { slug: "my-app", id: "bounty-1" },
+      });
+      expect(res.status).toBe(410);
+      expect(res.body.retired).toBe(true);
+    }
   });
 
-  it("默认任务分四个阶段，奖励统一为积分", async () => {
+  it("默认任务只保留新手与成长阶段，奖励统一为积分", async () => {
     const { env, kv } = makeEnv();
     await seedAccount(kv, { email: "stages@example.com", handle: "stages", uid: UID_V });
     await seedSession(kv, "stages-session", { uid: UID_V, email: "stages@example.com" });
@@ -428,7 +404,7 @@ describe("任务中心（纯积分）与权益卡功能下线", () => {
     const tasks: any[] = res.body.tasks;
     expect(tasks.length).toBeGreaterThanOrEqual(16);
     const stages = new Set(tasks.map((t) => t.stage));
-    expect(stages).toEqual(new Set(["starter", "growth", "community", "advanced"]));
+    expect(stages).toEqual(new Set(["starter", "growth"]));
     for (const t of tasks) {
       expect(t.reward.type).toBe("points");
       expect(t.reward.points).toBeGreaterThan(0);
@@ -758,83 +734,7 @@ describe("开发者名录展示所有真实注册账号", () => {
   });
 });
 
-describe("悬赏托管并发与幂等", () => {
-  it("同一反馈即使 KV 状态陈旧也不能重复发放奖励", async () => {
-    const { env, kv, billing } = makeEnv();
-    await seedAccount(kv, { email: "owner@example.com", handle: "owner", uid: UID_A });
-    await seedSession(kv, "owner-session", { uid: UID_A, email: "owner@example.com" });
-    await seedAccount(kv, { email: "replier@example.com", handle: "replier", uid: UID_V });
-    const baseBounty = {
-      id: "bounty-1",
-      owner: "owner@example.com",
-      ownerUid: UID_A,
-      ownerHandle: "owner",
-      ownerName: "Owner",
-      title: "Need feedback",
-      desc: "Tell me what to improve",
-      unit: 100,
-      slots: 1,
-      remaining: 1,
-      status: "open",
-      createdAt: "2026-12-01T00:00:00.000Z",
-      expiresAt: "2099-01-01T00:00:00.000Z",
-      replies: [
-        {
-          id: "reply-1",
-          user: "replier@example.com",
-          userUid: UID_V,
-          userHandle: "replier",
-          userName: "Replier",
-          text: "Great feedback with enough detail.",
-          createdAt: "2026-12-01T00:00:00.000Z",
-          accepted: false,
-        },
-      ],
-    };
-    await putJSON(kv, "bounties:v1", [baseBounty]);
-
-    const accept = () =>
-      request(env, "/bounties/accept", {
-        method: "POST",
-        cookie: "owner-session",
-        body: { id: "bounty-1", replyId: "reply-1" },
-      });
-    const first = await accept();
-    expect(first.status).toBe(200);
-    expect(first.body).toMatchObject({ ok: true, payout: 90, remaining: 0, status: "done" });
-    expect((await billing.snapshot(UID_V)).wallet.balance).toBe(90);
-
-    /* 模拟 KV 缓存陈旧：列表回到 open/remaining=1/reply 未采纳，再次采纳仍应被账务 DO 挡住 */
-    await putJSON(kv, "bounties:v1", [baseBounty]);
-    const replay = await accept();
-    expect(replay.status).toBe(409);
-    expect(replay.body.error).toBe("这条反馈已经采纳过了");
-    expect((await billing.snapshot(UID_V)).wallet.balance).toBe(90);
-  });
-});
-
-describe("悬赏托管与活动驳回退款", () => {
-  it("悬赏托管不再接受旧 cardId 抵扣，余额不足直接 402", async () => {
-    const { env, kv, billing } = makeEnv();
-    await seedAccount(kv, { email: "bountycash@example.com", handle: "bountycash", uid: UID_V });
-    await seedSession(kv, "bountycash-session", { uid: UID_V, email: "bountycash@example.com" });
-    await billing.call({
-      action: "adjust",
-      uid: UID_V,
-      amount: 600,
-      opId: "seed-bounty-cash",
-      entry: { type: "grant", ref: "seed" },
-    });
-    const created = await request(env, "/bounties/create", {
-      method: "POST",
-      cookie: "bountycash-session",
-      body: { title: "Need feedback", desc: "Please review my landing page copy", unit: 200, slots: 5, cardId: "card-bounty" },
-    });
-    expect(created.status).toBe(402);
-    expect(created.body.need).toBe(1000);
-    expect((await billing.snapshot(UID_V)).wallet.balance).toBe(600);
-  });
-
+describe("活动驳回退款", () => {
   it("活动驳回只退实际支付的积分，不凭空多退", async () => {
     const { env, kv, billing } = makeEnv();
     env.ADMIN_KEY = "test-admin-key";
@@ -900,53 +800,6 @@ describe("HTML 托管上传入口关闭", () => {
     });
     expect(adminTry.status).toBe(200);
     expect(adminTry.body.ok).toBe(true);
-  });
-});
-
-describe("擂台只统计登录且已验证邮箱的收藏", () => {
-  it("匿名收藏只影响展示数，不计入擂台新增收藏；验证账号收藏才计票", async () => {
-    const { env, kv } = makeEnv();
-    await seedAccount(kv, { email: "arenafav@example.com", handle: "arenafav", uid: UID_V });
-    await seedSession(kv, "arenafav-session", { uid: UID_V, email: "arenafav@example.com" });
-    const arena0 = await request(env, "/arena");
-    const week = arena0.body.week;
-    await putJSON(kv, "arena:weeks:v1", {
-      [week.key]: {
-        key: week.key,
-        startAt: week.startAt,
-        endAt: week.endAt,
-        entries: [
-          {
-            id: "entry-a",
-            slug: "app-x",
-            name: "App X",
-            icon: "",
-            owner: "arenafav@example.com",
-            ownerUid: UID_V,
-            ownerHandle: "arenafav",
-            joinedAt: "2026-12-21T00:00:00.000Z",
-            favsBase: 0,
-          },
-        ],
-      },
-    });
-
-    const anon = await request(env, "/stats/fav", {
-      method: "POST",
-      body: { slug: "app-x", on: true, vid: "fake-anon" },
-    });
-    expect(anon.status).toBe(200);
-    const arena1 = await request(env, "/arena");
-    expect(arena1.body.entries[0].delta).toBe(0);
-
-    const verified = await request(env, "/stats/fav", {
-      method: "POST",
-      cookie: "arenafav-session",
-      body: { slug: "app-x", on: true, vid: "fake-verified" },
-    });
-    expect(verified.status).toBe(200);
-    const arena2 = await request(env, "/arena");
-    expect(arena2.body.entries[0].delta).toBe(1);
   });
 });
 
