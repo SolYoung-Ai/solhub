@@ -111,7 +111,7 @@ function initials(name: string): string {
               data-week-panel={issue.key}
               hidden={issue.key !== activeKey}
             >
-              <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 {issue.items.map((product, index) => {
                   const desc = productShortDescription(
                     product.slug,
