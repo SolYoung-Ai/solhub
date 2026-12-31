@@ -316,15 +316,57 @@ export default function Wallet({ locale = "zh" }: Props) {
       </div>
 
       {/* ---------------- 充值积分入口（完整流程在独立二级页 /wallet/topup/） ---------------- */}
-      <section className="mt-4 overflow-hidden card">
-        <div className="flex items-center justify-between gap-2 border-b border-border px-5 py-3.5">
-          <div className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-accent" aria-hidden="true" />
-            <h2 className="font-display text-[15px] font-bold text-foreground">{en ? "Top up points" : "充值积分"}</h2>
+      <section className="relative mt-4 overflow-hidden card">
+        <div className="pointer-events-none absolute -right-16 -top-20 h-44 w-44 rounded-full bg-accent/10 blur-3xl" aria-hidden="true" />
+        <div className="pointer-events-none absolute -bottom-24 -left-20 h-44 w-44 rounded-full bg-[#1677ff]/[0.045] blur-3xl" aria-hidden="true" />
+
+        <div className="relative flex flex-wrap items-center justify-between gap-3 border-b border-border/80 px-5 pb-3.5 pt-4">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] border border-accent/20 bg-accent/10 text-accent shadow-[inset_0_1px_0_rgb(255_255_255/0.45)]">
+              <Sparkles className="h-4 w-4" aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <h2 className="font-display text-[15px] font-bold leading-tight text-foreground">
+                {en ? "Top up points" : "充值积分"}
+              </h2>
+              <p className="mt-0.5 text-[11px] leading-4 text-muted-foreground">
+                {en ? "Official secure checkout" : "官方安全支付通道"}
+              </p>
+            </div>
           </div>
-          <span className="shrink-0 text-[11px] text-muted-foreground">{paypalAvailable ? (en ? "Alipay / PayPal" : "支付宝 / PayPal") : en ? "Alipay" : "支付宝"}</span>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card/90 py-1 pl-1 pr-2.5 text-[11px] font-medium text-foreground shadow-2xs">
+              <span className="flex h-5 w-5 items-center justify-center overflow-hidden rounded-full border border-border bg-white">
+                <img
+                  src={p("/icons/payments/alipay.png")}
+                  alt=""
+                  aria-hidden="true"
+                  className="h-4 w-4 object-contain"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </span>
+              {en ? "Alipay" : "支付宝"}
+            </span>
+            {paypalAvailable && (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card/90 py-1 pl-1 pr-2.5 text-[11px] font-medium text-foreground shadow-2xs">
+                <span className="flex h-5 w-5 items-center justify-center overflow-hidden rounded-full border border-border bg-white">
+                  <img
+                    src={p("/icons/payments/paypal.svg")}
+                    alt=""
+                    aria-hidden="true"
+                    className="h-3.5 w-3.5 object-contain"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </span>
+                PayPal
+              </span>
+            )}
+          </div>
         </div>
-        <div className="px-5 py-4">
+
+        <div className="relative px-5 py-4">
           {notice && (
             <p className="mb-3 rounded-[10px] border border-success/25 bg-success/10 px-3 py-2 text-[12px] leading-5 text-success" role="status">
               {notice.text}
@@ -342,9 +384,9 @@ export default function Wallet({ locale = "zh" }: Props) {
                   ? "Couldn't load top-up plans right now. Refresh to retry — top-up is still available, and redeem codes below work too."
                   : "暂时无法获取充值套餐，请刷新重试；充值功能正常，也可以继续使用下面的兑换码。"}
               </p>
-              <a href={p("/wallet/topup/", locale)} className="btn btn-accent btn-lg mt-4 w-full sm:w-auto sm:px-6">
+              <a href={p("/wallet/topup/", locale)} className="btn btn-accent btn-lg group mt-4 w-full sm:w-auto sm:px-7">
                 {en ? "Open top-up page" : "进入充值页"}
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
               </a>
             </>
           ) : (
@@ -358,26 +400,41 @@ export default function Wallet({ locale = "zh" }: Props) {
                     ? "Open the secure checkout, pick a plan and pay with Alipay — points land in your wallet automatically."
                     : "进入充值页选择套餐，用支付宝安全支付，积分自动到账。"}
               </p>
-              <div className="mt-3 flex flex-wrap gap-2">
+
+              <div className="mt-3.5 grid grid-cols-3 gap-2">
                 {tiers.map((t) => {
                   const price = t.alipayPrice !== undefined ? `¥${t.alipayPrice}` : `$${t.paypalPrice}`;
                   return (
                     <a
                       key={t.points}
                       href={p(`/wallet/topup/?points=${t.points}`, locale)}
-                      className="inline-flex items-baseline gap-1.5 rounded-[10px] border border-border bg-secondary/30 px-3 py-1.5 text-[12px] text-foreground transition-colors hover:border-accent/45 hover:bg-accent/5"
+                      className="group flex min-w-0 flex-col rounded-[13px] border border-border bg-secondary/25 px-3 py-2.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-accent/40 hover:bg-card hover:shadow-sm"
                     >
-                      <span className="font-semibold tabular-nums">{fmt(t.points)}</span>
-                      <span className="text-[11px] text-muted-foreground">{en ? "pts" : "积分"}</span>
-                      <span className="font-medium text-accent">{price}</span>
+                      <span className="font-display text-[15px] font-extrabold leading-none tracking-tight tabular-nums text-foreground transition-colors group-hover:text-accent">
+                        {fmt(t.points)}
+                      </span>
+                      <span className="mt-2 flex items-center justify-between gap-1">
+                        <span className="text-[10.5px] leading-none text-muted-foreground">{en ? "pts" : "积分"}</span>
+                        <span className="font-display text-[12px] font-bold leading-none text-accent">{price}</span>
+                      </span>
                     </a>
                   );
                 })}
               </div>
-              <a href={p("/wallet/topup/", locale)} className="btn btn-accent btn-lg mt-4 w-full sm:w-auto sm:px-6">
-                {en ? "Top up points" : "充值积分"}
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </a>
+
+              <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <a
+                  href={p("/wallet/topup/", locale)}
+                  className="btn btn-accent btn-lg group w-full sm:w-auto sm:min-w-[156px] sm:px-7"
+                >
+                  {en ? "Top up points" : "充值积分"}
+                  <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
+                </a>
+                <span className="inline-flex items-center justify-center gap-1.5 text-[11px] leading-4 text-muted-foreground">
+                  <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-success" aria-hidden="true" />
+                  {en ? "Official checkout · credited automatically" : "官方收款通道 · 积分自动到账"}
+                </span>
+              </div>
             </>
           )}
         </div>
