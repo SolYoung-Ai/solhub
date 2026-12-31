@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Check, Copy, ExternalLink, KeyRound, LogIn, Search, Send, ShieldCheck, Users } from "lucide-react";
+import { Check, ChevronDown, Copy, KeyRound, LogIn } from "lucide-react";
 import { getAuthToken, subscribeAuth } from "@/lib/session";
 import { fetchMe } from "@/lib/auth";
 import { p } from "@/lib/paths";
@@ -348,76 +348,6 @@ function clients(locale: Locale): Client[] {
   });
 }
 
-/** 示例问题只列当前工具真正能完成的事（查产品 / 开发者 / 活动 / 提交与发起） */
-const EXAMPLES = (locale: Locale) => {
-  const zh = locale === "zh";
-  return zh
-    ? [
-        {
-          icon: Search,
-          title: "研究与比较",
-          desc: "在产品库里找产品、读简介、看分类和标签，快速比较同类替代品。",
-          prompts: [
-            "找几个和 Calendly 类似的日程工具，比较一下它们的定位。",
-            "SolHub 上收录了哪些适合独立开发者的 AI 产品？",
-            "查一下 Libraries.dev 是做什么的，属于哪个分类。",
-          ],
-        },
-        {
-          icon: Users,
-          title: "看开发者",
-          desc: "浏览独立开发者名录，按方向或认证状态找到对的人。",
-          prompts: [
-            "列一下做设计工具的开发者。",
-            "有哪些已认证的 AI 方向开发者？",
-            "搜一下开发者 solyoung 的资料和作品。",
-          ],
-        },
-        {
-          icon: Send,
-          title: "发布与参与",
-          desc: "登录后让 AI 代你提交产品、查看或起草活动，写操作与网页共用同一套校验和积分规则。",
-          prompts: [
-            "把这个网站提交到 SolHub 产品库：https://example.com",
-            "帮我看看 SolHub 现在有哪些活动可以报名。",
-            "创建一个开发者聚会活动草稿，标题叫「周末见面会」。",
-          ],
-        },
-      ]
-    : [
-        {
-          icon: Search,
-          title: "Research and compare",
-          desc: "Find products, read summaries, categories and tags, and compare alternatives in the catalog.",
-          prompts: [
-            "Find alternatives to Calendly on SolHub and compare their positioning.",
-            "Which AI products for indie developers are in the catalog?",
-            "Tell me about Libraries.dev and its category.",
-          ],
-        },
-        {
-          icon: Users,
-          title: "Meet the builders",
-          desc: "Browse the developer directory by focus or verification status and see what they build.",
-          prompts: [
-            "List developers building design tools.",
-            "Which verified developers focus on AI?",
-            "Look up the developer solyoung.",
-          ],
-        },
-        {
-          icon: Send,
-          title: "Publish and participate",
-          desc: "After sign-in, let AI submit a product, check events or draft one — same validation and points rules as the web app.",
-          prompts: [
-            "Submit this site to SolHub: https://example.com",
-            "What events can I join on SolHub right now?",
-            "Draft a meetup event titled “Weekend Gathering”.",
-          ],
-        },
-      ];
-};
-
 export default function McpConnect({ locale, endpoint }: Props) {
   const zh = locale === "zh";
   const [token, setToken] = useState("");
@@ -425,9 +355,12 @@ export default function McpConnect({ locale, endpoint }: Props) {
   const [tokenReady, setTokenReady] = useState(false);
   const [copied, setCopied] = useState("");
   const [selected, setSelected] = useState("claude-code");
+  const [showMore, setShowMore] = useState(false);
   const list = clients(locale);
   const client = list.find((c) => c.id === selected) || list[0];
-  const examples = EXAMPLES(locale);
+  const PRIMARY_IDS = ["claude-code", "cursor", "codex", "vscode", "windsurf", "gemini-cli"];
+  const primaryClients = PRIMARY_IDS.map((id) => list.find((c) => c.id === id)).filter(Boolean) as Client[];
+  const moreClients = list.filter((c) => !PRIMARY_IDS.includes(c.id));
 
   useEffect(() => {
     let alive = true;
@@ -458,12 +391,12 @@ export default function McpConnect({ locale, endpoint }: Props) {
     }
   }
 
-  const ClientLogo = ({ c, large }: { c: Client; large?: boolean }) => {
-    const box = large ? "h-8 w-8 rounded-[10px]" : "h-9 w-9 rounded-[14px]";
+  const ClientLogo = ({ c, size = "md" }: { c: Client; size?: "sm" | "md" | "lg" }) => {
+    const box = size === "lg" ? "h-8 w-8 rounded-[10px]" : size === "sm" ? "h-4 w-4 rounded-[5px]" : "h-7 w-7 rounded-[8px]";
     if (!c.logo) {
       return (
         <span
-          className={`flex ${box} shrink-0 items-center justify-center font-mono text-[11px] font-bold tracking-tight`}
+          className={`flex ${box} shrink-0 items-center justify-center font-mono ${size === "sm" ? "text-[6px]" : "text-[10px]"} font-bold tracking-tight`}
           style={{ backgroundColor: `${c.color}1a`, color: c.color }}
           aria-hidden
         >
@@ -493,105 +426,91 @@ export default function McpConnect({ locale, endpoint }: Props) {
   );
 
   return (
-    <div className="space-y-14 sm:space-y-16">
-      {/* ---------- 你可以做什么 ---------- */}
-      <section id="use-cases">
-        <h2 className="font-display text-[22px] font-extrabold tracking-tight text-foreground sm:text-2xl">
-          {zh ? "你可以做什么" : "What you can do"}
-        </h2>
-        <p className="mt-2 text-sm leading-6 text-muted-foreground">
-          {zh ? "用大白话提问，助理会自动选对工具。点击任意问题即可复制。" : "Ask in plain language — your assistant picks the right tool. Click any prompt to copy it."}
-        </p>
-        <div className="mt-6 grid gap-4 md:grid-cols-3">
-          {examples.map((group) => {
-            const Icon = group.icon;
-            return (
-              <div key={group.title} className="card p-5">
-                <div className="flex items-center gap-2.5">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-accent/10 text-accent">
-                    <Icon size={15} aria-hidden />
-                  </span>
-                  <h3 className="text-sm font-bold text-foreground">{group.title}</h3>
-                </div>
-                <p className="mt-2.5 min-h-[2.5rem] text-xs leading-relaxed text-muted-foreground">{group.desc}</p>
-                <div className="mt-3.5 space-y-2">
-                  {group.prompts.map((prompt) => {
-                    const key = `ex-${prompt}`;
-                    return (
-                      <button
-                        key={prompt}
-                        type="button"
-                        onClick={() => copy(prompt, key)}
-                        title={zh ? "点击复制" : "Click to copy"}
-                        className="flex w-full items-start justify-between gap-2 rounded-[12px] border border-border bg-secondary/30 px-3 py-2.5 text-left text-[12px] leading-relaxed text-foreground/85 transition hover:border-accent/50 hover:bg-card"
-                      >
-                        <span>“{prompt}”</span>
-                        {copied === key ? (
-                          <Check size={13} className="mt-0.5 shrink-0 text-accent" />
-                        ) : (
-                          <Copy size={13} className="mt-0.5 shrink-0 text-muted-foreground" />
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
+    <div className="mx-auto max-w-4xl">
       {/* ---------- 安装 ---------- */}
       <section id="install">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 className="font-display text-[22px] font-extrabold tracking-tight text-foreground sm:text-2xl">
-              {zh ? "安装" : "Install"}
+              {zh ? "选择你的 AI 客户端" : "Pick your AI client"}
             </h2>
-            <p className="mt-2 text-sm leading-6 text-muted-foreground">
+            <p className="mt-1.5 text-sm leading-6 text-muted-foreground">
               {zh
-                ? `选一个 AI 工具（已适配 ${list.length} 款）。登录后命令会自动带上你的令牌。`
-                : `Pick your AI tool (${list.length} supported). Signed-in commands include your token automatically.`}
+                ? `已适配 ${list.length} 款，选好直接复制配置。登录后命令会自动带入令牌。`
+                : `${list.length} clients supported — pick one and copy the config. Signed-in commands include your token automatically.`}
             </p>
           </div>
-          {tokenReady && !token && (
-            <a
-              href={p("/login/", locale)}
-              className="btn btn-outline btn-sm"
-            >
+          {tokenReady && token ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-success/30 bg-success/10 px-3 py-1 text-[11.5px] font-medium text-success">
+              <span className="h-1.5 w-1.5 rounded-full bg-success"></span>
+              {zh ? "已登录 · 写操作可用" : "Signed in · writes enabled"}
+            </span>
+          ) : tokenReady ? (
+            <a href={p("/login/", locale)} className="btn btn-outline btn-sm">
               <LogIn size={14} aria-hidden />
               {zh ? "登录以解锁写操作" : "Sign in to unlock writes"}
             </a>
+          ) : (
+            <span className="text-[11.5px] text-muted-foreground">{zh ? "正在确认登录状态…" : "Checking sign-in…"}</span>
           )}
         </div>
 
-        <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-          {list.map((c) => (
+        <div className="mt-5">
+          <div className="flex flex-wrap gap-2">
+            {primaryClients.map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => setSelected(c.id)}
+                aria-pressed={selected === c.id}
+                className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition ${
+                  selected === c.id
+                    ? "border-accent/60 bg-accent/5 text-foreground ring-1 ring-accent/20"
+                    : "border-border bg-card text-foreground/75 hover:border-border-strong hover:text-foreground"
+                }`}
+              >
+                <ClientLogo c={c} size="sm" />
+                {c.name}
+              </button>
+            ))}
             <button
-              key={c.id}
               type="button"
-              onClick={() => setSelected(c.id)}
-              aria-pressed={selected === c.id}
-              className={`relative flex flex-col items-center gap-2 rounded-[18px] border px-2 py-3.5 text-center transition ${
-                selected === c.id
-                  ? "border-accent/60 bg-card shadow-sm ring-1 ring-accent/20"
-                  : "border-border bg-card/60 hover:border-border-strong hover:bg-card"
-              }`}
+              onClick={() => setShowMore((v) => !v)}
+              aria-expanded={showMore}
+              className="inline-flex items-center gap-1 rounded-full border border-dashed border-border px-3 py-1.5 text-xs font-medium text-muted-foreground transition hover:border-border-strong hover:text-foreground"
             >
-              {selected === c.id && (
-                <span className="absolute right-2.5 top-2.5 flex h-4 w-4 items-center justify-center rounded-full bg-accent text-white">
-                  <Check size={10} strokeWidth={3} aria-hidden />
-                </span>
-              )}
-              <ClientLogo c={c} />
-              <span className="text-xs font-semibold text-foreground">{c.name}</span>
+              {zh ? `更多客户端（${moreClients.length}）` : `More clients (${moreClients.length})`}
+              <ChevronDown size={13} className={`transition-transform ${showMore ? "rotate-180" : ""}`} aria-hidden />
             </button>
-          ))}
+          </div>
+          {showMore && (
+            <div className="mt-2.5 flex flex-wrap gap-2 rounded-[14px] border border-border bg-card p-3">
+              {moreClients.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => {
+                    setSelected(c.id);
+                    setShowMore(false);
+                  }}
+                  aria-pressed={selected === c.id}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11.5px] font-medium transition ${
+                    selected === c.id
+                      ? "border-accent/60 bg-accent/5 text-foreground"
+                      : "border-border bg-card text-foreground/75 hover:border-border-strong hover:text-foreground"
+                  }`}
+                >
+                  <ClientLogo c={c} size="sm" />
+                  {c.name}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
-        <div className="card mt-5 p-5 sm:p-6">
+        <div className="card mt-4 p-5 sm:p-6">
           <div className="flex items-center gap-2.5">
-            <ClientLogo c={client} large />
+            <ClientLogo c={client} size="lg" />
             <div>
               <h3 className="text-base font-bold text-foreground">{client.name}</h3>
               <p className="mt-0.5 font-mono text-[10.5px] text-muted-foreground">
@@ -644,69 +563,11 @@ export default function McpConnect({ locale, endpoint }: Props) {
         </p>
       </section>
 
-      {/* ---------- 令牌说明 ---------- */}
-      <section id="auth" className="card overflow-hidden">
-        <div className="grid gap-6 p-5 sm:grid-cols-[1.25fr_0.75fr] sm:p-7">
-          <div>
-            <div className="flex items-center gap-2">
-              <ShieldCheck size={18} className="text-accent" aria-hidden />
-              <h2 className="text-base font-bold text-foreground">{zh ? "关于登录令牌" : "About the session token"}</h2>
-            </div>
-            <p className="mt-3 text-xs leading-6 text-muted-foreground">
-              {zh
-                ? "SolHub 用网站登录态鉴权，不发放独立 API Key。登录后本页会读取你的会话令牌并自动写进上面的安装命令；令牌等同于你的登录态，不要分享给别人。退出登录或改密码后令牌失效，重新登录复制新的即可。"
-                : "SolHub uses your website session, not a separate API key. Once signed in, this page reads your session token and fills it into the commands above. The token is equivalent to your login — never share it. Signing out or changing your password invalidates it; sign in again for a new one."}
-            </p>
-            <div className="mt-4 flex flex-wrap gap-3 text-xs">
-              <span className="inline-flex items-center gap-1.5 text-foreground/80">
-                <Check size={14} className="text-accent" aria-hidden />
-                {token
-                  ? zh
-                    ? "只读 + 写入全部可用"
-                    : "Read + write enabled"
-                  : zh
-                    ? "只读工具无需令牌"
-                    : "Read tools need no token"}
-              </span>
-              <a href={p("/my-submissions/", locale)} className="inline-flex items-center gap-1.5 text-accent hover:underline">
-                {zh ? "账号与安全设置" : "Account settings"} <ExternalLink size={12} aria-hidden />
-              </a>
-            </div>
-          </div>
-
-          <div className="flex flex-col justify-center rounded-[16px] border border-border bg-secondary/30 p-4">
-            <div className="flex items-center gap-2">
-              <span className={`h-2 w-2 rounded-full ${!tokenReady ? "bg-muted-foreground/30" : token ? "bg-success" : "bg-muted-foreground/50"}`}></span>
-              <span className="text-[13px] font-semibold text-foreground">
-                {!tokenReady
-                  ? zh ? "正在确认登录状态…" : "Checking sign-in…"
-                  : token
-                    ? zh ? "已登录 · 读写全开" : "Signed in · read + write"
-                    : zh ? "未登录 · 仅只读" : "Not signed in · read only"}
-              </span>
-            </div>
-            <p className="mt-1.5 text-[11px] leading-5 text-muted-foreground">
-              {!tokenReady
-                ? zh
-                  ? "正在读取你的 SolHub 登录态。"
-                  : "Reading your SolHub session."
-                : token
-                  ? zh
-                    ? "安装命令已自动带上你的会话令牌，复制上面的命令即可。"
-                    : "The commands above already include your session token — just copy and run."
-                  : zh
-                    ? "登录 SolHub 后回到本页，安装命令会自动带上令牌。"
-                    : "Sign in to SolHub and come back — the install commands will include your token."}
-            </p>
-            {tokenReady && !token && (
-              <a href={p("/login/", locale)} className="btn btn-primary btn-sm mt-3 self-start">
-                <LogIn size={14} aria-hidden />
-                {zh ? "登录 SolHub" : "Sign in"}
-              </a>
-            )}
-          </div>
-        </div>
-      </section>
+      <p className="mt-3 text-[11.5px] leading-5 text-muted-foreground">
+        {zh
+          ? "本页使用你的 SolHub 登录态作为会话令牌，等同于登录态，请勿分享；退出登录或修改密码后会立即失效。"
+          : "This page uses your SolHub session token — never share it. Signing out or changing your password revokes it immediately."}
+      </p>
     </div>
   );
 }
