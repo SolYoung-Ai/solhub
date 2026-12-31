@@ -4,6 +4,8 @@ import { siteConfig } from "@/data/site";
 import { products } from "@/data/products";
 import { p } from "@/lib/paths";
 import ProductWall from "@/components/ProductWall.astro";
+import WeeklyPicks from "@/components/WeeklyPicks.astro";
+import RecentAdditions from "@/components/RecentAdditions.astro";
 import AdRail from "@/islands/AdRail.tsx";
 import AdStrip from "@/islands/AdStrip.tsx";
 import { productCategories } from "@/data/product-categories";
@@ -115,9 +117,34 @@ const slogan = tr(
         <HeroSearch client:load locale={locale} />
       </div>
 
-      {/* 分类胶囊：首屏原来只有搜索框，下面一大片空白。这里放「点一下就能筛」的入口，
-          既填了空间又真的有用——点进去是 /launches/?q=分类名，搜索索引带分类名，能筛出来。 */}
-      <div class="chips-scroll mt-5 flex snap-x flex-nowrap items-center justify-start gap-2 overflow-x-auto px-1 sm:mt-6 sm:flex-wrap sm:justify-center sm:overflow-visible">
+      {/* 全站流量数据溯源：独立访客 / 请求数来自 Cloudflare 官方统计，标注更新时间和口径 */}
+      <SiteTraffic client:load locale={locale} />
+    </div>
+  </section>
+
+  <!-- ===== 本周精选（编辑精选，不接受赞助） ===== -->
+  <WeeklyPicks locale={locale} />
+
+  <!-- ===== 最近收录（按收录时间倒序，无今日新品时展示最近两天） ===== -->
+  <RecentAdditions products={initialList} locale={locale} />
+
+  <!-- ===== 分类入口 ===== -->
+  <section class="border-t border-border py-8 sm:py-10">
+    <div class="container-page">
+      <SectionHeading
+        title={tr(locale, "按分类浏览", "Browse by category", "カテゴリから探す", "카테고리별로 찾기", "依分類瀏覽")}
+        description={tr(
+          locale,
+          "点一下直接筛选对应分类的产品；分类按产品数量排序。",
+          "Tap a category to filter products — sorted by product count.",
+          "カテゴリをタップすると該当プロダクトだけに絞り込めます。件数順。",
+          "카테고리를 누르면 해당 프로덕트만 필터링됩니다. 개수순.",
+          "點一下直接篩選對應分類的產品；分類依產品數量排序。",
+        )}
+        actionHref={p("/launches/", locale)}
+        actionLabel={tr(locale, "全部产品", "All products", "すべてのプロダクト", "모든 프로덕트", "全部產品")}
+      />
+      <div class="chips-scroll mt-4 flex snap-x flex-nowrap items-center justify-start gap-2 overflow-x-auto px-1 sm:mt-5 sm:flex-wrap sm:justify-center sm:overflow-visible">
         {catChips.map((c) => (
           <a
             href={`${p("/launches/", locale)}?q=${encodeURIComponent(c.label)}`}
@@ -128,9 +155,6 @@ const slogan = tr(
           </a>
         ))}
       </div>
-
-      {/* 全站流量数据溯源：独立访客 / 请求数来自 Cloudflare 官方统计，标注更新时间和口径 */}
-      <SiteTraffic client:load locale={locale} />
     </div>
   </section>
 

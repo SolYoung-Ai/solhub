@@ -1,0 +1,170 @@
+---
+import type { Locale } from "@/i18n";
+import { tr } from "@/i18n";
+import type { Product } from "@/data/types";
+import {
+  selectRecentProducts,
+  relativeDayLabel,
+  datePart,
+  shanghaiToday,
+} from "@/lib/home-feed";
+import { productShortDescription, productCategoryNameLocalized } from "@/i18n/data";
+import { productCategoryName } from "@/data/product-categories";
+import { p } from "@/lib/paths";
+import { formatDateIso } from "@/lib/utils";
+import Badge from "./Badge.astro";
+import SectionHeading from "./SectionHeading.astro";
+
+interface Props {
+  products: Product[];
+  locale?: Locale;
+}
+
+const { products, locale = "zh" } = Astro.props;
+const today = shanghaiToday();
+const picked = selectRecentProducts(products, today, 8);
+const items = picked.items;
+const hasToday = picked.mode === "today" && picked.todayCount > 0;
+const showMixNote = hasToday && picked.todayCount < items.length;
+
+function initials(name: string): string {
+  return name.trim().slice(0, 2).toUpperCase();
+}
+---
+
+{
+  items.length > 0 && (
+    <section
+      class="border-t border-border bg-secondary/30 py-8 sm:py-11"
+      data-recent-locale={locale}
+      aria-label={tr(locale, "最近收录", "Recently added", "新着", "최근 추가", "最近收錄")}
+    >
+      <div class="container-page">
+        <SectionHeading
+          eyebrow={
+            hasToday
+              ? tr(locale, "今日新发现", "New today", "本日の新着", "오늘의 신규", "今日新發現")
+              : tr(locale, "最近收录", "Recently added", "新着", "최근 추가", "最近收錄")
+          }
+          title={
+            hasToday
+              ? tr(locale, "今天收录的新产品", "Added today", "今日追加されたプロダクト", "오늘 추가된 프로덕트", "今天收錄的產品")
+              : tr(locale, "最近收录的产品", "Recently added products", "最近追加されたプロダクト", "최근 추가된 프로덕트", "最近收錄的產品")
+          }
+          description={tr(
+            locale,
+            "按收录时间从新到旧；当天没有新品时展示最近两天，不为「每日」凑数。",
+            "Newest first by listing time. When nothing new lands today, we show the latest two days instead — no daily filler.",
+            "収録時刻の新しい順。その日の新着がない場合は直近 2 日分を表示し、毎日を無理に埋めません。",
+            "등록 시간 최신순입니다. 오늘 새 항목이 없으면 최근 이틀을 보여주며, 매일 억지로 채우지 않습니다.",
+            "依收錄時間從新到舊；當天沒有新品時顯示最近兩天，不為「每日」湊數。",
+          )}
+          actionHref={p("/launches/", locale)}
+          actionLabel={tr(locale, "浏览全部", "Browse all", "すべて見る", "전체 보기", "瀏覽全部")}
+        />
+
+        {showMixNote && (
+          <p class="-mt-2 mb-3 text-[12px] leading-5 text-muted-foreground sm:-mt-3">
+            {tr(
+              locale,
+              `今天新增 ${picked.todayCount} 个，其余为最近收录。`,
+              `${picked.todayCount} added today; the rest are recent listings.`,
+              `本日 ${picked.todayCount} 件の新着、ほかは最近の収録です。`,
+              `오늘 ${picked.todayCount}개 신규, 나머지는 최근 등록 항목입니다.`,
+              `今天新增 ${picked.todayCount} 個，其餘為最近收錄。`,
+            )}
+          </p>
+        )}
+
+        <div class="mt-4 grid gap-2.5 sm:mt-5 sm:grid-cols-2">
+          {items.map((product) => {
+            const desc = productShortDescription(
+              product.slug,
+              product.shortDescription,
+              locale,
+              product.shortDescriptionZh,
+              product.shortDescriptionEn,
+            );
+            const day = datePart(product.publishedAt);
+            const relative = relativeDayLabel(product.publishedAt, today, locale);
+            return (
+              <a
+                href={p(`/products/${product.slug}/`, locale)}
+                data-click={product.slug}
+                class="card group flex items-start gap-3 p-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-border-strong hover:shadow-md"
+              >
+                {product.icon ? (
+                  <img
+                    src={product.icon}
+                    alt=""
+                    width="40"
+                    height="40"
+                    loading="lazy"
+                    decoding="async"
+                    class="h-10 w-10 shrink-0 rounded-[10px] border border-border bg-card object-cover"
+                  />
+                ) : (
+                  <span
+                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-border bg-secondary font-display text-[13px] font-bold text-foreground/70"
+                    aria-hidden="true"
+                  >
+                    {initials(product.name)}
+                  </span>
+                )}
+
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-start justify-between gap-2">
+                    <h3 class="font-display line-clamp-1 text-[14px] font-bold leading-snug text-foreground transition-colors group-hover:text-accent">
+                      {product.name}
+                    </h3>
+                    <span
+                      class="shrink-0 rounded-full border border-border bg-card px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
+                      data-relative-date={day}
+                      title={formatDateIso(product.publishedAt)}
+                    >
+                      {relative}
+                    </span>
+                  </div>
+                  <p class="mt-1 line-clamp-2 text-[13px] leading-5 text-foreground/70">
+                    {desc}
+                  </p>
+                  <div class="mt-2 flex flex-wrap items-center gap-1.5">
+                    <Badge
+                      status={product.verificationStatus}
+                      isDemo={product.isDemo}
+                      method={product.verificationMethod}
+                      locale={locale}
+                    />
+                    <span class="text-[11px] text-muted-foreground">
+                      {productCategoryNameLocalized(
+                        product.category,
+                        productCategoryName(product.category),
+                        locale,
+                      )}
+                    </span>
+                  </div>
+                </div>
+              </a>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<script>
+  import { relativeDayLabel, shanghaiToday } from "@/lib/home-feed";
+  import type { Locale } from "@/i18n";
+
+  const today = shanghaiToday();
+  document.querySelectorAll<HTMLElement>("[data-relative-date]").forEach((el) => {
+    const date = el.dataset.relativeDate || "";
+    if (!date) return;
+    const root = el.closest<HTMLElement>("[data-recent-locale]");
+    const locale = (root?.dataset.recentLocale || "zh") as Locale;
+    const label = relativeDayLabel(date, today, locale);
+    if (label) el.textContent = label;
+    el.title = date;
+  });
+</script>
