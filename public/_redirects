@@ -82,3 +82,15 @@
 /ko/events/mine/ /ko/events/ 301
 /zh-tw/events/mine /zh-tw/events/ 301
 /zh-tw/events/mine/ /zh-tw/events/ 301
+
+# 我的产品已并入个人中心
+/my-products /my-submissions/ 301
+/my-products/ /my-submissions/ 301
+/en/my-products /en/my-submissions/ 301
+/en/my-products/ /en/my-submissions/ 301
+/ja/my-products /ja/my-submissions/ 301
+/ja/my-products/ /ja/my-submissions/ 301
+/ko/my-products /ko/my-submissions/ 301
+/ko/my-products/ /ko/my-submissions/ 301
+/zh-tw/my-products /zh-tw/my-submissions/ 301
+/zh-tw/my-products/ /zh-tw/my-submissions/ 301

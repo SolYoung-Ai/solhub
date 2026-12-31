@@ -237,7 +237,7 @@ export default function AdsBuy({ locale = "zh" }: { locale?: Locale }) {
       setState("ready");
       const opts = json.options || [];
       const products = opts.filter((o) => (o.type || "product") === "product");
-      /* 从「我的产品 → 投成赞助卡」或赞助栏空位跳来时带 ?slug= / ?side=&pos=，自动预选 */
+      /* 从「个人中心 → 赞助投放」或赞助栏空位跳来时带 ?slug= / ?side=&pos=，自动预选 */
       try {
         const sp = new URLSearchParams(window.location.search);
         const wanted = sp.get("slug") || "";

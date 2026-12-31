@@ -8,7 +8,7 @@ import { usesEnglishCopy } from "@/i18n";
  * 产品详情页的「最近更新」区块。
  *
  * 更新是运行时 KV 数据，不在静态构建里，所以挂载后按 slug 拉最近 3 条；
- * 没有更新时整块不渲染，不占位。删除与管理入口在「我的产品」。
+ * 没有更新时整块不渲染，不占位。删除与管理入口在「个人中心 → 我的产品」。
  */
 export default function ProductUpdates({ slug, locale = "zh" }: { slug: string; locale?: Locale }) {
   const en = usesEnglishCopy(locale);

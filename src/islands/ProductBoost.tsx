@@ -16,10 +16,16 @@ export default function ProductBoost({
   locale = "zh",
   slug = "",
   autoOpen = false,
+  triggerClassName = "btn btn-outline gap-1.5 whitespace-nowrap",
+  triggerLabel,
+  iconClassName = "h-3.5 w-3.5 text-accent",
 }: {
   locale?: Locale;
   slug?: string;
   autoOpen?: boolean;
+  triggerClassName?: string;
+  triggerLabel?: string;
+  iconClassName?: string;
 }) {
   const en = usesEnglishCopy(locale);
   const [open, setOpen] = useState(false);
@@ -128,10 +134,10 @@ export default function ProductBoost({
       <button
         type="button"
         onClick={() => void openBoost(slug)}
-        className="btn btn-outline gap-1.5 whitespace-nowrap"
+        className={triggerClassName}
       >
-        <Flame className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-        {en ? "Boost my product" : "助推我的产品"}
+        <Flame className={iconClassName} aria-hidden="true" />
+        {triggerLabel ?? (en ? "Boost my product" : "助推我的产品")}
       </button>
 
       {open && (

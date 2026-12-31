@@ -181,7 +181,7 @@ export default function UpdatesFeed({ locale = "zh" }: { locale?: Locale }) {
             >
               <RefreshCw className="h-3 w-3" /> {en ? "Refresh" : "刷新"}
             </button>
-            <a href={p("/my-products/", locale)} className="btn btn-accent btn-sm">
+            <a href={p("/my-submissions/", locale)} className="btn btn-accent btn-sm">
               <Send className="h-3 w-3" /> {en ? "Post an update" : "发更新"}
             </a>
           </div>
@@ -195,11 +195,11 @@ export default function UpdatesFeed({ locale = "zh" }: { locale?: Locale }) {
             </p>
             <p className="mx-auto mt-1.5 max-w-sm text-[13px] leading-6 text-muted-foreground">
               {en
-                ? "Product authors can post a short update (up to 200 characters) from My products — new versions, new features, limited-time free access."
-                : "产品作者可以在「我的产品」里为自己的产品发一条 200 字以内的更新：新版本、新功能、限时免费。"}
+                ? "Product authors can post a short update (up to 200 characters) from My account — new versions, new features, limited-time free access."
+                : "产品作者可以在「个人中心」里为自己的产品发一条 200 字以内的更新：新版本、新功能、限时免费。"}
             </p>
             <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
-              <a href={p("/my-products/", locale)} className="btn btn-accent">
+              <a href={p("/my-submissions/", locale)} className="btn btn-accent">
                 <Send className="h-3 w-3" /> {en ? "Post an update" : "去发一条更新"}
               </a>
               <a href={p("/submit/", locale)} className="btn btn-outline">
@@ -293,8 +293,8 @@ export default function UpdatesFeed({ locale = "zh" }: { locale?: Locale }) {
             </p>
             <p className="mt-1 text-[12px] leading-6 text-muted-foreground">
               {en
-                ? "Authors post when they ship something: a new version, a new feature, a limited free window. A product you own can post from My products."
-                : "作者发布新版本、新功能、限时免费时会在这里说一句。你名下的产品可以在「我的产品」里发。"}
+                ? "Authors post when they ship something: a new version, a new feature, a limited free window. A product you own can post from My account."
+                : "作者发布新版本、新功能、限时免费时会在这里说一句。你名下的产品可以在「个人中心」里发。"}
             </p>
             <a
               href={p("/launches/", locale)}
@@ -342,7 +342,7 @@ export default function UpdatesFeed({ locale = "zh" }: { locale?: Locale }) {
             </h2>
             <ol className="mt-2 space-y-2.5">
               {[
-                en ? "Open My products" : "打开「我的产品」",
+                en ? "Open My account" : "打开「个人中心」",
                 en ? "Pick a product, tap Update" : "选一个产品，点「发更新」",
                 en ? "Say what shipped in one or two lines" : "一两句说清楚这次更新了什么",
               ].map((step, i) => (
@@ -355,10 +355,10 @@ export default function UpdatesFeed({ locale = "zh" }: { locale?: Locale }) {
               ))}
             </ol>
             <a
-              href={p("/my-products/", locale)}
+              href={p("/my-submissions/", locale)}
               className="btn btn-accent mt-3.5 btn-sm w-full gap-1.5"
             >
-              <Send className="h-3 w-3" /> {en ? "Go to My products" : "去我的产品"}
+              <Send className="h-3 w-3" /> {en ? "Go to My account" : "去个人中心"}
             </a>
           </section>
 

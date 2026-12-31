@@ -325,8 +325,8 @@ function ActionCard({
           : ` 已扣除 ${r.charged} 积分。`
         : "";
     const note = en
-      ? `✅ Published "${action.data.name}" to SolHub — it shows on the site within ~2 minutes.${paid} Manage it at /my-products/.`
-      : `✅ 已提交产品「${action.data.name}」上架，约 2 分钟后在站内展示。${paid}可以在 /my-products/ 管理。`;
+      ? `✅ Published "${action.data.name}" to SolHub — it shows on the site within ~2 minutes.${paid} Manage it at /my-submissions/.`
+      : `✅ 已提交产品「${action.data.name}」上架，约 2 分钟后在站内展示。${paid}可以在个人中心管理：/my-submissions/。`;
     onDone(note);
   };
 
