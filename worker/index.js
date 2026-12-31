@@ -3950,6 +3950,23 @@ async function readVerifiedFavCounts(env) {
    触发点：产品被收藏、悬赏收到反馈 / 反馈被采纳、擂台结算。 */
 const NOTIF_MAX = 50;
 const NOTIF_TTL = 60 * 60 * 24 * 90;
+const NEW_YEAR_GIFT = {
+  id: "new-year-2027-500",
+  points: 500,
+  title: "新年礼物：500 积分，点此领取",
+  body: "新年好！SolHub 给每位认证用户准备了一份新年礼物：500 积分，点击下方「领取 500 积分」即可直接到账。也欢迎参加「新年第一颗果实」：活动期间提交并通过的产品会进入专题，在首页露出。",
+  href: "https://solhub.work/events/detail/?slug=2027-maqsld",
+};
+function newYearGiftNotification() {
+  return {
+    type: "gift",
+    title: NEW_YEAR_GIFT.title,
+    body: NEW_YEAR_GIFT.body,
+    href: NEW_YEAR_GIFT.href,
+    giftId: NEW_YEAR_GIFT.id,
+    giftPoints: NEW_YEAR_GIFT.points,
+  };
+}
 function notifKey(uid) {
   return `notif:${String(uid || "").toLowerCase()}`;
 }
@@ -3985,6 +4002,7 @@ async function pushNotification(env, uid, item) {
   }
   try {
     const list = await readNotifications(env, target);
+    const giftId = String(item.giftId || "").trim().slice(0, 80);
     const entry = {
       id: `n${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
       type: String(item.type || "system").slice(0, 24),
@@ -3993,6 +4011,9 @@ async function pushNotification(env, uid, item) {
       href: String(item.href || "").slice(0, 240),
       at: new Date().toISOString(),
       read: false,
+      ...(giftId
+        ? { giftId, giftPoints: Math.max(0, Math.floor(Number(item.giftPoints) || 0)), claimed: false }
+        : {}),
     };
     if (!entry.title) return;
     await kvPutJSON(env, notifKey(target), [entry, ...list].slice(0, NOTIF_MAX), { expirationTtl: NOTIF_TTL });
@@ -7447,6 +7468,44 @@ async function handleApiInner(request, env, ctx) {
       const unread = await markNotificationsRead(env, uid, { id, all });
       return json(request, { ok: true, unread });
     }
+    /* 通知里的可领取礼物（新年 500 积分）：按账号幂等入账，重复点击不会重复加分 */
+    if (url.pathname === "/gift/claim" && request.method === "POST") {
+      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
+      const identity = await getIdentity(request, env);
+      if (!identity) return json(request, { error: "请先登录后领取" }, 401);
+      let body = {};
+      try { body = await request.json(); } catch { body = {}; }
+      const giftId = String((body && body.giftId) || "").trim().slice(0, 80);
+      if (giftId !== NEW_YEAR_GIFT.id) return json(request, { error: "这份礼物不存在或已结束" }, 404);
+      try {
+        const result = await billingFor(env, identity.login, "adjust", {
+          amount: NEW_YEAR_GIFT.points,
+          entry: {
+            type: "gift",
+            note: `新年礼物 · ${NEW_YEAR_GIFT.points} 积分`,
+            ref: NEW_YEAR_GIFT.id,
+          },
+          opId: `gift:${NEW_YEAR_GIFT.id}`,
+        });
+        const already = !!result.dup;
+        const wallet = publicWallet(result.wallet);
+        const uid = identityUid(identity);
+        if (uid) {
+          try { await billingCall(env, "notifGiftClaimed", { uid, giftId: NEW_YEAR_GIFT.id }); } catch { /* 忽略 */ }
+        }
+        return json(request, {
+          ok: true,
+          giftId: NEW_YEAR_GIFT.id,
+          points: NEW_YEAR_GIFT.points,
+          already,
+          balance: wallet.balance,
+          message: already ? "这份新年礼物已经领取过了" : `领取成功，+${NEW_YEAR_GIFT.points} 积分已到账`,
+        });
+      } catch (err) {
+        console.error("[gift] claim failed:", err && err.message ? err.message : err);
+        return json(request, { error: "领取失败，请稍后重试" }, 502);
+      }
+    }
 
     /* ---------- 当前用户 ---------- */
     if (url.pathname === "/me") {
@@ -8755,6 +8814,37 @@ async function handleApiInner(request, env, ctx) {
         admins: adminEmails(env),
         me: gate.identity.login,
       });
+    }
+
+    /* 管理后台 · 给自己发一条新年礼物通知预览（管理员本人或一次性预览令牌可调用） */
+    if (url.pathname === "/admin/notifications/gift-preview" && request.method === "POST") {
+      if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
+      const expected = String(env.GIFT_PREVIEW_TOKEN || "");
+      const got = String(request.headers.get("x-gift-preview-token") || "");
+      let tokenOk = false;
+      if (expected && got && got.length === expected.length) {
+        let diff = 0;
+        for (let i = 0; i < expected.length; i++) diff |= expected.charCodeAt(i) ^ got.charCodeAt(i);
+        tokenOk = diff === 0;
+      }
+      let uid = "";
+      let sentTo = "";
+      if (tokenOk) {
+        sentTo = adminEmails(env)[0] || "";
+        if (!sentTo) return json(request, { error: "未配置管理员邮箱" }, 500);
+        const user = await kvGetJSON(env, `user:${sentTo}`, null, true);
+        if (!user) return json(request, { error: "管理员账号不存在" }, 404);
+        uid = await ensureUserUid(env, sentTo, user);
+      } else {
+        const identity = await getIdentity(request, env);
+        if (!identity) return json(request, { error: "未登录" }, 401);
+        if (!isAdminLogin(env, identity.login)) return json(request, { error: "无权访问" }, 403);
+        uid = identityUid(identity);
+        sentTo = identity.login;
+      }
+      if (!uid) return json(request, { error: "账号缺少 UID" }, 400);
+      await pushNotification(env, uid, newYearGiftNotification());
+      return json(request, { ok: true, sentTo, giftId: NEW_YEAR_GIFT.id });
     }
 
     /* 管理后台 · 每日访客 / 注册仪表盘（读账务 DO 快照，不扫描 KV 用户表） */

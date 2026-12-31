@@ -67,6 +67,7 @@ function normalizeNotifItems(raw, now = Date.now()) {
     const t = Date.parse(at);
     if (Number.isFinite(t) && now - t > NOTIF_TTL_MS) continue;
     seen.add(id);
+    const giftId = String(n.giftId || "").trim().slice(0, 80);
     out.push({
       id,
       type: String(n.type || "system").slice(0, 24),
@@ -75,6 +76,14 @@ function normalizeNotifItems(raw, now = Date.now()) {
       href: String(n.href || "").slice(0, 240),
       at: Number.isFinite(t) ? new Date(t).toISOString() : new Date(now).toISOString(),
       read: !!n.read,
+      ...(giftId
+        ? {
+            giftId,
+            giftPoints: Math.max(0, Math.floor(numberOrZero(n.giftPoints))),
+            claimed: !!n.claimed,
+            ...(n.claimedAt ? { claimedAt: String(n.claimedAt).slice(0, 40) } : {}),
+          }
+        : {}),
     });
     if (out.length >= NOTIF_MAX) break;
   }
@@ -493,6 +502,7 @@ export class SolHubBilling {
       case "notifList": return this.notifList(body, storage);
       case "notifPush": return this.notifPush(body, storage);
       case "notifRead": return this.notifRead(body, storage);
+      case "notifGiftClaimed": return this.notifGiftClaimed(body, storage);
       case "aiQuotaRead": return this.aiQuotaRead(body, storage);
       case "aiQuotaTake": return this.aiQuotaTake(body, storage);
       case "aiQuotaRollback": return this.aiQuotaRollback(body, storage);
@@ -1246,6 +1256,7 @@ export class SolHubBilling {
     } else {
       return { ok: true, migrated: false, items: [] };
     }
+    const giftId = String(item.giftId || "").trim().slice(0, 80);
     const entry = {
       id: `n${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
       type: String(item.type || "system").slice(0, 24),
@@ -1254,6 +1265,9 @@ export class SolHubBilling {
       href: String(item.href || "").slice(0, 240),
       at: new Date().toISOString(),
       read: false,
+      ...(giftId
+        ? { giftId, giftPoints: Math.max(0, Math.floor(numberOrZero(item.giftPoints))), claimed: false }
+        : {}),
     };
     items = [entry, ...items].slice(0, NOTIF_MAX);
     await storage.put(key, { items });
@@ -1285,6 +1299,25 @@ export class SolHubBilling {
     });
     if (changed || !raw) await storage.put(key, { items: next });
     return { ok: true, migrated: true, unread: next.filter((n) => !n.read).length };
+  }
+
+  async notifGiftClaimed(body, storage = this.ctx.storage) {
+    const uid = requiredText(body.uid, "uid").toLowerCase();
+    const giftId = String(body.giftId || "").trim().slice(0, 80);
+    if (!giftId) return { ok: true, updated: 0 };
+    const key = `${NOTIF_STORE_PREFIX}${uid}`;
+    const raw = await storage.get(key);
+    if (!raw || typeof raw !== "object") return { ok: true, updated: 0 };
+    const items = normalizeNotifItems(raw.items);
+    const at = new Date().toISOString();
+    let updated = 0;
+    const next = items.map((n) => {
+      if (!n || n.giftId !== giftId || n.claimed) return n;
+      updated += 1;
+      return { ...n, claimed: true, claimedAt: at, read: true };
+    });
+    if (updated) await storage.put(key, { items: next });
+    return { ok: true, updated };
   }
 
   /* ---------------- AI 每日额度 / AI 对话次卡 ---------------- */

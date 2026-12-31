@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { ArrowRight, Bell, Heart, Loader2, Trophy, MessageSquare, CheckCheck } from "lucide-react";
+import { ArrowRight, Bell, Check, CheckCheck, Gift, Heart, Loader2, Trophy, MessageSquare } from "lucide-react";
 import { p } from "@/lib/paths";
-import { fetchNotifications, markNotificationsRead, type NotificationItem } from "@/lib/notifications";
+import { claimGift, fetchNotifications, markNotificationsRead, type NotificationItem } from "@/lib/notifications";
 import type { Locale } from "@/i18n";
 import { usesEnglishCopy } from "@/i18n";
 
@@ -21,6 +21,7 @@ function ago(iso: string, en: boolean): string {
 }
 
 function iconFor(type: string) {
+  if (type === "gift") return Gift;
   if (type === "favorite") return Heart;
   if (type === "arena") return Trophy;
   if (type === "bounty_reply" || type === "bounty_accept") return MessageSquare;
@@ -33,6 +34,8 @@ export default function NotificationsPage({ locale = "zh" }: { locale?: Locale }
   const [guest, setGuest] = useState(false);
   const [error, setError] = useState(false);
   const [items, setItems] = useState<NotificationItem[]>([]);
+  const [claiming, setClaiming] = useState("");
+  const [giftMsg, setGiftMsg] = useState<{ tone: "ok" | "warn"; text: string } | null>(null);
 
   const load = async () => {
     setLoading(true);
@@ -55,6 +58,28 @@ export default function NotificationsPage({ locale = "zh" }: { locale?: Locale }
   useEffect(() => {
     void load();
   }, []);
+
+  const claimGiftNow = async (giftId: string) => {
+    if (!giftId || claiming) return;
+    setClaiming(giftId);
+    setGiftMsg(null);
+    const res = await claimGift(giftId);
+    setClaiming("");
+    if (!res.ok) {
+      setGiftMsg({ tone: "warn", text: res.error || (en ? "Claim failed, try again." : "领取失败，请稍后重试") });
+      return;
+    }
+    setItems((prev) =>
+      prev.map((n) => (n.giftId === giftId ? { ...n, claimed: true, read: true } : n)),
+    );
+    setGiftMsg({
+      tone: "ok",
+      text: res.already
+        ? en ? "This gift was already claimed — points are in your wallet." : "这份新年礼物已经领取过了，积分已在钱包里。"
+        : en ? `Claimed! +${res.points || 0} points added to your wallet.` : `领取成功，+${res.points || 0} 积分已到账。`,
+    });
+    window.dispatchEvent(new Event("solhub:notifications-read"));
+  };
 
   if (loading) {
     return (
@@ -116,6 +141,18 @@ export default function NotificationsPage({ locale = "zh" }: { locale?: Locale }
           </button>
         )}
       </div>
+      {giftMsg && (
+        <p
+          role="status"
+          className={`mb-3 rounded-[10px] border px-3.5 py-2.5 text-[12px] leading-5 ${
+            giftMsg.tone === "ok"
+              ? "border-success/25 bg-success/10 text-success"
+              : "border-destructive/25 bg-destructive/10 text-destructive"
+          }`}
+        >
+          {giftMsg.text}
+        </p>
+      )}
       {items.length === 0 ? (
         <div className="card px-5 py-14 text-center text-[13px] text-muted-foreground">
           {en ? "Nothing yet — favorites, bounty replies and Arena results will appear here." : "暂时没有通知：产品被收藏、悬赏收到反馈或被采纳、擂台结果都会出现在这里。"}
@@ -124,6 +161,55 @@ export default function NotificationsPage({ locale = "zh" }: { locale?: Locale }
         <ul className="overflow-hidden card divide-y divide-border">
           {items.map((n) => {
             const Icon = iconFor(n.type);
+            if (n.giftId) {
+              const busy = claiming === n.giftId;
+              return (
+                <li key={n.id} className={n.read ? "" : "bg-accent/[0.04]"}>
+                  <div className="flex flex-wrap items-start gap-3 px-4 py-3.5">
+                    <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent">
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <span className="min-w-[200px] flex-1">
+                      <span className="flex items-center gap-2">
+                        <span className="text-[13px] font-semibold text-foreground">{n.title}</span>
+                        {!n.read && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-label={en ? "Unread" : "未读"} />}
+                      </span>
+                      {n.body && <span className="mt-0.5 block text-[12px] leading-5 text-muted-foreground">{n.body}</span>}
+                      <span className="mt-1 block text-[11px] text-muted-foreground/80">{ago(n.at, en)}</span>
+                    </span>
+                    <span className="flex shrink-0 flex-wrap items-center gap-2 sm:flex-col sm:items-end">
+                      {n.claimed ? (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-success/30 bg-success/10 px-2.5 py-1 text-[11.5px] font-semibold text-success">
+                          <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                          {en ? "Claimed" : "已领取"}
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => void claimGiftNow(n.giftId as string)}
+                          disabled={!!claiming}
+                          className="btn btn-accent btn-sm gap-1.5 disabled:opacity-60"
+                        >
+                          {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <Gift className="h-3.5 w-3.5" aria-hidden="true" />}
+                          {busy
+                            ? en ? "Claiming…" : "领取中…"
+                            : en ? `Claim ${n.giftPoints || 0} pts` : `领取 ${n.giftPoints || 0} 积分`}
+                        </button>
+                      )}
+                      {n.href && (
+                        <a
+                          href={n.href}
+                          className="inline-flex items-center gap-0.5 text-[11.5px] font-medium text-accent hover:underline"
+                        >
+                          {en ? "View event" : "查看活动"}
+                          <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                        </a>
+                      )}
+                    </span>
+                  </div>
+                </li>
+              );
+            }
             return (
               <li key={n.id}>
                 <a

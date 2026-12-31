@@ -9,6 +9,11 @@ export interface NotificationItem {
   href: string;
   at: string;
   read: boolean;
+  /** 可领取的新年礼物：通知页直接显示「领取 N 积分」按钮 */
+  giftId?: string;
+  giftPoints?: number;
+  claimed?: boolean;
+  claimedAt?: string;
 }
 
 export interface NotificationList {
@@ -30,6 +35,32 @@ export async function fetchNotifications(timeoutMs = 8000): Promise<Notification
     };
   } catch {
     return { ok: false, items: [], unread: 0 };
+  }
+}
+
+export interface GiftClaimResult {
+  ok: boolean;
+  giftId?: string;
+  points?: number;
+  balance?: number;
+  already?: boolean;
+  message?: string;
+  error?: string;
+}
+
+/** 领取通知里的礼物（500 积分）。后端按 opId 幂等，重复点击不会重复加分。 */
+export async function claimGift(giftId: string): Promise<GiftClaimResult> {
+  try {
+    const res = await request(`${base()}/gift/claim`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ giftId }),
+    }, { timeoutMs: 15000, retries: 0 });
+    const data = (await res.json().catch(() => ({}))) as Partial<GiftClaimResult>;
+    if (!res.ok || !data.ok) return { ok: false, error: data.error || `领取失败（${res.status}）` };
+    return { ...data, ok: true };
+  } catch {
+    return { ok: false, error: "网络错误，请稍后重试" };
   }
 }
 

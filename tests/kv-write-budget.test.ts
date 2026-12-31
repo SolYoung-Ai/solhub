@@ -362,6 +362,45 @@ describe("KV 写入预算：高频用户动作不再写 KV", () => {
     expect(kv.writes).toBe(0);
   });
 
+  it("新年礼物：管理员预览通知 → 通知页领取 500 积分且幂等、不写 KV", async () => {
+    const { env, kv } = await makeEnv();
+    const preview = await request(env, "/admin/notifications/gift-preview", {
+      method: "POST",
+      cookie: "me-session",
+    });
+    expect(preview.status).toBe(200);
+
+    const inbox = await request(env, "/notifications", { cookie: "me-session" });
+    const gift = inbox.body.items.find((n: any) => n.giftId === "new-year-2027-500");
+    expect(gift).toBeTruthy();
+    expect(gift.giftPoints).toBe(500);
+    expect(gift.claimed).toBe(false);
+
+    const claim1 = await request(env, "/gift/claim", {
+      method: "POST",
+      cookie: "me-session",
+      body: { giftId: "new-year-2027-500" },
+    });
+    expect(claim1.status).toBe(200);
+    expect(claim1.body.already).toBe(false);
+    expect(claim1.body.points).toBe(500);
+    expect(claim1.body.balance).toBe(500);
+
+    const claim2 = await request(env, "/gift/claim", {
+      method: "POST",
+      cookie: "me-session",
+      body: { giftId: "new-year-2027-500" },
+    });
+    expect(claim2.status).toBe(200);
+    expect(claim2.body.already).toBe(true);
+    expect(claim2.body.balance).toBe(500);
+
+    const inbox2 = await request(env, "/notifications", { cookie: "me-session" });
+    const claimed = inbox2.body.items.find((n: any) => n.giftId === "new-year-2027-500");
+    expect(claimed.claimed).toBe(true);
+    expect(kv.writes).toBe(0);
+  });
+
   it("AI 免费对话的每日额度计数不写 KV", async () => {
     const { env, kv } = await makeEnv();
     vi.stubGlobal(
