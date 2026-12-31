@@ -77,7 +77,7 @@ function Dots({ level, tone }: { level: number; tone: "value" | "difficulty" }) 
 
 export default function TaskCenter({ locale = "zh" }: { locale?: Locale }) {
   const en = usesEnglishCopy(locale);
-  const loginHref = p(`/login/?next=${encodeURIComponent("/world/?tab=tasks")}`, locale);
+  const loginHref = p(`/login/?next=${encodeURIComponent("/tasks/")}`, locale);
 
   const [loading, setLoading] = useState(true);
   const [loggedIn, setLoggedIn] = useState(false);
@@ -130,7 +130,7 @@ export default function TaskCenter({ locale = "zh" }: { locale?: Locale }) {
       case "arena": return p("/world/?tab=arena", locale);
       case "events": return p("/events/", locale);
       case "boost": return p("/launches/?boost=1", locale);
-      default: return p("/world/?tab=tasks", locale);
+      default: return p("/tasks/", locale);
     }
   };
 

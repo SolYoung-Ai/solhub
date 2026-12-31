@@ -7,6 +7,7 @@ import {
   ChevronsRight,
   CircleHelp,
   Globe,
+  ListChecks,
   LogOut,
   Moon,
   Package,
@@ -84,6 +85,7 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
   const dict = getDict(locale);
   /* 新手引导问号只在首页（route === "/"）显示，其它页面不占位 */
   const isHome = currentRoute === "/";
+  const isTasks = currentRoute === "/tasks/" || currentRoute.startsWith("/tasks/");
   const en = usesEnglishCopy(locale);
 
   /* 搜索索引：挂载后空闲预取；真打开搜索时再兜底拉一次（预取可能还没回来） */
@@ -602,9 +604,12 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
         </div>
       </aside>
 
-      {/* 桌面：视口右上角浮动的新手引导入口。手机端顶栏已有一个，
-          这里用 lg 断点二选一，避免同屏出现两个问号。 */}
-      <GuideButton en={en} floating show={isHome} />
+      {/* 桌面：视口右上角浮动入口（任务中心 + 首页的新手引导）。
+          手机端顶栏各有一个，这里用 lg 断点二选一，避免同屏出现两份。 */}
+      <div className="fixed right-5 top-5 z-40 hidden items-center gap-2 lg:flex">
+        <TasksButton en={en} locale={locale} floating active={isTasks} />
+        <GuideButton en={en} floating show={isHome} />
+      </div>
 
       {/* ==================== 手机：顶栏 ==================== */}
       <header className="app-topbar sticky top-0 z-40 flex h-[52px] items-center gap-2 px-3 lg:hidden">
@@ -626,6 +631,7 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
           {/* 手机顶栏只放三个常驻控件：搜索 / 主题 / 语言（+ 头像或登录）。
               安装引导不在顶栏 —— 页面上不再给它位置，用户用浏览器自带的
               「安装应用」也能装。 */}
+          <TasksButton en={en} locale={locale} active={isTasks} />
           <GuideButton en={en} show={isHome} />
           <ThemeButton en={en} />
           {!noEn && <LangMenu locale={locale} currentRoute={currentRoute} placement="down" />}
@@ -837,12 +843,46 @@ function GuideButton({ en = false, floating = false, show = true }: { en?: boole
       title={label}
       className={
         floating
-          ? "fixed right-5 top-5 z-40 hidden h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-foreground/70 shadow-[0_2px_12px_rgb(0_0_0/0.10)] transition-colors hover:border-foreground/30 hover:text-foreground lg:flex"
+          ? "flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-foreground/70 shadow-[0_2px_12px_rgb(0_0_0/0.10)] transition-colors hover:border-foreground/30 hover:text-foreground"
           : "icon-btn"
       }
     >
       <CircleHelp className={floating ? "h-4 w-4" : "h-3.5 w-3.5"} aria-hidden="true" />
     </button>
+  );
+}
+
+/** 任务中心入口：与新手引导同款的小圆钮，放在它旁边。 */
+function TasksButton({
+  en = false,
+  locale = "zh",
+  floating = false,
+  active = false,
+}: {
+  en?: boolean;
+  locale?: Locale;
+  floating?: boolean;
+  active?: boolean;
+}) {
+  const label = en ? "Tasks" : "任务中心";
+  return (
+    <a
+      href={p("/tasks/", locale)}
+      aria-label={label}
+      title={label}
+      aria-current={active ? "page" : undefined}
+      className={
+        floating
+          ? `flex h-9 w-9 items-center justify-center rounded-full border bg-card shadow-[0_2px_12px_rgb(0_0_0/0.10)] transition-colors ${
+              active
+                ? "border-accent/45 text-accent"
+                : "border-border text-foreground/70 hover:border-foreground/30 hover:text-foreground"
+            }`
+          : `icon-btn ${active ? "text-accent" : "text-muted-foreground"}`
+      }
+    >
+      <ListChecks className={floating ? "h-4 w-4" : "h-3.5 w-3.5"} aria-hidden="true" />
+    </a>
   );
 }
 

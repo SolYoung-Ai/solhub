@@ -2,11 +2,12 @@
  * 社区（/world/）
  * =================
  *
- * 四栏，用 tab 切：
+ * 三栏，用 tab 切：
  *  - 活动：官方招募、线下聚会、工作坊与比赛，也可自己发起（/events/ 独立页保留；默认）
  *  - 擂台：每周新品擂台（报名 200 积分，本周新增收藏最高者拿 1000 积分）
  *  - 悬赏：用积分托管换真实反馈
- *  - 任务：站内任务中心（完成真实行为领取积分）
+ *
+ * 任务中心已独立到 /tasks/，入口是右上角的小图标；旧 ?tab=tasks 链接会自动跳转。
  *
  * 2026-12-30：原「发射台」新品时间流已下线（产品仍在产品库 /launches/ 展示），
  * 助推入口移到产品库 /launches/ 工具条的「助推我的产品」按钮。
@@ -25,18 +26,16 @@ import CategoryBar from "@/components/CategoryBar";
 import Events from "./Events";
 import ArenaPanel from "./ArenaPanel";
 import BountyBoard from "./BountyBoard";
-import TaskCenter from "./TaskCenter";
 import { p } from "@/lib/paths";
 import type { Locale } from "@/i18n";
 import { usesEnglishCopy } from "@/i18n";
 
-type Tab = "events" | "arena" | "bounty" | "tasks";
+type Tab = "events" | "arena" | "bounty";
 
 const TABS: { key: Tab; zh: string; en: string }[] = [
   { key: "events", zh: "活动", en: "Events" },
   { key: "arena", zh: "擂台", en: "Arena" },
   { key: "bounty", zh: "悬赏", en: "Bounties" },
-  { key: "tasks", zh: "任务", en: "Tasks" },
 ];
 
 function tabFromUrl(): Tab {
@@ -44,7 +43,6 @@ function tabFromUrl(): Tab {
   const tab = new URLSearchParams(window.location.search).get("tab");
   if (tab === "arena") return "arena";
   if (tab === "bounty") return "bounty";
-  if (tab === "tasks") return "tasks";
   return "events";
 }
 
@@ -55,7 +53,7 @@ export default function WorldHub({ locale = "zh" }: { locale?: Locale }) {
      避免每次切换都要等一次跨境接口，弱网下也不容易打开失败。
      离开超过 60 秒再切回来会强制重挂一次，顺便刷新余额与榜单。 */
   const [mounted, setMounted] = useState<Tab[]>(() => [tabFromUrl()]);
-  const [rev, setRev] = useState<Record<Tab, number>>({ events: 0, arena: 0, bounty: 0, tasks: 0 });
+  const [rev, setRev] = useState<Record<Tab, number>>({ events: 0, arena: 0, bounty: 0 });
   const lastSeen = useRef<Partial<Record<Tab, number>>>({ [tabFromUrl()]: Date.now() });
 
   /* 开发者名录已单拎到 /developers/：旧链接（?tab=creators / ?u= / ?h=）直接带参数过去 */
@@ -65,6 +63,11 @@ export default function WorldHub({ locale = "zh" }: { locale?: Locale }) {
       const dest = p("/developers/", locale);
       const search = qs.toString();
       window.location.replace(search ? `${dest}?${search}` : dest);
+      return;
+    }
+    /* 任务中心已独立成 /tasks/，旧链接直接带过去 */
+    if (qs.get("tab") === "tasks") {
+      window.location.replace(p("/tasks/", locale));
       return;
     }
     /* 旧「发射台」链接（?tab=launchpad）统一落到默认的活动栏目 */
@@ -128,11 +131,6 @@ export default function WorldHub({ locale = "zh" }: { locale?: Locale }) {
       {mounted.includes("bounty") && (
         <div className={tab === "bounty" ? "" : "hidden"}>
           <BountyBoard key={`bounty-${rev.bounty}`} locale={locale} />
-        </div>
-      )}
-      {mounted.includes("tasks") && (
-        <div className={tab === "tasks" ? "" : "hidden"}>
-          <TaskCenter key={`tasks-${rev.tasks}`} locale={locale} />
         </div>
       )}
     </div>

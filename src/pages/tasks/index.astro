@@ -1,0 +1,35 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import TaskCenter from "@/islands/TaskCenter.tsx";
+import type { Locale } from "@/i18n";
+import { usesEnglishCopy } from "@/i18n";
+
+interface Props {
+  locale?: Locale;
+}
+const locale: Locale = Astro.props.locale ?? "zh";
+const en = usesEnglishCopy(locale);
+---
+
+<BaseLayout
+  title={en ? "Tasks · SolHub" : "任务中心 · SolHub"}
+  description={en ? "Complete real actions on SolHub to earn points for free." : "完成站内真实行为，免费领取积分。"}
+  route="/tasks/"
+  locale={locale}
+>
+  <div class="container-page py-8 sm:py-10">
+    <div class="mx-auto mb-5 max-w-3xl">
+      <h1 class="font-display text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
+        {en ? "Tasks" : "任务中心"}
+      </h1>
+      <p class="mt-1 text-[13px] text-muted-foreground">
+        {en
+          ? "Complete real actions to earn points — higher-value tasks pay more, each task can be claimed once."
+          : "完成站内真实行为领取积分，每项任务限领一次。"}
+      </p>
+    </div>
+    <div class="mx-auto max-w-3xl">
+      <TaskCenter client:load locale={locale} />
+    </div>
+  </div>
+</BaseLayout>
