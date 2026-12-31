@@ -7183,6 +7183,10 @@ async function handleApiInner(request, env, ctx) {
       }
 
       const { cookie, token } = await createSession(request, env, email, { salt, hash: passHash, ver: 0 });
+      /* 管理后台每日注册仪表盘：只写账务 DO，不占 KV */
+      try {
+        await billingCall(env, "analyticsSignup", { day: bjDayStr(Date.now()) });
+      } catch { /* 统计失败不影响注册结果 */ }
       return json(request, { ok: true, token, referral, user: { login: handle, handle, email, displayName, emailVerified } }, 200, cookie);
     }
 
@@ -8750,6 +8754,51 @@ async function handleApiInner(request, env, ctx) {
         banned: idx.bans.length,
         admins: adminEmails(env),
         me: gate.identity.login,
+      });
+    }
+
+    /* 管理后台 · 每日访客 / 注册仪表盘（读账务 DO 快照，不扫描 KV 用户表） */
+    if (url.pathname === "/admin/analytics" && request.method === "GET") {
+      const gate = await requireAdmin(request, env);
+      if (gate.error) return gate.error;
+      const range = Math.min(90, Math.max(7, Number(url.searchParams.get("days")) || 30));
+      let state = null;
+      if (env.BILLING) {
+        try { state = await billingCall(env, "analyticsGet", {}); } catch { state = null; }
+      }
+      const needBackfill = !state || !state.signupsSeededAt || !state.trafficBackfillAt;
+      if (needBackfill && ctx && typeof ctx.waitUntil === "function") {
+        ctx.waitUntil(
+          refreshDailyAnalytics(env, { backfillDays: 30 }).catch((err) => {
+            console.error("[analytics] 回补失败:", err && err.message ? err.message : err);
+          }),
+        );
+      }
+      const dates = recentBjDays(range, 0);
+      const days = dates.map((date) => {
+        const item = (state && state.days && state.days[date]) || {};
+        return {
+          date,
+          visitors: item.visitors == null ? null : Number(item.visitors),
+          requests: item.requests == null ? null : Number(item.requests),
+          cachedPercent: item.cachedPercent == null ? null : Number(item.cachedPercent),
+          signups: Math.max(0, Math.floor(Number(item.signups) || 0)),
+        };
+      });
+      let totalUsers = 0;
+      try {
+        const idx = await readProfileIndex(env);
+        totalUsers = idx.emails.length + idx.gh.length;
+      } catch { /* 累计值拿不到时不影响图表 */ }
+      return json(request, {
+        ok: true,
+        days,
+        today: bjDayStr(),
+        updatedAt: (state && state.updatedAt) || "",
+        refreshing: needBackfill,
+        hasTraffic: !!(state && state.trafficBackfillAt),
+        hasSignups: !!(state && state.signupsSeededAt),
+        totals: { users: totalUsers },
       });
     }
 
@@ -13468,6 +13517,138 @@ async function readSiteTrafficSnapshot(env) {
   }
 }
 
+/* ---------------- 管理后台 · 每日访客 / 注册数据（存账务 DO，不写 KV） ----------------
+   访客数据每天北京时间 00:10 从 Cloudflare GraphQL 拉取完整北京自然日并写入 DO；
+   首次打开后台会回补最近 30 天。注册数在注册成功时 +1，历史数据首次一次性回填。
+   打开仪表盘只读 DO 快照，不扫描用户表、不产生 KV 写入。 */
+function bjDayStr(ms = Date.now()) {
+  return new Date(ms + 8 * 3600 * 1000).toISOString().slice(0, 10);
+}
+function recentBjDays(n, endAgo = 0) {
+  const count = Math.max(1, Math.floor(Number(n) || 1));
+  const out = [];
+  const now = Date.now();
+  for (let i = count - 1 + endAgo; i >= endAgo; i--) out.push(bjDayStr(now - i * 86400000));
+  return out;
+}
+function isoUtcSecond(ms) {
+  return new Date(ms).toISOString().slice(0, 19) + "Z";
+}
+
+/** 拉取指定北京自然日（每项 YYYY-MM-DD）的 UV / 请求数 / 缓存命中率 */
+async function fetchDailyTrafficFromCloudflare(env, dayList) {
+  const token = String(env.CF_ANALYTICS_TOKEN || "").trim();
+  const zone = String(env.CF_ZONE_ID || "").trim();
+  const days = Array.isArray(dayList) ? dayList.filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)) : [];
+  if (!token || !zone || !days.length || typeof fetch !== "function") return null;
+  const safeZone = zone.replace(/[^a-zA-Z0-9_-]/g, "");
+  const out = [];
+  let okChunks = 0;
+  for (let i = 0; i < days.length; i += 5) {
+    const chunk = days.slice(i, i + 5);
+    const fields = [];
+    chunk.forEach((day, idx) => {
+      const startMs = Date.parse(`${day}T00:00:00+08:00`);
+      const from = isoUtcSecond(startMs);
+      const to = isoUtcSecond(startMs + 86400000);
+      fields.push(`v${idx}: httpRequestsAdaptiveGroups(limit: 10000, filter: { datetime_geq: "${from}", datetime_lt: "${to}" }) { dimensions { clientIp } }`);
+      fields.push(`o${idx}: httpRequestsOverviewAdaptiveGroups(limit: 4, filter: { datetime_geq: "${from}", datetime_lt: "${to}" }) { sum { requests cachedBytes bytes } }`);
+    });
+    const query = `query { viewer { zones(filter: { zoneTag: "${safeZone}" }) { ${fields.join(" ")} } } }`;
+    try {
+      const res = await fetch("https://api.cloudflare.com/client/v4/graphql", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ query }),
+      });
+      if (!res.ok) continue;
+      const data = await res.json().catch(() => null);
+      if (!data || data.errors || !data.data) continue;
+      const zoneData = data.data && data.data.viewer && data.data.viewer.zones && data.data.viewer.zones[0];
+      if (!zoneData) continue;
+      okChunks += 1;
+      chunk.forEach((day, idx) => {
+        const rows = zoneData[`v${idx}`];
+        const ips = new Set();
+        if (Array.isArray(rows)) {
+          for (const row of rows) {
+            const ip = row && row.dimensions && row.dimensions.clientIp;
+            if (ip) ips.add(ip);
+          }
+        }
+        const sum = (zoneData[`o${idx}`] && zoneData[`o${idx}`][0] && zoneData[`o${idx}`][0].sum) || {};
+        const bytes = Number(sum.bytes) || 0;
+        const cachedBytes = Number(sum.cachedBytes) || 0;
+        out.push({
+          date: day,
+          visitors: ips.size,
+          requests: Math.max(0, Math.floor(Number(sum.requests) || 0)),
+          cachedPercent: bytes > 0 ? Math.round((cachedBytes / bytes) * 1000) / 10 : null,
+        });
+      });
+    } catch { /* 单个分块失败不影响其它日期 */ }
+  }
+  if (!okChunks) return null;
+  out.sort((a, b) => a.date.localeCompare(b.date));
+  return out;
+}
+
+/** 一次性把现有用户按 createdAt 汇总成每日注册数（只读 KV，不写 KV） */
+async function seedAnalyticsSignups(env) {
+  const idx = await readProfileIndex(env);
+  const keys = idx.emails.slice(0, 2000).map((e) => `user:${e}`);
+  const raws = keys.length ? await kvGetMany(env, keys) : [];
+  const counts = {};
+  for (const raw of raws) {
+    if (!raw) continue;
+    try {
+      const user = JSON.parse(raw);
+      const t = Date.parse(String((user && user.createdAt) || ""));
+      if (!Number.isFinite(t)) continue;
+      const day = bjDayStr(t);
+      counts[day] = (counts[day] || 0) + 1;
+    } catch { /* 单条用户损坏忽略 */ }
+  }
+  await billingCall(env, "analyticsSeedSignups", { counts, seededAt: new Date().toISOString() });
+  return counts;
+}
+
+let analyticsRefreshInflight = null;
+async function refreshDailyAnalytics(env, opts = {}) {
+  if (!env || !env.BILLING) return null;
+  if (analyticsRefreshInflight) return analyticsRefreshInflight;
+  analyticsRefreshInflight = (async () => {
+    let state = null;
+    try {
+      state = await billingCall(env, "analyticsGet", {});
+    } catch { state = null; }
+    const needBackfill = !state || !state.trafficBackfillAt;
+    const backfillDays = Math.max(1, Math.min(90, Number(opts.backfillDays) || 3));
+    const fetchDays = recentBjDays(needBackfill ? Math.max(backfillDays, 30) : backfillDays, 1);
+    let trafficRows = null;
+    try {
+      trafficRows = await fetchDailyTrafficFromCloudflare(env, fetchDays);
+    } catch { trafficRows = null; }
+    if (trafficRows && trafficRows.length) {
+      try {
+        await billingCall(env, "analyticsMergeTraffic", {
+          entries: trafficRows,
+          markBackfill: needBackfill,
+        });
+      } catch { /* 下次再补 */ }
+    }
+    if (!state || !state.signupsSeededAt) {
+      try { await seedAnalyticsSignups(env); } catch { /* 下次再补 */ }
+    }
+    return { fetchedDays: trafficRows ? trafficRows.length : 0, backfilled: needBackfill };
+  })();
+  try {
+    return await analyticsRefreshInflight;
+  } finally {
+    analyticsRefreshInflight = null;
+  }
+}
+
 /* ---------------- 一次性活动群发邮件（北京时间 2026-12-28 08:00 开始） ----------------
    通过现有阿里云 DirectMail 发送给所有有有效邮箱的注册账号（排除 *.local 内部占位地址）。
    08:00–08:20 窗口内由多个 cron 分批发送（每批最多 30 封，控制在免费版子请求上限内），
@@ -13791,6 +13972,18 @@ export default {
         })().catch((err) => {
           console.error("[traffic] 流量快照刷新失败:", err && err.message ? err.message : err);
         }),
+      );
+    }
+    /* 每日访客 / 注册仪表盘：北京时间 00:10（UTC 16:10）汇总昨日完整数据并回补近 3 天 */
+    if (cron === "10 16 * * *") {
+      tasks.push(
+        refreshDailyAnalytics(env, { backfillDays: 3 })
+          .then((r) => {
+            if (r) console.log(`[analytics] daily refreshed: fetched=${r.fetchedDays} backfill=${r.backfilled}`);
+          })
+          .catch((err) => {
+            console.error("[analytics] 每日汇总失败:", err && err.message ? err.message : err);
+          }),
       );
     }
     /* 活动群发：08:00 整点随每小时任务开始，额外 08:02/08:04/08:06/08:08（UTC 00:02/04/06/08）

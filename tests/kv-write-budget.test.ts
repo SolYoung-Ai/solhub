@@ -77,6 +77,15 @@ class BillingNamespace {
       },
     };
   }
+
+  async call(payload: Record<string, any>) {
+    const response = await this.billing.fetch(new Request("https://billing.internal/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    }));
+    return response.json();
+  }
 }
 
 const UID_ME = "11111111-1111-4111-8111-111111111111";
@@ -88,8 +97,21 @@ function putJSON(kv: CountingKV, key: string, value: any) {
 
 async function makeEnv() {
   const kv = new CountingKV();
-  const env: any = { PROFILES: kv, BILLING: new BillingNamespace(), DEEPSEEK_API_KEY: "test-key" };
+  const env: any = {
+    PROFILES: kv,
+    BILLING: new BillingNamespace(),
+    DEEPSEEK_API_KEY: "test-key",
+    ADMIN_EMAILS: "me@example.com",
+    ADMIN_KEY: "test-admin-key",
+  };
   await Promise.all([
+    putJSON(kv, "profiles:index:v1", {
+      v: 1,
+      emails: ["me@example.com", "owner@example.com"],
+      gh: [],
+      bans: [],
+      updatedAt: "2026-12-01T00:00:00.000Z",
+    }),
     putJSON(kv, "user:me@example.com", {
       uid: UID_ME,
       email: "me@example.com",
@@ -145,9 +167,14 @@ async function makeEnv() {
   return { env, kv, billing: env.BILLING };
 }
 
-async function request(env: any, path: string, opts: { method?: string; cookie?: string; body?: any } = {}) {
+async function request(
+  env: any,
+  path: string,
+  opts: { method?: string; cookie?: string; body?: any; adminKey?: string } = {},
+) {
   const headers: Record<string, string> = { Origin: "https://solhub.work" };
   if (opts.cookie) headers.Cookie = `solhub_session=${opts.cookie}`;
+  if (opts.adminKey) headers["X-Admin-Key"] = opts.adminKey;
   if (opts.body !== undefined) headers["Content-Type"] = "application/json";
   const res = await worker.fetch(
     new Request(`https://solhub.work${path}`, {
@@ -242,6 +269,96 @@ describe("KV 写入预算：高频用户动作不再写 KV", () => {
     });
     expect(res.status).toBe(200);
     expect(res.body.ok).toBe(true);
+    expect(kv.writes).toBe(0);
+  });
+
+  it("管理后台数据分析只读 DO 快照，不产生 KV 写入", async () => {
+    const { env, kv, billing } = await makeEnv();
+    const day = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
+
+    const r0 = await request(env, "/admin/analytics?days=7", { cookie: "me-session", adminKey: "test-admin-key" });
+    expect(r0.status).toBe(200);
+    expect(r0.body.days.length).toBe(7);
+    expect(r0.body.refreshing).toBe(true);
+
+    await billing.call({ action: "analyticsSignup", day });
+    await billing.call({
+      action: "analyticsMergeTraffic",
+      entries: [{ date: r0.body.days[0].date, visitors: 12, requests: 34, cachedPercent: 80.5 }],
+      markBackfill: true,
+    });
+    await billing.call({
+      action: "analyticsSeedSignups",
+      counts: { [day]: 2 },
+      seededAt: new Date().toISOString(),
+    });
+
+    const r1 = await request(env, "/admin/analytics?days=7", { cookie: "me-session", adminKey: "test-admin-key" });
+    expect(r1.status).toBe(200);
+    expect(r1.body.days[0].visitors).toBe(12);
+    expect(r1.body.days[r1.body.days.length - 1].signups).toBe(2);
+    expect(r1.body.hasTraffic).toBe(true);
+    expect(r1.body.hasSignups).toBe(true);
+    expect(r1.body.refreshing).toBe(false);
+    expect(kv.writes).toBe(0);
+  });
+
+  it("邮箱注册会写入当日注册计数（账务 DO）", async () => {
+    const { env, billing } = await makeEnv();
+    const reg = await request(env, "/auth/register", {
+      method: "POST",
+      body: { email: "newbie@example.com", password: "password123", handle: "newbie" },
+    });
+    expect(reg.status).toBe(200);
+    const day = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
+    const state = await billing.call({ action: "analyticsGet" });
+    expect(state.days[day].signups).toBe(1);
+  });
+
+  it("首次打开仪表盘会在后台回补 Cloudflare 每日访客写入 DO", async () => {
+    const { env, kv } = await makeEnv();
+    env.CF_ANALYTICS_TOKEN = "test-token";
+    env.CF_ZONE_ID = "testzone";
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_url: any, init?: RequestInit) => {
+        const query = String(JSON.parse(String(init?.body || "{}")).query || "");
+        const count = [...query.matchAll(/v(\d+):/g)].length;
+        const zoneData: Record<string, any> = {};
+        for (let i = 0; i < count; i += 1) {
+          zoneData[`v${i}`] = [{ dimensions: { clientIp: `10.0.0.${i + 1}` } }];
+          zoneData[`o${i}`] = [{ sum: { requests: 10, cachedBytes: 50, bytes: 100 } }];
+        }
+        return new Response(JSON.stringify({ data: { viewer: { zones: [zoneData] } } }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        });
+      }),
+    );
+
+    const pending: Promise<unknown>[] = [];
+    const first = await worker.fetch(
+      new Request("https://solhub.work/admin/analytics?days=7", {
+        headers: {
+          Cookie: "solhub_session=me-session",
+          Origin: "https://solhub.work",
+          "X-Admin-Key": "test-admin-key",
+        },
+      }),
+      env,
+      { waitUntil(p: Promise<unknown>) { pending.push(p); } } as any,
+    );
+    expect(first.status).toBe(200);
+    await Promise.all(pending);
+
+    const second = await request(env, "/admin/analytics?days=7", { cookie: "me-session", adminKey: "test-admin-key" });
+    expect(second.status).toBe(200);
+    expect(second.body.hasTraffic).toBe(true);
+    expect(second.body.hasSignups).toBe(true);
+    expect(second.body.refreshing).toBe(false);
+    const yesterday = second.body.days[second.body.days.length - 2];
+    expect(yesterday.visitors).toBe(1);
+    expect(yesterday.requests).toBe(10);
     expect(kv.writes).toBe(0);
   });
 

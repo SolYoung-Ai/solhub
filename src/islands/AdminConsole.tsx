@@ -3,6 +3,7 @@ import type { Locale } from "@/i18n";
 import {
   BadgeCheck,
   Ban,
+  BarChart3,
   Coins,
   Copy,
   Download,
@@ -24,6 +25,7 @@ import GoldBadge from "@/components/GoldBadge";
 import Avatar from "@/components/Avatar";
 import { copyText } from "@/lib/utils";
 import {
+  adminAnalytics,
   adminBan,
   adminDeleteUser,
   adminOrderPaypalSync,
@@ -40,6 +42,7 @@ import {
   adminPaypalConfirm,
   setAdminKey,
   unlockAdmin,
+  type AdminAnalyticsData,
   type AdminOrder,
   type AdminRedeemCode,
   type AdminSponsorStatsData,
@@ -65,6 +68,48 @@ function Tag({ tone, children }: { tone: "accent" | "gold" | "danger" | "muted" 
   );
 }
 
+function AnalyticsBars({
+  points,
+  kind,
+}: {
+  points: { date: string; value: number | null }[];
+  kind: "visitors" | "signups";
+}) {
+  const max = Math.max(1, ...points.map((p) => p.value || 0));
+  return (
+    <div>
+      <div className="flex h-36 items-end gap-[2px]">
+        {points.map((p) => {
+          const v = p.value;
+          const height = v == null ? 0 : Math.max(2, Math.round((v / max) * 100));
+          const barClass = kind === "visitors" ? "bg-accent" : "bg-success";
+          return (
+            <div
+              key={p.date}
+              className="group relative flex h-full min-w-0 flex-1 items-end"
+              title={`${p.date} · ${v == null ? "暂无数据" : `${v} ${kind === "visitors" ? "访客" : "注册"}`}`}
+            >
+              {v == null ? (
+                <div className="h-[2px] w-full rounded-full bg-border" />
+              ) : (
+                <div
+                  className={`w-full rounded-t-[2px] ${barClass} opacity-75 transition-opacity group-hover:opacity-100`}
+                  style={{ height: `${height}%` }}
+                />
+              )}
+            </div>
+          );
+        })}
+      </div>
+      <div className="mt-1 flex justify-between text-[10px] tabular-nums text-muted-foreground">
+        <span>{points[0]?.date.slice(5)}</span>
+        <span>{points[Math.floor(points.length / 2)]?.date.slice(5)}</span>
+        <span>{points[points.length - 1]?.date.slice(5)}</span>
+      </div>
+    </div>
+  );
+}
+
 function formatAdminTime(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
@@ -78,9 +123,12 @@ export default function AdminConsole({ locale = "zh" }: { locale?: Locale }) {
   const [passBusy, setPassBusy] = useState(false);
   const [passErr, setPassErr] = useState<string | null>(null);
   const [stats, setStats] = useState<AdminStats | null>(null);
-  const [tab, setTab] = useState<"users" | "orders" | "redeem" | "sponsors">("users");
+  const [tab, setTab] = useState<"users" | "orders" | "redeem" | "sponsors" | "analytics">("users");
   const [sponsorStats, setSponsorStats] = useState<AdminSponsorStatsData | null>(null);
   const [sponsorBusy, setSponsorBusy] = useState(false);
+  const [analytics, setAnalytics] = useState<AdminAnalyticsData | null>(null);
+  const [analyticsRange, setAnalyticsRange] = useState(30);
+  const [analyticsBusy, setAnalyticsBusy] = useState(false);
   const [q, setQ] = useState("");
   const [users, setUsers] = useState<AdminUser[]>([]);
   /* 充值订单（支付宝 pay:order:* + PayPal pay:pp:order:*） */
@@ -263,6 +311,15 @@ export default function AdminConsole({ locale = "zh" }: { locale?: Locale }) {
     else setError(res.error || "加载失败");
   }, []);
 
+  const loadAnalytics = useCallback(async (range: number) => {
+    setAnalyticsBusy(true);
+    const res = await adminAnalytics(range);
+    setAnalyticsBusy(false);
+    if (res.status === "ok" && res.data) setAnalytics(res.data);
+    else if (res.status === "locked") setGate("locked");
+    else setError(res.error || "加载失败");
+  }, []);
+
   /** 支付宝订单：向渠道查询并核销，已付款才到账（与用户侧 /pay/sync 同一套幂等逻辑） */
   const settleOrder = async (o: AdminOrder) => {
     if (orderActionKey) return;
@@ -319,7 +376,8 @@ export default function AdminConsole({ locale = "zh" }: { locale?: Locale }) {
     if (tab === "orders") void loadOrders();
     if (tab === "redeem") void loadRedeem();
     if (tab === "sponsors") void loadSponsorStats();
-  }, [gate, tab, q, loadUsers, loadOrders, loadRedeem, loadSponsorStats]);
+    if (tab === "analytics") void loadAnalytics(analyticsRange);
+  }, [gate, tab, q, analyticsRange, loadUsers, loadOrders, loadRedeem, loadSponsorStats, loadAnalytics]);
 
   const run = async (fn: () => Promise<{ status: string; error?: string }>, okMsg: string, after?: () => void) => {
     setBusy(true);
@@ -415,7 +473,21 @@ export default function AdminConsole({ locale = "zh" }: { locale?: Locale }) {
     { key: "orders" as const, label: "充值订单", icon: Wallet },
     { key: "redeem" as const, label: "兑换码", icon: Ticket },
     { key: "sponsors" as const, label: "赞助统计", icon: Megaphone },
+    { key: "analytics" as const, label: "数据分析", icon: BarChart3 },
   ];
+
+  const anaDays = analytics?.days || [];
+  const yesterday = anaDays.length >= 2 ? anaDays[anaDays.length - 2] : null;
+  const todayRow = anaDays.length ? anaDays[anaDays.length - 1] : null;
+  const last7 = anaDays.slice(-7);
+  const last30 = anaDays.slice(-30);
+  const visitorVals7 = last7.map((d) => d.visitors).filter((v): v is number => v != null);
+  const avgVisitors7 = visitorVals7.length
+    ? Math.round(visitorVals7.reduce((sum, v) => sum + v, 0) / visitorVals7.length)
+    : null;
+  const signups7 = last7.reduce((sum, d) => sum + d.signups, 0);
+  const signups30 = last30.reduce((sum, d) => sum + d.signups, 0);
+  const maxVisitors = Math.max(0, ...anaDays.map((d) => d.visitors || 0));
 
   return (
     <div className="mx-auto w-full max-w-3xl">
@@ -488,6 +560,132 @@ export default function AdminConsole({ locale = "zh" }: { locale?: Locale }) {
       {notice && (
         <div className="my-3 rounded-[10px] border border-success/30 bg-success/5 px-3 py-2 text-[13px] text-success">
           {notice}
+        </div>
+      )}
+
+      {/* 数据分析 */}
+      {tab === "analytics" && (
+        <div className="py-4">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 className="font-display text-[15px] font-bold text-foreground">数据分析</h2>
+              <p className="mt-0.5 text-[12px] leading-5 text-muted-foreground">
+                每日访客来自 Cloudflare 官方统计；注册数实时累计。数据只存账务 DO，不占 KV 写入。
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="segmented" role="tablist" aria-label="数据时间范围">
+                {[7, 30, 90].map((r) => (
+                  <button
+                    key={r}
+                    type="button"
+                    role="tab"
+                    aria-selected={analyticsRange === r}
+                    data-active={analyticsRange === r}
+                    onClick={() => setAnalyticsRange(r)}
+                    className="segmented-item"
+                  >
+                    {r} 天
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => void loadAnalytics(analyticsRange)}
+                disabled={analyticsBusy}
+                className="btn btn-outline btn-sm px-3"
+              >
+                {analyticsBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
+                刷新
+              </button>
+            </div>
+          </div>
+
+          {analytics?.refreshing && (
+            <p className="mt-3 rounded-[10px] border border-accent/25 bg-accent/[0.05] px-3 py-2 text-[12px] leading-5 text-muted-foreground">
+              首次打开正在后台回补最近 30 天访客与注册数据，几秒后点「刷新」即可看到完整趋势。
+            </p>
+          )}
+
+          {analyticsBusy && !analytics ? (
+            <div className="flex items-center justify-center gap-2 py-16 text-[13px] text-muted-foreground">
+              <Loader2 className="h-4 w-4 animate-spin" /> 正在读取数据…
+            </div>
+          ) : analytics ? (
+            <>
+              <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <div className="card p-3.5">
+                  <p className="text-[11px] text-muted-foreground">昨日访客（UV）</p>
+                  <p className="mt-1 font-display text-[22px] font-extrabold tabular-nums text-foreground">
+                    {yesterday?.visitors == null ? "—" : yesterday.visitors.toLocaleString("en-US")}
+                  </p>
+                  <p className="mt-0.5 text-[10.5px] text-muted-foreground">{yesterday?.date || "等待汇总"}</p>
+                </div>
+                <div className="card p-3.5">
+                  <p className="text-[11px] text-muted-foreground">近 7 日日均访客</p>
+                  <p className="mt-1 font-display text-[22px] font-extrabold tabular-nums text-foreground">
+                    {avgVisitors7 == null ? "—" : avgVisitors7.toLocaleString("en-US")}
+                  </p>
+                  <p className="mt-0.5 text-[10.5px] text-muted-foreground">
+                    {visitorVals7.length ? `已记录 ${visitorVals7.length} / 7 天` : "等待访客数据"}
+                  </p>
+                </div>
+                <div className="card p-3.5">
+                  <p className="text-[11px] text-muted-foreground">今日新增注册</p>
+                  <p className="mt-1 font-display text-[22px] font-extrabold tabular-nums text-foreground">
+                    {(todayRow?.signups ?? 0).toLocaleString("en-US")}
+                  </p>
+                  <p className="mt-0.5 text-[10.5px] text-muted-foreground">
+                    昨日 {yesterday?.signups ?? 0} · 近 7 日 +{signups7} · 近 30 日 +{signups30}
+                  </p>
+                </div>
+                <div className="card p-3.5">
+                  <p className="text-[11px] text-muted-foreground">累计注册用户</p>
+                  <p className="mt-1 font-display text-[22px] font-extrabold tabular-nums text-foreground">
+                    {(analytics.totals?.users ?? stats?.users ?? 0).toLocaleString("en-US")}
+                  </p>
+                  <p className="mt-0.5 text-[10.5px] text-muted-foreground">
+                    {yesterday?.requests != null
+                      ? `昨日请求 ${yesterday.requests.toLocaleString("en-US")} · 缓存 ${yesterday.cachedPercent ?? "—"}%`
+                      : "等待昨日请求数据"}
+                  </p>
+                </div>
+              </div>
+
+              <section className="mt-4 card p-4">
+                <div className="flex items-baseline justify-between gap-2">
+                  <h3 className="text-[13px] font-semibold text-foreground">每日访客（UV）</h3>
+                  <span className="text-[11px] text-muted-foreground">峰值 {maxVisitors.toLocaleString("en-US")} · 灰色横线表示暂无数据</span>
+                </div>
+                <div className="mt-3">
+                  <AnalyticsBars
+                    kind="visitors"
+                    points={anaDays.map((d) => ({ date: d.date, value: d.visitors }))}
+                  />
+                </div>
+              </section>
+
+              <section className="mt-4 card p-4">
+                <div className="flex items-baseline justify-between gap-2">
+                  <h3 className="text-[13px] font-semibold text-foreground">每日新增注册</h3>
+                  <span className="text-[11px] text-muted-foreground">今日为实时累计，历史为每日汇总</span>
+                </div>
+                <div className="mt-3">
+                  <AnalyticsBars
+                    kind="signups"
+                    points={anaDays.map((d) => ({ date: d.date, value: d.signups }))}
+                  />
+                </div>
+              </section>
+
+              <p className="mt-3 text-[11px] leading-5 text-muted-foreground">
+                访客数据每天北京时间 00:10 汇总昨日完整数据；首次打开会回补最近 30 天，90 天视图随每日快照逐步累积。
+                {analytics.updatedAt ? ` 最近更新：${formatAdminTime(analytics.updatedAt)}` : ""}
+              </p>
+            </>
+          ) : (
+            <p className="py-14 text-center text-sm text-muted-foreground">暂无数据</p>
+          )}
         </div>
       )}
 

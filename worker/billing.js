@@ -26,6 +26,9 @@ const AI10_STORE_PREFIX = "ai10:";
 const SESSION_INDEX_PREFIX = "sessidx:";
 const SESSION_INDEX_TTL_MS = 30 * 24 * 3600 * 1000;
 const REWARD_STATE_PREFIX = "rewardstate:";
+const ANALYTICS_KEY = "analytics:daily:v1";
+const ANALYTICS_KEEP_DAYS = 120;
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 const UID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -88,6 +91,46 @@ function normalizeAiQuota(value) {
     }
   }
   return { day: String(state.day || ""), users, all: Math.max(0, Math.floor(numberOrZero(state.all))) };
+}
+
+function normalizeAnalyticsState(raw) {
+  const state = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+  const days = {};
+  if (state.days && typeof state.days === "object" && !Array.isArray(state.days)) {
+    for (const [day, val] of Object.entries(state.days)) {
+      if (!DAY_RE.test(day) || !val || typeof val !== "object" || Array.isArray(val)) continue;
+      const numOrNull = (v) => {
+        if (v == null || v === "") return null;
+        const n = Number(v);
+        return Number.isFinite(n) ? Math.max(0, n) : null;
+      };
+      const visitors = numOrNull(val.visitors);
+      const requests = numOrNull(val.requests);
+      const cachedPercent = numOrNull(val.cachedPercent);
+      const signups = Math.max(0, Math.floor(numberOrZero(val.signups)));
+      days[day] = {
+        visitors: visitors == null ? null : Math.floor(visitors),
+        requests: requests == null ? null : Math.floor(requests),
+        cachedPercent: cachedPercent == null ? null : Math.round(cachedPercent * 10) / 10,
+        signups,
+      };
+    }
+  }
+  return {
+    days,
+    updatedAt: String(state.updatedAt || ""),
+    signupsSeededAt: String(state.signupsSeededAt || ""),
+    trafficBackfillAt: String(state.trafficBackfillAt || ""),
+  };
+}
+
+function pruneAnalyticsState(state) {
+  const keys = Object.keys(state.days).sort();
+  if (keys.length <= ANALYTICS_KEEP_DAYS) return state;
+  const keep = {};
+  for (const key of keys.slice(-ANALYTICS_KEEP_DAYS)) keep[key] = state.days[key];
+  state.days = keep;
+  return state;
 }
 
 function pruneTimeEntries(map, max) {
@@ -463,6 +506,10 @@ export class SolHubBilling {
       case "rewardInvSet": return this.rewardInvSet(body, storage);
       case "rewardClaimsSet": return this.rewardClaimsSet(body, storage);
       case "rewardStateClear": return this.rewardStateClear(body, storage);
+      case "analyticsGet": return this.analyticsGet(body, storage);
+      case "analyticsSignup": return this.analyticsSignup(body, storage);
+      case "analyticsMergeTraffic": return this.analyticsMergeTraffic(body, storage);
+      case "analyticsSeedSignups": return this.analyticsSeedSignups(body, storage);
       case "vcodeClaim": return this.vcodeClaim(body, storage);
       case "vcodeRelease": return this.vcodeRelease(body, storage);
       default: throw new BillingError(404, "UNKNOWN_ACTION", "unknown action");
@@ -1431,6 +1478,75 @@ export class SolHubBilling {
     const sid = requiredText(body.sid, "sid").toLowerCase();
     await storage.delete(`${REWARD_STATE_PREFIX}${sid}`);
     return { ok: true };
+  }
+
+  /* ---------------- 管理后台：每日访客 / 注册仪表盘（只写 DO，不占 KV） ---------------- */
+  async analyticsGet(body, storage = this.ctx.storage) {
+    const state = normalizeAnalyticsState(await storage.get(ANALYTICS_KEY));
+    return {
+      ok: true,
+      updatedAt: state.updatedAt,
+      days: state.days,
+      signupsSeededAt: state.signupsSeededAt,
+      trafficBackfillAt: state.trafficBackfillAt,
+    };
+  }
+
+  async analyticsSignup(body, storage = this.ctx.storage) {
+    const day = String(body.day || "").trim();
+    if (!DAY_RE.test(day)) throw new BillingError(400, "INVALID_ARGUMENT", "invalid day");
+    const state = normalizeAnalyticsState(await storage.get(ANALYTICS_KEY));
+    const entry = state.days[day] || { visitors: null, requests: null, cachedPercent: null, signups: 0 };
+    entry.signups = Math.max(0, Math.floor(numberOrZero(entry.signups))) + 1;
+    state.days[day] = entry;
+    state.updatedAt = new Date().toISOString();
+    pruneAnalyticsState(state);
+    await storage.put(ANALYTICS_KEY, state);
+    return { ok: true, day, signups: entry.signups };
+  }
+
+  async analyticsMergeTraffic(body, storage = this.ctx.storage) {
+    const state = normalizeAnalyticsState(await storage.get(ANALYTICS_KEY));
+    const entries = Array.isArray(body.entries) ? body.entries : [];
+    let updated = 0;
+    for (const item of entries) {
+      if (!item || typeof item !== "object") continue;
+      const day = String(item.date || "").trim();
+      if (!DAY_RE.test(day)) continue;
+      const entry = state.days[day] || { visitors: null, requests: null, cachedPercent: null, signups: 0 };
+      const visitors = Number(item.visitors);
+      const requests = Number(item.requests);
+      const cachedPercent = Number(item.cachedPercent);
+      if (Number.isFinite(visitors)) entry.visitors = Math.max(0, Math.floor(visitors));
+      if (Number.isFinite(requests)) entry.requests = Math.max(0, Math.floor(requests));
+      if (Number.isFinite(cachedPercent)) entry.cachedPercent = Math.round(cachedPercent * 10) / 10;
+      state.days[day] = entry;
+      updated += 1;
+    }
+    if (body.markBackfill) state.trafficBackfillAt = new Date().toISOString();
+    state.updatedAt = new Date().toISOString();
+    pruneAnalyticsState(state);
+    await storage.put(ANALYTICS_KEY, state);
+    return { ok: true, updated, trafficBackfillAt: state.trafficBackfillAt };
+  }
+
+  async analyticsSeedSignups(body, storage = this.ctx.storage) {
+    const state = normalizeAnalyticsState(await storage.get(ANALYTICS_KEY));
+    const counts = body.counts && typeof body.counts === "object" && !Array.isArray(body.counts) ? body.counts : {};
+    let seeded = 0;
+    for (const [day, raw] of Object.entries(counts)) {
+      if (!DAY_RE.test(day)) continue;
+      const n = Math.max(0, Math.floor(numberOrZero(raw)));
+      const entry = state.days[day] || { visitors: null, requests: null, cachedPercent: null, signups: 0 };
+      entry.signups = Math.max(Math.floor(numberOrZero(entry.signups)), n);
+      state.days[day] = entry;
+      seeded += 1;
+    }
+    state.signupsSeededAt = String(body.seededAt || new Date().toISOString());
+    state.updatedAt = new Date().toISOString();
+    pruneAnalyticsState(state);
+    await storage.put(ANALYTICS_KEY, state);
+    return { ok: true, seeded, signupsSeededAt: state.signupsSeededAt };
   }
 
   async budget(body, storage = this.ctx.storage) {

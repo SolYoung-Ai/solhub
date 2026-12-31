@@ -53,9 +53,10 @@ PAYPAL_ENABLED = "0"
 #   能正常打开的升级为「已核验」。实现见 worker/index.js 的 runScheduledVerification。
 # - 每小时整点刷新一次公开名录/统计快照（public:creators:v1），让 /creators、/stats/public
 #   只读单个索引键，不再每个机房各自逐键扫描全部 user:*。
+# - 每天北京时间 00:10（UTC 16:10）汇总前一天并发/访客数据到账务 DO，供管理后台数据分析页使用。
 [triggers]
 # 额外 4 个 UTC 00:02/04/06/08 的 trigger 仅用于 2026-12-28 08:00 活动群发分批（每批 30 封，避免免费版子请求上限）
-crons = ["0 6 * * *", "0 * * * *", "2,4,6,8 0 * * *"]
+crons = ["0 6 * * *", "0 * * * *", "2,4,6,8 0 * * *", "10 16 * * *"]
 
 [[kv_namespaces]]
 binding = "PROFILES"

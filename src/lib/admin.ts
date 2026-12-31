@@ -161,7 +161,27 @@ export interface AdminProduct {
   verified: boolean;
 }
 
+export interface AdminAnalyticsDay {
+  date: string;
+  visitors: number | null;
+  requests: number | null;
+  cachedPercent: number | null;
+  signups: number;
+}
+
+export interface AdminAnalyticsData {
+  days: AdminAnalyticsDay[];
+  today: string;
+  updatedAt: string;
+  refreshing: boolean;
+  hasTraffic: boolean;
+  hasSignups: boolean;
+  totals: { users: number };
+}
+
 export const adminStats = () => call<AdminStats>("/admin/stats");
+
+export const adminAnalytics = (days = 30) => call<AdminAnalyticsData>(`/admin/analytics?days=${days}`);
 
 export const adminSponsorStats = () => call<AdminSponsorStatsData>("/admin/sponsors/stats");
 
