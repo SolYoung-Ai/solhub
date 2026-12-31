@@ -438,14 +438,16 @@ export default function Wallet({ locale = "zh" }: Props) {
         </div>
       </section>
 
-      {/* ---------------- 兑换码（左栏） ---------------- */}
-      <section className="mt-4 flex flex-1 flex-col overflow-hidden card">
-        <div className="flex items-center gap-2 border-b border-border px-5 py-3.5">
-          <Ticket className="h-4 w-4 text-accent" aria-hidden="true" />
-          <h2 className="font-display text-[15px] font-bold text-foreground">{en ? "Redeem a code" : "兑换码"}</h2>
+      {/* ---------------- 兑换码（左栏，次要入口，保持紧凑） ---------------- */}
+      <section className="mt-4 w-full max-w-[400px] self-start overflow-hidden card">
+        <div className="flex items-center gap-2 border-b border-border/80 px-4 py-2.5">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[9px] border border-border bg-secondary/40 text-accent">
+            <Ticket className="h-3.5 w-3.5" aria-hidden="true" />
+          </span>
+          <h2 className="font-display text-[13px] font-bold text-foreground">{en ? "Redeem a code" : "兑换码"}</h2>
         </div>
-        <div className="flex flex-1 flex-col justify-center px-5 py-4">
-          <div className="flex flex-col gap-2 sm:flex-row">
+        <div className="px-4 py-3">
+          <div className="flex items-center gap-2">
             <input
               value={redeemInput}
               onChange={(e) => {
@@ -460,21 +462,21 @@ export default function Wallet({ locale = "zh" }: Props) {
               autoCapitalize="characters"
               autoComplete="off"
               aria-label={en ? "Redeem code" : "兑换码"}
-              className="input h-10 flex-1 font-mono !text-[13px] tracking-[0.12em]"
+              className="input h-9 min-w-0 flex-1 font-mono !text-[12px] tracking-[0.08em]"
             />
             <button
               type="button"
               onClick={() => void submitRedeem()}
               disabled={!redeemInput.trim() || redeemBusy}
-              className="btn btn-accent btn-lg shrink-0 px-5 text-sm disabled:opacity-50"
+              className="btn btn-outline h-9 shrink-0 px-3.5 text-[12px] disabled:opacity-50"
             >
-              {redeemBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+              {redeemBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
               {redeemBusy ? (en ? "Redeeming…" : "兑换中…") : en ? "Redeem" : "兑换"}
             </button>
           </div>
           {redeemMsg && (
             <p
-              className={`mt-2.5 rounded-[10px] px-3 py-2 text-[12px] ${
+              className={`mt-2 rounded-[9px] px-2.5 py-1.5 text-[11.5px] ${
                 redeemMsg.tone === "ok" ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive"
               }`}
               role="status"
@@ -482,10 +484,10 @@ export default function Wallet({ locale = "zh" }: Props) {
               {redeemMsg.text}
             </p>
           )}
-          <p className="mt-2.5 text-[12px] leading-5 text-muted-foreground">
+          <p className="mt-2 text-[11px] leading-4 text-muted-foreground">
             {en
-              ? "Codes are issued by the team (rewards, compensation, offline sales) — each works once. Top up with Alipay above."
-              : "兑换码由官方发放（活动奖励、补偿、线下购买），每张只能用一次；自己充值用上面的「充值积分」。"}
+              ? "Issued by the team (rewards, compensation, offline sales); each code works once. Top up with Alipay above."
+              : "由官方发放（活动奖励、补偿、线下购买），每张只能用一次；充值请用上方「充值积分」。"}
           </p>
         </div>
       </section>
