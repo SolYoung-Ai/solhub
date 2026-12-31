@@ -855,7 +855,7 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
           icon: Radar,
           desc: "Paste a URL and get a positioning, clarity and conversion review.",
           fields: [
-            { key: "url", label: "Website URL", placeholder: "https://your.site", required: true, type: "url" },
+            { key: "url", label: "Website URL", placeholder: "lunasol.work or https://lunasol.work", required: true, type: "url" },
             { key: "goal", label: "What do you want fixed first? (optional)", placeholder: "e.g. hero copy, pricing clarity…", required: false, type: "text" },
           ],
           build: (v) => `Review this site: ${v.url}${v.goal ? `\nFocus on: ${v.goal}` : ""}`,
@@ -892,7 +892,7 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
           icon: Package,
           desc: "Send your product URL — I prepare the listing, and you confirm to publish.",
           fields: [
-            { key: "url", label: "Product URL", placeholder: "https://your.site", required: true, type: "url" },
+            { key: "url", label: "Product URL", placeholder: "lunasol.work or https://lunasol.work", required: true, type: "url" },
             { key: "name", label: "Product name (optional)", placeholder: "leave empty to let me read it from the site", required: false, type: "text" },
           ],
           build: (v) =>
@@ -998,7 +998,7 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
           icon: Radar,
           desc: "输入网址，给你定位、表达和转化上的具体建议。",
           fields: [
-            { key: "url", label: "网站网址", placeholder: "https://你的网站", required: true, type: "url" },
+            { key: "url", label: "网站网址", placeholder: "例如 lunasol.work（带不带 https:// 都可以）", required: true, type: "url" },
             { key: "goal", label: "最想先改什么？（可选）", placeholder: "例如：首屏文案、定价表达…", required: false, type: "text" },
           ],
           build: (v) => `帮我分析这个网站：${v.url}${v.goal ? `\n重点看：${v.goal}` : ""}`,
@@ -1035,7 +1035,7 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
           icon: Package,
           desc: "发来产品官网，我整理好资料，你确认后提交上架。",
           fields: [
-            { key: "url", label: "产品官网", placeholder: "https://你的网站", required: true, type: "url" },
+            { key: "url", label: "产品官网", placeholder: "例如 lunasol.work（带不带 https:// 都可以）", required: true, type: "url" },
             { key: "name", label: "产品名称（可选）", placeholder: "不填就从网站里读", required: false, type: "text" },
           ],
           build: (v) =>
@@ -1214,7 +1214,11 @@ export default function ChatBot({ locale = "zh" }: { locale?: Locale }) {
                     </div>
                   ) : (
                     <input
-                      type={f.type === "url" ? "url" : "text"}
+                      type="text"
+                      inputMode={f.type === "url" ? "url" : undefined}
+                      autoCapitalize={f.type === "url" ? "none" : undefined}
+                      autoCorrect={f.type === "url" ? "off" : undefined}
+                      spellCheck={f.type === "url" ? false : undefined}
                       value={val}
                       onChange={(e) => setSkillVals((v) => ({ ...v, [f.key]: e.target.value }))}
                       onKeyDown={(e) => {

@@ -1721,8 +1721,14 @@ const AI_FETCH_MAX = 400000;    // 抓回来的 HTML 上限（字节，防超大
 const AI_TWEETS_MAX = 6;        // 中英各 3 条
 
 function parseTargetUrl(raw) {
+  let text = String(raw || "").trim();
+  if (!text) return { error: "请输入网址" };
+  /* 裸域名自动补 https://；显式写了其它协议（javascript:、file: 等）仍按原样解析后拒绝 */
+  if (!/^https?:\/\//i.test(text) && !/^[a-z][a-z0-9+.-]*:/i.test(text)) {
+    text = `https://${text.replace(/^\/+/, "")}`;
+  }
   let u;
-  try { u = new URL(String(raw || "").trim()); } catch { return { error: "网址格式不对，要带 https://" }; }
+  try { u = new URL(text); } catch { return { error: "网址格式不对，例如 lunasol.work 或 https://lunasol.work" }; }
   if (u.protocol !== "http:" && u.protocol !== "https:") return { error: "只支持 http / https 网址" };
   if (isPrivateHost(u.hostname)) return { error: "这个地址不能访问（内网 / 本机地址）" };
   u.hash = "";
@@ -2266,11 +2272,30 @@ const CHAT_PAGES = [
 const CHAT_SITE_TEXT_MAX = 1800;
 const CHAT_SITE_TTL_MS = 12000;
 
-function lastUserUrls(messages) {
+const CHAT_URL_FILE_EXT = new Set([
+  "html", "htm", "js", "mjs", "css", "json", "xml", "txt", "md",
+  "png", "jpg", "jpeg", "gif", "webp", "svg", "ico",
+  "pdf", "zip", "rar", "mp3", "mp4", "mov", "csv",
+  "doc", "docx", "xls", "xlsx", "ppt", "pptx", "exe", "dmg", "apk",
+]);
+
+export function lastUserUrls(messages) {
   const last = [...messages].reverse().find((m) => m.role === "user");
   if (!last) return [];
-  const found = String(last.content || "").match(/https?:\/\/[^\s，。；、）)】」"'<>]+/gi) || [];
-  return [...new Set(found)].slice(0, 2);
+  const content = String(last.content || "");
+  const full = content.match(/https?:\/\/[^\s，。；、）)】」"'<>]+/gi) || [];
+  let remainder = content;
+  for (const u of full) remainder = remainder.replace(u, " ");
+  const bare = [];
+  const re = /(?<![a-z0-9@._-])((?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,})(\/[^\s，。；、）)】」"'<>]*)?/gi;
+  let m;
+  while ((m = re.exec(remainder))) {
+    const host = m[1].toLowerCase();
+    const tld = host.slice(host.lastIndexOf(".") + 1);
+    if (CHAT_URL_FILE_EXT.has(tld)) continue;
+    bare.push(`https://${host}${m[2] || ""}`);
+  }
+  return [...new Set([...full, ...bare])].slice(0, 2);
 }
 
 async function fetchSiteForChat(urlRaw) {

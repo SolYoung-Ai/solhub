@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 // @ts-ignore 被测 Worker 模块保持纯 JavaScript，Vitest 直接转译导入。
-import worker from "../worker/index.js";
+import worker, { lastUserUrls } from "../worker/index.js";
 
 /**
  * SSRF 回归：抓取外部网页时必须逐跳校验重定向。
@@ -144,6 +144,30 @@ describe("抓取网页的 SSRF 防护", () => {
     const { status } = await postSiteBrief(env, { url: "https://evil.example/a" });
     expect(status).toBe(422);
     expect(seen).not.toContain("http://127.0.0.1:8080/admin");
+  });
+
+  it("聊天里的裸域名能识别并自动补 https://", () => {
+    expect(lastUserUrls([{ role: "user", content: "帮我分析这个网站：lunasol.work" }])).toEqual([
+      "https://lunasol.work",
+    ]);
+    expect(
+      lastUserUrls([{ role: "user", content: "看看 https://foo.com/a 和 bar.dev/x，顺便看 index.html" }]),
+    ).toEqual(["https://foo.com/a", "https://bar.dev/x"]);
+    expect(lastUserUrls([{ role: "user", content: "这个 index.html 打不开" }])).toEqual([]);
+  });
+
+  it("AI 分析接口接受不带协议的裸域名", async () => {
+    const { kv, env } = makeEnv();
+    await seedSession(kv);
+    const seen: string[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (input: any) => {
+      seen.push(String(input?.url || input));
+      return new Response("forbidden", { status: 403 });
+    }));
+
+    const { status } = await postSiteBrief(env, { url: "evil.example" });
+    expect(status).toBe(422);
+    expect(seen[0]).toBe("https://evil.example/");
   });
 
   it("重定向环不会无限跟随", async () => {
