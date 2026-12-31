@@ -401,7 +401,7 @@ describe("权益卡任务与旧抽卡/市场下线", () => {
   });
 
   it("擂台报名用权益卡抵扣时不再要求积分余额", async () => {
-    const { env, kv } = makeEnv();
+    const { env, kv, billing } = makeEnv();
     await seedAccount(kv, { email: "arena@example.com", handle: "arenaplayer", uid: UID_V });
     await seedSession(kv, "arena-session", { uid: UID_V, email: "arena@example.com" });
     await putJSON(kv, "catalog:community:v1", [
@@ -445,7 +445,8 @@ describe("权益卡任务与旧抽卡/市场下线", () => {
     expect(join.body.ok).toBe(true);
     expect(join.body.usedCard).toBe("card-arena");
 
-    const inv = JSON.parse((await kv.get("rewards:inv:v1:arena@example.com"))!);
+    /* 权益卡背包现在存账务 DO（不再每条任务/用卡写 KV） */
+    const inv = await billing.storage.get("rewardstate:arena@example.com");
     expect(inv.cards.find((c: any) => c.id === "card-arena").used).toBe(true);
   });
 

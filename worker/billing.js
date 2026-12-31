@@ -5,6 +5,106 @@ const SPONSOR_STATS_KEY = "sponsor:stats:v1";
 const SPONSOR_STATS_DEDUPE_MS = 10 * 60 * 1000;
 const SPONSOR_STATS_MAX = 200;
 
+/* 产品点击 / 收藏统计、站内通知、AI 每日额度与 AI 次卡剩余次数的存储。
+   这些数据共同特点是「每次用户动作都会变一次」——放 KV 会把免费 1000 写/天打满，
+   改放全局账务 DO：强一致、不占 KV 写入额度，读取不落 KV。 */
+const PRODUCT_STATS_KEY = "stats:product:v1";
+const PRODUCT_CLICK_DEDUPE_MS = 10 * 60 * 1000;
+const PRODUCT_CLICKS_MAX = 400;
+const PRODUCT_FAVS_MAX = 400;
+const PRODUCT_FAVS_SEEN_MAX = 8000;
+const PRODUCT_FAVS_VOTES_MAX = 20000;
+
+const NOTIF_STORE_PREFIX = "notif:";
+const NOTIF_MAX = 50;
+const NOTIF_TTL_MS = 60 * 60 * 24 * 90;
+
+const AI_QUOTA_KEY_PREFIX = "aiq:";
+const AI_QUOTA_KINDS = new Set(["chat", "ai"]);
+const AI_QUOTA_USERS_MAX = 5000;
+const AI10_STORE_PREFIX = "ai10:";
+const SESSION_INDEX_PREFIX = "sessidx:";
+const SESSION_INDEX_TTL_MS = 30 * 24 * 3600 * 1000;
+const REWARD_STATE_PREFIX = "rewardstate:";
+
+const UID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+function normalizeProductCounts(value) {
+  const out = {};
+  if (!value || typeof value !== "object" || Array.isArray(value)) return out;
+  for (const [key, raw] of Object.entries(value)) {
+    const n = Math.floor(Number(raw));
+    if (/^[a-z0-9][a-z0-9._-]{0,63}$/i.test(key) && Number.isFinite(n) && n > 0) out[key] = n;
+  }
+  return out;
+}
+
+function normalizeTimeMap(value, now = Date.now(), maxAgeMs = 0) {
+  const out = {};
+  if (!value || typeof value !== "object" || Array.isArray(value)) return out;
+  for (const [key, raw] of Object.entries(value)) {
+    if (!key || key.length > 220) continue;
+    const t = Number(raw);
+    if (!Number.isFinite(t) || t <= 0) continue;
+    if (maxAgeMs > 0 && now - t >= maxAgeMs) continue;
+    out[key] = t;
+  }
+  return out;
+}
+
+function normalizeNotifItems(raw, now = Date.now()) {
+  const out = [];
+  const seen = new Set();
+  if (!Array.isArray(raw)) return out;
+  for (const n of raw) {
+    if (!n || typeof n !== "object" || !n.id) continue;
+    const id = String(n.id).slice(0, 80);
+    if (!id || seen.has(id)) continue;
+    const at = String(n.at || "");
+    const t = Date.parse(at);
+    if (Number.isFinite(t) && now - t > NOTIF_TTL_MS) continue;
+    seen.add(id);
+    out.push({
+      id,
+      type: String(n.type || "system").slice(0, 24),
+      title: String(n.title || "").slice(0, 80),
+      body: String(n.body || "").slice(0, 160),
+      href: String(n.href || "").slice(0, 240),
+      at: Number.isFinite(t) ? new Date(t).toISOString() : new Date(now).toISOString(),
+      read: !!n.read,
+    });
+    if (out.length >= NOTIF_MAX) break;
+  }
+  return out;
+}
+
+function normalizeAiQuota(value) {
+  const state = value && typeof value === "object" && !Array.isArray(value) ? value : {};
+  const users = {};
+  if (state.users && typeof state.users === "object" && !Array.isArray(state.users)) {
+    for (const [sid, raw] of Object.entries(state.users)) {
+      const n = Math.floor(Number(raw));
+      if (sid && sid.length <= 160 && Number.isFinite(n) && n > 0) users[sid] = n;
+    }
+  }
+  return { day: String(state.day || ""), users, all: Math.max(0, Math.floor(numberOrZero(state.all))) };
+}
+
+function pruneTimeEntries(map, max) {
+  const entries = Object.entries(map && typeof map === "object" ? map : {});
+  if (entries.length <= max) return Object.fromEntries(entries);
+  entries.sort((a, b) => Number(a[1]) - Number(b[1]));
+  return Object.fromEntries(entries.slice(entries.length - max));
+}
+
+function pruneAiQuotaUsers(state) {
+  const ids = Object.keys(state.users);
+  if (ids.length <= AI_QUOTA_USERS_MAX) return;
+  ids.sort((a, b) => (Number(state.users[b]) || 0) - (Number(state.users[a]) || 0));
+  const keep = new Set(ids.slice(0, AI_QUOTA_USERS_MAX));
+  for (const id of ids) if (!keep.has(id)) delete state.users[id];
+}
+
 class BillingError extends Error {
   constructor(status, code, message, extra) {
     super(message);
@@ -342,6 +442,27 @@ export class SolHubBilling {
       case "budget": return this.budget(body, storage);
       case "sponsorClick": return this.sponsorClick(body, storage);
       case "sponsorStats": return this.sponsorStats(body, storage);
+      case "productClick": return this.productClick(body, storage);
+      case "productFav": return this.productFav(body, storage);
+      case "productClicksGet": return this.productClicksGet(body, storage);
+      case "productFavsGet": return this.productFavsGet(body, storage);
+      case "productFavRemoveUser": return this.productFavRemoveUser(body, storage);
+      case "notifList": return this.notifList(body, storage);
+      case "notifPush": return this.notifPush(body, storage);
+      case "notifRead": return this.notifRead(body, storage);
+      case "aiQuotaRead": return this.aiQuotaRead(body, storage);
+      case "aiQuotaTake": return this.aiQuotaTake(body, storage);
+      case "aiQuotaRollback": return this.aiQuotaRollback(body, storage);
+      case "ai10Get": return this.ai10Get(body, storage);
+      case "ai10Set": return this.ai10Set(body, storage);
+      case "sessionIndexAdd": return this.sessionIndexAdd(body, storage);
+      case "sessionIndexList": return this.sessionIndexList(body, storage);
+      case "sessionIndexRemove": return this.sessionIndexRemove(body, storage);
+      case "sessionIndexClear": return this.sessionIndexClear(body, storage);
+      case "rewardStateGet": return this.rewardStateGet(body, storage);
+      case "rewardInvSet": return this.rewardInvSet(body, storage);
+      case "rewardClaimsSet": return this.rewardClaimsSet(body, storage);
+      case "rewardStateClear": return this.rewardStateClear(body, storage);
       case "vcodeClaim": return this.vcodeClaim(body, storage);
       case "vcodeRelease": return this.vcodeRelease(body, storage);
       default: throw new BillingError(404, "UNKNOWN_ACTION", "unknown action");
@@ -820,6 +941,7 @@ export class SolHubBilling {
       `ledger:${uid}`,
       `opcpay:pending:${uid}`,
       `opcpay:migrated:${uid}`,
+      `${NOTIF_STORE_PREFIX}${uid}`,
     ]) {
       await storage.delete(key);
     }
@@ -857,6 +979,458 @@ export class SolHubBilling {
   async sponsorStats(body, storage = this.ctx.storage) {
     const state = normalizeSponsorStats(await storage.get(SPONSOR_STATS_KEY));
     return { ok: true, clk: state.clk };
+  }
+
+  /* ---------------- 产品点击 / 收藏（不占 KV 写入） ---------------- */
+  async loadProductStats(body, storage) {
+    const existing = await storage.get(PRODUCT_STATS_KEY);
+    if (existing && typeof existing === "object" && !Array.isArray(existing) && existing.v === 1) {
+      const state = {
+        v: 1,
+        clicks: {
+          c: normalizeProductCounts(existing.clicks && existing.clicks.c),
+          d: normalizeTimeMap(existing.clicks && existing.clicks.d, Date.now(), PRODUCT_CLICK_DEDUPE_MS),
+        },
+        favs: {
+          c: normalizeProductCounts(existing.favs && existing.favs.c),
+          d: normalizeTimeMap(existing.favs && existing.favs.d),
+          v: normalizeProductCounts(existing.favs && existing.favs.v),
+          u: existing.favs && existing.favs.u && typeof existing.favs.u === "object" ? { ...existing.favs.u } : {},
+        },
+      };
+      return { migrated: true, state };
+    }
+    if (!body || body.legacy == null) return { migrated: false, state: null };
+    const legacy = body.legacy && typeof body.legacy === "object" ? body.legacy : {};
+    const clickRec = legacy.clicks && typeof legacy.clicks === "object" ? legacy.clicks : {};
+    const favRec = legacy.favs && typeof legacy.favs === "object" ? legacy.favs : {};
+    const votes = {};
+    for (const raw of Array.isArray(legacy.votes) ? legacy.votes : []) {
+      const key = String(raw || "").trim();
+      if (key && key.length <= 220) votes[key] = 1;
+    }
+    const state = {
+      v: 1,
+      clicks: {
+        c: normalizeProductCounts(clickRec.c),
+        d: normalizeTimeMap(clickRec.d, Date.now(), PRODUCT_CLICK_DEDUPE_MS),
+      },
+      favs: {
+        c: normalizeProductCounts(favRec.c),
+        d: normalizeTimeMap(favRec.d),
+        v: normalizeProductCounts(favRec.v),
+        u: votes,
+      },
+    };
+    return { migrated: true, state };
+  }
+
+  async productClick(body, storage = this.ctx.storage) {
+    const slug = requiredText(body.slug, "slug").toLowerCase();
+    if (!/^[a-z0-9][a-z0-9._-]{0,63}$/.test(slug)) throw new BillingError(400, "INVALID_ARGUMENT", "invalid slug");
+    const visitor = String(body.visitor || "").trim().slice(0, 80);
+    if (!visitor) return { ok: true, migrated: true, counted: 0, count: 0 };
+    const loaded = await this.loadProductStats(body, storage);
+    if (!loaded.migrated) return { ok: true, migrated: false, counted: 0, count: 0 };
+    const state = loaded.state;
+    const now = Date.now();
+    const stamp = `${slug}:${visitor}`;
+    const prev = Number(state.clicks.d[stamp]) || 0;
+    if (prev > 0 && now - prev < PRODUCT_CLICK_DEDUPE_MS) {
+      return { ok: true, migrated: true, counted: 0, count: Number(state.clicks.c[slug]) || 0 };
+    }
+    state.clicks.d[stamp] = now;
+    state.clicks.c[slug] = (Number(state.clicks.c[slug]) || 0) + 1;
+    state.clicks.d = normalizeTimeMap(state.clicks.d, now, PRODUCT_CLICK_DEDUPE_MS);
+    const entries = Object.entries(state.clicks.c);
+    if (entries.length > PRODUCT_CLICKS_MAX) {
+      entries.sort((a, b) => b[1] - a[1]);
+      const kept = new Set(entries.slice(0, PRODUCT_CLICKS_MAX).map(([k]) => k));
+      const top = {};
+      for (const [k, v] of entries.slice(0, PRODUCT_CLICKS_MAX)) top[k] = v;
+      state.clicks.c = top;
+      for (const key of Object.keys(state.clicks.d)) {
+        const s = key.slice(0, key.indexOf(":"));
+        if (!kept.has(s)) delete state.clicks.d[key];
+      }
+    }
+    await storage.put(PRODUCT_STATS_KEY, state);
+    return { ok: true, migrated: true, counted: 1, count: Number(state.clicks.c[slug]) || 0 };
+  }
+
+  async productFav(body, storage = this.ctx.storage) {
+    const slug = requiredText(body.slug, "slug").toLowerCase();
+    if (!/^[a-z0-9][a-z0-9._-]{0,63}$/.test(slug)) throw new BillingError(400, "INVALID_ARGUMENT", "invalid slug");
+    const on = body.on !== false;
+    const visitor = String(body.visitor || "").trim().slice(0, 80);
+    const uid = String(body.uid || "").trim().toLowerCase();
+    const verifiedUid = UID_RE.test(uid) ? uid : "";
+    const loaded = await this.loadProductStats(body, storage);
+    if (!loaded.migrated) return { ok: true, migrated: false, counted: 0, count: 0, acctDelta: 0 };
+    const state = loaded.state;
+    const now = Date.now();
+    const favs = state.favs;
+    const cur = Number(favs.c[slug]) || 0;
+
+    let anonDelta = 0;
+    if (visitor) {
+      const stamp = `${slug}:${visitor}`;
+      if (on) {
+        if (!favs.d[stamp]) {
+          favs.d[stamp] = now;
+          favs.c[slug] = cur + 1;
+          anonDelta = 1;
+        }
+      } else if (favs.d[stamp]) {
+        delete favs.d[stamp];
+        favs.c[slug] = Math.max(0, (Number(favs.c[slug]) || 0) - 1);
+        anonDelta = -1;
+      }
+    }
+
+    let acctDelta = 0;
+    let fanUid = "";
+    if (verifiedUid) {
+      const ukey = `${verifiedUid}:${slug}`;
+      if (on) {
+        if (!favs.u[ukey]) {
+          favs.u[ukey] = now;
+          acctDelta = 1;
+          fanUid = verifiedUid;
+        }
+      } else if (favs.u[ukey]) {
+        delete favs.u[ukey];
+        acctDelta = -1;
+      }
+    }
+
+    if (!anonDelta && !acctDelta) {
+      return { ok: true, migrated: true, counted: 0, count: Number(favs.c[slug]) || 0, acctDelta: 0 };
+    }
+
+    if (acctDelta) favs.v[slug] = Math.max(0, (Number(favs.v[slug]) || 0) + acctDelta);
+    if (Object.keys(favs.c).length > PRODUCT_FAVS_MAX) {
+      const top = Object.entries(favs.c).sort((a, b) => b[1] - a[1]).slice(0, PRODUCT_FAVS_MAX);
+      favs.c = {};
+      for (const [k, v] of top) favs.c[k] = v;
+    }
+    if (Object.keys(favs.v).length > PRODUCT_FAVS_MAX) {
+      const top = Object.entries(favs.v).sort((a, b) => b[1] - a[1]).slice(0, PRODUCT_FAVS_MAX);
+      favs.v = {};
+      for (const [k, v] of top) favs.v[k] = v;
+    }
+    favs.d = pruneTimeEntries(favs.d, PRODUCT_FAVS_SEEN_MAX);
+    favs.u = pruneTimeEntries(favs.u, PRODUCT_FAVS_VOTES_MAX);
+
+    await storage.put(PRODUCT_STATS_KEY, state);
+    return {
+      ok: true,
+      migrated: true,
+      counted: 1,
+      count: Number(favs.c[slug]) || 0,
+      acctDelta,
+      uid: fanUid,
+    };
+  }
+
+  async productClicksGet(body, storage = this.ctx.storage) {
+    const loaded = await this.loadProductStats(body, storage);
+    if (!loaded.migrated) return { ok: true, migrated: false, clicks: {} };
+    return { ok: true, migrated: true, clicks: loaded.state.clicks.c };
+  }
+
+  async productFavsGet(body, storage = this.ctx.storage) {
+    const loaded = await this.loadProductStats(body, storage);
+    if (!loaded.migrated) return { ok: true, migrated: false, favs: {}, verified: {} };
+    return {
+      ok: true,
+      migrated: true,
+      favs: loaded.state.favs.c,
+      verified: loaded.state.favs.v,
+    };
+  }
+
+  async productFavRemoveUser(body, storage = this.ctx.storage) {
+    const uid = requiredText(body.uid, "uid").toLowerCase();
+    const loaded = await this.loadProductStats(body, storage);
+    if (!loaded.migrated) return { ok: true, migrated: true, removed: 0 };
+    const state = loaded.state;
+    const favs = state.favs;
+    const prefix = `${uid}:`;
+    let removed = 0;
+    for (const key of Object.keys(favs.u)) {
+      if (!key.startsWith(prefix)) continue;
+      const slug = key.slice(prefix.length);
+      delete favs.u[key];
+      if (slug) favs.v[slug] = Math.max(0, (Number(favs.v[slug]) || 0) - 1);
+      removed += 1;
+    }
+    if (removed) await storage.put(PRODUCT_STATS_KEY, state);
+    return { ok: true, migrated: true, removed };
+  }
+
+  /* ---------------- 站内通知（不占 KV 写入） ---------------- */
+  async notifList(body, storage = this.ctx.storage) {
+    const uid = requiredText(body.uid, "uid").toLowerCase();
+    const key = `${NOTIF_STORE_PREFIX}${uid}`;
+    const raw = await storage.get(key);
+    if (raw && typeof raw === "object") {
+      const items = normalizeNotifItems(raw.items);
+      return { ok: true, migrated: true, items };
+    }
+    if (body.legacy == null) return { ok: true, migrated: false, items: [] };
+    const items = normalizeNotifItems(body.legacy);
+    await storage.put(key, { items });
+    return { ok: true, migrated: true, items };
+  }
+
+  async notifPush(body, storage = this.ctx.storage) {
+    const uid = requiredText(body.uid, "uid").toLowerCase();
+    const item = body.item && typeof body.item === "object" ? body.item : {};
+    const title = String(item.title || "").slice(0, 80);
+    if (!title) return { ok: true, migrated: true, items: [] };
+    const key = `${NOTIF_STORE_PREFIX}${uid}`;
+    const raw = await storage.get(key);
+    let items;
+    if (raw && typeof raw === "object") {
+      items = normalizeNotifItems(raw.items);
+    } else if (body.legacy != null) {
+      items = normalizeNotifItems(body.legacy);
+    } else {
+      return { ok: true, migrated: false, items: [] };
+    }
+    const entry = {
+      id: `n${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
+      type: String(item.type || "system").slice(0, 24),
+      title,
+      body: String(item.body || "").slice(0, 160),
+      href: String(item.href || "").slice(0, 240),
+      at: new Date().toISOString(),
+      read: false,
+    };
+    items = [entry, ...items].slice(0, NOTIF_MAX);
+    await storage.put(key, { items });
+    return { ok: true, migrated: true, items };
+  }
+
+  async notifRead(body, storage = this.ctx.storage) {
+    const uid = requiredText(body.uid, "uid").toLowerCase();
+    const id = String(body.id || "").trim();
+    const all = !!body.all || !id;
+    const key = `${NOTIF_STORE_PREFIX}${uid}`;
+    const raw = await storage.get(key);
+    let items;
+    if (raw && typeof raw === "object") {
+      items = normalizeNotifItems(raw.items);
+    } else if (body.legacy != null) {
+      items = normalizeNotifItems(body.legacy);
+    } else {
+      return { ok: true, migrated: false, unread: 0 };
+    }
+    let changed = false;
+    const next = items.map((n) => {
+      if (!n || n.read) return n;
+      if (all || n.id === id) {
+        changed = true;
+        return { ...n, read: true };
+      }
+      return n;
+    });
+    if (changed || !raw) await storage.put(key, { items: next });
+    return { ok: true, migrated: true, unread: next.filter((n) => !n.read).length };
+  }
+
+  /* ---------------- AI 每日额度 / AI 对话次卡 ---------------- */
+  async aiQuotaRead(body, storage = this.ctx.storage) {
+    const kind = String(body.kind || "").trim();
+    if (!AI_QUOTA_KINDS.has(kind)) throw new BillingError(400, "INVALID_ARGUMENT", "invalid kind");
+    const day = requiredText(body.day, "day");
+    const sid = requiredText(body.sid, "sid").toLowerCase();
+    const freeLimit = Math.max(0, Math.floor(numberOrZero(body.freeLimit)));
+    const siteCap = Math.max(0, Math.floor(numberOrZero(body.siteCap)));
+    const state = normalizeAiQuota(await storage.get(`${AI_QUOTA_KEY_PREFIX}${kind}`));
+    const sameDay = state.day === day;
+    const usedFree = sameDay ? Math.max(0, Math.floor(numberOrZero(state.users[sid]))) : 0;
+    const usedAll = sameDay ? state.all : 0;
+    return {
+      ok: true,
+      usedFree,
+      usedAll,
+      freeLeft: Math.max(0, freeLimit - usedFree),
+      siteFull: siteCap > 0 && usedAll >= siteCap,
+    };
+  }
+
+  async aiQuotaTake(body, storage = this.ctx.storage) {
+    const kind = String(body.kind || "").trim();
+    if (!AI_QUOTA_KINDS.has(kind)) throw new BillingError(400, "INVALID_ARGUMENT", "invalid kind");
+    const day = requiredText(body.day, "day");
+    const sid = requiredText(body.sid, "sid").toLowerCase();
+    const freeLimit = Math.max(0, Math.floor(numberOrZero(body.freeLimit)));
+    const siteCap = Math.max(0, Math.floor(numberOrZero(body.siteCap)));
+    const free = body.free === true;
+    const key = `${AI_QUOTA_KEY_PREFIX}${kind}`;
+    const prev = normalizeAiQuota(await storage.get(key));
+    const state = prev.day === day ? prev : { day, users: {}, all: 0 };
+    const usedFree = Math.max(0, Math.floor(numberOrZero(state.users[sid])));
+    if (siteCap > 0 && state.all >= siteCap) {
+      return { ok: true, allowed: false, reason: "site", usedFree, usedAll: state.all, freeLeft: Math.max(0, freeLimit - usedFree) };
+    }
+    if (free && usedFree >= freeLimit) {
+      return { ok: true, allowed: false, reason: "free_exhausted", usedFree, usedAll: state.all, freeLeft: 0 };
+    }
+    if (free) state.users[sid] = usedFree + 1;
+    state.all += 1;
+    pruneAiQuotaUsers(state);
+    await storage.put(key, state);
+    const nextFree = free ? usedFree + 1 : usedFree;
+    return {
+      ok: true,
+      allowed: true,
+      usedFree: nextFree,
+      usedAll: state.all,
+      freeLeft: Math.max(0, freeLimit - nextFree),
+    };
+  }
+
+  async aiQuotaRollback(body, storage = this.ctx.storage) {
+    const kind = String(body.kind || "").trim();
+    if (!AI_QUOTA_KINDS.has(kind)) throw new BillingError(400, "INVALID_ARGUMENT", "invalid kind");
+    const day = requiredText(body.day, "day");
+    const sid = requiredText(body.sid, "sid").toLowerCase();
+    const free = body.free === true;
+    const key = `${AI_QUOTA_KEY_PREFIX}${kind}`;
+    const prev = normalizeAiQuota(await storage.get(key));
+    if (prev.day !== day) return { ok: true, usedFree: 0, usedAll: 0 };
+    if (free) {
+      const used = Math.max(0, Math.floor(numberOrZero(prev.users[sid])) - 1);
+      if (used > 0) prev.users[sid] = used;
+      else delete prev.users[sid];
+    }
+    prev.all = Math.max(0, prev.all - 1);
+    await storage.put(key, prev);
+    return { ok: true, usedFree: Math.max(0, Math.floor(numberOrZero(prev.users[sid]))), usedAll: prev.all };
+  }
+
+  async ai10Get(body, storage = this.ctx.storage) {
+    const sid = requiredText(body.sid, "sid").toLowerCase();
+    const raw = await storage.get(`${AI10_STORE_PREFIX}${sid}`);
+    if (raw == null) return { ok: true, present: false, left: 0 };
+    const left = Math.max(0, Math.floor(numberOrZero(raw)));
+    return { ok: true, present: true, left };
+  }
+
+  async ai10Set(body, storage = this.ctx.storage) {
+    const sid = requiredText(body.sid, "sid").toLowerCase();
+    const left = Math.max(0, Math.floor(numberOrZero(body.left)));
+    await storage.put(`${AI10_STORE_PREFIX}${sid}`, left);
+    return { ok: true, left };
+  }
+
+  /* ---------------- 登录设备索引（替代每次登录写 usess:* KV） ---------------- */
+  async sessionIndexAdd(body, storage = this.ctx.storage) {
+    const email = requiredText(body.email, "email").toLowerCase();
+    const id = requiredText(body.id, "id");
+    const at = String(body.at || new Date().toISOString());
+    const ua = String(body.ua || "").slice(0, 180);
+    const key = `${SESSION_INDEX_PREFIX}${email}`;
+    const now = Date.now();
+    const raw = await storage.get(key);
+    const list = Array.isArray(raw)
+      ? raw.filter((x) => x && x.id && x.id !== id && now - Date.parse(x.c || "") < SESSION_INDEX_TTL_MS)
+      : [];
+    list.unshift({ id, c: at, ua });
+    await storage.put(key, list.slice(0, 100));
+    return { ok: true };
+  }
+
+  async sessionIndexList(body, storage = this.ctx.storage) {
+    const email = requiredText(body.email, "email").toLowerCase();
+    const raw = await storage.get(`${SESSION_INDEX_PREFIX}${email}`);
+    const now = Date.now();
+    const sessions = Array.isArray(raw)
+      ? raw.filter((x) => x && x.id && now - Date.parse(x.c || "") < SESSION_INDEX_TTL_MS)
+      : [];
+    return { ok: true, sessions };
+  }
+
+  async sessionIndexRemove(body, storage = this.ctx.storage) {
+    const email = requiredText(body.email, "email").toLowerCase();
+    const id = requiredText(body.id, "id");
+    const key = `${SESSION_INDEX_PREFIX}${email}`;
+    const raw = await storage.get(key);
+    if (!Array.isArray(raw)) return { ok: true, removed: false };
+    const next = raw.filter((x) => x && x.id !== id);
+    if (next.length === raw.length) return { ok: true, removed: false };
+    if (next.length) await storage.put(key, next);
+    else await storage.delete(key);
+    return { ok: true, removed: true };
+  }
+
+  async sessionIndexClear(body, storage = this.ctx.storage) {
+    const email = requiredText(body.email, "email").toLowerCase();
+    await storage.delete(`${SESSION_INDEX_PREFIX}${email}`);
+    return { ok: true };
+  }
+
+  /* ---------------- 权益卡背包 / 任务领取记录（合并到同一个 DO 状态，不写 KV） ---------------- */
+  async rewardStateGet(body, storage = this.ctx.storage) {
+    const sid = requiredText(body.sid, "sid").toLowerCase();
+    const key = `${REWARD_STATE_PREFIX}${sid}`;
+    const raw = await storage.get(key);
+    if (raw && typeof raw === "object" && !Array.isArray(raw)) {
+      return {
+        ok: true,
+        migrated: true,
+        cards: Array.isArray(raw.cards) ? raw.cards : [],
+        history: Array.isArray(raw.history) ? raw.history : [],
+        claims: raw.claims && typeof raw.claims === "object" && !Array.isArray(raw.claims) ? raw.claims : {},
+      };
+    }
+    if (body.legacy == null) return { ok: true, migrated: false, cards: [], history: [], claims: {} };
+    const legacy = body.legacy && typeof body.legacy === "object" ? body.legacy : {};
+    const inv = legacy.inv && typeof legacy.inv === "object" ? legacy.inv : {};
+    const state = {
+      cards: Array.isArray(inv.cards) ? inv.cards : [],
+      history: Array.isArray(inv.history) ? inv.history : [],
+      claims: legacy.claims && typeof legacy.claims === "object" && !Array.isArray(legacy.claims) ? legacy.claims : {},
+    };
+    await storage.put(key, state);
+    return { ok: true, migrated: true, ...state };
+  }
+
+  async rewardInvSet(body, storage = this.ctx.storage) {
+    const sid = requiredText(body.sid, "sid").toLowerCase();
+    const key = `${REWARD_STATE_PREFIX}${sid}`;
+    const raw = await storage.get(key);
+    const prev = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+    const state = {
+      cards: Array.isArray(body.cards) ? body.cards : [],
+      history: Array.isArray(body.history) ? body.history : [],
+      claims: prev.claims && typeof prev.claims === "object" && !Array.isArray(prev.claims) ? prev.claims : {},
+    };
+    await storage.put(key, state);
+    return { ok: true, ...state };
+  }
+
+  async rewardClaimsSet(body, storage = this.ctx.storage) {
+    const sid = requiredText(body.sid, "sid").toLowerCase();
+    const key = `${REWARD_STATE_PREFIX}${sid}`;
+    const raw = await storage.get(key);
+    const prev = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+    const state = {
+      cards: Array.isArray(prev.cards) ? prev.cards : [],
+      history: Array.isArray(prev.history) ? prev.history : [],
+      claims: body.claims && typeof body.claims === "object" && !Array.isArray(body.claims) ? body.claims : {},
+    };
+    await storage.put(key, state);
+    return { ok: true, ...state };
+  }
+
+  async rewardStateClear(body, storage = this.ctx.storage) {
+    const sid = requiredText(body.sid, "sid").toLowerCase();
+    await storage.delete(`${REWARD_STATE_PREFIX}${sid}`);
+    return { ok: true };
   }
 
   async budget(body, storage = this.ctx.storage) {

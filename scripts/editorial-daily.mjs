@@ -13,7 +13,7 @@
  *   shortEn, descriptionEn, slug?, icon?
  *
  * 约束：
- *   - 写线上前先备份到 backup:catalog:community:v1:<date>-before-editorial-daily
+ *   - 只写一次 catalog:community:v1；旧版本以 git 历史为准，不再额外写 KV 备份键
  *   - 任何字段缺失时尽量从页面 title/meta description 兜底，但分类必须合法
  *   - 目标站点打不开、返回 4xx/5xx、重复 URL 或重复 slug 会被跳过
  *   - 文案中英文都必须真实，不编造；脚本只负责结构与核验，不做翻译
@@ -466,18 +466,15 @@ async function main() {
 
   const merged = [...liveList, ...added];
   const mergedText = `${JSON.stringify(merged, null, 2)}\n`;
-  let oldTmp = null;
   let newTmp = null;
   try {
-    oldTmp = tempFile("old-community.json", oldRaw);
-    const backupKey = `backup:${KV_KEY}:${TODAY}-before-editorial-daily`;
-    runWrangler(["kv", "key", "put", backupKey, "--path", oldTmp.file, "--binding", "PROFILES", "--remote"]);
+    /* 不再把旧版再写一份到 backup:* KV 键（每日多 1 次 KV 写入且很快堆积）；
+       旧数据在 git 提交历史和本地 src/data/community.json 里都有。 */
     newTmp = tempFile("new-community.json", mergedText);
     runWrangler(["kv", "key", "put", KV_KEY, "--path", newTmp.file, "--binding", "PROFILES", "--remote"]);
   } finally {
-    for (const tmp of [oldTmp, newTmp]) {
-      if (!tmp) continue;
-      try { fs.rmSync(tmp.dir, { recursive: true, force: true }); } catch { /* ignore */ }
+    if (newTmp) {
+      try { fs.rmSync(newTmp.dir, { recursive: true, force: true }); } catch { /* ignore */ }
     }
   }
 
@@ -494,7 +491,7 @@ async function main() {
     });
   }
 
-  console.log(JSON.stringify({ ...report, total: merged.length, backupKey: `backup:${KV_KEY}:${TODAY}-before-editorial-daily` }, null, 2));
+  console.log(JSON.stringify({ ...report, total: merged.length }, null, 2));
 }
 
 main().catch((err) => {

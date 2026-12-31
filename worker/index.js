@@ -1012,16 +1012,22 @@ async function createSession(request, env, email, credOverride) {
     createdAt: new Date().toISOString(),
   };
   const ua = String((request && request.headers.get("User-Agent")) || "").slice(0, 180);
+  /* 会话本体必须写 KV；登录设备索引放账务 DO（少一次 KV 写/登录）。
+     DO 不可用时回落旧 usess:* KV 键，不影响登录与设备列表。 */
+  const indexWrite = env.BILLING
+    ? billingCall(env, "sessionIndexAdd", { email, id, at: session.createdAt, ua }).catch(() =>
+        env.PROFILES.put(`usess:${email}:${id}`, JSON.stringify({ c: session.createdAt, ua }), {
+          expirationTtl: SESSION_TTL,
+        }).catch(() => {}),
+      )
+    : env.PROFILES.put(`usess:${email}:${id}`, JSON.stringify({ c: session.createdAt, ua }), {
+        expirationTtl: SESSION_TTL,
+      });
   await Promise.all([
     env.PROFILES.put(`session:${id}`, JSON.stringify(session), {
       expirationTtl: SESSION_TTL,
     }),
-    /* 会话索引：session:* 是全局前缀，没法按用户筛，所以每个会话额外写一个
-       带邮箱前缀的索引键，/sessions 才能一次 list 出「我的登录设备」。
-       TTL 与会话一致，过期自动消失，不会积垃圾。 */
-    env.PROFILES.put(`usess:${email}:${id}`, JSON.stringify({ c: session.createdAt, ua }), {
-      expirationTtl: SESSION_TTL,
-    }),
+    indexWrite,
   ]);
   return {
     cookie: `${SESSION_COOKIE}=${encodeURIComponent(id)}; HttpOnly; Secure; SameSite=None; Path=/; Max-Age=${SESSION_TTL}`,
@@ -3890,13 +3896,51 @@ async function readBounties(env) {
   return Array.isArray(list) ? list.filter((b) => b && typeof b.id === "string") : [];
 }
 
+/** 旧 KV 里的点击 / 收藏 / 已验证收藏记录：仅用于首次迁移进 Durable Object */
+async function productStatsLegacy(env) {
+  try {
+    const [clickRec, favRec, voteKeys] = await Promise.all([
+      kvGetJSON(env, CLICKS_KEY, null),
+      kvGetJSON(env, FAVS_KEY, null),
+      listKeys(env, "fav:u:", 2000).catch(() => []),
+    ]);
+    const votes = [];
+    for (const key of voteKeys) {
+      const rest = String(key).slice("fav:u:".length);
+      if (rest && rest.length <= 220) votes.push(rest);
+    }
+    return { clicks: clickRec || {}, favs: favRec || {}, votes };
+  } catch {
+    return {};
+  }
+}
+
+/** 调账务 DO 里的产品统计；DO 首次为空时用旧 KV 数据迁移一次后重试 */
+async function productStatsCall(env, action, payload = {}) {
+  if (!env.BILLING) return null;
+  try {
+    let r = await billingCall(env, action, payload);
+    if (r && r.migrated === false) {
+      const legacy = await productStatsLegacy(env);
+      r = await billingCall(env, action, { ...payload, legacy });
+    }
+    return r && r.ok ? r : null;
+  } catch {
+    return null;
+  }
+}
+
 async function readFavCounts(env) {
+  const r = await productStatsCall(env, "productFavsGet", {});
+  if (r) return r.favs && typeof r.favs === "object" ? r.favs : {};
   const rec = await kvGetJSON(env, FAVS_KEY, null);
   return rec && typeof rec === "object" && rec.c && typeof rec.c === "object" ? rec.c : {};
 }
 
 /** 擂台计票专用：只统计「登录且邮箱已验证」账号的收藏，避免匿名脚本换 IP 刷票 */
 async function readVerifiedFavCounts(env) {
+  const r = await productStatsCall(env, "productFavsGet", {});
+  if (r) return r.verified && typeof r.verified === "object" ? r.verified : {};
   const rec = await kvGetJSON(env, FAVS_KEY, null);
   return rec && typeof rec === "object" && rec.v && typeof rec.v === "object" ? rec.v : {};
 }
@@ -3911,12 +3955,34 @@ function notifKey(uid) {
 }
 async function readNotifications(env, uid) {
   if (!env.PROFILES || !isUid(uid)) return [];
-  const list = await kvGetJSON(env, notifKey(uid), []);
+  const target = String(uid).toLowerCase();
+  if (env.BILLING) {
+    try {
+      let r = await billingCall(env, "notifList", { uid: target });
+      if (r && r.migrated === false) {
+        const legacy = await kvGetJSON(env, notifKey(target), []);
+        r = await billingCall(env, "notifList", { uid: target, legacy });
+      }
+      if (r && r.migrated === true) return Array.isArray(r.items) ? r.items : [];
+    } catch { /* 账务 DO 不可用时回落旧 KV */ }
+  }
+  const list = await kvGetJSON(env, notifKey(target), []);
   return Array.isArray(list) ? list.filter((n) => n && n.id && typeof n === "object") : [];
 }
 async function pushNotification(env, uid, item) {
   const target = String(uid || "").toLowerCase();
   if (!env || !env.PROFILES || !isUid(target) || !item) return;
+  if (env.BILLING) {
+    try {
+      let r = await billingCall(env, "notifPush", { uid: target, item });
+      if (r && r.migrated === true) return;
+      if (r && r.migrated === false) {
+        const legacy = await kvGetJSON(env, notifKey(target), []);
+        r = await billingCall(env, "notifPush", { uid: target, item, legacy });
+        if (r && r.migrated === true) return;
+      }
+    } catch { /* 失败时走旧 KV 写入兜底 */ }
+  }
   try {
     const list = await readNotifications(env, target);
     const entry = {
@@ -3933,6 +3999,33 @@ async function pushNotification(env, uid, item) {
   } catch (err) {
     console.error("[notify] 写入失败:", err && err.message ? err.message : err);
   }
+}
+async function markNotificationsRead(env, uid, opts) {
+  const target = String(uid || "").toLowerCase();
+  const id = String((opts && opts.id) || "").trim();
+  const all = !!(opts && opts.all) || !id;
+  if (env.BILLING) {
+    try {
+      let r = await billingCall(env, "notifRead", { uid: target, id, all });
+      if (r && r.migrated === false) {
+        const legacy = await kvGetJSON(env, notifKey(target), []);
+        r = await billingCall(env, "notifRead", { uid: target, id, all, legacy });
+      }
+      if (r && r.migrated === true) return Number(r.unread) || 0;
+    } catch { /* 回退旧 KV */ }
+  }
+  const list = await readNotifications(env, target);
+  let changed = false;
+  const next = list.map((n) => {
+    if (!n || n.read) return n;
+    if (all || n.id === id) {
+      changed = true;
+      return { ...n, read: true };
+    }
+    return n;
+  });
+  if (changed) await kvPutJSON(env, notifKey(target), next, { expirationTtl: NOTIF_TTL });
+  return next.filter((n) => !n.read).length;
 }
 /** 按产品 slug 找归属账号 UID：先社区提交，再目录收录；老记录回退解析历史标识 */
 async function productOwnerUid(env, slug) {
@@ -4100,15 +4193,124 @@ const REWARD_ITEMS = {
 const REWARD_AI10_CHATS = 10; /* 一张「AI 对话 10 次卡」= 10 次对话（每次 10 积分，共 100） */
 const REWARD_AI10_KEY = "rewards:ai10:";
 
-/** 读取用户已激活的「AI 对话 10 次卡」剩余次数（激活时把卡标记 used，剩余次数记在独立键上） */
+/** 读取用户已激活的「AI 对话 10 次卡」剩余次数（存在账务 DO，避免每条对话写 KV） */
 async function ai10RemainingRead(env, sid) {
+  if (env.BILLING) {
+    try {
+      const r = await billingCall(env, "ai10Get", { sid });
+      if (r && r.ok && r.present === true) return Number(r.left) || 0;
+      if (r && r.ok && r.present === false) {
+        const raw = await kvGetJSON(env, REWARD_AI10_KEY + sid, null, true);
+        const n = Number(raw && raw.left);
+        const left = Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
+        try { await billingCall(env, "ai10Set", { sid, left }); } catch { /* 下次再迁 */ }
+        return left;
+      }
+    } catch { /* DO 异常时回退旧 KV */ }
+  }
   const raw = await kvGetJSON(env, REWARD_AI10_KEY + sid, null, true);
   const n = Number(raw && raw.left);
   return Number.isFinite(n) && n > 0 ? n : 0;
 }
 async function ai10RemainingWrite(env, sid, left) {
-  if (left > 0) await kvPutJSON(env, REWARD_AI10_KEY + sid, { left: Math.floor(left), at: new Date().toISOString() });
+  const value = Math.max(0, Math.floor(Number(left) || 0));
+  if (env.BILLING) {
+    try {
+      await billingCall(env, "ai10Set", { sid, left: value });
+      return;
+    } catch { /* 回退旧 KV */ }
+  }
+  if (value > 0) await kvPutJSON(env, REWARD_AI10_KEY + sid, { left: value, at: new Date().toISOString() });
   else await env.PROFILES.delete(REWARD_AI10_KEY + sid).catch(() => {});
+}
+
+/* ---------------- AI 每日额度（存在账务 DO，不再每条消息写 KV） ---------------- */
+function aiQuotaLegacyKey(kind, sid, day) {
+  return kind === "chat" ? `chat:quota:${sid}:${day}` : `ai:quota:${sid}:${day}`;
+}
+function aiQuotaAllLegacyKey(kind, day) {
+  return kind === "chat" ? `chat:quota:all:${day}` : `ai:quota:all:${day}`;
+}
+async function aiQuotaRead(env, kind, sid, day, freeLimit, siteCap) {
+  const limit = Math.max(0, Math.floor(Number(freeLimit) || 0));
+  const cap = Math.max(0, Math.floor(Number(siteCap) || 0));
+  if (env.BILLING) {
+    try {
+      const r = await billingCall(env, "aiQuotaRead", { kind, sid, day, freeLimit: limit, siteCap: cap });
+      if (r && r.ok && typeof r.usedFree === "number" && typeof r.freeLeft === "number") {
+        return {
+          usedFree: Number(r.usedFree) || 0,
+          usedAll: Number(r.usedAll) || 0,
+          freeLeft: Number(r.freeLeft) || 0,
+          siteFull: !!r.siteFull,
+        };
+      }
+    } catch { /* 回退旧 KV 读取 */ }
+  }
+  const [u, a] = await Promise.all([
+    kvGetJSON(env, aiQuotaLegacyKey(kind, sid, day), null, true),
+    kvGetJSON(env, aiQuotaAllLegacyKey(kind, day), null, true),
+  ]);
+  const usedFree = Math.max(0, Number(u) || 0);
+  const usedAll = Math.max(0, Number(a) || 0);
+  return {
+    usedFree,
+    usedAll,
+    freeLeft: Math.max(0, limit - usedFree),
+    siteFull: cap > 0 && usedAll >= cap,
+  };
+}
+async function aiQuotaTake(env, kind, sid, day, freeLimit, siteCap, free) {
+  const limit = Math.max(0, Math.floor(Number(freeLimit) || 0));
+  const cap = Math.max(0, Math.floor(Number(siteCap) || 0));
+  if (env.BILLING) {
+    try {
+      const r = await billingCall(env, "aiQuotaTake", { kind, sid, day, freeLimit: limit, siteCap: cap, free: !!free });
+      if (r && r.ok && typeof r.allowed === "boolean") return r;
+    } catch { /* 回退旧 KV 写入 */ }
+  }
+  const qKey = aiQuotaLegacyKey(kind, sid, day);
+  const allKey = aiQuotaAllLegacyKey(kind, day);
+  const [u, a] = await Promise.all([
+    kvGetJSON(env, qKey, null, true),
+    kvGetJSON(env, allKey, null, true),
+  ]);
+  const usedFree = Math.max(0, Number(u) || 0);
+  const usedAll = Math.max(0, Number(a) || 0);
+  if (cap > 0 && usedAll >= cap) {
+    return { ok: true, allowed: false, reason: "site", usedFree, usedAll, freeLeft: Math.max(0, limit - usedFree) };
+  }
+  if (free && usedFree >= limit) {
+    return { ok: true, allowed: false, reason: "free_exhausted", usedFree, usedAll, freeLeft: 0 };
+  }
+  if (free) await kvPutJSON(env, qKey, usedFree + 1);
+  await kvPutJSON(env, allKey, usedAll + 1);
+  const nextFree = free ? usedFree + 1 : usedFree;
+  return {
+    ok: true,
+    allowed: true,
+    usedFree: nextFree,
+    usedAll: usedAll + 1,
+    freeLeft: Math.max(0, limit - nextFree),
+  };
+}
+async function aiQuotaRollback(env, kind, sid, day, free) {
+  if (env.BILLING) {
+    try {
+      const r = await billingCall(env, "aiQuotaRollback", { kind, sid, day, free: !!free });
+      if (r && r.ok && typeof r.usedAll === "number") return;
+    } catch { /* 回退旧 KV */ }
+  }
+  if (free) {
+    const qKey = aiQuotaLegacyKey(kind, sid, day);
+    const used = Math.max(0, Number((await kvGetJSON(env, qKey, null, true)) || 0) - 1);
+    if (used > 0) await kvPutJSON(env, qKey, used);
+    else await env.PROFILES.delete(qKey).catch(() => {});
+  }
+  const allKey = aiQuotaAllLegacyKey(kind, day);
+  const usedAll = Math.max(0, Number((await kvGetJSON(env, allKey, null, true)) || 0) - 1);
+  if (usedAll > 0) await kvPutJSON(env, allKey, usedAll);
+  else await env.PROFILES.delete(allKey).catch(() => {});
 }
 
 async function activationRemainingRead(env, sid) {
@@ -4143,10 +4345,48 @@ function rewardInvView(raw) {
   return { cards, history };
 }
 
+async function rewardStateLegacy(env, sid) {
+  const [rawInv, rawClaims] = await Promise.all([
+    kvGetJSON(env, REWARD_INVENTORY_KEY + sid, null, true),
+    kvGetJSON(env, REWARD_CLAIMS_KEY + sid, {}, true),
+  ]);
+  return {
+    inv: rewardInvView(rawInv),
+    claims: rawClaims && typeof rawClaims === "object" && !Array.isArray(rawClaims) ? rawClaims : {},
+  };
+}
+async function rewardStateRead(env, sid) {
+  if (env.BILLING) {
+    try {
+      let r = await billingCall(env, "rewardStateGet", { sid });
+      if (r && r.ok && r.migrated === false) {
+        const legacy = await rewardStateLegacy(env, sid);
+        r = await billingCall(env, "rewardStateGet", { sid, legacy });
+      }
+      if (r && r.ok && r.migrated === true) {
+        return {
+          cards: Array.isArray(r.cards) ? r.cards : [],
+          history: Array.isArray(r.history) ? r.history : [],
+          claims: r.claims && typeof r.claims === "object" && !Array.isArray(r.claims) ? r.claims : {},
+        };
+      }
+    } catch { /* 回退旧 KV */ }
+  }
+  const legacy = await rewardStateLegacy(env, sid);
+  return { cards: legacy.inv.cards, history: legacy.inv.history, claims: legacy.claims };
+}
 async function rewardInventoryRead(env, sid) {
-  return rewardInvView(await kvGetJSON(env, REWARD_INVENTORY_KEY + sid, null, true));
+  const state = await rewardStateRead(env, sid);
+  return { cards: state.cards, history: state.history };
 }
 async function rewardInventoryWrite(env, sid, inv) {
+  const view = rewardInvView(inv);
+  if (env.BILLING) {
+    try {
+      const r = await billingCall(env, "rewardInvSet", { sid, cards: view.cards, history: view.history });
+      if (r && r.ok && Array.isArray(r.cards)) return;
+    } catch { /* 回退旧 KV */ }
+  }
   await kvPutJSON(env, REWARD_INVENTORY_KEY + sid, inv);
 }
 /** 加一张权益卡到用户的背包（返回新卡对象） */
@@ -4167,10 +4407,15 @@ async function rewardInventoryGrant(env, sid, itemKey, meta) {
 }
 
 async function rewardClaimsRead(env, sid) {
-  const raw = await kvGetJSON(env, REWARD_CLAIMS_KEY + sid, {}, true);
-  return raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+  return (await rewardStateRead(env, sid)).claims;
 }
 async function rewardClaimsWrite(env, sid, claims) {
+  if (env.BILLING) {
+    try {
+      const r = await billingCall(env, "rewardClaimsSet", { sid, claims });
+      if (r && r.ok && r.claims && typeof r.claims === "object") return;
+    } catch { /* 回退旧 KV */ }
+  }
   await kvPutJSON(env, REWARD_CLAIMS_KEY + sid, claims);
 }
 
@@ -4941,7 +5186,11 @@ async function refreshCreatorsSnapshot(env, imgBase) {
   creatorsSnapshotDirty = false;
   const snap = { builtAt: new Date().toISOString(), stats, list };
   try {
-    await kvPutJSON(env, CREATORS_SNAPSHOT_KEY, snap);
+    /* 每小时定时任务会重建快照：内容没变就不写 KV，避免一天白白多出 24 次写入 */
+    const prev = await kvGetJSON(env, CREATORS_SNAPSHOT_KEY, null);
+    const same = prev && JSON.stringify(prev.stats || null) === JSON.stringify(stats)
+      && JSON.stringify(prev.list || null) === JSON.stringify(list);
+    if (!same) await kvPutJSON(env, CREATORS_SNAPSHOT_KEY, snap);
   } catch (err) {
     console.warn("[creators] snapshot save failed:", String((err && err.message) || err));
   }
@@ -5050,20 +5299,9 @@ const SITE_TRAFFIC_TTL_MS = 6 * 60 * 60 * 1000;
 const SITE_TRAFFIC_DAYS = 30;
 
 const CLICKS_KEY = "stats:clicks:v1";
-/** 单目标去重窗口：同一访客 10 分钟内重复点击只计一次 */
-const CLICK_DEDUPE_MS = 10 * 60 * 1000;
-/** 最多记多少个目标，超出按点击数砍尾部 */
-const CLICKS_MAX = 400;
-
-/* 收藏数（公开可见，用来体现产品受欢迎程度）。
-   c = { slug: 人数 }，d = { "slug:访客摘要": 首次收藏时间 }。
-   与点击不同，收藏是**可撤销的长期状态**，所以 d 不做时间窗口过期：
-   同一个人取消再收藏不会重复计数，取消时把 d 里的记录删掉并把计数减回去。 */
+/* 收藏数（公开可见）与点击统计、擂台已验证收藏计数现在都存账务 DO（见 billing.js），
+   不再每条点击/收藏写 KV；下面两个旧 KV 键仅用于首次迁移读取。 */
 const FAVS_KEY = "stats:favs:v1";
-/** 最多记多少个产品，超出按收藏数砍尾部 */
-const FAVS_MAX = 400;
-/** 「谁收过」集合上限；超出按最久未动淘汰，防止这个键无上限膨胀 */
-const FAVS_SEEN_MAX = 8000;
 
 /* ---------------- 积分与邀请（v1） ----------------
    存储（全部落在 kv，键名带前缀方便按人清理）：
@@ -5256,7 +5494,6 @@ async function readSponsorClicks(env) {
    免费额度与单价都放这里，前后端共用同一组常量（前端通过 /quota 读）。 */
 const FREE_PRODUCT_QUOTA = 3;
 const EXTRA_PRODUCT_PRICE = 200;
-const QUOTA_KEY = "submit:count:v1"; // { <sid>: 累计成功上架次数 } 仅用于统计展示，不作为扣费依据
 
 /**
  * 计算某账号当前在架的产品数（社区提交 + 托管工具）。
@@ -6802,12 +7039,16 @@ async function handleApiInner(request, env, ctx) {
           claimKey(identity.login),
           invitedKey(identity.login),
           ...(refCode ? [codeIndexKey(refCode)] : []),
-          ...(uid ? [`uid:${uid}`] : []),
+          ...(uid ? [`uid:${uid}`, notifKey(uid)] : []),
           ...(handle ? [`handle:${handle}`] : []),
         ];
         await Promise.all(extraKeys.map((k) => env.PROFILES.delete(k)));
         if (uid) {
           try { await billingCall(env, "purgeAccount", { uid }); } catch { /* 账务清理失败不阻断注销 */ }
+          try { await billingCall(env, "sessionIndexClear", { email: identity.login }); } catch { /* 忽略 */ }
+          try { await billingCall(env, "rewardStateClear", { sid: identity.login }); } catch { /* 忽略 */ }
+          try { await productStatsCall(env, "productFavRemoveUser", { uid }); } catch { /* 忽略 */ }
+          try { await ai10RemainingWrite(env, identity.login, 0); } catch { /* 忽略 */ }
           /* 清掉该账号的擂台计票收藏记录，并从已验证收藏计数里扣回去 */
           try {
             const favKeys = await listKeys(env, `fav:u:${uid}:`, 500);
@@ -7038,7 +7279,14 @@ async function handleApiInner(request, env, ctx) {
         if (raw) {
           try {
             const em = JSON.parse(raw).email || "";
-            if (em) await env.PROFILES.delete(`usess:${em}:${id}`);
+            if (em) {
+              if (env.BILLING) {
+                await billingCall(env, "sessionIndexRemove", { email: em, id }).catch(() => {});
+              }
+              const legacyKey = `usess:${em}:${id}`;
+              /* 新会话只在 DO 索引里，不要再对不存在的 KV 键发 delete（同样计一次写） */
+              if (await env.PROFILES.get(legacyKey)) await env.PROFILES.delete(legacyKey);
+            }
           } catch { /* 忽略 */ }
         }
       }
@@ -7059,10 +7307,31 @@ async function handleApiInner(request, env, ctx) {
       const email = identity.user.email;
       const curId = readCookie(request, SESSION_COOKIE) || readBearerSession(request) || "";
 
-      const keys = await listKeys(env, `usess:${email}:`, 100);
       const sessions = [];
+      const seenIds = new Set();
+      if (env.BILLING) {
+        try {
+          const r = await billingCall(env, "sessionIndexList", { email });
+          if (r && r.ok && Array.isArray(r.sessions)) {
+            for (const s of r.sessions) {
+              if (!s || !s.id) continue;
+              const id = String(s.id);
+              if (seenIds.has(id)) continue;
+              seenIds.add(id);
+              sessions.push({
+                createdAt: String(s.c || ""),
+                ua: String(s.ua || ""),
+                current: id === curId,
+              });
+            }
+          }
+        } catch { /* DO 异常时只展示旧 KV 索引 */ }
+      }
+      /* 旧会话索引还在 KV（usess:*），继续展示；新登录只写 DO */
+      const keys = await listKeys(env, `usess:${email}:`, 100);
       for (const k of keys) {
         const id = k.slice(`usess:${email}:`.length);
+        if (seenIds.has(id)) continue;
         const meta = await kvGetJSON(env, k, null, true);
         sessions.push({
           createdAt: (meta && meta.c) || "",
@@ -7092,6 +7361,9 @@ async function handleApiInner(request, env, ctx) {
       await writeCredential(env, email, cred.salt, cred.hash, nextVer, {
         i: cred.iter || PBKDF2_ITER_LEGACY,
       });
+      if (env.BILLING) {
+        await billingCall(env, "sessionIndexClear", { email }).catch(() => {});
+      }
       const { cookie, token } = await createSession(request, env, email, {
         salt: cred.salt,
         hash: cred.hash,
@@ -7168,10 +7440,8 @@ async function handleApiInner(request, env, ctx) {
       const body = await request.json().catch(() => ({}));
       const id = String((body && body.id) || "").trim();
       const all = !!(body && body.all) || !id;
-      const list = await readNotifications(env, uid);
-      const next = list.map((n) => (all || n.id === id ? { ...n, read: true } : n));
-      await kvPutJSON(env, notifKey(uid), next, { expirationTtl: NOTIF_TTL });
-      return json(request, { ok: true, unread: next.filter((n) => !n.read).length });
+      const unread = await markNotificationsRead(env, uid, { id, all });
+      return json(request, { ok: true, unread });
     }
 
     /* ---------- 当前用户 ---------- */
@@ -8243,12 +8513,7 @@ async function handleApiInner(request, env, ctx) {
       /* 主存储：写回 KV，产品立刻出现在个人主页与「我的收录」 */
       await kvPutJSON(env, KV_COMMUNITY, community);
       await rateLimitHit(pubKey, 3600);
-      /* 累计成功上架次数（仅统计展示用，删除不回退） */
-      try {
-        const counts = await kvGetJSON(env, QUOTA_KEY, {}, true) || {};
-        counts[identity.login] = (Number(counts[identity.login]) || 0) + 1;
-        await kvPutJSON(env, QUOTA_KEY, counts);
-      } catch { /* 统计失败不影响上架结果 */ }
+      /* 原 submit:count:v1 只是展示用累计次数且没有读取方，已移除，少一次 KV 写 */
 
       /* 黄V：邮箱已验证 + 名下有作品就点亮（幂等，条件后达成也能补判） */
       const verifiedGranted = await maybeGrantVerifiedBadge(env, identity.login, who.login);
@@ -10079,20 +10344,25 @@ async function handleApiInner(request, env, ctx) {
        去重与计数写在同一个键里（一次写，不依赖进程内 Cache）：d 里放「目标 + IP 摘要」的最近点击时间，
        10 分钟内重复点击直接返回 counted:false。IP 不落库，只存摘要。 */
     if (url.pathname === "/stats/clicks" && request.method === "GET") {
-      if (!env.PROFILES) return json(request, { clicks: {}, boosts: {} });
-      const [rec, boostList] = await Promise.all([kvGetJSON(env, CLICKS_KEY, null), readBoosts(env)]);
-      const counts = rec && typeof rec === "object" && rec.c && typeof rec.c === "object" ? rec.c : {};
-      /* 有效助推：产品页据此把助推产品按剩余时长排在最前并显示小火苗 */
-      const nowMs = Date.now();
-      const boostsMap = {};
-      for (const b of boostList) {
-        if (!b || !b.slug) continue;
-        const end = Date.parse(b.endAt);
-        if (!(end > nowMs)) continue;
-        const prev = boostsMap[b.slug];
-        if (!prev || Number(prev.endAt) < end) boostsMap[b.slug] = { endAt: end, hours: Number(b.hours) || 0 };
-      }
-      return json(request, { clicks: counts, boosts: boostsMap });
+      return publicCachedJson(request, env, ctx, "stats:clicks", 60, async () => {
+        if (!env.PROFILES) return json(request, { clicks: {}, boosts: {} });
+        const [stats, boostList] = await Promise.all([
+          productStatsCall(env, "productClicksGet", {}),
+          readBoosts(env),
+        ]);
+        const counts = stats && stats.clicks && typeof stats.clicks === "object" ? stats.clicks : {};
+        /* 有效助推：产品页据此把助推产品按剩余时长排在最前并显示小火苗 */
+        const nowMs = Date.now();
+        const boostsMap = {};
+        for (const b of boostList) {
+          if (!b || !b.slug) continue;
+          const end = Date.parse(b.endAt);
+          if (!(end > nowMs)) continue;
+          const prev = boostsMap[b.slug];
+          if (!prev || Number(prev.endAt) < end) boostsMap[b.slug] = { endAt: end, hours: Number(b.hours) || 0 };
+        }
+        return json(request, { clicks: counts, boosts: boostsMap });
+      });
     }
 
     if (url.pathname === "/stats/click" && request.method === "POST") {
@@ -10102,54 +10372,36 @@ async function handleApiInner(request, env, ctx) {
       if (!/^[a-z0-9][a-z0-9._-]{0,63}$/.test(slug)) {
         return json(request, { ok: false, error: "slug 不合法" }, 400);
       }
-      const now = Date.now();
-      const rec = await kvGetJSON(env, CLICKS_KEY, null);
-      const counts = rec && rec.c && typeof rec.c === "object" ? { ...rec.c } : {};
-      const seen = rec && rec.d && typeof rec.d === "object" ? { ...rec.d } : {};
 
-      /* 不信任前端自报的访客 id（可任意伪造刷量）：按服务端 IP + UA 去重，
-         并叠加每 IP 每小时上限，避免匿名统计接口被脚本刷爆。 */
+      /* 不信任前端自报的访客 id（可任意伪造刷量）：按服务端 IP + UA 去重并限频。
+         计数与去重都进账务 DO，不写 KV（KV 免费额度只有 1000 写/天）。 */
       const ua = String(request.headers.get("User-Agent") || "").slice(0, 160);
       const ip = clientIp(request);
-      const stamp = `${slug}:${shortHash(`${ip}|${ua}`)}`;
       const rlN = await rateLimitHit(`click:ip:${ip.replace(/[^a-zA-Z0-9.:_-]/g, "")}`, 3600);
-      if (rlN > 300) return json(request, { ok: true, counted: false, count: Number(counts[slug]) || 0 });
-      if (seen[stamp] && now - Number(seen[stamp]) < CLICK_DEDUPE_MS) {
-        return json(request, { ok: true, counted: false, count: Number(counts[slug]) || 0 });
+      if (rlN > 300) {
+        const cur = await productStatsCall(env, "productClicksGet", {});
+        return json(request, { ok: true, counted: false, count: Number(cur && cur.clicks && cur.clicks[slug]) || 0 });
       }
-      seen[stamp] = now;
-      counts[slug] = (Number(counts[slug]) || 0) + 1;
-
-      /* 去重表只保留窗口内的记录；计数表只留头部，避免这个键无上限膨胀 */
-      const dedupe = {};
-      for (const [k, v] of Object.entries(seen)) {
-        if (now - Number(v) < CLICK_DEDUPE_MS) dedupe[k] = v;
-      }
-      let top = counts;
-      const entries = Object.entries(counts);
-      if (entries.length > CLICKS_MAX) {
-        entries.sort((a, b) => b[1] - a[1]);
-        top = Object.fromEntries(entries.slice(0, CLICKS_MAX));
-      }
-      /* 点击是纯统计，写失败（额度打满 / 同键 1 写每秒被限流）不能连累接口返回错误 */
-      try {
-        await kvPutJSON(env, CLICKS_KEY, { c: top, d: dedupe });
-      } catch (err) {
-        console.error("[click] 写入失败:", err && err.message ? err.message : err);
-        return json(request, { ok: true, counted: false, count: Number(counts[slug]) || 0 });
-      }
-      return json(request, { ok: true, counted: true, count: top[slug] });
+      const r = await productStatsCall(env, "productClick", {
+        slug,
+        visitor: shortHash(`${ip}|${ua}`),
+      });
+      return json(request, {
+        ok: true,
+        counted: !!(r && r.counted),
+        count: Number(r && r.count) || 0,
+      });
     }
 
     /* ---------- 收藏数：列表页每行展示的「多少人收藏了」 ----------
-       跟点击统计同一套存储形态（一个键里放计数表 + 访客集合），
-       区别只有两点：① 收藏可撤销，取消时计数减回去；② 集合不过期，
-       所以同一访客反复点收藏不会把数字刷高。 */
+       与点击统计一起存在账务 DO：展示计数 + 防重复收藏集合 + 擂台已验证收藏计数。 */
     if (url.pathname === "/stats/favs" && request.method === "GET") {
-      if (!env.PROFILES) return json(request, { favs: {} });
-      const rec = await kvGetJSON(env, FAVS_KEY, null);
-      const counts = rec && typeof rec === "object" && rec.c && typeof rec.c === "object" ? rec.c : {};
-      return json(request, { favs: counts });
+      return publicCachedJson(request, env, ctx, "stats:favs", 60, async () => {
+        if (!env.PROFILES) return json(request, { favs: {} });
+        const r = await productStatsCall(env, "productFavsGet", {});
+        const counts = r && r.favs && typeof r.favs === "object" ? r.favs : {};
+        return json(request, { favs: counts });
+      });
     }
 
     if (url.pathname === "/stats/fav" && request.method === "POST") {
@@ -10161,96 +10413,36 @@ async function handleApiInner(request, env, ctx) {
       }
       /* 缺省视为「收藏」，显式 false 才是取消 —— 老客户端不带 on 也能工作 */
       const on = body ? body.on !== false : true;
-      const now = Date.now();
-      const rec = await kvGetJSON(env, FAVS_KEY, null);
-      const counts = rec && rec.c && typeof rec.c === "object" ? { ...rec.c } : {};
-      const seen = rec && rec.d && typeof rec.d === "object" ? { ...rec.d } : {};
-      const verified = rec && rec.v && typeof rec.v === "object" ? { ...rec.v } : {};
 
       /* 展示用收藏数：不信任前端 vid，按服务端 IP + UA 去重并限频 */
       const ua = String(request.headers.get("User-Agent") || "").slice(0, 160);
       const ip = clientIp(request);
-      const stamp = `${slug}:${shortHash(`${ip}|${ua}`)}`;
-      const cur = Number(counts[slug]) || 0;
       const rlN = await rateLimitHit(`fav:ip:${ip.replace(/[^a-zA-Z0-9.:_-]/g, "")}`, 3600);
-      if (rlN > 300) return json(request, { ok: true, counted: false, count: cur });
+      if (rlN > 300) {
+        const cur = await productStatsCall(env, "productFavsGet", {});
+        return json(request, { ok: true, counted: false, count: Number(cur && cur.favs && cur.favs[slug]) || 0 });
+      }
 
       /* 擂台计票只认「登录 + 邮箱已验证」账号：每个账号对每个产品只算一票 */
-      let acctDelta = 0;
       let fanUid = "";
       try {
         const identity = await getIdentity(request, env);
         if (identity && identity.user && identity.user.emailVerified) {
           const uid = identityUid(identity);
-          if (uid) {
-            const akey = `fav:u:${uid}:${slug}`;
-            if (on) {
-              if (!(await env.PROFILES.get(akey))) {
-                await env.PROFILES.put(akey, JSON.stringify({ at: new Date(now).toISOString() }));
-                acctDelta = 1;
-                fanUid = uid;
-              }
-            } else if (await env.PROFILES.get(akey)) {
-              await env.PROFILES.delete(akey);
-              acctDelta = -1;
-            }
-          }
+          if (uid) fanUid = uid;
         }
       } catch { /* 收藏上报失败不影响主流程 */ }
 
-      let anonChanged = 0;
-      if (on) {
-        /* 已经收藏过：不重复加，把当前真实数字回给前端（前端据此纠正乐观值） */
-        if (!seen[stamp]) {
-          seen[stamp] = now;
-          counts[slug] = cur + 1;
-          anonChanged = 1;
-        }
-      } else if (seen[stamp]) {
-        /* 没有这条「收藏记录」就不减：避免清过缓存的人反复点取消把数字刷成 0 */
-        delete seen[stamp];
-        counts[slug] = Math.max(0, cur - 1);
-        anonChanged = -1;
-      }
-
-      if (!anonChanged && !acctDelta) {
-        return json(request, { ok: true, counted: false, count: Number(counts[slug]) || 0 });
-      }
-
-      if (acctDelta > 0) verified[slug] = (Number(verified[slug]) || 0) + 1;
-      else if (acctDelta < 0) verified[slug] = Math.max(0, (Number(verified[slug]) || 0) - 1);
-
-      let top = counts;
-      const entries = Object.entries(counts);
-      if (entries.length > FAVS_MAX) {
-        entries.sort((a, b) => b[1] - a[1]);
-        top = Object.fromEntries(entries.slice(0, FAVS_MAX));
-      }
-      let topV = verified;
-      const vEntries = Object.entries(verified);
-      if (vEntries.length > FAVS_MAX) {
-        vEntries.sort((a, b) => b[1] - a[1]);
-        topV = Object.fromEntries(vEntries.slice(0, FAVS_MAX));
-      }
-      let dedupe = seen;
-      const keys = Object.keys(seen);
-      if (keys.length > FAVS_SEEN_MAX) {
-        const drop = new Set(keys.sort((a, b) => Number(seen[a]) - Number(seen[b])).slice(0, keys.length - FAVS_SEEN_MAX));
-        dedupe = {};
-        for (const k of keys) if (!drop.has(k)) dedupe[k] = seen[k];
-      }
-
-      /* 收藏数是纯统计：写失败（额度打满 / 同键 1 写每秒被限流）不能连累用户操作 */
-      try {
-        await kvPutJSON(env, FAVS_KEY, { c: top, d: dedupe, v: topV });
-      } catch (err) {
-        console.error("[fav] 写入失败:", err && err.message ? err.message : err);
-        return json(request, { ok: true, counted: false, count: cur });
-      }
-      if (acctDelta > 0 && on) {
+      const r = await productStatsCall(env, "productFav", {
+        slug,
+        on,
+        visitor: shortHash(`${ip}|${ua}`),
+        uid: fanUid,
+      });
+      if (r && r.acctDelta > 0 && on) {
         try {
           const ownerUid = await productOwnerUid(env, slug);
-          if (ownerUid && ownerUid !== fanUid) {
+          if (ownerUid && ownerUid !== r.uid) {
             await pushNotification(env, ownerUid, {
               type: "favorite",
               title: "你的产品收到新收藏",
@@ -10260,7 +10452,11 @@ async function handleApiInner(request, env, ctx) {
           }
         } catch { /* 通知失败不影响收藏 */ }
       }
-      return json(request, { ok: true, counted: true, count: Number(top[slug]) || 0 });
+      return json(request, {
+        ok: true,
+        counted: !!(r && r.counted),
+        count: Number(r && r.count) || 0,
+      });
     }
 
     /* ---------- 兑换码：后台生成（需要管理口令） ---------- */
@@ -10327,10 +10523,10 @@ async function handleApiInner(request, env, ctx) {
 
       const freeLimit = Math.max(1, Number(env.AI_FREE_DAILY) || Number(env.AI_DAILY_LIMIT) || 3);
       const price = Math.max(0, Number(env.AI_RUN_POINTS) || 10);
+      const siteCap = Math.max(1, Number(env.AI_SITE_DAILY_CAP) || 200);
       const day = aiDayKey();
-      const qKey = `ai:quota:${sid}:${day}`;
-      const usedFree = Number((await kvGetJSON(env, qKey, null, true)) || 0);
-      const freeLeft = Math.max(0, freeLimit - usedFree);
+      const quota0 = await aiQuotaRead(env, "ai", sid, day, freeLimit, siteCap);
+      const freeLeft = quota0.freeLeft;
 
       /* 同一段话重复点不再花钱：用户改一个词再生成，才会真的重跑 */
       const cacheKey = `ai:evt:${await sha1Hex(`${brief}|${lang}`)}`;
@@ -10348,10 +10544,7 @@ async function handleApiInner(request, env, ctx) {
         });
       }
 
-      const siteCap = Math.max(1, Number(env.AI_SITE_DAILY_CAP) || 200);
-      const allKey = `ai:quota:all:${day}`;
-      const usedAll = Number((await kvGetJSON(env, allKey, null, true)) || 0);
-      if (usedAll >= siteCap) {
+      if (quota0.siteFull) {
         return json(request, { error: "今天站点整体 AI 额度已用完，明天再来。", freeLeft, price, remaining: freeLeft, limited: "site" }, 429);
       }
 
@@ -10410,20 +10603,28 @@ async function handleApiInner(request, env, ctx) {
         return json(request, { error: "AI 这次没写出东西，把活动说明再讲具体一点试试。" }, 502);
       }
 
+      const take = await aiQuotaTake(env, "ai", sid, day, freeLimit, siteCap, freeLeft > 0);
+      if (!take || !take.allowed) {
+        if (charged > 0) {
+          await addPoints(env, sid, charged, {
+            type: "refund",
+            note: "AI 起草失败退回".slice(0, 60),
+            ref: `ai-evt-refund:${cacheKey.slice(-12)}`,
+          });
+        }
+        return json(request, { error: "今天站点整体 AI 额度已用完，明天再来。", freeLeft, price, remaining: freeLeft, limited: "site" }, 429);
+      }
       await kvPutJSON(env, cacheKey, { data, at: new Date().toISOString() }, { expirationTtl: 86400 });
-      const nextFree = freeLeft > 0 ? usedFree + 1 : usedFree;
-      if (freeLeft > 0) await kvPutJSON(env, qKey, nextFree, { expirationTtl: 172800 });
-      await kvPutJSON(env, allKey, usedAll + 1, { expirationTtl: 172800 });
 
       return json(request, {
         ok: true,
         data,
         cached: false,
-        freeLeft: Math.max(0, freeLimit - nextFree),
+        freeLeft: Math.max(0, Number(take.freeLeft) || 0),
         price,
         charged,
         balance,
-        remaining: Math.max(0, freeLimit - nextFree),
+        remaining: Math.max(0, Number(take.freeLeft) || 0),
       });
     }
 
@@ -10432,7 +10633,7 @@ async function handleApiInner(request, env, ctx) {
        命中 7 天缓存不计数也不扣分；force=1 才重跑模型（重新生成文案走这条）。 */
     /* ---------- 对话：额度查询 ---------- */
     if (url.pathname === "/ai/chat/quota" && request.method === "GET") {
-      const { free, price } = chatLimits(env);
+      const { free, price, siteCap } = chatLimits(env);
       if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
       const identity = await getIdentity(request, env);
       if (!identity) {
@@ -10440,8 +10641,8 @@ async function handleApiInner(request, env, ctx) {
       }
       const sid = identity.login;
       const day = aiDayKey();
-      const [usedFree, snap, community, index, mine] = await Promise.all([
-        kvGetJSON(env, `chat:quota:${sid}:${day}`, null, true),
+      const [quota, snap, community, index, mine] = await Promise.all([
+        aiQuotaRead(env, "chat", sid, day, free, siteCap),
         walletSnapshot(env, sid),
         readCommunity(env),
         readProductIndex(env),
@@ -10454,7 +10655,7 @@ async function handleApiInner(request, env, ctx) {
         ok: true,
         signedIn: true,
         freeLimit: free,
-        freeLeft: Math.max(0, free - Number(usedFree || 0)),
+        freeLeft: quota.freeLeft,
         ai10Left,
         price,
         balance: snap.balance,
@@ -10486,16 +10687,11 @@ async function handleApiInner(request, env, ctx) {
 
       const { free, price, siteCap } = chatLimits(env);
       const day = aiDayKey();
-      const qKey = `chat:quota:${sid}:${day}`;
-      const allKey = `chat:quota:all:${day}`;
-      const [usedFree, usedAll] = await Promise.all([
-        kvGetJSON(env, qKey, null, true).then((v) => Number(v || 0)),
-        kvGetJSON(env, allKey, null, true).then((v) => Number(v || 0)),
-      ]);
-      const freeLeft = Math.max(0, free - usedFree);
+      const quota0 = await aiQuotaRead(env, "chat", sid, day, free, siteCap);
+      const freeLeft = quota0.freeLeft;
 
       /* 全站闸门是费用的硬防线：免费额度再多也不能让模型费用无限涨 */
-      if (usedAll >= siteCap) {
+      if (quota0.siteFull) {
         return json(request, {
           error: "今天全站对话额度用完了，明天再来。",
           code: "site_limit",
@@ -10505,13 +10701,24 @@ async function handleApiInner(request, env, ctx) {
       }
 
       /* 免费次数用完之后先扣分再跑；余额不够的人不该先花掉模型的钱。
-         模型报错或一个字都没吐出来时退回（写 KV 用 put 覆盖，幂等）。
+         模型报错或一个字都没吐出来时退回。
          付费前先看有没有「AI 对话 10 次卡」剩余次数（10 次卡 / 50 次卡共用同一个计数）。 */
       let charged = 0;
       let balance = null;
       let chatCardLeft = 0;
       let usedChatCard = false;
+      let quotaFree = false;
+      let nextFreeLeft = freeLeft;
       if (freeLeft <= 0) {
+        const paidTake = await aiQuotaTake(env, "chat", sid, day, free, siteCap, false);
+        if (!paidTake || !paidTake.allowed) {
+          return json(request, {
+            error: "今天全站对话额度用完了，明天再来。",
+            code: "site_limit",
+            freeLeft: 0,
+            price,
+          }, 429);
+        }
         chatCardLeft = await ai10RemainingRead(env, sid);
         if (chatCardLeft > 0) {
           chatCardLeft -= 1;
@@ -10521,6 +10728,7 @@ async function handleApiInner(request, env, ctx) {
           const snap = await walletSnapshot(env, sid);
           balance = snap.balance;
           if (balance < price) {
+            await aiQuotaRollback(env, "chat", sid, day, false).catch(() => {});
             return json(request, {
               error: `今天的 ${free} 条免费对话用完了，继续聊每条 ${price} 积分（当前 ${balance} 积分）。`,
               code: "insufficient_points",
@@ -10539,11 +10747,21 @@ async function handleApiInner(request, env, ctx) {
         }
       } else {
         /* 先记账：流式接口一旦开始就没法在客户端中断时补扣，只能先扣后还 */
-        await kvPutJSON(env, qKey, usedFree + 1);
+        const freeTake = await aiQuotaTake(env, "chat", sid, day, free, siteCap, true);
+        if (!freeTake || !freeTake.allowed) {
+          return json(request, {
+            error: "今天全站对话额度用完了，明天再来。",
+            code: "site_limit",
+            freeLeft: 0,
+            price,
+          }, 429);
+        }
+        quotaFree = true;
+        nextFreeLeft = Math.max(0, Number(freeTake.freeLeft) || 0);
       }
 
       const rollback = async () => {
-        if (freeLeft > 0) await kvPutJSON(env, qKey, usedFree).catch(() => {});
+        await aiQuotaRollback(env, "chat", sid, day, quotaFree).catch(() => {});
         if (usedChatCard) {
           const back = (await ai10RemainingRead(env, sid)) + 1;
           await ai10RemainingWrite(env, sid, back).catch(() => {});
@@ -10584,7 +10802,6 @@ async function handleApiInner(request, env, ctx) {
         return json(request, { error: ai.error, freeLeft, price, balance }, 502);
       }
 
-      const nextFreeLeft = freeLeft > 0 ? freeLeft - 1 : 0;
       const enc = new TextEncoder();
       const dec = new TextDecoder();
       let leftover = "";
@@ -10670,10 +10887,10 @@ async function handleApiInner(request, env, ctx) {
 
       const freeLimit = Math.max(1, Number(env.AI_FREE_DAILY) || Number(env.AI_DAILY_LIMIT) || 3);
       const price = Math.max(0, Number(env.AI_RUN_POINTS) || 10);
+      const siteCap = Math.max(1, Number(env.AI_SITE_DAILY_CAP) || 200);
       const day = aiDayKey();
-      const qKey = `ai:quota:${sid}:${day}`;
-      const usedFree = Number((await kvGetJSON(env, qKey, null, true)) || 0);
-      const freeLeft = Math.max(0, freeLimit - usedFree);
+      const quota0 = await aiQuotaRead(env, "ai", sid, day, freeLimit, siteCap);
+      const freeLeft = quota0.freeLeft;
 
       if (!force) {
         const hit = await kvGetJSON(env, cacheKey, null, true);
@@ -10692,10 +10909,7 @@ async function handleApiInner(request, env, ctx) {
         }
       }
 
-      const siteCap = Math.max(1, Number(env.AI_SITE_DAILY_CAP) || 200);
-      const allKey = `ai:quota:all:${day}`;
-      const usedAll = Number((await kvGetJSON(env, allKey, null, true)) || 0);
-      if (usedAll >= siteCap) {
+      if (quota0.siteFull) {
         return json(request, { error: "今天站点整体分析额度已用完，明天再来。", freeLeft, price, remaining: freeLeft, limited: "site" }, 429);
       }
 
@@ -10806,22 +11020,25 @@ async function handleApiInner(request, env, ctx) {
       /* 存一份到「我的分析」：同一网址重复分析是覆盖，不新增条目 */
       const saved = await saveAnalysis(env, sid, { canon, url: finalUrl, data, platforms });
 
-      /* 先写缓存（7 天），再记次数：模型已经花过钱了，缓存必须落地 */
+      const take = await aiQuotaTake(env, "ai", sid, day, freeLimit, siteCap, freeLeft > 0);
+      if (!take || !take.allowed) {
+        await refund("站点额度已满");
+        return json(request, { error: "今天站点整体分析额度已用完，明天再来。", freeLeft, price, remaining: freeLeft, limited: "site" }, 429);
+      }
+
+      /* 先写缓存（7 天）：模型已经花过钱了，缓存必须落地 */
       await kvPutJSON(env, cacheKey, { data, id: saved.id, at: new Date().toISOString() }, { expirationTtl: AI_CACHE_TTL });
-      const nextFree = freeLeft > 0 ? usedFree + 1 : usedFree;
-      if (freeLeft > 0) await kvPutJSON(env, qKey, nextFree, { expirationTtl: 172800 });
-      await kvPutJSON(env, allKey, usedAll + 1, { expirationTtl: 172800 });
 
       return json(request, {
         ok: true,
         data,
         cached: false,
         id: saved.id,
-        freeLeft: Math.max(0, freeLimit - nextFree),
+        freeLeft: Math.max(0, Number(take.freeLeft) || 0),
         price,
         charged,
         balance,
-        remaining: Math.max(0, freeLimit - nextFree),
+        remaining: Math.max(0, Number(take.freeLeft) || 0),
       });
     }
 
@@ -10833,15 +11050,16 @@ async function handleApiInner(request, env, ctx) {
       const sid = identity.login;
       const day = aiDayKey();
       const freeLimit = Math.max(1, Number(env.AI_FREE_DAILY) || Number(env.AI_DAILY_LIMIT) || 3);
-      const usedFree = Number((await kvGetJSON(env, `ai:quota:${sid}:${day}`, null, true)) || 0);
-      const [items, snap] = await Promise.all([
+      const siteCap = Math.max(1, Number(env.AI_SITE_DAILY_CAP) || 200);
+      const [quota, items, snap] = await Promise.all([
+        aiQuotaRead(env, "ai", sid, day, freeLimit, siteCap),
         kvGetJSON(env, aiMineKey(sid), []) || [],
         walletSnapshot(env, sid),
       ]);
       return json(request, {
         ok: true,
         items: (Array.isArray(items) ? items : []).filter((x) => x && x.id),
-        freeLeft: Math.max(0, freeLimit - usedFree),
+        freeLeft: quota.freeLeft,
         freeLimit,
         price: Math.max(0, Number(env.AI_RUN_POINTS) || 10),
         balance: snap.balance,
@@ -13527,7 +13745,7 @@ async function runScheduledVerification(env) {
     } catch { /* 仓库同步失败不影响 KV 主存储 */ }
   }
 
-  /* 只保留仍需核验产品的尝试时间，避免记录表无限膨胀 */
+  /* 只保留仍需核验产品的尝试时间，避免记录表无限膨胀；没有候选时不重复写 */
   const still = new Set(
     latest.filter((p) => needsAutoVerify(p) && p.websiteUrl).map((p) => p.slug),
   );
@@ -13535,9 +13753,11 @@ async function runScheduledVerification(env) {
   for (const [slug, ts] of Object.entries(attempts)) {
     if (still.has(slug)) nextAttempts[slug] = ts;
   }
-  try {
-    await kvPutJSON(env, AUTO_VERIFY_ATTEMPTS_KEY, nextAttempts);
-  } catch { /* 尝试记录写失败不影响本次核验结果 */ }
+  if (candidates.length > 0) {
+    try {
+      await kvPutJSON(env, AUTO_VERIFY_ATTEMPTS_KEY, nextAttempts);
+    } catch { /* 尝试记录写失败不影响本次核验结果 */ }
+  }
 
   return { checked: candidates.length, verified: changed };
 }
