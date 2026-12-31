@@ -5411,46 +5411,6 @@ function adTierPayload() {
 }
 /* 计算一栏在投广告的实际展示位置：自带 pos 的按 pos 占位；老数据没 pos 的按到期时间倒序补进空位。
    返回按 pos 升序（1 在最上）。 */
-/* ---------------- 赞助位新年活动（2026-12-28 ~ 2027-01-07，北京时间） ----------------
-   1) 首投 5 折：仅 7 天档、限前 12 名、每个账号一生一次；
-   2) 买长送长：15 天送 5 天（实得 20 天）、30 天送 12 天（实得 42 天）；
-   3) 用 7 天投放卡投放再送 3 天（实得 10 天）。 */
-const AD_CAMPAIGN = {
-  key: "new-year-2027",
-  startsAt: "2026-12-27T16:00:00.000Z",
-  endsAt: "2027-01-07T16:00:00.000Z",
-  first50: { discount: 0.5, days: 7, total: 12 },
-  bonusDays: { 15: 5, 30: 12 },
-  cardBonusDays: 3,
-  stateKey: "ads:campaign:new-year-2027:v1",
-};
-function adCampaignActive(now = Date.now()) {
-  const t = Number(now);
-  return Number.isFinite(t) && t >= Date.parse(AD_CAMPAIGN.startsAt) && t < Date.parse(AD_CAMPAIGN.endsAt);
-}
-function adCampaignBonusDays(days, now = Date.now()) {
-  if (!adCampaignActive(now)) return 0;
-  return Number(AD_CAMPAIGN.bonusDays[Number(days)] || 0);
-}
-function adFirst50MarkerKey(identity) {
-  const raw = String(identityUid(identity) || (identity && (identity.sid || identity.login)) || "").slice(0, 120);
-  return `ad:promo:first50:${AD_CAMPAIGN.key}:${raw}`;
-}
-async function readAdCampaignState(env) {
-  try {
-    const state = await kvGetJSON(env, AD_CAMPAIGN.stateKey, null);
-    const used = Math.max(0, Math.floor(Number(state && state.used) || 0));
-    return { used };
-  } catch {
-    return { used: 0 };
-  }
-}
-async function writeAdCampaignState(env, state) {
-  try {
-    await kvPutJSON(env, AD_CAMPAIGN.stateKey, state);
-  } catch { /* 配额计数写失败不影响本次投放 */ }
-}
-
 function adLivePositions(ads, side) {
   const now = Date.now();
   const live = (Array.isArray(ads) ? ads : []).filter(
@@ -12500,53 +12460,6 @@ async function handleApiInner(request, env, ctx) {
       });
     }
 
-    /* ---------- 赞助位活动信息（公开，登录后附带首投资格） ---------- */
-    if (url.pathname === "/ads/campaign" && request.method === "GET") {
-      const active = adCampaignActive();
-      const state = await readAdCampaignState(env);
-      const total = AD_CAMPAIGN.first50.total;
-      const remaining = Math.max(0, total - state.used);
-      let eligible = false;
-      if (active && remaining > 0 && env.PROFILES) {
-        const identity = await getIdentity(request, env);
-        if (identity) {
-          const [marker, all] = await Promise.all([
-            env.PROFILES.get(adFirst50MarkerKey(identity)).catch(() => null),
-            kvGetJSON(env, ADS_KEY, []) || [],
-          ]);
-          if (!marker) {
-            let owned = false;
-            for (const a of (Array.isArray(all) ? all : [])) {
-              if (!a) continue;
-              if (await recordOwnedBy(env, a, identity, ["ownerUid"], ["owner", "ownerHandle"])) {
-                owned = true;
-                break;
-              }
-            }
-            eligible = !owned;
-          }
-        }
-      }
-      return json(request, {
-        ok: true,
-        campaign: {
-          active,
-          startsAt: AD_CAMPAIGN.startsAt,
-          endsAt: AD_CAMPAIGN.endsAt,
-          first50: {
-            discount: AD_CAMPAIGN.first50.discount,
-            days: AD_CAMPAIGN.first50.days,
-            total,
-            used: state.used,
-            remaining,
-            eligible,
-          },
-          bonusDays: { "15": AD_CAMPAIGN.bonusDays[15], "30": AD_CAMPAIGN.bonusDays[30] },
-          cardBonusDays: AD_CAMPAIGN.cardBonusDays,
-        },
-      });
-    }
-
     /* 我的投放 + 可投放的产品（登录） */
     if (url.pathname === "/ads/mine" && request.method === "GET") {
       if (!env.PROFILES) return json(request, { error: "storage not configured" }, 500);
@@ -12717,22 +12630,21 @@ async function handleApiInner(request, env, ctx) {
       }
 
       const nowMs = Date.now();
-      const renewBonus = adCampaignBonusDays(pkg.days, nowMs);
       const base = Math.max(nowMs, new Date(slot.endAt).getTime() || 0);
       const next = {
         ...slot,
         side: renewSide,
         pos: renewPos,
-        endAt: new Date(base + (pkg.days + renewBonus) * 24 * 3600 * 1000).toISOString(),
+        endAt: new Date(base + pkg.days * 24 * 3600 * 1000).toISOString(),
         offlineAt: "",
       };
       await kvPutJSON(env, ADS_KEY, all.map((a) => (a && a.id === id ? next : a)));
       const wallet = await addPoints(env, sid, -pkg.price, {
         type: "ad",
-        note: `续费赞助位 · ${slot.name}（${pkg.days} 天${renewBonus ? ` + 活动加赠 ${renewBonus} 天` : ""}）`,
+        note: `续费赞助位 · ${slot.name}（${pkg.days} 天）`,
         ref: id,
       }, { opId: `ad-renew:${id}:${slot.endAt}` });
-      return json(request, { ok: true, slot: next, balance: wallet.balance, message: `已续费 ${pkg.days} 天${renewBonus ? `，活动加赠 ${renewBonus} 天` : ""}` });
+      return json(request, { ok: true, slot: next, balance: wallet.balance, message: `已续费 ${pkg.days} 天` });
     }
 
     /* ---------- 赞助位管理：改介绍 ---------- */
@@ -12962,39 +12874,12 @@ async function handleApiInner(request, env, ctx) {
         usedAdCard = true;
       }
 
-      /* 新年活动：首投 5 折（7 天档、限前 12 名、每账号一次）+ 买长送长 + 用卡送 3 天 */
-      const campaignActive = adCampaignActive(now);
-      const bonusDays = usedAdCard
-        ? (campaignActive ? AD_CAMPAIGN.cardBonusDays : 0)
-        : adCampaignBonusDays(daysNum, now);
-      let price = usedAdCard ? 0 : pkg.price;
-      let first50 = false;
-      let campaignState = null;
-      if (!usedAdCard && campaignActive && daysNum === AD_CAMPAIGN.first50.days) {
-        campaignState = await readAdCampaignState(env);
-        const remaining = Math.max(0, AD_CAMPAIGN.first50.total - campaignState.used);
-        if (remaining > 0) {
-          let ownedBefore = false;
-          for (const a of (Array.isArray(all) ? all : [])) {
-            if (!a) continue;
-            if (await recordOwnedBy(env, a, identity, ["ownerUid"], ["owner", "ownerHandle"])) {
-              ownedBefore = true;
-              break;
-            }
-          }
-          const marker = ownedBefore
-            ? "owned"
-            : await env.PROFILES.get(adFirst50MarkerKey(identity)).catch(() => null);
-          if (!marker) {
-            first50 = true;
-            price = Math.round(price * AD_CAMPAIGN.first50.discount);
-          }
-        }
-      }
+      /* 统一按位置档位原价计费，不再叠加任何限时活动折扣/加赠 */
+      const price = usedAdCard ? 0 : pkg.price;
       if (!usedAdCard && snap.balance < price) {
         return json(request, { error: `积分不够：投放 ${daysNum} 天需要 ${price} 积分，当前 ${snap.balance}`, balance: snap.balance }, 402);
       }
-      const totalDays = daysNum + bonusDays;
+      const totalDays = daysNum;
       const slot = {
         id: newId(),
         targetType,
@@ -13011,8 +12896,6 @@ async function handleApiInner(request, env, ctx) {
         pos,
         tier: (adTierForPos(pos) || {}).key || "standard",
         days: daysNum,
-        bonusDays: bonusDays || undefined,
-        promo: first50 ? "first50" : undefined,
         originalPrice: usedAdCard ? 0 : pkg.price,
         price,
         startAt: new Date(now).toISOString(),
@@ -13028,16 +12911,9 @@ async function handleApiInner(request, env, ctx) {
         }
         card.used = true;
         card.usedAt = new Date().toISOString();
-        card.note = `赞助位 7 天投放${bonusDays ? `（活动加赠 ${bonusDays} 天，共 ${totalDays} 天）` : ""} · ${target.name}`;
+        card.note = `赞助位 7 天投放 · ${target.name}`;
         inv.history = [{ id: card.id, item: card.item, at: card.usedAt, note: card.note, kind: "use" }, ...(Array.isArray(inv.history) ? inv.history : [])].slice(0, REWARD_INVENTORY_HISTORY);
         await rewardInventoryWrite(env, sid, inv);
-      }
-      if (first50) {
-        campaignState = campaignState || (await readAdCampaignState(env));
-        await writeAdCampaignState(env, { used: Math.max(0, Number(campaignState.used) || 0) + 1 });
-        try {
-          await env.PROFILES.put(adFirst50MarkerKey(identity), new Date(now).toISOString());
-        } catch { /* 标记写失败时不阻断本次投放 */ }
       }
       const next = [slot, ...(Array.isArray(all) ? all : [])].slice(0, 40);
       await kvPutJSON(env, ADS_KEY, next);
@@ -13045,10 +12921,10 @@ async function handleApiInner(request, env, ctx) {
         ? await walletSnapshot(env, sid)
         : await addPoints(env, sid, -price, {
             type: "ad",
-            note: `投放广告位 · ${target.name}（${sideLabel}第 ${pos} 位 · ${daysNum} 天${bonusDays ? ` + 活动加赠 ${bonusDays} 天` : ""}${first50 ? " · 首投 5 折" : ""}）`,
+            note: `投放广告位 · ${target.name}（${sideLabel}第 ${pos} 位 · ${daysNum} 天）`,
             ref: slot.id,
           });
-      return json(request, { ok: true, slot, balance: wallet.balance, usedCard: usedAdCard || undefined, first50: first50 || undefined });
+      return json(request, { ok: true, slot, balance: wallet.balance, usedCard: usedAdCard || undefined });
     }
 
     /* ---------- 邀请码解析（公开）：join 页显示「你是由 @x 邀请的」 ---------- */
@@ -14278,15 +14154,6 @@ export default {
           .catch((err) => {
             console.error("[analytics] 每日汇总失败:", err && err.message ? err.message : err);
           }),
-      );
-    }
-    /* 活动群发：08:00 整点随每小时任务开始，额外 08:02/08:04/08:06/08:08（UTC 00:02/04/06/08）
-       的 trigger 继续分批发送；不在活动窗口内时直接跳过。 */
-    if (cron !== "0 6 * * *") {
-      tasks.push(
-        runMailBroadcast(env).catch((err) => {
-          console.error("[broadcast] 群发任务失败:", err && err.message ? err.message : err);
-        }),
       );
     }
     const run = Promise.all(tasks);

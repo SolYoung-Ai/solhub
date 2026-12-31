@@ -405,71 +405,34 @@ describe("赞助位投放内容类型", () => {
     expect(myPos).toEqual(["left:2", "right:1", "right:4"]);
   });
 
-  it("新年首投季：首投 7 天 5 折限一次，买 15 送 5、买 30 送 12，名额与时间正确", async () => {
+  it("赞助位已下线限时活动：7/15/30 天均按原价和原时长计费", async () => {
     const { env, kv } = makeEnv();
     await seed(kv);
-
-    const before = await call(env, "/api/sponsor/campaign", { cookie: "test-session" });
-    expect(before.status).toBe(200);
-    expect(before.body.campaign.active).toBe(false);
-    expect(before.body.campaign.first50.eligible).toBe(false);
-
     const start = new Date("2026-12-30T00:00:00.000Z");
     vi.setSystemTime(start);
 
-    const info0 = await call(env, "/api/sponsor/campaign", { cookie: "test-session" });
-    expect(info0.body.campaign.active).toBe(true);
-    expect(info0.body.campaign.first50.remaining).toBe(12);
-    expect(info0.body.campaign.first50.eligible).toBe(true);
-
-    /* 顶部首位 7 天首投 5 折：1800 → 900，展示 7 天 */
     const first = await call(env, "/api/sponsor/buy", {
       method: "POST",
       cookie: "test-session",
       body: { targetType: "developer", slug: "me", side: "right", pos: 1, days: 7 },
     });
     expect(first.status).toBe(200);
-    expect(first.body.slot.price).toBe(900);
-    expect(first.body.slot.originalPrice).toBe(1800);
-    expect(first.body.slot.promo).toBe("first50");
+    expect(first.body.slot.price).toBe(1800);
+    expect(first.body.slot.promo).toBeUndefined();
     expect(first.body.slot.bonusDays).toBeUndefined();
     expect(Math.round((Date.parse(first.body.slot.endAt) - start.getTime()) / 86400000)).toBe(7);
 
-    /* 同一账号再次 7 天投放不再半价 */
     const second = await call(env, "/api/sponsor/buy", {
-      method: "POST",
-      cookie: "test-session",
-      body: { targetType: "developer", slug: "me", side: "right", pos: 2, days: 7 },
-    });
-    expect(second.status).toBe(200);
-    expect(second.body.slot.price).toBe(1500);
-    expect(second.body.slot.promo).toBeUndefined();
-
-    /* 15 天原价 3200 + 送 5 天 = 展示 20 天 */
-    const third = await call(env, "/api/sponsor/buy", {
       method: "POST",
       cookie: "test-session",
       body: { targetType: "developer", slug: "me", side: "left", pos: 1, days: 15 },
     });
-    expect(third.status).toBe(200);
-    expect(third.body.slot.price).toBe(3200);
-    expect(third.body.slot.bonusDays).toBe(5);
-    expect(Math.round((Date.parse(third.body.slot.endAt) - start.getTime()) / 86400000)).toBe(20);
+    expect(second.status).toBe(200);
+    expect(second.body.slot.price).toBe(3200);
+    expect(second.body.slot.bonusDays).toBeUndefined();
+    expect(Math.round((Date.parse(second.body.slot.endAt) - start.getTime()) / 86400000)).toBe(15);
 
-    /* 30 天标准位 3900 + 送 12 天 = 展示 42 天 */
-    const fourth = await call(env, "/api/sponsor/buy", {
-      method: "POST",
-      cookie: "test-session",
-      body: { targetType: "developer", slug: "me", side: "left", pos: 4, days: 30 },
-    });
-    expect(fourth.status).toBe(200);
-    expect(fourth.body.slot.price).toBe(3900);
-    expect(fourth.body.slot.bonusDays).toBe(12);
-    expect(Math.round((Date.parse(fourth.body.slot.endAt) - start.getTime()) / 86400000)).toBe(42);
-
-    const info1 = await call(env, "/api/sponsor/campaign", { cookie: "test-session" });
-    expect(info1.body.campaign.first50.used).toBe(1);
-    expect(info1.body.campaign.first50.remaining).toBe(11);
-    expect(info1.body.campaign.first50.eligible).toBe(false);
+    const campaign = await call(env, "/api/sponsor/campaign", { cookie: "test-session" });
+    expect(campaign.status).toBe(404);
   });
 });

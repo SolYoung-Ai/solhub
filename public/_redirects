@@ -1,3 +1,15 @@
+# 已下线的赞助位活动页 → 赞助位页
+/campaign /sponsor/ 301
+/campaign/ /sponsor/ 301
+/en/campaign /en/sponsor/ 301
+/en/campaign/ /en/sponsor/ 301
+/ja/campaign /ja/sponsor/ 301
+/ja/campaign/ /ja/sponsor/ 301
+/ko/campaign /ko/sponsor/ 301
+/ko/campaign/ /ko/sponsor/ 301
+/zh-tw/campaign /zh-tw/sponsor/ 301
+/zh-tw/campaign/ /zh-tw/sponsor/ 301
+
 # 旧赞助位页面路径 → 新路径（/ads/ 容易被广告拦截插件 / 代理按路径直接拦掉）
 /ads /sponsor/ 301
 /ads/ /sponsor/ 301
