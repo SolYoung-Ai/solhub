@@ -443,6 +443,37 @@ describe("KV 写入预算：高频用户动作不再写 KV", () => {
     expect(kv.writes).toBe(0);
   });
 
+  it("新年礼物邮件提醒：分批发送且进度存 DO，不写 KV", async () => {
+    const { env, kv } = await makeEnv();
+    env.GIFT_PREVIEW_TOKEN = "preview-token";
+    env.DM_ACCESS_KEY_ID = "test-ak";
+    env.DM_ACCESS_KEY_SECRET = "test-secret";
+    env.DM_SENDER = "noreply@example.com";
+    env.DM_DRY_RUN = "1";
+    const first = await request(env, "/admin/mail/gift-send", {
+      method: "POST",
+      previewToken: "preview-token",
+      body: { limit: 1 },
+    });
+    expect(first.status).toBe(200);
+    expect(first.body.batchSent).toBe(1);
+    const total = first.body.recipients;
+    const second = await request(env, "/admin/mail/gift-send", {
+      method: "POST",
+      previewToken: "preview-token",
+      body: { limit: 25 },
+    });
+    expect(second.body.done).toBe(true);
+    expect(second.body.sentCount).toBe(total);
+    const third = await request(env, "/admin/mail/gift-send", {
+      method: "POST",
+      previewToken: "preview-token",
+      body: { limit: 25 },
+    });
+    expect(third.body.batchSent).toBe(0);
+    expect(kv.writes).toBe(0);
+  });
+
   it("AI 免费对话的每日额度计数不写 KV", async () => {
     const { env, kv } = await makeEnv();
     vi.stubGlobal(

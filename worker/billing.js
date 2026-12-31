@@ -28,6 +28,7 @@ const SESSION_INDEX_TTL_MS = 30 * 24 * 3600 * 1000;
 const REWARD_STATE_PREFIX = "rewardstate:";
 const ANALYTICS_KEY = "analytics:daily:v1";
 const ANALYTICS_KEEP_DAYS = 120;
+const GIFT_MAIL_STATE_KEY = "mail:gift:new-year-2027:v1";
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 const UID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -522,6 +523,8 @@ export class SolHubBilling {
       case "analyticsSignup": return this.analyticsSignup(body, storage);
       case "analyticsMergeTraffic": return this.analyticsMergeTraffic(body, storage);
       case "analyticsSeedSignups": return this.analyticsSeedSignups(body, storage);
+      case "mailGiftGet": return this.mailGiftGet(body, storage);
+      case "mailGiftSet": return this.mailGiftSet(body, storage);
       case "vcodeClaim": return this.vcodeClaim(body, storage);
       case "vcodeRelease": return this.vcodeRelease(body, storage);
       default: throw new BillingError(404, "UNKNOWN_ACTION", "unknown action");
@@ -1646,6 +1649,24 @@ export class SolHubBilling {
     pruneAnalyticsState(state);
     await storage.put(ANALYTICS_KEY, state);
     return { ok: true, seeded, signupsSeededAt: state.signupsSeededAt };
+  }
+
+  /* 新年礼物群发邮件进度（存 DO，避免 KV 写入） */
+  async mailGiftGet(body, storage = this.ctx.storage) {
+    const raw = await storage.get(GIFT_MAIL_STATE_KEY);
+    const state = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+    return { ok: true, state: { sent: state.sent || {}, failed: state.failed || {}, updatedAt: state.updatedAt || "" } };
+  }
+
+  async mailGiftSet(body, storage = this.ctx.storage) {
+    const incoming = body.state && typeof body.state === "object" && !Array.isArray(body.state) ? body.state : {};
+    const state = {
+      sent: incoming.sent && typeof incoming.sent === "object" && !Array.isArray(incoming.sent) ? incoming.sent : {},
+      failed: incoming.failed && typeof incoming.failed === "object" && !Array.isArray(incoming.failed) ? incoming.failed : {},
+      updatedAt: new Date().toISOString(),
+    };
+    await storage.put(GIFT_MAIL_STATE_KEY, state);
+    return { ok: true };
   }
 
   async budget(body, storage = this.ctx.storage) {

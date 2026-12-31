@@ -8904,6 +8904,16 @@ async function handleApiInner(request, env, ctx) {
       });
     }
 
+    /* 管理后台 · 新年礼物邮件提醒（未领取用户；按批发送，进度存 DO，不写 KV） */
+    if (url.pathname === "/admin/mail/gift-send" && request.method === "POST") {
+      if (!env.PROFILES || !env.BILLING) return json(request, { error: "storage not configured" }, 500);
+      if (!adminPreviewTokenOk(request, env)) return json(request, { error: "无权访问" }, 403);
+      let body = {};
+      try { body = await request.json(); } catch { body = {}; }
+      const res = await runGiftMailBatch(env, Number(body && body.limit) || 25);
+      return json(request, res);
+    }
+
     /* 管理后台 · 每日访客 / 注册仪表盘（读账务 DO 快照，不扫描 KV 用户表） */
     if (url.pathname === "/admin/analytics" && request.method === "GET") {
       const gate = await requireAdmin(request, env);
@@ -14005,6 +14015,143 @@ async function runMailBroadcast(env) {
   await kvPutJSON(env, MAIL_BROADCAST_KEY, next);
   console.log(`[broadcast] sent=${Object.keys(sent).length}/${recipients.length} failed=${Object.keys(failed).length}`);
   return next;
+}
+
+/* ---------------- 新年礼物邮件提醒（未领取用户） ----------------
+   分批发送，进度记在账务 DO（不写 KV）；每封邮件提醒用户去站内通知页领取 500 积分。 */
+const GIFT_MAIL_SUBJECT = "你的 500 积分新年礼物还没领（1 月 11 日前有效）";
+
+function giftMailText() {
+  return `你好，
+
+SolHub 给你准备了一份 500 积分的新年礼物，目前还没有领取。
+
+领取方式：登录 SolHub 后打开站内通知页：
+https://solhub.work/notifications/
+点击「领取 500 积分」即可直接到账。
+
+有效期至 2027 年 1 月 11 日 23:59（北京时间），过期作废。
+
+顺便邀请你参加「新年第一颗果实」：活动期间提交并通过的产品会进入专题，并在首页露出。
+活动详情：https://solhub.work/events/detail/?slug=2027-maqsld
+
+不想再收到这类活动邮件？直接回复本邮件，或发邮件至 solhub@agent.qq.com 退订。
+
+— SolHub
+solhub.work`;
+}
+
+function giftMailHtml() {
+  const accent = "#E8752E";
+  return `<div style="margin:0;padding:0;background:#f7f6f3">
+<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;max-width:560px;margin:0 auto;padding:28px 24px;color:#1a1a1a;background:#ffffff">
+  <img src="https://solhub.work/solhub-mark.png?v=3" width="40" height="40" alt="SolHub" style="display:block;width:40px;height:40px;border-radius:10px;margin:0 0 16px;border:0">
+  <h1 style="margin:0 0 6px;font-size:21px;line-height:1.4">你的 500 积分新年礼物还没领</h1>
+  <p style="margin:0 0 18px;font-size:13px;line-height:1.6;color:#666">有效期至 2027 年 1 月 11 日 23:59（北京时间）</p>
+  <p style="margin:0 0 16px;font-size:14px;line-height:1.7;color:#333">你好，SolHub 给每位认证用户准备了一份 500 积分的新年礼物，目前显示还没有领取。</p>
+  <div style="margin:0 0 16px;padding:14px 16px;background:#faf7f4;border:1px solid #f0dfd1;border-radius:10px;font-size:14px;line-height:1.8;color:#333">
+    <strong>领取方式</strong><br>
+    1. 登录 <a href="https://solhub.work/" style="color:${accent};text-decoration:none">SolHub</a><br>
+    2. 打开站内通知页 <a href="https://solhub.work/notifications/" style="color:${accent};text-decoration:none">solhub.work/notifications</a><br>
+    3. 点击「领取 500 积分」，积分立即到账
+  </div>
+  <a href="https://solhub.work/notifications/" style="display:inline-block;padding:10px 22px;background:${accent};color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;border-radius:999px">去领取 500 积分</a>
+  <p style="margin:14px 0 0;font-size:12px;line-height:1.6;color:#888">有效期至 1 月 11 日，过期作废；每个账号限领一次。</p>
+  <div style="margin:22px 0;border-top:1px solid #eee"></div>
+  <h2 style="margin:0 0 8px;font-size:17px;line-height:1.4">顺便邀请你参加「新年第一颗果实」</h2>
+  <p style="margin:0 0 14px;font-size:14px;line-height:1.7;color:#333">活动期间提交并通过的产品会进入「新年第一颗果实」专题，在首页露出。</p>
+  <a href="https://solhub.work/events/detail/?slug=2027-maqsld" style="color:${accent};font-size:13px;text-decoration:none">查看活动详情 →</a>
+  <div style="margin:22px 0 8px;border-top:1px solid #eee"></div>
+  <p style="margin:0;font-size:12px;line-height:1.7;color:#999">不想再收到这类活动邮件？直接回复本邮件，或发邮件至 solhub@agent.qq.com 退订。<br>— SolHub · <a href="https://solhub.work/" style="color:#999;text-decoration:underline">solhub.work</a></p>
+</div>
+</div>`;
+}
+
+async function runGiftMailBatch(env, limit = 25) {
+  const idx = await readProfileIndex(env);
+  const recipients = [];
+  const seen = new Set();
+  for (const raw of Array.isArray(idx && idx.emails) ? idx.emails : []) {
+    const email = String(raw || "").trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) continue;
+    if (/\.local$/i.test(email.split("@")[1] || "")) continue;
+    if (seen.has(email)) continue;
+    seen.add(email);
+    recipients.push(email);
+  }
+  let state = {};
+  try {
+    const r = await billingCall(env, "mailGiftGet", {});
+    state = (r && r.state) || {};
+  } catch { state = {}; }
+  const sent = state.sent && typeof state.sent === "object" ? { ...state.sent } : {};
+  const failed = state.failed && typeof state.failed === "object" ? { ...state.failed } : {};
+  const pending = recipients.filter((email) => {
+    if (sent[email]) return false;
+    const f = failed[email];
+    return !(f && Number(f.attempts) >= 3);
+  });
+  if (!pending.length) {
+    const allDone = recipients.every((e) => sent[e]);
+    return {
+      ok: true,
+      done: allDone,
+      recipients: recipients.length,
+      pendingBefore: 0,
+      batchSent: 0,
+      batchFailed: 0,
+      sentCount: Object.keys(sent).length,
+      failedCount: Object.keys(failed).length,
+      failedSample: Object.keys(failed).slice(0, 5),
+    };
+  }
+  const batchSize = Math.max(1, Math.min(25, Math.floor(Number(limit) || 25)));
+  const batch = pending.slice(0, batchSize);
+  const html = giftMailHtml();
+  const text = giftMailText();
+  let cursor = 0;
+  let batchSent = 0;
+  let batchFailed = 0;
+  let quotaStopped = false;
+  const worker = async () => {
+    while (cursor < batch.length) {
+      const email = batch[cursor++];
+      const res = await sendMail(env, { to: email, subject: GIFT_MAIL_SUBJECT, html, text });
+      if (res && res.ok) {
+        sent[email] = new Date().toISOString();
+        delete failed[email];
+        batchSent += 1;
+      } else {
+        if (res && res.quota) quotaStopped = true;
+        const prev = failed[email] && typeof failed[email] === "object" ? failed[email] : {};
+        failed[email] = {
+          at: new Date().toISOString(),
+          error: (res && res.error) || "send failed",
+          detail: (res && res.detail) || "",
+          attempts: (Number(prev.attempts) || 0) + 1,
+        };
+        batchFailed += 1;
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(5, batch.length) }, () => worker()));
+  const done = recipients.every((e) => sent[e]);
+  try {
+    await billingCall(env, "mailGiftSet", { state: { sent, failed } });
+  } catch { /* 进度写失败下次重发前可能重复，但不阻断本次发送 */ }
+  console.log(`[gift-mail] batch sent=${batchSent} failed=${batchFailed} totalSent=${Object.keys(sent).length}/${recipients.length}`);
+  return {
+    ok: true,
+    done,
+    quotaStopped,
+    recipients: recipients.length,
+    pendingBefore: pending.length,
+    batchSent,
+    batchFailed,
+    sentCount: Object.keys(sent).length,
+    failedCount: Object.keys(failed).length,
+    failedSample: Object.keys(failed).slice(0, 5),
+  };
 }
 
 async function runScheduledVerification(env) {
