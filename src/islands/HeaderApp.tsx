@@ -237,9 +237,8 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
     { label: translate(dict, "nav.launches"), path: "/launches/", icon: NavProducts, match: (r) => r.startsWith("/launches/") },
     /* 热点占的是原来的赞助位。赞助墙 2026-11 已整体下线（页面、首页板块、
        页脚与账号菜单入口一并移除），恢复时把 src/pages/sponsors/ 一起还原。 */
-    /* 活动：原社区页（擂台 / 悬赏）已整体下线，只保留官方活动；首页搜索下方也有活动入口。
+    /* 官方活动不占主导航：收进搜索下方的工具区（通知按钮上方）。
        /events/ 作为完整活动列表与旧链接入口保留。 */
-    { label: translate(dict, "nav.events"), path: "/events/", icon: NavEvents, match: (r) => r.startsWith("/events/") },
     /* 开发者：名录从社区里单拎出来成一级入口；任务中心是右上角小图标（/tasks/） */
     { label: translate(dict, "nav.developers"), path: "/developers/", icon: NavUser, match: (r) => r.startsWith("/developers/") },
     /* AI：分析和对话共用一格（2026-12-09 起加对话）。两栏在页内切换。 */
@@ -250,7 +249,7 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
   ];
 
   /* 手机底栏与桌面侧栏共用同一份 NAV：顺序完全一致、一个都不漏。
-     共 7 格；更窄的屏可横滑。 */
+     更窄的屏可横滑。 */
   const tabs = NAV;
   const activeTab = tabs.findIndex((item) => item.match(currentRoute));
 
@@ -505,6 +504,21 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
             </span>
             <span className="side-label hidden min-w-0 truncate xl:block">{en ? "Search" : "搜索"}</span>
           </button>
+          {/* 官方活动：小图标放在通知按钮上方 */}
+          <a
+            href={p("/events/", locale)}
+            aria-label={translate(dict, "nav.events")}
+            {...navTipProps(translate(dict, "nav.events"))}
+            className="side-row group flex items-center justify-center gap-2.5 rounded-[10px] border border-transparent px-2 py-[7px] text-[15px] text-foreground/60 transition-colors hover:bg-secondary/70 hover:text-foreground xl:justify-start"
+          >
+            <span
+              className="flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-[10px] text-foreground/45 transition-colors group-hover:text-foreground/70"
+              aria-hidden="true"
+            >
+              <NavEvents className="h-[18px] w-[18px]" />
+            </span>
+            <span className="side-label hidden min-w-0 truncate xl:block">{translate(dict, "nav.events")}</span>
+          </a>
           {/* 通知入口始终渲染、用 auth-only 按 html[data-auth] 控制显隐：
               已登录（本地有缓存）首屏直接显示，不等 JS 水合与 /me 返回；
               未登录时隐藏，水合后 /me 确认登录失效会同步把 data-auth 标成 out。 */}
@@ -624,6 +638,14 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
           >
             <NavSearch className="h-4 w-4" />
           </button>
+          <a
+            href={p("/events/", locale)}
+            aria-label={translate(dict, "nav.events")}
+            title={translate(dict, "nav.events")}
+            className="icon-btn text-muted-foreground"
+          >
+            <NavEvents className="h-4 w-4" />
+          </a>
 
           {/* 手机顶栏只放三个常驻控件：搜索 / 主题 / 语言（+ 头像或登录）。
               安装引导不在顶栏 —— 页面上不再给它位置，用户用浏览器自带的
