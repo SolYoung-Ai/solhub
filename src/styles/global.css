@@ -508,6 +508,13 @@ html[data-nav="rail"] {
    ≥1024 桌面交回左右固定栏，轮播条隐藏。 */
 .sponsor-strip {
   display: block;
+  /* 手机端上滑时钉在顶栏下方，持续露出赞助条，不随内容滚走 */
+  position: sticky;
+  top: calc(52px + env(safe-area-inset-top, 0px));
+  z-index: 30;
+  background: var(--color-background);
+  padding-bottom: 10px;
+  margin-bottom: 2px;
 }
 @media (min-width: 1024px) {
   .sponsor-strip {
@@ -1125,6 +1132,7 @@ html.viewport-mobile .app-tabbar {
        这里把溢出的部分裁掉，而不是让整页横向滚动 —— 需要横向滚的区域
        （表格、分类胶囊条）自己带 overflow-x-auto，不受影响。 */
     overflow-x: hidden;
+    overflow-x: clip;
     /* 配合 viewport-fit=cover：横屏时刘海 / 曲面屏会吃掉左右一条，
        普通流内容（顶栏、页面容器）在这里整体让开。竖屏时 env() 为 0，
        样式与以前完全一致。fixed 定位的底栏 / 浮层单独处理。 */

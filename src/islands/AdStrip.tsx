@@ -135,7 +135,7 @@ export default function AdStrip({ locale = "zh" }: { locale?: Locale }) {
   };
 
   return (
-    <section className="sponsor-strip mb-3" aria-label={en ? "Sponsored picks" : "赞助推荐"}>
+    <section className="sponsor-strip" aria-label={en ? "Sponsored picks" : "赞助推荐"}>
       <div className="mb-1.5 flex items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-foreground">
           <Megaphone className="h-3 w-3 text-accent" aria-hidden="true" />
