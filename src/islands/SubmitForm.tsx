@@ -937,7 +937,7 @@ export default function SubmitForm({ locale = "zh" }: { locale?: Locale }) {
           {result.insufficient && (
             <button
               type="button"
-              onClick={() => openTopUp({ need: 100, have: quota?.balance, reason: en ? "Listing a product" : "发布产品", locale })}
+              onClick={() => openTopUp({ need: quota?.price || 200, have: quota?.balance, reason: en ? "Listing a product" : "发布产品", locale })}
               className="btn btn-accent px-4 text-xs"
             >
               {en ? "Top up points" : "充值积分"}
