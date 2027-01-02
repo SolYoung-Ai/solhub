@@ -436,8 +436,8 @@ export default function McpConnect({ locale, endpoint }: Props) {
             </h2>
             <p className="mt-1.5 text-sm leading-6 text-muted-foreground">
               {zh
-                ? `已适配 ${list.length} 款，选好直接复制配置。登录后命令会自动带入令牌。`
-                : `${list.length} clients supported — pick one and copy the config. Signed-in commands include your token automatically.`}
+                ? `已适配 ${list.length} 款，选好直接复制配置。`
+                : `${list.length} clients supported — pick one and copy the config.`}
             </p>
           </div>
           {tokenReady && token ? (
