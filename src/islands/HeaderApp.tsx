@@ -10,6 +10,7 @@ import {
   ListChecks,
   LogOut,
   Moon,
+  MoreHorizontal,
   Search,
   ShieldCheck,
   Sun,
@@ -75,6 +76,8 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
   /* 未读通知数：登录后定时刷新 + 回到标签页时刷新，给社区回访一个触发点 */
   const [unread, setUnread] = useState(0);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  /* 手机顶栏折叠菜单：通知 / 活动 / 任务收进「更多」，避免顶栏图标过挤 */
+  const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
   /* 手机底栏：按桌面侧栏的完整顺序铺开，放不下就整条横滑。
      滑块不再按「第几格 × 等分宽度」算 —— 横滑后每格固定宽，
      位置得实测，所以存一个 {x, w}。 */
@@ -224,6 +227,13 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
     return () => window.removeEventListener("click", close);
   }, [userMenuOpen]);
 
+  useEffect(() => {
+    if (!mobileMoreOpen) return;
+    const close = () => setMobileMoreOpen(false);
+    window.addEventListener("click", close);
+    return () => window.removeEventListener("click", close);
+  }, [mobileMoreOpen]);
+
   /* 导航图标统一用「中性灰 → 橙色」这一套：不在每个栏目上挂一个彩色图标块。
      六个不同的饱和色（蓝/橙/粉/金/青/紫）是之前整站最显眼的「彩色」来源，
      和「白底 + 一个橙」的基调冲突；现在颜色只用来标记当前栏目，不承担装饰。 */
@@ -294,7 +304,11 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
 
   useEffect(() => {
     const onKey = (e: globalThis.KeyboardEvent) => {
-      if (e.key === "Escape") setSearchOpen(false);
+      if (e.key === "Escape") {
+        setSearchOpen(false);
+        setMobileMoreOpen(false);
+        setUserMenuOpen(false);
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -578,7 +592,7 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
               <div className="relative">
                 <button
                   type="button"
-                  onClick={(e) => { e.stopPropagation(); setUserMenuOpen((v) => !v); }}
+                  onClick={(e) => { e.stopPropagation(); setMobileMoreOpen(false); setUserMenuOpen((v) => !v); }}
                   aria-expanded={userMenuOpen}
                   aria-label={displayName}
                   {...navTipProps(displayName)}
@@ -638,33 +652,69 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
           >
             <NavSearch className="h-4 w-4" />
           </button>
-          <a
-            href={p("/events/", locale)}
-            aria-label={translate(dict, "nav.events")}
-            title={translate(dict, "nav.events")}
-            className="icon-btn text-muted-foreground"
-          >
-            <NavEvents className="h-4 w-4" />
-          </a>
 
-          {/* 手机顶栏只放三个常驻控件：搜索 / 主题 / 语言（+ 头像或登录）。
-              安装引导不在顶栏 —— 页面上不再给它位置，用户用浏览器自带的
-              「安装应用」也能装。 */}
-          <TasksButton en={en} locale={locale} active={isTasks} />
+          {/* 手机顶栏常驻：搜索 / 新手引导 / 主题 / 语言 / 更多（活动、任务、通知折叠其中） */}
           <GuideButton en={en} show={isHome} />
           <ThemeButton en={en} />
           {!noEn && <LangMenu locale={locale} currentRoute={currentRoute} placement="down" />}
 
-          <a
-            href={p("/notifications/", locale)}
-            aria-label={en ? "Notifications" : "通知"}
-            className="auth-only icon-btn relative text-muted-foreground"
-          >
-            <NavBell className="h-4 w-4" />
-            {unread > 0 && (
-              <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-accent ring-2 ring-background" />
+          <div className="relative">
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setUserMenuOpen(false);
+                setMobileMoreOpen((v) => !v);
+              }}
+              aria-label={en ? "More" : "更多"}
+              aria-expanded={mobileMoreOpen}
+              aria-haspopup="menu"
+              className={`icon-btn relative text-muted-foreground ${mobileMoreOpen ? "!border-border-strong !text-foreground" : ""}`}
+            >
+              <MoreHorizontal className="h-4 w-4" />
+              {unread > 0 && (
+                <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-accent ring-2 ring-background" />
+              )}
+            </button>
+            {mobileMoreOpen && (
+              <div
+                role="menu"
+                className="absolute right-0 top-10 z-50 w-[176px] glass-sheet overflow-hidden rounded-[18px] py-1"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <a
+                  href={p("/events/", locale)}
+                  role="menuitem"
+                  onClick={() => setMobileMoreOpen(false)}
+                  className="flex items-center gap-2 px-3 py-2 text-[13px] text-foreground/80 hover:bg-secondary"
+                >
+                  <NavEvents className="h-3.5 w-3.5" aria-hidden="true" />
+                  {translate(dict, "nav.events")}
+                </a>
+                <a
+                  href={p("/tasks/", locale)}
+                  role="menuitem"
+                  onClick={() => setMobileMoreOpen(false)}
+                  className={`flex items-center gap-2 px-3 py-2 text-[13px] hover:bg-secondary ${isTasks ? "font-semibold text-accent" : "text-foreground/80"}`}
+                >
+                  <ListChecks className="h-3.5 w-3.5" aria-hidden="true" />
+                  {en ? "Tasks" : "任务中心"}
+                </a>
+                <a
+                  href={p("/notifications/", locale)}
+                  role="menuitem"
+                  onClick={() => setMobileMoreOpen(false)}
+                  className="auth-only flex items-center justify-between gap-2 px-3 py-2 text-[13px] text-foreground/80 hover:bg-secondary"
+                >
+                  <span className="flex items-center gap-2">
+                    <NavBell className="h-3.5 w-3.5" aria-hidden="true" />
+                    {en ? "Notifications" : "通知"}
+                  </span>
+                  {unread > 0 && <span className="text-[11px] font-semibold text-accent">{unread > 99 ? "99+" : unread}</span>}
+                </a>
+              </div>
             )}
-          </a>
+          </div>
 
           {!authReady && !user ? (
             <span className="h-8 w-8 shrink-0" aria-hidden="true" />
@@ -672,7 +722,7 @@ export default function HeaderApp({ currentRoute, locale = "zh", noEn = false }:
             <div className="relative flex h-8 w-8 shrink-0 items-center justify-center">
               <button
                 type="button"
-                onClick={(e) => { e.stopPropagation(); setUserMenuOpen((v) => !v); }}
+                onClick={(e) => { e.stopPropagation(); setMobileMoreOpen(false); setUserMenuOpen((v) => !v); }}
                 aria-label={displayName}
                 aria-expanded={userMenuOpen}
                 className="inline-flex h-8 w-8 items-center justify-center overflow-hidden rounded-full border border-border"
