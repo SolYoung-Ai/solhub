@@ -56,14 +56,6 @@ function initials(name: string): string {
       <div class="container-page">
         <SectionHeading
           title={tr(locale, "本周精选", "This Week's Picks", "今週の注目プロダクト", "이번 주 엄선 프로덕트", "本週精選")}
-          description={tr(
-            locale,
-            "每周一更新。编辑人工挑选并排序，点开就能看到完整介绍与核验信息。",
-            "Updated every Monday. Hand-picked and ordered by editors — open any pick for the full story and verification notes.",
-            "毎週月曜に更新。編集部が選んで並べたプロダクトです。開くと詳しい紹介と認証情報を確認できます。",
-            "매주 월요일 업데이트됩니다. 편집부가 직접 고르고 정렬했으며, 열면 상세 소개와 인증 정보를 볼 수 있습니다.",
-            "每週一更新。編輯人工挑選並排序，點開就能看到完整介紹與驗證資訊。",
-          )}
           actionHref={p("/launches/", locale)}
           actionLabel={tr(locale, "全部产品", "All products", "すべてのプロダクト", "모든 프로덕트", "全部產品")}
         />
@@ -227,16 +219,6 @@ function initials(name: string): string {
           ))}
         </div>
 
-        <p class="mt-4 text-[12px] leading-5 text-muted-foreground">
-          {tr(
-            locale,
-            "排名依据：编辑按主题代表性、信息完整度与可访问性人工排序，每周一更新。精选不接受付费，付费助推与赞助位不影响本榜，也不改变产品页自然排名。",
-            "How the order works: editors rank picks by editorial judgment, clarity and reachability, updated every Monday. Picks are not for sale; paid boosts and sponsored slots never affect this list or organic ranking.",
-            "並び順：編集部がテーマの代表性・情報の分かりやすさ・アクセス性で毎週月曜に手動で並べています。掲載は有料ではなく、ブーストやスポンサー枠はこのリストと自然なランキングに影響しません。",
-            "정렬 기준: 편집부가 주제 대표성, 정보 명확성, 접속 가능성을 기준으로 매주 월요일 직접 정리합니다. 유료 선정은 없으며, 부스트와 스폰서 슬롯은 이 목록과 자연 순위에 영향을 주지 않습니다.",
-            "排名依據：編輯依主題代表性、資訊完整度與可連線性人工排序，每週一更新。精選不接受付費，付費助推與贊助位不影響本榜，也不改變產品頁自然排名。",
-          )}
-        </p>
       </div>
     </section>
   )

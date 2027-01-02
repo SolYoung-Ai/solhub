@@ -133,14 +133,6 @@ const slogan = tr(
     <div class="container-page">
       <SectionHeading
         title={tr(locale, "按分类浏览", "Browse by category", "カテゴリから探す", "카테고리별로 찾기", "依分類瀏覽")}
-        description={tr(
-          locale,
-          "点一下直接筛选对应分类的产品；分类按产品数量排序。",
-          "Tap a category to filter products — sorted by product count.",
-          "カテゴリをタップすると該当プロダクトだけに絞り込めます。件数順。",
-          "카테고리를 누르면 해당 프로덕트만 필터링됩니다. 개수순.",
-          "點一下直接篩選對應分類的產品；分類依產品數量排序。",
-        )}
         actionHref={p("/launches/", locale)}
         actionLabel={tr(locale, "全部产品", "All products", "すべてのプロダクト", "모든 프로덕트", "全部產品")}
       />
@@ -194,11 +186,11 @@ const slogan = tr(
         <p class="relative mx-auto mt-3 max-w-xl text-sm leading-6 text-muted-foreground sm:text-[15px]">
           {tr(
             locale,
-            "做了网站或在线工具？提交到 SolHub，让更多人发现它。网站链接可访问即自动收录。",
-            "Built a website or an online tool? Submit it to SolHub and let more people find it. Website links are published instantly once they open.",
-            "作ったサイトやツールを SolHub に投稿して、より多くの人に見つけてもらいましょう。リンクは開ければ自動収録されます。",
-            "만든 사이트나 도구를 SolHub 에 등록해 더 많은 사람이 발견하게 하세요. 링크는 열리면 자동 수록됩니다.",
-            "做了網站或線上工具？提交到 SolHub，讓更多人發現它。網站連結可連線即自動收錄。",
+            "提交到 SolHub，链接可访问即自动收录。",
+            "Submit to SolHub — accessible links go live automatically.",
+            "SolHub に投稿すると、リンクが開けるだけで自動収録されます。",
+            "SolHub 에 등록하면 링크가 열리는 즉시 자동 수록됩니다.",
+            "提交到 SolHub，連結可連線即自動收錄。",
           )}
         </p>
         <p class="relative mx-auto mt-3 inline-flex items-center gap-2 rounded-full border border-accent/25 bg-accent/5 px-3.5 py-1.5 text-[13px] font-medium text-foreground/80">

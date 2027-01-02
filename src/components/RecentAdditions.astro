@@ -25,7 +25,6 @@ const today = shanghaiToday();
 const picked = selectRecentProducts(products, today, 8);
 const items = picked.items;
 const hasToday = picked.mode === "today" && picked.todayCount > 0;
-const showMixNote = hasToday && picked.todayCount < items.length;
 
 function initials(name: string): string {
   return name.trim().slice(0, 2).toUpperCase();
@@ -46,30 +45,9 @@ function initials(name: string): string {
               ? tr(locale, "今天收录的新产品", "Added today", "今日追加されたプロダクト", "오늘 추가된 프로덕트", "今天收錄的產品")
               : tr(locale, "最近收录的产品", "Recently added products", "最近追加されたプロダクト", "최근 추가된 프로덕트", "最近收錄的產品")
           }
-          description={tr(
-            locale,
-            "按收录时间从新到旧；当天没有新品时展示最近两天，不为「每日」凑数。",
-            "Newest first by listing time. When nothing new lands today, we show the latest two days instead — no daily filler.",
-            "収録時刻の新しい順。その日の新着がない場合は直近 2 日分を表示し、毎日を無理に埋めません。",
-            "등록 시간 최신순입니다. 오늘 새 항목이 없으면 최근 이틀을 보여주며, 매일 억지로 채우지 않습니다.",
-            "依收錄時間從新到舊；當天沒有新品時顯示最近兩天，不為「每日」湊數。",
-          )}
           actionHref={p("/launches/", locale)}
           actionLabel={tr(locale, "浏览全部", "Browse all", "すべて見る", "전체 보기", "瀏覽全部")}
         />
-
-        {showMixNote && (
-          <p class="-mt-2 mb-3 text-[12px] leading-5 text-muted-foreground sm:-mt-3">
-            {tr(
-              locale,
-              `今天新增 ${picked.todayCount} 个，其余为最近收录。`,
-              `${picked.todayCount} added today; the rest are recent listings.`,
-              `本日 ${picked.todayCount} 件の新着、ほかは最近の収録です。`,
-              `오늘 ${picked.todayCount}개 신규, 나머지는 최근 등록 항목입니다.`,
-              `今天新增 ${picked.todayCount} 個，其餘為最近收錄。`,
-            )}
-          </p>
-        )}
 
         <div class="mt-4 grid gap-2.5 sm:mt-5 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((product) => {
